@@ -112,7 +112,9 @@ def parse(text: str, sport: str | None = None) -> dict:
     # ---- game markets (US leagues)
     sport = sport or detect_sport(raw)
     if sport is None:
-        return dict(out, sport="soccer", **_soccer(raw, t, side, nums)) if re.search(r"\b(v|vs)\b", t) else dict(out, error="Couldn't tell the sport; say nfl/nba/nhl/mlb/soccer first.")
+        if re.search(r"\b(v|vs)\b", t) or _soccer_team(raw):
+            return dict(out, sport="soccer", **_soccer(raw, t, side, nums))
+        return dict(out, error="Couldn't tell the sport; say nfl/nba/nhl/mlb/soccer first.")
     if sport == "soccer":
         return dict(out, sport="soccer", **_soccer(raw, t, side, nums))
     found = T.scan(sport, raw)
@@ -134,6 +136,17 @@ def parse(text: str, sport: str | None = None) -> dict:
     if re.search(r"\bpk\b|pick ?em", t):
         return dict(out, sport=sport, market="spread", team=team, opp=opp, line=0.0)
     return dict(out, sport=sport, market="moneyline", team=team, opp=opp)
+
+
+def _soccer_team(raw):
+    """True when the text names a team in this week's soccer fixture list."""
+    try:
+        from .soccer import data as SD
+        f = SD.fixtures()
+        words = re.sub(r"(?i)\b(to win|win|ml|moneyline|over|under|btts|yes|no|draw|dnb)\b|[+-]?\d+(\.\d+)?", " ", raw).strip()
+        return SD.match_team(words, sorted(set(f.home) | set(f.away))) is not None
+    except Exception:
+        return False
 
 
 def _soccer(raw, t, side, nums):

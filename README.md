@@ -32,6 +32,7 @@ nothing about whether -400 is worth paying.
 | NBA spreads / totals | 2022-23 to 2025-26, 4,230 games with lines | Model 3+ off the spread: 50.8% of 1,859; 5+ off the total: 49.1% of 1,646. |
 | NBA moneyline | 4,926 games | Said 60-65% → won 63.8%; 65-70% → 69.4%; 70-80% → 77.5%; 80%+ → 86.9%. |
 | NHL moneyline | 2024-25 to 2026-27, 3,023 games | Said 60-65% → 60.6%; 65-70% → 70.4%; 70-80% → 76.2%. |
+| MLB moneyline | calibrated on 2025, tested on 2026 (2,430 games) | Said 55-60% → won 56.8%; 60-65% → 63.8%. Totals: no skill over a flat rate (no park/weather/bullpen yet), so they come out near 50%. |
 | NHL anytime goal | 107,424 skater-games | Brier 0.120 vs 0.129 for a flat rate; within ~1 point in every band of 1,000+. |
 | Soccer 1X2 / totals | 23,659 matches, 22 leagues, 2023-24 to 2026-27, vs closing prices | The best blend puts **0% weight** on the team-data model. When it disagreed with the closing price by 8+ points (1,952 matches) it gave its side 51%, the market 40%, and it happened **36%**. |
 | NBA props | 2025-26, 16,025 player-games | Brier ~0.24 vs 0.25 coin flip at a stand-in line (the player's season average). Small edge; book lines are sharper than averages. |
@@ -67,7 +68,7 @@ from data, so they're not used.
 | NBA | spread, moneyline, total, team total | points, rebounds, assists, threes, steals, blocks, turnovers, PRA, P+R, P+A, R+A | sportsdataverse box scores (GitHub), official NBA injury report |
 | NHL | moneyline, puck line, total, team total | anytime goal, shots on goal | NHL API box scores, MoneyPuck shot file (once a day), ledger history 2021-2025 |
 | Soccer | win, draw, double chance, draw no bet, Asian handicap, total, team total, BTTS | not modeled (no permitted player shot data) | football-data.co.uk, 22 European leagues |
-| MLB | see `pickcheck/mlb` | | MLB Stats API |
+| MLB | moneyline, run line, total, team total | not built yet (needs a game-log backtest before Opening Day) | MLB Stats API: schedules, probable pitchers, date-range pitching |
 
 ## Data rules
 
@@ -96,6 +97,7 @@ python -m pickcheck.nba.backtest          # NBA game model
 python -m pickcheck.nba.props --validate  # NBA props (about 10 min)
 python -m pickcheck.nhl.backtest          # NHL games, goals, shots
 python -m pickcheck.soccer.backtest       # soccer, 22 leagues (about 1 min)
+python -m pickcheck.mlb.game              # MLB game model, 2024-2026
 ```
 
 Each writes its record to `pickcheck/calibration/*.json`, which the reports read.
@@ -109,7 +111,7 @@ pickcheck/
   nba/   data (box scores, injury report), game, check, backtest, props
   nhl/   data (box scores + MoneyPuck), model + players (ledger engine), check, backtest
   soccer/ data, model (Poisson + Dixon-Coles), check, backtest
-  mlb/
+  mlb/    data (MLB Stats API), game (runs + starting pitcher), check
   calibration/   backtest records and fitted parameters (committed)
 data/            downloads and caches (not committed)
 ```

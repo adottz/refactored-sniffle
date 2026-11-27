@@ -1,0 +1,188 @@
+{
+ "params": {
+  "c": 0.006981733542133239,
+  "b": 0.08486371995736047,
+  "r": 3.4334112552838727
+ },
+ "P": {
+  "xi": 0.006,
+  "lam": 8.0,
+  "carry_sp": 0.5,
+  "k_ip": 50.0,
+  "seasons_back": 1
+ },
+ "moneyline": {
+  "platt": [
+   0.7772162018241356,
+   -3.465924613156553e-08
+  ],
+  "summary": "Win chances, calibrated on 2025 and tested on 2026 (2,430 games, both sides counted): Brier 0.245 vs 0.250 for a coin flip.",
+  "bands": [
+   {
+    "lo": 0.0,
+    "hi": 0.4,
+    "n": 325,
+    "pred": 0.371,
+    "hit": 0.354
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.45,
+    "n": 755,
+    "pred": 0.429,
+    "hit": 0.432
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.5,
+    "n": 1350,
+    "pred": 0.476,
+    "hit": 0.468
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.55,
+    "n": 1350,
+    "pred": 0.524,
+    "hit": 0.532
+   },
+   {
+    "lo": 0.55,
+    "hi": 0.6,
+    "n": 755,
+    "pred": 0.571,
+    "hit": 0.568
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.65,
+    "n": 279,
+    "pred": 0.621,
+    "hit": 0.638
+   },
+   {
+    "lo": 0.65,
+    "hi": 0.7,
+    "n": 38,
+    "pred": 0.67,
+    "hit": 0.684
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 8,
+    "pred": 0.715,
+    "hit": 0.75
+   }
+  ]
+ },
+ "total": {
+  "platt": [
+   0.4046162017192744,
+   -7.873332531710265e-08
+  ],
+  "summary": "Over/under 8.5 runs, calibrated on 2025 and tested on 2026 (2,430 games, both sides counted): Brier 0.249 vs 0.250 for a flat rate. No free MLB line history to test against.",
+  "bands": [
+   {
+    "lo": 0.4,
+    "hi": 0.45,
+    "n": 177,
+    "pred": 0.441,
+    "hit": 0.401
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.5,
+    "n": 2253,
+    "pred": 0.48,
+    "hit": 0.471
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.55,
+    "n": 2253,
+    "pred": 0.52,
+    "hit": 0.529
+   },
+   {
+    "lo": 0.55,
+    "hi": 0.6,
+    "n": 177,
+    "pred": 0.559,
+    "hit": 0.599
+   }
+  ]
+ },
+ "runline": {
+  "platt": [
+   0.901966239805137,
+   -8.434246062040151e-09
+  ],
+  "summary": "Home -1.5, calibrated on 2025 and tested on 2026 (2,430 games, both sides counted): Brier 0.229 vs 0.250 for a flat rate. No free MLB line history to test against.",
+  "bands": [
+   {
+    "lo": 0.0,
+    "hi": 0.4,
+    "n": 1626,
+    "pred": 0.332,
+    "hit": 0.336
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.45,
+    "n": 494,
+    "pred": 0.423,
+    "hit": 0.417
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.5,
+    "n": 310,
+    "pred": 0.473,
+    "hit": 0.452
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.55,
+    "n": 310,
+    "pred": 0.527,
+    "hit": 0.548
+   },
+   {
+    "lo": 0.55,
+    "hi": 0.6,
+    "n": 494,
+    "pred": 0.577,
+    "hit": 0.583
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.65,
+    "n": 647,
+    "pred": 0.626,
+    "hit": 0.612
+   },
+   {
+    "lo": 0.65,
+    "hi": 0.7,
+    "n": 613,
+    "pred": 0.673,
+    "hit": 0.687
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 355,
+    "pred": 0.732,
+    "hit": 0.71
+   },
+   {
+    "lo": 0.8,
+    "hi": 1.0,
+    "n": 11,
+    "pred": 0.817,
+    "hit": 0.909
+   }
+  ]
+ }
+}

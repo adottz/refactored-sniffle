@@ -313,9 +313,9 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     inj, not_in, src = injuries_for(gdate.date())
     status = inj.get((team, D.norm(name)), (None, ""))
     if status[0] in ("Out", "Doubtful"):
-        checks.append(Check("fail", f"{name} is {status[0]} on the official injury report ({status[1]})."))
+        checks.append(Check("fail", f"{name} is {status[0]} on the official injury report" + (f" ({status[1]})." if status[1] else ".")))
     elif status[0] == "Questionable":
-        checks.append(Check("warn", f"{name} is Questionable ({status[1]}): re-check before tip."))
+        checks.append(Check("warn", f"{name} is Questionable" + (f" ({status[1]})" if status[1] else "") + ": re-check before tip."))
     if team in not_in:
         checks.append(Check("warn", f"{team} hasn't submitted its injury report yet."))
     cal = load_cal("nba_props")

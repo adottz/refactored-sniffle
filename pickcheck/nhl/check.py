@@ -183,8 +183,8 @@ def check_game(market, team, line=None, side=None, opp=None, date=None):
            ("Rest", [(t, "back-to-back (played yesterday)" if C.yesterday[t] else "rested") for t in (a, h)]),
            ("Last 5 games", [f"{a}: {C.recent(a)}", f"{h}: {C.recent(h)}"])]
     checks = [Check("warn", "Starting goalies are projected, not confirmed (confirmation comes at warmups).")]
-    if g.get("gameState") not in ("FUT", "PRE"):
-        checks.append(Check("fail", f"This game has already started or finished (state {g.get('gameState')}): pre-game numbers only."))
+    if g.get("gameState") not in ("FUT", "PRE") or pd.Timestamp(g["startTimeUTC"]) <= pd.Timestamp.now(tz="UTC"):
+        checks.append(Check("fail", "This game has already started: pre-game numbers only."))
     for n in C.notes:
         checks.append(Check("warn", n))
     rec = {}
@@ -233,6 +233,20 @@ def check_prop(player, stat, side, line, date=None):
                 if found: break
             if found: break
         if found: break
+    if not found and len(player.split()) > 1:      # first name mistyped: accept a unique last-name match
+        last = norm(player.split()[-1]); hits = []
+        for k in range(0, 1 if date else 4):
+            d = d0 + dt.timedelta(days=k)
+            for g in D.schedule_day(d):
+                for t in (g["homeTeam"]["abbrev"], g["awayTeam"]["abbrev"]):
+                    ro = D.roster(t)
+                    for x in ro.get("forwards", []) + ro.get("defensemen", []):
+                        if norm(x["lastName"]["default"]) == last:
+                            hits.append((g, d, t, int(x["id"]), f'{x["firstName"]["default"]} {x["lastName"]["default"]}', x.get("positionCode", "C")))
+            if hits:
+                break
+        if len({h[3] for h in hits}) == 1:
+            found = hits[0]
     if not found:
         raise SystemExit(f"No NHL skater named '{player}' on a team playing in the next few days.")
     g, gdate, team, pid, name, pos = found
@@ -297,9 +311,10 @@ def check_prop(player, stat, side, line, date=None):
     cal = load_cal("nhl_game").get("goal" if stat == "goal" else "sog", {})
     rec = dict(summary=cal.get("summary", ""), bands=cal.get("bands")) if cal else {}
     checks.append(Check("warn", "Lineups and scratches aren't on a public feed until warmups: confirm he's dressing."))
-    if g.get("gameState") not in ("FUT", "PRE"):
-        checks.append(Check("fail", f"This game has already started or finished (state {g.get('gameState')}): pre-game numbers only."))
+    if g.get("gameState") not in ("FUT", "PRE") or pd.Timestamp(g["startTimeUTC"]) <= pd.Timestamp.now(tz="UTC"):
+        checks.append(Check("fail", "This game has already started: pre-game numbers only."))
     model = ("Shrunk per-60 shot and expected-goal rates x projected ice time x what the opponent allows x the opposing goalie, "
              "goals as Poisson, shots as negative binomial (ledger NHL engine v1).")
-    return Verdict("NHL", f"{name} {side} {line:g} {label}", _game_title(g, gdate), w, pu, l, sec, checks, model, rec, None,
+    plabel = f"{name} anytime goal" if (stat == "goal" and line == 0.5 and side == "over") else f"{name} {side} {line:g} {label}"
+    return Verdict("NHL", plabel, _game_title(g, gdate), w, pu, l, sec, checks, model, rec, None,
                    f"{'under' if side == 'over' else 'over'} {line:g}")

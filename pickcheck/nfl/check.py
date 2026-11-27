@@ -265,6 +265,9 @@ def check_game(market, team, line=None, side=None, opp=None, date=None):
     final = pd.notna(r.home_score)
     if final:
         checks.append(Check("warn", "This game is already final: this is what the data said before kickoff."))
+    kickoff = pd.Timestamp(f"{pd.Timestamp(r.date).date()} {r.gametime}").tz_localize("America/New_York")
+    if not final and kickoff <= pd.Timestamp.now(tz="America/New_York"):
+        checks.append(Check("fail", "This game has already kicked off: pre-game numbers only."))
     if C.mode == "model":
         checks.append(Check("warn", "No book line in the data for this game: model alone, which the backtest shows is weaker."))
     for side_ in ("home", "away"):
