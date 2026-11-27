@@ -129,8 +129,13 @@ def _yards(player, stat, side, line, date):
     tl = pg[(pg.season == S) & (pg.team == team)].week.max()
     if len(hist) and hist.week.max() < tl:
         checks.append(Check("warn", f"{name} missed {team}'s last game (week {int(tl)}): check his status."))
+    from . import analytics as NA
+    try:
+        an = NA.panel(pid, pos, mk, line, side, team, opp, r["spread"], r["total"], S, Wk)
+    except Exception as e:      # the panel is context; never let it block a verdict
+        an = [("Analytics", f"unavailable ({e.__class__.__name__})")]
     return dict(name=name, team=team, pos=pos, gm=gm, opp=opp, w=w, pu=pu, l=l, sec=[("Player", [("Name", f"{name} ({team}, {pos})")]),
-                ("Form", form), ("Recent games", log), ("Model", proj)], checks=checks, mk=mk, grp=grp, S=S)
+                ("Form", form), ("Recent games", log), ("Analytics", an), ("Model", proj)], checks=checks, mk=mk, grp=grp, S=S)
 
 
 def _td(player, date):
