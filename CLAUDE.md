@@ -12,14 +12,28 @@ the data doesn't support.
    `python -m pickcheck --sport nfl --market spread --team DET --opp CHI --line -3`
    Markets: spread, moneyline, total, team_total, prop (with --player --stat --side --line);
    soccer also win, draw, double_chance, dnb, handicap, btts.
-2. Reply with the VERDICT line first (YES/NO and the chance), then the sections that drove it:
+2. **News check (every pick).** Before trusting the run, search the web for the last 24-48 hours of news on the player and
+   both teams: injuries, game-time decisions, minutes limits, starting lineup changes, starting QB. Prefer official team/league
+   sources and established beat reporters. X, Instagram, TikTok and Reddit can't be opened here; screenshots the owner sends can.
+   - Confirmed news that changes an input -> re-run with an override and say so:
+     `--out "Name, Name"` (players out), `--minutes 24` (NBA minutes limit for the player), `--qb "PIT=Name"` (NFL starter),
+     always with `--source "<outlet, time>"`. Every override is logged to `logs/overrides.jsonl` (commit it) so news-driven
+     changes can be graded later.
+   - Unconfirmed or narrative news (game plans, "expect more touches", rumors) goes in a short "News (unverified)" note and
+     does NOT change the verdict.
+3. Reply with the VERDICT line first (YES/NO and the chance), then the sections that drove it:
    projection, the key team or player numbers, form, injuries/checks, and the "how this model has done" record.
    Keep the record table: it shows how often picks at that confidence actually won.
-3. Several picks: run each one and give a short verdict list first, then the details.
-4. If a run fails (player not found, no game, a data source down), say exactly what failed. Don't guess numbers.
+4. Several picks: run each one and give a short verdict list first, then the details.
+5. If a run fails (player not found, no game, a data source down), say exactly what failed. Don't guess numbers.
 
 ## Ground rules baked into the system
 
+- Focus (owner, Nov 2026): NFL and NBA player props and spreads.
+- Weather (NFL): National Weather Service forecast; wind 10-19 mph lowers totals, 15+ mph lowers passing/receiving yards;
+  rain counts only within 6 hours of kickoff. All tested on past seasons (README).
+- DVP: used for NBA rebounds/assists/points/steals/turnovers at the tested strengths; NFL position DVP is display-only
+  (it made out-of-sample predictions worse).
 - YES needs 60%+ (env `PICKCHECK_YES_AT` changes it; only change it if the owner asks).
 - Game markets blend the model with the book's line using backtested weights: the backtests showed the line is the
   best single predictor in every sport. Say so plainly if asked why a spread came out 50/50.

@@ -48,6 +48,28 @@ What that means:
 3. **Props carry more uncertainty.** There's no free history of book prop lines, so prop models are tested
    against the player's own average as a stand-in line. Treat their hit-rate tables as a ceiling.
 
+## Weather, DVP and the analytics panel (added Nov 27, 2026)
+
+| Idea | Test | Result | Used? |
+| --- | --- | --- | --- |
+| Wind 10-19 mph, NFL totals | outdoor games 2006-2025 vs the closing total | Unders 55.3% of 1,133 games vs 47.9% in calm games; better out-of-sample in 3 of 3 splits | Yes: total -1.9 |
+| Wind 20+ mph | same | Overs 52.5%: already priced | No |
+| Wind 15+ mph, passing / receiving yards | 2022-2025 vs the yardage engine | Passing 13% under projection (103 QB-games, every season); receiving 11% under (weaker year to year) | Yes: x0.92 / x0.93 |
+| Rain at kickoff, NFL totals | 2014-2025 | Unders 58% (67 games) and 76% (63 games) in two eras vs 51% dry; passing yards 10% under | Yes, only within 6 hours of kickoff at 70%+ |
+| Snow | 2014-2025 | Flips between eras (tiny samples) | No |
+| NBA defense vs position (DVP) | 2024-25 and 2025-26, actual minutes held fixed | Helps points, rebounds, assists, but only at ~20% strength; nothing for threes or blocks | Yes, at tested strength |
+| NBA pace | same | Helps rebounds, assists, steals, turnovers | Yes |
+| NBA home / back-to-back per player | same | Mixed, sometimes worse | No (shown in the panel) |
+| NFL defense vs position (WR/TE/RB) | 2022-23 fit, 2024-25 test | Worse for WRs and RB receptions, flat elsewhere | No (shown, labeled) |
+
+Every NFL and NBA prop now shows an **Analytics** panel: usage (target/air-yards/snap/red-zone share in the NFL; FGA, 3PA,
+FTA, assists per 36 and the minutes trend in the NBA), efficiency, defense vs position with rank, pace, opponent run/pass
+defense, implied team points, home/away and back-to-back splits, recent meetings, consistency (std dev, range), and the line
+against his average and median ("line on the median" is flagged as the coin-flip zone).
+
+**News:** confirmed news goes in as an override (`--out`, `--minutes`, `--qb`, with `--source`); every override is logged in
+`logs/overrides.jsonl` with the verdict, so news-driven changes can be graded once there are enough of them.
+
 ## Your old NBA framework, tested on 29,622 player-games (2024-25 and 2025-26)
 
 | Idea | What the data says |

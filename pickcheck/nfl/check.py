@@ -68,6 +68,23 @@ class Context:
     """Everything needed to price one NFL game, built once."""
 
     def __init__(self, game_row, g_all):
+        from ..common import OVERRIDES, norm_name
+        self.qb_notes = []
+        if OVERRIDES.get("qb"):
+            game_row = game_row.copy(); g_all = g_all.copy()
+            pl = pd.read_parquet(path("nfl", "players.parquet"), columns=["gsis_id", "display_name", "position"])
+            pl = pl[pl.position == "QB"]
+            for t, nm in OVERRIDES["qb"].items():
+                side = "home" if t == game_row.home_team else "away" if t == game_row.away_team else None
+                hit = pl[pl.display_name.map(norm_name) == norm_name(nm)]
+                if side and len(hit):
+                    gid = hit.gsis_id.iloc[-1]
+                    game_row[f"{side}_qb_id"] = gid; game_row[f"{side}_qb_name"] = hit.display_name.iloc[-1]
+                    m = g_all.game_id == game_row.game_id
+                    g_all.loc[m, f"{side}_qb_id"] = gid; g_all.loc[m, f"{side}_qb_name"] = hit.display_name.iloc[-1]
+                    self.qb_notes.append(f"{t} starting QB set to {hit.display_name.iloc[-1]} from news (override)")
+                else:
+                    self.qb_notes.append(f"QB override '{t}={nm}' not applied: team not in this game or QB not found")
         self.r = game_row
         self.season = int(game_row.season)
         date = pd.Timestamp(game_row.date)
@@ -266,6 +283,8 @@ def check_game(market, team, line=None, side=None, opp=None, date=None):
         cond.append(("Weather adjustment", wnote))
     sec.append(("Conditions", cond))
     # ---- checks
+    for n in C.qb_notes:
+        checks.append(Check("warn", n))
     final = pd.notna(r.home_score)
     if final:
         checks.append(Check("warn", "This game is already final: this is what the data said before kickoff."))

@@ -82,6 +82,9 @@ class Context:
                 onoff = (onr - offr) * s["onm"] / (s["onm"] + G.P["k_onoff"])
                 name = recent[recent.pid == pid].athlete_display_name.iloc[-1]
                 status, why = self.inj.get((t, D.norm(name)), (None, ""))
+                from ..common import is_out
+                if is_out(name):
+                    status, why = "Out", "override from news"
                 if status in ("Out", "Doubtful"):
                     self.missing[t].append(dict(name=name, status=status, why=why, min=avg, onoff=onoff, value=onoff * avg / 48))
                 elif status in ("Questionable", "Probable"):

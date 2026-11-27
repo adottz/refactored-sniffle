@@ -316,7 +316,10 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     checks = []
     # injuries and context
     inj, not_in, src = injuries_for(gdate.date())
+    from ..common import OVERRIDES, is_out
     status = inj.get((team, D.norm(name)), (None, ""))
+    if is_out(name):
+        status = ("Out", "override from news")
     if status[0] in ("Out", "Doubtful"):
         checks.append(Check("fail", f"{name} is {status[0]} on the official injury report" + (f" ({status[1]})." if status[1] else ".")))
     elif status[0] == "Questionable":
@@ -335,7 +338,7 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
         if (gdate - pd.Timestamp(s["date"])).days > 21 or s["mn"] / s["md"] < G.P["rot_min"]:
             continue
         nm = E.last.loc[q].athlete_display_name if q in E.last.index else None
-        if nm and inj.get((team, D.norm(nm)), (None,))[0] in ("Out", "Doubtful"):
+        if nm and (inj.get((team, D.norm(nm)), (None,))[0] in ("Out", "Doubtful") or is_out(nm)):
             miss.append((nm, s["mn"] / s["md"]))
     miss_min = sum(m for _, m in miss)
     exp_margin = None
@@ -358,6 +361,9 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
         if miss_min:
             parts.append(f"teammates out {miss_min:.0f} min/g -> {b[1] * miss_min:+.1f}")
         notes.append("adjustment " + ", ".join(parts))
+    if OVERRIDES.get("minutes") is not None:
+        min_adj = float(OVERRIDES["minutes"]) - (rec["min_proj"] + E.K["min_bias"])
+        notes = [f"minutes set to {OVERRIDES['minutes']:g} from news (override)"]
     # matchup: defense vs position and pace, at the strengths that held up out of sample (calibration/nba_props.json "matchup")
     from . import analytics as A
     mw = cal.get("matchup", {})
@@ -400,7 +406,7 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
         (f"Chance {side} {line:g}", f"{w:.1%}" + (" (after calibration)" if ab else "")),
     ]
     if miss:
-        proj.append(("Teammates out (official report)", ", ".join(f"{n} {m:.0f} min/g" for n, m in miss)))
+        proj.append(("Teammates out (official report + news)", ", ".join(f"{n} {m:.0f} min/g" for n, m in miss)))
     mm = np.prod([rate_mult[k] for k in (COMBOS.get(stat) or [stat])]) ** (1 / len(COMBOS.get(stat) or [stat]))
     proj.insert(3, ("Matchup adjustment (DVP + pace)", f"x{mm:.3f} on the per-minute rate"))
     an = A.panel(E.d, pid, stat, line, side, team, opp, pr.pos, E.dvp_st, E.dvp_lg, pace_ratio, pace_exp, pace_team, mw, COMBOS, LABEL, E.tb, E.season)

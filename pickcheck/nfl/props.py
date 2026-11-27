@@ -124,6 +124,9 @@ def _yards(player, stat, side, line, date):
             ("Projection", f"mean {sm.mean():.1f}, median {np.median(sm):.0f}; 10th-90th percentile {np.percentile(sm, 10):.0f}-{np.percentile(sm, 90):.0f}"),
             (f"Chance {side} {line:g}", f"{w:.1%}")]
     checks = []
+    from ..common import is_out
+    if is_out(name):
+        checks.append(Check("fail", f"{name} is out per news (override)."))
     if nolines:
         checks.append(Check("warn", "No spread/total for this game in nflverse yet: volume assumes a neutral game."))
     tl = pg[(pg.season == S) & (pg.team == team)].week.max()

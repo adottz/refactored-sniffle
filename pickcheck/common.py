@@ -17,6 +17,21 @@ DATA = Path(os.environ.get("PICKCHECK_DATA", ROOT / "data"))
 CAL = Path(__file__).resolve().parent / "calibration"   # committed backtest summaries + calibration fits
 UA = {"User-Agent": "pickcheck/1.0 (personal sports research, non-commercial)"}
 
+# News overrides for the current run, set by the CLI (--out, --minutes, --qb): confirmed news turned into model inputs.
+OVERRIDES = dict(out=set(), out_raw=[], minutes=None, qb={})
+
+
+def norm_name(s):
+    import re as _re, unicodedata as _u
+    s = _u.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode()
+    s = _re.sub(r"(?:[\s,]+(?:jr|sr|ii|iii|iv|v)\.?)+\s*$", " ", s, flags=_re.I)
+    return _re.sub(r"[^a-z]", "", s.lower())
+
+
+def is_out(name):
+    return norm_name(name) in OVERRIDES["out"]
+
+
 # A pick gets YES only when the data gives it at least this chance to win (pushes excluded).
 YES_AT = float(os.environ.get("PICKCHECK_YES_AT", "0.60"))
 
