@@ -24,6 +24,13 @@ the data doesn't support.
 3. Reply with the VERDICT line first (YES/NO and the chance), then the sections that drove it:
    projection, the key team or player numbers, form, injuries/checks, and the "how this model has done" record.
    Keep the record table: it shows how often picks at that confidence actually won.
+   **Always explain WHY in plain words (owner's request), for YES and NO alike:**
+   - The deciding numbers: projection vs the line (how far apart), and the chance it hits.
+   - What pushed it up and what pulled it down (minutes/role, usage trend, matchup/DVP, pace, injuries and vacated
+     volume, weather, the tested adjustments), each with its size.
+   - Form context: hit rate vs this line (season / last 10 / last 5), median vs line, consistency.
+   - What would flip it (e.g. a teammate ruled out, a different line, a QB change) and the main risk.
+   - For a NO, say whether it's "close but short of 60%", "coin flip", or "the data leans the other way".
 4. Several picks: run each one and give a short verdict list first, then the details.
 5. If a run fails (player not found, no game, a data source down), say exactly what failed. Don't guess numbers.
 
