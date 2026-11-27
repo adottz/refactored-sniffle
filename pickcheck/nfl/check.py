@@ -50,8 +50,9 @@ def weather(home, gameday, gametime):
            f"&start_date={gameday}&end_date={gameday}")
     try:
         js = get_json(url, path("weather", f"nfl_{home}_{gameday}.json"), 2.0)
-    except Exception:
-        return None
+    except Exception as e:
+        return dict(error="forecast source refused the request today (Open-Meteo's free daily limit on the shared cloud address)"
+                    if "429" in str(e) else f"forecast request failed ({e.__class__.__name__})")
     h = js.get("hourly", {})
     times = h.get("time", [])
     want = f"{gameday}T{str(gametime)[:2]}:00"
@@ -256,7 +257,9 @@ def check_game(market, team, line=None, side=None, opp=None, date=None):
     cond = [("Roof", roof)]
     if roof in ("outdoors", "open", "unknown"):
         wx = weather(h, str(pd.Timestamp(r.date).date()), r.gametime)
-        if wx:
+        if wx and wx.get("error"):
+            cond.append(("Kickoff forecast", wx["error"]))
+        elif wx:
             cond.append(("Kickoff forecast (Open-Meteo)", f"{wx['temp']:.0f}°F, wind {wx['wind']:.0f} mph (gusts {wx['gust']:.0f}), {wx['pop']}% chance of rain"))
         else:
             cond.append(("Kickoff forecast", "not available yet (forecasts cover ~7 days)"))
