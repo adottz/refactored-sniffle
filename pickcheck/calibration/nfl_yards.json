@@ -1,0 +1,342 @@
+{
+ "passyd": {
+  "summary": "Walk-forward 2022-2025 (1,734 player-games, both sides counted) at a stand-in line = the player's average so far: Brier 0.228 vs 0.250 coin flip; median miss 59.6 vs 65.6 for his average. Book lines are sharper than averages, so treat hit rates as a ceiling.",
+  "bands": [
+   {
+    "lo": 0.0,
+    "hi": 0.4,
+    "n": 790,
+    "pred": 0.283,
+    "hit": 0.311
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.45,
+    "n": 415,
+    "pred": 0.427,
+    "hit": 0.414
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.5,
+    "n": 527,
+    "pred": 0.474,
+    "hit": 0.476
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.55,
+    "n": 530,
+    "pred": 0.526,
+    "hit": 0.525
+   },
+   {
+    "lo": 0.55,
+    "hi": 0.6,
+    "n": 414,
+    "pred": 0.573,
+    "hit": 0.582
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.65,
+    "n": 298,
+    "pred": 0.623,
+    "hit": 0.614
+   },
+   {
+    "lo": 0.65,
+    "hi": 0.7,
+    "n": 168,
+    "pred": 0.672,
+    "hit": 0.643
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 158,
+    "pred": 0.74,
+    "hit": 0.703
+   },
+   {
+    "lo": 0.8,
+    "hi": 1.0,
+    "n": 162,
+    "pred": 0.904,
+    "hit": 0.852
+   }
+  ]
+ },
+ "rec": {
+  "summary": "Walk-forward 2022-2025 (7,774 player-games, both sides counted) at a stand-in line = the player's average so far: Brier 0.231 vs 0.250 coin flip; median miss 1.7 vs 1.8 for his average. Book lines are sharper than averages, so treat hit rates as a ceiling.",
+  "bands": [
+   {
+    "lo": 0.0,
+    "hi": 0.4,
+    "n": 4243,
+    "pred": 0.32,
+    "hit": 0.329
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.45,
+    "n": 1801,
+    "pred": 0.424,
+    "hit": 0.436
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.5,
+    "n": 1722,
+    "pred": 0.475,
+    "hit": 0.496
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.55,
+    "n": 1730,
+    "pred": 0.525,
+    "hit": 0.503
+   },
+   {
+    "lo": 0.55,
+    "hi": 0.6,
+    "n": 1795,
+    "pred": 0.575,
+    "hit": 0.564
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.65,
+    "n": 1678,
+    "pred": 0.624,
+    "hit": 0.603
+   },
+   {
+    "lo": 0.65,
+    "hi": 0.7,
+    "n": 1231,
+    "pred": 0.672,
+    "hit": 0.682
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 1118,
+    "pred": 0.736,
+    "hit": 0.733
+   },
+   {
+    "lo": 0.8,
+    "hi": 1.0,
+    "n": 230,
+    "pred": 0.844,
+    "hit": 0.813
+   }
+  ]
+ },
+ "recyd": {
+  "summary": "Walk-forward 2022-2025 (7,774 player-games, both sides counted) at a stand-in line = the player's average so far: Brier 0.234 vs 0.250 coin flip; median miss 23.5 vs 24.9 for his average. Book lines are sharper than averages, so treat hit rates as a ceiling.",
+  "bands": [
+   {
+    "lo": 0.0,
+    "hi": 0.4,
+    "n": 4373,
+    "pred": 0.328,
+    "hit": 0.341
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.45,
+    "n": 1899,
+    "pred": 0.424,
+    "hit": 0.463
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.5,
+    "n": 1490,
+    "pred": 0.474,
+    "hit": 0.497
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.55,
+    "n": 1507,
+    "pred": 0.525,
+    "hit": 0.503
+   },
+   {
+    "lo": 0.55,
+    "hi": 0.6,
+    "n": 1895,
+    "pred": 0.576,
+    "hit": 0.536
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.65,
+    "n": 1903,
+    "pred": 0.624,
+    "hit": 0.612
+   },
+   {
+    "lo": 0.65,
+    "hi": 0.7,
+    "n": 1357,
+    "pred": 0.673,
+    "hit": 0.645
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 954,
+    "pred": 0.735,
+    "hit": 0.73
+   },
+   {
+    "lo": 0.8,
+    "hi": 1.0,
+    "n": 170,
+    "pred": 0.844,
+    "hit": 0.888
+   }
+  ]
+ },
+ "rushyd_QB": {
+  "summary": "Walk-forward 2022-2025 (1,034 player-games, both sides counted) at a stand-in line = the player's average so far: Brier 0.237 vs 0.250 coin flip; median miss 15.0 vs 15.9 for his average. Book lines are sharper than averages, so treat hit rates as a ceiling.",
+  "bands": [
+   {
+    "lo": 0.0,
+    "hi": 0.4,
+    "n": 633,
+    "pred": 0.313,
+    "hit": 0.363
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.45,
+    "n": 197,
+    "pred": 0.426,
+    "hit": 0.426
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.5,
+    "n": 203,
+    "pred": 0.475,
+    "hit": 0.468
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.55,
+    "n": 205,
+    "pred": 0.525,
+    "hit": 0.532
+   },
+   {
+    "lo": 0.55,
+    "hi": 0.6,
+    "n": 196,
+    "pred": 0.574,
+    "hit": 0.577
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.65,
+    "n": 227,
+    "pred": 0.624,
+    "hit": 0.59
+   },
+   {
+    "lo": 0.65,
+    "hi": 0.7,
+    "n": 188,
+    "pred": 0.674,
+    "hit": 0.617
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 172,
+    "pred": 0.739,
+    "hit": 0.669
+   },
+   {
+    "lo": 0.8,
+    "hi": 1.0,
+    "n": 47,
+    "pred": 0.852,
+    "hit": 0.809
+   }
+  ]
+ },
+ "rushyd_RB": {
+  "summary": "Walk-forward 2022-2025 (2,842 player-games, both sides counted) at a stand-in line = the player's average so far: Brier 0.239 vs 0.250 coin flip; median miss 25.6 vs 26.7 for his average. Book lines are sharper than averages, so treat hit rates as a ceiling.",
+  "bands": [
+   {
+    "lo": 0.0,
+    "hi": 0.4,
+    "n": 915,
+    "pred": 0.341,
+    "hit": 0.328
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.45,
+    "n": 920,
+    "pred": 0.427,
+    "hit": 0.433
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.5,
+    "n": 1007,
+    "pred": 0.475,
+    "hit": 0.478
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.55,
+    "n": 1007,
+    "pred": 0.525,
+    "hit": 0.522
+   },
+   {
+    "lo": 0.55,
+    "hi": 0.6,
+    "n": 920,
+    "pred": 0.573,
+    "hit": 0.567
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.65,
+    "n": 507,
+    "pred": 0.622,
+    "hit": 0.657
+   },
+   {
+    "lo": 0.65,
+    "hi": 0.7,
+    "n": 244,
+    "pred": 0.671,
+    "hit": 0.668
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 131,
+    "pred": 0.738,
+    "hit": 0.748
+   },
+   {
+    "lo": 0.8,
+    "hi": 1.0,
+    "n": 33,
+    "pred": 0.838,
+    "hit": 0.636
+   }
+  ]
+ }
+}
