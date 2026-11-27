@@ -9,6 +9,7 @@ import pandas as pd
 from ..common import Check, Verdict, get_json, load_cal, norm_cdf, path, today_et
 from . import data as D
 from . import game as G
+from . import weather as WX
 
 # home stadium (lat, lon) for the weather forecast at kickoff
 STADIUM = {
@@ -204,6 +205,13 @@ def check_game(market, team, line=None, side=None, opp=None, date=None):
         raise SystemExit(f"No NFL game found for {team}" + (f" vs {opp}" if opp else ""))
     C = Context(r, g)
     h, a = r.home_team, r.away_team
+    kick_ts = pd.Timestamp(f"{pd.Timestamp(r.date).date()} {r.gametime}").tz_localize("America/New_York")
+    roof_kind = WX.roof_type(h, r.roof)
+    wx = WX.forecast(h, kick_ts) if (roof_kind == "outdoors" and pd.isna(r.home_score)) else None
+    wshift, wnote = WX.total_shift(wx, roof_kind)
+    if wshift:
+        C.mu_t += wshift
+        C.tk, C.pt = G.total_dist(C.mu_t, C.sd_t, C.kw_t)
     kick = f"{pd.Timestamp(r.date):%a %b %-d} {dt.datetime.strptime(str(r.gametime), '%H:%M'):%-I:%M %p} ET"
     title = f"{a} @ {h}, {kick} (2026 Week {r.week})" if r.season == 2026 else f"{a} @ {h}, {kick} ({r.season} Week {r.week})"
     is_home = team == h
@@ -253,16 +261,9 @@ def check_game(market, team, line=None, side=None, opp=None, date=None):
     sec.append(("Last 4 games", [f"{a}: " + " | ".join(C.recent(a)), f"{h}: " + " | ".join(C.recent(h))]))
     inj_rows, inj = C.injuries()
     sec.append(("Injury report (nflverse, this week)", inj_rows))
-    roof = str(r.roof) if pd.notna(r.roof) else "unknown"
-    cond = [("Roof", roof)]
-    if roof in ("outdoors", "open", "unknown"):
-        wx = weather(h, str(pd.Timestamp(r.date).date()), r.gametime)
-        if wx and wx.get("error"):
-            cond.append(("Kickoff forecast", wx["error"]))
-        elif wx:
-            cond.append(("Kickoff forecast (Open-Meteo)", f"{wx['temp']:.0f}°F, wind {wx['wind']:.0f} mph (gusts {wx['gust']:.0f}), {wx['pop']}% chance of rain"))
-        else:
-            cond.append(("Kickoff forecast", "not available yet (forecasts cover ~7 days)"))
+    cond = [("Stadium", WX.describe(wx, roof_kind))]
+    if wnote:
+        cond.append(("Weather adjustment", wnote))
     sec.append(("Conditions", cond))
     # ---- checks
     final = pd.notna(r.home_score)

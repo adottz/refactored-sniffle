@@ -14,6 +14,7 @@ from ..nba.data import norm
 from . import data as ND
 from . import td as TD
 from . import yards as Y
+from . import weather as WX
 
 DATA = str(path("nfl", "x").parent)
 MK = {"rec_yds": "recyd", "rec": "rec", "rush_yds": "rushyd", "pass_yds": "passyd"}
@@ -92,6 +93,12 @@ def _yards(player, stat, side, line, date):
     if mk not in sims:
         raise SystemExit(f"{name} ({pos}) has no {LABEL[mk]} volume to project.")
     sm = sims[mk]
+    kick_ts = pd.Timestamp(f"{pd.Timestamp(gm.gameday).date()} {gm.gametime}").tz_localize("America/New_York")
+    roof_kind = WX.roof_type(gm.home_team, gm.roof)
+    wx = WX.forecast(gm.home_team, kick_ts) if roof_kind == "outdoors" else None
+    wf, wnote = WX.yards_factor(mk, wx, roof_kind)
+    if wf != 1.0:
+        sm = np.round(sm * wf)
     over, pu, under = float((sm > line).mean()), float((sm == line).mean()), float((sm < line).mean())
     pl_ = load_cal("nfl_yards_platt")
     grp = ("rushyd_QB" if pos == "QB" else "rushyd_RB") if mk == "rushyd" else mk
@@ -111,7 +118,9 @@ def _yards(player, stat, side, line, date):
             ("Efficiency", f"catch rate {r['catch']:.0%}, {r['ypr']:.1f} yds/catch" if mk in ("recyd", "rec") else f"{r['ypc']:.2f} yds/carry" if mk == "rushyd"
              else f"completion {r['comp']:.0%}, {r['ypcomp']:.1f} yds/completion"),
             (f"{opp} defense factor", f"x{r['o_def_ypt' if mk in ('recyd', 'rec') else 'o_def_ypc' if mk == 'rushyd' else 'o_def_ypa']:.2f} yards allowed vs league"),
-            ("Game script input", f"{team} spread {r['spread']:+g}, total {r['total']:g} (current line, nflverse)" if not nolines else "no line yet: neutral game assumed"),
+            ("Game script input", (f"{team} {-r['spread']:+g} (favored by {r['spread']:g})" if r['spread'] > 0 else f"{team} {-r['spread']:+g} (underdog by {-r['spread']:g})" if r['spread'] < 0 else f"{team} pick'em")
+             + f", total {r['total']:g} (current line, nflverse)" if not nolines else "no line yet: neutral game assumed"),
+            ("Weather", WX.describe(wx, roof_kind) + (f" | {wnote}" if wnote else "")),
             ("Projection", f"mean {sm.mean():.1f}, median {np.median(sm):.0f}; 10th-90th percentile {np.percentile(sm, 10):.0f}-{np.percentile(sm, 90):.0f}"),
             (f"Chance {side} {line:g}", f"{w:.1%}")]
     checks = []

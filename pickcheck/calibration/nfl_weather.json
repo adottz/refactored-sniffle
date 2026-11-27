@@ -1,0 +1,47 @@
+{
+ "source": "National Weather Service hourly forecast (api.weather.gov); backtests use actual kickoff wind from nflverse",
+ "totals": {
+  "band": "outdoor, 10-19 mph at kickoff",
+  "shift": -1.9,
+  "under_rate": 0.553,
+  "n": 1133,
+  "calm_under_rate": 0.479,
+  "n_calm": 2284,
+  "seasons": "2006-2025",
+  "test": "adding it improved out-of-sample predictions on windy games in 3 of 3 train/test splits (2016-20, 2021-25, 2018-25)"
+ },
+ "props": {
+  "threshold_mph": 15,
+  "passyd": {
+   "raw": 0.871,
+   "factor": 0.918,
+   "n_windy": 103,
+   "seasons": "2022-2025"
+  },
+  "recyd": {
+   "raw": 0.889,
+   "factor": 0.93,
+   "n_windy": 427,
+   "seasons": "2022-2025",
+   "note": "conservative: per-season effect 1.00, 0.94, 0.89, 0.79 (2022-2025)"
+  }
+ },
+ "rain": {
+  "rule": "rain at kickoff: counts only when the forecast is within 6 hours of kickoff at 70%+ chance of rain",
+  "totals": {
+   "shift": -3.0,
+   "under_rate_2014_19": 0.582,
+   "n_2014_19": 67,
+   "under_rate_2020_25": 0.762,
+   "n_2020_25": 63,
+   "dry_under_rate": 0.512,
+   "avg_vs_line": -4.1
+  },
+  "passyd": {
+   "raw": 0.903,
+   "factor": 0.95,
+   "n": 65,
+   "seasons": "2022-2025"
+  }
+ }
+}
