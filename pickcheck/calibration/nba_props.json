@@ -842,5 +842,72 @@
    ]
   },
   "better": "9/11"
+ },
+ "matchup": {
+  "note": "exponents on the position-defense (DVP) factor and the pace ratio; used only where they improved out-of-sample likelihood in both test seasons (2024-25, 2025-26)",
+  "pts": {
+   "dvp": 0.2,
+   "pace": 0.0,
+   "oos_gain_x1e4": [
+    -3.15,
+    8.88
+   ],
+   "used": true,
+   "note": "DVP only: DVP alone improved both test seasons (+2.2, +8.6); the joint fit with pace failed 2024-25"
+  },
+  "reb": {
+   "dvp": 0.206,
+   "pace": 0.391,
+   "oos_gain_x1e4": [
+    0.5,
+    5.71
+   ],
+   "used": true
+  },
+  "ast": {
+   "dvp": 0.167,
+   "pace": 0.731,
+   "oos_gain_x1e4": [
+    1.39,
+    6.19
+   ],
+   "used": true
+  },
+  "fg3": {
+   "dvp": 0.0,
+   "pace": 0.0,
+   "oos_gain_x1e4": [
+    0.16,
+    -1.51
+   ],
+   "used": false
+  },
+  "stl": {
+   "dvp": 0.021,
+   "pace": 1.135,
+   "oos_gain_x1e4": [
+    0.66,
+    0.93
+   ],
+   "used": true
+  },
+  "blk": {
+   "dvp": 0.0,
+   "pace": 0.0,
+   "oos_gain_x1e4": [
+    -0.11,
+    0.64
+   ],
+   "used": false
+  },
+  "tov": {
+   "dvp": 0.075,
+   "pace": 0.26,
+   "oos_gain_x1e4": [
+    0.06,
+    0.33
+   ],
+   "used": true
+  }
  }
 }

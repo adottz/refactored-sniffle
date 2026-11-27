@@ -252,6 +252,11 @@ class Engine:
         self.season = y
         last = self.d[self.d.played].sort_values("date").groupby("pid").tail(1).set_index("pid")
         self.last = last
+        from . import analytics as A
+        self.dvp_rows, self.dvp_st, self.dvp_lg = A.dvp_walk(self.d)
+        tb = D.team_box([y - 1, y])
+        self.tb = tb[tb.date < self.date]
+        _, self.pace_st, self.pace_L = A.pace_walk(self.tb)
 
     def find_player(self, name):
         key = D.norm(name)
@@ -353,7 +358,15 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
         if miss_min:
             parts.append(f"teammates out {miss_min:.0f} min/g -> {b[1] * miss_min:+.1f}")
         notes.append("adjustment " + ", ".join(parts))
-    rate_mult = None
+    # matchup: defense vs position and pace, at the strengths that held up out of sample (calibration/nba_props.json "matchup")
+    from . import analytics as A
+    mw = cal.get("matchup", {})
+    dv = A.dvp_live(E.dvp_st, E.dvp_lg, opp, pr.pos)
+    lgp = E.pace_L["s"] / E.pace_L["n"] if E.pace_L["n"] else 99.0
+    pt = lambda t: ((E.pace_st[t]["s"] + 10 * lgp) / (E.pace_st[t]["n"] + 10)) if t in E.pace_st else lgp
+    pace_team, pace_exp = pt(team), pt(team) + pt(opp) - lgp
+    pace_ratio = pace_exp / pace_team
+    rate_mult = {k: float(dv[k] ** mw.get(k, {}).get("dvp", 0.0) * pace_ratio ** mw.get(k, {}).get("pace", 0.0)) for k in STATS}
     rng = np.random.default_rng(11)
     sims, mins = simulate(rec, E.K, rng, nsim, min_adj, rate_mult)
     sm = sims[stat]
@@ -382,14 +395,17 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     proj = [
         ("Projected minutes", f"{rec['min_proj'] + E.K['min_bias'] + min_adj:.1f} (recent-weighted {rec['min_proj']:.1f}" + (", " + "; ".join(notes) if notes else "") + f"; typical miss ±{E.K['min_sd']:.1f})"),
         (f"Rate per 36 min", f"{rate36:.1f} {LABEL[stat]} (shrunk toward the {rec['pos']} average)"),
-        (f"Opponent factor ({opp})", f"x{fac:.2f}: {opp} allows {abs(fac - 1):.0%} {'more' if fac >= 1 else 'less'} than average" + (f" (rank {rk} of 30 most allowed)" if rk else "")),
+        (f"Opponent factor, all positions ({opp})", f"x{fac:.2f}: {opp} allows {abs(fac - 1):.0%} {'more' if fac >= 1 else 'less'} than average" + (f" (rank {rk} of 30 most allowed)" if rk else "")),
         ("Projection", f"mean {sm.mean():.1f}, median {np.median(sm):g}; 10th-90th percentile {np.percentile(sm, 10):g}-{np.percentile(sm, 90):g}"),
         (f"Chance {side} {line:g}", f"{w:.1%}" + (" (after calibration)" if ab else "")),
     ]
     if miss:
         proj.append(("Teammates out (official report)", ", ".join(f"{n} {m:.0f} min/g" for n, m in miss)))
+    mm = np.prod([rate_mult[k] for k in (COMBOS.get(stat) or [stat])]) ** (1 / len(COMBOS.get(stat) or [stat]))
+    proj.insert(3, ("Matchup adjustment (DVP + pace)", f"x{mm:.3f} on the per-minute rate"))
+    an = A.panel(E.d, pid, stat, line, side, team, opp, pr.pos, E.dvp_st, E.dvp_lg, pace_ratio, pace_exp, pace_team, mw, COMBOS, LABEL, E.tb, E.season)
     sec = [("Player", [("Name", f"{name} ({team}, {pr.pos})"), ("Status", status[0] or "not on the injury report")]),
-           ("Form", form), ("Last 10 games", log), ("Model", proj)]
+           ("Form", form), ("Last 10 games", log), ("Analytics", an), ("Model", proj)]
     if src:
         sec.append(("Injury source", [("Report", f"official NBA injury report {src}")]))
     c = (cal.get("stats", {}) or {}).get(stat, {})
