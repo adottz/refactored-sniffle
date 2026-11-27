@@ -1,0 +1,16 @@
+{
+ "delta": 0.99,
+ "carry": 0.25,
+ "k_team": 300,
+ "a_off": 0.7,
+ "a_def": 1.0,
+ "delta_g": 0.995,
+ "carry_g": 1.0,
+ "k_g": 160,
+ "g_weight": 1.0,
+ "home": 0.035,
+ "tie_rho": 0.15,
+ "ot_home": 0.55,
+ "ot_k": 1.0,
+ "b2b": 0.12
+}

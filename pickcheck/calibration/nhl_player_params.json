@@ -1,0 +1,14 @@
+{
+ "delta": 0.985,
+ "carry": 0.7,
+ "delta_toi": 0.75,
+ "carry_toi": 0.5,
+ "k_min": 400,
+ "a": 0.6,
+ "k_sog": 100.0,
+ "w_fast": 0.7,
+ "exit_frac": 0.5,
+ "delta_toi_slow": 0.95,
+ "model": "fin",
+ "k_f": 15
+}
