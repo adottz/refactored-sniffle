@@ -1,0 +1,162 @@
+[
+ {
+  "idea": "QB change (new starter vs last game)",
+  "market": "passyd",
+  "gain_a": 6.65,
+  "gain_b": 13.57,
+  "b_a": -0.286,
+  "b_b": -0.205,
+  "n": 1734,
+  "passes": true
+ },
+ {
+  "idea": "QB change (new starter vs last game)",
+  "market": "recyd",
+  "gain_a": -1.42,
+  "gain_b": -0.64,
+  "b_a": 0.071,
+  "b_b": -0.02,
+  "n": 7774,
+  "passes": false
+ },
+ {
+  "idea": "QB change (new starter vs last game)",
+  "market": "rec",
+  "gain_a": -0.94,
+  "gain_b": -2.4,
+  "b_a": 0.054,
+  "b_b": -0.087,
+  "n": 7774,
+  "passes": false
+ },
+ {
+  "idea": "Cold (under 35F, outdoors)",
+  "market": "passyd",
+  "gain_a": 6.14,
+  "gain_b": -0.6,
+  "b_a": -0.053,
+  "b_b": -0.095,
+  "n": 1734,
+  "passes": false
+ },
+ {
+  "idea": "Cold (under 35F, outdoors)",
+  "market": "recyd",
+  "gain_a": -3.44,
+  "gain_b": -1.35,
+  "b_a": 0.102,
+  "b_b": -0.053,
+  "n": 7774,
+  "passes": false
+ },
+ {
+  "idea": "Cold (under 35F, outdoors)",
+  "market": "rushyd",
+  "gain_a": 1.23,
+  "gain_b": -2.77,
+  "b_a": 0.019,
+  "b_b": 0.149,
+  "n": 3876,
+  "passes": false
+ },
+ {
+  "idea": "Indoor game",
+  "market": "passyd",
+  "gain_a": 4.24,
+  "gain_b": 5.93,
+  "b_a": 0.042,
+  "b_b": 0.037,
+  "n": 1734,
+  "passes": true
+ },
+ {
+  "idea": "Indoor game",
+  "market": "recyd",
+  "gain_a": 1.81,
+  "gain_b": 6.66,
+  "b_a": 0.114,
+  "b_b": 0.068,
+  "n": 7774,
+  "passes": true
+ },
+ {
+  "idea": "Divisional game",
+  "market": "passyd",
+  "gain_a": -0.07,
+  "gain_b": 0.41,
+  "b_a": 0.014,
+  "b_b": 0.006,
+  "n": 1734,
+  "passes": false
+ },
+ {
+  "idea": "Divisional game",
+  "market": "recyd",
+  "gain_a": 1.01,
+  "gain_b": -4.68,
+  "b_a": 0.008,
+  "b_b": 0.088,
+  "n": 7774,
+  "passes": false
+ },
+ {
+  "idea": "Divisional game",
+  "market": "rushyd",
+  "gain_a": -1.51,
+  "gain_b": -0.17,
+  "b_a": -0.033,
+  "b_b": 0.003,
+  "n": 3876,
+  "passes": false
+ },
+ {
+  "idea": "Prime time (7 PM+ kickoff)",
+  "market": "passyd",
+  "gain_a": -0.02,
+  "gain_b": -6.04,
+  "b_a": -0.0,
+  "b_b": 0.048,
+  "n": 1734,
+  "passes": false
+ },
+ {
+  "idea": "Prime time (7 PM+ kickoff)",
+  "market": "recyd",
+  "gain_a": 1.03,
+  "gain_b": -0.28,
+  "b_a": 0.024,
+  "b_b": 0.054,
+  "n": 7774,
+  "passes": false
+ },
+ {
+  "idea": "Prime time (7 PM+ kickoff)",
+  "market": "rushyd",
+  "gain_a": 2.39,
+  "gain_b": 3.67,
+  "b_a": 0.087,
+  "b_b": 0.069,
+  "n": 3876,
+  "passes": true
+ },
+ {
+  "idea": "Opponent big pass plays allowed (20+)",
+  "market": "passyd",
+  "gain_a": 8.64,
+  "gain_b": -0.3,
+  "b_a": -0.093,
+  "b_b": -0.187,
+  "n": 1604,
+  "passes": false
+ },
+ {
+  "idea": "Opponent big pass plays allowed (20+)",
+  "market": "recyd",
+  "gain_a": -3.07,
+  "gain_b": -0.99,
+  "b_a": -0.173,
+  "b_b": 0.043,
+  "n": 7096,
+  "passes": false
+ }
+]

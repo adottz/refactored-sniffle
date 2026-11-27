@@ -1,0 +1,72 @@
+[
+ {
+  "idea": "Opponent defensive backs out (injury report)",
+  "market": "passyd",
+  "gain_a": 0.12,
+  "gain_b": -0.08,
+  "b_a": 0.002,
+  "b_b": 0.006,
+  "n": 1734,
+  "passes": false
+ },
+ {
+  "idea": "Opponent defensive backs out (injury report)",
+  "market": "recyd",
+  "gain_a": 1.21,
+  "gain_b": -1.8,
+  "b_a": 0.008,
+  "b_b": 0.042,
+  "n": 7774,
+  "passes": false
+ },
+ {
+  "idea": "Opponent defensive backs out (injury report)",
+  "market": "rec",
+  "gain_a": 0.55,
+  "gain_b": 1.21,
+  "b_a": 0.029,
+  "b_b": 0.023,
+  "n": 7774,
+  "passes": true
+ },
+ {
+  "idea": "Opponent pass rushers out (injury report)",
+  "market": "passyd",
+  "gain_a": -2.47,
+  "gain_b": 0.05,
+  "b_a": 0.026,
+  "b_b": 0.0,
+  "n": 1734,
+  "passes": false
+ },
+ {
+  "idea": "Own offensive linemen out (injury report)",
+  "market": "passyd",
+  "gain_a": -12.67,
+  "gain_b": -8.65,
+  "b_a": 0.039,
+  "b_b": -0.018,
+  "n": 1734,
+  "passes": false
+ },
+ {
+  "idea": "Own offensive linemen out (injury report)",
+  "market": "rushyd",
+  "gain_a": 0.33,
+  "gain_b": -0.43,
+  "b_a": 0.004,
+  "b_b": 0.027,
+  "n": 3876,
+  "passes": false
+ },
+ {
+  "idea": "QB's top targets out (vacated targets)",
+  "market": "passyd",
+  "gain_a": 1.89,
+  "gain_b": 4.8,
+  "b_a": -0.159,
+  "b_b": -0.092,
+  "n": 1734,
+  "passes": true
+ }
+]

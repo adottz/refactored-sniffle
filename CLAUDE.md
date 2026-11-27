@@ -34,6 +34,7 @@ the data doesn't support.
   rain counts only within 6 hours of kickoff. All tested on past seasons (README).
 - DVP: used for NBA rebounds/assists/points/steals/turnovers at the tested strengths; NFL position DVP is display-only
   (it made out-of-sample predictions worse).
+- Research round (Nov 27, 2026): 15 extra prop features live (README table); scripts in research/ rerun every test.
 - YES needs 60%+ (env `PICKCHECK_YES_AT` changes it; only change it if the owner asks).
 - Game markets blend the model with the book's line using backtested weights: the backtests showed the line is the
   best single predictor in every sport. Say so plainly if asked why a spread came out 50/50.

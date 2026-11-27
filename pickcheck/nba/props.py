@@ -342,6 +342,7 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
             miss.append((nm, s["mn"] / s["md"]))
     miss_min = sum(m for _, m in miss)
     exp_margin = None
+    Cx = None
     try:
         from .check import Context
         Cx = Context(g)
@@ -351,16 +352,40 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     notes = []
     starter = bool(E.pst[pid]["ls"])
     min_adj = 0.0
-    if adj.get("use"):
+    from . import features as XF
+    xm = (cal.get("extra") or {}).get("minutes")
+    mflags = {}
+    if xm:
+        # joint minutes model (research/nba_tests7.py): validated drop-one on minutes error in both directions
+        back1, back2, role_up, role_down = XF.minutes_flags(E.d, E.tb, pid, team, gdate)
+        P_ = E.d[(E.d.pid == pid) & E.d.played].sort_values("date")
+        blow_dev = 0.0
+        if len(P_) >= 5:
+            lg_ = P_.iloc[-1]
+            tm_ = E.tb[(E.tb.game_id == lg_.game_id) & (E.tb.team == team)]
+            if len(tm_) and abs(float(tm_.margin.iloc[0])) >= 20:
+                blow_dev = float(lg_["min"] - P_["min"].iloc[-11:-1].mean())
+        feats = dict(st=float(starter), absm=abs(exp_margin) if exp_margin is not None else 0.0, miss_min=miss_min, back1=back1, back2=back2,
+                     role_up=role_up, role_down=role_down, blow_dev=blow_dev)
+        pred = xm["const"] + sum(c * feats[k] for k, c in zip(xm["cols"], xm["coef"]))
+        min_adj = pred - E.K["min_bias"]
+        mflags = feats
+        parts = []
+        if exp_margin is not None:
+            parts.append(f"expected margin {exp_margin:+.1f}")
+        if miss_min:
+            parts.append(f"teammates out {miss_min:.0f} min/g -> {xm['coef'][xm['cols'].index('miss_min')] * miss_min:+.1f}")
+        for k, lab in (("back1", "first game back after 3+ missed games"), ("back2", "second game back"), ("role_up", "moved into the starting lineup"),
+                       ("role_down", "moved to the bench")):
+            if feats[k]:
+                parts.append(f"{lab} {xm['coef'][xm['cols'].index(k)]:+.1f}")
+        if blow_dev:
+            parts.append(f"last game a blowout ({blow_dev:+.0f} min vs his average) -> {xm['coef'][xm['cols'].index('blow_dev')] * blow_dev:+.1f}")
+        notes.append("adjustment " + (", ".join(parts) if parts else "none beyond the baseline") + f" (net {pred:+.1f})")
+    elif adj.get("use"):
         absm = abs(exp_margin) if exp_margin is not None else np.nan
         min_adj = minutes_adj(adj["coefs"], starter, absm, miss_min)
-        b = adj["coefs"]["starter" if starter else "bench"]
-        parts = [f"{'starter' if starter else 'bench'} baseline {b[2]:+.1f}"]
-        if exp_margin is not None:
-            parts.append(f"expected margin {exp_margin:+.1f} -> {b[0] * absm:+.1f}")
-        if miss_min:
-            parts.append(f"teammates out {miss_min:.0f} min/g -> {b[1] * miss_min:+.1f}")
-        notes.append("adjustment " + ", ".join(parts))
+        notes.append(f"adjustment {min_adj:+.1f}")
     if OVERRIDES.get("minutes") is not None:
         min_adj = float(OVERRIDES["minutes"]) - (rec["min_proj"] + E.K["min_bias"])
         notes = [f"minutes set to {OVERRIDES['minutes']:g} from news (override)"]
@@ -373,8 +398,34 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     pace_team, pace_exp = pt(team), pt(team) + pt(opp) - lgp
     pace_ratio = pace_exp / pace_team
     rate_mult = {k: float(dv[k] ** mw.get(k, {}).get("dvp", 0.0) * pace_ratio ** mw.get(k, {}).get("pace", 0.0)) for k in STATS}
+    # extra rate features that survived the joint out-of-sample test (research/nba_joint.py)
+    xr = (cal.get("extra") or {}).get("rate", {})
+    P_ = E.d[(E.d.pid == pid) & E.d.played].sort_values("date")
+    def trend(col):
+        v = pd.to_numeric(P_[col], errors="coerce").fillna(0)
+        m = P_["min"]
+        if len(P_) < 10:
+            return 1.0
+        r5 = v.tail(5).sum() / max(m.tail(5).sum(), 1); r25 = v.tail(25).sum() / max(m.tail(25).sum(), 1)
+        return r5 / r25 if r25 > 0 else 1.0
+    opp_missing = sum(x["value"] for x in Cx.missing.get(opp, [])) if "Cx" in dir() and Cx is not None else 0.0
+    xvals = {"pts": {"vt_fga": trend("field_goals_attempted"), "opp_missing": float(np.exp(opp_missing))},
+             "fg3": {"vt_3pa": trend("three_point_field_goals_attempted")},
+             "ast": {"l5": (XF.last5_rate(E.d, pid, "ast") / rec["rate_ast"]) if rec["rate_ast"] > 0 else 1.0},
+             "reb": {"opp_missing": float(np.exp(opp_missing))}}
+    xnotes = []
+    for k, keep in ((k, v.get("keep", {})) for k, v in xr.items()):
+        for f_, b_ in keep.items():
+            val = xvals.get(k, {}).get(f_, 1.0)
+            if val is None or not np.isfinite(val) or val <= 0:
+                continue
+            m_ = float(val ** b_)
+            rate_mult[k] *= m_
+            if abs(m_ - 1) >= 0.005 and k in (COMBOS.get(stat) or [stat]):
+                xnotes.append(f"{k} x{m_:.3f} ({ {'vt_fga': 'shot-attempt trend', 'vt_3pa': '3PA trend', 'l5': 'recent assist form', 'opp_missing': 'depleted opponent'}[f_]})")
+    K2 = dict(E.K, min_sd=XF.player_min_sd(E.d, pid, E.K["min_sd"]))
     rng = np.random.default_rng(11)
-    sims, mins = simulate(rec, E.K, rng, nsim, min_adj, rate_mult)
+    sims, mins = simulate(rec, K2, rng, nsim, min_adj, rate_mult)
     sm = sims[stat]
     over = float((sm > line).mean()); push = float((sm == line).mean()); under = float((sm < line).mean())
     ab = (cal.get("stats", {}).get(stat) or {}).get("platt")
@@ -399,7 +450,7 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     allow = {t: np.mean([((s[k] + P["k_opp"] * lgk[k]) / (s["n"] + P["k_opp"])) / lgk[k] for k in (COMBOS.get(stat) or [stat])]) for t, s in E.ost.items() if s["n"] > 0}
     rk = sorted(allow, key=lambda t: -allow[t]).index(opp) + 1 if opp in allow else None
     proj = [
-        ("Projected minutes", f"{rec['min_proj'] + E.K['min_bias'] + min_adj:.1f} (recent-weighted {rec['min_proj']:.1f}" + (", " + "; ".join(notes) if notes else "") + f"; typical miss ±{E.K['min_sd']:.1f})"),
+        ("Projected minutes", f"{rec['min_proj'] + E.K['min_bias'] + min_adj:.1f} (recent-weighted {rec['min_proj']:.1f}" + (", " + "; ".join(notes) if notes else "") + f"; his typical miss ±{K2['min_sd']:.1f})"),
         (f"Rate per 36 min", f"{rate36:.1f} {LABEL[stat]} (shrunk toward the {rec['pos']} average)"),
         (f"Opponent factor, all positions ({opp})", f"x{fac:.2f}: {opp} allows {abs(fac - 1):.0%} {'more' if fac >= 1 else 'less'} than average" + (f" (rank {rk} of 30 most allowed)" if rk else "")),
         ("Projection", f"mean {sm.mean():.1f}, median {np.median(sm):g}; 10th-90th percentile {np.percentile(sm, 10):g}-{np.percentile(sm, 90):g}"),
@@ -408,7 +459,7 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     if miss:
         proj.append(("Teammates out (official report + news)", ", ".join(f"{n} {m:.0f} min/g" for n, m in miss)))
     mm = np.prod([rate_mult[k] for k in (COMBOS.get(stat) or [stat])]) ** (1 / len(COMBOS.get(stat) or [stat]))
-    proj.insert(3, ("Matchup adjustment (DVP + pace)", f"x{mm:.3f} on the per-minute rate"))
+    proj.insert(3, ("Rate adjustments (tested)", f"x{mm:.3f} on the per-minute rate: DVP + pace" + (", " + ", ".join(xnotes) if xnotes else "")))
     an = A.panel(E.d, pid, stat, line, side, team, opp, pr.pos, E.dvp_st, E.dvp_lg, pace_ratio, pace_exp, pace_team, mw, COMBOS, LABEL, E.tb, E.season)
     sec = [("Player", [("Name", f"{name} ({team}, {pr.pos})"), ("Status", status[0] or "not on the injury report")]),
            ("Form", form), ("Last 10 games", log), ("Analytics", an), ("Model", proj)]

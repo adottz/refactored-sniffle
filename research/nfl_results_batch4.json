@@ -1,0 +1,62 @@
+[
+ {
+  "idea": "Opponent pass EPA allowed per dropback",
+  "market": "passyd",
+  "gain_a": 2.69,
+  "gain_b": 0.16,
+  "b_a": -0.046,
+  "b_b": -0.091,
+  "n": 1727,
+  "passes": false
+ },
+ {
+  "idea": "Opponent pass EPA allowed per dropback",
+  "market": "recyd",
+  "gain_a": -4.56,
+  "gain_b": -4.98,
+  "b_a": -0.128,
+  "b_b": 0.132,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Opponent pass EPA allowed per dropback",
+  "market": "rec",
+  "gain_a": -0.59,
+  "gain_b": 0.22,
+  "b_a": 0.12,
+  "b_b": 0.044,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Opponent rush EPA allowed per carry",
+  "market": "rushyd",
+  "gain_a": -1.79,
+  "gain_b": -2.11,
+  "b_a": 0.07,
+  "b_b": -0.147,
+  "n": 3852,
+  "passes": false
+ },
+ {
+  "idea": "Receiver drop rate so far (FTN)",
+  "market": "rec",
+  "gain_a": 0.69,
+  "gain_b": 1.11,
+  "b_a": -0.222,
+  "b_b": -0.184,
+  "n": 7466,
+  "passes": true
+ },
+ {
+  "idea": "Receiver drop rate so far (FTN)",
+  "market": "recyd",
+  "gain_a": 0.58,
+  "gain_b": 1.09,
+  "b_a": -0.141,
+  "b_b": -0.099,
+  "n": 7466,
+  "passes": true
+ }
+]

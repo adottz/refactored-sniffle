@@ -1,0 +1,56 @@
+[
+ {
+  "idea": "Threes = attempts x shrunk make rate (decomposition)",
+  "stat": "fg3",
+  "gains": [
+   -203.47,
+   -176.24
+  ],
+  "passes": "False"
+ },
+ {
+  "idea": "Vacated shots (teammates out, share of team FGA)",
+  "stat": "pts",
+  "gains": [
+   4.17,
+   -2.77
+  ],
+  "passes": "False"
+ },
+ {
+  "idea": "Vacated shots (teammates out, share of team FGA)",
+  "stat": "fg3",
+  "gains": [
+   -0.73,
+   1.71
+  ],
+  "passes": "False"
+ },
+ {
+  "idea": "Vacated shots (teammates out, share of team FGA)",
+  "stat": "ast",
+  "gains": [
+   1.86,
+   -0.42
+  ],
+  "passes": "False"
+ },
+ {
+  "idea": "3rd game in 4 nights",
+  "stat": "pts",
+  "gains": [
+   0.58,
+   -1.93
+  ],
+  "passes": "False"
+ },
+ {
+  "idea": "3rd game in 4 nights",
+  "stat": "reb",
+  "gains": [
+   -2.57,
+   -2.97
+  ],
+  "passes": "False"
+ }
+]

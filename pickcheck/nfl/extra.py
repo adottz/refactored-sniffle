@@ -1,0 +1,107 @@
+"""NFL prop features that survived the joint out-of-sample test (research/nfl_tests.py, research/nfl_joint.py):
+  receiving yards / receptions: snap-share trend (last 2 games vs season), vacated targets (regulars out this week)
+  rushing yards:                snap-share trend, vacated carries (backs with 20%+ of carries out)
+  passing yards:                opponent blitz rate, team play-action rate, QB change (new starter vs last game), team no-huddle rate
+Each scales the yardage engine's simulated distribution by feature^strength, strengths in calibration/nfl_extra.json."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from ..common import download, is_out, load_cal, path
+from . import data as ND
+
+
+def _weekly(S):
+    p = path("nfl", f"stats_player_week_{S}.parquet")
+    W = pd.read_parquet(p, columns=["player_id", "player_display_name", "season", "week", "season_type", "team", "targets", "carries"])
+    return W[W.season_type == "REG"]
+
+
+def _ftn(S):
+    try:
+        p = download(f"{ND.BASE}/ftn_charting/ftn_charting_{S}.parquet", path("nfl", f"ftn_charting_{S}.parquet"), 12.0 if S >= ND.current_season() else None)
+        f = pd.read_parquet(p, columns=["nflverse_game_id", "nflverse_play_id", "week", "n_blitzers", "is_play_action", "is_no_huddle"])
+        d = pd.read_parquet(path("nfl", f"pbp_{S}.parquet"), columns=["game_id", "play_id", "week", "season_type", "posteam", "defteam", "qb_dropback", "play_type"])
+        d = d[(d.season_type == "REG") & d.play_type.isin(["pass", "run"])]
+        return d.merge(f.drop(columns="week").rename(columns={"nflverse_game_id": "game_id", "nflverse_play_id": "play_id"}), on=["game_id", "play_id"], how="inner")
+    except Exception:
+        return None
+
+
+def features(pid, name, team, opp, S, Wk, gm, g_all):
+    cal = load_cal("nfl_extra"); means = cal.get("means", {})
+    out, notes = {}, []
+    W = _weekly(S)
+    before = W[W.week < Wk]
+    # snap-share trend
+    try:
+        pl = pd.read_parquet(path("nfl", "players.parquet"), columns=["gsis_id", "pfr_id"])
+        pfr = pl.loc[pl.gsis_id == pid, "pfr_id"].dropna()
+        sn = pd.read_parquet(path("nfl", f"snap_counts_{S}.parquet"), columns=["pfr_player_id", "week", "game_type", "offense_pct"])
+        sn = sn[(sn.pfr_player_id == pfr.iloc[0]) & (sn.game_type == "REG") & (sn.week < Wk)].sort_values("week") if len(pfr) else sn.iloc[0:0]
+        if len(sn) >= 3:
+            out["f_snap"] = float(sn.tail(2).offense_pct.mean() / sn.offense_pct.mean())
+            notes.append(f"snap share last 2 {sn.tail(2).offense_pct.mean():.0%} vs season {sn.offense_pct.mean():.0%}")
+    except Exception:
+        pass
+    # vacated targets / carries: regulars listed Out or Doubtful this week (or out per news override)
+    inj = ND.injuries(S)
+    outs = set()
+    if not inj.empty:
+        x = inj[(inj.week == Wk) & (inj.team == team) & inj.report_status.isin(["Out", "Doubtful"])]
+        outs = set(x.full_name)
+    tb = before[before.team == team]
+    for kind, col, thr in (("f_vac", "targets", 0.12), ("f_vac_car", "carries", 0.20)):
+        tot = tb.groupby("week")[col].transform("sum").replace(0, np.nan)
+        sh = (tb[col] / tot).groupby(tb.player_id).mean(); cnt = tb.groupby("player_id").size()
+        nm = tb.drop_duplicates("player_id").set_index("player_id").player_display_name
+        regs = [p for p in sh[(sh >= thr) & (cnt >= 2)].index if p != pid]
+        gone = [p for p in regs if nm.get(p) in outs or is_out(nm.get(p, ""))]
+        v = float(sh[gone].sum()) if gone else 0.0
+        out[kind] = 1.0 + v
+        if gone:
+            notes.append(f"{'targets' if col == 'targets' else 'carries'} vacated {v:.0%} ({', '.join(nm[p] for p in gone)})")
+    # QB change: the game's listed starter vs the team's starter last game
+    side = "home" if gm.home_team == team else "away"
+    prev = g_all[((g_all.home_team == team) | (g_all.away_team == team)) & (g_all.date < pd.Timestamp(gm.gameday)) & g_all.home_score.notna()].sort_values("date")
+    if len(prev) and pd.notna(gm[f"{side}_qb_id"]):
+        pr = prev.iloc[-1]; pq = pr.home_qb_id if pr.home_team == team else pr.away_qb_id
+        out["f_qbchg"] = float(np.exp(float(pq != gm[f"{side}_qb_id"])))
+        if pq != gm[f"{side}_qb_id"]:
+            notes.append(f"QB change: {gm[f'{side}_qb_name']} starts after {pr.home_qb_name if pr.home_team == team else pr.away_qb_name} started last game")
+    # FTN tendencies (season to date)
+    j = _ftn(S)
+    if j is not None:
+        j = j[j.week < Wk]
+        db = j[j.qb_dropback == 1]
+        ob = db[db.defteam == opp]
+        if ob.game_id.nunique() >= 2:
+            br = float((ob.n_blitzers > 0).mean()); out["f_blitz"] = float(np.exp(br - means.get("blitz", 0.276)))
+            notes.append(f"{opp} blitz rate {br:.0%} (league {means.get('blitz', 0.276):.0%})")
+        td = db[db.posteam == team]
+        if td.game_id.nunique() >= 2:
+            pa = float(td.is_play_action.mean()); out["f_pa"] = float(np.exp((pa - means.get("pa", 0.225)) * 2))
+            notes.append(f"{team} play-action rate {pa:.0%} (league {means.get('pa', 0.225):.0%})")
+        ta = j[j.posteam == team]
+        if ta.game_id.nunique() >= 2:
+            nh = float(ta.is_no_huddle.mean()); out["f_nohuddle_pre"] = float(np.exp((nh - means.get("nohuddle", 0.087)) * 5))
+            notes.append(f"{team} no-huddle rate {nh:.0%} (league {means.get('nohuddle', 0.087):.0%})")
+    return out, notes
+
+
+def factor(mk, feats):
+    keep = (load_cal("nfl_extra").get(mk) or {}).get("keep", {})
+    f, used = 1.0, []
+    for k, b in keep.items():
+        v = feats.get(k)
+        if v is None or not np.isfinite(v) or v <= 0:
+            continue
+        m = v ** b
+        f *= m
+        used.append((k, m))
+    return f, used
+
+
+LABEL = {"f_snap": "snap trend", "f_vac": "vacated targets", "f_vac_car": "vacated carries", "f_blitz": "opponent blitz rate",
+         "f_pa": "play-action rate", "f_qbchg": "QB change", "f_nohuddle_pre": "no-huddle rate"}

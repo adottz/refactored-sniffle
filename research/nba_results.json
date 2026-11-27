@@ -1,0 +1,218 @@
+{
+ "rate_tests": [
+  {
+   "idea": "Opponent 3PA allowed",
+   "stat": "fg3",
+   "gain_2025": 2.81,
+   "gain_2026": 0.15,
+   "strength": 0.481,
+   "passes": true
+  },
+  {
+   "idea": "Opponent 3PA allowed",
+   "stat": "pts",
+   "gain_2025": 2.53,
+   "gain_2026": -3.17,
+   "strength": 0.289,
+   "passes": false
+  },
+  {
+   "idea": "Opponent FTA allowed (fouling defense)",
+   "stat": "pts",
+   "gain_2025": 0.02,
+   "gain_2026": 0.79,
+   "strength": 0.019,
+   "passes": true
+  },
+  {
+   "idea": "Rebound chances (both teams' misses)",
+   "stat": "reb",
+   "gain_2025": 0.06,
+   "gain_2026": 0.14,
+   "strength": 0.073,
+   "passes": true
+  },
+  {
+   "idea": "Teammates' shooting (FG%) for assists",
+   "stat": "ast",
+   "gain_2025": 2.4,
+   "gain_2026": 4.36,
+   "strength": -0.637,
+   "passes": true
+  },
+  {
+   "idea": "Opponent FG% allowed for assists",
+   "stat": "ast",
+   "gain_2025": 2.72,
+   "gain_2026": 10.05,
+   "strength": 0.773,
+   "passes": true
+  },
+  {
+   "idea": "Opponent assists allowed",
+   "stat": "ast",
+   "gain_2025": 10.11,
+   "gain_2026": 9.19,
+   "strength": 0.597,
+   "passes": true
+  },
+  {
+   "idea": "Hot hand: last-5 rate vs weighted rate",
+   "stat": "pts",
+   "gain_2025": 0.95,
+   "gain_2026": 3.4,
+   "strength": 0.06,
+   "passes": true
+  },
+  {
+   "idea": "Hot hand: last-5 rate vs weighted rate",
+   "stat": "reb",
+   "gain_2025": 0.28,
+   "gain_2026": -0.11,
+   "strength": 0.02,
+   "passes": false
+  },
+  {
+   "idea": "Hot hand: last-5 rate vs weighted rate",
+   "stat": "ast",
+   "gain_2025": 11.78,
+   "gain_2026": 15.98,
+   "strength": 0.103,
+   "passes": true
+  },
+  {
+   "idea": "Hot hand: last-5 rate vs weighted rate",
+   "stat": "fg3",
+   "gain_2025": -1.44,
+   "gain_2026": -1.44,
+   "strength": -0.026,
+   "passes": false
+  },
+  {
+   "idea": "Altitude (road game at DEN/UTAH)",
+   "stat": "pts",
+   "gain_2025": -1.69,
+   "gain_2026": 0.06,
+   "strength": 0.002,
+   "passes": false
+  },
+  {
+   "idea": "Altitude (road game at DEN/UTAH)",
+   "stat": "reb",
+   "gain_2025": -0.95,
+   "gain_2026": 0.06,
+   "strength": -0.011,
+   "passes": false
+  },
+  {
+   "idea": "Home court per player",
+   "stat": "pts",
+   "gain_2025": -4.5,
+   "gain_2026": 1.53,
+   "strength": 0.009,
+   "passes": false
+  },
+  {
+   "idea": "3+ days rest",
+   "stat": "pts",
+   "gain_2025": -0.86,
+   "gain_2026": 0.43,
+   "strength": -0.015,
+   "passes": false
+  }
+ ],
+ "minutes_tests": [
+  {
+   "idea": "First and second game back from 3+ missed games",
+   "detail": [
+    {
+     "test": 2025,
+     "coef": [
+      -3.66,
+      -1.2
+     ],
+     "mae_all": "5.040->5.010",
+     "affected": 1504,
+     "mae_affected": "6.06->5.69",
+     "better": true
+    },
+    {
+     "test": 2026,
+     "coef": [
+      -3.05,
+      -1.32
+     ],
+     "mae_all": "4.973->4.937",
+     "affected": 1518,
+     "mae_affected": "6.16->5.63",
+     "better": true
+    }
+   ],
+   "passes": true
+  },
+  {
+   "idea": "Role change: started last game after mostly bench (or the reverse)",
+   "detail": [
+    {
+     "test": 2025,
+     "coef": [
+      2.06,
+      -2.25
+     ],
+     "mae_all": "5.040->5.008",
+     "affected": 2457,
+     "mae_affected": "6.16->5.82",
+     "better": true
+    },
+    {
+     "test": 2026,
+     "coef": [
+      2.21,
+      -2.85
+     ],
+     "mae_all": "4.973->4.946",
+     "affected": 2617,
+     "mae_affected": "5.91->5.65",
+     "better": true
+    }
+   ],
+   "passes": true
+  },
+  {
+   "idea": "3+ days rest",
+   "detail": [
+    {
+     "test": 2025,
+     "coef": [
+      -0.41
+     ],
+     "mae_all": "5.040->5.038",
+     "affected": 5287,
+     "mae_affected": "4.91->4.92",
+     "better": false
+    },
+    {
+     "test": 2026,
+     "coef": [
+      -0.59
+     ],
+     "mae_all": "4.973->4.973",
+     "affected": 5479,
+     "mae_affected": "5.03->5.04",
+     "better": false
+    }
+   ],
+   "passes": false
+  },
+  {
+   "idea": "Player-specific minutes spread (shrunk)",
+   "detail": [
+    {
+     "test": 2026,
+     "loglik": "-3.2749->-3.2617"
+    }
+   ],
+   "passes": true
+  }
+ ]
+}

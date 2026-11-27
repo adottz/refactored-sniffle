@@ -909,5 +909,155 @@
    ],
    "used": true
   }
+ },
+ "extra": {
+  "rate": {
+   "ast": {
+    "keep": {
+     "l5": 0.113
+    },
+    "tests": {
+     "fit2025_test2026": {
+      "gain_all": 25.93,
+      "coefs": {
+       "own_fgpct": -0.537,
+       "l5": 0.103,
+       "vac_ast": 0.137,
+       "opp_missing": 0.011
+      },
+      "drop_one": {
+       "own_fgpct": 2.82,
+       "l5": 16.44,
+       "vac_ast": 3.5,
+       "opp_missing": 2.65
+      }
+     },
+     "fit2026_test2025": {
+      "gain_all": 16.57,
+      "coefs": {
+       "own_fgpct": -0.076,
+       "l5": 0.128,
+       "vac_ast": 0.234,
+       "opp_missing": 0.012
+      },
+      "drop_one": {
+       "own_fgpct": 0.65,
+       "l5": 9.9,
+       "vac_ast": -0.55,
+       "opp_missing": 0.83
+      }
+     }
+    }
+   },
+   "pts": {
+    "keep": {
+     "opp_missing": 0.008,
+     "vt_fga": 0.141
+    },
+    "tests": {
+     "fit2025_test2026": {
+      "gain_all": 12.73,
+      "coefs": {
+       "l5": -0.011,
+       "opp_missing": 0.006,
+       "vt_fga": 0.157
+      },
+      "drop_one": {
+       "l5": 0.0,
+       "opp_missing": 2.82,
+       "vt_fga": 6.39
+      }
+     },
+     "fit2026_test2025": {
+      "gain_all": 12.24,
+      "coefs": {
+       "l5": -0.006,
+       "opp_missing": 0.009,
+       "vt_fga": 0.139
+      },
+      "drop_one": {
+       "l5": 0.06,
+       "opp_missing": 1.05,
+       "vt_fga": 7.53
+      }
+     }
+    }
+   },
+   "fg3": {
+    "keep": {
+     "vt_3pa": 0.103
+    },
+    "tests": {
+     "fit2025_test2026": {
+      "gain_all": 3.41,
+      "coefs": {
+       "vt_3pa": 0.101
+      },
+      "drop_one": {
+       "vt_3pa": 3.41
+      }
+     },
+     "fit2026_test2025": {
+      "gain_all": 3.09,
+      "coefs": {
+       "vt_3pa": 0.104
+      },
+      "drop_one": {
+       "vt_3pa": 3.09
+      }
+     }
+    }
+   },
+   "reb": {
+    "keep": {
+     "opp_missing": 0.006
+    },
+    "tests": {
+     "fit2025_test2026": {
+      "gain_all": 1.27,
+      "coefs": {
+       "opp_missing": 0.006
+      },
+      "drop_one": {
+       "opp_missing": 1.27
+      }
+     },
+     "fit2026_test2025": {
+      "gain_all": 1.13,
+      "coefs": {
+       "opp_missing": 0.006
+      },
+      "drop_one": {
+       "opp_missing": 1.13
+      }
+     }
+    }
+   }
+  },
+  "note": "kept only features whose drop-one gain was positive in both out-of-sample directions",
+  "minutes": {
+   "cols": [
+    "st",
+    "absm",
+    "miss_min",
+    "back1",
+    "back2",
+    "role_up",
+    "role_down",
+    "blow_dev"
+   ],
+   "coef": [
+    -0.1572,
+    0.0017,
+    0.0445,
+    -3.2157,
+    -0.8889,
+    2.3026,
+    -2.7343,
+    0.1103
+   ],
+   "const": -0.6731,
+   "note": "minutes residual (actual - projected) regression; validated drop-one on MAE in both directions (2024-25 <-> 2025-26)"
+  }
  }
 }

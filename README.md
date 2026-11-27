@@ -70,6 +70,49 @@ against his average and median ("line on the median" is flagged as the coin-flip
 **News:** confirmed news goes in as an override (`--out`, `--minutes`, `--qb`, with `--source`); every override is logged in
 `logs/overrides.jsonl` with the verdict, so news-driven changes can be graded once there are enough of them.
 
+## Research round: 15 prop ideas that held up (Nov 27, 2026)
+
+Ideas came from betting-model write-ups, fantasy analytics sites, sports-science papers and the nflverse data
+dictionaries. Each was rebuilt from data available before the game, fit on one season (pair) and scored on the other,
+in both directions. To count, it had to help in **both** directions **and** keep helping when fit together with the
+other survivors (drop-one test). Scripts: `research/`.
+
+| # | Sport | Idea | Market | Out-of-sample evidence (both directions) |
+| --- | --- | --- | --- | --- |
+| 1 | NBA | First game back after missing 3+ games: about -3.2 minutes (second game -0.9) | minutes | minutes error on those games 6.1 -> 5.6-5.7 |
+| 2 | NBA | Moved into the starting lineup +2.3 min; moved to the bench -2.7 min | minutes | drop-one positive both ways |
+| 3 | NBA | Last game was a 20+ point blowout: give back ~11% of the minutes it cut | minutes | drop-one positive both ways |
+| 4 | NBA | Player-specific minutes spread (some players' minutes are steadier) | all | log-likelihood of minutes improved |
+| 5 | NBA | Shot-attempt volume trend (last 5 vs last 25 games, per minute) | points | +9.9 / +11.1 (it absorbed "recent scoring form") |
+| 6 | NBA | 3-point-attempt volume trend | threes | +3.4 / +3.1 |
+| 7 | NBA | Recent assist form (last-5 assist rate) | assists | +16.4 / +9.9 |
+| 8 | NBA | Depleted opponent (its missing players' on/off value) | points, rebounds | +2.8 / +1.1, +1.3 / +1.1 |
+| 9 | NFL | Snap-share trend (last 2 games vs season) | rec yards, receptions, rush yards | +10 / +11, +10 / +8, +15 / +21 |
+| 10 | NFL | Vacated targets (regulars with 12%+ share out) | rec yards, receptions | +9 / +9, +10 / +10 |
+| 11 | NFL | Vacated carries (backs with 20%+ of carries out) | rush yards | +4.8 / +5.2 with the others in (+12 alone) |
+| 12 | NFL | Opponent blitz rate (FTN charting) | pass yards | +7 / +4 |
+| 13 | NFL | Team play-action rate (FTN charting) | pass yards | +3.5 / +4.7 |
+| 14 | NFL | QB change (new starter vs last game: fewer yards than projected) | pass yards | +7.4 / +12.4 |
+| 15 | NFL | Team no-huddle rate (fewer passing yards than projected) | pass yards | +4.7 / +1.5 |
+
+Gains are x10,000 in log-likelihood (NBA rates) or Brier at the stand-in line (NFL). All 15 are live in the prop
+checks and listed in each report ("Projected minutes", "Rate adjustments (tested)", "Tested adjustments").
+
+**Tested and dropped:** NFL: WOPR / air-yards share, depth of target, NGS separation, YAC over expected, rush yards
+over expected, completion % over expected, time to throw, pass rate over expected (team and opponent), defenders in the
+box, catchable-ball rate, man coverage, cold weather, divisional games, prime time, big plays allowed, opponent EPA
+allowed, injury counts (DBs, pass rushers, linemen), receiver drop / catchable / contested / created-catch rates,
+motion, screens, RPO rate, opponent pass rushers, short week, indoor and the QB's targets out (both only held up next to
+a pressure feature that has no 2026 data), stacked boxes and recent rushing form (absorbed by vacated carries).
+Opponent pressure rate is genuinely predictive (+15 / +23) but the data that measures it stops at 2025, and the
+play-by-play proxy (QB hits + sacks) failed. NBA: opponent 3PA / FTA / assists / FG% allowed, rebound chances,
+teammates' hot shooting and vacated assists (dropped in the joint test), vacated shots and rebounds, home court,
+altitude, rest, 3 games in 4 nights, opponent on a back-to-back, foul-prone players, revenge games, size mismatch and
+rebound competition (the old framework's C87 / C91 / C96), and the threes attempts x make-rate breakdown.
+
+Two traps found and fixed during testing: a selection leak (Next Gen Stats lists a player only in weeks he met a volume
+minimum, which made "stacked boxes" look like +220 until fixed to +2-7) and a step size too coarse to detect small effects.
+
 ## Your old NBA framework, tested on 29,622 player-games (2024-25 and 2025-26)
 
 | Idea | What the data says |

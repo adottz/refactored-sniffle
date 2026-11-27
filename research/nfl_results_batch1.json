@@ -1,0 +1,402 @@
+[
+ {
+  "idea": "Air-yards share vs target share (WOPR)",
+  "market": "recyd",
+  "gain_a": 0.25,
+  "gain_b": 0.49,
+  "b_a": 0.077,
+  "b_b": 0.06,
+  "n": 7498,
+  "passes": false
+ },
+ {
+  "idea": "Air-yards share vs target share (WOPR)",
+  "market": "rec",
+  "gain_a": -0.02,
+  "gain_b": -0.34,
+  "b_a": -0.004,
+  "b_b": 0.128,
+  "n": 7498,
+  "passes": false
+ },
+ {
+  "idea": "Target-share trend (last 3 vs season)",
+  "market": "recyd",
+  "gain_a": 1.25,
+  "gain_b": 0.59,
+  "b_a": 0.087,
+  "b_b": 0.129,
+  "n": 6872,
+  "passes": true
+ },
+ {
+  "idea": "Target-share trend (last 3 vs season)",
+  "market": "rec",
+  "gain_a": 1.07,
+  "gain_b": -3.71,
+  "b_a": 0.06,
+  "b_b": 0.2,
+  "n": 6872,
+  "passes": false
+ },
+ {
+  "idea": "Snap-share trend (last 2 vs season)",
+  "market": "recyd",
+  "gain_a": 12.85,
+  "gain_b": 13.38,
+  "b_a": 0.423,
+  "b_b": 0.52,
+  "n": 7026,
+  "passes": true
+ },
+ {
+  "idea": "Snap-share trend (last 2 vs season)",
+  "market": "rec",
+  "gain_a": 10.79,
+  "gain_b": 5.93,
+  "b_a": 0.408,
+  "b_b": 0.377,
+  "n": 7026,
+  "passes": true
+ },
+ {
+  "idea": "Snap-share trend (last 2 vs season)",
+  "market": "rushyd",
+  "gain_a": 24.64,
+  "gain_b": 35.45,
+  "b_a": 0.611,
+  "b_b": 0.439,
+  "n": 3480,
+  "passes": true
+ },
+ {
+  "idea": "Vacated targets (teammates out)",
+  "market": "recyd",
+  "gain_a": 10.83,
+  "gain_b": 10.73,
+  "b_a": 0.47,
+  "b_b": 0.446,
+  "n": 7774,
+  "passes": true
+ },
+ {
+  "idea": "Vacated targets (teammates out)",
+  "market": "rec",
+  "gain_a": 8.3,
+  "gain_b": 5.76,
+  "b_a": 0.301,
+  "b_b": 0.431,
+  "n": 7774,
+  "passes": true
+ },
+ {
+  "idea": "Depth of target (aDOT) vs position",
+  "market": "recyd",
+  "gain_a": -0.88,
+  "gain_b": -0.96,
+  "b_a": 0.023,
+  "b_b": -0.032,
+  "n": 6933,
+  "passes": false
+ },
+ {
+  "idea": "NGS separation",
+  "market": "recyd",
+  "gain_a": 0.68,
+  "gain_b": -0.35,
+  "b_a": 0.011,
+  "b_b": 0.039,
+  "n": 5508,
+  "passes": false
+ },
+ {
+  "idea": "NGS separation",
+  "market": "rec",
+  "gain_a": 0.56,
+  "gain_b": -0.08,
+  "b_a": 0.017,
+  "b_b": 0.045,
+  "n": 5508,
+  "passes": false
+ },
+ {
+  "idea": "NGS yards after catch over expected",
+  "market": "recyd",
+  "gain_a": -2.11,
+  "gain_b": 1.29,
+  "b_a": 0.026,
+  "b_b": 0.007,
+  "n": 5502,
+  "passes": false
+ },
+ {
+  "idea": "NGS rush yards over expected",
+  "market": "rushyd",
+  "gain_a": -2.81,
+  "gain_b": -8.18,
+  "b_a": -0.008,
+  "b_b": 0.055,
+  "n": 2301,
+  "passes": false
+ },
+ {
+  "idea": "NGS stacked boxes faced (8+)",
+  "market": "rushyd",
+  "gain_a": 7.0,
+  "gain_b": 2.47,
+  "b_a": 0.143,
+  "b_b": 0.189,
+  "n": 2301,
+  "passes": true
+ },
+ {
+  "idea": "NGS completion % over expected",
+  "market": "passyd",
+  "gain_a": -0.87,
+  "gain_b": -1.34,
+  "b_a": -0.016,
+  "b_b": 0.021,
+  "n": 1662,
+  "passes": false
+ },
+ {
+  "idea": "NGS time to throw",
+  "market": "passyd",
+  "gain_a": 4.15,
+  "gain_b": -14.92,
+  "b_a": -0.04,
+  "b_b": -0.252,
+  "n": 1662,
+  "passes": false
+ },
+ {
+  "idea": "NGS intended air yards",
+  "market": "passyd",
+  "gain_a": 0.96,
+  "gain_b": -9.25,
+  "b_a": -0.007,
+  "b_b": -0.149,
+  "n": 1662,
+  "passes": false
+ },
+ {
+  "idea": "Team pass rate over expected (neutral)",
+  "market": "passyd",
+  "gain_a": -1.29,
+  "gain_b": -12.68,
+  "b_a": -0.047,
+  "b_b": 0.551,
+  "n": 1727,
+  "passes": false
+ },
+ {
+  "idea": "Team pass rate over expected (neutral)",
+  "market": "recyd",
+  "gain_a": -0.53,
+  "gain_b": -1.13,
+  "b_a": 0.113,
+  "b_b": -0.284,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Team pass rate over expected (neutral)",
+  "market": "rec",
+  "gain_a": 0.21,
+  "gain_b": 0.11,
+  "b_a": -0.296,
+  "b_b": -0.418,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Opponent pass rate over expected faced (funnel)",
+  "market": "passyd",
+  "gain_a": -1.47,
+  "gain_b": 0.44,
+  "b_a": 0.371,
+  "b_b": 0.034,
+  "n": 1727,
+  "passes": false
+ },
+ {
+  "idea": "Opponent pass rate over expected faced (funnel)",
+  "market": "recyd",
+  "gain_a": 0.55,
+  "gain_b": 0.69,
+  "b_a": -0.446,
+  "b_b": -0.361,
+  "n": 7626,
+  "passes": true
+ },
+ {
+  "idea": "Opponent pass rate over expected faced (funnel)",
+  "market": "rushyd",
+  "gain_a": 0.2,
+  "gain_b": 0.47,
+  "b_a": -0.435,
+  "b_b": -0.256,
+  "n": 3852,
+  "passes": false
+ },
+ {
+  "idea": "Opponent pressure rate",
+  "market": "passyd",
+  "gain_a": 16.61,
+  "gain_b": 20.55,
+  "b_a": 0.896,
+  "b_b": 0.796,
+  "n": 1727,
+  "passes": true
+ },
+ {
+  "idea": "Opponent pressure rate",
+  "market": "recyd",
+  "gain_a": -5.06,
+  "gain_b": -0.9,
+  "b_a": 0.816,
+  "b_b": -0.098,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Opponent man coverage x receiver separation",
+  "market": "recyd",
+  "gain_a": 3.34,
+  "gain_b": 0.59,
+  "b_a": 0.238,
+  "b_b": 0.361,
+  "n": 5412,
+  "passes": true
+ },
+ {
+  "idea": "Opponent defenders in the box (run D)",
+  "market": "rushyd",
+  "gain_a": -0.51,
+  "gain_b": -11.13,
+  "b_a": 0.008,
+  "b_b": -0.222,
+  "n": 3852,
+  "passes": false
+ },
+ {
+  "idea": "QB catchable-ball rate (FTN)",
+  "market": "recyd",
+  "gain_a": -0.01,
+  "gain_b": 0.06,
+  "b_a": 0.02,
+  "b_b": 0.007,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "QB catchable-ball rate (FTN)",
+  "market": "rec",
+  "gain_a": 0.0,
+  "gain_b": -0.0,
+  "b_a": -0.003,
+  "b_b": -0.011,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "QB catchable-ball rate (FTN)",
+  "market": "passyd",
+  "gain_a": -0.67,
+  "gain_b": -17.42,
+  "b_a": -0.008,
+  "b_b": 0.128,
+  "n": 1727,
+  "passes": false
+ },
+ {
+  "idea": "Team play-action rate (FTN)",
+  "market": "passyd",
+  "gain_a": 5.39,
+  "gain_b": 6.08,
+  "b_a": 0.193,
+  "b_b": 0.201,
+  "n": 1727,
+  "passes": true
+ },
+ {
+  "idea": "Team play-action rate (FTN)",
+  "market": "recyd",
+  "gain_a": -1.66,
+  "gain_b": -2.54,
+  "b_a": -0.142,
+  "b_b": 0.181,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Opponent blitz rate (FTN)",
+  "market": "passyd",
+  "gain_a": 13.65,
+  "gain_b": 7.47,
+  "b_a": 0.367,
+  "b_b": 0.525,
+  "n": 1727,
+  "passes": true
+ },
+ {
+  "idea": "Short week (5 or fewer days rest)",
+  "market": "passyd",
+  "gain_a": 4.37,
+  "gain_b": 7.67,
+  "b_a": 0.113,
+  "b_b": 0.081,
+  "n": 1734,
+  "passes": true
+ },
+ {
+  "idea": "Short week (5 or fewer days rest)",
+  "market": "recyd",
+  "gain_a": 0.17,
+  "gain_b": 0.09,
+  "b_a": 0.026,
+  "b_b": 0.04,
+  "n": 7774,
+  "passes": false
+ },
+ {
+  "idea": "Short week (5 or fewer days rest)",
+  "market": "rushyd",
+  "gain_a": 0.23,
+  "gain_b": -0.04,
+  "b_a": 0.012,
+  "b_b": 0.034,
+  "n": 3876,
+  "passes": false
+ },
+ {
+  "idea": "Hot hand: last 3 vs season (receiving)",
+  "market": "recyd",
+  "gain_a": -0.21,
+  "gain_b": -0.55,
+  "b_a": -0.012,
+  "b_b": 0.034,
+  "n": 6864,
+  "passes": false
+ },
+ {
+  "idea": "Hot hand: last 3 vs season (rushing)",
+  "market": "rushyd",
+  "gain_a": 5.31,
+  "gain_b": 9.49,
+  "b_a": 0.187,
+  "b_b": 0.123,
+  "n": 3444,
+  "passes": true
+ },
+ {
+  "idea": "Hot hand: last 3 vs season (passing)",
+  "market": "passyd",
+  "gain_a": 0.2,
+  "gain_b": 0.26,
+  "b_a": -0.055,
+  "b_b": -0.012,
+  "n": 1532,
+  "passes": false
+ }
+]

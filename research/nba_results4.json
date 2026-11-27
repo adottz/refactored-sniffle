@@ -1,0 +1,92 @@
+[
+ {
+  "idea": "Depleted opponent (missing players' on/off value)",
+  "stat": "pts",
+  "gains": [
+   [
+    3.01,
+    -0.0067
+   ],
+   [
+    1.29,
+    -0.0093
+   ]
+  ],
+  "passes": true
+ },
+ {
+  "idea": "Depleted opponent (missing players' on/off value)",
+  "stat": "reb",
+  "gains": [
+   [
+    1.27,
+    -0.006
+   ],
+   [
+    1.13,
+    -0.0061
+   ]
+  ],
+  "passes": true
+ },
+ {
+  "idea": "Depleted opponent (missing players' on/off value)",
+  "stat": "ast",
+  "gains": [
+   [
+    2.71,
+    -0.0118
+   ],
+   [
+    2.7,
+    -0.0115
+   ]
+  ],
+  "passes": true
+ },
+ {
+  "idea": "Opponent on a back-to-back",
+  "stat": "pts",
+  "gains": [
+   [
+    1.99,
+    0.0141
+   ],
+   [
+    0.4,
+    0.0239
+   ]
+  ],
+  "passes": false
+ },
+ {
+  "idea": "Opponent on a back-to-back",
+  "stat": "reb",
+  "gains": [
+   [
+    -0.75,
+    0.0171
+   ],
+   [
+    0.32,
+    0.0026
+   ]
+  ],
+  "passes": false
+ },
+ {
+  "idea": "Opponent on a back-to-back",
+  "stat": "ast",
+  "gains": [
+   [
+    2.94,
+    0.0223
+   ],
+   [
+    0.42,
+    0.0402
+   ]
+  ],
+  "passes": false
+ }
+]

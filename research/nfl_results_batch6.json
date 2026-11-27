@@ -1,0 +1,162 @@
+[
+ {
+  "idea": "Team pre-snap motion rate (FTN)",
+  "market": "recyd",
+  "gain_a": -2.4,
+  "gain_b": -1.62,
+  "b_a": -0.052,
+  "b_b": 0.022,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Team pre-snap motion rate (FTN)",
+  "market": "rec",
+  "gain_a": -0.89,
+  "gain_b": -1.59,
+  "b_a": -0.046,
+  "b_b": 0.045,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Team pre-snap motion rate (FTN)",
+  "market": "passyd",
+  "gain_a": 0.15,
+  "gain_b": 4.16,
+  "b_a": 0.039,
+  "b_b": 0.022,
+  "n": 1727,
+  "passes": false
+ },
+ {
+  "idea": "Team screen rate (FTN)",
+  "market": "rec",
+  "gain_a": -4.74,
+  "gain_b": -0.03,
+  "b_a": 0.3,
+  "b_b": -0.006,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Team screen rate (FTN)",
+  "market": "recyd",
+  "gain_a": -0.32,
+  "gain_b": 0.14,
+  "b_a": 0.111,
+  "b_b": 0.017,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Team no-huddle rate (FTN)",
+  "market": "passyd",
+  "gain_a": 8.27,
+  "gain_b": 2.78,
+  "b_a": -0.061,
+  "b_b": -0.078,
+  "n": 1727,
+  "passes": true
+ },
+ {
+  "idea": "Team no-huddle rate (FTN)",
+  "market": "recyd",
+  "gain_a": -0.4,
+  "gain_b": -0.11,
+  "b_a": -0.03,
+  "b_b": 0.008,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Team no-huddle rate (FTN)",
+  "market": "rushyd",
+  "gain_a": 1.67,
+  "gain_b": 0.02,
+  "b_a": 0.037,
+  "b_b": 0.063,
+  "n": 3852,
+  "passes": false
+ },
+ {
+  "idea": "Team QB out-of-pocket rate (FTN)",
+  "market": "passyd",
+  "gain_a": -0.95,
+  "gain_b": -0.97,
+  "b_a": -0.031,
+  "b_b": 0.013,
+  "n": 1727,
+  "passes": false
+ },
+ {
+  "idea": "Team QB out-of-pocket rate (FTN)",
+  "market": "rushyd",
+  "gain_a": -0.4,
+  "gain_b": 0.16,
+  "b_a": 0.053,
+  "b_b": 0.009,
+  "n": 3852,
+  "passes": false
+ },
+ {
+  "idea": "Team RPO rate (FTN)",
+  "market": "rushyd",
+  "gain_a": -0.28,
+  "gain_b": -0.01,
+  "b_a": 0.064,
+  "b_b": -0.001,
+  "n": 3852,
+  "passes": false
+ },
+ {
+  "idea": "Team RPO rate (FTN)",
+  "market": "passyd",
+  "gain_a": 3.74,
+  "gain_b": 3.4,
+  "b_a": -0.13,
+  "b_b": -0.151,
+  "n": 1727,
+  "passes": true
+ },
+ {
+  "idea": "Opponent pass rushers per dropback (FTN)",
+  "market": "passyd",
+  "gain_a": 4.67,
+  "gain_b": 3.6,
+  "b_a": 0.139,
+  "b_b": 0.141,
+  "n": 1727,
+  "passes": true
+ },
+ {
+  "idea": "Opponent pass rushers per dropback (FTN)",
+  "market": "recyd",
+  "gain_a": -0.17,
+  "gain_b": -0.11,
+  "b_a": -0.027,
+  "b_b": 0.034,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Opponent blitz rate on receivers (FTN)",
+  "market": "recyd",
+  "gain_a": -0.93,
+  "gain_b": -2.61,
+  "b_a": -0.086,
+  "b_b": 0.393,
+  "n": 7626,
+  "passes": false
+ },
+ {
+  "idea": "Opponent blitz rate on receivers (FTN)",
+  "market": "rec",
+  "gain_a": 0.43,
+  "gain_b": 0.27,
+  "b_a": 0.321,
+  "b_b": 0.349,
+  "n": 7626,
+  "passes": false
+ }
+]

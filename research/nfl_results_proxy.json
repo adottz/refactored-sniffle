@@ -1,0 +1,12 @@
+[
+ {
+  "idea": "Opponent pressure, play-by-play proxy (QB hits + sacks)",
+  "market": "passyd",
+  "gain_a": 0.76,
+  "gain_b": 2.61,
+  "b_a": 0.48,
+  "b_b": 0.323,
+  "n": 1727,
+  "passes": true
+ }
+]

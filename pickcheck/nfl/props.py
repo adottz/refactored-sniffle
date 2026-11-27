@@ -97,8 +97,14 @@ def _yards(player, stat, side, line, date):
     roof_kind = WX.roof_type(gm.home_team, gm.roof)
     wx = WX.forecast(gm.home_team, kick_ts) if roof_kind == "outdoors" else None
     wf, wnote = WX.yards_factor(mk, wx, roof_kind)
-    if wf != 1.0:
-        sm = np.round(sm * wf)
+    from . import extra as XN
+    try:
+        xfeats, xnotes = XN.features(pid, name, team, opp, S, Wk, gm, g)
+        xf, xused = XN.factor(mk, xfeats)
+    except Exception as e:
+        xf, xused, xnotes = 1.0, [], [f"extra features unavailable ({e.__class__.__name__})"]
+    if wf * xf != 1.0:
+        sm = np.round(sm * wf * xf)
     over, pu, under = float((sm > line).mean()), float((sm == line).mean()), float((sm < line).mean())
     pl_ = load_cal("nfl_yards_platt")
     grp = ("rushyd_QB" if pos == "QB" else "rushyd_RB") if mk == "rushyd" else mk
@@ -121,6 +127,7 @@ def _yards(player, stat, side, line, date):
             ("Game script input", (f"{team} {-r['spread']:+g} (favored by {r['spread']:g})" if r['spread'] > 0 else f"{team} {-r['spread']:+g} (underdog by {-r['spread']:g})" if r['spread'] < 0 else f"{team} pick'em")
              + f", total {r['total']:g} (current line, nflverse)" if not nolines else "no line yet: neutral game assumed"),
             ("Weather", WX.describe(wx, roof_kind) + (f" | {wnote}" if wnote else "")),
+            ("Tested adjustments", (f"x{xf:.3f}: " + ", ".join(f"{XN.LABEL[k]} x{m:.3f}" for k, m in xused) if xused else "none apply") + (" | " + "; ".join(xnotes) if xnotes else "")),
             ("Projection", f"mean {sm.mean():.1f}, median {np.median(sm):.0f}; 10th-90th percentile {np.percentile(sm, 10):.0f}-{np.percentile(sm, 90):.0f}"),
             (f"Chance {side} {line:g}", f"{w:.1%}")]
     checks = []

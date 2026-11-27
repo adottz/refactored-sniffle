@@ -1,0 +1,77 @@
+[
+ {
+  "idea": "Size mismatch: opponent's center out (C87)",
+  "stat": "reb",
+  "gains": [
+   [
+    1.41,
+    0.025
+   ],
+   [
+    -0.19,
+    0.053
+   ]
+  ],
+  "passes": false
+ },
+ {
+  "idea": "Size mismatch: opponent's center out (C87)",
+  "stat": "pts",
+  "gains": [
+   [
+    0.25,
+    0.006
+   ],
+   [
+    -0.71,
+    0.037
+   ]
+  ],
+  "passes": false
+ },
+ {
+  "idea": "Rebound competition: own center out (C91/C96)",
+  "stat": "reb",
+  "gains": [
+   [
+    0.12,
+    0.009
+   ],
+   [
+    0.04,
+    0.015
+   ]
+  ],
+  "passes": false
+ },
+ {
+  "idea": "Revenge game (vs a former team)",
+  "stat": "pts",
+  "gains": [
+   [
+    -0.42,
+    0.017
+   ],
+   [
+    -0.24,
+    -0.01
+   ]
+  ],
+  "passes": false
+ },
+ {
+  "idea": "Revenge game (vs a former team)",
+  "stat": "ast",
+  "gains": [
+   [
+    -0.02,
+    -0.001
+   ],
+   [
+    -0.2,
+    0.025
+   ]
+  ],
+  "passes": false
+ }
+]
