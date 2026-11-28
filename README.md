@@ -113,6 +113,51 @@ rebound competition (the old framework's C87 / C91 / C96), and the threes attemp
 Two traps found and fixed during testing: a selection leak (Next Gen Stats lists a player only in weeks he met a volume
 minimum, which made "stacked boxes" look like +220 until fixed to +2-7) and a step size too coarse to detect small effects.
 
+## Soccer upgrade (Nov 28, 2026): stat markets and Premier League player props
+
+**Corners, cards, shots and shots on target** (match total, team total, handicap; all 22 leagues). Each league gets
+for-and-against ratings, refit before every matchday. Counts are negative binomial. Fit on 2023-24 and 2024-25,
+tested on 2025-26 and 2026-27 (about 8,600-9,300 matches per stat):
+
+| Stat | Kept of the team differences | Match total Brier (league average) | Team total Brier (league average) |
+| --- | --- | --- | --- |
+| Corners | 70% | 0.2125 (0.2132) | 0.2107 (0.2203) |
+| Cards | 55% + referee factor | 0.1880 (0.1923) | 0.2217 (0.2267) |
+| Shots | 84% | 0.1969 (0.2071) | 0.1973 (0.2199) |
+| Shots on target | 81% | 0.2147 (0.2196) | 0.2087 (0.2245) |
+
+The referee factor (his earlier matches, shrunk) improved card log-likelihood on 4,048 test matches with a named
+referee, so it's on. Corner totals barely beat the league average: treat a corners verdict as close to a coin flip
+unless the chance is well clear of 50%. There's no line history for these markets in the data, so the model is graded on
+results, not against prices.
+
+**Premier League player props** (anytime goal, 2+ goals, to assist, goal or assist, to be carded) from the official
+Fantasy Premier League API. The model is team expected goals from the match prices × his share of his team's xG / xA while
+he's on the pitch (pulled toward his position) × expected minutes. Cards use his booking rate per 90 × this match's
+expected cards for his team (referee and opponent) compared with his usual matches. Fit on gameweeks 3-6 of 2026-27,
+tested on gameweeks 7-11 (1,519 player-games where he played):
+
+| Market | Brier | Position average | His own hit rate | With the lineup known |
+| --- | --- | --- | --- | --- |
+| Anytime goal | 0.0615 | 0.0638 | 0.0644 | 0.0604 |
+| 2+ goals | 0.0049 | 0.0052 | | 0.0049 |
+| To assist | 0.0635 | 0.0642 | 0.0655 | 0.0621 |
+| Goal or assist | 0.1034 | 0.1090 | | 0.0995 |
+| To be carded | 0.1206 | 0.1226 | 0.1248 | 0.1195 |
+
+What the test turned up:
+- Forwards get about **2x the FPL assists their xA suggests**, in both halves of the season. FPL counts rebounds and won
+  penalties as assists. A per-position assist scale fixes it.
+- Card chances came out too spread. A tested compression (fit on the first half) fixed the bands at both ends.
+- The match card context (referee, opponent) helps a little: Brier 0.1206 with it, 0.1212 without.
+- Knowing the lineup helps every market, so re-run with `--lineup start|bench` once lineups are out (about an hour
+  before kickoff).
+- A player's own hit rate ("he's scored in 7 of 11") predicted worse than just using his position's average. The model
+  beats both.
+- It's one season of data, so the top bands are thin (anytime goal at 40%+: 18 player-games).
+
+Player shots and shots on target aren't modeled: FPL has no per-player shot counts, and FBref / Understat are off limits.
+
 ## Your old NBA framework, tested on 29,622 player-games (2024-25 and 2025-26)
 
 | Idea | What the data says |
@@ -129,10 +174,10 @@ from data, so they're not used.
 
 | Sport | Game markets | Player props | Data |
 | --- | --- | --- | --- |
-| NFL | spread, moneyline, total, team total | rec yards, receptions, rush yards, pass yards, anytime TD | nflverse play-by-play, schedules + current lines, injuries; Open-Meteo forecast |
+| NFL | spread, moneyline, total, team total | rec yards, receptions, rush yards, pass yards, anytime TD | nflverse play-by-play, schedules + current lines, injuries; National Weather Service forecast |
 | NBA | spread, moneyline, total, team total | points, rebounds, assists, threes, steals, blocks, turnovers, PRA, P+R, P+A, R+A | sportsdataverse box scores (GitHub), official NBA injury report |
 | NHL | moneyline, puck line, total, team total | anytime goal, shots on goal | NHL API box scores, MoneyPuck shot file (once a day), ledger history 2021-2025 |
-| Soccer | win, draw, double chance, draw no bet, Asian handicap, total, team total, BTTS | not modeled (no permitted player shot data) | football-data.co.uk, 22 European leagues |
+| Soccer | win, draw, double chance, draw no bet, Asian handicap, total, team total, BTTS; corners, cards, shots, shots on target (match, team, handicap) | Premier League: anytime goal, 2+ goals, to assist, goal or assist, to be carded | football-data.co.uk (22 European leagues), Fantasy Premier League API |
 | MLB | moneyline, run line, total, team total | not built yet (needs a game-log backtest before Opening Day) | MLB Stats API: schedules, probable pitchers, date-range pitching |
 
 ## Data rules
@@ -151,7 +196,7 @@ python -m pickcheck "Lions -3 vs Bears" --date 2026-11-26
 
 The first run downloads what it needs into `data/` (about 300 MB for NFL play-by-play, much less for the others).
 Network access needs these hosts: github.com and its release-asset host, raw.githubusercontent.com,
-api-web.nhle.com, statsapi.mlb.com, football-data.co.uk, api.open-meteo.com, ak-static.cms.nba.com,
+api-web.nhle.com, statsapi.mlb.com, football-data.co.uk, fantasy.premierleague.com, api.weather.gov, ak-static.cms.nba.com,
 peter-tanner.com (MoneyPuck's download host).
 
 ## Rebuilding the backtests
@@ -162,6 +207,8 @@ python -m pickcheck.nba.backtest          # NBA game model
 python -m pickcheck.nba.props --validate  # NBA props (about 10 min)
 python -m pickcheck.nhl.backtest          # NHL games, goals, shots
 python -m pickcheck.soccer.backtest       # soccer, 22 leagues (about 1 min)
+python -m pickcheck.soccer.stats          # corners, cards, shots, shots on target (a few minutes)
+python -m pickcheck.soccer.players --validate   # Premier League player props, walk-forward this season (seconds)
 python -m pickcheck.mlb.game              # MLB game model, 2024-2026
 ```
 
@@ -175,7 +222,7 @@ pickcheck/
   nfl/   data, game (ratings + QB), check, backtest, props, yards (ledger engine), td (ledger engine)
   nba/   data (box scores, injury report), game, check, backtest, props
   nhl/   data (box scores + MoneyPuck), model + players (ledger engine), check, backtest
-  soccer/ data, model (Poisson + Dixon-Coles), check, backtest
+  soccer/ data, model (Poisson + Dixon-Coles), check, backtest, stats (corners/cards/shots), players (Premier League props)
   mlb/    data (MLB Stats API), game (runs + starting pitcher), check
   calibration/   backtest records and fitted parameters (committed)
 data/            downloads and caches (not committed)

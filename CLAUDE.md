@@ -11,12 +11,15 @@ the data doesn't support.
    Check the parse first with `--parse-only` if the wording is unusual; structured form:
    `python -m pickcheck --sport nfl --market spread --team DET --opp CHI --line -3`
    Markets: spread, moneyline, total, team_total, prop (with --player --stat --side --line);
-   soccer also win, draw, double_chance, dnb, handicap, btts.
+   soccer also win, draw, double_chance, dnb, handicap, btts, and corners / cards / shots / shots on target for a match or team
+   ("Arsenal v Man City over 9.5 corners", "Arsenal -1.5 corners"). Premier League player props: "Haaland to score",
+   "Saka to assist", "Rice to be carded", "Wirtz goal or assist", "Haaland 2+ goals" (start with `epl` if the name is ambiguous).
 2. **News check (every pick).** Before trusting the run, search the web for the last 24-48 hours of news on the player and
    both teams: injuries, game-time decisions, minutes limits, starting lineup changes, starting QB. Prefer official team/league
    sources and established beat reporters. X, Instagram, TikTok and Reddit can't be opened here; screenshots the owner sends can.
    - Confirmed news that changes an input -> re-run with an override and say so:
      `--out "Name, Name"` (players out), `--minutes 24` (NBA minutes limit for the player), `--qb "PIT=Name"` (NFL starter),
+     `--lineup start|bench` (soccer player prop once the lineup is out; it sharpens every soccer prop market),
      always with `--source "<outlet, time>"`. Every override is logged to `logs/overrides.jsonl` (commit it) so news-driven
      changes can be graded later.
    - Unconfirmed or narrative news (game plans, "expect more touches", rumors) goes in a short "News (unverified)" note and

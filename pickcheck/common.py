@@ -18,7 +18,7 @@ CAL = Path(__file__).resolve().parent / "calibration"   # committed backtest sum
 UA = {"User-Agent": "pickcheck/1.0 (personal sports research, non-commercial)"}
 
 # News overrides for the current run, set by the CLI (--out, --minutes, --qb): confirmed news turned into model inputs.
-OVERRIDES = dict(out=set(), out_raw=[], minutes=None, qb={})
+OVERRIDES = dict(out=set(), out_raw=[], minutes=None, qb={}, lineup=None)
 
 
 def norm_name(s):

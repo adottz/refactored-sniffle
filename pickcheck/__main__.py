@@ -66,6 +66,7 @@ def main(argv=None):
     ap.add_argument("--out", help='news override: players out, comma-separated ("OG Anunoby, Jalen Brunson")')
     ap.add_argument("--minutes", type=float, help="news override: the player's expected minutes (NBA props)")
     ap.add_argument("--qb", help='news override: starting QB, e.g. "PIT=Russell Wilson" (NFL game picks)')
+    ap.add_argument("--lineup", choices=["start", "bench"], help="news override: confirmed lineup for a soccer player prop")
     ap.add_argument("--source", help="where the news came from (logged with the override)")
     a = ap.parse_args(argv)
     if a.pick:
@@ -87,17 +88,20 @@ def main(argv=None):
         OVERRIDES["minutes"] = a.minutes
     if a.qb:
         OVERRIDES["qb"] = dict(x.split("=", 1) for x in a.qb.split(";") if "=" in x)
+    if a.lineup:
+        OVERRIDES["lineup"] = a.lineup
     v = dispatch(p, a.date)
-    used = bool(a.out or a.minutes is not None or a.qb)
+    used = bool(a.out or a.minutes is not None or a.qb or a.lineup)
     if used:
         v.sections.insert(0, ("News overrides", [("Applied", "; ".join(filter(None, [f"out: {a.out}" if a.out else "", f"minutes: {a.minutes:g}" if a.minutes is not None else "",
-                                                                                        f"QB: {a.qb}" if a.qb else ""]))), ("Source", a.source or "not given")]))
+                                                                                        f"QB: {a.qb}" if a.qb else "", f"lineup: {a.lineup}" if a.lineup else ""]))),
+                                                ("Source", a.source or "not given")]))
         import datetime as _dt
         log = ROOT / "logs" / "overrides.jsonl"
         log.parent.mkdir(exist_ok=True)
         with open(log, "a") as fh:
             fh.write(json.dumps(dict(at=_dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"), pick=v.pick, game=v.game, out=a.out, minutes=a.minutes,
-                                     qb=a.qb, source=a.source, verdict=v.verdict, chance=round(v.p_decided, 4), result=None)) + "\n")
+                                     qb=a.qb, lineup=a.lineup, source=a.source, verdict=v.verdict, chance=round(v.p_decided, 4), result=None)) + "\n")
     if a.json:
         print(json.dumps(v.to_dict(), indent=1, default=str))
     else:

@@ -86,19 +86,21 @@ def _norm(s):
     return re.sub(r"[^a-z0-9 ]", "", str(s).lower().replace("&", "and")).strip()
 
 
-def match_team(name, candidates):
-    """Map a typed team name to a football-data name among candidates."""
+def match_team(name, candidates, level=False):
+    """Map a typed team name to a football-data name among candidates. level=True also returns how it matched:
+    3 exact or alias, 2 a whole word / prefix, 1 a fuzzy spelling match, 0 none."""
     n = _norm(name)
     c = {_norm(x): x for x in candidates}
+    res = (lambda v, lv: (v, lv)) if level else (lambda v, lv: v)
     if n in c:
-        return c[n]
+        return res(c[n], 3)
     if n in ALIAS and ALIAS[n] in candidates:
-        return ALIAS[n]
+        return res(ALIAS[n], 3)
     for k, v in c.items():
         if n and (n in k.split() or k in n.split() or (len(n) > 3 and (k.startswith(n) or n.startswith(k)))):
-            return v
+            return res(v, 2)
     for a, target in ALIAS.items():
         if (n in a or a in n) and target in candidates:
-            return target
+            return res(target, 2)
     m = difflib.get_close_matches(n, list(c), n=1, cutoff=0.72)
-    return c[m[0]] if m else None
+    return res(c[m[0]], 1) if m else res(None, 0)

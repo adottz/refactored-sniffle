@@ -16,6 +16,8 @@ from . import teams as T
 
 # stat words -> (sport hint, stat key). Longest phrases first.
 STATS = [
+    # soccer (player): checked first so "shots on target" isn't read as hockey shots
+    ("shots on target", "soccer", "sot"), ("anytime goalscorer", "soccer", "goal"),
     # NFL
     ("passing yards", "nfl", "pass_yds"), ("pass yds", "nfl", "pass_yds"), ("pass yards", "nfl", "pass_yds"),
     ("rushing yards", "nfl", "rush_yds"), ("rush yds", "nfl", "rush_yds"), ("rush yards", "nfl", "rush_yds"),
@@ -31,16 +33,22 @@ STATS = [
     ("rebounds", "nba", "reb"), ("boards", "nba", "reb"), ("reb", "nba", "reb"), ("assists", "nba", "ast"), ("ast", "nba", "ast"),
     ("points", "nba", "pts"), ("pts", "nba", "pts"),
     # NHL
-    ("shots on goal", "nhl", "sog"), ("sog", "nhl", "sog"), ("saves", "nhl", "saves"),
+    ("shots on goal", "nhl", "sog"), ("sog", "nhl", "sog"), ("shots", "nhl", "sog"), ("saves", "nhl", "saves"),
     ("anytime goal", "nhl", "goal"), ("goals", "nhl", "goal"), ("goal", "nhl", "goal"),
     # MLB
     ("total bases", "mlb", "tb"), ("strikeouts", "mlb", "k"), ("ks", "mlb", "k"), ("hits", "mlb", "hits"), ("hit", "mlb", "hits"),
     ("home run", "mlb", "hr"), ("hr", "mlb", "hr"),
-    # soccer (player)
-    ("shots on target", "soccer", "sot"), ("anytime goalscorer", "soccer", "goal"),
 ]
 SOCCER_STAT = [("shots on target", "sot"), ("sot", "sot"), ("corners", "corners"), ("corner", "corners"), ("cards", "cards"), ("card", "cards"),
                ("bookings", "cards"), ("booking", "cards"), ("shots", "shots")]
+# soccer player props (Premier League): (phrase, market, soccer-only wording?)
+SOCCER_PROP = [("anytime goalscorer", "goal", True), ("anytime goal scorer", "goal", True), ("goal or assist", "goal_or_assist", True),
+               ("score or assist", "goal_or_assist", True), ("goal/assist", "goal_or_assist", True), ("g/a", "goal_or_assist", True),
+               ("g+a", "goal_or_assist", True), ("to score 2", "goal2", True), ("score 2+", "goal2", True), ("2+ goals", "goal2", False),
+               ("brace", "goal2", True), ("to be carded", "card", True), ("to be booked", "card", True), ("carded", "card", True),
+               ("booked", "card", True), ("to assist", "assist", True), ("anytime assist", "assist", True), ("goalscorer", "goal", True),
+               ("to score", "goal", False), ("anytime scorer", "goal", False), ("anytime goal", "goal", False), ("assists", "assist", False), ("assist", "assist", False),
+               ("cards", "card", False), ("card", "card", False), ("goals", "goal", False), ("goal", "goal", False)]
 SOCCER_WORDS = re.compile(r"\b(btts|both teams to score|draw|double chance|dnb|draw no bet|fc|united|city|v|vs\.?)\b", re.I)
 
 
@@ -72,12 +80,21 @@ def parse(text: str, sport: str | None = None) -> dict:
         raw = raw[m.end():]
         t = " " + re.sub(r"\s+", " ", raw.lower()) + " "
     # ---- soccer stat markets (corners, cards, shots, shots on target) for a match or a team
-    nums = re.findall(r"(?<![\w.])([+-]?\d+(?:\.\d+)?)(\+)?", raw)
+    nums = re.findall(r"(?:(?<![\w.])|(?<=\b[oOuU]))([+-]?\d+(?:\.\d+)?)(\+)?", raw)
     sst = next((key for phr, key in SOCCER_STAT if re.search(rf"(?<![a-z]){phr}(?![a-z])", t)), None)
     if sst and sport in (None, "soccer"):
         rest = re.sub(rf"(?i)\b({'|'.join(p for p, _ in SOCCER_STAT)})\b", " ", raw)
         two = re.search(r"\b(v|vs)\b", t)
-        if two or _soccer_team(rest):
+        lvl = 3 if two else _soccer_team(rest, level=True)
+        who = None if (two or lvl == 3) else _who(_prop_name(rest))
+        if who == "soccer":                       # a Premier League player's cards / shots, not a team's
+            plus = re.search(r"(\d+)\+", raw)
+            vals = [float(n) for n, _ in nums]
+            line_ = float(plus.group(1)) - 0.5 if plus else (vals[0] if vals else 0.5)
+            no = re.search(r"\b(no|not|under|u)\b|\bu\d", t) is not None
+            return dict(out, sport="soccer", market="prop", player=_prop_name(rest), stat={"cards": "card"}.get(sst, sst),
+                        side="under" if no else "over", line=line_)
+        if two or lvl >= 2 or (lvl == 1 and who is None):
             sd = re.search(r"\b(over|under|o|u)\s*\d", t)
             side_ = "under" if re.search(r"\b(under|u)\s*\d|\bunder\b", t) else "over"
             sign = re.search(r"(?<![\w.])([+-]\d+(?:\.\d+)?)", raw)
@@ -89,10 +106,28 @@ def parse(text: str, sport: str | None = None) -> dict:
             if kind == "team_total" and two and re.search(r"\bteam\b", t) is None:
                 kind = "total"
             return dict(out, sport="soccer", market="stat", stat=sst, kind=kind, team=team, opp=opp, side=side_, line=line_)
+    # ---- soccer player props (Premier League): soccer-only wording, or a Premier League name with goal / assist / card wording
+    tt = t.replace("/", " / ").replace("g / a", "g/a").replace("goal / assist", "goal/assist")
+    spk = next(((phr, key, only) for phr, key, only in SOCCER_PROP if re.search(rf"(?<![a-z]){re.escape(phr)}(?![a-z])", tt)), None)
+    if spk and sport in (None, "soccer") and not re.search(r"\b(td|tds|touchdowns?|nhl|hockey)\b", t):
+        phr, key, only = spk
+        name = _prop_name(raw)
+        vals = [float(n) for n, _ in nums]
+        nba_like = key == "assist" and any(v > 0.5 for v in vals)          # "over 6.5 assists" is basketball
+        who = None if (sport == "soccer" or only or nba_like or not name) else _who(name)
+        if who == "both" and sport is None:
+            return dict(out, error=f"'{name}' is the name of both an NHL and a Premier League player: start the pick with nhl or epl.")
+        if name and not nba_like and (sport == "soccer" or only or who == "soccer"):
+            plus = re.search(r"(\d+)\+", raw)
+            line_ = 1.5 if key == "goal2" else (float(plus.group(1)) - 0.5 if plus else (vals[0] if vals else 0.5))
+            if key == "goal" and line_ >= 1:
+                key = "goal2"
+            no = re.search(r"\b(no|not|under|u)\b", t) is not None
+            return dict(out, sport="soccer", market="prop", player=name, stat=key, side="under" if no else "over", line=line_)
     # ---- player-prop stat keyword?
     stat = None
     for phrase, sp, key in STATS:
-        if re.search(rf"(?<![a-z]){re.escape(phrase)}(?![a-z])", t.replace("+", " ").replace("/", " ")):
+        if re.search(rf"(?<![a-z]){re.escape(phrase)}(?![a-z])", re.sub(r"\s+", " ", re.sub(r"[+/&]", " ", t))):
             stat = (sp, key, phrase)
             break
     side = None
@@ -100,7 +135,7 @@ def parse(text: str, sport: str | None = None) -> dict:
         side = "over"
     if re.search(r"\b(under|u)\s*\d", t) or re.search(r"\bunder\b", t):
         side = "under"
-    nums = re.findall(r"(?<![\w.])([+-]?\d+(?:\.\d+)?)(\+)?", raw)
+    nums = re.findall(r"(?:(?<![\w.])|(?<=\b[oOuU]))([+-]?\d+(?:\.\d+)?)(\+)?", raw)
     # ---- soccer-only markets
     if sport == "soccer" or (sport is None and re.search(r"\b(btts|both teams to score|draw no bet|double chance|draw)\b", t)):
         return dict(out, sport="soccer", **_soccer(raw, t, side, nums))
@@ -123,7 +158,11 @@ def parse(text: str, sport: str | None = None) -> dict:
             side, line = "over", 0.5
         if key in ("hr",) and line is None:
             side, line = "over", 0.5
-        name = re.sub(rf"(?i)\b({re.escape(phrase)}|over|under|o|u|anytime|to score)\b", " ", raw)
+        if key == "atd" and re.search(r"\bpass(ing)?\s*(td|tds|touchdowns?)\b", t):
+            return dict(out, sport="nfl", error="Passing touchdowns aren't modeled (NFL props: passing, rushing and receiving yards, receptions, anytime TD).")
+        prx = r"[\s+/&]*".join(map(re.escape, phrase.split()))
+        name = re.sub(rf"(?i)\b({prx}|over|under|o|u|anytime|to score)\b", " ", raw)
+        name = re.sub(r"(?i)\b[ou](?=\d)", " ", name)
         name = re.sub(r"[+-]?\d+(\.\d+)?\+?", " ", name)
         name = re.sub(r"(?i)\b(vs\.?|v|@|at|against|tonight|today)\b.*$", " ", name)
         name = re.sub(r"[()\[\],:]", " ", name).strip(" -")
@@ -158,15 +197,67 @@ def parse(text: str, sport: str | None = None) -> dict:
     return dict(out, sport=sport, market="moneyline", team=team, opp=opp)
 
 
-def _soccer_team(raw):
-    """True when the text names a team in this week's soccer fixture list."""
+def _prop_name(raw):
+    """The player's name from a soccer prop: drop the market words, numbers, yes/no and anything after 'vs'."""
+    s = raw
+    for phr, _, _ in sorted(SOCCER_PROP, key=lambda x: -len(x[0])):
+        s = re.sub(rf"(?i)(?<![a-z]){re.escape(phr)}(?![a-z])", " ", s)
+    s = re.sub(r"(?i)\b(epl|soccer|premier league|over|under|o|u|yes|no|not|anytime|to|be|score|scorer|player)\b", " ", s)
+    s = re.sub(r"(?i)\b[ou](?=\d)", " ", s)
+    s = re.sub(r"[+-]?\d+(\.\d+)?\+?", " ", s)
+    s = re.sub(r"(?i)\s(vs\.?|v|@|at|against|tonight|today)\s.*$", " ", " " + s + " ")
+    s = re.sub(r"[()\[\],:+]", " ", s)
+    return re.sub(r"\s+", " ", s).strip(" -")
+
+
+def _who(name):
+    """'soccer' when the name is a Premier League player (and not an NHL skater with that name), 'nhl' for the reverse,
+    'both' when it's both, None when neither. Uses the cached FPL list and NHL rosters (no extra downloads for NHL)."""
+    try:
+        from .soccer.players import find_players, bootstrap
+        score, fpl = find_players(name, bootstrap())
+        fpl = [e for e in fpl if e.get("minutes", 0) >= 90]
+    except Exception:
+        score, fpl = 0, []
+    import glob
+    import json as _json
+    from .common import DATA, norm_name
+    key, nhl_full, nhl_last = norm_name(name), False, False
+    for f in glob.glob(str(DATA / "nhl" / "roster" / "*.json")):
+        try:
+            js = _json.load(open(f))
+        except Exception:
+            continue
+        for grp in ("forwards", "defensemen", "goalies"):
+            for p in js.get(grp, []):
+                first, last = p.get("firstName", {}).get("default", ""), p.get("lastName", {}).get("default", "")
+                nhl_full |= key == norm_name(f"{first} {last}")
+                nhl_last |= key == norm_name(last)
+    nhl = nhl_full or nhl_last
+    if fpl and not nhl:
+        return "soccer"
+    if nhl and not fpl:
+        return "nhl"
+    if fpl and nhl:
+        if score == 100 and not nhl_full:
+            return "soccer"
+        if nhl_full and score < 100:
+            return "nhl"
+        return "both"
+    return None
+
+
+def _soccer_team(raw, level=False):
+    """True when the text names a team in this week's soccer fixture list (level=True: 3 exact, 2 word, 1 fuzzy, 0 none)."""
     try:
         from .soccer import data as SD
         f = SD.fixtures()
-        words = re.sub(r"(?i)\b(to win|win|ml|moneyline|over|under|btts|yes|no|draw|dnb)\b|[+-]?\d+(\.\d+)?", " ", raw).strip()
-        return SD.match_team(words, sorted(set(f.home) | set(f.away))) is not None
+        words = re.sub(r"(?i)\b(to win|win|ml|moneyline|over|under|btts|yes|no|draw|dnb|team|total|o|u)\b|[+-]?\d+(\.\d+)?", " ", raw).strip()
+        words = re.sub(r"\s+", " ", words).strip(" -/")
+        m, lv = SD.match_team(words, sorted(set(f.home) | set(f.away)), level=True)
+        return lv if level else m is not None
     except Exception:
-        return False
+        return 0 if level else False
 
 
 def _soccer(raw, t, side, nums):

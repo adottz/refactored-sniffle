@@ -245,6 +245,30 @@ def summarize(B, test):
 
 
 # ---------------------------------------------------------------- live check
+def expected(stat, fx):
+    """Expected counts for one fixture row: team ratings shrunk toward the league average, referee factor for cards
+    (when the backtest kept it). Returns dict(lh, la, tr, cal, ref, ref_note) or None."""
+    df = prep(D.load(fx.Div))
+    d0 = pd.Timestamp(fx.date)
+    tr = df[(df.date < d0) & (df.date >= d0 - pd.Timedelta(days=int(365 * 2.5)))]
+    f = fit(tr, stat, d0)
+    if f is None:
+        return None
+    lh, la = rates(f, fx.home, fx.away)
+    cal = load_cal("soccer_stats").get("stats", {}).get(stat, {})
+    hc_, ac_ = STATS[stat]
+    lh = float(shrink(lh, float(tr[hc_].mean()), cal.get("alpha", 1.0)))
+    la = float(shrink(la, float(tr[ac_].mean()), cal.get("alpha", 1.0)))
+    ref = str(fx.get("Referee")).strip() if pd.notna(fx.get("Referee", np.nan)) and str(fx.get("Referee")).strip() else None
+    ref_note = None
+    if stat == "cards" and cal.get("use_ref") and ref:
+        rf, n = ref_factor_live(tr, ref)
+        if rf:
+            lh, la = lh * rf, la * rf
+            ref_note = f"{ref}: x{rf:.2f} vs an average referee ({n} earlier matches in the data)"
+    return dict(lh=lh, la=la, tr=tr, cal=cal, ref=ref, ref_note=ref_note)
+
+
 def check_stat(stat, kind, team, opp=None, line=None, side="over", date=None):
     """stat: corners | cards | shots | sot. kind: total | team_total | handicap."""
     from .check import find_fixture
@@ -253,26 +277,11 @@ def check_stat(stat, kind, team, opp=None, line=None, side="over", date=None):
         raise SystemExit(f"No upcoming fixture found for '{team}'" + (f" vs '{opp}'" if opp else "") + " in football-data.co.uk's list.")
     L = fx.Div
     h, a = fx.home, fx.away
-    df = prep(D.load(L))
-    d0 = pd.Timestamp(fx.date)
-    tr = df[(df.date < d0) & (df.date >= d0 - pd.Timedelta(days=int(365 * 2.5)))]
-    f = fit(tr, stat, d0)
-    if f is None:
+    E = expected(stat, fx)
+    if E is None:
         raise SystemExit(f"Not enough {LABEL[stat]} data for {D.LEAGUES.get(L, L)}.")
-    lh, la = rates(f, h, a)
-    cal = load_cal("soccer_stats").get("stats", {}).get(stat, {})
+    lh, la, tr, cal, ref, ref_note = E["lh"], E["la"], E["tr"], E["cal"], E["ref"], E["ref_note"]
     r = cal.get("r", 5.0)
-    hc_, ac_ = STATS[stat]
-    lg_h, lg_a = float(tr[hc_].mean()), float(tr[ac_].mean())
-    lh_raw, la_raw = lh, la
-    lh, la = float(shrink(lh, lg_h, cal.get("alpha", 1.0))), float(shrink(la, lg_a, cal.get("alpha", 1.0)))
-    ref = str(fx.get("Referee")).strip() if pd.notna(fx.get("Referee", np.nan)) and str(fx.get("Referee")).strip() else None
-    ref_note = None
-    if stat == "cards" and cal.get("use_ref") and ref:
-        rf, n = ref_factor_live(tr, ref)
-        if rf:
-            lh, la = lh * rf, la * rf
-            ref_note = f"{ref}: x{rf:.2f} vs an average referee ({n} earlier matches in the data)"
     is_home = (t == h)
     if kind == "total":
         rt = cal.get("r_total", r)
