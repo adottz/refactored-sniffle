@@ -44,6 +44,9 @@ def dispatch(p: dict, date=None):
         from .mlb.check import check_game
         return check_game(p["market"], p["team"], line=p.get("line"), side=p.get("side"), opp=p.get("opp"), date=date)
     if sport == "soccer":
+        if p.get("market") == "stat":
+            from .soccer.stats import check_stat
+            return check_stat(p["stat"], p["kind"], p["team"], p.get("opp"), line=p.get("line"), side=p.get("side", "over"), date=date)
         if p.get("market") == "prop":
             from .soccer.players import check_prop
             return check_prop(p["player"], p["stat"], p["side"], p["line"], date=date)

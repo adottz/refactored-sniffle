@@ -39,6 +39,8 @@ STATS = [
     # soccer (player)
     ("shots on target", "soccer", "sot"), ("anytime goalscorer", "soccer", "goal"),
 ]
+SOCCER_STAT = [("shots on target", "sot"), ("sot", "sot"), ("corners", "corners"), ("corner", "corners"), ("cards", "cards"), ("card", "cards"),
+               ("bookings", "cards"), ("booking", "cards"), ("shots", "shots")]
 SOCCER_WORDS = re.compile(r"\b(btts|both teams to score|draw|double chance|dnb|draw no bet|fc|united|city|v|vs\.?)\b", re.I)
 
 
@@ -69,6 +71,24 @@ def parse(text: str, sport: str | None = None) -> dict:
         sport = sport or m.group(1).lower().replace("epl", "soccer")
         raw = raw[m.end():]
         t = " " + re.sub(r"\s+", " ", raw.lower()) + " "
+    # ---- soccer stat markets (corners, cards, shots, shots on target) for a match or a team
+    nums = re.findall(r"(?<![\w.])([+-]?\d+(?:\.\d+)?)(\+)?", raw)
+    sst = next((key for phr, key in SOCCER_STAT if re.search(rf"(?<![a-z]){phr}(?![a-z])", t)), None)
+    if sst and sport in (None, "soccer"):
+        rest = re.sub(rf"(?i)\b({'|'.join(p for p, _ in SOCCER_STAT)})\b", " ", raw)
+        two = re.search(r"\b(v|vs)\b", t)
+        if two or _soccer_team(rest):
+            sd = re.search(r"\b(over|under|o|u)\s*\d", t)
+            side_ = "under" if re.search(r"\b(under|u)\s*\d|\bunder\b", t) else "over"
+            sign = re.search(r"(?<![\w.])([+-]\d+(?:\.\d+)?)", raw)
+            line_ = float(sign.group(1)) if sign and not sd else (float(nums[-1][0]) if nums else None)
+            kind = "handicap" if (sign and not sd) else ("team_total" if (not two or re.search(r"\bteam\b", t)) else "total")
+            parts = re.split(r"\s+(?:v|vs\.?|@|against)\s+", rest, maxsplit=1, flags=re.I)
+            clean = lambda x: re.sub(r"\s+", " ", re.sub(r"(?i)\b(over|under|o|u|team|total|handicap)\b|[+-]?\d+(\.\d+)?", " ", x)).strip(" -/")
+            team = clean(parts[0]); opp = clean(parts[1]) if len(parts) > 1 else None
+            if kind == "team_total" and two and re.search(r"\bteam\b", t) is None:
+                kind = "total"
+            return dict(out, sport="soccer", market="stat", stat=sst, kind=kind, team=team, opp=opp, side=side_, line=line_)
     # ---- player-prop stat keyword?
     stat = None
     for phrase, sp, key in STATS:
