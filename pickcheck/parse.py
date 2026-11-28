@@ -214,11 +214,20 @@ def _who(name):
     """'soccer' when the name is a Premier League player (and not an NHL skater with that name), 'nhl' for the reverse,
     'both' when it's both, None when neither. Uses the cached FPL list and NHL rosters (no extra downloads for NHL)."""
     try:
-        from .soccer.players import find_players, bootstrap
+        from .soccer.players import find_players, bootstrap, _norm
         score, fpl = find_players(name, bootstrap())
         fpl = [e for e in fpl if e.get("minutes", 0) >= 90]
     except Exception:
         score, fpl = 0, []
+    if not fpl:                                         # La Liga (Highlightly box scores already cached)
+        try:
+            from .soccer.players_hl import name_index
+            ix = name_index()
+            k = _norm(name)
+            if k in ix["names"] or (len(k.split()) == 1 and len(k) >= 4 and any(t.startswith(k) for t in ix["tokens"])):
+                score, fpl = 100, [{"minutes": 90}]
+        except Exception:
+            pass
     import glob
     import json as _json
     from .common import DATA, norm_name

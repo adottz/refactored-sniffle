@@ -397,15 +397,29 @@ def _match_inputs(f, team_id, b, names):
 def check_prop(player, stat, side, line, date=None):
     stat = {"goal": "goal2" if (line or 0.5) >= 1 else "goal", "atd": "goal", "goals": "goal", "assist": "assist", "assists": "assist", "ast": "assist",
             "ga": "goal_or_assist", "card": "card", "cards": "card"}.get(stat, stat)
-    if stat not in LABEL:
-        raise SystemExit("Soccer player props supported (Premier League only): anytime goal, 2+ goals, to assist, goal or assist, to be carded. "
-                         "Player shots and shots on target need per-player shot data that isn't freely available, so they aren't modeled.")
+    stat = {"shots on target": "sot", "shots_on_target": "sot", "shot": "shots"}.get(stat, stat)
+    if stat not in LABEL and stat not in ("sot", "shots"):
+        raise SystemExit("Soccer player props supported: anytime goal, 2+ goals, to assist, goal or assist, to be carded (Premier League and La Liga), "
+                         "shots and shots on target (La Liga).")
     if (stat == "goal2" and (line or 1.5) > 2) or (stat in ("assist", "goal_or_assist", "card") and (line or 0.5) > 1):
         raise SystemExit(f"Only the standard line is modeled for {LABEL[stat]} (0.5; 1.5 for 2+ goals): hat-tricks, 2+ assists and 2+ cards aren't.")
     b = bootstrap()
     score, cands = find_players(player, b)
+    if score < 70 or stat in ("sot", "shots"):          # not clearly a Premier League player, or a shots market: try La Liga
+        from . import players_hl as HLP
+        try:
+            v = HLP.check_prop(player, stat, side, line, date)
+        except SystemExit:
+            if score >= 70 or not cands:
+                raise
+            v = None
+        if v is not None:
+            return v
+        if stat in ("sot", "shots"):
+            raise SystemExit(f"No La Liga player matching '{player}' in the Highlightly data. Shots and shots on target are modeled for La Liga "
+                             "only so far (Premier League players have no per-player shot data in the free Fantasy Premier League feed).")
     if not cands:
-        raise SystemExit(f"No Premier League player matching '{player}' in the Fantasy Premier League data (Premier League players only).")
+        raise SystemExit(f"No player matching '{player}' in the Premier League (Fantasy Premier League) or La Liga (Highlightly) data.")
     e = cands[0]
     teams = {t["id"]: t["name"] for t in b["teams"]}
     checks = []

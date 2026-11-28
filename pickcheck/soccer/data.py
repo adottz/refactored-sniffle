@@ -26,6 +26,8 @@ ALIAS = {"manchester united": "Man United", "man utd": "Man United", "manchester
          "rb leipzig": "RB Leipzig", "eintracht frankfurt": "Ein Frankfurt", "inter milan": "Inter", "internazionale": "Inter", "ac milan": "Milan",
          "atletico madrid": "Ath Madrid", "atletico": "Ath Madrid", "athletic bilbao": "Ath Bilbao", "athletic club": "Ath Bilbao", "real sociedad": "Sociedad",
          "celta vigo": "Celta", "real betis": "Betis", "olympique marseille": "Marseille", "olympique lyonnais": "Lyon", "as roma": "Roma", "ss lazio": "Lazio",
+         "deportivo la coruna": "La Coruna", "deportivo": "La Coruna", "deportivo alaves": "Alaves", "espanyol": "Espanol",
+         "atletico de madrid": "Ath Madrid", "sevilla fc": "Sevilla", "celta de vigo": "Celta", "racing santander": "Santander",
          "psv eindhoven": "PSV Eindhoven", "ajax amsterdam": "Ajax", "sporting cp": "Sp Lisbon", "sporting lisbon": "Sp Lisbon", "fc porto": "Porto",
          "sl benfica": "Benfica", "celtic fc": "Celtic", "rangers fc": "Rangers", "galatasaray sk": "Galatasaray", "fenerbahce sk": "Fenerbahce"}
 
@@ -83,7 +85,9 @@ def devig(*odds):
 
 
 def _norm(s):
-    return re.sub(r"[^a-z0-9 ]", "", str(s).lower().replace("&", "and")).strip()
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode()      # Alavés -> alaves, Coruña -> coruna
+    return re.sub(r"[^a-z0-9 ]", "", s.lower().replace("&", "and")).strip()
 
 
 def match_team(name, candidates, level=False):
