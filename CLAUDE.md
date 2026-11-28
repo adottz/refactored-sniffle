@@ -37,6 +37,17 @@ the data doesn't support.
 4. Several picks: run each one and give a short verdict list first, then the details.
 5. If a run fails (player not found, no game, a data source down), say exactly what failed. Don't guess numbers.
 
+## When the owner has to do something (accounts, API keys, payments)
+
+Owner's request (Nov 28, 2026): explain these plainly and up front, before asking. Say:
+- what the service is and why the system needs it;
+- that they need to create an account there, with the exact steps (where to sign up, where the key is shown,
+  which key: e.g. the API-Football dashboard key, not a RapidAPI key);
+- what it costs and its limits, **including any catch you know of or suspect** (e.g. API-Football's free plan only
+  covers seasons 2022-2024, not the current season);
+- what it unlocks once it works, and how the key is stored (a network secret on the environment; Claude never sees it).
+Recommend paying only when the data can't come from a free permitted source, and offer to test whether it helps first.
+
 ## Ground rules baked into the system
 
 - Focus (owner, Nov 2026): NFL and NBA player props and spreads.
