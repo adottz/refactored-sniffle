@@ -955,7 +955,7 @@ function playCard(p) {
   const card = h("div", { class: "play" },
     h("div", { class: "ptop" }, h("span", { class: "ptxt" }, esc(p.pick)), h("span", { class: "chip " + res[0] }, res[1])),
     h("div", { class: "pmeta" }, h("span", null, esc(p.sport)), p.game ? h("span", null, esc(p.game)) : null,
-      h("span", null, `Verdict ${esc(p.verdict)} at ${pct(+p.chance || 0)}`), p.src === "claude" ? h("span", null, "logged by Claude") : null),
+      h("span", null, p.chance == null ? `Verdict ${esc(p.verdict)} (no tested chance)` : `Verdict ${esc(p.verdict)} at ${pct(+p.chance)}`), p.src === "claude" ? h("span", null, "logged by Claude") : null),
     p.note ? h("div", { class: "small muted" }, esc(p.note)) : null);
   if (S.db && S.owner) {
     const acts = h("div", { class: "acts" });
