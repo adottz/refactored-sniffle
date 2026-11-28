@@ -52,6 +52,16 @@ the data doesn't support.
   around a block (cdn.nba.com refuses automated reads, so it isn't used).
 - Environment: the cloud environment `refactored-sniffle` allows the data hosts. Dependencies: `pip install -r requirements.txt`.
 
+## The app (owner's phone view)
+
+- Published artifact from `app/index.html` with `app/board.json` beside it (link in the session that built it; find it with
+  the Artifact tool's `list`). Refresh when asked: `python -m pickcheck.board`, then republish the same file path with
+  `files: {"board.json": "app/board.json"}` (keep `capabilities` as they are).
+- "My plays" lives in the artifact's db, collection `plays`: fields at, sport, pick, game, gameDate, verdict, chance (0-1),
+  player, stat, side, line, result (pending/won/lost/push/void), note, src ("claude" for plays you log), key.
+  When the owner sends picks, log each one there (ArtifactData batch) with your verdict, and grade them once results
+  are in (box scores or a reliable recap; say where the result came from in `note`).
+
 ## Keeping it current
 
 - Data refreshes itself (current seasons every few hours; finished games cached forever).

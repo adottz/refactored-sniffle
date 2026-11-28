@@ -25,11 +25,9 @@ def find_fixture(team, opp=None, date=None):
     return (x.iloc[0] if len(x) else None), t, o
 
 
-def check_match(market, team, opp=None, line=None, side=None, date=None):
-    fx, t, o = find_fixture(team, opp, date)
-    if fx is None:
-        raise SystemExit(f"No upcoming fixture found for '{team}'" + (f" vs '{opp}'" if opp else "") +
-                         " in football-data.co.uk's fixture list (it covers about a week ahead in 22 European leagues).")
+def match_model(fx):
+    """Everything the match markets need for one fixture row: the team-data model, the current prices (vig removed) and
+    the final score matrix fit to the backtested blend of the two."""
     L = fx.Div
     h, a = fx.home, fx.away
     df = D.load(L)
@@ -48,6 +46,7 @@ def check_match(market, team, opp=None, line=None, side=None, date=None):
     oo, ou = pd.to_numeric(fx.get("Avg>2.5"), errors="coerce"), pd.to_numeric(fx.get("Avg<2.5"), errors="coerce")
     mode = "model"
     lh, la = lh0, la0
+    mH = mD = mA = mO = None
     if pd.notna(oh) and pd.notna(od) and pd.notna(oa):
         mH, mD, mA = D.devig(oh, od, oa)
         w1 = cal.get("w_1x2", 0.0)
@@ -63,6 +62,19 @@ def check_match(market, team, opp=None, line=None, side=None, date=None):
     else:
         checks.append(Check("warn", "No current prices in the fixture file: model alone, which the backtest shows is clearly weaker than the market."))
     M = SM.score_matrix(lh, la)
+    return dict(L=L, h=h, a=a, df=df, tr=tr, fg=fg, lh0=lh0, la0=la0, M0=M0, lh=lh, la=la, M=M, mode=mode, checks=checks, cal=cal,
+                mH=mH, mD=mD, mA=mA, mO=mO)
+
+
+def check_match(market, team, opp=None, line=None, side=None, date=None):
+    fx, t, o = find_fixture(team, opp, date)
+    if fx is None:
+        raise SystemExit(f"No upcoming fixture found for '{team}'" + (f" vs '{opp}'" if opp else "") +
+                         " in football-data.co.uk's fixture list (it covers about a week ahead in 22 European leagues).")
+    X = match_model(fx)
+    L, h, a, df, tr, fg = X["L"], X["h"], X["a"], X["df"], X["tr"], X["fg"]
+    lh0, la0, M0, lh, la, M, mode, checks, cal = X["lh0"], X["la0"], X["M0"], X["lh"], X["la"], X["M"], X["mode"], X["checks"], X["cal"]
+    mH, mD, mA, mO = X["mH"], X["mD"], X["mA"], X["mO"]
     is_home = (t == h)
     other = a if is_home else h
     kind = {"win": "win", "draw": "draw", "double_chance": "double_chance", "dnb": "dnb", "handicap": "handicap",

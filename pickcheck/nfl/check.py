@@ -24,6 +24,8 @@ STADIUM = {
 }
 
 
+CAPTURE = None          # the board builder sets a dict here to receive the game context
+
 def _rank(series, high_good=True):
     return series.rank(ascending=not high_good, method="min").astype(int)
 
@@ -229,6 +231,8 @@ def check_game(market, team, line=None, side=None, opp=None, date=None):
     if wshift:
         C.mu_t += wshift
         C.tk, C.pt = G.total_dist(C.mu_t, C.sd_t, C.kw_t)
+    if CAPTURE is not None:
+        CAPTURE.update(C=C, r=r, wx=wx, wnote=wnote, wshift=wshift, roof=roof_kind)
     kick = f"{pd.Timestamp(r.date):%a %b %-d} {dt.datetime.strptime(str(r.gametime), '%H:%M'):%-I:%M %p} ET"
     title = f"{a} @ {h}, {kick} (2026 Week {r.week})" if r.season == 2026 else f"{a} @ {h}, {kick} ({r.season} Week {r.week})"
     is_home = team == h

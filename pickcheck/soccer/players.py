@@ -515,6 +515,8 @@ def slate(gw=None):
     names = fd_names(b)
     el = {e["id"]: e for e in b["elements"]}
     rows = []
+    logs = {pid: [[int(r.gw), r.opp_name, int(r.home), int(r.minutes), int(r.goals), int(r.assists), int(r.cards), round(float(r.xg), 2), round(float(r.xa), 2)]
+                  for r in grp.sort_values("gw").itertuples()] for pid, grp in G.groupby("id")}
     for _, f in fx[(fx.event == gw) & (fx.finished == False)].iterrows():
         for tid in (f.team_h, f.team_a):
             txg, src, tc, ref_note, tname, oname, home = _match_inputs(f, tid, b, names)
@@ -535,7 +537,7 @@ def slate(gw=None):
                                  card90=float(aux["card90"][i]), card_ctx=float(X.card_ctx.iloc[i]) if pd.notna(X.card_ctx.iloc[i]) else None,
                                  apps=int(X.apps.iloc[i]), goals=int(X.goals_s.iloc[i]), assists=int(X.assists_s.iloc[i]), cards=int(X.cards_s.iloc[i]),
                                  minutes=int(X.min_s.iloc[i]), xg=float(X.xg_s.iloc[i]), xa=float(X.xa_s.iloc[i]),
-                                 **{"p_" + k: float(P[k][i]) for k in MARKETS}))
+                                 log=logs.get(pid, []), **{"p_" + k: float(P[k][i]) for k in MARKETS}))
     return pd.DataFrame(rows)
 
 

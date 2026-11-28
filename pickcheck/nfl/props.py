@@ -19,6 +19,14 @@ from . import weather as WX
 DATA = str(path("nfl", "x").parent)
 MK = {"rec_yds": "recyd", "rec": "rec", "rush_yds": "rushyd", "pass_yds": "passyd"}
 LABEL = {"recyd": "receiving yards", "rec": "receptions", "rushyd": "rushing yards", "passyd": "passing yards", "atd": "anytime touchdown"}
+CAPTURE = None          # the board builder sets a dict here to receive each check's simulation and inputs
+_MEMO = {}              # season / week level objects reused across checks in one process (the board runs many)
+
+
+def _memo(key, fn):
+    if key not in _MEMO:
+        _MEMO[key] = fn()
+    return _MEMO[key]
 
 
 def _refresh_current(S):
@@ -49,11 +57,12 @@ def _find(names: pd.Series, player):
 
 def _yards(player, stat, side, line, date):
     S = ND.current_season()
-    _refresh_current(S)
-    W, SN, g, pl = Y.load(2016, S, DATA)
+    if ("yload", S) not in _MEMO:
+        _refresh_current(S)
+    W, SN, g, pl = _memo(("yload", S), lambda: Y.load(2016, S, DATA))
     g["date"] = pd.to_datetime(g.gameday)
-    pg = Y.player_games(W, SN)
-    tg = Y.team_games(pg, g)
+    pg = _memo(("ypg", S), lambda: Y.player_games(W, SN))
+    tg = _memo(("ytg", S), lambda: Y.team_games(pg, g))
     cur = pg[pg.season.isin([S - 1, S])]
     m = _find(cur.drop_duplicates("player_id").set_index("player_id").player_display_name, player)
     if m.empty:
@@ -66,7 +75,7 @@ def _yards(player, stat, side, line, date):
         raise SystemExit(f"No upcoming game for {team}.")
     Wk = int(gm.week)
     fit_p = path("nfl", f"yards_fit_{S}.json")
-    D = Y.play_dists(DATA, range(2019, S), Y.pos_map(pl))
+    D = _memo(("ydists", S), lambda: Y.play_dists(DATA, range(2019, S), Y.pos_map(pl)))
     if fit_p.exists():
         fit = json.loads(fit_p.read_text()); league, coef, K = fit["league"], fit["coef"], fit["K"]
     else:
@@ -74,7 +83,7 @@ def _yards(player, stat, side, line, date):
         coef = Y.fit_volume(Y.volume_rows(pg, tg, list(range(S - 4, S)), league))
         K = Y.fit_dispersion(pg, tg, list(range(S - 3, S)), league, coef)
         fit_p.write_text(json.dumps(dict(league=league, coef=coef, K=K)))
-    X, tm = Y.features(pg[pg.season.between(S - 1, S)], tg, S, Wk, league)
+    X, tm = _memo(("yfeat", S, Wk), lambda: Y.features(pg[pg.season.between(S - 1, S)], tg, S, Wk, league))
     home = gm.home_team == team
     opp = gm.away_team if home else gm.home_team
     games = pd.DataFrame([dict(team=team, opponent_team=opp, spread=(gm.spread_line if home else -gm.spread_line), total=gm.total_line)])
@@ -95,7 +104,7 @@ def _yards(player, stat, side, line, date):
     sm = sims[mk]
     kick_ts = pd.Timestamp(f"{pd.Timestamp(gm.gameday).date()} {gm.gametime}").tz_localize("America/New_York")
     roof_kind = WX.roof_type(gm.home_team, gm.roof)
-    wx = WX.forecast(gm.home_team, kick_ts) if roof_kind == "outdoors" else None
+    wx = _memo(("wx", gm.home_team, str(kick_ts)), lambda: WX.forecast(gm.home_team, kick_ts)) if roof_kind == "outdoors" else None
     wf, wnote = WX.yards_factor(mk, wx, roof_kind)
     from . import extra as XN
     try:
@@ -105,6 +114,9 @@ def _yards(player, stat, side, line, date):
         xf, xused, xnotes = 1.0, [], [f"extra features unavailable ({e.__class__.__name__})"]
     if wf * xf != 1.0:
         sm = np.round(sm * wf * xf)
+    if CAPTURE is not None:
+        CAPTURE.update(sm=sm, sims=sims, r=r, mk=mk, wf=wf, wnote=wnote, wx=wx, roof=roof_kind, xf=xf, xused=list(xused), xnotes=list(xnotes),
+                       pid=pid, name=name, team=team, pos=pos, opp=opp, gm=gm, nolines=nolines, S=S, Wk=Wk)
     over, pu, under = float((sm > line).mean()), float((sm == line).mean()), float((sm < line).mean())
     pl_ = load_cal("nfl_yards_platt")
     grp = ("rushyd_QB" if pos == "QB" else "rushyd_RB") if mk == "rushyd" else mk
@@ -150,9 +162,9 @@ def _yards(player, stat, side, line, date):
 
 def _td(player, date):
     S = ND.current_season()
-    d, gs = TD.load(2016, S, DATA)
-    imp = TD.team_imp(gs)
-    pg, tg = TD.skill_tables(d); ps = TD.priors(pg, tg)
+    d, gs = _memo(("tload", S), lambda: TD.load(2016, S, DATA))
+    imp = _memo(("timp", S), lambda: TD.team_imp(gs))
+    pg, tg = _memo(("tskill", S), lambda: TD.skill_tables(d)); ps = _memo(("tpri", S), lambda: TD.priors(pg, tg))
     names = pg[pg.season.isin([S - 1, S])].drop_duplicates("pid").set_index("pid").name
     m = _find(names, player)
     if m.empty:   # TD tables use short names (J.Gibbs): match last name + first initial
@@ -182,14 +194,14 @@ def _td(player, date):
             wf.append(pd.DataFrame(dict(p=1 - np.exp(-teq.imp.values * (TD.qb_design(teq) @ t)), y=teq.scored.values)))
         wf = pd.concat(wf); pb = TD.platt(wf.p.values, wf.y.values)
         fit_p.write_text(json.dumps(dict(th=list(th), thq=list(thq), pb=list(pb))))
-    X = TD.features_before(pg, tg, ps, S, Wk)
+    X = _memo(("tfeat", S, Wk), lambda: TD.features_before(pg, tg, ps, S, Wk))
     X = X.merge(imp[(imp.season == S) & (imp.week == Wk)][["team", "opp", "imp"]], on="team", how="inner")
     row = X[X.pid == pid]
-    passers = d[(d.season.isin([S, S - 1])) & (d.play_type == "pass") & d.passer_player_id.notna()].groupby(["season", "passer_player_id"]).size()
+    passers = _memo(("tpass", S), lambda: d[(d.season.isin([S, S - 1])) & (d.play_type == "pass") & d.passer_player_id.notna()].groupby(["season", "passer_player_id"]).size())
     is_qb = any((s == S and n >= 10) or (s == S - 1 and n >= 50) for (s, p), n in passers.items() if p == pid)
     if is_qb:
-        Q, P = TD.qb_tables(d, imp)
-        qb = TD.qb_before(Q, P, S, Wk).merge(imp[(imp.season == S) & (imp.week == Wk)][["team", "opp", "imp"]], on="team", how="inner")
+        Q, P = _memo(("tqb", S), lambda: TD.qb_tables(d, imp))
+        qb = _memo(("tqbb", S, Wk), lambda: TD.qb_before(Q, P, S, Wk)).merge(imp[(imp.season == S) & (imp.week == Wk)][["team", "opp", "imp"]], on="team", how="inner")
         qb = qb[qb.pid == pid]
         if qb.empty:
             raise SystemExit("QB has no starts this season to project from.")

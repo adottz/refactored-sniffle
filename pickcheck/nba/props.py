@@ -26,6 +26,14 @@ COMBOS = {"pra": ["pts", "reb", "ast"], "pr": ["pts", "reb"], "pa": ["pts", "ast
 LABEL = {"pts": "points", "reb": "rebounds", "ast": "assists", "fg3": "threes made", "stl": "steals", "blk": "blocks", "tov": "turnovers",
          "pra": "points+rebounds+assists", "pr": "points+rebounds", "pa": "points+assists", "ra": "rebounds+assists"}
 P = dict(d_min=0.85, d_rate=0.97, carry=0.5, k_min=50.0, k_opp=15.0, beta=1.0, min_floor=6.0)
+CAPTURE = None          # the board builder sets a dict here to receive each check's simulation and inputs
+_MEMO = {}              # date / game level objects reused across checks in one process (the board runs many)
+
+
+def _memo(key, fn):
+    if key not in _MEMO:
+        _MEMO[key] = fn()
+    return _MEMO[key]
 
 
 def walk(d, P=P):
@@ -297,25 +305,26 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     stat = stat if stat in STATS or stat in COMBOS else {"points": "pts"}.get(stat, stat)
     if stat not in STATS and stat not in COMBOS:
         raise SystemExit(f"NBA stat not supported: {stat}")
-    E = Engine(date)
+    d0 = str(pd.Timestamp(date or today_et()).date())
+    E = _memo(("engine", d0), lambda: Engine(d0))
     pid = E.find_player(player)
     if pid is None:
         raise SystemExit(f"No NBA player found matching '{player}' in recent box scores.")
     pr = E.last.loc[pid]
     name, team = pr.athlete_display_name, pr.team
-    sched = D.schedule()
+    sched = _memo(("schedule",), D.schedule)
     g = find_game(sched, team, None, date)
     if g is None:
         raise SystemExit(f"No upcoming game found for {team}.")
     h, a = g.home_abbreviation, g.away_abbreviation
     opp = a if team == h else h
     gdate = pd.Timestamp(g.date)
-    if gdate.normalize() != E.date.normalize():
-        E = Engine(gdate) if gdate > E.date else E
+    if gdate.normalize() != E.date.normalize() and gdate > E.date:
+        E = _memo(("engine", str(gdate.date())), lambda: Engine(str(gdate.date())))
     rec = E.player_row(pid, opp)
     checks = []
     # injuries and context
-    inj, not_in, src = injuries_for(gdate.date())
+    inj, not_in, src = _memo(("inj", str(gdate.date())), lambda: injuries_for(gdate.date()))
     from ..common import OVERRIDES, is_out
     status = inj.get((team, D.norm(name)), (None, ""))
     if is_out(name):
@@ -330,7 +339,7 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     adj = cal.get("adjust", {})
     # teammates out and blowout risk (only applied if validation showed they help; see calibration/nba_props.json)
     from . import game as G
-    pw, pst = G.player_walk(E.d)
+    pw, pst = _memo(("pwalk", str(E.date.date())), lambda: G.player_walk(E.d))
     miss = []
     for q, s in pst.items():
         if pd.isna(q) or q == pid or s.get("team") != team or s["md"] <= 0 or s["date"] is None:
@@ -345,7 +354,7 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     Cx = None
     try:
         from .check import Context
-        Cx = Context(g)
+        Cx = _memo(("ctx", str(g.game_id)), lambda: Context(g))
         exp_margin = Cx.mu_m_model if team == h else -Cx.mu_m_model
     except Exception:
         pass
@@ -427,6 +436,11 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     rng = np.random.default_rng(11)
     sims, mins = simulate(rec, K2, rng, nsim, min_adj, rate_mult)
     sm = sims[stat]
+    if CAPTURE is not None:
+        CAPTURE.update(sims=sims, mins=mins, rec=rec, K2=K2, min_adj=min_adj, notes=list(notes), mflags=mflags, miss=list(miss), exp_margin=exp_margin,
+                       rate_mult=dict(rate_mult), dvp=dict(dv), pace=dict(ratio=pace_ratio, exp=pace_exp, team=pace_team), xvals=xvals, xr=xr,
+                       status=status, checks=list(checks), pid=pid, name=name, team=team, opp=opp, pos=pr.pos, game=g, home=(team == h),
+                       starter=starter, E=E, cal=cal, mw=mw)
     over = float((sm > line).mean()); push = float((sm == line).mean()); under = float((sm < line).mean())
     ab = (cal.get("stats", {}).get(stat) or {}).get("platt")
     if ab and push < 0.001:

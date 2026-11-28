@@ -1,0 +1,1075 @@
+<title>Pickcheck</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one 720px column. A sticky header holds the sport tabs; games open in place; a player sheet slides over the page.
+   The one loud element is the verdict ticket (a bet-slip stub); everything else stays quiet. */
+:root {
+  --bg: #f1f4f6;
+  --surface: #ffffff;
+  --surface-2: #e7ecf0;
+  --line: #d2d9e0;
+  --grid: #e4e9ee;
+  --ink: #101922;
+  --ink-2: #465463;
+  --ink-3: #6b7987;
+  --accent: #1d4fd0;
+  --accent-ink: #ffffff;
+  --accent-wash: #e1e8fb;
+  --yes: #0d7747;
+  --yes-wash: #daf0e4;
+  --no: #ad3524;
+  --no-wash: #f6e1dc;
+  --warn: #8a5900;
+  --warn-wash: #f9edd2;
+  --bar-win: #1d4fd0;
+  --bar-lose: #b6c0ca;
+  --shadow: 0 8px 28px rgba(16, 25, 34, .18);
+  --f-display: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1318; --surface: #141c24; --surface-2: #1b252f; --line: #29353f; --grid: #1f2a34;
+    --ink: #e6ecf2; --ink-2: #a5b2bf; --ink-3: #7c8a97;
+    --accent: #79a0ff; --accent-ink: #0d1318; --accent-wash: #1a2949;
+    --yes: #3cc386; --yes-wash: #11321f; --no: #f07b64; --no-wash: #3a1d17; --warn: #e2a83c; --warn-wash: #382b12;
+    --bar-win: #79a0ff; --bar-lose: #3a4753; --shadow: 0 8px 28px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1318; --surface: #141c24; --surface-2: #1b252f; --line: #29353f; --grid: #1f2a34;
+  --ink: #e6ecf2; --ink-2: #a5b2bf; --ink-3: #7c8a97;
+  --accent: #79a0ff; --accent-ink: #0d1318; --accent-wash: #1a2949;
+  --yes: #3cc386; --yes-wash: #11321f; --no: #f07b64; --no-wash: #3a1d17; --warn: #e2a83c; --warn-wash: #382b12;
+  --bar-win: #79a0ff; --bar-lose: #3a4753; --shadow: 0 8px 28px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font: 15px/1.45 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+body.locked { overflow: hidden; }
+.wrap { max-width: 720px; margin: 0 auto; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+.small { font-size: 13px; }
+.label { font: 600 12px/1.2 var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+
+/* header */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--bg); padding-block: 12px 10px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand h1 { font: 700 26px/1 var(--f-display); letter-spacing: .01em; }
+.brand h1 span { color: var(--accent); }
+.stamp { font-size: 12px; color: var(--ink-3); }
+.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-top: 10px; padding-bottom: 2px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; font: 600 15px/1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; padding: 8px 13px;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+}
+.tab[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+main { padding-top: 14px; display: grid; gap: 14px; }
+.notice { padding: 12px 14px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
+.notice.warn { background: var(--warn-wash); border-color: transparent; color: var(--ink); }
+
+/* search */
+.search { position: relative; }
+.search input {
+  width: 100%; padding: 11px 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface);
+}
+.hits { display: grid; gap: 6px; margin-top: 8px; }
+
+/* day + games */
+.day { display: grid; gap: 8px; }
+.day h2 { font: 600 18px/1.2 var(--f-display); letter-spacing: .03em; text-transform: uppercase; color: var(--ink-2); padding-top: 4px; }
+.game { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.game > button.row {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px;
+  width: 100%; padding: 12px 14px;
+}
+.game > button.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.matchup { font: 700 21px/1.1 var(--f-display); letter-spacing: .01em; }
+.when { font-size: 13px; color: var(--ink-3); }
+.model { text-align: right; font-size: 13px; color: var(--ink-2); }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--surface-2); color: var(--ink-2); white-space: nowrap;
+}
+.chip.yes { background: var(--yes-wash); color: var(--yes); }
+.chip.no { background: var(--no-wash); color: var(--no); }
+.chip.warn { background: var(--warn-wash); color: var(--warn); }
+.chip.acc { background: var(--accent-wash); color: var(--accent); }
+.gbody { border-top: 1px solid var(--line); padding: 14px; display: grid; gap: 16px; }
+.block { display: grid; gap: 8px; min-width: 0; }
+.block > h3 { font: 600 16px/1.2 var(--f-display); letter-spacing: .04em; text-transform: uppercase; }
+
+/* calculator rows */
+.calc { display: grid; gap: 10px; }
+.calc-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); }
+.calc-row .ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.calc-row .res { display: flex; align-items: center; gap: 8px; justify-self: end; }
+.calc-row .name { font-weight: 600; min-width: 74px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 7px 11px; font-weight: 600; font-size: 13px; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.step { display: inline-flex; align-items: stretch; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.step button { border: 0; background: none; width: 36px; font-size: 18px; color: var(--ink-2); }
+.step input { width: 66px; border: 0; border-inline: 1px solid var(--line); text-align: center; padding: 7px 4px; background: var(--surface); font-variant-numeric: tabular-nums; font-weight: 600; }
+.pill { font: 700 15px/1 var(--f-display); letter-spacing: .06em; padding: 5px 9px; border-radius: 6px; }
+.pill.yes { background: var(--yes); color: var(--surface); }
+.pill.no { background: var(--no-wash); color: var(--no); }
+.pct { font: 600 20px/1 var(--f-display); font-variant-numeric: tabular-nums; min-width: 48px; text-align: right; }
+
+/* player lists */
+.plist { display: grid; gap: 6px; }
+.prow {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center;
+  padding: 9px 12px; border-radius: 8px; background: var(--surface-2);
+}
+.prow:focus-visible { outline: 2px solid var(--accent); }
+.prow .pn { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow .pm { font-size: 12px; color: var(--ink-3); }
+.prow .pv { text-align: right; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.teamhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.teamhead b { font: 700 17px/1 var(--f-display); letter-spacing: .03em; }
+
+/* key-value rows */
+.kv { display: grid; gap: 0; }
+.kv > div { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--grid); font-size: 14px; }
+.kv > div:last-child { border-bottom: 0; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+details.more { border-top: 1px solid var(--grid); padding-top: 8px; }
+details.more summary { cursor: pointer; font-weight: 600; color: var(--accent); list-style: none; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::before { content: "+ "; }
+details.more[open] summary::before { content: "− "; }
+pre.mono { font: 12px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre; overflow-x: auto; margin: 0; padding: 10px; background: var(--surface-2); border-radius: 8px; }
+
+/* sheet */
+.sheet { position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow-y: auto; overscroll-behavior: contain;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sheet .wrap { display: grid; gap: 16px; }
+.sheet-top { position: sticky; top: 0; z-index: 2; background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 12px 10px; border-bottom: 1px solid var(--line); }
+.close { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px; font-weight: 600; }
+.who h2 { font: 700 30px/1.02 var(--f-display); letter-spacing: .005em; }
+.who .sub { margin-top: 4px; color: var(--ink-2); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.statbar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.statbar::-webkit-scrollbar { display: none; }
+.stat { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 10px; font: 600 15px/1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.stat[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.lineset { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* the ticket */
+.ticket { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); overflow: hidden; }
+.ticket .stub { padding: 16px 18px 14px; display: grid; align-content: center; justify-items: center; gap: 2px; min-width: 116px; border-right: 2px dashed var(--line); }
+.ticket .stub .v { font: 700 54px/0.9 var(--f-display); letter-spacing: .02em; }
+.ticket.yes .stub { background: var(--yes-wash); } .ticket.yes .stub .v { color: var(--yes); }
+.ticket.no .stub { background: var(--no-wash); } .ticket.no .stub .v { color: var(--no); }
+.ticket .stub .c { font: 600 22px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.ticket .body { padding: 14px 16px; display: grid; gap: 6px; align-content: center; min-width: 0; }
+.ticket .pick { font-weight: 600; }
+.ticket .head { color: var(--ink-2); font-size: 14px; }
+.ticket::before, .ticket::after { content: ""; position: absolute; left: 115px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
+.ticket::before { top: -10px; } .ticket::after { bottom: -10px; }
+@media (max-width: 420px) { .ticket .stub { min-width: 100px; padding-inline: 12px; } .ticket::before, .ticket::after { left: 99px; } .ticket .stub .v { font-size: 46px; } }
+
+/* why */
+.why { display: grid; gap: 12px; }
+.why section { display: grid; gap: 6px; }
+.why h4 { margin: 0; font: 600 15px/1.2 var(--f-display); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.why ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.why li { padding-left: 2px; }
+.why li .sz { font-weight: 600; font-variant-numeric: tabular-nums; }
+.up::marker { content: "▲ "; color: var(--yes); }
+.down::marker { content: "▼ "; color: var(--no); }
+
+/* charts */
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .ax { fill: var(--ink-3); font: 11px var(--f-body); }
+.chart .val { fill: var(--ink-2); font: 600 11px var(--f-body); }
+.chart .gl { stroke: var(--grid); stroke-width: 1; }
+.chart .base { stroke: var(--line); stroke-width: 1; }
+.chart .ln { stroke: var(--ink); stroke-width: 2; }
+.chart .lnl { fill: var(--ink); font: 600 11px var(--f-body); }
+.chart .win { fill: var(--bar-win); } .chart .lose { fill: var(--bar-lose); }
+.chart .hot { opacity: .78; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.tooltip { position: fixed; z-index: 40; pointer-events: none; background: var(--ink); color: var(--bg); padding: 6px 9px; border-radius: 6px; font-size: 12px; box-shadow: var(--shadow); max-width: 240px; }
+.tooltip b { font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* tables */
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; color: var(--ink-3); font-size: 12px; }
+tr.here td { background: var(--accent-wash); font-weight: 600; }
+td.hit { color: var(--ink); font-weight: 600; }
+
+/* plays */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 2px; }
+.tile .big { font: 600 30px/1 var(--f-display); }
+.play { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 8px; }
+.play .ptop { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.play .ptxt { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.play .pmeta { font-size: 13px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.play .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 12px; font-weight: 600; font-size: 14px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.small { padding: 5px 9px; font-size: 13px; }
+.btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn:disabled { opacity: .55; cursor: default; }
+.form { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.form label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.form input, .form select { padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+.frow { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); z-index: 50; background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; box-shadow: var(--shadow); }
+footer { margin-top: 26px; font-size: 12px; color: var(--ink-3); display: grid; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) { .sheet { animation: rise .18s ease-out; } @keyframes rise { from { transform: translateY(14px); opacity: .6; } to { transform: none; opacity: 1; } } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Pick<span>check</span></h1><div class="stamp" id="stamp">Loading the board…</div></div>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <button class="tab" data-tab="nba" id="tab-nba">NBA</button>
+      <button class="tab" data-tab="nfl" id="tab-nfl">NFL</button>
+      <button class="tab" data-tab="soccer" id="tab-soccer">Soccer</button>
+      <button class="tab" data-tab="plays" id="tab-plays">My plays</button>
+      <button class="tab" data-tab="record" id="tab-record">Record</button>
+    </nav>
+  </header>
+  <main id="app"><div class="notice">Loading today's board…</div></main>
+  <footer id="foot"></footer>
+</div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Player"></div>
+<div class="tooltip" id="tip" hidden></div>
+
+<script>
+"use strict";
+/* ================================================================ state */
+const S = { B: null, tab: "nba", open: {}, plays: [], playsReady: false, db: null, dbState: "starting", owner: true, sheet: null, q: {} };
+const TABS = ["nba", "nfl", "soccer", "plays", "record"];
+
+/* ================================================================ dom helpers (strings always become text nodes) */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const k of kids.flat(Infinity)) { if (k == null || k === false) continue; el.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  return el;
+}
+const SVGNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs, ...kids) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, String(v));
+  for (const k of kids.flat()) if (k != null) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return el;
+}
+const pct = (p, d = 0) => (p == null || !isFinite(p)) ? "–" : (100 * p).toFixed(d) + "%";
+const f1 = (x, d = 1) => (x == null || !isFinite(x)) ? "–" : Number(x).toFixed(d);
+const sgn = (x, d = 1) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d);
+const g0 = x => Number.isInteger(x) ? String(x) : String(+x.toFixed(1));
+const lineTxt = x => (Math.round(x * 2) / 2).toFixed(1).replace(/\.0$/, ".0");
+const esc = s => String(s ?? "");
+function toast(msg) { const t = h("div", { class: "toast", role: "status" }, msg); document.body.append(t); setTimeout(() => t.remove(), 2200); }
+
+/* ================================================================ time */
+const ETZ = "America/New_York";
+function etDay(iso) { return new Date(iso).toLocaleDateString("en-US", { timeZone: ETZ, weekday: "long", month: "short", day: "numeric" }); }
+function etTime(iso) { return new Date(iso).toLocaleTimeString("en-US", { timeZone: ETZ, hour: "numeric", minute: "2-digit" }) + " ET"; }
+function etShort(iso) { return new Date(iso).toLocaleString("en-US", { timeZone: ETZ, weekday: "short", hour: "numeric", minute: "2-digit" }) + " ET"; }
+function dayKey(iso) { return new Date(iso).toLocaleDateString("en-CA", { timeZone: ETZ }); }
+
+/* ================================================================ math */
+function erf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return s * y; }
+const ncdf = z => 0.5 * (1 + erf(z / Math.SQRT2));
+const clamp = (p, a = 1e-6, b = 1 - 1e-6) => Math.min(Math.max(p, a), b);
+const logit = p => Math.log(clamp(p) / (1 - clamp(p)));
+const sig = z => 1 / (1 + Math.exp(-z));
+function lgamma(x) {
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + 7.5; for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+/* integer distribution {o, p:[...]} split at a line */
+function split(d, line) {
+  let over = 0, push = 0, under = 0;
+  for (let i = 0; i < d.p.length; i++) { const k = d.o + i, v = d.p[i]; if (k > line + 1e-9) over += v; else if (Math.abs(k - line) < 1e-9) push += v; else under += v; }
+  const t = over + push + under || 1; return { over: over / t, push: push / t, under: under / t };
+}
+/* chance of a side, the CLI way: calibration (if any) only on half-point lines, pushes set aside */
+function sideChance(d, line, side, platt) {
+  let { over, push, under } = split(d, line);
+  let cal = false;
+  if (platt && push < 0.001) { over = sig(platt[0] * logit(over) + platt[1]); under = 1 - over; cal = true; }
+  const win = side === "over" ? over : under, lose = side === "over" ? under : over;
+  return { win, push, lose, p: win / Math.max(win + lose, 1e-9), cal };
+}
+function normPmf(mu, sd, lo, hi) { const p = []; for (let k = lo; k <= hi; k++) p.push(ncdf((k + 0.5 - mu) / sd) - ncdf((k - 0.5 - mu) / sd)); const t = p.reduce((a, b) => a + b, 0); return { o: lo, p: p.map(v => v / t) }; }
+function nbPmf(mu, r, kmax) {
+  const out = [];
+  if (r > 2000) { let v = Math.exp(-mu); for (let k = 0; k <= kmax; k++) { out.push(v); v *= mu / (k + 1); } }
+  else { const lr = Math.log(r / (r + mu)), lm = Math.log(mu / (r + mu)), lg = lgamma(r); for (let k = 0; k <= kmax; k++) out.push(Math.exp(lgamma(k + r) - lg - lgamma(k + 1) + r * lr + k * lm)); }
+  const t = out.reduce((a, b) => a + b, 0); return { o: 0, p: out.map(v => v / t) };
+}
+function diffPmf(a, b) { // a - b
+  const o = a.o - (b.o + b.p.length - 1), p = new Array(a.p.length + b.p.length - 1).fill(0);
+  for (let i = 0; i < a.p.length; i++) for (let j = 0; j < b.p.length; j++) p[i + (b.p.length - 1 - j)] += a.p[i] * b.p[j];
+  return { o, p };
+}
+function quantile(d, q) { let c = 0; for (let i = 0; i < d.p.length; i++) { c += d.p[i]; if (c >= q) return d.o + i; } return d.o + d.p.length - 1; }
+function dmean(d) { let m = 0; d.p.forEach((v, i) => m += v * (d.o + i)); return m; }
+/* the half-point line where a side reaches the YES bar, searching outward from the projection */
+function flipLine(d, side, platt) {
+  const bar = YES(); let best = null;
+  for (let L = d.o - 0.5; L <= d.o + d.p.length - 0.5; L += 1) {
+    if (sideChance(d, L, side, platt).p >= bar) { if (side === "over") best = L; else if (best == null) best = L; }
+  }
+  return best;
+}
+const YES = () => (S.B && S.B.yes_at) || 0.6;
+
+/* ================================================================ verdict */
+function verdict(p, fail) {
+  if (fail) return { v: "NO", cls: "no", type: "a check failed", head: "NO: can't stand behind it (" + fail + ")" };
+  const bar = YES();
+  if (p >= bar) return { v: "YES", cls: "yes", type: "clears the bar", head: `YES: the data gives it ${pct(p)} (bar is ${pct(bar)})` };
+  if (1 - p >= bar) return { v: "NO", cls: "no", type: "the data leans the other way", head: `NO: ${pct(p)}, and the data leans the other way (${pct(1 - p)})` };
+  if (p >= 0.55) return { v: "NO", cls: "no", type: "close but short of 60%", head: `NO: ${pct(p)} is close but short of ${pct(bar)}` };
+  if (p >= 0.45) return { v: "NO", cls: "no", type: "coin flip", head: `NO: ${pct(p)} is a coin flip` };
+  return { v: "NO", cls: "no", type: "leans the other way, not enough to flip", head: `NO: ${pct(p)}; leans the other way but not by enough (${pct(1 - p)})` };
+}
+function ticket(pickTxt, p, push, failTxt, extra) {
+  const V = verdict(p, failTxt);
+  return h("div", { class: "ticket " + V.cls, "aria-live": "polite" },
+    h("div", { class: "stub" }, h("div", { class: "v" }, V.v), h("div", { class: "c" }, pct(p)), h("div", { class: "label" }, "chance")),
+    h("div", { class: "body" }, h("div", { class: "pick" }, pickTxt), h("div", { class: "head" }, V.head),
+      push > 0.002 ? h("div", { class: "small faint" }, `Push ${pct(push, 1)} (whole-number line); the chance above leaves pushes out.`) : null,
+      extra ? h("div", { class: "small faint" }, extra) : null));
+}
+function resultPill(p, fail) { const V = verdict(p, fail); return h("span", { class: "res" }, h("span", { class: "pct" }, pct(p)), h("span", { class: "pill " + V.cls }, V.v)); }
+
+/* ================================================================ controls */
+function stepper(id, value, step, onChange, min = -400, max = 900) {
+  const inp = h("input", { id, inputmode: "decimal", value: String(value), "aria-label": "Line" });
+  const set = v => { if (!isFinite(v)) return; v = Math.min(max, Math.max(min, Math.round(v * 2) / 2)); inp.value = String(v); onChange(v); };
+  inp.addEventListener("change", () => set(parseFloat(inp.value.replace(",", "."))));
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
+  return h("span", { class: "step" },
+    h("button", { type: "button", "aria-label": "Lower the line", onclick: () => set(parseFloat(inp.value) - step) }, "−"), inp,
+    h("button", { type: "button", "aria-label": "Raise the line", onclick: () => set(parseFloat(inp.value) + step) }, "+"));
+}
+function seg(options, value, onChange, label) {
+  const wrap = h("span", { class: "seg", role: "group", "aria-label": label || "Choose" });
+  options.forEach(([v, txt]) => wrap.append(h("button", { type: "button", "aria-pressed": String(v === value), onclick: e => {
+    wrap.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false")); e.currentTarget.setAttribute("aria-pressed", "true"); onChange(v); } }, txt)));
+  return wrap;
+}
+function kv(rows) { return h("dl", { class: "kv" }, rows.map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v)))); }
+function secBlock(sec, skip = []) {
+  return (sec || []).filter(([t]) => !skip.includes(t)).map(([t, rows]) => {
+    const pairs = rows.filter(r => Array.isArray(r)), lines = rows.filter(r => !Array.isArray(r));
+    return h("div", { class: "block" }, h("div", { class: "label" }, t), pairs.length ? kv(pairs) : null, lines.length ? h("pre", { class: "mono" }, lines.join("\n")) : null);
+  });
+}
+function recordTable(bands, p, note) {
+  if (!bands || !bands.length) return h("p", { class: "small faint" }, "No backtest bands stored for this market.");
+  const here = bands.find(b => p >= b.lo && p < b.hi);
+  return h("div", { class: "block" }, note ? h("p", { class: "small muted", style: "margin:0" }, note) : null,
+    h("div", { class: "tw" }, h("table", null,
+      h("thead", null, h("tr", null, h("th", null, "Model said"), h("th", null, "Picks"), h("th", null, "Said on avg"), h("th", null, "Hit"))),
+      h("tbody", null, bands.map(b => h("tr", { class: b === here ? "here" : null }, h("td", null, `${Math.round(b.lo * 100)}–${Math.round(b.hi * 100)}%`),
+        h("td", null, b.n.toLocaleString()), h("td", null, pct(b.pred, 1)), h("td", { class: "hit" }, pct(b.hit, 1))))))),
+    here ? h("p", { class: "small faint", style: "margin:0" }, `Highlighted: the band this pick falls in (${pct(p)}).`) : null);
+}
+
+/* ================================================================ charts */
+const tip = document.getElementById("tip");
+function showTip(e, nodes) { tip.replaceChildren(...nodes); tip.hidden = false; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY - tip.offsetHeight - 12; tip.style.left = x + "px"; tip.style.top = Math.max(8, y) + "px"; }
+function hideTip() { tip.hidden = true; }
+function niceTicks(lo, hi, n = 5) { const span = hi - lo || 1; const step0 = span / n; const mag = Math.pow(10, Math.floor(Math.log10(step0))); const st = [1, 2, 5, 10].map(m => m * mag).find(s => s >= step0) || mag * 10;
+  const out = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(6)); return out; }
+function barPath(x, y, w, hgt, base) { const r = Math.min(4, w / 2, hgt); if (hgt <= 0.5) return ""; return `M${x},${base}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${base}Z`; }
+
+/* distribution of a simulated stat, bars on the winning side in the accent, the line drawn exactly */
+function distChart(d, line, side, unit) {
+  let lo = quantile(d, 0.002), hi = quantile(d, 0.998);
+  lo = Math.min(lo, Math.floor(line) - 1); hi = Math.max(hi, Math.ceil(line) + 1);
+  const span = hi - lo + 1, bw = span > 64 ? Math.ceil(span / 48) : 1;
+  const bins = [];
+  for (let v = lo - ((lo % bw) + bw) % bw; v <= hi; v += bw) {
+    let m = 0; for (let k = v; k < v + bw; k++) { const i = k - d.o; if (i >= 0 && i < d.p.length) m += d.p[i]; }
+    bins.push({ a: v, b: v + bw - 1, m });
+  }
+  const W = 640, H = 190, L = 6, R = 6, T = 16, B = 26, pw = W - L - R, ph = H - T - B;
+  const n = bins.length, slot = pw / n, w = Math.min(24, Math.max(1.5, slot - 2));
+  const ymax = Math.max(...bins.map(b => b.m)) || 1;
+  const xOf = v => L + ((v - bins[0].a) + 0.5) / bw * slot;
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Simulated ${unit}: bars show how often each value came up; the line is ${line}` });
+  svg.append(sv("line", { class: "base", x1: L, x2: W - R, y1: T + ph + .5, y2: T + ph + .5 }));
+  const ticks = niceTicks(bins[0].a, bins[n - 1].b, 6);
+  ticks.forEach(t => svg.append(sv("text", { class: "ax", x: xOf(t), y: H - 8, "text-anchor": "middle" }, g0(t))));
+  const rects = bins.map((b, i) => {
+    const x = L + i * slot + (slot - w) / 2, hh = (b.m / ymax) * ph, y = T + ph - hh;
+    const mid = (b.a + b.b) / 2, win = side === "over" ? mid > line : mid < line;
+    const pth = sv("path", { d: barPath(x, y, w, hh, T + ph), class: win ? "win" : "lose" });
+    svg.append(pth); return { pth, b, x };
+  });
+  const lxx = xOf(line);
+  svg.append(sv("line", { class: "ln", x1: lxx, x2: lxx, y1: T - 4, y2: T + ph }));
+  svg.append(sv("text", { class: "lnl", x: Math.min(Math.max(lxx, 30), W - 30), y: T - 6, "text-anchor": "middle" }, "line " + g0(line)));
+  const hit = sv("rect", { x: L, y: 0, width: pw, height: H, fill: "transparent" });
+  svg.append(hit);
+  let hot = null;
+  hit.addEventListener("pointermove", e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * (W / r.width), i = Math.max(0, Math.min(n - 1, Math.floor((x - L) / slot)));
+    if (hot) hot.pth.classList.remove("hot"); hot = rects[i]; hot.pth.classList.add("hot");
+    const b = hot.b; showTip(e, [h("b", null, pct(b.m, 1)), document.createTextNode(` of simulations: ${b.a === b.b ? g0(b.a) : g0(b.a) + "–" + g0(b.b)} ${unit}`)]);
+  });
+  hit.addEventListener("pointerleave", () => { if (hot) hot.pth.classList.remove("hot"); hot = null; hideTip(); });
+  return h("div", { class: "block" }, h("div", { class: "chart" }, svg),
+    h("div", { class: "legend" }, h("span", null, h("i", { style: "background:var(--bar-win)" }), `${side} ${g0(line)} (wins)`), h("span", null, h("i", { style: "background:var(--bar-lose)" }), "loses or pushes"),
+      h("span", null, bw > 1 ? `each bar = ${bw} ${unit}` : `each bar = one value`)));
+}
+
+/* recent games against the line */
+function gamesChart(rows, line, side, unit) {
+  if (!rows.length) return null;
+  const W = 640, H = 170, L = 6, R = 6, T = 18, B = 30, pw = W - L - R, ph = H - T - B;
+  const vmax = Math.max(line * 1.25, ...rows.map(r => r.v), 1);
+  const n = rows.length, slot = pw / n, w = Math.min(24, slot - 6);
+  const y = v => T + ph - (v / vmax) * ph;
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Last ${n} games against the line ${line}` });
+  svg.append(sv("line", { class: "base", x1: L, x2: W - R, y1: T + ph + .5, y2: T + ph + .5 }));
+  rows.forEach((r, i) => {
+    const x = L + i * slot + (slot - w) / 2, win = side === "over" ? r.v > line : r.v < line;
+    svg.append(sv("path", { d: barPath(x, y(r.v), w, T + ph - y(r.v), T + ph), class: win ? "win" : "lose" }));
+    svg.append(sv("text", { class: "val", x: x + w / 2, y: y(r.v) - 4, "text-anchor": "middle" }, g0(r.v)));
+    svg.append(sv("text", { class: "ax", x: x + w / 2, y: H - 16, "text-anchor": "middle" }, r.opp));
+    svg.append(sv("text", { class: "ax", x: x + w / 2, y: H - 3, "text-anchor": "middle" }, r.d));
+  });
+  svg.append(sv("line", { class: "ln", x1: L, x2: W - R, y1: y(line), y2: y(line), "stroke-dasharray": null }));
+  svg.append(sv("text", { class: "lnl", x: W - R, y: y(line) - 4, "text-anchor": "end" }, "line " + g0(line)));
+  const hits = rows.filter(r => side === "over" ? r.v > line : r.v < line).length;
+  return h("div", { class: "block" }, h("div", { class: "label" }, `Last ${n} games · ${side} ${g0(line)} hit ${hits} of ${n}`), h("div", { class: "chart" }, svg),
+    h("div", { class: "legend" }, h("span", null, h("i", { style: "background:var(--bar-win)" }), `${side} the line`), h("span", null, h("i", { style: "background:var(--bar-lose)" }), "missed"), h("span", null, unit)));
+}
+
+/* ================================================================ sheet (player view) */
+const sheet = document.getElementById("sheet");
+let lastFocus = null;
+function openSheet(render) {
+  lastFocus = document.activeElement; S.sheet = render; sheet.hidden = false; document.body.classList.add("locked"); render(); sheet.scrollTop = 0;
+  setTimeout(() => sheet.querySelector(".close")?.focus(), 30);
+}
+function closeSheet() { sheet.hidden = true; sheet.replaceChildren(); S.sheet = null; document.body.classList.remove("locked"); hideTip(); lastFocus?.focus?.(); }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
+function sheetFrame(title, ...content) {
+  sheet.replaceChildren(h("div", { class: "wrap" }, h("div", { class: "sheet-top" }, h("span", { class: "label" }, title), h("button", { class: "close", type: "button", onclick: closeSheet }, "Close")), ...content));
+}
+
+/* ================================================================ save a play */
+function saveButton(play) {
+  const already = S.plays.some(x => x.key === play.key && x.result === "pending");
+  const b = h("button", { class: "btn primary", type: "button", disabled: (!S.db || !S.owner) ? true : null }, already ? "Saved to My plays" : "Save to My plays");
+  if (!S.db) b.title = "My plays needs the saved-data feature, which isn't available in this view";
+  b.addEventListener("click", async () => {
+    if (!S.db) return;
+    b.disabled = true; b.textContent = "Saving…";
+    try { await S.db.collection("plays").add(Object.assign({ at: new Date().toISOString(), result: "pending", src: "app" }, play)); b.textContent = "Saved to My plays"; toast("Saved to My plays"); }
+    catch (e) { b.disabled = false; b.textContent = "Save to My plays"; toast(e && e.code === "invalid_argument" ? "Only the owner can save plays here" : "Couldn't save: try again"); }
+  });
+  return b;
+}
+
+/* ================================================================ NBA */
+const NBA_ORDER = ["pts", "reb", "ast", "fg3", "pra", "pr", "pa", "ra", "stl", "blk", "tov"];
+const NBA_SHORT = { pts: "PTS", reb: "REB", ast: "AST", fg3: "3PM", pra: "PRA", pr: "P+R", pa: "P+A", ra: "R+A", stl: "STL", blk: "BLK", tov: "TOV" };
+const NBA_IDX = { pts: 4, reb: 5, ast: 6, fg3: 7, stl: 8, blk: 9, tov: 10 };
+function nbaVal(row, stat) { const parts = (S.B.nba.combos || {})[stat] || [stat]; return parts.reduce((a, q) => a + row[NBA_IDX[q]], 0); }
+function nbaGameCalc(g, market, team, line) {
+  const B = S.B.nba.blend, M0 = S.B.nba.model_only, isHome = team === g.home;
+  let mu, sd, d, w, pu, l;
+  if (market === "spread") { const mkt = isHome ? -line : line; mu = B.margin[0] * g.mm + B.margin[1] * mkt + B.margin[2]; sd = B.sd_margin; }
+  else if (market === "moneyline") { mu = M0.margin[0] * g.mm + M0.margin[1]; sd = M0.sd_margin; }
+  if (market === "spread" || market === "moneyline") {
+    d = normPmf(mu, sd, -80, 80); w = 0; pu = 0; l = 0;
+    d.p.forEach((v, i) => { const k = d.o + i, m = isHome ? k : -k, x = market === "spread" ? m + line : m; if (x > 1e-9) w += v; else if (Math.abs(x) < 1e-9) pu += v; else l += v; });
+    if (market === "moneyline") { w += pu / 2; l += pu / 2; pu = 0; }
+    return { win: w, push: pu, lose: l, p: w / (w + l), mu: isHome ? mu : -mu };
+  }
+  // total: line is the market's number, blended the backtested way
+  mu = B.total[0] * g.mt + B.total[1] * line + B.total[2]; sd = B.sd_total;
+  d = normPmf(mu, sd, 120, 330); const s = split(d, line);
+  return { over: s.over, under: s.under, push: s.push, mu };
+}
+function nbaGameBody(g) {
+  const B = S.B.nba, Wb = B.blend;
+  const pl = B.players.filter(p => p.g === g.id);
+  const fav = g.mm >= 0 ? g.home : g.away;
+  const st = S.open["nba:" + g.id] ||= { team: fav, spread: -Math.max(0.5, Math.round(Math.abs(g.mm) * 2) / 2), side: "over", total: Math.round(g.mt * 2) / 2 + 0.5 };
+  const spRes = h("span", { class: "res" }), toRes = h("span", { class: "res" }), mlBox = h("div", { class: "small muted" });
+  const draw = () => {
+    const r = nbaGameCalc(g, "spread", st.team, st.spread);
+    spRes.replaceChildren(resultPill(r.p));
+    const t = nbaGameCalc(g, "total", g.home, st.total), wv = st.side === "over" ? t.over : t.under, lv = st.side === "over" ? t.under : t.over;
+    toRes.replaceChildren(resultPill(wv / (wv + lv)));
+    const mh = nbaGameCalc(g, "moneyline", g.home), ma = nbaGameCalc(g, "moneyline", g.away);
+    mlBox.replaceChildren(`Win chances (team data; no line needed): ${g.home} ${pct(mh.p)}, ${g.away} ${pct(ma.p)}. Projection with the spread you typed: ${r.mu >= 0 ? st.team : (st.team === g.home ? g.away : g.home)} by ${f1(Math.abs(r.mu))}; total ${f1(t.mu)} at your total.`);
+  };
+  const calc = h("div", { class: "calc" },
+    h("div", { class: "calc-row" }, h("div", { class: "ctl" }, h("span", { class: "name" }, "Spread"), seg([[g.away, g.away], [g.home, g.home]], st.team, v => { st.team = v; draw(); }, "Team"),
+      stepper("nba-sp-" + g.id, st.spread, 0.5, v => { st.spread = v; draw(); })), spRes),
+    h("div", { class: "calc-row" }, h("div", { class: "ctl" }, h("span", { class: "name" }, "Total"), seg([["over", "Over"], ["under", "Under"]], st.side, v => { st.side = v; draw(); }, "Side"),
+      stepper("nba-to-" + g.id, st.total, 0.5, v => { st.total = v; draw(); }, 150, 320)), toRes),
+    mlBox,
+    h("p", { class: "small faint", style: "margin:0" }, `Why spreads and totals sit near 50%: in the backtest (${(S.B.nba.record.model_vs_line || {}).n_all || "4,000+"} games) the book's line was the best single predictor, so the final number puts ${Math.round(Wb.margin[1] * 100)}% weight on the line you type and ${Math.round(Wb.margin[0] * 100)}% on the team model.`));
+  draw();
+  const injBlock = h("div", { class: "block" }, h("h3", null, "Injury report"),
+    [g.away, g.home].map(t => h("div", { class: "small" }, h("b", null, t + ": "), (g.inj[t] || []).length ? (g.inj[t] || []).map(([n, s_, why]) => `${n} (${s_}${why ? ", " + why : ""})`).join("; ") : "nobody listed")),
+    g.not_in && g.not_in.length ? h("div", { class: "small", style: "color:var(--warn)" }, `Not submitted yet: ${g.not_in.join(", ")}`) : null,
+    g.inj_src ? h("div", { class: "small faint" }, `Official NBA injury report ${g.inj_src}`) : null);
+  const teams = [g.away, g.home].map(t => {
+    const rows = pl.filter(p => p.team === t).sort((a, b) => b.min.proj - a.min.proj);
+    return h("div", { class: "block" }, h("div", { class: "teamhead" }, h("b", null, t), h("span", { class: "small faint" }, "median projection · PTS / REB / AST")),
+      h("div", { class: "plist" }, rows.map(p => h("button", { class: "prow", type: "button", onclick: () => openNbaPlayer(p) },
+        h("span", { class: "pn" }, p.name, p.status ? h("span", { class: "chip warn", style: "margin-left:6px" }, p.status) : null),
+        h("span", { class: "pv" }, `${g0(p.st.pts.med)} / ${g0(p.st.reb.med)} / ${g0(p.st.ast.med)}`),
+        h("span", { class: "pm" }, `${p.pos} · ${f1(p.min.proj)} min${p.starter ? " · starter" : ""}`)))));
+  });
+  return h("div", { class: "gbody" }, h("div", { class: "block" }, h("h3", null, "Game lines"), calc), injBlock,
+    h("div", { class: "block" }, h("h3", null, "Players"), teams),
+    h("details", { class: "more" }, h("summary", null, "Team numbers behind it"), h("div", { class: "block", style: "margin-top:10px" }, secBlock(g.sec))));
+}
+function openNbaPlayer(p, stat0) {
+  const B = S.B.nba;
+  const g = B.games.find(x => x.id === p.g);
+  const st = S.q["nba:" + p.id] ||= { stat: stat0 || "pts", side: "over", line: {} };
+  const render = () => {
+    const stat = st.stat, d = p.st[stat];
+    if (st.line[stat] == null) st.line[stat] = Math.floor(d.med) + 0.5;
+    const line = st.line[stat], side = st.side;
+    const res = sideChance(d, line, side, d.platt);
+    const fail = (p.checks || []).find(c => c[0] === "fail");
+    const lab = B.label[stat] || stat;
+    const pickTxt = `${p.name} ${side} ${g0(line)} ${lab}`;
+    const bar = h("div", { class: "statbar", role: "group", "aria-label": "Stat" }, NBA_ORDER.filter(k => p.st[k]).map(k => h("button", { class: "stat", type: "button", "aria-pressed": String(k === stat), onclick: () => { st.stat = k; render(); } }, NBA_SHORT[k])));
+    const lineset = h("div", { class: "lineset" }, stepper("pl-line", line, 0.5, v => { st.line[stat] = v; render(); }, 0, 120),
+      seg([["over", "Over"], ["under", "Under"]], side, v => { st.side = v; render(); }, "Side"));
+    const rows = p.log.filter(r => r[3] > 0).slice(-10).map(r => ({ v: nbaVal(r, stat), opp: r[1], d: r[0].slice(5).replace("-", "/") }));
+    sheetFrame("NBA player",
+      h("div", { class: "who" }, h("h2", null, p.name), h("div", { class: "sub" }, `${p.pos} · ${p.team} ${p.home ? "vs" : "@"} ${p.opp}`, g ? `· ${etShort(g.tip)}` : null,
+        p.status ? h("span", { class: "chip warn" }, `${p.status}${p.reason ? ": " + p.reason : ""}`) : h("span", { class: "chip" }, "not on the injury report"))),
+      bar, lineset,
+      ticket(pickTxt, res.p, res.push, fail ? fail[1] : null, res.cal ? "Includes the tested calibration for this stat." : null),
+      distChart(d, line, side, lab),
+      h("div", { class: "block" }, h("h3", null, "Why"), whyNba(p, stat, line, side, res, g)),
+      gamesChart(rows, line, side, lab),
+      h("details", { class: "more" }, h("summary", null, "Analytics panel"), h("div", { class: "block", style: "margin-top:10px" }, kv(p.an || []))),
+      h("div", { class: "block" }, h("h3", null, "How this model has done"), recordTable((B.record.props[stat] || {}).bands, res.p,
+        `Tested on 2025-26 at a stand-in line (his season average): ${(B.record.props[stat] || {}).n?.toLocaleString() || "–"} player-games. Book lines are sharper than season averages, so treat these hit rates as a ceiling.`)),
+      h("div", { class: "block" }, saveButton({ sport: "NBA", key: `nba|${p.id}|${p.g}|${stat}|${side}|${line}`, pick: pickTxt, game: g ? `${g.away} @ ${g.home}, ${etShort(g.tip)}` : "", gameDate: p.date,
+        verdict: verdict(res.p, fail ? fail[1] : null).v, chance: +res.p.toFixed(4), player: p.name, stat, side, line })),
+      (p.checks || []).length ? h("div", { class: "block" }, h("div", { class: "label" }, "Checks"), (p.checks || []).map(([lv, t]) => h("div", { class: "small", style: lv === "fail" ? "color:var(--no)" : "color:var(--warn)" }, (lv === "fail" ? "✗ " : "! ") + t))) : null);
+  };
+  openSheet(render);
+}
+function whyNba(p, stat, line, side, res, g) {
+  const B = S.B.nba, d = p.st[stat], lab = B.label[stat] || stat, parts = (B.combos || {})[stat] || [stat];
+  const up = [], down = [];
+  const push = (cond, txt) => (cond ? up : down).push(txt);
+  const mAdj = p.min.proj - p.min.base;
+  if (Math.abs(mAdj) >= 0.3) push(mAdj > 0, [`Minutes ${f1(p.min.proj)} vs his recent ${f1(p.min.base)} `, h("span", { class: "sz" }, `(${sgn(mAdj)} min)`), (p.min.notes || []).length ? `: ${p.min.notes.join("; ")}` : ""]);
+  if ((p.min.miss || []).length) up.push(["Teammates out: ", p.min.miss.map(([n, m]) => `${n} (${f1(m, 0)} min/g)`).join(", ")]);
+  if (Math.abs(d.f - 1) >= 0.02) push(d.f > 1, [`${p.opp} allows `, h("span", { class: "sz" }, `${Math.round(Math.abs(d.f - 1) * 100)}% ${d.f > 1 ? "more" : "less"}`), ` ${lab} than average (opponent factor ×${f1(d.f, 2)})`]);
+  parts.forEach(q => {
+    const w = (p.dvpw || {})[q] || 0, f = (p.dvp || {})[q];
+    if (w > 0 && f && Math.abs(Math.pow(f, w) - 1) >= 0.005) push(f > 1, [`Defense vs ${p.pos} on ${B.label[q]}: `, h("span", { class: "sz" }, `×${f1(Math.pow(f, w), 3)}`), ` (raw ×${f1(f, 2)}, counted at ${Math.round(w * 100)}% strength)`]);
+    const pw = ((p.pace || {}).w || {})[q] || 0;
+    if (pw > 0 && Math.abs(Math.pow(p.pace.ratio, pw) - 1) >= 0.003) push(p.pace.ratio > 1, [`Pace on ${B.label[q]}: ${f1(p.pace.exp)} expected possessions vs ${p.team}'s usual ${f1(p.pace.team)} `, h("span", { class: "sz" }, `×${f1(Math.pow(p.pace.ratio, pw), 3)}`)]);
+    ((p.x || {})[q] || []).forEach(([lbl, m]) => push(m > 1, [`${lbl[0].toUpperCase() + lbl.slice(1)} on ${B.label[q]}: `, h("span", { class: "sz" }, `×${f1(m, 3)}`)]));
+  });
+  // form vs the line
+  const cur = p.log.filter(r => r[15] === 1 && r[3] > 0), last10 = p.log.filter(r => r[3] > 0).slice(-10), last5 = last10.slice(-5);
+  const vals = rs => rs.map(r => nbaVal(r, stat));
+  const hitc = rs => vals(rs).filter(v => side === "over" ? v > line : v < line).length;
+  const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : NaN; };
+  const avg = a => a.reduce((x, y) => x + y, 0) / Math.max(a.length, 1);
+  const sd = a => { const m = avg(a); return Math.sqrt(avg(a.map(v => (v - m) ** 2))); };
+  const sv_ = vals(cur.length >= 3 ? cur : last10);
+  const form = [];
+  if (cur.length) form.push(`This season: ${side} ${g0(line)} in ${hitc(cur)} of ${cur.length} (${pct(hitc(cur) / cur.length)}); average ${f1(avg(vals(cur)))}, median ${g0(med(vals(cur)))}.`);
+  if (last10.length) form.push(`Last 10: ${hitc(last10)} of ${last10.length} (median ${g0(med(vals(last10)))}); last 5: ${hitc(last5)} of ${last5.length}.`);
+  if (sv_.length >= 3) form.push(`Consistency: std dev ${f1(sd(sv_))} on an average of ${f1(avg(sv_))} (CV ${pct(sd(sv_) / Math.max(avg(sv_), 1e-9))}).`);
+  const hs = cur.filter(r => r[2] === (p.home ? 1 : 0));
+  if (hs.length >= 2) form.push(`${p.home ? "At home" : "On the road"} this season: ${f1(avg(vals(hs)))} average in ${hs.length} games.`);
+  if ((p.vs || []).length) form.push(`vs ${p.opp} recently: ` + p.vs.map(r => `${(parts.reduce((a, q) => a + r[NBA_IDX[q] - 2], 0))} (${new Date(r[0] + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric" })})`).join(", ") + " (small sample: context only).");
+  // flip + risk
+  const flip = [], risk = [];
+  const fl = flipLine(d, side, d.platt);
+  flip.push(stayFlip(side, fl, res.p));
+  const other = side === "over" ? "under" : "over", fo = flipLine(d, other, d.platt);
+  if (fo != null) flip.push(`The ${other} becomes YES at ${g0(fo)} or ${other === "over" ? "lower" : "higher"}.`);
+  const q = g ? ((g.inj || {})[p.team] || []).filter(x => x[1] === "Questionable" || x[1] === "Doubtful") : [];
+  if (q.length) flip.push(`Teammates still uncertain: ${q.map(x => `${x[0]} (${x[1]})`).join(", ")}. If one is ruled out, his minutes and usage change: ask for a re-check.`);
+  risk.push(`Minutes are the swing factor: his typical miss is ±${f1(p.min.sd)} minutes.`);
+  if (p.min.exp_margin != null && Math.abs(p.min.exp_margin) >= 9) risk.push(`Blowout risk: expected margin ${sgn(p.min.exp_margin)}; starters sit late in blowouts.`);
+  if (p.status) risk.push(`He's ${p.status}${p.reason ? " (" + p.reason + ")" : ""}: confirm he plays.`);
+  if (Math.abs(line - d.med) <= 0.5) risk.push("The line sits right on his median: coin-flip zone.");
+  const V = verdict(res.p, (p.checks || []).find(c => c[0] === "fail")?.[1]);
+  const deciding = [`Projection ${f1(d.mean)} on average, median ${g0(d.med)}; 80% of simulations land between ${g0(d.p10)} and ${g0(d.p90)}.`,
+    `The line ${g0(line)} is ${f1(Math.abs(d.mean - line))} ${d.mean >= line ? "below" : "above"} the projection's average.`,
+    `Chance ${side} ${g0(line)}: ${pct(res.p, 1)}${res.push > 0.002 ? ` (push ${pct(res.push, 1)})` : ""}. ${V.v === "YES" ? "Clears the 60% bar." : "Verdict: " + V.type + "."}`];
+  return whyBlocks([["The deciding numbers", deciding], ["What pushed it up", up, "up"], ["What pulled it down", down, "down"], ["Form vs this line", form], ["What would flip it", flip], ["Main risk", risk]],
+    `Model: minutes first, then per-minute rates shrunk toward the ${p.pos} average (${f1(d.r36)} ${lab} per 36), times the opponent and the tested matchup adjustments (×${f1(d.mult, 3)} combined), simulated 40,000 times with each stat's real game-to-game spread.`);
+}
+function stayFlip(side, fl, p) {
+  if (p >= YES()) return side === "over" ? `Stays YES up to a line of ${g0(fl)}; above that it drops under ${pct(YES())}.` : `Stays YES down to a line of ${g0(fl)}; below that it drops under ${pct(YES())}.`;
+  if (fl == null) return `No line in his range gets the ${side} to ${pct(YES())}.`;
+  return `YES on the ${side} at ${g0(fl)} or ${side === "over" ? "lower" : "higher"}.`;
+}
+function whyBlocks(list, foot) {
+  return h("div", { class: "why" }, list.filter(([, items]) => items && items.length).map(([t, items, cls]) => h("section", null, h("h4", null, t),
+    h("ul", null, items.map(it => h("li", { class: cls || null }, it))))), foot ? h("p", { class: "small faint", style: "margin:0" }, foot) : null,
+    !list.some(([t]) => t.startsWith("What pushed")) || list.some(([t, it]) => (t.startsWith("What pushed") || t.startsWith("What pulled")) && it.length) ? null
+      : h("p", { class: "small faint", style: "margin:0" }, "No tested adjustment moved this one: it rests on his own volume and rates."));
+}
+
+/* ================================================================ NFL */
+const NFL_MK = { passyd: "passing yards", rushyd: "rushing yards", recyd: "receiving yards", rec: "receptions" };
+const NFL_SHORT = { passyd: "PASS YDS", rushyd: "RUSH YDS", recyd: "REC YDS", rec: "REC", td: "ANYTIME TD" };
+const NFL_LOG = { recyd: 4, rec: 3, rushyd: 6, passyd: 8 };
+const NFL_VOL = { recyd: [2, "targets"], rec: [2, "targets"], rushyd: [5, "carries"], passyd: [7, "attempts"] };
+function nflCover(d, line, isHome, ml) {
+  let w = 0, pu = 0, l = 0;
+  d.p.forEach((v, i) => { const k = d.o + i, m = isHome ? k : -k, x = ml ? m : m + line; if (x > 1e-9) w += v; else if (Math.abs(x) < 1e-9) pu += v; else l += v; });
+  if (ml) { w += pu / 2; l += pu / 2; pu = 0; }
+  return { win: w, push: pu, lose: l, p: w / Math.max(w + l, 1e-9) };
+}
+function nflGameBody(g) {
+  const B = S.B.nfl, pl = B.players.filter(p => p.g === g.id);
+  const fav = g.spread_line != null ? (g.spread_line >= 0 ? g.home : g.away) : (g.mu_m >= 0 ? g.home : g.away);
+  const sl = g.spread_line != null ? -Math.abs(g.spread_line) : -Math.max(0.5, Math.round(Math.abs(g.mu_m) * 2) / 2);
+  const st = S.open["nfl:" + g.id] ||= { team: fav, spread: sl, side: "over", total: g.total_line ?? Math.round(g.mu_t * 2) / 2 };
+  const spRes = h("span", { class: "res" }), toRes = h("span", { class: "res" }), ml = h("div", { class: "small muted" });
+  const draw = () => {
+    spRes.replaceChildren(resultPill(nflCover(g.m, st.spread, st.team === g.home).p));
+    const s = split(g.t, st.total), wv = st.side === "over" ? s.over : s.under, lv = st.side === "over" ? s.under : s.over;
+    toRes.replaceChildren(resultPill(wv / (wv + lv)));
+    ml.replaceChildren(`Win chances: ${g.home} ${pct(nflCover(g.m, 0, true, true).p)}, ${g.away} ${pct(nflCover(g.m, 0, false, true).p)}. Final projection: ${g.mu_m >= 0 ? g.home : g.away} by ${f1(Math.abs(g.mu_m))}, total ${f1(g.mu_t)}` +
+      (g.spread_line != null ? `; book line (nflverse) ${g.spread_line >= 0 ? g.home : g.away} −${g0(Math.abs(g.spread_line))}, total ${g0(g.total_line)}.` : "; no book line in the data yet."));
+  };
+  draw();
+  const calc = h("div", { class: "calc" },
+    h("div", { class: "calc-row" }, h("div", { class: "ctl" }, h("span", { class: "name" }, "Spread"), seg([[g.away, g.away], [g.home, g.home]], st.team, v => { st.team = v; draw(); }, "Team"),
+      stepper("nfl-sp-" + g.id, st.spread, 0.5, v => { st.spread = v; draw(); })), spRes),
+    h("div", { class: "calc-row" }, h("div", { class: "ctl" }, h("span", { class: "name" }, "Total"), seg([["over", "Over"], ["under", "Under"]], st.side, v => { st.side = v; draw(); }, "Side"),
+      stepper("nfl-to-" + g.id, st.total, 0.5, v => { st.total = v; draw(); }, 20, 80)), toRes), ml,
+    g.wnote ? h("div", { class: "small", style: "color:var(--warn)" }, `Weather: ${g.wnote}`) : null,
+    h("p", { class: "small faint", style: "margin:0" }, "The final numbers lean almost entirely on the book's current line: in the 2018-2025 backtest the team model added nothing beyond it, so spreads near the line come out near 50%. Key numbers (3, 7) are built into the margin distribution."));
+  const teams = [g.away, g.home].map(t => h("div", { class: "block" }, h("div", { class: "teamhead" }, h("b", null, t), h("span", { class: "small faint" }, "median projection")),
+    h("div", { class: "plist" }, pl.filter(p => p.team === t).sort((a, b) => ["QB", "RB", "WR", "TE"].indexOf(a.pos) - ["QB", "RB", "WR", "TE"].indexOf(b.pos)).map(p => {
+      const main = p.pos === "QB" ? "passyd" : p.pos === "RB" ? "rushyd" : "recyd", d = p.mk[main] || Object.values(p.mk)[0];
+      return h("button", { class: "prow", type: "button", onclick: () => openNflPlayer(p) }, h("span", { class: "pn" }, p.name),
+        h("span", { class: "pv" }, d ? `${g0(d.med)} ${p.pos === "QB" ? "pass" : p.pos === "RB" ? "rush" : "rec"} yds` : "", p.td ? ` · TD ${pct(p.td.p)}` : ""), h("span", { class: "pm" }, p.pos));
+    }))));
+  return h("div", { class: "gbody" }, h("div", { class: "block" }, h("h3", null, "Game lines"), calc), h("div", { class: "block" }, h("h3", null, "Players"), teams),
+    h("details", { class: "more" }, h("summary", null, "Team ratings, quarterbacks, injuries, conditions"), h("div", { class: "block", style: "margin-top:10px" }, secBlock(g.sec))),
+    (g.checks || []).length ? h("div", { class: "block" }, (g.checks || []).map(([lv, t]) => h("div", { class: "small", style: lv === "fail" ? "color:var(--no)" : "color:var(--warn)" }, (lv === "fail" ? "✗ " : "! ") + t))) : null);
+}
+function openNflPlayer(p, mk0) {
+  const B = S.B.nfl, g = B.games.find(x => x.id === p.g);
+  const keys = ["passyd", "rushyd", "recyd", "rec"].filter(k => p.mk[k]).concat(p.td ? ["td"] : []);
+  const st = S.q["nfl:" + p.id] ||= { mk: mk0 || keys[0], side: "over", line: {} };
+  const render = () => {
+    const mk = st.mk, fail = (p.checks || []).find(c => c[0] === "fail");
+    const bar = h("div", { class: "statbar" }, keys.map(k => h("button", { class: "stat", type: "button", "aria-pressed": String(k === mk), onclick: () => { st.mk = k; render(); } }, NFL_SHORT[k])));
+    const head = h("div", { class: "who" }, h("h2", null, p.name), h("div", { class: "sub" }, `${p.pos} · ${p.team} ${p.home ? "vs" : "@"} ${p.opp}`, g ? `· ${etShort(g.kick)}` : null));
+    if (mk === "td") {
+      const side = st.side === "under" ? "no" : "yes", pr = side === "yes" ? p.td.p : 1 - p.td.p;
+      const pickTxt = `${p.name} ${side === "yes" ? "anytime TD" : "no TD"}`;
+      sheetFrame("NFL player", head, bar, h("div", { class: "lineset" }, seg([["over", "Scores"], ["under", "No TD"]], st.side, v => { st.side = v; render(); }, "Side")),
+        ticket(pickTxt, pr, 0, fail ? fail[1] : null),
+        h("div", { class: "block" }, h("h3", null, "Why"), whyBlocks([["The deciding numbers", [`Chance he scores: ${pct(p.td.p, 1)}; no TD: ${pct(1 - p.td.p, 1)}.`]]]), secBlock(p.td.sec)),
+        h("div", { class: "block" }, h("h3", null, "How this model has done"), recordTable((B.record.td || {}).bands, p.td.p, (B.record.td || {}).summary)),
+        h("div", { class: "block" }, saveButton({ sport: "NFL", key: `nfl|${p.id}|${p.g}|td|${side}`, pick: pickTxt, game: g ? `${g.away} @ ${g.home}, ${etShort(g.kick)}` : "", gameDate: p.date,
+          verdict: verdict(pr, fail ? fail[1] : null).v, chance: +pr.toFixed(4), player: p.name, stat: "atd", side })));
+      return;
+    }
+    const d = p.mk[mk];
+    if (st.line[mk] == null) st.line[mk] = Math.floor(d.med) + 0.5;
+    const line = st.line[mk], side = st.side, res = sideChance(d, line, side, d.platt), lab = NFL_MK[mk];
+    const pickTxt = `${p.name} ${side} ${g0(line)} ${lab}`;
+    const rows = (p.log || []).slice(-8).map(r => ({ v: r[NFL_LOG[mk]], opp: r[1], d: "wk" + r[0] }));
+    sheetFrame("NFL player", head, bar,
+      h("div", { class: "lineset" }, stepper("nfl-line", line, mk === "rec" ? 1 : 0.5, v => { st.line[mk] = v; render(); }, 0, 600), seg([["over", "Over"], ["under", "Under"]], side, v => { st.side = v; render(); }, "Side")),
+      ticket(pickTxt, res.p, res.push, fail ? fail[1] : null, res.cal ? "Includes the tested calibration for this market." : null),
+      distChart(d, line, side, lab),
+      h("div", { class: "block" }, h("h3", null, "Why"), whyNfl(p, mk, line, side, res, g)),
+      gamesChart(rows, line, side, lab),
+      h("details", { class: "more" }, h("summary", null, "Analytics panel"), h("div", { class: "block", style: "margin-top:10px" }, kv(((d.sec || {}).Analytics) || []))),
+      h("div", { class: "block" }, h("h3", null, "How this model has done"), recordTable(((B.record.props || {})[d.grp] || {}).bands, res.p, ((B.record.props || {})[d.grp] || {}).summary)),
+      h("div", { class: "block" }, saveButton({ sport: "NFL", key: `nfl|${p.id}|${p.g}|${mk}|${side}|${line}`, pick: pickTxt, game: g ? `${g.away} @ ${g.home}, ${etShort(g.kick)}` : "", gameDate: p.date,
+        verdict: verdict(res.p, fail ? fail[1] : null).v, chance: +res.p.toFixed(4), player: p.name, stat: mk, side, line })),
+      (p.checks || []).length ? h("div", { class: "block" }, h("div", { class: "label" }, "Checks"), p.checks.map(([lv, t]) => h("div", { class: "small", style: lv === "fail" ? "color:var(--no)" : "color:var(--warn)" }, (lv === "fail" ? "✗ " : "! ") + t))) : null);
+  };
+  openSheet(render);
+}
+function whyNfl(p, mk, line, side, res, g) {
+  const d = p.mk[mk], v = p.vol || {}, lab = NFL_MK[mk], up = [], down = [];
+  const push = (c, t) => (c ? up : down).push(t);
+  const defk = mk === "passyd" ? "o_def_ypa" : mk === "rushyd" ? "o_def_ypc" : "o_def_ypt";
+  if (v[defk] != null && Math.abs(v[defk] - 1) >= 0.02) push(v[defk] > 1, [`${p.opp} defense allows `, h("span", { class: "sz" }, `×${f1(v[defk], 2)}`), " the league's yards per play here"]);
+  if (d.wf != null && Math.abs(d.wf - 1) >= 0.001) push(d.wf > 1, ["Weather ", h("span", { class: "sz" }, `×${f1(d.wf, 3)}`), d.wnote ? `: ${d.wnote}` : ""]);
+  (d.x || []).forEach(([k, m]) => push(m > 1, [`${k}: `, h("span", { class: "sz" }, `×${f1(m, 3)}`)]));
+  const script = v.spread != null ? `Game script input: ${p.team} ${v.spread > 0 ? "favored by " + g0(v.spread) : v.spread < 0 ? "underdog by " + g0(-v.spread) : "pick'em"}, total ${g0(v.total)} (team volume is projected from these).` : null;
+  const vol = mk === "passyd" ? `${f1(v.mu_att)} pass attempts projected` : mk === "rushyd" ? `${f1(v.mu_car)} carries projected (${pct(v.car_share)} of ${f1(v.v_car, 0)} team carries)` : `${f1(v.mu_tgt)} targets projected (${pct(v.tgt_share)} of ${f1(v.v_tgt, 0)} team targets)`;
+  const eff = mk === "passyd" ? `completion ${pct(v.comp)}, ${f1(v.ypcomp)} yds per completion` : mk === "rushyd" ? `${f1(v.ypc, 2)} yds per carry` : `catch rate ${pct(v.catch)}, ${f1(v.ypr)} yds per catch`;
+  const vals = (p.log || []).map(r => r[NFL_LOG[mk]]), l5 = vals.slice(-5);
+  const hc = a => a.filter(x => side === "over" ? x > line : x < line).length;
+  const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : NaN; };
+  const avg = a => a.reduce((x, y) => x + y, 0) / Math.max(a.length, 1);
+  const form = vals.length ? [`This season: ${side} ${g0(line)} in ${hc(vals)} of ${vals.length} (${pct(hc(vals) / vals.length)}); average ${f1(avg(vals))}, median ${g0(med(vals))}.`,
+    `Last 5: ${hc(l5)} of ${l5.length}; volume ${NFL_VOL[mk][1]} by week: ${(p.log || []).slice(-5).map(r => g0(r[NFL_VOL[mk][0]])).join(", ")}.`] : [];
+  const fl = flipLine(d, side, d.platt), other = side === "over" ? "under" : "over", fo = flipLine(d, other, d.platt);
+  const flip = [stayFlip(side, fl, res.p)];
+  if (fo != null) flip.push(`The ${other} becomes YES at ${g0(fo)} or ${other === "over" ? "lower" : "higher"}.`);
+  flip.push("A change at quarterback or a teammate ruled out changes his volume: ask for a re-check with the news.");
+  const risk = [`Volume decides it: ${vol}.`, Math.abs(line - d.med) <= 1 ? "The line sits on his median: coin-flip zone." : null, "Inactives come out 90 minutes before kickoff."].filter(Boolean);
+  return whyBlocks([["The deciding numbers", [`Projection ${f1(d.mean)} on average, median ${g0(d.med)}; 80% range ${g0(d.p10)}–${g0(d.p90)}.`, `Line ${g0(line)}: ${f1(Math.abs(d.mean - line))} ${d.mean >= line ? "below" : "above"} the average. Chance ${side}: ${pct(res.p, 1)}.`, `Volume: ${vol}; ${eff}.`, script].filter(Boolean)],
+    ["What pushed it up", up, "up"], ["What pulled it down", down, "down"], ["Form vs this line", form], ["What would flip it", flip], ["Main risk", risk]],
+    "Model: team volume from recent volume, the opponent and the current spread/total; his share and efficiency weighted toward recent games and shrunk toward his position; yards simulated 40,000 times from real per-play yardage.");
+}
+
+/* ================================================================ Soccer */
+const SOC_MK = [["goal", "Anytime goal"], ["goal2", "2+ goals"], ["assist", "To assist"], ["goal_or_assist", "Goal or assist"], ["card", "To be carded"]];
+const SOC_NO = { goal: "No goal", goal2: "Under 2 goals", assist: "No assist", goal_or_assist: "No goal or assist", card: "Not carded" };
+const SOC_STATS = [["corners", "Corners"], ["cards", "Cards"], ["shots", "Shots"], ["sot", "Shots on target"]];
+const POS = { GK: "goalkeeper", DEF: "defender", MID: "midfielder", FWD: "forward" };
+function mtx(m) { let t = 0; m.M.forEach(r => r.forEach(v => t += v)); return (f) => { let s = 0; m.M.forEach((r, i) => r.forEach((v, j) => { if (f(i, j)) s += v; })); return s / t; }; }
+function socBody(m) {
+  const P = mtx(m), pH = P((i, j) => i > j), pD = P((i, j) => i === j), pA = P((i, j) => i < j);
+  const st = S.open["soc:" + m.home + m.away] ||= { tot: 2.5, tside: "over", hcTeam: m.home, hc: -0.5, stat: "corners", sscope: "match", sline: null, sside: "over" };
+  const row = (name, p) => h("div", { class: "calc-row" }, h("div", { class: "ctl" }, h("span", { class: "name" }, name)), resultPill(p));
+  const totRes = h("span", { class: "res" }), hcRes = h("span", { class: "res" }), stRes = h("span", { class: "res" }), stNote = h("div", { class: "small muted" });
+  const statPmf = () => {
+    const s = m.stats[st.stat]; if (!s) return null;
+    if (st.sscope === "match") return nbPmf(s.lh + s.la, s.rt, Math.ceil((s.lh + s.la) * 3 + 25));
+    const lam = st.sscope === "home" ? s.lh : s.la; return nbPmf(lam, s.r, Math.ceil(lam * 4 + 20));
+  };
+  const draw = () => {
+    const o = P((i, j) => i + j > st.tot), u = P((i, j) => i + j < st.tot);
+    totRes.replaceChildren(resultPill(st.tside === "over" ? o / (o + u) : u / (o + u)));
+    const isH = st.hcTeam === m.home; const w = P((i, j) => (isH ? i - j : j - i) + st.hc > 0), l = P((i, j) => (isH ? i - j : j - i) + st.hc < 0);
+    hcRes.replaceChildren(resultPill(w / (w + l)));
+    const s = m.stats[st.stat];
+    if (s) {
+      if (st.sline == null) { const mu = st.sscope === "match" ? s.lh + s.la : st.sscope === "home" ? s.lh : s.la; st.sline = Math.floor(mu) + 0.5; slineInp.querySelector("input").value = String(st.sline); }
+      const d = statPmf(), sp = split(d, st.sline), wv = st.sside === "over" ? sp.over : sp.under, lv = st.sside === "over" ? sp.under : sp.over;
+      stRes.replaceChildren(resultPill(wv / (wv + lv)));
+      stNote.replaceChildren(`Expected: ${m.home} ${f1(s.lh, 2)}, ${m.away} ${f1(s.la, 2)} (total ${f1(s.lh + s.la, 2)}).` + (s.ref ? ` Referee ${s.ref}.` : "") + (st.stat === "corners" ? " Corner totals only just beat the league average in testing: treat close calls as coin flips." : ""));
+    }
+  };
+  const slineInp = stepper("soc-sline-" + m.home, st.sline ?? 9.5, 0.5, v => { st.sline = v; draw(); }, 0, 60);
+  const calc = h("div", { class: "calc" },
+    row(`${m.home} to win`, pH), row("Draw", pD), row(`${m.away} to win`, pA),
+    row(`${m.home} or draw`, pH + pD), row(`${m.away} or draw`, pA + pD), row(`${m.home} draw no bet`, pH / (pH + pA)), row(`${m.away} draw no bet`, pA / (pH + pA)),
+    row("Both teams to score", P((i, j) => i > 0 && j > 0)), row("Both teams to score: no", 1 - P((i, j) => i > 0 && j > 0)),
+    h("div", { class: "calc-row" }, h("div", { class: "ctl" }, h("span", { class: "name" }, "Goals"), seg([["over", "Over"], ["under", "Under"]], st.tside, v => { st.tside = v; draw(); }), stepper("soc-tot-" + m.home, st.tot, 0.5, v => { st.tot = v; draw(); }, 0.5, 9.5)), totRes),
+    h("div", { class: "calc-row" }, h("div", { class: "ctl" }, h("span", { class: "name" }, "Handicap"), seg([[m.home, short(m.home)], [m.away, short(m.away)]], st.hcTeam, v => { st.hcTeam = v; draw(); }), stepper("soc-hc-" + m.home, st.hc, 0.5, v => { st.hc = v; draw(); }, -5, 5)), hcRes));
+  const statRow = h("div", { class: "calc" },
+    h("div", { class: "statbar" }, SOC_STATS.filter(([k]) => m.stats[k]).map(([k, t]) => h("button", { class: "stat", type: "button", "aria-pressed": String(k === st.stat), onclick: e => { st.stat = k; st.sline = null; e.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); draw(); } }, t))),
+    h("div", { class: "calc-row" }, h("div", { class: "ctl" }, seg([["match", "Match"], ["home", short(m.home)], ["away", short(m.away)]], st.sscope, v => { st.sscope = v; st.sline = null; draw(); }),
+      seg([["over", "Over"], ["under", "Under"]], st.sside, v => { st.sside = v; draw(); }), slineInp), stRes), stNote);
+  draw();
+  const pl = S.B.soccer.players.filter(p => (p.fd_team === m.home && p.fd_opp === m.away) || (p.fd_team === m.away && p.fd_opp === m.home));
+  const plist = h("div", { class: "plist" }, pl.filter(p => p.exp_min >= 20).sort((a, b) => b.p_goal - a.p_goal).slice(0, 24).map(p => h("button", { class: "prow", type: "button", onclick: () => openSocPlayer(p) },
+    h("span", { class: "pn" }, p.name, ["i", "s", "u", "n"].includes(p.status) ? h("span", { class: "chip no", style: "margin-left:6px" }, { i: "injured", s: "suspended", u: "unavailable", n: "unavailable" }[p.status]) : p.status === "d" ? h("span", { class: "chip warn", style: "margin-left:6px" }, `doubtful ${p.chance_play ?? ""}%`) : null),
+    h("span", { class: "pv" }, `goal ${pct(p.p_goal)} · assist ${pct(p.p_assist)} · card ${pct(p.p_card)}`), h("span", { class: "pm" }, `${p.team} · ${POS[p.pos] || p.pos} · ~${Math.round(p.exp_min)}'`))));
+  const mk = m.mkt;
+  return h("div", { class: "gbody" },
+    h("div", { class: "block" }, h("h3", null, "Match markets"), calc, h("p", { class: "small faint", style: "margin:0" },
+      mk ? `Built from the current prices with the bookmaker margin removed (${m.home} ${pct(mk[0])}, draw ${pct(mk[1])}, ${m.away} ${pct(mk[2])}; over 2.5 ${pct(mk[3])}). The 23,659-match backtest put 0% weight on the team-data model, so these match the market; the team-data model alone says ${m.home} ${f1(m.lh0, 2)} – ${f1(m.la0, 2)} ${m.away} expected goals.` : "No prices yet: team-data model only, which tested clearly weaker than the market.")),
+    h("div", { class: "block" }, h("h3", null, "Corners, cards, shots"), statRow),
+    h("div", { class: "block" }, h("h3", null, "Players (most likely scorers first)"), plist.childNodes.length ? plist : h("p", { class: "small faint" }, "No Premier League player data for this match.")),
+    h("details", { class: "more" }, h("summary", null, "Team numbers behind it"), h("div", { class: "block", style: "margin-top:10px" }, secBlock(m.sec))));
+}
+function short(n) { return n.length > 11 ? n.split(" ")[0] : n; }
+function openSocPlayer(p, mk0) {
+  const st = S.q["soc:" + p.id] ||= { mk: mk0 || "goal", side: "yes" };
+  const R = (S.B.soccer.record.players || {}).markets || {};
+  const render = () => {
+    const mk = st.mk, pe = p["p_" + mk], pr = st.side === "yes" ? pe : 1 - pe;
+    const fail = ["i", "s", "u", "n"].includes(p.status) ? `listed ${({ i: "injured", s: "suspended" })[p.status] || "unavailable"}${p.news ? ": " + p.news : ""}` : null;
+    const label = SOC_MK.find(x => x[0] === mk)[1], pickTxt = `${p.name} ${st.side === "yes" ? label.toLowerCase() : SOC_NO[mk].toLowerCase()}`;
+    const what = { goal: "a goal", goal2: "2+ goals", assist: "an assist", goal_or_assist: "a goal or assist", card: "a card" }[mk];
+    const ev = r => mk === "goal" ? r[4] > 0 : mk === "goal2" ? r[4] > 1 : mk === "assist" ? r[5] > 0 : mk === "goal_or_assist" ? r[4] + r[5] > 0 : r[6] > 0;
+    const played = (p.log || []).filter(r => r[3] > 0), l5 = played.slice(-5);
+    const deciding = [`Chance of ${what} if he plays: ${pct(pe, 1)}; ${st.side === "yes" ? "this side" : "the other side"} ${pct(pr, 1)} for your pick.`];
+    const model = [];
+    if (mk !== "card") {
+      model.push(`${p.team} are expected to score ${f1(p.team_xg, 2)} goals here (${p.priced ? "from the current match prices, vig removed" : "league average: no prices yet"}).`);
+      model.push(`He takes ${pct(p.share_g)} of his team's chances (xG) and creates ${pct(p.share_a)} (xA) while on the pitch, pulled toward the ${POS[p.pos] || p.pos} average.`);
+    } else {
+      model.push(`Booking rate ${f1(p.card90, 2)} cards per 90 (his ${p.cards} in ${p.minutes}' pulled toward the ${POS[p.pos] || p.pos} rate).`);
+      if (p.card_ctx != null) model.push(`This match's card context: ×${f1(Math.pow(p.card_ctx, ((S.B.soccer.record.players || {}).params || {}).beta || 1), 2)} vs his usual matches${p.ref ? " (" + p.ref + ")" : ""}.`);
+    }
+    model.push(`Minutes: starts ${pct(p.p_start)} of the games he plays; ~${Math.round(p.m_start)}' when he starts, ~${Math.round(p.m_sub)}' off the bench; expected ${Math.round(p.exp_min)}'.`);
+    const form = [`This season: ${what} in ${played.filter(ev).length} of ${played.length} games played; last 5: ${l5.filter(ev).length} of ${l5.length}.`,
+      `Totals: ${p.goals} goals on ${f1(p.xg)} xG, ${p.assists} assists on ${f1(p.xa)} xA, ${p.cards} cards in ${p.minutes}'.`];
+    const risk = ["Lineups come out about an hour before kickoff; until then the chance mixes his starter and bench minutes. Books void the bet if he doesn't play."];
+    if (mk === "assist") risk.push("Graded on Fantasy Premier League assists, which count a little more than the official stat (e.g. a won penalty).");
+    if (p.status === "d") risk.push(`Doubtful (${p.chance_play ?? "?"}% to play)${p.news ? ": " + p.news : ""}.`);
+    const flip = [pe < YES() && 1 - pe < YES() ? "Neither side reaches 60%: confirmed lineups usually move this less than a few points." : "Confirming he starts (lineups) sharpens it; a bench role cuts it sharply."];
+    const rows = (p.log || []).slice(-8);
+    sheetFrame("Premier League player",
+      h("div", { class: "who" }, h("h2", null, p.name), h("div", { class: "sub" }, `${POS[p.pos] || p.pos} · ${p.team} ${p.home ? "v" : "@"} ${p.opp} · ${etShort(p.kickoff)}`,
+        fail ? h("span", { class: "chip no" }, fail) : p.status === "d" ? h("span", { class: "chip warn" }, `doubtful ${p.chance_play ?? ""}%`) : h("span", { class: "chip" }, "available"))),
+      h("div", { class: "statbar" }, SOC_MK.map(([k, t]) => h("button", { class: "stat", type: "button", "aria-pressed": String(k === mk), onclick: () => { st.mk = k; render(); } }, t))),
+      h("div", { class: "lineset" }, seg([["yes", label], ["no", SOC_NO[mk]]], st.side, v => { st.side = v; render(); }, "Side")),
+      ticket(pickTxt, pr, 0, fail),
+      h("div", { class: "block" }, h("h3", null, "All markets for him"), h("div", { class: "calc" }, SOC_MK.map(([k, t]) => h("div", { class: "calc-row" }, h("div", { class: "ctl" }, h("span", { class: "name" }, t)), resultPill(p["p_" + k], fail))))),
+      h("div", { class: "block" }, h("h3", null, "Why"), whyBlocks([["The deciding numbers", deciding], ["What the model used", model], ["Form", form], ["What would flip it", flip], ["Main risk", risk]])),
+      rows.length ? h("div", { class: "block" }, h("div", { class: "label" }, "Last gameweeks"), h("div", { class: "tw" }, h("table", null,
+        h("thead", null, h("tr", null, ["GW", "Opponent", "Min", "G", "A", "Cards", "xG", "xA"].map(x => h("th", null, x)))),
+        h("tbody", null, rows.slice().reverse().map(r => h("tr", null, h("td", null, "GW" + r[0]), h("td", null, (r[2] ? "v " : "@ ") + r[1]), h("td", null, r[3]), h("td", null, r[4]), h("td", null, r[5]), h("td", null, r[6]), h("td", null, f1(r[7], 2)), h("td", null, f1(r[8], 2)))))))) : null,
+      h("div", { class: "block" }, h("h3", null, "How this model has done"), recordTable((R[mk] || {}).bands, pe, R[mk] ? `Walk-forward this season (tested on gameweeks ${S.B.soccer.record.players.test_gws}, ${S.B.soccer.record.players.n_test?.toLocaleString()} player-games): Brier ${f1(R[mk].brier, 4)} vs ${f1(R[mk].brier_flat_pos, 4)} for his position's average. Bands are for the event happening.` : null)),
+      h("div", { class: "block" }, saveButton({ sport: "Soccer", key: `soc|${p.id}|${p.kickoff}|${mk}|${st.side}`, pick: pickTxt, game: `${p.home ? p.team + " v " + p.opp : p.opp + " v " + p.team}, ${etShort(p.kickoff)}`, gameDate: dayKey(p.kickoff),
+        verdict: verdict(pr, fail).v, chance: +pr.toFixed(4), player: p.name, stat: mk, side: st.side })));
+  };
+  openSheet(render);
+}
+
+/* ================================================================ views */
+function gameList(items, key, rowFn, bodyFn) {
+  const days = {};
+  items.forEach(it => (days[dayKey(it.when)] ||= []).push(it));
+  return Object.keys(days).sort().map(dk => h("section", { class: "day" }, h("h2", null, etDay(days[dk][0].when)), days[dk].map(it => {
+    const open = !!S.open[key + ":open:" + it.id];
+    const wrap = h("div", { class: "game" });
+    const body = h("div", null);
+    const btn = h("button", { class: "row", type: "button", "aria-expanded": String(open), onclick: () => {
+      const o = !S.open[key + ":open:" + it.id]; S.open[key + ":open:" + it.id] = o; btn.setAttribute("aria-expanded", String(o)); body.replaceChildren(o ? bodyFn(it.obj) : ""); } }, rowFn(it.obj));
+    if (open) body.append(bodyFn(it.obj));
+    wrap.append(btn, body); return wrap;
+  })));
+}
+function searchBox(id, placeholder, players, openFn, describe) {
+  const hits = h("div", { class: "hits" });
+  const inp = h("input", { id, type: "search", placeholder, autocomplete: "off", "aria-label": placeholder, value: S.q[id + ":text"] || "" });
+  const run = () => {
+    const q = inp.value.trim().toLowerCase(); S.q[id + ":text"] = inp.value;
+    if (q.length < 2) { hits.replaceChildren(); return; }
+    const found = players.filter(p => p.name.toLowerCase().includes(q) || (p.web || "").toLowerCase().includes(q)).slice(0, 8);
+    hits.replaceChildren(...(found.length ? found.map(p => h("button", { class: "prow", type: "button", onclick: () => openFn(p) }, h("span", { class: "pn" }, p.name), h("span", { class: "pv" }, describe(p)), h("span", { class: "pm" }, `${p.team} vs ${p.opp}`)))
+      : [h("p", { class: "small faint", style: "margin:0" }, "Nobody on this slate by that name. The board covers the next games only; ask Claude for anyone else.")]));
+  };
+  inp.addEventListener("input", run); run();
+  return h("div", { class: "search" }, inp, hits);
+}
+function viewNba() {
+  const B = S.B.nba;
+  if (!B || B.error) return [h("div", { class: "notice warn" }, "The NBA part of the board didn't build" + (B && B.error ? ": " + B.error : "."))];
+  if (!B.games.length) return [h("div", { class: "notice" }, "No NBA games left in the board's window. Ask Claude to refresh the board.")];
+  return [B.box_through ? h("p", { class: "small faint", style: "margin:0" }, `Box scores through ${new Date(B.box_through + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric" })} (sportsdataverse updates a day or two behind). Injuries from the latest official report.`) : null,
+    searchBox("nba-q", "Find an NBA player on this slate", B.players, p => openNbaPlayer(p), p => `${g0(p.st.pts.med)} pts · ${f1(p.min.proj)} min`),
+    gameList(B.games.map(g => ({ id: g.id, when: g.tip, obj: g })), "nba", g => {
+      const mh = nbaGameCalc(g, "moneyline", g.home), fav = mh.p >= 0.5 ? g.home : g.away, fp = Math.max(mh.p, 1 - mh.p);
+      const out = [...Object.values(g.inj || {})].flat().filter(x => x[1] === "Out").length;
+      return [h("span", { class: "matchup" }, `${g.away} @ ${g.home}`), h("span", { class: "model" }, `${g.mm >= 0 ? g.home : g.away} by ${f1(Math.abs(g.mm))} · total ${f1(g.mt)}`),
+        h("span", { class: "when" }, etTime(g.tip), out ? ` · ${out} out` : ""), h("span", { style: "justify-self:end" }, h("span", { class: "chip acc" }, `${fav} ${pct(fp)} to win`))];
+    }, nbaGameBody)];
+}
+function viewNfl() {
+  const B = S.B.nfl;
+  if (!B || B.error) return [h("div", { class: "notice warn" }, "The NFL part of the board didn't build" + (B && B.error ? ": " + B.error : "."))];
+  if (!B.games.length) return [h("div", { class: "notice" }, "No NFL games left in the board's window. Ask Claude to refresh the board.")];
+  return [B.stats_through ? h("p", { class: "small faint", style: "margin:0" }, `Player stats from nflverse, updated after each game day (latest: week ${B.stats_through}). Lines, injuries and probable QBs from nflverse; weather from the National Weather Service.`) : null,
+    searchBox("nfl-q", "Find an NFL player on this slate", B.players, p => openNflPlayer(p), p => { const k = Object.keys(p.mk)[0]; return `${g0(p.mk[k].med)} ${NFL_SHORT[k].toLowerCase()}`; }),
+    gameList(B.games.map(g => ({ id: g.id, when: g.kick, obj: g })), "nfl", g => {
+      const ph = nflCover(g.m, 0, true, true).p, fav = ph >= 0.5 ? g.home : g.away;
+      return [h("span", { class: "matchup" }, `${g.away} @ ${g.home}`), h("span", { class: "model" }, g.spread_line != null ? `line ${g.spread_line >= 0 ? g.home : g.away} −${g0(Math.abs(g.spread_line))} · ${g0(g.total_line)}` : "no line yet"),
+        h("span", { class: "when" }, etTime(g.kick), g.wnote ? " · weather" : ""), h("span", { style: "justify-self:end" }, h("span", { class: "chip acc" }, `${fav} ${pct(Math.max(ph, 1 - ph))} to win`))];
+    }, nflGameBody)];
+}
+function viewSoccer() {
+  const B = S.B.soccer;
+  if (!B || B.error) return [h("div", { class: "notice warn" }, "The soccer part of the board didn't build" + (B && B.error ? ": " + B.error : "."))];
+  if (!B.matches.length) return [h("div", { class: "notice" }, "No Premier League matches in the board's window. Ask Claude to refresh the board.")];
+  return [searchBox("soc-q", "Find a Premier League player", B.players, p => openSocPlayer(p), p => `goal ${pct(p.p_goal)} · card ${pct(p.p_card)}`),
+    gameList(B.matches.map(m => ({ id: m.home + m.away, when: `${m.date}T${(m.time || "15:00")}:00Z`, obj: m })), "soc", m => {
+      const P = mtx(m), pH = P((i, j) => i > j), pA = P((i, j) => i < j), pD = 1 - pH - pA;
+      return [h("span", { class: "matchup" }, `${m.home} v ${m.away}`), h("span", { class: "model" }, `${pct(pH)} · ${pct(pD)} · ${pct(pA)}`),
+        h("span", { class: "when" }, `${m.time} UK time · Premier League`), h("span", { style: "justify-self:end" }, h("span", { class: "chip acc" }, `over 2.5 ${pct(P((i, j) => i + j > 2.5))}`))];
+    }, socBody)];
+}
+function viewPlays() {
+  const out = [];
+  if (!S.db) out.push(h("div", { class: "notice" }, S.dbState === "starting" ? "Connecting to your saved plays…" : "Saved plays aren't available in this view. Open the artifact on claude.ai while signed in."));
+  if (S.dbState === "slow") out.push(h("div", { class: "notice warn" }, "Your saved plays can't be reached yet. They'll appear when the connection comes back."));
+  if (S.dbState === "error") out.push(h("div", { class: "notice warn" }, "Your saved plays stopped updating. Reload the page to reconnect."));
+  const P = S.plays;
+  const graded = P.filter(p => ["won", "lost", "push"].includes(p.result));
+  const yes = graded.filter(p => p.verdict === "YES"), no = graded.filter(p => p.verdict === "NO");
+  const rec = a => `${a.filter(p => p.result === "won").length}-${a.filter(p => p.result === "lost").length}` + (a.some(p => p.result === "push") ? `-${a.filter(p => p.result === "push").length}` : "");
+  out.push(h("div", { class: "tiles" },
+    h("div", { class: "tile" }, h("span", { class: "label" }, "Plays logged"), h("span", { class: "big" }, String(P.length)), h("span", { class: "small faint" }, `${P.filter(p => p.result === "pending").length} waiting on results`)),
+    h("div", { class: "tile" }, h("span", { class: "label" }, "YES verdicts"), h("span", { class: "big" }, yes.length ? rec(yes) : "–"), h("span", { class: "small faint" }, "won-lost of graded YES picks")),
+    h("div", { class: "tile" }, h("span", { class: "label" }, "NO verdicts"), h("span", { class: "big" }, no.length ? rec(no) : "–"), h("span", { class: "small faint" }, "how the picks the data passed on did"))));
+  if (S.db && S.owner) out.push(addForm());
+  if (S.db && !S.playsReady) out.push(h("div", { class: "notice" }, "Loading your plays…"));
+  else if (S.db && !P.length) out.push(h("div", { class: "notice" }, "No plays yet. Open any player, set the line, and tap Save to My plays, or add one below. Claude can also log the picks you send in chat."));
+  P.forEach(p => out.push(playCard(p)));
+  return out;
+}
+function playCard(p) {
+  const res = { won: ["yes", "Won"], lost: ["no", "Lost"], push: ["", "Push"], void: ["", "Void"], pending: ["warn", "Pending"] }[p.result] || ["", esc(p.result)];
+  const card = h("div", { class: "play" },
+    h("div", { class: "ptop" }, h("span", { class: "ptxt" }, esc(p.pick)), h("span", { class: "chip " + res[0] }, res[1])),
+    h("div", { class: "pmeta" }, h("span", null, esc(p.sport)), p.game ? h("span", null, esc(p.game)) : null,
+      h("span", null, `Verdict ${esc(p.verdict)} at ${pct(+p.chance || 0)}`), p.src === "claude" ? h("span", null, "logged by Claude") : null),
+    p.note ? h("div", { class: "small muted" }, esc(p.note)) : null);
+  if (S.db && S.owner) {
+    const acts = h("div", { class: "acts" });
+    [["won", "Won"], ["lost", "Lost"], ["push", "Push"], ["pending", "Pending"]].forEach(([k, t]) => acts.append(h("button", { class: "btn small", type: "button", "aria-pressed": String(p.result === k),
+      onclick: async e => { e.currentTarget.disabled = true; try { await S.db.collection("plays").doc(p.id).update({ result: k, graded_at: new Date().toISOString() }); } catch (x) { toast("Couldn't update: try again"); } } }, t)));
+    const del = h("button", { class: "btn small", type: "button" }, "Delete");
+    del.addEventListener("click", () => {
+      if (del.dataset.armed) { S.db.collection("plays").doc(p.id).delete().catch(() => toast("Couldn't delete: try again")); return; }
+      del.dataset.armed = "1"; del.textContent = "Tap again to delete"; setTimeout(() => { delete del.dataset.armed; del.textContent = "Delete"; }, 3000);
+    });
+    acts.append(del); card.append(acts);
+  }
+  return card;
+}
+function addForm() {
+  const f = h("form", { class: "form" },
+    h("div", { class: "label" }, "Log a play by hand"),
+    h("label", null, "Pick", h("input", { id: "add-pick", required: true, placeholder: "Giannis over 27.5 points" })),
+    h("div", { class: "frow" },
+      h("label", null, "Sport", h("select", { id: "add-sport" }, ["NBA", "NFL", "Soccer", "NHL", "MLB"].map(x => h("option", null, x)))),
+      h("label", null, "Verdict", h("select", { id: "add-verdict" }, ["YES", "NO"].map(x => h("option", null, x)))),
+      h("label", null, "Chance %", h("input", { id: "add-chance", inputmode: "decimal", placeholder: "62" }))),
+    h("button", { class: "btn primary", type: "submit" }, "Add play"));
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const pick = f.querySelector("#add-pick").value.trim(); if (!pick) return;
+    const ch = parseFloat(f.querySelector("#add-chance").value); const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+    try { await S.db.collection("plays").add({ at: new Date().toISOString(), pick, sport: f.querySelector("#add-sport").value, verdict: f.querySelector("#add-verdict").value,
+      chance: isFinite(ch) ? ch / 100 : null, result: "pending", src: "app", key: "manual|" + Date.now() }); f.reset(); toast("Added to My plays"); }
+    catch (x) { toast("Couldn't add: try again"); }
+    btn.disabled = false;
+  });
+  return f;
+}
+function viewRecord() {
+  const B = S.B, out = [h("div", { class: "notice" }, "Every number here is out of sample: each game was predicted only from earlier games. \"Model said\" is the average chance the model gave inside the band; \"Hit\" is how often it happened. A YES needs 60%+.")];
+  if (B.nba && !B.nba.error) {
+    const r = B.nba.record;
+    out.push(h("div", { class: "block" }, h("h3", null, "NBA player props (2025-26 test)"), h("div", { class: "tw" }, h("table", null,
+      h("thead", null, h("tr", null, ["Stat", "Player-games", "Brier", "Coin flip", "Avg miss", "Season avg miss"].map(x => h("th", null, x)))),
+      h("tbody", null, NBA_ORDER.filter(k => r.props[k]).map(k => { const z = r.props[k]; return h("tr", null, h("td", null, NBA_SHORT[k]), h("td", null, (z.n || 0).toLocaleString()), h("td", null, f1(z.brier, 4)), h("td", null, f1(z.coin, 4)), h("td", null, f1(z.mae, 2)), h("td", null, f1(z.mae_avg, 2))); })))),
+      h("details", { class: "more" }, h("summary", null, "Points bands"), recordTable(r.props.pts?.bands, -1)),
+      h("details", { class: "more" }, h("summary", null, "NBA win chances (team model)"), recordTable(r.moneyline?.bands, -1, r.moneyline ? `Tested on ${r.moneyline.test_seasons}: ${r.moneyline.n_test} games, Brier ${f1(r.moneyline.brier, 3)} vs 0.250 coin flip.` : null))));
+  }
+  if (B.nfl && !B.nfl.error) {
+    const r = B.nfl.record;
+    out.push(h("div", { class: "block" }, h("h3", null, "NFL player props (walk-forward 2022-2025)"),
+      Object.entries(r.props || {}).map(([k, z]) => h("details", { class: "more" }, h("summary", null, { passyd: "Passing yards", rec: "Receptions", recyd: "Receiving yards", rushyd_QB: "QB rushing yards", rushyd_RB: "RB rushing yards" }[k] || k), recordTable(z.bands, -1, z.summary))),
+      r.td ? h("details", { class: "more" }, h("summary", null, "Anytime TD"), recordTable(r.td.bands, -1, r.td.summary)) : null,
+      r.moneyline ? h("details", { class: "more" }, h("summary", null, "NFL win chances"), recordTable(r.moneyline.bands, -1, `Tested ${r.moneyline.test_seasons}: ${r.moneyline.n_test} games, Brier ${f1(r.moneyline.brier, 3)} vs 0.250 coin flip.`)) : null));
+  }
+  if (B.soccer && !B.soccer.error) {
+    const r = B.soccer.record, pr = r.players || {};
+    out.push(h("div", { class: "block" }, h("h3", null, "Soccer"),
+      pr.markets ? h("div", { class: "tw" }, h("table", null, h("thead", null, h("tr", null, ["Premier League prop", "Brier", "Position avg", "Lineup known"].map(x => h("th", null, x)))),
+        h("tbody", null, SOC_MK.map(([k, t]) => pr.markets[k] ? h("tr", null, h("td", null, t), h("td", null, f1(pr.markets[k].brier, 4)), h("td", null, f1(pr.markets[k].brier_flat_pos, 4)), h("td", null, f1(pr.markets[k].brier_lineup, 4))) : null)))) : null,
+      h("div", { class: "tw" }, h("table", null, h("thead", null, h("tr", null, ["Match stat (total)", "Brier", "League avg", "Test matches"].map(x => h("th", null, x)))),
+        h("tbody", null, SOC_STATS.map(([k, t]) => r.stats[k] ? h("tr", null, h("td", null, t), h("td", null, f1(r.stats[k].brier_total, 4)), h("td", null, f1(r.stats[k].brier_total_flat, 4)), h("td", null, (r.stats[k].n || 0).toLocaleString())) : null)))),
+      h("details", { class: "more" }, h("summary", null, "1X2 bands (vs closing prices, 22 leagues)"), recordTable(r.match.bands_1x2, -1, `${(r.match.n || 0).toLocaleString()} matches; the best blend put ${Math.round((r.match.w_1x2 || 0) * 100)}% weight on the team-data model.`))));
+  }
+  return out;
+}
+
+/* ================================================================ shell */
+function render() {
+  const app = document.getElementById("app");
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-current", b.dataset.tab === S.tab ? "page" : "false"));
+  if (!S.B) return;
+  const v = { nba: viewNba, nfl: viewNfl, soccer: viewSoccer, plays: viewPlays, record: viewRecord }[S.tab]();
+  app.replaceChildren(...v.flat());
+}
+function setTab(t, fromHash) { if (!TABS.includes(t)) t = "nba"; S.tab = t; if (!fromHash && location.hash !== "#" + t) history.replaceState(null, "", "#" + t); render(); window.scrollTo(0, 0); }
+document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) setTab(b.dataset.tab); });
+window.addEventListener("hashchange", () => setTab(location.hash.slice(1), true));
+
+async function boot() {
+  S.tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "nba";
+  render();
+  try {
+    const r = await fetch("board.json", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    S.B = await r.json();
+    // player distributions arrive as exact simulation counts: turn them into chances once
+    const norm = d => { const t = d.p.reduce((a, b) => a + b, 0) || 1; d.p = d.p.map(v => v / t); };
+    (S.B.nba?.players || []).forEach(p => Object.values(p.st || {}).forEach(norm));
+    (S.B.nfl?.players || []).forEach(p => Object.values(p.mk || {}).forEach(norm));
+  } catch (e) {
+    document.getElementById("app").replaceChildren(h("div", { class: "notice warn" }, "The board file didn't load (" + e.message + "). Ask Claude to republish the board."));
+    document.getElementById("stamp").textContent = "Board unavailable";
+    return;
+  }
+  const built = new Date(S.B.built);
+  document.getElementById("stamp").textContent = "Data as of " + built.toLocaleString("en-US", { timeZone: ETZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
+  document.getElementById("foot").replaceChildren(
+    h("div", null, `A pick gets YES only when the data gives it ${pct(YES())}+ and every check passes. Chances leave pushes out.`),
+    h("div", null, "Data: nflverse, sportsdataverse box scores, the official NBA injury report, National Weather Service, football-data.co.uk, the Fantasy Premier League API. The board is precomputed; ask Claude to refresh it or to check news before you play."));
+  render();
+  initDb();
+}
+async function initDb() {
+  let db = null;
+  try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
+  if (!db) { S.dbState = "off"; if (S.tab === "plays") render(); return; }
+  S.db = db;
+  try { const u = await window.claude.use("user"); if (u) { const o = await u.isOwner(); S.owner = o == null ? true : !!o; } } catch (e) { S.owner = true; }
+  const timer = setTimeout(() => { if (!S.playsReady) { S.dbState = "slow"; if (S.tab === "plays") render(); } }, 10000);
+  db.collection("plays").orderBy("at", "desc").limit(400).onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(timer); if (S.dbState === "slow") S.dbState = "on"; }
+    S.plays = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    S.playsReady = true; if (S.dbState !== "slow") S.dbState = "on";
+    if (S.tab === "plays") render();
+    if (S.sheet) S.sheet();
+  }, err => { clearTimeout(timer); S.dbState = "error"; if (S.tab === "plays") render(); });
+  if (S.tab === "plays") render();
+}
+boot();
+</script>

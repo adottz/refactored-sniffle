@@ -158,6 +158,23 @@ What the test turned up:
 
 Player shots and shots on target aren't modeled: FPL has no per-player shot counts, and FBref / Understat are off limits.
 
+## The app (Nov 28, 2026)
+
+`app/index.html` is a phone-first page published as a private claude.ai artifact. It has NBA, NFL and Premier League
+slates, and a line calculator for every player stat and game line: type the book's line and it gives YES/NO, the chance
+and the reasons (the deciding numbers, what pushed it up or down, form against that line, what would flip it, the main
+risk). Each check also shows how that model has done. It doesn't re-estimate anything in the browser: it reads
+`app/board.json`, which `python -m pickcheck.board` builds with the same code as the CLI. Every player's full simulated
+distribution is stored there, along with each game's score distributions, the calibrations and the backtest bands.
+
+```
+python -m pickcheck.board                  # NBA today + tomorrow, NFL next 4 days, Premier League next 4 days (~15 min, NFL is most of it)
+python -m pickcheck.board --sports nba     # one sport; the others are kept from the last build
+```
+
+Then republish the artifact with the same file path and `files: {"board.json": "app/board.json"}`. "My plays" keeps
+saved picks in the artifact's own database: only the owner writes, and Claude logs and grades plays there too.
+
 ## Your old NBA framework, tested on 29,622 player-games (2024-25 and 2025-26)
 
 | Idea | What the data says |
@@ -218,12 +235,13 @@ Each writes its record to `pickcheck/calibration/*.json`, which the reports read
 
 ```
 pickcheck/
-  __main__.py   parse.py   report.py   common.py   teams.py
+  __main__.py   parse.py   report.py   common.py   teams.py   board.py (the app's data)
   nfl/   data, game (ratings + QB), check, backtest, props, yards (ledger engine), td (ledger engine)
   nba/   data (box scores, injury report), game, check, backtest, props
   nhl/   data (box scores + MoneyPuck), model + players (ledger engine), check, backtest
   soccer/ data, model (Poisson + Dixon-Coles), check, backtest, stats (corners/cards/shots), players (Premier League props)
   mlb/    data (MLB Stats API), game (runs + starting pitcher), check
   calibration/   backtest records and fitted parameters (committed)
+app/             index.html (the app); board.json is built, not committed
 data/            downloads and caches (not committed)
 ```

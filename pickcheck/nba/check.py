@@ -12,6 +12,8 @@ from . import data as D
 from . import game as G
 
 
+CAPTURE = None          # the board builder sets a dict here to receive the game context
+
 def find_game(sched, team, opp=None, date=None):
     x = sched[(sched.home_abbreviation == team) | (sched.away_abbreviation == team)]
     if opp:
@@ -137,6 +139,8 @@ def check_game(market, team, line=None, side=None, opp=None, date=None):
     if g is None:
         raise SystemExit(f"No NBA game found for {team}")
     C = Context(g)
+    if CAPTURE is not None:
+        CAPTURE.update(C=C, g=g)
     h, a = C.h, C.a
     is_home = team == h
     other = a if is_home else h
