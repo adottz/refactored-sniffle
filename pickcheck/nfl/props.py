@@ -114,6 +114,9 @@ def _yards(player, stat, side, line, date):
         xf, xused, xnotes = 1.0, [], [f"extra features unavailable ({e.__class__.__name__})"]
     if wf * xf != 1.0:
         sm = np.round(sm * wf * xf)
+    sm, spread_note = XN.qb_spread(pid, S, Wk, sm, mk)
+    if spread_note:
+        xnotes = list(xnotes) + [f"his passing yards vary {spread_note[0]:.0%} game to game vs the engine's {spread_note[1]:.0%}: spread x{spread_note[2]:.2f}"]
     if CAPTURE is not None:
         CAPTURE.update(sm=sm, sims=sims, r=r, mk=mk, wf=wf, wnote=wnote, wx=wx, roof=roof_kind, xf=xf, xused=list(xused), xnotes=list(xnotes),
                        pid=pid, name=name, team=team, pos=pos, opp=opp, gm=gm, nolines=nolines, S=S, Wk=Wk)

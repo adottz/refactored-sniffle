@@ -14,6 +14,10 @@ the data doesn't support.
    soccer also win, draw, double_chance, dnb, handicap, btts, and corners / cards / shots / shots on target for a match or team
    ("Arsenal v Man City over 9.5 corners", "Arsenal -1.5 corners"). Premier League player props: "Haaland to score",
    "Saka to assist", "Rice to be carded", "Wirtz goal or assist", "Haaland 2+ goals" (start with `epl` if the name is ambiguous).
+   La Liga player props (Highlightly data, free key on the environment): the same markets plus shots and shots on target
+   ("Vinicius goal or assist", "Mbappe over 1.5 shots on target"); the confirmed lineup is read automatically about an
+   hour before kickoff. La Liga cards get no verdict (they didn't beat a simple average in testing). Keep the La Liga box
+   scores current: `python -m pickcheck.soccer.highlightly --pull` (100 requests a day; each played match is one).
 2. **News check (every pick).** Before trusting the run, search the web for the last 24-48 hours of news on the player and
    both teams: injuries, game-time decisions, minutes limits, starting lineup changes, starting QB. Prefer official team/league
    sources and established beat reporters. X, Instagram, TikTok and Reddit can't be opened here; screenshots the owner sends can.
@@ -56,6 +60,9 @@ Recommend paying only when the data can't come from a free permitted source, and
 - DVP: used for NBA rebounds/assists/points/steals/turnovers at the tested strengths; NFL position DVP is display-only
   (it made out-of-sample predictions worse).
 - Research round (Nov 27, 2026): 15 extra prop features live (README table); scripts in research/ rerun every test.
+- NFL round 2 (Nov 29, 2026): coming off a bye (rushing yards), the QB's own game-to-game spread (passing yards) and a
+  total-points spread that grows with the closing total are live; about 25 other ideas failed (README). At the market's own
+  spread or total, nothing tested beats the closing line: say so when an NFL spread or total comes out near 50%.
 - YES needs 60%+ (env `PICKCHECK_YES_AT` changes it; only change it if the owner asks).
 - Game markets blend the model with the book's line using backtested weights: the backtests showed the line is the
   best single predictor in every sport. Say so plainly if asked why a spread came out 50/50.

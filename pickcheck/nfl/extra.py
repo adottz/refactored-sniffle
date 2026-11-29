@@ -70,6 +70,12 @@ def features(pid, name, team, opp, S, Wk, gm, g_all):
         out["f_qbchg"] = float(np.exp(float(pq != gm[f"{side}_qb_id"])))
         if pq != gm[f"{side}_qb_id"]:
             notes.append(f"QB change: {gm[f'{side}_qb_name']} starts after {pr.home_qb_name if pr.home_team == team else pr.away_qb_name} started last game")
+    # coming off a bye (13+ days of rest): backs ran for ~13% more than projected (round 2, Nov 29, 2026)
+    rest = gm.get(f"{side}_rest")
+    if pd.notna(rest):
+        out["f_bye"] = float(np.e if float(rest) >= 13 else 1.0)
+        if float(rest) >= 13:
+            notes.append(f"{team} coming off a bye ({int(rest)} days rest)")
     # FTN tendencies (season to date)
     j = _ftn(S)
     if j is not None:
@@ -104,4 +110,24 @@ def factor(mk, feats):
 
 
 LABEL = {"f_snap": "snap trend", "f_vac": "vacated targets", "f_vac_car": "vacated carries", "f_blitz": "opponent blitz rate",
-         "f_pa": "play-action rate", "f_qbchg": "QB change", "f_nohuddle_pre": "no-huddle rate"}
+         "f_pa": "play-action rate", "f_qbchg": "QB change", "f_nohuddle_pre": "no-huddle rate", "f_bye": "coming off a bye"}
+
+
+def qb_spread(pid, S, Wk, sm, mk):
+    """Passing yards only (round 2, Nov 29, 2026): scale the simulated spread around its median by (his own game-to-game
+    variation / the engine's)^b. It improved the whole-distribution score and the tails in both test directions."""
+    d = (load_cal("nfl_extra").get("passyd") or {}).get("dispersion")
+    if mk != "passyd" or not d:
+        return sm, None
+    W = pd.read_parquet(path("nfl", f"stats_player_week_{S}.parquet"), columns=["player_id", "season_type", "week", "passing_yards"])
+    x = W[(W.player_id == pid) & (W.season_type == "REG") & (W.week < Wk)].passing_yards
+    if len(x) < d.get("min_games", 6):
+        return sm, None
+    cv = float(x.std() / max(x.mean(), 1.0))
+    q15, q85 = np.percentile(sm, [15, 85])
+    eng = float((q85 - q15) / 2.07 / max(np.mean(sm), 1.0))
+    if eng <= 0:
+        return sm, None
+    s = float((cv / eng) ** d["b"])
+    med = float(np.median(sm))
+    return np.round(med + (sm - med) * s), (cv, eng, s)

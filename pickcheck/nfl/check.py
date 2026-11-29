@@ -128,6 +128,10 @@ class Context:
             self.mode = "model"
         self.kw_m = {int(k): v for k, v in self.cal.get("kw_m", {}).items()}
         self.kw_t = {int(k): v for k, v in self.cal.get("kw_t", {}).items()}
+        shape = load_cal("nfl_total_shape")         # tested Nov 29, 2026: spread of totals grows with the closing total
+        if shape and self.total_line is not None:
+            self.sd_t = max(shape["sd_at_44"] + shape["per_point"] * (self.total_line - 44.0), 6.0)
+            self.kw_t = {int(k): v for k, v in shape["kw"].items()}
         self.ks, self.pm = G.margin_dist(self.mu_m, self.sd_m, self.kw_m)
         self.tk, self.pt = G.total_dist(self.mu_t, self.sd_t, self.kw_t)
         self.g_all = g_all

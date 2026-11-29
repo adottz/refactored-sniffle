@@ -95,6 +95,8 @@ other survivors (drop-one test). Scripts: `research/`.
 | 14 | NFL | QB change (new starter vs last game: fewer yards than projected) | pass yards | +7.4 / +12.4 |
 | 15 | NFL | Team no-huddle rate (fewer passing yards than projected) | pass yards | +4.7 / +1.5 |
 
+Round 2 (Nov 29) added coming off a bye (rush yards), the QB's own spread (pass yards) and the totals shape; see below.
+
 Gains are x10,000 in log-likelihood (NBA rates) or Brier at the stand-in line (NFL). All 15 are live in the prop
 checks and listed in each report ("Projected minutes", "Rate adjustments (tested)", "Tested adjustments").
 
@@ -112,6 +114,39 @@ rebound competition (the old framework's C87 / C91 / C96), and the threes attemp
 
 Two traps found and fixed during testing: a selection leak (Next Gen Stats lists a player only in weeks he met a volume
 minimum, which made "stacked boxes" look like +220 until fixed to +2-7) and a step size too coarse to detect small effects.
+
+## NFL research round 2 (Nov 29, 2026): ideas the first round never tried
+
+Same rules as round 1. Each idea is a pre-game number built only from earlier weeks. It's fit on 2022-23 and scored on
+2024-25, then the reverse. It has to help in both directions, then keep helping next to the live features (drop-one),
+and be active in at least 100 player-games. Scripts: `research/nfl_tests2.py`, `research/nfl_joint2.py`,
+`research/nfl_td_tests.py`, `research/nfl_dist.py`.
+
+**Kept (live in the prop and game checks):**
+
+| Idea | Market | Evidence (both directions) |
+| --- | --- | --- |
+| Coming off a bye (13+ days rest) | rushing yards | +4.3 / +4.8 alone, +2.6 / +2.5 with the others in; about +13% |
+| The QB's own game-to-game variation vs the engine's (scales the spread of the distribution) | passing yards | whole-distribution score +25 / +19, Brier at off-median lines +4.3 / +6.3 |
+| Total-points spread grows with the closing total (about 12.7 points at a 37 total, 13.7 at 52), smoothed key numbers | game totals | log-likelihood and alternate-total Brier better in both directions |
+
+**Tested and dropped:**
+- *Player props:* listed Questionable, did not practice or limited in practice (only one market passed alone, on 46
+  games, and none survived the joint test); first game back after missing games; teammates returning (target or carry
+  competition back); the opponent's defensive backs, front seven or his own linemen out weighted by snap share (round 1's
+  counts failed too); his game-script sensitivity x the spread; neutral pace; the head referee; the opponent coming off a
+  bye; the body clock (West/Mountain teams at a 1 PM ET road game); opponent yards after catch allowed; player-specific
+  spread for receivers and backs.
+- *Anytime TD:* end-zone target share, inside-the-5 share, Questionable tag, coming off a bye. The engine's inside-10
+  share, overall share and team implied points already carry them.
+- *Spreads and totals, against the closing line:* rest edge, bye, body clock, turnover luck (a team's turnover margin so
+  far) and the referee's totals history all failed. At the market's own number, the closing line can't be beaten with this
+  data, so an NFL spread or total at that number will come out near 50%. The margin's shape (a spread that grows with the
+  total) didn't beat the current shape either.
+
+**A third leak trap, caught:** the referee feature first passed for receiving yards (+2.7 / +4.3). Its league average
+had been computed from every season, so it quietly carried a season-level drift. Rebuilt strictly from earlier games, it
+failed (+0.7 / +0.2) and was dropped.
 
 ## Soccer upgrade (Nov 28, 2026): stat markets and Premier League player props
 
@@ -156,7 +191,35 @@ What the test turned up:
   beats both.
 - It's one season of data, so the top bands are thin (anytime goal at 40%+: 18 player-games).
 
-Player shots and shots on target aren't modeled: FPL has no per-player shot counts, and FBref / Understat are off limits.
+Premier League player shots and shots on target aren't modeled: FPL has no per-player shot counts, and FBref / Understat are off limits.
+
+**La Liga player props (Nov 28-29, 2026)** use per-player box scores from Highlightly's free Football API: minutes,
+started or sub, shots, shots on target, key passes, goals, assists, cards and xG. The key is a network secret on the
+environment, and the free plan covers the current season. The model has the same design as the Premier League one, plus
+two new markets. Shots and shots on target are the team's expected shots (on target) in this match, from the tested stats
+model, x his share of them while he's on the pitch x expected minutes, as a negative binomial. Confirmed lineups are read
+from Highlightly about an hour before kickoff. Walk-forward over all 134 matches so far, fit on rounds 3-7 and tested on
+rounds 8-13 (1,827 player-games):
+
+| Market | Brier | Position average | His own hit rate | With the lineup known |
+| --- | --- | --- | --- | --- |
+| Anytime goal | 0.0670 | 0.0707 | 0.0694 | 0.0652 |
+| To assist | 0.0505 | 0.0524 | 0.0534 | 0.0511 |
+| Goal or assist | 0.0999 | 0.1079 | | 0.0979 |
+| Shots on target over 0.5 / 1.5 / 2.5 | 0.1528 / 0.0443 / 0.0146 | 0.1631 / 0.0487 / 0.0149 | 0.1568 / 0.0461 | 0.1466 / 0.0441 |
+| Shots over 0.5 / 1.5 / 2.5 / 3.5 | 0.2109 / 0.1409 / 0.0840 / 0.0406 | 0.2283 / 0.1607 / 0.0969 / 0.0462 | 0.2173 / 0.1493 | 0.1999 / 0.1333 |
+| To be carded | 0.1312 | 0.1316 | 0.1332 | 0.1309 |
+
+- **Recalibration:** fit on the early rounds, and kept only where it improved the later ones (goal, goal or assist, shots
+  on target over 0.5, shots over 0.5 / 1.5). It mainly pulls in the top end, which ran hot before.
+- **Cards:** they beat the position average only by a hair.
+- **No-verdict rule:** a market that ever fails to beat the position average gets no verdict.
+
+`python -m pickcheck.soccer.highlightly --pull` keeps the box scores current. Each played match is one of the 100 daily
+requests. Then `python -m pickcheck.soccer.players_hl --validate` re-runs the test. API-Football was tried first and
+dropped: its free plan stops at the 2024 season.
+
+
 
 ## The app (Nov 28, 2026)
 
@@ -194,7 +257,7 @@ from data, so they're not used.
 | NFL | spread, moneyline, total, team total | rec yards, receptions, rush yards, pass yards, anytime TD | nflverse play-by-play, schedules + current lines, injuries; National Weather Service forecast |
 | NBA | spread, moneyline, total, team total | points, rebounds, assists, threes, steals, blocks, turnovers, PRA, P+R, P+A, R+A | sportsdataverse box scores (GitHub), official NBA injury report |
 | NHL | moneyline, puck line, total, team total | anytime goal, shots on goal | NHL API box scores, MoneyPuck shot file (once a day), ledger history 2021-2025 |
-| Soccer | win, draw, double chance, draw no bet, Asian handicap, total, team total, BTTS; corners, cards, shots, shots on target (match, team, handicap) | Premier League: anytime goal, 2+ goals, to assist, goal or assist, to be carded | football-data.co.uk (22 European leagues), Fantasy Premier League API |
+| Soccer | win, draw, double chance, draw no bet, Asian handicap, total, team total, BTTS; corners, cards, shots, shots on target (match, team, handicap) | Premier League and La Liga: anytime goal, 2+ goals, to assist, goal or assist, to be carded; La Liga also shots and shots on target | football-data.co.uk (22 European leagues), Fantasy Premier League API, Highlightly (free key) |
 | MLB | moneyline, run line, total, team total | not built yet (needs a game-log backtest before Opening Day) | MLB Stats API: schedules, probable pitchers, date-range pitching |
 
 ## Data rules
@@ -213,7 +276,7 @@ python -m pickcheck "Lions -3 vs Bears" --date 2026-11-26
 
 The first run downloads what it needs into `data/` (about 300 MB for NFL play-by-play, much less for the others).
 Network access needs these hosts: github.com and its release-asset host, raw.githubusercontent.com,
-api-web.nhle.com, statsapi.mlb.com, football-data.co.uk, fantasy.premierleague.com, api.weather.gov, ak-static.cms.nba.com,
+api-web.nhle.com, statsapi.mlb.com, football-data.co.uk, fantasy.premierleague.com, soccer.highlightly.net (key as a network secret), api.weather.gov, ak-static.cms.nba.com,
 peter-tanner.com (MoneyPuck's download host).
 
 ## Rebuilding the backtests
@@ -239,7 +302,8 @@ pickcheck/
   nfl/   data, game (ratings + QB), check, backtest, props, yards (ledger engine), td (ledger engine)
   nba/   data (box scores, injury report), game, check, backtest, props
   nhl/   data (box scores + MoneyPuck), model + players (ledger engine), check, backtest
-  soccer/ data, model (Poisson + Dixon-Coles), check, backtest, stats (corners/cards/shots), players (Premier League props)
+  soccer/ data, model (Poisson + Dixon-Coles), check, backtest, stats (corners/cards/shots), players (Premier League props),
+          highlightly + players_hl (La Liga props), apifootball (unused: free plan lacks the current season)
   mlb/    data (MLB Stats API), game (runs + starting pitcher), check
   calibration/   backtest records and fitted parameters (committed)
 app/             index.html (the app); board.json is built, not committed

@@ -1,0 +1,52 @@
+[
+ {
+  "feature": "x_rest",
+  "target": "resid_m",
+  "gain_a": -2.6,
+  "gain_b": 1.44,
+  "b_a": 0.666,
+  "b_b": 0.817,
+  "n": 1058,
+  "passes": false
+ },
+ {
+  "feature": "x_bye",
+  "target": "resid_m",
+  "gain_a": -0.63,
+  "gain_b": -0.04,
+  "b_a": 0.183,
+  "b_b": 0.778,
+  "n": 1058,
+  "passes": false
+ },
+ {
+  "feature": "x_clock",
+  "target": "resid_m",
+  "gain_a": -0.49,
+  "gain_b": 6.68,
+  "b_a": -0.126,
+  "b_b": 2.37,
+  "n": 1058,
+  "passes": false
+ },
+ {
+  "feature": "x_to_luck",
+  "target": "resid_m",
+  "gain_a": -5.82,
+  "gain_b": -17.19,
+  "b_a": -0.438,
+  "b_b": 0.784,
+  "n": 1058,
+  "passes": false
+ },
+ {
+  "feature": "x_ref_total",
+  "target": "resid_t",
+  "gain_a": 5.22,
+  "gain_b": -15.18,
+  "b_a": -0.656,
+  "b_b": -1.18,
+  "n": 1079,
+  "passes": false
+ }
+]

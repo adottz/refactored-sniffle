@@ -1,0 +1,42 @@
+[
+ {
+  "idea": "End-zone target share beyond overall share",
+  "col": "f_ez",
+  "gain_a": 1.55,
+  "gain_b": -0.82,
+  "b_a": 0.157,
+  "b_b": 0.477,
+  "active": 15796,
+  "passes": false
+ },
+ {
+  "idea": "Inside-5 share beyond inside-10 share",
+  "col": "f_in5",
+  "gain_a": -1.51,
+  "gain_b": -2.63,
+  "b_a": -0.486,
+  "b_b": 1.083,
+  "active": 11267,
+  "passes": false
+ },
+ {
+  "idea": "Own injury tag: Questionable but active",
+  "col": "f_q",
+  "gain_a": 0.07,
+  "gain_b": 0.38,
+  "b_a": -0.143,
+  "b_b": -0.084,
+  "active": 767,
+  "passes": false
+ },
+ {
+  "idea": "Coming off a bye",
+  "col": "f_bye",
+  "gain_a": -0.93,
+  "gain_b": -0.39,
+  "b_a": -0.145,
+  "b_b": 0.044,
+  "active": 1092,
+  "passes": false
+ }
+]
