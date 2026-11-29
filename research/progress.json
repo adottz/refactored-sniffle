@@ -3,7 +3,7 @@
   "branch": "nfl-scout/2026-11-29",
   "started_et": "2026-11-29 02:33",
   "fast_lane": {
-    "status": "card posted 10:50 ET (3 plays, 1 conditional, notable passes); re-checks: 1 PM inactives 11:36 ET (scheduled), late inactives ~2:40 ET, SNF ~6:50 ET, MNF Mon ~6:45 ET",
+    "status": "card posted 10:50 ET; 1 PM re-check missed (usage limit 11:30-15:20 ET); late inactives checked 15:28 ET (plays stand); no SNF/MNF plays; grading scheduled Mon 11:07 ET (trig_01BKXFpQY7iF3MRic4PPuqLC)",
     "file": "research/plays/2026-11-29_week12.md"
   },
   "phases": {
@@ -15,8 +15,8 @@
       "status": "in_progress (staggered relaunch to protect the usage limit)",
       "tracks": {
         "A_data_sources": {
-          "status": "in_progress",
-          "workflow_run": "wf_4a31defb-2e1"
+          "status": "in_progress (relaunch 2, resumes from partial files)",
+          "workflow_run": "wf_6d6710c9-775"
         },
         "B_volume_role": {
           "status": "queued (wave 2/3 after the 1 PM and late inactives checks)"
@@ -28,8 +28,8 @@
           "status": "queued (wave 2/3 after the 1 PM and late inactives checks)"
         },
         "E_markets_strategy": {
-          "status": "in_progress",
-          "workflow_run": "wf_196d94e4-471"
+          "status": "in_progress (relaunch 2)",
+          "workflow_run": "wf_4ad34b9a-03f"
         },
         "F_systems_edges": {
           "status": "queued (wave 2/3 after the 1 PM and late inactives checks)"
@@ -57,8 +57,9 @@
       "status": "started early",
       "dir": "research/backtests/",
       "items": {
-        "signed_qb_quality": "alone: passyd PASS, recyd fails one direction (+2.87/+0.05); joint drop-one: passyd +6.08/+1.33 keep, recyd +5.24/+2.11 keep, rec fails. Needs independent verification before implementing.",
-        "count_markets": "KEPT (on branch): pass attempts, completions, rushing attempts live; beats Poisson-at-average and coin flip every season; Platt for rushing attempts only. research/backtests/P3_count_markets*.py, calibration/nfl_counts.json"
+        "signed_qb_quality": "joint drop-one: passyd +6.08/+1.33 KEEP; recyd +3.61/+1.45 KEEP (with f_qbvol in). Live code dormant; independent audit wf_e6a23448-0ae running",
+        "count_markets": "KEPT and live on branch",
+        "qb_volume": "alone: recyd PASS (+4.56/+1.08), passyd/rec fail; joint: recyd +2.64/+1.85 KEEP. Live code dormant pending audit"
       }
     },
     "phase_4_plays": {
