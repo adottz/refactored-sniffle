@@ -1,0 +1,167 @@
+{
+ "assumptions": {
+  "price": "-110 (decimal 1.909)",
+  "test": "one-sided 5%, 80% power"
+ },
+ "bets_needed": {
+  "edge_1pct": {
+   "win_rate_needed": 0.529,
+   "roi_bets": 56143,
+   "clv_bets_if_fair_moves_sd_2pts": 91,
+   "clv_bets_if_fair_moves_sd_4pts": 361,
+   "clv_bets_if_fair_moves_sd_6pts": 812,
+   "clv_bets_if_fair_moves_sd_8pts": 1443,
+   "clv_bets_if_fair_moves_sd_10pts": 2254
+  },
+  "edge_2pct": {
+   "win_rate_needed": 0.5343,
+   "roi_bets": 14017,
+   "clv_bets_if_fair_moves_sd_2pts": 23,
+   "clv_bets_if_fair_moves_sd_4pts": 91,
+   "clv_bets_if_fair_moves_sd_6pts": 203,
+   "clv_bets_if_fair_moves_sd_8pts": 361,
+   "clv_bets_if_fair_moves_sd_10pts": 564
+  },
+  "edge_3pct": {
+   "win_rate_needed": 0.5395,
+   "roi_bets": 6221,
+   "clv_bets_if_fair_moves_sd_2pts": 11,
+   "clv_bets_if_fair_moves_sd_4pts": 41,
+   "clv_bets_if_fair_moves_sd_6pts": 91,
+   "clv_bets_if_fair_moves_sd_8pts": 161,
+   "clv_bets_if_fair_moves_sd_10pts": 251
+  },
+  "edge_5pct": {
+   "win_rate_needed": 0.55,
+   "roi_bets": 2231,
+   "clv_bets_if_fair_moves_sd_2pts": 4,
+   "clv_bets_if_fair_moves_sd_4pts": 15,
+   "clv_bets_if_fair_moves_sd_6pts": 33,
+   "clv_bets_if_fair_moves_sd_8pts": 58,
+   "clv_bets_if_fair_moves_sd_10pts": 91
+  }
+ },
+ "p_behind_with_true_3pct_edge": {
+  "100": 0.376,
+  "300": 0.293,
+  "500": 0.24,
+  "1000": 0.159,
+  "3000": 0.042
+ },
+ "kelly_true_edge_2pct": {
+  "best_stake_pct": 2.2,
+  "by_overstatement": {
+   "edge_overstated_x1": {
+    "lam_1.0": {
+     "stake_pct": 2.2,
+     "growth_vs_best": 1.0,
+     "approx": 1.0
+    },
+    "lam_0.5": {
+     "stake_pct": 1.1,
+     "growth_vs_best": 0.75,
+     "approx": 0.75
+    },
+    "lam_0.25": {
+     "stake_pct": 0.55,
+     "growth_vs_best": 0.437,
+     "approx": 0.438
+    }
+   },
+   "edge_overstated_x2": {
+    "lam_1.0": {
+     "stake_pct": 4.4,
+     "growth_vs_best": -0.004,
+     "approx": 0.0
+    },
+    "lam_0.5": {
+     "stake_pct": 2.2,
+     "growth_vs_best": 1.0,
+     "approx": 1.0
+    },
+    "lam_0.25": {
+     "stake_pct": 1.1,
+     "growth_vs_best": 0.75,
+     "approx": 0.75
+    }
+   },
+   "edge_overstated_x3": {
+    "lam_1.0": {
+     "stake_pct": 6.6,
+     "growth_vs_best": -3.026,
+     "approx": -3.0
+    },
+    "lam_0.5": {
+     "stake_pct": 3.3,
+     "growth_vs_best": 0.749,
+     "approx": 0.75
+    },
+    "lam_0.25": {
+     "stake_pct": 1.65,
+     "growth_vs_best": 0.937,
+     "approx": 0.938
+    }
+   },
+   "edge_overstated_x4": {
+    "lam_1.0": {
+     "stake_pct": 8.8,
+     "growth_vs_best": -8.086,
+     "approx": -8.0
+    },
+    "lam_0.5": {
+     "stake_pct": 4.4,
+     "growth_vs_best": -0.004,
+     "approx": 0.0
+    },
+    "lam_0.25": {
+     "stake_pct": 2.2,
+     "growth_vs_best": 1.0,
+     "approx": 1.0
+    }
+   },
+   "edge_overstated_x6": {
+    "lam_1.0": {
+     "stake_pct": 13.2,
+     "growth_vs_best": -24.429,
+     "approx": -24.0
+    },
+    "lam_0.5": {
+     "stake_pct": 6.6,
+     "growth_vs_best": -3.026,
+     "approx": -3.0
+    },
+    "lam_0.25": {
+     "stake_pct": 3.3,
+     "growth_vs_best": 0.749,
+     "approx": 0.75
+    }
+   },
+   "edge_overstated_x8": {
+    "lam_1.0": {
+     "stake_pct": 17.6,
+     "growth_vs_best": -49.311,
+     "approx": -48.0
+    },
+    "lam_0.5": {
+     "stake_pct": 8.8,
+     "growth_vs_best": -8.086,
+     "approx": -8.0
+    },
+    "lam_0.25": {
+     "stake_pct": 4.4,
+     "growth_vs_best": -0.004,
+     "approx": 0.0
+    }
+   }
+  }
+ },
+ "flat_1pct_300_bets_true_3pct_edge": {
+  "final_units_mean": 8.98,
+  "final_units_p10": -11.73,
+  "final_units_p90": 30.27,
+  "share_losing": 0.302,
+  "max_drawdown_units_median": 15.1,
+  "max_drawdown_units_p90": 25.9,
+  "share_drawdown_ge_20u": 0.253
+ }
+}
