@@ -57,7 +57,8 @@
       "status": "started early",
       "dir": "research/backtests/",
       "items": {
-        "signed_qb_quality": "alone: passyd PASS, recyd fails one direction (+2.87/+0.05); joint drop-one: passyd +6.08/+1.33 keep, recyd +5.24/+2.11 keep, rec fails. Needs independent verification before implementing."
+        "signed_qb_quality": "alone: passyd PASS, recyd fails one direction (+2.87/+0.05); joint drop-one: passyd +6.08/+1.33 keep, recyd +5.24/+2.11 keep, rec fails. Needs independent verification before implementing.",
+        "count_markets": "KEPT (on branch): pass attempts, completions, rushing attempts live; beats Poisson-at-average and coin flip every season; Platt for rushing attempts only. research/backtests/P3_count_markets*.py, calibration/nfl_counts.json"
       }
     },
     "phase_4_plays": {

@@ -1,0 +1,84 @@
+{
+ "seasons": "2021-2025 regular season",
+ "all_positions": {
+  "(none)": {
+   "n": 14691,
+   "played_rate": 0.931
+  },
+  "Doubtful": {
+   "n": 761,
+   "played_rate": 0.005
+  },
+  "Note": {
+   "n": 6,
+   "played_rate": 0.833
+  },
+  "Out": {
+   "n": 5348,
+   "played_rate": 0.001
+  },
+  "Questionable": {
+   "n": 7146,
+   "played_rate": 0.666
+  }
+ },
+ "qb_rb_wr_te": {
+  "(none)": {
+   "n": 4427,
+   "played_rate": 0.921
+  },
+  "Doubtful": {
+   "n": 263,
+   "played_rate": 0.004
+  },
+  "Note": {
+   "n": 2,
+   "played_rate": 1.0
+  },
+  "Out": {
+   "n": 1619,
+   "played_rate": 0.001
+  },
+  "Questionable": {
+   "n": 2150,
+   "played_rate": 0.655
+  }
+ },
+ "qb_rb_wr_te_questionable_by_season": {
+  "2021": {
+   "n": 433,
+   "played_rate": 0.704
+  },
+  "2022": {
+   "n": 461,
+   "played_rate": 0.683
+  },
+  "2023": {
+   "n": 490,
+   "played_rate": 0.629
+  },
+  "2024": {
+   "n": 414,
+   "played_rate": 0.611
+  },
+  "2025": {
+   "n": 352,
+   "played_rate": 0.645
+  }
+ },
+ "qb_rb_wr_te_questionable_by_last_practice_status": {
+  "Did Not Participate In Practice": {
+   "n": 339,
+   "played_rate": 0.454
+  },
+  "Full Participation in Practice": {
+   "n": 411,
+   "played_rate": 0.747
+  },
+  "Limited Participation in Practice": {
+   "n": 1362,
+   "played_rate": 0.675
+  }
+ },
+ "note": "played = any snap (off/def/st) in PFR snap counts for that week; zero-snap actives count as not played"
+}

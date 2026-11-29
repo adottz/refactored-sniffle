@@ -44,3 +44,12 @@
   >= +3% at the best named price, |model - fair| > 12 pts = warning, quarter Kelly capped 1u/play, 2u/game.
 - Phase 3 candidate from today: signed QB-quality change for pass catchers (the binary QB-change flag failed for rec/recyd in
   round 1; a signed starter-quality delta was never tried). Nine teams have new or backup starters this week.
+- 10:50 ET: plays card posted (research/plays/2026-11-29_week12.md): Ward u208.5, Stevenson u50.5, Darnold u220.5 (1u each),
+  Lawrence o261.5 conditional. All three plays are unders; worth watching whether the model has an under lean vs books.
+- Phase 3 (early, while research runs):
+  - Signed QB quality: joint drop-one keeps it for passyd (+6.1/+1.3) and recyd (+5.2/+2.1); live code dormant pending
+    independent verification (it would cut NE receivers ~x0.77-0.80 with DeVito, SF x0.86 with Mac Jones).
+  - Count markets KEPT: attempts/completions/rush attempts now priced (P3_count_markets*.py). Model overshoots pass
+    attempts by ~1.4 and completions by ~0.9 on average, and is overconfident above 80%; recalibration didn't help every
+    season, so left raw. Candidate follow-up: a walk-forward mean-shift for team pass volume.
+  - Found a mild look-ahead in yards.py --validate (per-play pools 2019-2025) and that --qb overrides never reached props.
