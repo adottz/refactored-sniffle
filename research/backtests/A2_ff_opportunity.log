@@ -1,0 +1,4 @@
+fail  ff_opportunity: expected vs actual so far (luck)     recyd   gain  +0.18 /  +0.01  b +0.034 / +0.061  n=7447
+fail  ff_opportunity: expected vs actual so far (luck)     rec     gain  -2.68 / -12.51  b +0.363 / -0.668  n=7447
+fail  ff_opportunity: expected vs actual so far (luck)     rushyd  gain  +1.33 /  -0.42  b -0.076 / -0.187  n=3769
+fail  ff_opportunity: expected vs actual so far (luck)     passyd  gain  -7.88 /  +6.90  b +0.497 / +0.145  n=1699
