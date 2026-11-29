@@ -12,6 +12,42 @@ from ..common import download, is_out, load_cal, path
 from . import data as ND
 
 
+QBQ = dict(prior=-0.10, k=150.0, decay=0.92, past=0.6)      # fixed before testing (research/backtests/P3_qb_quality.py)
+_QB = {}
+
+
+def _starter(gm, side, team):
+    """The game's listed starter, replaced by a --qb news override for this team when one is set."""
+    from ..common import OVERRIDES, norm_name
+    nm = (OVERRIDES.get("qb") or {}).get(team)
+    if nm:
+        pl = pd.read_parquet(path("nfl", "players.parquet"), columns=["gsis_id", "display_name", "position"])
+        hit = pl[(pl.position == "QB") & (pl.display_name.map(norm_name) == norm_name(nm))]
+        if len(hit):
+            return hit.gsis_id.iloc[-1], hit.display_name.iloc[-1]
+    return gm[f"{side}_qb_id"], gm[f"{side}_qb_name"]
+
+
+def _qbq(qb, S, Wk):
+    """Shrunk EPA per dropback for a QB using every dropback before week Wk of season S (last two seasons at 0.6^k)."""
+    if (S, Wk) not in _QB:
+        rows = []
+        for y in (S - 2, S - 1, S):
+            try:
+                d = pd.read_parquet(path("nfl", f"pbp_{y}.parquet"), columns=["season", "week", "season_type", "qb_dropback", "passer_id", "qb_epa"])
+            except Exception:
+                continue
+            d = d[(d.qb_dropback == 1) & d.passer_id.notna() & d.qb_epa.notna()]
+            d = d[(d.season < S) | ((d.season_type == "REG") & (d.week < Wk))]
+            d = d.assign(w=QBQ["past"] ** (S - d.season))
+            rows.append(d.assign(e=d.qb_epa * d.w)[["passer_id", "e", "w"]])
+        x = pd.concat(rows).groupby("passer_id")[["e", "w"]].sum()
+        _QB[(S, Wk)] = x
+    x = _QB[(S, Wk)]
+    e, n = (float(x.loc[qb, "e"]), float(x.loc[qb, "w"])) if qb in x.index else (0.0, 0.0)
+    return (e + QBQ["prior"] * QBQ["k"]) / (n + QBQ["k"])
+
+
 def _weekly(S):
     p = path("nfl", f"stats_player_week_{S}.parquet")
     W = pd.read_parquet(p, columns=["player_id", "player_display_name", "season", "week", "season_type", "team", "targets", "carries"])
@@ -62,14 +98,28 @@ def features(pid, name, team, opp, S, Wk, gm, g_all):
         out[kind] = 1.0 + v
         if gone:
             notes.append(f"{'targets' if col == 'targets' else 'carries'} vacated {v:.0%} ({', '.join(nm[p] for p in gone)})")
-    # QB change: the game's listed starter vs the team's starter last game
+    # QB change: the game's listed starter (or the --qb news override) vs the team's starter last game
     side = "home" if gm.home_team == team else "away"
     prev = g_all[((g_all.home_team == team) | (g_all.away_team == team)) & (g_all.date < pd.Timestamp(gm.gameday)) & g_all.home_score.notna()].sort_values("date")
-    if len(prev) and pd.notna(gm[f"{side}_qb_id"]):
+    now_id, now_nm = _starter(gm, side, team)
+    if len(prev) and pd.notna(now_id):
         pr = prev.iloc[-1]; pq = pr.home_qb_id if pr.home_team == team else pr.away_qb_id
-        out["f_qbchg"] = float(np.exp(float(pq != gm[f"{side}_qb_id"])))
-        if pq != gm[f"{side}_qb_id"]:
-            notes.append(f"QB change: {gm[f'{side}_qb_name']} starts after {pr.home_qb_name if pr.home_team == team else pr.away_qb_name} started last game")
+        out["f_qbchg"] = float(np.exp(float(pq != now_id)))
+        if pq != now_id:
+            notes.append(f"QB change: {now_nm} starts after {pr.home_qb_name if pr.home_team == team else pr.away_qb_name} started last game")
+        # signed QB quality (nfl-scout, Nov 29, 2026): this game's starter vs the team's earlier starters this season,
+        # EPA per dropback before this week, shrunk toward a backup-level prior (research/backtests/P3_qb_quality*.py)
+        try:
+            ids = [(r.home_qb_id if r.home_team == team else r.away_qb_id) for r in prev[prev.season == S].itertuples()]
+            if ids:
+                qn, qp = _qbq(now_id, S, Wk), [_qbq(i, S, Wk) for i in ids]
+                w = np.array([QBQ["decay"] ** (len(ids) - 1 - i) for i in range(len(ids))])
+                delta = float(qn - (w * np.array(qp)).sum() / w.sum())
+                out["f_qbq"] = float(np.exp(delta))
+                if abs(delta) >= 0.03:
+                    notes.append(f"QB quality: {now_nm} {qn:+.2f} EPA/dropback vs {np.mean(qp):+.2f} for {team}'s earlier starters this season")
+        except Exception:
+            pass
     # coming off a bye (13+ days of rest): backs ran for ~13% more than projected (round 2, Nov 29, 2026)
     rest = gm.get(f"{side}_rest")
     if pd.notna(rest):
@@ -110,7 +160,8 @@ def factor(mk, feats):
 
 
 LABEL = {"f_snap": "snap trend", "f_vac": "vacated targets", "f_vac_car": "vacated carries", "f_blitz": "opponent blitz rate",
-         "f_pa": "play-action rate", "f_qbchg": "QB change", "f_nohuddle_pre": "no-huddle rate", "f_bye": "coming off a bye"}
+         "f_pa": "play-action rate", "f_qbchg": "QB change", "f_nohuddle_pre": "no-huddle rate", "f_bye": "coming off a bye",
+         "f_qbq": "QB quality vs earlier starters"}
 
 
 def qb_spread(pid, S, Wk, sm, mk):
