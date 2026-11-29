@@ -23,10 +23,10 @@ R["f_xvs"] = R.xpg / R["mean"].replace(0, np.nan)
 # bye: team rest >= 13 days (schedules)
 G = pd.read_csv("data/nfl/games.csv", usecols=["season", "week", "game_type", "home_team", "away_team", "home_rest", "away_rest"])
 G = G[G.game_type == "REG"]
-rest = pd.concat([G[["season", "week", "home_team", "home_rest"]].set_axis(["season", "week", "team", "rest"], axis=1),
-                  G[["season", "week", "away_team", "away_rest"]].set_axis(["season", "week", "team", "rest"], axis=1)])
+rest = pd.concat([G[["season", "week", "home_team", "home_rest"]].set_axis(["season", "week", "team", "team_rest"], axis=1),
+                  G[["season", "week", "away_team", "away_rest"]].set_axis(["season", "week", "team", "team_rest"], axis=1)])
 R = R.merge(rest, on=["season", "week", "team"], how="left")
-R["f_bye"] = np.where(R.rest >= 13, np.e, 1.0)
+R["f_bye"] = np.where(R.team_rest >= 13, np.e, 1.0)
 
 
 def brier(x, cols, b):

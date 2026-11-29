@@ -1,0 +1,80 @@
+{
+ "code_check": {
+  "share_of_targets_coded_1": 0.551
+ },
+ "alone": [
+  {
+   "idea": "FTN first-read target share vs target share",
+   "market": "recyd",
+   "gain_a": 0.19,
+   "gain_b": 0.42,
+   "b_a": 0.035,
+   "b_b": 0.032,
+   "n": 7583,
+   "passes": false
+  },
+  {
+   "idea": "FTN first-read target share vs target share",
+   "market": "rec",
+   "gain_a": -0.05,
+   "gain_b": 0.0,
+   "b_a": -0.003,
+   "b_b": 0.07,
+   "n": 7583,
+   "passes": false
+  },
+  {
+   "idea": "FTN first-read + designed share vs target share",
+   "market": "recyd",
+   "gain_a": 1.05,
+   "gain_b": 1.0,
+   "b_a": 0.089,
+   "b_b": 0.109,
+   "n": 7583,
+   "passes": true
+  },
+  {
+   "idea": "FTN first-read + designed share vs target share",
+   "market": "rec",
+   "gain_a": 0.56,
+   "gain_b": -5.7,
+   "b_a": 0.11,
+   "b_b": 0.242,
+   "n": 7583,
+   "passes": false
+  }
+ ],
+ "active_rows": {
+  "recyd": 7583,
+  "rec": 7583
+ },
+ "f_fr_spread": {
+  "mean": 1.039,
+  "std": 0.322,
+  "min": 0.1,
+  "10%": 0.459,
+  "50%": 1.118,
+  "90%": 1.367,
+  "max": 2.043
+ },
+ "joint": {
+  "recyd:f_frd": {
+   "test2024-2025": {
+    "drop_one_gain": 0.18,
+    "coefs": {
+     "f_snap": 0.408,
+     "f_vac": 0.448,
+     "f_frd": 0.074
+    }
+   },
+   "test2022-2023": {
+    "drop_one_gain": 0.6,
+    "coefs": {
+     "f_snap": 0.469,
+     "f_vac": 0.388,
+     "f_frd": 0.057
+    }
+   }
+  }
+ }
+}

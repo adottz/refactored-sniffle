@@ -1,0 +1,337 @@
+{
+ "part1_break_even_gap": {
+  "-120": {
+   "decimal": 1.8333,
+   "break_even_win_rate": 0.5455,
+   "gap_needed_pts_if_w_true_0.05": 90.9,
+   "gap_needed_pts_if_w_true_0.1": 45.5,
+   "gap_needed_pts_if_w_true_0.15": 30.3,
+   "gap_needed_pts_if_w_true_0.2": 22.7,
+   "gap_needed_pts_if_w_true_0.3": 15.2,
+   "gap_needed_pts_if_w_true_0.4": 11.4,
+   "gap_needed_pts_if_w_true_0.5": 9.1
+  },
+  "-114": {
+   "decimal": 1.8772,
+   "break_even_win_rate": 0.5327,
+   "gap_needed_pts_if_w_true_0.05": 65.4,
+   "gap_needed_pts_if_w_true_0.1": 32.7,
+   "gap_needed_pts_if_w_true_0.15": 21.8,
+   "gap_needed_pts_if_w_true_0.2": 16.4,
+   "gap_needed_pts_if_w_true_0.3": 10.9,
+   "gap_needed_pts_if_w_true_0.4": 8.2,
+   "gap_needed_pts_if_w_true_0.5": 6.5
+  },
+  "-110": {
+   "decimal": 1.9091,
+   "break_even_win_rate": 0.5238,
+   "gap_needed_pts_if_w_true_0.05": 47.6,
+   "gap_needed_pts_if_w_true_0.1": 23.8,
+   "gap_needed_pts_if_w_true_0.15": 15.9,
+   "gap_needed_pts_if_w_true_0.2": 11.9,
+   "gap_needed_pts_if_w_true_0.3": 7.9,
+   "gap_needed_pts_if_w_true_0.4": 6.0,
+   "gap_needed_pts_if_w_true_0.5": 4.8
+  },
+  "-105": {
+   "decimal": 1.9524,
+   "break_even_win_rate": 0.5122,
+   "gap_needed_pts_if_w_true_0.05": 24.4,
+   "gap_needed_pts_if_w_true_0.1": 12.2,
+   "gap_needed_pts_if_w_true_0.15": 8.1,
+   "gap_needed_pts_if_w_true_0.2": 6.1,
+   "gap_needed_pts_if_w_true_0.3": 4.1,
+   "gap_needed_pts_if_w_true_0.4": 3.0,
+   "gap_needed_pts_if_w_true_0.5": 2.4
+  },
+  "+100 less 2% of winnings (ProphetX-style)": {
+   "decimal": 1.98,
+   "break_even_win_rate": 0.5051,
+   "gap_needed_pts_if_w_true_0.05": 10.1,
+   "gap_needed_pts_if_w_true_0.1": 5.1,
+   "gap_needed_pts_if_w_true_0.15": 3.4,
+   "gap_needed_pts_if_w_true_0.2": 2.5,
+   "gap_needed_pts_if_w_true_0.3": 1.7,
+   "gap_needed_pts_if_w_true_0.4": 1.3,
+   "gap_needed_pts_if_w_true_0.5": 1.0
+  },
+  "50c contract + 0.07*P*(1-P) taker fee (Kalshi-style)": {
+   "decimal": 1.9324,
+   "break_even_win_rate": 0.5175,
+   "gap_needed_pts_if_w_true_0.05": 35.0,
+   "gap_needed_pts_if_w_true_0.1": 17.5,
+   "gap_needed_pts_if_w_true_0.15": 11.7,
+   "gap_needed_pts_if_w_true_0.2": 8.7,
+   "gap_needed_pts_if_w_true_0.3": 5.8,
+   "gap_needed_pts_if_w_true_0.4": 4.4,
+   "gap_needed_pts_if_w_true_0.5": 3.5
+  }
+ },
+ "part2_week12_rules": {
+  "n_props": 57,
+  "gap_sd": 0.0999,
+  "gap_mean": -0.0292,
+  "price -114": {
+   "w_rule=0.5, EV_min=0.03": {
+    "plays": 4,
+    "mean_true_ev_w_0.0": -0.0583,
+    "mean_true_ev_w_0.05": -0.0483,
+    "mean_true_ev_w_0.1": -0.0384,
+    "mean_true_ev_w_0.15": -0.0284,
+    "mean_true_ev_w_0.2": -0.0184,
+    "mean_true_ev_w_0.3": 0.0015,
+    "mean_true_ev_w_0.4": 0.0215,
+    "mean_true_ev_w_0.5": 0.0414
+   },
+   "w_rule=0.5, EV_min=0.05": {
+    "plays": 0,
+    "mean_true_ev_w_0.0": null,
+    "mean_true_ev_w_0.05": null,
+    "mean_true_ev_w_0.1": null,
+    "mean_true_ev_w_0.15": null,
+    "mean_true_ev_w_0.2": null,
+    "mean_true_ev_w_0.3": null,
+    "mean_true_ev_w_0.4": null,
+    "mean_true_ev_w_0.5": null
+   },
+   "w_rule=0.33, EV_min=0.03": {
+    "plays": 0,
+    "mean_true_ev_w_0.0": null,
+    "mean_true_ev_w_0.05": null,
+    "mean_true_ev_w_0.1": null,
+    "mean_true_ev_w_0.15": null,
+    "mean_true_ev_w_0.2": null,
+    "mean_true_ev_w_0.3": null,
+    "mean_true_ev_w_0.4": null,
+    "mean_true_ev_w_0.5": null
+   },
+   "w_rule=0.25, EV_min=0.02": {
+    "plays": 0,
+    "mean_true_ev_w_0.0": null,
+    "mean_true_ev_w_0.05": null,
+    "mean_true_ev_w_0.1": null,
+    "mean_true_ev_w_0.15": null,
+    "mean_true_ev_w_0.2": null,
+    "mean_true_ev_w_0.3": null,
+    "mean_true_ev_w_0.4": null,
+    "mean_true_ev_w_0.5": null
+   },
+   "w_rule=0.25, EV_min=0.03": {
+    "plays": 0,
+    "mean_true_ev_w_0.0": null,
+    "mean_true_ev_w_0.05": null,
+    "mean_true_ev_w_0.1": null,
+    "mean_true_ev_w_0.15": null,
+    "mean_true_ev_w_0.2": null,
+    "mean_true_ev_w_0.3": null,
+    "mean_true_ev_w_0.4": null,
+    "mean_true_ev_w_0.5": null
+   },
+   "w_rule=0.2, EV_min=0.02": {
+    "plays": 0,
+    "mean_true_ev_w_0.0": null,
+    "mean_true_ev_w_0.05": null,
+    "mean_true_ev_w_0.1": null,
+    "mean_true_ev_w_0.15": null,
+    "mean_true_ev_w_0.2": null,
+    "mean_true_ev_w_0.3": null,
+    "mean_true_ev_w_0.4": null,
+    "mean_true_ev_w_0.5": null
+   },
+   "w_rule=0.15, EV_min=0.01": {
+    "plays": 0,
+    "mean_true_ev_w_0.0": null,
+    "mean_true_ev_w_0.05": null,
+    "mean_true_ev_w_0.1": null,
+    "mean_true_ev_w_0.15": null,
+    "mean_true_ev_w_0.2": null,
+    "mean_true_ev_w_0.3": null,
+    "mean_true_ev_w_0.4": null,
+    "mean_true_ev_w_0.5": null
+   }
+  },
+  "price -105": {
+   "w_rule=0.5, EV_min=0.03": {
+    "plays": 21,
+    "mean_true_ev_w_0.0": -0.024,
+    "mean_true_ev_w_0.05": -0.0159,
+    "mean_true_ev_w_0.1": -0.0078,
+    "mean_true_ev_w_0.15": 0.0002,
+    "mean_true_ev_w_0.2": 0.0083,
+    "mean_true_ev_w_0.3": 0.0244,
+    "mean_true_ev_w_0.4": 0.0406,
+    "mean_true_ev_w_0.5": 0.0567
+   },
+   "w_rule=0.5, EV_min=0.05": {
+    "plays": 12,
+    "mean_true_ev_w_0.0": -0.0224,
+    "mean_true_ev_w_0.05": -0.0135,
+    "mean_true_ev_w_0.1": -0.0046,
+    "mean_true_ev_w_0.15": 0.0042,
+    "mean_true_ev_w_0.2": 0.0131,
+    "mean_true_ev_w_0.3": 0.0308,
+    "mean_true_ev_w_0.4": 0.0485,
+    "mean_true_ev_w_0.5": 0.0663
+   },
+   "w_rule=0.33, EV_min=0.03": {
+    "plays": 8,
+    "mean_true_ev_w_0.0": -0.0222,
+    "mean_true_ev_w_0.05": -0.0126,
+    "mean_true_ev_w_0.1": -0.003,
+    "mean_true_ev_w_0.15": 0.0066,
+    "mean_true_ev_w_0.2": 0.0162,
+    "mean_true_ev_w_0.3": 0.0354,
+    "mean_true_ev_w_0.4": 0.0546,
+    "mean_true_ev_w_0.5": 0.0738
+   },
+   "w_rule=0.25, EV_min=0.02": {
+    "plays": 6,
+    "mean_true_ev_w_0.0": -0.0217,
+    "mean_true_ev_w_0.05": -0.0117,
+    "mean_true_ev_w_0.1": -0.0017,
+    "mean_true_ev_w_0.15": 0.0083,
+    "mean_true_ev_w_0.2": 0.0182,
+    "mean_true_ev_w_0.3": 0.0382,
+    "mean_true_ev_w_0.4": 0.0581,
+    "mean_true_ev_w_0.5": 0.0781
+   },
+   "w_rule=0.25, EV_min=0.03": {
+    "plays": 1,
+    "mean_true_ev_w_0.0": -0.0109,
+    "mean_true_ev_w_0.05": -0.0013,
+    "mean_true_ev_w_0.1": 0.0082,
+    "mean_true_ev_w_0.15": 0.0178,
+    "mean_true_ev_w_0.2": 0.0274,
+    "mean_true_ev_w_0.3": 0.0465,
+    "mean_true_ev_w_0.4": 0.0657,
+    "mean_true_ev_w_0.5": 0.0848
+   },
+   "w_rule=0.2, EV_min=0.02": {
+    "plays": 1,
+    "mean_true_ev_w_0.0": -0.0109,
+    "mean_true_ev_w_0.05": -0.0013,
+    "mean_true_ev_w_0.1": 0.0082,
+    "mean_true_ev_w_0.15": 0.0178,
+    "mean_true_ev_w_0.2": 0.0274,
+    "mean_true_ev_w_0.3": 0.0465,
+    "mean_true_ev_w_0.4": 0.0657,
+    "mean_true_ev_w_0.5": 0.0848
+   },
+   "w_rule=0.15, EV_min=0.01": {
+    "plays": 1,
+    "mean_true_ev_w_0.0": -0.0109,
+    "mean_true_ev_w_0.05": -0.0013,
+    "mean_true_ev_w_0.1": 0.0082,
+    "mean_true_ev_w_0.15": 0.0178,
+    "mean_true_ev_w_0.2": 0.0274,
+    "mean_true_ev_w_0.3": 0.0465,
+    "mean_true_ev_w_0.4": 0.0657,
+    "mean_true_ev_w_0.5": 0.0848
+   }
+  }
+ },
+ "part3_learning_w": {
+  "s_move=0.03, n=100": {
+   "clv_slope_mean": 0.202,
+   "clv_slope_se": 0.039,
+   "outcome_slope_mean": 0.201,
+   "outcome_slope_se": 0.5
+  },
+  "s_move=0.03, n=200": {
+   "clv_slope_mean": 0.199,
+   "clv_slope_se": 0.028,
+   "outcome_slope_mean": 0.205,
+   "outcome_slope_se": 0.352
+  },
+  "s_move=0.03, n=500": {
+   "clv_slope_mean": 0.2,
+   "clv_slope_se": 0.017,
+   "outcome_slope_mean": 0.204,
+   "outcome_slope_se": 0.222
+  },
+  "s_move=0.03, n=1000": {
+   "clv_slope_mean": 0.2,
+   "clv_slope_se": 0.012,
+   "outcome_slope_mean": 0.206,
+   "outcome_slope_se": 0.159
+  },
+  "s_move=0.03, n=2000": {
+   "clv_slope_mean": 0.2,
+   "clv_slope_se": 0.009,
+   "outcome_slope_mean": 0.197,
+   "outcome_slope_se": 0.112
+  },
+  "s_move=0.05, n=100": {
+   "clv_slope_mean": 0.201,
+   "clv_slope_se": 0.054,
+   "outcome_slope_mean": 0.201,
+   "outcome_slope_se": 0.506
+  },
+  "s_move=0.05, n=200": {
+   "clv_slope_mean": 0.202,
+   "clv_slope_se": 0.04,
+   "outcome_slope_mean": 0.201,
+   "outcome_slope_se": 0.35
+  },
+  "s_move=0.05, n=500": {
+   "clv_slope_mean": 0.199,
+   "clv_slope_se": 0.024,
+   "outcome_slope_mean": 0.192,
+   "outcome_slope_se": 0.223
+  },
+  "s_move=0.05, n=1000": {
+   "clv_slope_mean": 0.2,
+   "clv_slope_se": 0.018,
+   "outcome_slope_mean": 0.196,
+   "outcome_slope_se": 0.154
+  },
+  "s_move=0.05, n=2000": {
+   "clv_slope_mean": 0.199,
+   "clv_slope_se": 0.012,
+   "outcome_slope_mean": 0.195,
+   "outcome_slope_se": 0.112
+  },
+  "setup": "w_true 0.2; gaps N(0, 0.10) as in week 12; the close keeps an unbiased view of the truth (E[close - m | g] = w_true * g) plus noise s_move; slopes through the origin."
+ },
+ "part4_kelly_fraction": {
+  "stop_loss_0.5_with_prob_0.05": {
+   "alpha_fraction_of_kelly": 0.376,
+   "alpha_if_edge_overstated_x2": 0.188
+  },
+  "stop_loss_0.5_with_prob_0.1": {
+   "alpha_fraction_of_kelly": 0.463,
+   "alpha_if_edge_overstated_x2": 0.231
+  },
+  "stop_loss_0.3_with_prob_0.05": {
+   "alpha_fraction_of_kelly": 0.213,
+   "alpha_if_edge_overstated_x2": 0.106
+  },
+  "stop_loss_0.4_with_prob_0.1": {
+   "alpha_fraction_of_kelly": 0.363,
+   "alpha_if_edge_overstated_x2": 0.182
+  },
+  "drawdown_check_true_edge_3pct_at_-110": {
+   "alpha_1.0": {
+    "stake_pct": 3.3,
+    "p_ever_half_mc_20000_bets": 0.504,
+    "p_ever_half_formula": 0.5
+   },
+   "alpha_0.5": {
+    "stake_pct": 1.65,
+    "p_ever_half_mc_20000_bets": 0.119,
+    "p_ever_half_formula": 0.125
+   },
+   "alpha_0.25": {
+    "stake_pct": 0.83,
+    "p_ever_half_mc_20000_bets": 0.006,
+    "p_ever_half_formula": 0.008
+   }
+  },
+  "kelly_stake_at_-110_by_true_edge": {
+   "edge_0.01": 1.1,
+   "edge_0.02": 2.2,
+   "edge_0.03": 3.3,
+   "edge_0.05": 5.5
+  }
+ }
+}

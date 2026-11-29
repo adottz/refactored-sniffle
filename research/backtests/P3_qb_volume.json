@@ -1,0 +1,40 @@
+{
+ "settings": {
+  "K": 2.0
+ },
+ "results": [
+  {
+   "idea": "Team pass volume with this starter",
+   "market": "passyd",
+   "gain_a": -11.58,
+   "gain_b": -2.64,
+   "b_a": 1.044,
+   "b_b": -0.1,
+   "n": 1727,
+   "n_active": 530,
+   "passes": false
+  },
+  {
+   "idea": "Team pass volume with this starter",
+   "market": "recyd",
+   "gain_a": 4.56,
+   "gain_b": 1.08,
+   "b_a": 0.752,
+   "b_b": 1.159,
+   "n": 7626,
+   "n_active": 2305,
+   "passes": true
+  },
+  {
+   "idea": "Team pass volume with this starter",
+   "market": "rec",
+   "gain_a": 1.01,
+   "gain_b": -2.42,
+   "b_a": 0.573,
+   "b_b": 1.036,
+   "n": 7626,
+   "n_active": 2305,
+   "passes": false
+  }
+ ]
+}

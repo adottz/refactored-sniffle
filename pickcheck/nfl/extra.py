@@ -13,6 +13,7 @@ from . import data as ND
 
 
 QBQ = dict(prior=-0.10, k=150.0, decay=0.92, past=0.6)      # fixed before testing (research/backtests/P3_qb_quality.py)
+QBVOL_K = 2.0                                                # fixed before testing (research/backtests/P3_qb_volume.py)
 _QB = {}
 
 
@@ -120,6 +121,24 @@ def features(pid, name, team, opp, S, Wk, gm, g_all):
                     notes.append(f"QB quality: {now_nm} {qn:+.2f} EPA/dropback vs {np.mean(qp):+.2f} for {team}'s earlier starters this season")
         except Exception:
             pass
+        # team pass volume with this starter (nfl-scout, Nov 29, 2026; research/backtests/P3_qb_volume.py): his earlier
+        # starts this season vs all earlier games, shrunk with QBVOL_K games toward the all-games mean
+        try:
+            cur = prev[prev.season == S]
+            if len(cur) >= 2:
+                A = pd.read_parquet(path("nfl", f"stats_player_week_{S}.parquet"), columns=["team", "week", "season_type", "attempts"])
+                A = A[(A.season_type == "REG") & (A.team == team) & (A.week < Wk)].groupby("week").attempts.sum()
+                wk_qb = {int(r.week): (r.home_qb_id if r.home_team == team else r.away_qb_id) for r in cur.itertuples()}
+                att = pd.Series({w: A.get(w) for w in wk_qb if w in A.index}, dtype=float).dropna()
+                mine = att[[w for w in att.index if wk_qb[w] == now_id]]
+                if 0 < len(mine) < len(att):
+                    a_all = float(att.mean())
+                    v = ((len(mine) * float(mine.mean()) + QBVOL_K * a_all) / (len(mine) + QBVOL_K)) / a_all
+                    out["f_qbvol"] = float(v)
+                    if abs(v - 1) >= 0.03:
+                        notes.append(f"{team} threw {mine.mean():.0f} times a game in {now_nm}'s {len(mine)} start(s) vs {a_all:.0f} in all its games")
+        except Exception:
+            pass
     # coming off a bye (13+ days of rest): backs ran for ~13% more than projected (round 2, Nov 29, 2026)
     rest = gm.get(f"{side}_rest")
     if pd.notna(rest):
@@ -161,7 +180,7 @@ def factor(mk, feats):
 
 LABEL = {"f_snap": "snap trend", "f_vac": "vacated targets", "f_vac_car": "vacated carries", "f_blitz": "opponent blitz rate",
          "f_pa": "play-action rate", "f_qbchg": "QB change", "f_nohuddle_pre": "no-huddle rate", "f_bye": "coming off a bye",
-         "f_qbq": "QB quality vs earlier starters"}
+         "f_qbq": "QB quality vs earlier starters", "f_qbvol": "team pass volume with this starter"}
 
 
 def qb_spread(pid, S, Wk, sm, mk):

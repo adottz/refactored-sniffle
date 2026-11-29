@@ -1,0 +1,4 @@
+all {"test2024-2025": {"drop_one_gain": 1.73, "n_test": 1935, "coefs": {"f_snap": 0.568, "f_vac_car": 0.247, "f_bye": 0.145, "f_xvs": 0.256}}, "test2022-2023": {"drop_one_gain": 4.07, "n_test": 1941, "coefs": {"f_snap": 0.454, "f_vac_car": 0.297, "f_bye": 0.101, "f_xvs": 0.195}}}
+RB {"test2024-2025": {"drop_one_gain": -4.67, "n_test": 1407, "coefs": {"f_snap": 0.608, "f_vac_car": 0.231, "f_bye": 0.073, "f_xvs": 0.257}}, "test2022-2023": {"drop_one_gain": 2.52, "n_test": 1435, "coefs": {"f_snap": 0.479, "f_vac_car": 0.528, "f_bye": 0.071, "f_xvs": 0.081}}}
+QB {"test2024-2025": {"drop_one_gain": 21.65, "n_test": 528, "coefs": {"f_snap": -0.155, "f_vac_car": 0.272, "f_bye": 0.283, "f_xvs": 0.274}}, "test2022-2023": {"drop_one_gain": 8.56, "n_test": 506, "coefs": {"f_snap": 0.074, "f_vac_car": -0.086, "f_bye": 0.23, "f_xvs": 0.455}}}
+saved research/backtests/A2_ff_opportunity_joint.json
