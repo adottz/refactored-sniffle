@@ -94,6 +94,7 @@ def main():
         last.append(ST.get((r.season, prev[-1], r.team)) if prev else None)
     R["chg"] = [ST.get((r.season, r.week, r.team)) != l for r, l in zip(R.itertuples(), last)]
     R["f_qbq_chg"] = np.where(R.chg, R.f_qbq, 1.0)
+    R[["pid", "season", "week", "mk", "f_qbq", "f_qbq_chg"]].to_pickle(f"{DN}/p3_qbq.pkl")     # for the joint test
     res = run(R, "Signed QB-quality change (all games)", ["recyd", "rec", "passyd", "rushyd"], "f_qbq")
     res += run(R, "Signed QB-quality change (only when the starter changed)", ["recyd", "rec", "passyd", "rushyd"], "f_qbq_chg")
     d = R[R.mk == "recyd"]

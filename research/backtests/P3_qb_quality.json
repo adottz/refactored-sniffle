@@ -1,0 +1,107 @@
+{
+ "settings": {
+  "PRIOR": -0.1,
+  "K": 150.0,
+  "DECAY": 0.92
+ },
+ "summary": {
+  "rows": 21158,
+  "recyd_rows": 7774,
+  "recyd_changed": 809,
+  "delta_sd": 0.04087326134310958,
+  "delta_p05_p95": [
+   -0.09188344044856443,
+   0.04579206590194315
+  ]
+ },
+ "results": [
+  {
+   "idea": "Signed QB-quality change (all games)",
+   "market": "recyd",
+   "gain_a": 2.87,
+   "gain_b": 0.05,
+   "b_a": 0.443,
+   "b_b": 0.854,
+   "n": 7626,
+   "n_active": 2748,
+   "passes": false
+  },
+  {
+   "idea": "Signed QB-quality change (all games)",
+   "market": "rec",
+   "gain_a": 0.25,
+   "gain_b": -0.01,
+   "b_a": 0.451,
+   "b_b": 0.593,
+   "n": 7626,
+   "n_active": 2748,
+   "passes": false
+  },
+  {
+   "idea": "Signed QB-quality change (all games)",
+   "market": "passyd",
+   "gain_a": 9.38,
+   "gain_b": 2.51,
+   "b_a": 0.901,
+   "b_b": 1.415,
+   "n": 1727,
+   "n_active": 558,
+   "passes": true
+  },
+  {
+   "idea": "Signed QB-quality change (all games)",
+   "market": "rushyd",
+   "gain_a": -8.27,
+   "gain_b": -5.75,
+   "b_a": -0.731,
+   "b_b": 0.821,
+   "n": 3852,
+   "n_active": 1327,
+   "passes": false
+  },
+  {
+   "idea": "Signed QB-quality change (only when the starter changed)",
+   "market": "recyd",
+   "gain_a": 1.69,
+   "gain_b": -1.05,
+   "b_a": 0.313,
+   "b_b": 1.071,
+   "n": 7774,
+   "n_active": 809,
+   "passes": false
+  },
+  {
+   "idea": "Signed QB-quality change (only when the starter changed)",
+   "market": "rec",
+   "gain_a": 0.75,
+   "gain_b": -4.09,
+   "b_a": 0.423,
+   "b_b": 1.052,
+   "n": 7774,
+   "n_active": 809,
+   "passes": false
+  },
+  {
+   "idea": "Signed QB-quality change (only when the starter changed)",
+   "market": "passyd",
+   "gain_a": 3.59,
+   "gain_b": 0.25,
+   "b_a": 0.817,
+   "b_b": 1.62,
+   "n": 1734,
+   "n_active": 70,
+   "passes": false
+  },
+  {
+   "idea": "Signed QB-quality change (only when the starter changed)",
+   "market": "rushyd",
+   "gain_a": -6.78,
+   "gain_b": -8.72,
+   "b_a": -0.732,
+   "b_b": 1.533,
+   "n": 3876,
+   "n_active": 352,
+   "passes": false
+  }
+ ]
+}

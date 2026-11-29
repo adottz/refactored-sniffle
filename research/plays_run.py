@@ -126,7 +126,7 @@ def run(lines, date, outs):
             q.append(dict(book=x.get("book"), over_odds=x.get("over_odds"), under_odds=x.get("under_odds"), p_over_implied=po, p_under_implied=pu_,
                           fair_over_power=None if devig(po, pu_) is None else round(devig(po, pu_), 4),
                           fair_over_mult=None if devig(po, pu_, "mult") is None else round(devig(po, pu_, "mult"), 4),
-                          source_url=x.get("source_url"), source_published=x.get("source_published")))
+                          source_url=x.get("source_url"), source_published=x.get("source_published"), batch=x.get("batch")))
         r["quotes"] = q
         fair = [z["fair_over_power"] for z in q if z["fair_over_power"] is not None]
         r["fair_over"] = round(float(np.median(fair)), 4) if fair else None

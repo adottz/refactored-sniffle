@@ -1,0 +1,9 @@
+fail  Signed QB-quality change (all games)                       recyd   gain +2.87 / +0.05  b +0.443 / +0.854  n 7626 active 2748
+fail  Signed QB-quality change (all games)                       rec     gain +0.25 / -0.01  b +0.451 / +0.593  n 7626 active 2748
+PASS  Signed QB-quality change (all games)                       passyd  gain +9.38 / +2.51  b +0.901 / +1.415  n 1727 active 558
+fail  Signed QB-quality change (all games)                       rushyd  gain -8.27 / -5.75  b -0.731 / +0.821  n 3852 active 1327
+fail  Signed QB-quality change (only when the starter changed)   recyd   gain +1.69 / -1.05  b +0.313 / +1.071  n 7774 active 809
+fail  Signed QB-quality change (only when the starter changed)   rec     gain +0.75 / -4.09  b +0.423 / +1.052  n 7774 active 809
+fail  Signed QB-quality change (only when the starter changed)   passyd  gain +3.59 / +0.25  b +0.817 / +1.620  n 1734 active 70
+fail  Signed QB-quality change (only when the starter changed)   rushyd  gain -6.78 / -8.72  b -0.732 / +1.533  n 3876 active 352
+{'rows': 21158, 'recyd_rows': 7774, 'recyd_changed': 809, 'delta_sd': 0.04087326134310958, 'delta_p05_p95': [-0.09188344044856443, 0.04579206590194315]}

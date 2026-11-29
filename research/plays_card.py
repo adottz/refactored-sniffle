@@ -76,13 +76,14 @@ def card(rows):
             if not pool:
                 continue
             d, q = max(pool, key=lambda t: t[0])
+            batch = max((z.get("batch") or "" for z in r["quotes"] if good_book(z["book"])), key=lambda b: {"refresh": 2, "late": 2, "early": 1}.get(b, 0), default=None)
             p_m = pm if side == "over" else 1 - pm
             p_f = fair if side == "over" else 1 - fair
             p_b = pb if side == "over" else 1 - pb
             ev_b = p_b * d - 1
             k = max(0.0, (p_b * d - 1) / (d - 1)) * KELLY
             out.append(dict(name=r["system_name"].replace(" over ", f" {side} "), player=r["player"], team=r.get("team"), opp=r.get("opp"),
-                            game=r["game"], market=r["market"], line=r["line"], side=side, best_odds=q[key], book=q["book"] if named else "consensus (books not separated)",
+                            game=r["game"], market=r["market"], line=r["line"], side=side, batch=batch, best_odds=q[key], book=q["book"] if named else "consensus (books not separated)",
                             captured=q.get("source_published"), p_model=round(p_m, 3), p_fair=round(p_f, 3), edge=round(p_m - p_f, 3), p_blend=round(p_b, 3),
                             ev_model=round(p_m * d - 1, 3), ev_blend=round(ev_b, 3), kelly_q=round(k, 4), stake=round(min(CAP_PLAY, 100 * k), 2),
                             warn=abs(p_m - p_f) > WARN, play=(ev_b >= EV_MIN and abs(p_m - p_f) <= WARN), owner_verdict="YES" if p_m >= 0.60 else "NO",
@@ -93,8 +94,21 @@ def card(rows):
         k = (x["player"], x["market"], x["line"])
         if k not in best or x["ev_blend"] > best[k]["ev_blend"]:
             best[k] = x
-    plays = [x for x in best.values() if x["play"] and not x["fails"]]
-    # one line per player-market (the best EV) to avoid stacking the same bet
+    # one line per player-market: the line from the newest batch with a usable quote (refresh beats early), so a stale
+    # line can't be picked just because its EV looks better
+    rank = {"refresh": 2, "late": 2, "early": 1, None: 0}
+    cur = {}
+    for x in best.values():
+        k = (x["player"], x["market"])
+        r_ = rank.get(x.get("batch"), 0)
+        if k not in cur or r_ > cur[k][0]:
+            cur[k] = (r_, [x])
+        elif r_ == cur[k][0]:
+            cur[k][1].append(x)
+    current = [x for _, xs in cur.values() for x in xs]
+    for x in best.values():
+        x["current_line"] = x in current
+    plays = [x for x in current if x["play"] and not x["fails"]]
     pm_best = {}
     for x in plays:
         k = (x["player"], x["market"])
@@ -134,11 +148,11 @@ def main():
     print("\nWARNINGS (model vs market > 12 points)")
     for x in allx:
         if x["warn"]:
-            print(f"  {x['name']:46} model {x['p_model']:.3f} fair {x['p_fair']:.3f} edge {x['edge']:+.3f}")
-    print("\nNEAR MISSES (blended EV 0 to +3%)")
+            print(f"  {x['name']:46} model {x['p_model']:.3f} fair {x['p_fair']:.3f} edge {x['edge']:+.3f}  [{x.get('batch')}{'' if x.get('current_line') else ', superseded line'}]")
+    print("\nOTHER POSITIVE-EV(blend) LINES NOT PLAYED (near misses or superseded lines)")
     for x in allx:
-        if not x["play"] and not x["warn"] and 0 <= x["ev_blend"] < EV_MIN:
-            print(f"  {x['name']:46} {x['best_odds']:>5} model {x['p_model']:.3f} fair {x['p_fair']:.3f} EV(blend) {x['ev_blend']:+.3f}")
+        if not x["warn"] and x["ev_blend"] >= 0 and not (x in plays):
+            print(f"  {x['name']:46} {x['best_odds']:>5} model {x['p_model']:.3f} fair {x['p_fair']:.3f} EV(blend) {x['ev_blend']:+.3f}  [{x.get('batch')}{'' if x.get('current_line') else ', superseded line'}]")
     json.dump(dict(rules=dict(W_MODEL=W_MODEL, EV_MIN=EV_MIN, WARN=WARN, KELLY=KELLY, CAP_PLAY=CAP_PLAY, CAP_GAME=CAP_GAME), all=allx, plays=plays),
               open(sys.argv[1].replace(".json", "_card.json"), "w"), indent=1, default=str)
 

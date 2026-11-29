@@ -1,0 +1,5270 @@
+{
+ "date": "2026-11-29",
+ "outs": [
+  "Juwan Johnson",
+  "Lamar Jackson",
+  "Kayshon Boutte",
+  "Brevin Jordan",
+  "Tyrone Tracy Jr.",
+  "Will Mallory",
+  "Seth McGowan",
+  "Daniel Jones",
+  "Tyjae Spears",
+  "Parker Washington",
+  "Bhayshul Tuten",
+  "Omar Cooper Jr.",
+  "Jared Wayne",
+  "Malik Willis",
+  "De'Von Achane",
+  "Zachariah Branch",
+  "Jahan Dotson",
+  "Jordan Addison",
+  "Drake Maye",
+  "A.J. Brown",
+  "Romeo Doubs",
+  "TreVeyon Henderson",
+  "Justin Herbert",
+  "Keaton Mitchell",
+  "Brenen Thompson",
+  "Terry McLaurin",
+  "Brandon Aiyuk",
+  "Carson Beck",
+  "George Holani",
+  "Brock Purdy",
+  "Jordan Watkins",
+  "Jaleel McLaughlin",
+  "Trevor Etienne"
+ ],
+ "rows": [
+  {
+   "player": "Tommy DeVito",
+   "market": "pass_yds",
+   "line": 175.5,
+   "system_name": "Tommy DeVito over 175.5 passing yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.5821,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 197.6,
+   "median": 190.0,
+   "p10": 104.0,
+   "p90": 300.0,
+   "adjustments": [
+    "f_blitz x0.984",
+    "f_pa x0.992",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x1.020"
+   ],
+   "notes": [
+    "snap share last 2 51% vs season 40%",
+    "targets vacated 36% (A.J. Brown, Romeo Doubs)",
+    "carries vacated 30% (TreVeyon Henderson)",
+    "NE coming off a bye (14 days rest)",
+    "LAC blitz rate 24% (league 28%)",
+    "NE play-action rate 20% (league 22%)",
+    "NE no-huddle rate 1% (league 9%)"
+   ],
+   "weather": null,
+   "team": "NE",
+   "pos": "QB",
+   "opp": "LAC",
+   "quotes": [
+    {
+     "book": "unknown (SportsGambler preview)",
+     "over_odds": "-114",
+     "under_odds": "-114",
+     "p_over_implied": 0.5327102803738317,
+     "p_under_implied": 0.5327102803738317,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://www.sportsgambler.com/betting-tips/nfl/new-england-patriots-vs-los-angeles-chargers-prediction-odds-2026-11-29/",
+     "source_published": "Nov 29, 2026 (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-114",
+     "book": "unknown (SportsGambler preview)",
+     "decimal": 1.8772,
+     "p_model": 0.5821,
+     "ev_per_unit": 0.0928,
+     "kelly_full": 0.1057
+    },
+    "under": {
+     "odds": "-114",
+     "book": "unknown (SportsGambler preview)",
+     "decimal": 1.8772,
+     "p_model": 0.4179,
+     "ev_per_unit": -0.2156,
+     "kelly_full": 0.0
+    }
+   },
+   "edge_over": 0.0821
+  },
+  {
+   "player": "Tommy DeVito",
+   "market": "pass_yds",
+   "line": 176.5,
+   "system_name": "Tommy DeVito over 176.5 passing yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.5763,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 197.6,
+   "median": 190.0,
+   "p10": 104.0,
+   "p90": 300.0,
+   "adjustments": [
+    "f_blitz x0.984",
+    "f_pa x0.992",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x1.020"
+   ],
+   "notes": [
+    "snap share last 2 51% vs season 40%",
+    "targets vacated 36% (A.J. Brown, Romeo Doubs)",
+    "carries vacated 30% (TreVeyon Henderson)",
+    "NE coming off a bye (14 days rest)",
+    "LAC blitz rate 24% (league 28%)",
+    "NE play-action rate 20% (league 22%)",
+    "NE no-huddle rate 1% (league 9%)"
+   ],
+   "weather": null,
+   "team": "NE",
+   "pos": "QB",
+   "opp": "LAC",
+   "quotes": [
+    {
+     "book": "consensus (Sharp Football Analysis table)",
+     "over_odds": "-115",
+     "under_odds": "-115",
+     "p_over_implied": 0.5348837209302325,
+     "p_under_implied": 0.5348837209302325,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-115",
+     "book": "consensus (Sharp Football Analysis table)",
+     "decimal": 1.8696,
+     "p_model": 0.5763,
+     "ev_per_unit": 0.0774,
+     "kelly_full": 0.089
+    },
+    "under": {
+     "odds": "-115",
+     "book": "consensus (Sharp Football Analysis table)",
+     "decimal": 1.8696,
+     "p_model": 0.4237,
+     "ev_per_unit": -0.2079,
+     "kelly_full": 0.0
+    }
+   },
+   "edge_over": 0.0763
+  },
+  {
+   "player": "Tommy DeVito",
+   "market": "rush_yds",
+   "line": 20.5,
+   "system_name": "Tommy DeVito over 20.5 rushing yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.271,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 14.7,
+   "median": 11.0,
+   "p10": 0.0,
+   "p90": 34.0,
+   "adjustments": [
+    "f_snap x1.123",
+    "f_vac_car x1.075",
+    "f_bye x1.130"
+   ],
+   "notes": [
+    "snap share last 2 51% vs season 40%",
+    "targets vacated 36% (A.J. Brown, Romeo Doubs)",
+    "carries vacated 30% (TreVeyon Henderson)",
+    "NE coming off a bye (14 days rest)",
+    "LAC blitz rate 24% (league 28%)",
+    "NE play-action rate 20% (league 22%)",
+    "NE no-huddle rate 1% (league 9%)"
+   ],
+   "weather": null,
+   "team": "NE",
+   "pos": "QB",
+   "opp": "LAC",
+   "quotes": [
+    {
+     "book": "DraftKings",
+     "over_odds": "",
+     "under_odds": "-109",
+     "p_over_implied": null,
+     "p_under_implied": 0.5215311004784688,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dimers.com/nfl/news/nfl-player-props-11-29-2026-ac",
+     "source_published": "Nov 29, 2026",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "under": {
+     "odds": "-109",
+     "book": "DraftKings",
+     "decimal": 1.9174,
+     "p_model": 0.729,
+     "ev_per_unit": 0.3978,
+     "kelly_full": 0.4336
+    }
+   }
+  },
+  {
+   "player": "DJ Uiagalelei",
+   "market": "pass_yds",
+   "line": 148.5,
+   "system_name": "DJ Uiagalelei over 148.5 passing yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.6204,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "DJ Uiagalelei missed LAC's last game (week 11): check his status.",
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 175.3,
+   "median": 168.0,
+   "p10": 93.0,
+   "p90": 268.0,
+   "adjustments": [
+    "f_blitz x1.034",
+    "f_pa x1.008",
+    "f_qbchg x0.799",
+    "f_nohuddle_pre x1.010"
+   ],
+   "notes": [
+    "QB change: DJ Uiagalelei starts after Justin Herbert started last game",
+    "NE blitz rate 35% (league 28%)",
+    "LAC play-action rate 25% (league 22%)",
+    "LAC no-huddle rate 5% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LAC",
+   "pos": "QB",
+   "opp": "NE",
+   "quotes": [
+    {
+     "book": "consensus (Sharp Football Analysis table)",
+     "over_odds": "-115",
+     "under_odds": "-115",
+     "p_over_implied": 0.5348837209302325,
+     "p_under_implied": 0.5348837209302325,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-115",
+     "book": "consensus (Sharp Football Analysis table)",
+     "decimal": 1.8696,
+     "p_model": 0.6204,
+     "ev_per_unit": 0.1599,
+     "kelly_full": 0.1839
+    },
+    "under": {
+     "odds": "-115",
+     "book": "consensus (Sharp Football Analysis table)",
+     "decimal": 1.8696,
+     "p_model": 0.3796,
+     "ev_per_unit": -0.2903,
+     "kelly_full": 0.0
+    }
+   },
+   "edge_over": 0.1204
+  },
+  {
+   "player": "DJ Uiagalelei",
+   "market": "pass_yds",
+   "line": 150.5,
+   "system_name": "DJ Uiagalelei over 150.5 passing yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.6043,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "DJ Uiagalelei missed LAC's last game (week 11): check his status.",
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 175.3,
+   "median": 168.0,
+   "p10": 93.0,
+   "p90": 268.0,
+   "adjustments": [
+    "f_blitz x1.034",
+    "f_pa x1.008",
+    "f_qbchg x0.799",
+    "f_nohuddle_pre x1.010"
+   ],
+   "notes": [
+    "QB change: DJ Uiagalelei starts after Justin Herbert started last game",
+    "NE blitz rate 35% (league 28%)",
+    "LAC play-action rate 25% (league 22%)",
+    "LAC no-huddle rate 5% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LAC",
+   "pos": "QB",
+   "opp": "NE",
+   "quotes": [
+    {
+     "book": "Fanatics",
+     "over_odds": "-105",
+     "under_odds": "",
+     "p_over_implied": 0.5121951219512195,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dimers.com/nfl/news/backup-qbs-take-over-nfl-week-12-how-dimers-projects-mac-jones-anthony-richardson-and-dj-uigalelei",
+     "source_published": "week 12 2026 (exact date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-105",
+     "book": "Fanatics",
+     "decimal": 1.9524,
+     "p_model": 0.6043,
+     "ev_per_unit": 0.1798,
+     "kelly_full": 0.1888
+    }
+   }
+  },
+  {
+   "player": "Kimani Vidal",
+   "market": "rush_yds",
+   "line": 21.5,
+   "system_name": "Kimani Vidal over 21.5 rushing yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.4675,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 27.9,
+   "median": 18.0,
+   "p10": 0.0,
+   "p90": 69.0,
+   "adjustments": [
+    "f_snap x1.054",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 34% vs season 31%",
+    "QB change: DJ Uiagalelei starts after Justin Herbert started last game",
+    "NE blitz rate 35% (league 28%)",
+    "LAC play-action rate 25% (league 22%)",
+    "LAC no-huddle rate 5% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LAC",
+   "pos": "RB",
+   "opp": "NE",
+   "quotes": [
+    {
+     "book": "consensus (Sharp table; best over FanDuel, best under DraftKings)",
+     "over_odds": "-118",
+     "under_odds": "-113",
+     "p_over_implied": 0.5412844036697247,
+     "p_under_implied": 0.5305164319248826,
+     "fair_over_power": 0.5056,
+     "fair_over_mult": 0.505,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5056,
+   "best": {
+    "over": {
+     "odds": "-118",
+     "book": "consensus (Sharp table; best over FanDuel, best under DraftKings)",
+     "decimal": 1.8475,
+     "p_model": 0.4675,
+     "ev_per_unit": -0.1362,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-113",
+     "book": "consensus (Sharp table; best over FanDuel, best under DraftKings)",
+     "decimal": 1.885,
+     "p_model": 0.5325,
+     "ev_per_unit": 0.0037,
+     "kelly_full": 0.0041
+    }
+   },
+   "edge_over": -0.0381
+  },
+  {
+   "player": "Kimani Vidal",
+   "market": "rush_yds",
+   "line": 20.5,
+   "system_name": "Kimani Vidal over 20.5 rushing yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.4793,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 27.9,
+   "median": 18.0,
+   "p10": 0.0,
+   "p90": 69.0,
+   "adjustments": [
+    "f_snap x1.054",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 34% vs season 31%",
+    "QB change: DJ Uiagalelei starts after Justin Herbert started last game",
+    "NE blitz rate 35% (league 28%)",
+    "LAC play-action rate 25% (league 22%)",
+    "LAC no-huddle rate 5% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LAC",
+   "pos": "RB",
+   "opp": "NE",
+   "quotes": [
+    {
+     "book": "Kalshi (per Covers pick)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.covers.com/nfl/expert-prop-picks-week-12-2026",
+     "source_published": "week 12 2026 (exact date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Rhamondre Stevenson",
+   "market": "rush_yds",
+   "line": 50.5,
+   "system_name": "Rhamondre Stevenson over 50.5 rushing yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.3904,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 45.2,
+   "median": 39.0,
+   "p10": 12.0,
+   "p90": 87.0,
+   "adjustments": [
+    "f_snap x0.917",
+    "f_vac_car x1.075",
+    "f_bye x1.130"
+   ],
+   "notes": [
+    "snap share last 2 52% vs season 62%",
+    "targets vacated 36% (A.J. Brown, Romeo Doubs)",
+    "carries vacated 30% (TreVeyon Henderson)",
+    "NE coming off a bye (14 days rest)",
+    "LAC blitz rate 24% (league 28%)",
+    "NE play-action rate 20% (league 22%)",
+    "NE no-huddle rate 1% (league 9%)"
+   ],
+   "weather": null,
+   "team": "NE",
+   "pos": "RB",
+   "opp": "LAC",
+   "quotes": [
+    {
+     "book": "consensus (Sharp Football Analysis table)",
+     "over_odds": "-115",
+     "under_odds": "-115",
+     "p_over_implied": 0.5348837209302325,
+     "p_under_implied": 0.5348837209302325,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-115",
+     "book": "consensus (Sharp Football Analysis table)",
+     "decimal": 1.8696,
+     "p_model": 0.3904,
+     "ev_per_unit": -0.2701,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-115",
+     "book": "consensus (Sharp Football Analysis table)",
+     "decimal": 1.8696,
+     "p_model": 0.6096,
+     "ev_per_unit": 0.1397,
+     "kelly_full": 0.1607
+    }
+   },
+   "edge_over": -0.1096
+  },
+  {
+   "player": "Rhamondre Stevenson",
+   "market": "rush_yds",
+   "line": 47.5,
+   "system_name": "Rhamondre Stevenson over 47.5 rushing yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.4183,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 45.2,
+   "median": 39.0,
+   "p10": 12.0,
+   "p90": 87.0,
+   "adjustments": [
+    "f_snap x0.917",
+    "f_vac_car x1.075",
+    "f_bye x1.130"
+   ],
+   "notes": [
+    "snap share last 2 52% vs season 62%",
+    "targets vacated 36% (A.J. Brown, Romeo Doubs)",
+    "carries vacated 30% (TreVeyon Henderson)",
+    "NE coming off a bye (14 days rest)",
+    "LAC blitz rate 24% (league 28%)",
+    "NE play-action rate 20% (league 22%)",
+    "NE no-huddle rate 1% (league 9%)"
+   ],
+   "weather": null,
+   "team": "NE",
+   "pos": "RB",
+   "opp": "LAC",
+   "quotes": [
+    {
+     "book": "unknown (Sports Interaction preview)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://news.sportsinteraction.com/nfl/story/patriots-vs-chargers-odds-prediction-112926-216091",
+     "source_published": "week 12 2026 preview (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Omarion Hampton",
+   "market": "rush_yds",
+   "line": 64.5,
+   "system_name": "Omarion Hampton over 64.5 rushing yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.4321,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 62.4,
+   "median": 54.0,
+   "p10": 19.0,
+   "p90": 115.0,
+   "adjustments": [
+    "f_snap x1.124",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 59% vs season 47%",
+    "QB change: DJ Uiagalelei starts after Justin Herbert started last game",
+    "NE blitz rate 35% (league 28%)",
+    "LAC play-action rate 25% (league 22%)",
+    "LAC no-huddle rate 5% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LAC",
+   "pos": "RB",
+   "opp": "NE",
+   "quotes": [
+    {
+     "book": "unknown (Dunkel Index)",
+     "over_odds": "-112",
+     "under_odds": "",
+     "p_over_implied": 0.5283018867924528,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dunkelindex.com/news/omarion-hampton-nfl-player-prop-predictions-lines-and-trends-2026-week-12",
+     "source_published": "Nov 28, 2026",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-112",
+     "book": "unknown (Dunkel Index)",
+     "decimal": 1.8929,
+     "p_model": 0.4321,
+     "ev_per_unit": -0.182,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Ladd McConkey",
+   "market": "rec_yds",
+   "line": 35.5,
+   "system_name": "Ladd McConkey over 35.5 receiving yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.5557,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 49.4,
+   "median": 40.0,
+   "p10": 5.0,
+   "p90": 105.0,
+   "adjustments": [
+    "f_snap x1.184",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 84% vs season 57%",
+    "QB change: DJ Uiagalelei starts after Justin Herbert started last game",
+    "NE blitz rate 35% (league 28%)",
+    "LAC play-action rate 25% (league 22%)",
+    "LAC no-huddle rate 5% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LAC",
+   "pos": "WR",
+   "opp": "NE",
+   "quotes": [
+    {
+     "book": "consensus (Sharp table; best under FanDuel)",
+     "over_odds": "-115",
+     "under_odds": "-109",
+     "p_over_implied": 0.5348837209302325,
+     "p_under_implied": 0.5215311004784688,
+     "fair_over_power": 0.5069,
+     "fair_over_mult": 0.5063,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5069,
+   "best": {
+    "over": {
+     "odds": "-115",
+     "book": "consensus (Sharp table; best under FanDuel)",
+     "decimal": 1.8696,
+     "p_model": 0.5557,
+     "ev_per_unit": 0.039,
+     "kelly_full": 0.0448
+    },
+    "under": {
+     "odds": "-109",
+     "book": "consensus (Sharp table; best under FanDuel)",
+     "decimal": 1.9174,
+     "p_model": 0.4443,
+     "ev_per_unit": -0.1481,
+     "kelly_full": 0.0
+    }
+   },
+   "edge_over": 0.0488
+  },
+  {
+   "player": "Quentin Johnston",
+   "market": "rec_yds",
+   "line": 17.5,
+   "system_name": "Quentin Johnston over 17.5 receiving yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.5718,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 33.7,
+   "median": 23.0,
+   "p10": 0.0,
+   "p90": 83.0,
+   "adjustments": [
+    "f_snap x0.982",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 77% vs season 80%",
+    "QB change: DJ Uiagalelei starts after Justin Herbert started last game",
+    "NE blitz rate 35% (league 28%)",
+    "LAC play-action rate 25% (league 22%)",
+    "LAC no-huddle rate 5% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LAC",
+   "pos": "WR",
+   "opp": "NE",
+   "quotes": [
+    {
+     "book": "consensus (Sharp table; best over BetMGM, best under FanDuel)",
+     "over_odds": "-113",
+     "under_odds": "-113",
+     "p_over_implied": 0.5305164319248826,
+     "p_under_implied": 0.5305164319248826,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-113",
+     "book": "consensus (Sharp table; best over BetMGM, best under FanDuel)",
+     "decimal": 1.885,
+     "p_model": 0.5718,
+     "ev_per_unit": 0.0778,
+     "kelly_full": 0.0879
+    },
+    "under": {
+     "odds": "-113",
+     "book": "consensus (Sharp table; best over BetMGM, best under FanDuel)",
+     "decimal": 1.885,
+     "p_model": 0.4282,
+     "ev_per_unit": -0.1929,
+     "kelly_full": 0.0
+    }
+   },
+   "edge_over": 0.0718
+  },
+  {
+   "player": "DeMario Douglas",
+   "market": "rec_yds",
+   "line": 23.5,
+   "system_name": "DeMario Douglas over 23.5 receiving yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.6508,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 45.4,
+   "median": 37.0,
+   "p10": 0.0,
+   "p90": 99.0,
+   "adjustments": [
+    "f_snap x1.054",
+    "f_vac x1.140"
+   ],
+   "notes": [
+    "snap share last 2 66% vs season 58%",
+    "targets vacated 36% (A.J. Brown, Romeo Doubs)",
+    "carries vacated 30% (TreVeyon Henderson)",
+    "NE coming off a bye (14 days rest)",
+    "LAC blitz rate 24% (league 28%)",
+    "NE play-action rate 20% (league 22%)",
+    "NE no-huddle rate 1% (league 9%)"
+   ],
+   "weather": null,
+   "team": "NE",
+   "pos": "WR",
+   "opp": "LAC",
+   "quotes": [
+    {
+     "book": "unknown (SportsGambler preview)",
+     "over_odds": "-114",
+     "under_odds": "",
+     "p_over_implied": 0.5327102803738317,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sportsgambler.com/betting-tips/nfl/new-england-patriots-vs-los-angeles-chargers-prediction-odds-2026-11-29/",
+     "source_published": "Nov 29, 2026 (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-114",
+     "book": "unknown (SportsGambler preview)",
+     "decimal": 1.8772,
+     "p_model": 0.6508,
+     "ev_per_unit": 0.2216,
+     "kelly_full": 0.2526
+    }
+   }
+  },
+  {
+   "player": "Mack Hollins",
+   "market": "rec_yds",
+   "line": 26.5,
+   "system_name": "Mack Hollins over 26.5 receiving yards",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.6729,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 50.4,
+   "median": 42.0,
+   "p10": 7.0,
+   "p90": 104.0,
+   "adjustments": [
+    "f_snap x1.061",
+    "f_vac x1.140"
+   ],
+   "notes": [
+    "snap share last 2 80% vs season 70%",
+    "targets vacated 36% (A.J. Brown, Romeo Doubs)",
+    "carries vacated 30% (TreVeyon Henderson)",
+    "NE coming off a bye (14 days rest)",
+    "LAC blitz rate 24% (league 28%)",
+    "NE play-action rate 20% (league 22%)",
+    "NE no-huddle rate 1% (league 9%)"
+   ],
+   "weather": null,
+   "team": "NE",
+   "pos": "WR",
+   "opp": "LAC",
+   "quotes": [
+    {
+     "book": "unknown (Predictem pick)",
+     "over_odds": "-113",
+     "under_odds": "",
+     "p_over_implied": 0.5305164319248826,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.predictem.com/nfl/best-nfl-player-props-week-12-sunday-picks-for-nov-29/",
+     "source_published": "for Nov 29, 2026 slate (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-113",
+     "book": "unknown (Predictem pick)",
+     "decimal": 1.885,
+     "p_model": 0.6729,
+     "ev_per_unit": 0.2684,
+     "kelly_full": 0.3033
+    }
+   }
+  },
+  {
+   "player": "Rhamondre Stevenson",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Rhamondre Stevenson anytime TD",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.3844,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "25.2% this season",
+   "Inside-10 share": "23.5%",
+   "Team expected points": "19.8 (from the current spread and total)",
+   "Expected TDs": "0.49",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "+120",
+     "under_odds": "",
+     "p_over_implied": 0.45454545454545453,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/patriots-chargers-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "Fanatics",
+     "over_odds": "+110",
+     "under_odds": "",
+     "p_over_implied": 0.47619047619047616,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://betfanatics.com/blog/patriots-vs-chargers-odds-spreads-and-lines",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "NoVig",
+     "over_odds": "+135",
+     "under_odds": "",
+     "p_over_implied": 0.425531914893617,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-england-patriots-vs-los-angeles-chargers-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+135",
+     "book": "NoVig",
+     "decimal": 2.35,
+     "p_model": 0.3844,
+     "ev_per_unit": -0.0966,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Omarion Hampton",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Omarion Hampton anytime TD",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.3493,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "27.5% this season",
+   "Inside-10 share": "36.1%",
+   "Team expected points": "16.8 (from the current spread and total)",
+   "Expected TDs": "0.43",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "+125",
+     "under_odds": "",
+     "p_over_implied": 0.4444444444444444,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/patriots-chargers-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "Fanatics",
+     "over_odds": "+130",
+     "under_odds": "",
+     "p_over_implied": 0.43478260869565216,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://betfanatics.com/blog/patriots-vs-chargers-odds-spreads-and-lines",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "NoVig",
+     "over_odds": "+160",
+     "under_odds": "",
+     "p_over_implied": 0.38461538461538464,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-england-patriots-vs-los-angeles-chargers-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+160",
+     "book": "NoVig",
+     "decimal": 2.6,
+     "p_model": 0.3493,
+     "ev_per_unit": -0.0918,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Ladd McConkey",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Ladd McConkey anytime TD",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.1698,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "5.7% this season",
+   "Inside-10 share": "8.3%",
+   "Team expected points": "16.8 (from the current spread and total)",
+   "Expected TDs": "0.19",
+   "quotes": [
+    {
+     "book": "Fanatics",
+     "over_odds": "+250",
+     "under_odds": "",
+     "p_over_implied": 0.2857142857142857,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://betfanatics.com/blog/patriots-vs-chargers-odds-spreads-and-lines",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "NoVig",
+     "over_odds": "+471",
+     "under_odds": "",
+     "p_over_implied": 0.17513134851138354,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-england-patriots-vs-los-angeles-chargers-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+471",
+     "book": "NoVig",
+     "decimal": 5.71,
+     "p_model": 0.1698,
+     "ev_per_unit": -0.0303,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Kimani Vidal",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Kimani Vidal anytime TD",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.2155,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "11.8% this season",
+   "Inside-10 share": "5.6%",
+   "Team expected points": "16.8 (from the current spread and total)",
+   "Expected TDs": "0.24",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "+300",
+     "under_odds": "",
+     "p_over_implied": 0.25,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/patriots-chargers-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "NoVig",
+     "over_odds": "+490",
+     "under_odds": "",
+     "p_over_implied": 0.1694915254237288,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-england-patriots-vs-los-angeles-chargers-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+490",
+     "book": "NoVig",
+     "decimal": 5.9,
+     "p_model": 0.2155,
+     "ev_per_unit": 0.2715,
+     "kelly_full": 0.0554
+    }
+   }
+  },
+  {
+   "player": "Hunter Henry",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Hunter Henry anytime TD",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.2028,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "7.2% this season",
+   "Inside-10 share": "8.8%",
+   "Team expected points": "19.8 (from the current spread and total)",
+   "Expected TDs": "0.23",
+   "quotes": [
+    {
+     "book": "BetMGM (best price in Sharp table)",
+     "over_odds": "+370",
+     "under_odds": "",
+     "p_over_implied": 0.2127659574468085,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    },
+    {
+     "book": "NoVig",
+     "over_odds": "+426",
+     "under_odds": "",
+     "p_over_implied": 0.19011406844106463,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-england-patriots-vs-los-angeles-chargers-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+426",
+     "book": "NoVig",
+     "decimal": 5.26,
+     "p_model": 0.2028,
+     "ev_per_unit": 0.0667,
+     "kelly_full": 0.0157
+    }
+   }
+  },
+  {
+   "player": "Mack Hollins",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Mack Hollins anytime TD",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.1593,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "5.8% this season",
+   "Inside-10 share": "2.9%",
+   "Team expected points": "19.8 (from the current spread and total)",
+   "Expected TDs": "0.17",
+   "quotes": [
+    {
+     "book": "unknown (Sharp Football Analysis pick)",
+     "over_odds": "+490",
+     "under_odds": "",
+     "p_over_implied": 0.1694915254237288,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-first-touchdown-scorer-bet-picks-prediction/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+490",
+     "book": "unknown (Sharp Football Analysis pick)",
+     "decimal": 5.9,
+     "p_model": 0.1593,
+     "ev_per_unit": -0.0602,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Corey Kiner",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Corey Kiner anytime TD",
+   "game": "NE @ LAC, Sun Nov 29 16:05 ET (Week 12)",
+   "p_over": 0.2076,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "11.2% this season",
+   "Inside-10 share": "8.8%",
+   "Team expected points": "19.8 (from the current spread and total)",
+   "Expected TDs": "0.23",
+   "quotes": [
+    {
+     "book": "unknown (SportsGambler listing)",
+     "over_odds": "+340",
+     "under_odds": "",
+     "p_over_implied": 0.22727272727272727,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sportsgambler.com/betting-tips/nfl/new-england-patriots-vs-los-angeles-chargers-prediction-odds-2026-11-29/",
+     "source_published": "Nov 29, 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "NoVig",
+     "over_odds": "+413",
+     "under_odds": "",
+     "p_over_implied": 0.1949317738791423,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-england-patriots-vs-los-angeles-chargers-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+413",
+     "book": "NoVig",
+     "decimal": 5.13,
+     "p_model": 0.2076,
+     "ev_per_unit": 0.0648,
+     "kelly_full": 0.0157
+    }
+   }
+  },
+  {
+   "player": "Jayden Daniels",
+   "market": "pass_yds",
+   "line": 222.5,
+   "system_name": "Jayden Daniels over 222.5 passing yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.5525,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 243.8,
+   "median": 235.0,
+   "p10": 136.0,
+   "p90": 362.0,
+   "adjustments": [
+    "f_blitz x1.026",
+    "f_pa x0.998",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x0.998"
+   ],
+   "notes": [
+    "snap share last 2 100% vs season 94%",
+    "targets vacated 18% (Terry McLaurin)",
+    "ARI blitz rate 34% (league 28%)",
+    "WAS play-action rate 22% (league 22%)",
+    "WAS no-huddle rate 10% (league 9%)",
+    "his passing yards vary 31% game to game vs the engine's 37%: spread x0.97"
+   ],
+   "weather": null,
+   "team": "WAS",
+   "pos": "QB",
+   "opp": "ARI",
+   "quotes": [
+    {
+     "book": "unknown (Dunkel Index)",
+     "over_odds": "-111",
+     "under_odds": "",
+     "p_over_implied": 0.5260663507109005,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dunkelindex.com/news/jayden-daniels-nfl-player-prop-predictions-lines-and-trends-2026-week-12",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-111",
+     "book": "unknown (Dunkel Index)",
+     "decimal": 1.9009,
+     "p_model": 0.5525,
+     "ev_per_unit": 0.0503,
+     "kelly_full": 0.0558
+    }
+   }
+  },
+  {
+   "player": "Jayden Daniels",
+   "market": "pass_yds",
+   "line": 224.5,
+   "system_name": "Jayden Daniels over 224.5 passing yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.5475,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 243.8,
+   "median": 235.0,
+   "p10": 136.0,
+   "p90": 362.0,
+   "adjustments": [
+    "f_blitz x1.026",
+    "f_pa x0.998",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x0.998"
+   ],
+   "notes": [
+    "snap share last 2 100% vs season 94%",
+    "targets vacated 18% (Terry McLaurin)",
+    "ARI blitz rate 34% (league 28%)",
+    "WAS play-action rate 22% (league 22%)",
+    "WAS no-huddle rate 10% (league 9%)",
+    "his passing yards vary 31% game to game vs the engine's 37%: spread x0.97"
+   ],
+   "weather": null,
+   "team": "WAS",
+   "pos": "QB",
+   "opp": "ARI",
+   "quotes": [
+    {
+     "book": "unknown (Hogs Haven; its game lines cite FanDuel)",
+     "over_odds": "-114",
+     "under_odds": "-114",
+     "p_over_implied": 0.5327102803738317,
+     "p_under_implied": 0.5327102803738317,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://www.hogshaven.com/washington-commanders-odds/457469/commanders-vs-cardinals-predictions-week-12-picks",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "unknown (Covers pick)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.covers.com/nfl/commanders-vs-cardinals-prediction-picks-nov-29-2026&gsessionid=c8ztb0lyshkzwiwyz39syynguo7s0b2mx0csdpez5ybvk21dszyqqq",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-114",
+     "book": "unknown (Hogs Haven; its game lines cite FanDuel)",
+     "decimal": 1.8772,
+     "p_model": 0.5475,
+     "ev_per_unit": 0.0278,
+     "kelly_full": 0.0317
+    },
+    "under": {
+     "odds": "-114",
+     "book": "unknown (Hogs Haven; its game lines cite FanDuel)",
+     "decimal": 1.8772,
+     "p_model": 0.4525,
+     "ev_per_unit": -0.1506,
+     "kelly_full": 0.0
+    }
+   },
+   "edge_over": 0.0475
+  },
+  {
+   "player": "Jayden Daniels",
+   "market": "pass_yds",
+   "line": 225.5,
+   "system_name": "Jayden Daniels over 225.5 passing yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.5421,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 243.8,
+   "median": 235.0,
+   "p10": 136.0,
+   "p90": 362.0,
+   "adjustments": [
+    "f_blitz x1.026",
+    "f_pa x0.998",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x0.998"
+   ],
+   "notes": [
+    "snap share last 2 100% vs season 94%",
+    "targets vacated 18% (Terry McLaurin)",
+    "ARI blitz rate 34% (league 28%)",
+    "WAS play-action rate 22% (league 22%)",
+    "WAS no-huddle rate 10% (league 9%)",
+    "his passing yards vary 31% game to game vs the engine's 37%: spread x0.97"
+   ],
+   "weather": null,
+   "team": "WAS",
+   "pos": "QB",
+   "opp": "ARI",
+   "quotes": [
+    {
+     "book": "consensus (Sharp Football Analysis table)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Jayden Daniels",
+   "market": "rush_yds",
+   "line": 31.5,
+   "system_name": "Jayden Daniels over 31.5 rushing yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.5357,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 38.7,
+   "median": 34.0,
+   "p10": 9.0,
+   "p90": 75.0,
+   "adjustments": [
+    "f_snap x1.029",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 100% vs season 94%",
+    "targets vacated 18% (Terry McLaurin)",
+    "ARI blitz rate 34% (league 28%)",
+    "WAS play-action rate 22% (league 22%)",
+    "WAS no-huddle rate 10% (league 9%)"
+   ],
+   "weather": null,
+   "team": "WAS",
+   "pos": "QB",
+   "opp": "ARI",
+   "quotes": [
+    {
+     "book": "unknown (Hogs Haven)",
+     "over_odds": "-114",
+     "under_odds": "-114",
+     "p_over_implied": 0.5327102803738317,
+     "p_under_implied": 0.5327102803738317,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://www.hogshaven.com/washington-commanders-odds/457469/commanders-vs-cardinals-predictions-week-12-picks",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "consensus (Sharp table; best over BetMGM)",
+     "over_odds": "-115",
+     "under_odds": "-113",
+     "p_over_implied": 0.5348837209302325,
+     "p_under_implied": 0.5305164319248826,
+     "fair_over_power": 0.5023,
+     "fair_over_mult": 0.502,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5011,
+   "best": {
+    "over": {
+     "odds": "-114",
+     "book": "unknown (Hogs Haven)",
+     "decimal": 1.8772,
+     "p_model": 0.5357,
+     "ev_per_unit": 0.0056,
+     "kelly_full": 0.0064
+    },
+    "under": {
+     "odds": "-113",
+     "book": "consensus (Sharp table; best over BetMGM)",
+     "decimal": 1.885,
+     "p_model": 0.4643,
+     "ev_per_unit": -0.1248,
+     "kelly_full": 0.0
+    }
+   },
+   "edge_over": 0.0346
+  },
+  {
+   "player": "Jayden Daniels",
+   "market": "rush_yds",
+   "line": 29.5,
+   "system_name": "Jayden Daniels over 29.5 rushing yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.5672,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 38.7,
+   "median": 34.0,
+   "p10": 9.0,
+   "p90": 75.0,
+   "adjustments": [
+    "f_snap x1.029",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 100% vs season 94%",
+    "targets vacated 18% (Terry McLaurin)",
+    "ARI blitz rate 34% (league 28%)",
+    "WAS play-action rate 22% (league 22%)",
+    "WAS no-huddle rate 10% (league 9%)"
+   ],
+   "weather": null,
+   "team": "WAS",
+   "pos": "QB",
+   "opp": "ARI",
+   "quotes": [
+    {
+     "book": "unknown (Covers expert pick)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.covers.com/nfl/expert-prop-picks-week-12-2026",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Stefon Diggs",
+   "market": "rec_yds",
+   "line": 43.5,
+   "system_name": "Stefon Diggs over 43.5 receiving yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.5504,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 55.9,
+   "median": 48.0,
+   "p10": 11.0,
+   "p90": 110.0,
+   "adjustments": [
+    "f_snap x1.022",
+    "f_vac x1.074"
+   ],
+   "notes": [
+    "snap share last 2 65% vs season 62%",
+    "targets vacated 18% (Terry McLaurin)",
+    "ARI blitz rate 34% (league 28%)",
+    "WAS play-action rate 22% (league 22%)",
+    "WAS no-huddle rate 10% (league 9%)"
+   ],
+   "weather": null,
+   "team": "WAS",
+   "pos": "WR",
+   "opp": "ARI",
+   "quotes": [
+    {
+     "book": "consensus (Sharp Football Analysis table)",
+     "over_odds": "-110",
+     "under_odds": "-114",
+     "p_over_implied": 0.5238095238095238,
+     "p_under_implied": 0.5327102803738317,
+     "fair_over_power": 0.4954,
+     "fair_over_mult": 0.4958,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    },
+    {
+     "book": "unknown (Dunkel Index)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dunkelindex.com/news/stefon-diggs-nfl-player-prop-predictions-lines-and-trends-2026-week-12",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.4954,
+   "best": {
+    "over": {
+     "odds": "-110",
+     "book": "consensus (Sharp Football Analysis table)",
+     "decimal": 1.9091,
+     "p_model": 0.5504,
+     "ev_per_unit": 0.0508,
+     "kelly_full": 0.0559
+    },
+    "under": {
+     "odds": "-114",
+     "book": "consensus (Sharp Football Analysis table)",
+     "decimal": 1.8772,
+     "p_model": 0.4496,
+     "ev_per_unit": -0.1561,
+     "kelly_full": 0.0
+    }
+   },
+   "edge_over": 0.055
+  },
+  {
+   "player": "Antonio Williams",
+   "market": "rec_yds",
+   "line": 40.5,
+   "system_name": "Antonio Williams over 40.5 receiving yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.557,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 53.8,
+   "median": 46.0,
+   "p10": 8.0,
+   "p90": 110.0,
+   "adjustments": [
+    "f_snap x1.109",
+    "f_vac x1.074"
+   ],
+   "notes": [
+    "snap share last 2 85% vs season 67%",
+    "targets vacated 18% (Terry McLaurin)",
+    "ARI blitz rate 34% (league 28%)",
+    "WAS play-action rate 22% (league 22%)",
+    "WAS no-huddle rate 10% (league 9%)"
+   ],
+   "weather": null,
+   "team": "WAS",
+   "pos": "WR",
+   "opp": "ARI",
+   "quotes": [
+    {
+     "book": "bet365",
+     "over_odds": "-116",
+     "under_odds": "-116",
+     "p_over_implied": 0.5370370370370371,
+     "p_under_implied": 0.5370370370370371,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://statz.ai/nfl/players/antonio-williams-33934770/receiving-yards",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-116",
+     "book": "bet365",
+     "decimal": 1.8621,
+     "p_model": 0.557,
+     "ev_per_unit": 0.0372,
+     "kelly_full": 0.0431
+    },
+    "under": {
+     "odds": "-116",
+     "book": "bet365",
+     "decimal": 1.8621,
+     "p_model": 0.443,
+     "ev_per_unit": -0.1751,
+     "kelly_full": 0.0
+    }
+   },
+   "edge_over": 0.057
+  },
+  {
+   "player": "Antonio Williams",
+   "market": "rec_yds",
+   "line": 41.5,
+   "system_name": "Antonio Williams over 41.5 receiving yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.5435,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 53.8,
+   "median": 46.0,
+   "p10": 8.0,
+   "p90": 110.0,
+   "adjustments": [
+    "f_snap x1.109",
+    "f_vac x1.074"
+   ],
+   "notes": [
+    "snap share last 2 85% vs season 67%",
+    "targets vacated 18% (Terry McLaurin)",
+    "ARI blitz rate 34% (league 28%)",
+    "WAS play-action rate 22% (league 22%)",
+    "WAS no-huddle rate 10% (league 9%)"
+   ],
+   "weather": null,
+   "team": "WAS",
+   "pos": "WR",
+   "opp": "ARI",
+   "quotes": [
+    {
+     "book": "FanDuel",
+     "over_odds": "-114",
+     "under_odds": "-114",
+     "p_over_implied": 0.5327102803738317,
+     "p_under_implied": 0.5327102803738317,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://sports.yahoo.com/betting/articles/nfl-predictions-washington-commanders-vs-030000669.html",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-114",
+     "book": "FanDuel",
+     "decimal": 1.8772,
+     "p_model": 0.5435,
+     "ev_per_unit": 0.0203,
+     "kelly_full": 0.0231
+    },
+    "under": {
+     "odds": "-114",
+     "book": "FanDuel",
+     "decimal": 1.8772,
+     "p_model": 0.4565,
+     "ev_per_unit": -0.1431,
+     "kelly_full": 0.0
+    }
+   },
+   "edge_over": 0.0435
+  },
+  {
+   "player": "Jacory Croskey-Merritt",
+   "market": "rush_yds",
+   "line": 49.5,
+   "system_name": "Jacory Croskey-Merritt over 49.5 rushing yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.4032,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 45.3,
+   "median": 40.0,
+   "p10": 13.0,
+   "p90": 85.0,
+   "adjustments": [
+    "f_snap x0.930",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 38% vs season 44%",
+    "targets vacated 18% (Terry McLaurin)",
+    "ARI blitz rate 34% (league 28%)",
+    "WAS play-action rate 22% (league 22%)",
+    "WAS no-huddle rate 10% (league 9%)"
+   ],
+   "weather": null,
+   "team": "WAS",
+   "pos": "RB",
+   "opp": "ARI",
+   "quotes": [
+    {
+     "book": "unknown (Lineups.com pick)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.lineups.com/articles/nfl-week-12-player-props-chase-brown-cam-skattebo-and-jacory-croskey-merritt-best-bets/",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Jacory Croskey-Merritt",
+   "market": "rec",
+   "line": 1.5,
+   "system_name": "Jacory Croskey-Merritt over 1.5 receptions",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.2582,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 1.0,
+   "median": 1.0,
+   "p10": 0.0,
+   "p90": 3.0,
+   "adjustments": [
+    "f_snap x0.942",
+    "f_vac x1.046"
+   ],
+   "notes": [
+    "snap share last 2 38% vs season 44%",
+    "targets vacated 18% (Terry McLaurin)",
+    "ARI blitz rate 34% (league 28%)",
+    "WAS play-action rate 22% (league 22%)",
+    "WAS no-huddle rate 10% (league 9%)"
+   ],
+   "weather": null,
+   "team": "WAS",
+   "pos": "RB",
+   "opp": "ARI",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "",
+     "under_odds": "-244",
+     "p_over_implied": null,
+     "p_under_implied": 0.7093023255813954,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sportsbettingdime.com/news/nfl/week-12-nfl-player-props-picks-best-prop-bet-every-team/",
+     "source_published": "BetMGM odds as of Nov 28, 2026",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "under": {
+     "odds": "-244",
+     "book": "BetMGM",
+     "decimal": 1.4098,
+     "p_model": 0.7418,
+     "ev_per_unit": 0.0457,
+     "kelly_full": 0.1116
+    }
+   }
+  },
+  {
+   "player": "Josh Johnson",
+   "market": "pass_yds",
+   "line": 162.5,
+   "system_name": "Josh Johnson over 162.5 passing yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.846,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 254.3,
+   "median": 245.0,
+   "p10": 144.0,
+   "p90": 376.0,
+   "adjustments": [
+    "f_blitz x1.066",
+    "f_pa x0.979",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x1.000"
+   ],
+   "notes": [
+    "WAS blitz rate 43% (league 28%)",
+    "ARI play-action rate 17% (league 22%)",
+    "ARI no-huddle rate 9% (league 9%)"
+   ],
+   "weather": null,
+   "team": "ARI",
+   "pos": "QB",
+   "opp": "WAS",
+   "quotes": [
+    {
+     "book": "unknown (BettingNews pick)",
+     "over_odds": "-120",
+     "under_odds": "",
+     "p_over_implied": 0.5454545454545454,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.bettingnews.com/articles/nfl/best-nfl-player-props-for-week-12-finding-value-on-sunday/",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-120",
+     "book": "unknown (BettingNews pick)",
+     "decimal": 1.8333,
+     "p_model": 0.846,
+     "ev_per_unit": 0.551,
+     "kelly_full": 0.6612
+    }
+   }
+  },
+  {
+   "player": "Trey McBride",
+   "market": "rec",
+   "line": 6.5,
+   "system_name": "Trey McBride over 6.5 receptions",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.5497,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 7.1,
+   "median": 7.0,
+   "p10": 3.0,
+   "p90": 11.0,
+   "adjustments": [
+    "f_snap x0.965",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 82% vs season 89%",
+    "WAS blitz rate 43% (league 28%)",
+    "ARI play-action rate 17% (league 22%)",
+    "ARI no-huddle rate 9% (league 9%)"
+   ],
+   "weather": null,
+   "team": "ARI",
+   "pos": "TE",
+   "opp": "WAS",
+   "quotes": [
+    {
+     "book": "unknown (WagerTalk pick)",
+     "over_odds": "-134",
+     "under_odds": "",
+     "p_over_implied": 0.5726495726495726,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.wagertalk.com/news/nfl/best-nfl-player-props-week-12-top-picks-td-bets/",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "unknown (Sports Interaction preview)",
+     "over_odds": "-135",
+     "under_odds": "",
+     "p_over_implied": 0.574468085106383,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://news.sportsinteraction.com/nfl/story/commanders-vs-cardinals-odds-prediction-112926-216089",
+     "source_published": "week 12 2026 preview (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-134",
+     "book": "unknown (WagerTalk pick)",
+     "decimal": 1.7463,
+     "p_model": 0.5497,
+     "ev_per_unit": -0.0401,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Trey McBride",
+   "market": "rec",
+   "line": 7.5,
+   "system_name": "Trey McBride over 7.5 receptions",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.4164,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 7.1,
+   "median": 7.0,
+   "p10": 3.0,
+   "p90": 11.0,
+   "adjustments": [
+    "f_snap x0.965",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 82% vs season 89%",
+    "WAS blitz rate 43% (league 28%)",
+    "ARI play-action rate 17% (league 22%)",
+    "ARI no-huddle rate 9% (league 9%)"
+   ],
+   "weather": null,
+   "team": "ARI",
+   "pos": "TE",
+   "opp": "WAS",
+   "quotes": [
+    {
+     "book": "unknown (Predictem pick)",
+     "over_odds": "+114",
+     "under_odds": "",
+     "p_over_implied": 0.4672897196261682,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.predictem.com/nfl/best-nfl-player-props-week-12-sunday-picks-for-nov-29/",
+     "source_published": "for Nov 29, 2026 slate (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+114",
+     "book": "unknown (Predictem pick)",
+     "decimal": 2.14,
+     "p_model": 0.4164,
+     "ev_per_unit": -0.1089,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Trey McBride",
+   "market": "rec_yds",
+   "line": 59.5,
+   "system_name": "Trey McBride over 59.5 receiving yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.4702,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 61.0,
+   "median": 57.0,
+   "p10": 24.0,
+   "p90": 104.0,
+   "adjustments": [
+    "f_snap x0.964",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 82% vs season 89%",
+    "WAS blitz rate 43% (league 28%)",
+    "ARI play-action rate 17% (league 22%)",
+    "ARI no-huddle rate 9% (league 9%)"
+   ],
+   "weather": null,
+   "team": "ARI",
+   "pos": "TE",
+   "opp": "WAS",
+   "quotes": [
+    {
+     "book": "unknown (Green Checkmarks; says playable to 61.5 at -115)",
+     "over_odds": "-114",
+     "under_odds": "",
+     "p_over_implied": 0.5327102803738317,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://greencheckmarks.substack.com/p/nfl-week-12-props",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-114",
+     "book": "unknown (Green Checkmarks; says playable to 61.5 at -115)",
+     "decimal": 1.8772,
+     "p_model": 0.4702,
+     "ev_per_unit": -0.1174,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Trey McBride",
+   "market": "rec_yds",
+   "line": 54.5,
+   "system_name": "Trey McBride over 54.5 receiving yards",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.5329,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 61.0,
+   "median": 57.0,
+   "p10": 24.0,
+   "p90": 104.0,
+   "adjustments": [
+    "f_snap x0.964",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 82% vs season 89%",
+    "WAS blitz rate 43% (league 28%)",
+    "ARI play-action rate 17% (league 22%)",
+    "ARI no-huddle rate 9% (league 9%)"
+   ],
+   "weather": null,
+   "team": "ARI",
+   "pos": "TE",
+   "opp": "WAS",
+   "quotes": [
+    {
+     "book": "Chalkboard (pick-em app, via Sports Betting Dime DFS picks)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sportsbettingdime.com/news/nfl/week-12-best-dfs-value-plays/",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Jacory Croskey-Merritt",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Jacory Croskey-Merritt anytime TD",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.3633,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "15.7% this season",
+   "Inside-10 share": "11.1%",
+   "Team expected points": "24.0 (from the current spread and total)",
+   "Expected TDs": "0.45",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "+155",
+     "under_odds": "",
+     "p_over_implied": 0.39215686274509803,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/commanders-cardinals-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "Fanatics",
+     "over_odds": "+165",
+     "under_odds": "",
+     "p_over_implied": 0.37735849056603776,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://betfanatics.com/blog/commanders-vs-cardinals-odds-spreads-and-lines",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "NoVig",
+     "over_odds": "+144",
+     "under_odds": "",
+     "p_over_implied": 0.4098360655737705,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/washington-commanders-vs-arizona-cardinals-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+165",
+     "book": "Fanatics",
+     "decimal": 2.65,
+     "p_model": 0.3633,
+     "ev_per_unit": -0.0373,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Stefon Diggs",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Stefon Diggs anytime TD",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.2631,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "11.3% this season",
+   "Inside-10 share": "16.7%",
+   "Team expected points": "24.0 (from the current spread and total)",
+   "Expected TDs": "0.31",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "+160",
+     "under_odds": "",
+     "p_over_implied": 0.38461538461538464,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/commanders-cardinals-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "DraftKings",
+     "over_odds": "+155",
+     "under_odds": "",
+     "p_over_implied": 0.39215686274509803,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.bleachernation.com/picks/2026/11/27/stefon-diggs-player-props-week-12-anytime-td-props-and-odds-vs-the-cardinals/",
+     "source_published": "Nov 27, 2026",
+     "batch": "late"
+    },
+    {
+     "book": "Fanatics",
+     "over_odds": "+230",
+     "under_odds": "",
+     "p_over_implied": 0.30303030303030304,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://betfanatics.com/blog/commanders-vs-cardinals-odds-spreads-and-lines",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+230",
+     "book": "Fanatics",
+     "decimal": 3.3,
+     "p_model": 0.2631,
+     "ev_per_unit": -0.1316,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Trey McBride",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Trey McBride anytime TD",
+   "game": "WAS @ ARI, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.3136,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "17.6% this season",
+   "Inside-10 share": "19.4%",
+   "Team expected points": "17.5 (from the current spread and total)",
+   "Expected TDs": "0.38",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "+240",
+     "under_odds": "",
+     "p_over_implied": 0.29411764705882354,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/commanders-cardinals-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "Fanatics",
+     "over_odds": "+170",
+     "under_odds": "",
+     "p_over_implied": 0.37037037037037035,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://betfanatics.com/blog/commanders-vs-cardinals-odds-spreads-and-lines",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "ProphetX",
+     "over_odds": "+216",
+     "under_odds": "",
+     "p_over_implied": 0.31645569620253167,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/washington-commanders-vs-arizona-cardinals-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+240",
+     "book": "BetMGM",
+     "decimal": 3.4,
+     "p_model": 0.3136,
+     "ev_per_unit": 0.0664,
+     "kelly_full": 0.0277
+    }
+   }
+  },
+  {
+   "player": "Sam Darnold",
+   "market": "pass_yds",
+   "line": 224.5,
+   "system_name": "Sam Darnold over 224.5 passing yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.3733,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Sam Darnold missed SEA's last game (week 10): check his status.",
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 205.2,
+   "median": 197.0,
+   "p10": 106.0,
+   "p90": 315.0,
+   "adjustments": [
+    "f_blitz x1.005",
+    "f_pa x1.014",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x1.013"
+   ],
+   "notes": [
+    "snap share last 2 100% vs season 87%",
+    "SEA coming off a bye (14 days rest)",
+    "SF blitz rate 29% (league 28%)",
+    "SEA play-action rate 26% (league 22%)",
+    "SEA no-huddle rate 4% (league 9%)",
+    "his passing yards vary 54% game to game vs the engine's 37%: spread x1.07"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, passing yards in 15+ mph outdoor games came in 13% under the engine's projection (103 player-games); scaled x0.92",
+   "team": "SEA",
+   "pos": "QB",
+   "opp": "SF",
+   "quotes": [
+    {
+     "book": "unknown (Dunkel Index)",
+     "over_odds": "-111",
+     "under_odds": "",
+     "p_over_implied": 0.5260663507109005,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dunkelindex.com/news/sam-darnold-nfl-player-prop-predictions-lines-and-trends-2026-week-12",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "unknown (49ers Hub betting preview)",
+     "over_odds": "",
+     "under_odds": "-113",
+     "p_over_implied": null,
+     "p_under_implied": 0.5305164319248826,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://49ershub.substack.com/p/betting-preview-seahawks-week1226",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-111",
+     "book": "unknown (Dunkel Index)",
+     "decimal": 1.9009,
+     "p_model": 0.3733,
+     "ev_per_unit": -0.2903,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-113",
+     "book": "unknown (49ers Hub betting preview)",
+     "decimal": 1.885,
+     "p_model": 0.6267,
+     "ev_per_unit": 0.1813,
+     "kelly_full": 0.2048
+    }
+   }
+  },
+  {
+   "player": "Sam Darnold",
+   "market": "pass_yds",
+   "line": 220.5,
+   "system_name": "Sam Darnold over 220.5 passing yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.3905,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Sam Darnold missed SEA's last game (week 10): check his status.",
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 205.2,
+   "median": 197.0,
+   "p10": 106.0,
+   "p90": 315.0,
+   "adjustments": [
+    "f_blitz x1.005",
+    "f_pa x1.014",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x1.013"
+   ],
+   "notes": [
+    "snap share last 2 100% vs season 87%",
+    "SEA coming off a bye (14 days rest)",
+    "SF blitz rate 29% (league 28%)",
+    "SEA play-action rate 26% (league 22%)",
+    "SEA no-huddle rate 4% (league 9%)",
+    "his passing yards vary 54% game to game vs the engine's 37%: spread x1.07"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, passing yards in 15+ mph outdoor games came in 13% under the engine's projection (103 player-games); scaled x0.92",
+   "team": "SEA",
+   "pos": "QB",
+   "opp": "SF",
+   "quotes": [
+    {
+     "book": "consensus (Sharp table; best over BetMGM, best under FanDuel)",
+     "over_odds": "-112",
+     "under_odds": "-112",
+     "p_over_implied": 0.5283018867924528,
+     "p_under_implied": 0.5283018867924528,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-112",
+     "book": "consensus (Sharp table; best over BetMGM, best under FanDuel)",
+     "decimal": 1.8929,
+     "p_model": 0.3905,
+     "ev_per_unit": -0.2609,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-112",
+     "book": "consensus (Sharp table; best over BetMGM, best under FanDuel)",
+     "decimal": 1.8929,
+     "p_model": 0.6095,
+     "ev_per_unit": 0.1537,
+     "kelly_full": 0.1722
+    }
+   },
+   "edge_over": -0.1095
+  },
+  {
+   "player": "Mac Jones",
+   "market": "pass_yds",
+   "line": 207.5,
+   "system_name": "Mac Jones over 207.5 passing yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.0948,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 136.3,
+   "median": 131.0,
+   "p10": 74.0,
+   "p90": 205.0,
+   "adjustments": [
+    "f_blitz x0.985",
+    "f_pa x1.002",
+    "f_qbchg x0.799",
+    "f_nohuddle_pre x1.016"
+   ],
+   "notes": [
+    "snap share last 2 10% vs season 11%",
+    "QB change: Mac Jones starts after Brock Purdy started last game",
+    "SEA blitz rate 24% (league 28%)",
+    "SF play-action rate 23% (league 22%)",
+    "SF no-huddle rate 3% (league 9%)"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, passing yards in 15+ mph outdoor games came in 13% under the engine's projection (103 player-games); scaled x0.92",
+   "team": "SF",
+   "pos": "QB",
+   "opp": "SEA",
+   "quotes": [
+    {
+     "book": "unknown (Predictem pick)",
+     "over_odds": "",
+     "under_odds": "-113",
+     "p_over_implied": null,
+     "p_under_implied": 0.5305164319248826,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.predictem.com/nfl/best-nfl-player-props-week-12-sunday-picks-for-nov-29/",
+     "source_published": "for Nov 29, 2026 slate (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "under": {
+     "odds": "-113",
+     "book": "unknown (Predictem pick)",
+     "decimal": 1.885,
+     "p_model": 0.9052,
+     "ev_per_unit": 0.7064,
+     "kelly_full": 0.7982
+    }
+   }
+  },
+  {
+   "player": "Mac Jones",
+   "market": "pass_yds",
+   "line": 211.5,
+   "system_name": "Mac Jones over 211.5 passing yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.0835,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 136.3,
+   "median": 131.0,
+   "p10": 74.0,
+   "p90": 205.0,
+   "adjustments": [
+    "f_blitz x0.985",
+    "f_pa x1.002",
+    "f_qbchg x0.799",
+    "f_nohuddle_pre x1.016"
+   ],
+   "notes": [
+    "snap share last 2 10% vs season 11%",
+    "QB change: Mac Jones starts after Brock Purdy started last game",
+    "SEA blitz rate 24% (league 28%)",
+    "SF play-action rate 23% (league 22%)",
+    "SF no-huddle rate 3% (league 9%)"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, passing yards in 15+ mph outdoor games came in 13% under the engine's projection (103 player-games); scaled x0.92",
+   "team": "SF",
+   "pos": "QB",
+   "opp": "SEA",
+   "quotes": [
+    {
+     "book": "Betr",
+     "over_odds": "",
+     "under_odds": "-116",
+     "p_over_implied": null,
+     "p_under_implied": 0.5370370370370371,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.rotowire.com/football/article/seahawks-at-49ers-odds-picks-and-predictions-for-week-12-149017",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "under": {
+     "odds": "-116",
+     "book": "Betr",
+     "decimal": 1.8621,
+     "p_model": 0.9164,
+     "ev_per_unit": 0.7065,
+     "kelly_full": 0.8195
+    }
+   }
+  },
+  {
+   "player": "Mac Jones",
+   "market": "pass_yds",
+   "line": 225.5,
+   "system_name": "Mac Jones over 225.5 passing yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.0555,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 136.3,
+   "median": 131.0,
+   "p10": 74.0,
+   "p90": 205.0,
+   "adjustments": [
+    "f_blitz x0.985",
+    "f_pa x1.002",
+    "f_qbchg x0.799",
+    "f_nohuddle_pre x1.016"
+   ],
+   "notes": [
+    "snap share last 2 10% vs season 11%",
+    "QB change: Mac Jones starts after Brock Purdy started last game",
+    "SEA blitz rate 24% (league 28%)",
+    "SF play-action rate 23% (league 22%)",
+    "SF no-huddle rate 3% (league 9%)"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, passing yards in 15+ mph outdoor games came in 13% under the engine's projection (103 player-games); scaled x0.92",
+   "team": "SF",
+   "pos": "QB",
+   "opp": "SEA",
+   "quotes": [
+    {
+     "book": "bet365",
+     "over_odds": "",
+     "under_odds": "-115",
+     "p_over_implied": null,
+     "p_under_implied": 0.5348837209302325,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dimers.com/nfl/news/backup-qbs-take-over-nfl-week-12-how-dimers-projects-mac-jones-anthony-richardson-and-dj-uigalelei",
+     "source_published": "week 12 2026 (exact date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "under": {
+     "odds": "-115",
+     "book": "bet365",
+     "decimal": 1.8696,
+     "p_model": 0.9445,
+     "ev_per_unit": 0.7659,
+     "kelly_full": 0.8807
+    }
+   }
+  },
+  {
+   "player": "Jaxon Smith-Njigba",
+   "market": "rec_yds",
+   "line": 94.5,
+   "system_name": "Jaxon Smith-Njigba over 94.5 receiving yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.438,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 93.5,
+   "median": 87.0,
+   "p10": 36.0,
+   "p90": 159.0,
+   "adjustments": [
+    "f_snap x0.959",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 76% vs season 83%",
+    "SEA coming off a bye (14 days rest)",
+    "SF blitz rate 29% (league 28%)",
+    "SEA play-action rate 26% (league 22%)",
+    "SEA no-huddle rate 4% (league 9%)"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, receiving yards in 15+ mph outdoor games came in 11% under the engine's projection (427 player-games); scaled x0.93",
+   "team": "SEA",
+   "pos": "WR",
+   "opp": "SF",
+   "quotes": [
+    {
+     "book": "unknown (Sports Interaction preview)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://news.sportsinteraction.com/nfl/story/seahawks-vs-49ers-odds-prediction-112926-216090",
+     "source_published": "week 12 2026 preview (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Jaxon Smith-Njigba",
+   "market": "rec_yds",
+   "line": 88.5,
+   "system_name": "Jaxon Smith-Njigba over 88.5 receiving yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.4842,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 93.5,
+   "median": 87.0,
+   "p10": 36.0,
+   "p90": 159.0,
+   "adjustments": [
+    "f_snap x0.959",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 76% vs season 83%",
+    "SEA coming off a bye (14 days rest)",
+    "SF blitz rate 29% (league 28%)",
+    "SEA play-action rate 26% (league 22%)",
+    "SEA no-huddle rate 4% (league 9%)"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, receiving yards in 15+ mph outdoor games came in 11% under the engine's projection (427 player-games); scaled x0.93",
+   "team": "SEA",
+   "pos": "WR",
+   "opp": "SF",
+   "quotes": [
+    {
+     "book": "Betr (DFS pick via Sports Betting Dime)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sportsbettingdime.com/news/nfl/week-12-best-dfs-value-plays/",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Zach Charbonnet",
+   "market": "rush_yds",
+   "line": 55.5,
+   "system_name": "Zach Charbonnet over 55.5 rushing yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.4563,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 56.9,
+   "median": 50.0,
+   "p10": 16.0,
+   "p90": 107.0,
+   "adjustments": [
+    "f_snap x1.079",
+    "f_vac_car x1.000",
+    "f_bye x1.130"
+   ],
+   "notes": [
+    "snap share last 2 64% vs season 55%",
+    "SEA coming off a bye (14 days rest)",
+    "SF blitz rate 29% (league 28%)",
+    "SEA play-action rate 26% (league 22%)",
+    "SEA no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "SEA",
+   "pos": "RB",
+   "opp": "SF",
+   "quotes": [
+    {
+     "book": "consensus (Sharp table; best over FanDuel, best under BetMGM)",
+     "over_odds": "-115",
+     "under_odds": "-113",
+     "p_over_implied": 0.5348837209302325,
+     "p_under_implied": 0.5305164319248826,
+     "fair_over_power": 0.5023,
+     "fair_over_mult": 0.502,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5023,
+   "best": {
+    "over": {
+     "odds": "-115",
+     "book": "consensus (Sharp table; best over FanDuel, best under BetMGM)",
+     "decimal": 1.8696,
+     "p_model": 0.4563,
+     "ev_per_unit": -0.1469,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-113",
+     "book": "consensus (Sharp table; best over FanDuel, best under BetMGM)",
+     "decimal": 1.885,
+     "p_model": 0.5437,
+     "ev_per_unit": 0.0248,
+     "kelly_full": 0.028
+    }
+   },
+   "edge_over": -0.046
+  },
+  {
+   "player": "Christian McCaffrey",
+   "market": "rush_yds",
+   "line": 56.5,
+   "system_name": "Christian McCaffrey over 56.5 rushing yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.3707,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 48.0,
+   "median": 42.0,
+   "p10": 14.0,
+   "p90": 89.0,
+   "adjustments": [
+    "f_snap x0.962",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 62% vs season 68%",
+    "QB change: Mac Jones starts after Brock Purdy started last game",
+    "SEA blitz rate 24% (league 28%)",
+    "SF play-action rate 23% (league 22%)",
+    "SF no-huddle rate 3% (league 9%)"
+   ],
+   "weather": null,
+   "team": "SF",
+   "pos": "RB",
+   "opp": "SEA",
+   "quotes": [
+    {
+     "book": "unknown (Dunkel Index)",
+     "over_odds": "-110",
+     "under_odds": "",
+     "p_over_implied": 0.5238095238095238,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dunkelindex.com/news/christian-mccaffrey-nfl-player-prop-predictions-lines-and-trends-2026-week-12",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-110",
+     "book": "unknown (Dunkel Index)",
+     "decimal": 1.9091,
+     "p_model": 0.3707,
+     "ev_per_unit": -0.2924,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Christian McCaffrey",
+   "market": "rush_yds",
+   "line": 51.5,
+   "system_name": "Christian McCaffrey over 51.5 rushing yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.4164,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 48.0,
+   "median": 42.0,
+   "p10": 14.0,
+   "p90": 89.0,
+   "adjustments": [
+    "f_snap x0.962",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 62% vs season 68%",
+    "QB change: Mac Jones starts after Brock Purdy started last game",
+    "SEA blitz rate 24% (league 28%)",
+    "SF play-action rate 23% (league 22%)",
+    "SF no-huddle rate 3% (league 9%)"
+   ],
+   "weather": null,
+   "team": "SF",
+   "pos": "RB",
+   "opp": "SEA",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "-120",
+     "under_odds": "-111",
+     "p_over_implied": 0.5454545454545454,
+     "p_under_implied": 0.5260663507109005,
+     "fair_over_power": 0.51,
+     "fair_over_mult": 0.509,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/seahawks-49ers-prediction-odds-player-prop-bets-picks-week-12-jaa/",
+     "source_published": "week 12 2026 (time not shown; game odds on page predate Purdy ruling)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.51,
+   "best": {
+    "over": {
+     "odds": "-120",
+     "book": "BetMGM",
+     "decimal": 1.8333,
+     "p_model": 0.4164,
+     "ev_per_unit": -0.2367,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-111",
+     "book": "BetMGM",
+     "decimal": 1.9009,
+     "p_model": 0.5836,
+     "ev_per_unit": 0.1094,
+     "kelly_full": 0.1215
+    }
+   },
+   "edge_over": -0.0936
+  },
+  {
+   "player": "Christian McCaffrey",
+   "market": "rec_yds",
+   "line": 29.5,
+   "system_name": "Christian McCaffrey over 29.5 receiving yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.4469,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 31.1,
+   "median": 26.0,
+   "p10": 5.0,
+   "p90": 63.0,
+   "adjustments": [
+    "f_snap x0.967",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 62% vs season 68%",
+    "QB change: Mac Jones starts after Brock Purdy started last game",
+    "SEA blitz rate 24% (league 28%)",
+    "SF play-action rate 23% (league 22%)",
+    "SF no-huddle rate 3% (league 9%)"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, receiving yards in 15+ mph outdoor games came in 11% under the engine's projection (427 player-games); scaled x0.93",
+   "team": "SF",
+   "pos": "RB",
+   "opp": "SEA",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "-115",
+     "under_odds": "-115",
+     "p_over_implied": 0.5348837209302325,
+     "p_under_implied": 0.5348837209302325,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/seahawks-49ers-prediction-odds-player-prop-bets-picks-week-12-jaa/",
+     "source_published": "week 12 2026 (time not shown; may predate Purdy ruling)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-115",
+     "book": "BetMGM",
+     "decimal": 1.8696,
+     "p_model": 0.4469,
+     "ev_per_unit": -0.1646,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-115",
+     "book": "BetMGM",
+     "decimal": 1.8696,
+     "p_model": 0.5532,
+     "ev_per_unit": 0.0341,
+     "kelly_full": 0.0393
+    }
+   },
+   "edge_over": -0.0531
+  },
+  {
+   "player": "Christian McCaffrey",
+   "market": "rec",
+   "line": 4.5,
+   "system_name": "Christian McCaffrey over 4.5 receptions",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.3973,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 4.2,
+   "median": 4.0,
+   "p10": 1.0,
+   "p90": 7.0,
+   "adjustments": [
+    "f_snap x0.968",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 62% vs season 68%",
+    "QB change: Mac Jones starts after Brock Purdy started last game",
+    "SEA blitz rate 24% (league 28%)",
+    "SF play-action rate 23% (league 22%)",
+    "SF no-huddle rate 3% (league 9%)"
+   ],
+   "weather": null,
+   "team": "SF",
+   "pos": "RB",
+   "opp": "SEA",
+   "quotes": [
+    {
+     "book": "DraftKings",
+     "over_odds": "",
+     "under_odds": "-125",
+     "p_over_implied": null,
+     "p_under_implied": 0.5555555555555556,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dimers.com/nfl/news/nfl-player-props-11-29-2026-ac",
+     "source_published": "Nov 29, 2026",
+     "batch": "late"
+    },
+    {
+     "book": "FanDuel (TSN FanDuel best bets, listed as 5+ receptions)",
+     "over_odds": "+108",
+     "under_odds": "",
+     "p_over_implied": 0.4807692307692308,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://tsn.ca/betting/article/fanduel-nfl-best-bets-tsn-staff-picks-for-week-12-2",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+108",
+     "book": "FanDuel (TSN FanDuel best bets, listed as 5+ receptions)",
+     "decimal": 2.08,
+     "p_model": 0.3973,
+     "ev_per_unit": -0.1736,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-125",
+     "book": "DraftKings",
+     "decimal": 1.8,
+     "p_model": 0.6027,
+     "ev_per_unit": 0.0848,
+     "kelly_full": 0.106
+    }
+   }
+  },
+  {
+   "player": "George Kittle",
+   "market": "rec_yds",
+   "line": 49.5,
+   "system_name": "George Kittle over 49.5 receiving yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.3703,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 44.9,
+   "median": 40.0,
+   "p10": 11.0,
+   "p90": 85.0,
+   "adjustments": [
+    "f_snap x1.028",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 84% vs season 79%",
+    "QB change: Mac Jones starts after Brock Purdy started last game",
+    "SEA blitz rate 24% (league 28%)",
+    "SF play-action rate 23% (league 22%)",
+    "SF no-huddle rate 3% (league 9%)"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, receiving yards in 15+ mph outdoor games came in 11% under the engine's projection (427 player-games); scaled x0.93",
+   "team": "SF",
+   "pos": "TE",
+   "opp": "SEA",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "-115",
+     "under_odds": "-115",
+     "p_over_implied": 0.5348837209302325,
+     "p_under_implied": 0.5348837209302325,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/seahawks-49ers-prediction-odds-player-prop-bets-picks-week-12-jaa/",
+     "source_published": "week 12 2026 (time not shown; may predate Purdy ruling)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-115",
+     "book": "BetMGM",
+     "decimal": 1.8696,
+     "p_model": 0.3703,
+     "ev_per_unit": -0.3077,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-115",
+     "book": "BetMGM",
+     "decimal": 1.8696,
+     "p_model": 0.6297,
+     "ev_per_unit": 0.1773,
+     "kelly_full": 0.2039
+    }
+   },
+   "edge_over": -0.1297
+  },
+  {
+   "player": "George Kittle",
+   "market": "rec_yds",
+   "line": 44.5,
+   "system_name": "George Kittle over 44.5 receiving yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.4394,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 44.9,
+   "median": 40.0,
+   "p10": 11.0,
+   "p90": 85.0,
+   "adjustments": [
+    "f_snap x1.028",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 84% vs season 79%",
+    "QB change: Mac Jones starts after Brock Purdy started last game",
+    "SEA blitz rate 24% (league 28%)",
+    "SF play-action rate 23% (league 22%)",
+    "SF no-huddle rate 3% (league 9%)"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, receiving yards in 15+ mph outdoor games came in 11% under the engine's projection (427 player-games); scaled x0.93",
+   "team": "SF",
+   "pos": "TE",
+   "opp": "SEA",
+   "quotes": [
+    {
+     "book": "unknown (BettingPros SGP pick)",
+     "over_odds": "",
+     "under_odds": "-114",
+     "p_over_implied": null,
+     "p_under_implied": 0.5327102803738317,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://bettingpros.com/articles/nfl-same-game-parlays-picks-week-12-2026",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "under": {
+     "odds": "-114",
+     "book": "unknown (BettingPros SGP pick)",
+     "decimal": 1.8772,
+     "p_model": 0.5606,
+     "ev_per_unit": 0.0524,
+     "kelly_full": 0.0597
+    }
+   }
+  },
+  {
+   "player": "Mike Evans",
+   "market": "rec_yds",
+   "line": 53.5,
+   "system_name": "Mike Evans over 53.5 receiving yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.3412,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 46.0,
+   "median": 40.0,
+   "p10": 10.0,
+   "p90": 90.0,
+   "adjustments": [
+    "f_snap x0.904",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 42% vs season 52%",
+    "QB change: Mac Jones starts after Brock Purdy started last game",
+    "SEA blitz rate 24% (league 28%)",
+    "SF play-action rate 23% (league 22%)",
+    "SF no-huddle rate 3% (league 9%)"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, receiving yards in 15+ mph outdoor games came in 11% under the engine's projection (427 player-games); scaled x0.93",
+   "team": "SF",
+   "pos": "WR",
+   "opp": "SEA",
+   "quotes": [
+    {
+     "book": "bet365",
+     "over_odds": "-116",
+     "under_odds": "-116",
+     "p_over_implied": 0.5370370370370371,
+     "p_under_implied": 0.5370370370370371,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://statz.ai/nfl/players/mike-evans-815/receiving-yards",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-116",
+     "book": "bet365",
+     "decimal": 1.8621,
+     "p_model": 0.3412,
+     "ev_per_unit": -0.3646,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-116",
+     "book": "bet365",
+     "decimal": 1.8621,
+     "p_model": 0.6588,
+     "ev_per_unit": 0.2267,
+     "kelly_full": 0.263
+    }
+   },
+   "edge_over": -0.1588
+  },
+  {
+   "player": "Mike Evans",
+   "market": "rec_yds",
+   "line": 59.5,
+   "system_name": "Mike Evans over 59.5 receiving yards",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.2851,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 46.0,
+   "median": 40.0,
+   "p10": 10.0,
+   "p90": 90.0,
+   "adjustments": [
+    "f_snap x0.904",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 42% vs season 52%",
+    "QB change: Mac Jones starts after Brock Purdy started last game",
+    "SEA blitz rate 24% (league 28%)",
+    "SF play-action rate 23% (league 22%)",
+    "SF no-huddle rate 3% (league 9%)"
+   ],
+   "weather": "17 mph forecast wind: in 2022-2025, receiving yards in 15+ mph outdoor games came in 11% under the engine's projection (427 player-games); scaled x0.93",
+   "team": "SF",
+   "pos": "WR",
+   "opp": "SEA",
+   "quotes": [
+    {
+     "book": "unknown (SI pick, listed as 60+ receiving yards)",
+     "over_odds": "-114",
+     "under_odds": "",
+     "p_over_implied": 0.5327102803738317,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.si.com/betting/seahawks-vs-49ers-best-nfl-prop-bets-and-anytime-touchdown-scorer-picks-for-nfl-week-12-01m8cdd6demt",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-114",
+     "book": "unknown (SI pick, listed as 60+ receiving yards)",
+     "decimal": 1.8772,
+     "p_model": 0.2851,
+     "ev_per_unit": -0.4648,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Christian McCaffrey",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Christian McCaffrey anytime TD",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.4867,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "32.1% this season",
+   "Inside-10 share": "40.8%",
+   "Team expected points": "20.0 (from the current spread and total)",
+   "Expected TDs": "0.67",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "-160",
+     "under_odds": "",
+     "p_over_implied": 0.6153846153846154,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/seahawks-49ers-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "LeoVegas",
+     "over_odds": "-134",
+     "under_odds": "",
+     "p_over_implied": 0.5726495726495726,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/seattle-seahawks-vs-san-francisco-49ers-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-134",
+     "book": "LeoVegas",
+     "decimal": 1.7463,
+     "p_model": 0.4867,
+     "ev_per_unit": -0.1502,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Jaxon Smith-Njigba",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Jaxon Smith-Njigba anytime TD",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.3715,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "19.4% this season",
+   "Inside-10 share": "16.7%",
+   "Team expected points": "21.5 (from the current spread and total)",
+   "Expected TDs": "0.46",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "+110",
+     "under_odds": "",
+     "p_over_implied": 0.47619047619047616,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/seahawks-49ers-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "FanDuel",
+     "over_odds": "+130",
+     "under_odds": "",
+     "p_over_implied": 0.43478260869565216,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/seattle-seahawks-vs-san-francisco-49ers-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "unknown (SI pick)",
+     "over_odds": "+125",
+     "under_odds": "",
+     "p_over_implied": 0.4444444444444444,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.si.com/betting/seahawks-vs-49ers-best-nfl-prop-bets-and-anytime-touchdown-scorer-picks-for-nfl-week-12-01m8cdd6demt",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+130",
+     "book": "FanDuel",
+     "decimal": 2.3,
+     "p_model": 0.3715,
+     "ev_per_unit": -0.1455,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Zach Charbonnet",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Zach Charbonnet anytime TD",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.2765,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "8.3% this season",
+   "Inside-10 share": "4.8%",
+   "Team expected points": "21.5 (from the current spread and total)",
+   "Expected TDs": "0.32",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "+135",
+     "under_odds": "",
+     "p_over_implied": 0.425531914893617,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/seahawks-49ers-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "OnyxOdds",
+     "over_odds": "+140",
+     "under_odds": "",
+     "p_over_implied": 0.4166666666666667,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/seattle-seahawks-vs-san-francisco-49ers-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+140",
+     "book": "OnyxOdds",
+     "decimal": 2.4,
+     "p_model": 0.2765,
+     "ev_per_unit": -0.3365,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "George Kittle",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "George Kittle anytime TD",
+   "game": "SEA @ SF, Sun Nov 29 16:25 ET (Week 12)",
+   "p_over": 0.2544,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "11.7% this season",
+   "Inside-10 share": "16.3%",
+   "Team expected points": "20.0 (from the current spread and total)",
+   "Expected TDs": "0.29",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "+175",
+     "under_odds": "",
+     "p_over_implied": 0.36363636363636365,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/seahawks-49ers-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "FanDuel",
+     "over_odds": "+260",
+     "under_odds": "",
+     "p_over_implied": 0.2777777777777778,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/seattle-seahawks-vs-san-francisco-49ers-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+260",
+     "book": "FanDuel",
+     "decimal": 3.6,
+     "p_model": 0.2544,
+     "ev_per_unit": -0.0841,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Fernando Mendoza",
+   "market": "pass_yds",
+   "line": 204.5,
+   "system_name": "Fernando Mendoza over 204.5 passing yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.4575,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 203.8,
+   "median": 196.0,
+   "p10": 110.0,
+   "p90": 306.0,
+   "adjustments": [
+    "f_blitz x0.999",
+    "f_pa x1.005",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x1.001"
+   ],
+   "notes": [
+    "snap share last 2 100% vs season 72%",
+    "CLE blitz rate 27% (league 28%)",
+    "LV play-action rate 24% (league 22%)",
+    "LV no-huddle rate 8% (league 9%)"
+   ],
+   "weather": "rain in the forecast, not counted yet (counts within 6 hours of kickoff at 70%+)",
+   "team": "LV",
+   "pos": "QB",
+   "opp": "CLE",
+   "quotes": [
+    {
+     "book": "unknown (SI pick)",
+     "over_odds": "-112",
+     "under_odds": "",
+     "p_over_implied": 0.5283018867924528,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.si.com/betting/raiders-vs-browns-best-nfl-prop-bets-for-sunday-night-football-in-week-12-target-ashton-jeanty-2026",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-112",
+     "book": "unknown (SI pick)",
+     "decimal": 1.8929,
+     "p_model": 0.4575,
+     "ev_per_unit": -0.1341,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Fernando Mendoza",
+   "market": "pass_yds",
+   "line": 192.5,
+   "system_name": "Fernando Mendoza over 192.5 passing yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.5184,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 203.8,
+   "median": 196.0,
+   "p10": 110.0,
+   "p90": 306.0,
+   "adjustments": [
+    "f_blitz x0.999",
+    "f_pa x1.005",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x1.001"
+   ],
+   "notes": [
+    "snap share last 2 100% vs season 72%",
+    "CLE blitz rate 27% (league 28%)",
+    "LV play-action rate 24% (league 22%)",
+    "LV no-huddle rate 8% (league 9%)"
+   ],
+   "weather": "rain in the forecast, not counted yet (counts within 6 hours of kickoff at 70%+)",
+   "team": "LV",
+   "pos": "QB",
+   "opp": "CLE",
+   "quotes": [
+    {
+     "book": "DraftKings",
+     "over_odds": "",
+     "under_odds": "-115",
+     "p_over_implied": null,
+     "p_under_implied": 0.5348837209302325,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.rotowire.com/football/article/nfl-picks-and-props-for-week-12-sunday-slate-149016",
+     "source_published": "Nov 29, 2026",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "under": {
+     "odds": "-115",
+     "book": "DraftKings",
+     "decimal": 1.8696,
+     "p_model": 0.4816,
+     "ev_per_unit": -0.0997,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Deshaun Watson",
+   "market": "pass_yds",
+   "line": 199.5,
+   "system_name": "Deshaun Watson over 199.5 passing yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.6449,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 239.6,
+   "median": 231.0,
+   "p10": 136.0,
+   "p90": 356.0,
+   "adjustments": [
+    "f_blitz x1.004",
+    "f_pa x0.981",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x1.012"
+   ],
+   "notes": [
+    "snap share last 2 97% vs season 99%",
+    "CLE coming off a bye (14 days rest)",
+    "LV blitz rate 29% (league 28%)",
+    "CLE play-action rate 17% (league 22%)",
+    "CLE no-huddle rate 4% (league 9%)",
+    "his passing yards vary 30% game to game vs the engine's 37%: spread x0.96"
+   ],
+   "weather": "rain in the forecast, not counted yet (counts within 6 hours of kickoff at 70%+)",
+   "team": "CLE",
+   "pos": "QB",
+   "opp": "LV",
+   "quotes": [
+    {
+     "book": "unknown (Lineups.com pick)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.lineups.com/articles/raiders-browns-best-nfl-week-12-player-props/",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Deshaun Watson",
+   "market": "pass_yds",
+   "line": 206.5,
+   "system_name": "Deshaun Watson over 206.5 passing yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.6154,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 239.6,
+   "median": 231.0,
+   "p10": 136.0,
+   "p90": 356.0,
+   "adjustments": [
+    "f_blitz x1.004",
+    "f_pa x0.981",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x1.012"
+   ],
+   "notes": [
+    "snap share last 2 97% vs season 99%",
+    "CLE coming off a bye (14 days rest)",
+    "LV blitz rate 29% (league 28%)",
+    "CLE play-action rate 17% (league 22%)",
+    "CLE no-huddle rate 4% (league 9%)",
+    "his passing yards vary 30% game to game vs the engine's 37%: spread x0.96"
+   ],
+   "weather": "rain in the forecast, not counted yet (counts within 6 hours of kickoff at 70%+)",
+   "team": "CLE",
+   "pos": "QB",
+   "opp": "LV",
+   "quotes": [
+    {
+     "book": "unknown (Dawgs By Nature pick)",
+     "over_odds": "",
+     "under_odds": "-113",
+     "p_over_implied": null,
+     "p_under_implied": 0.5305164319248826,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dawgsbynature.com/cleveland-browns-betting-odds-gambling/139158/browns-raiders-fantasy-and-prop-bets-bet-on-the-run-game-not-the-passing-attack",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "under": {
+     "odds": "-113",
+     "book": "unknown (Dawgs By Nature pick)",
+     "decimal": 1.885,
+     "p_model": 0.3846,
+     "ev_per_unit": -0.275,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Deshaun Watson",
+   "market": "rush_yds",
+   "line": 25.5,
+   "system_name": "Deshaun Watson over 25.5 rushing yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.6295,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 37.6,
+   "median": 33.0,
+   "p10": 9.0,
+   "p90": 72.0,
+   "adjustments": [
+    "f_snap x0.989",
+    "f_vac_car x1.000",
+    "f_bye x1.130"
+   ],
+   "notes": [
+    "snap share last 2 97% vs season 99%",
+    "CLE coming off a bye (14 days rest)",
+    "LV blitz rate 29% (league 28%)",
+    "CLE play-action rate 17% (league 22%)",
+    "CLE no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "CLE",
+   "pos": "QB",
+   "opp": "LV",
+   "quotes": [
+    {
+     "book": "FanDuel",
+     "over_odds": "-113",
+     "under_odds": "",
+     "p_over_implied": 0.5305164319248826,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.rotowire.com/football/article/nfl-picks-and-props-for-week-12-sunday-slate-149016",
+     "source_published": "Nov 29, 2026",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-113",
+     "book": "FanDuel",
+     "decimal": 1.885,
+     "p_model": 0.6295,
+     "ev_per_unit": 0.1866,
+     "kelly_full": 0.2109
+    }
+   }
+  },
+  {
+   "player": "Quinshon Judkins",
+   "market": "rush_yds",
+   "line": 59.5,
+   "system_name": "Quinshon Judkins over 59.5 rushing yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.4475,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 57.9,
+   "median": 54.0,
+   "p10": 24.0,
+   "p90": 97.0,
+   "adjustments": [
+    "f_snap x0.877",
+    "f_vac_car x1.000",
+    "f_bye x1.130"
+   ],
+   "notes": [
+    "snap share last 2 40% vs season 53%",
+    "CLE coming off a bye (14 days rest)",
+    "LV blitz rate 29% (league 28%)",
+    "CLE play-action rate 17% (league 22%)",
+    "CLE no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "CLE",
+   "pos": "RB",
+   "opp": "LV",
+   "quotes": [
+    {
+     "book": "bet365",
+     "over_odds": "-115",
+     "under_odds": "",
+     "p_over_implied": 0.5348837209302325,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.rotowire.com/football/article/nfl-picks-and-props-for-week-12-sunday-slate-149016",
+     "source_published": "Nov 29, 2026",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-115",
+     "book": "bet365",
+     "decimal": 1.8696,
+     "p_model": 0.4475,
+     "ev_per_unit": -0.1634,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Quinshon Judkins",
+   "market": "rush_yds",
+   "line": 60.5,
+   "system_name": "Quinshon Judkins over 60.5 rushing yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.4305,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 57.9,
+   "median": 54.0,
+   "p10": 24.0,
+   "p90": 97.0,
+   "adjustments": [
+    "f_snap x0.877",
+    "f_vac_car x1.000",
+    "f_bye x1.130"
+   ],
+   "notes": [
+    "snap share last 2 40% vs season 53%",
+    "CLE coming off a bye (14 days rest)",
+    "LV blitz rate 29% (league 28%)",
+    "CLE play-action rate 17% (league 22%)",
+    "CLE no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "CLE",
+   "pos": "RB",
+   "opp": "LV",
+   "quotes": [
+    {
+     "book": "unknown (BettingPros primer pick)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.bettingpros.com/articles/nfl-betting-primer-picks-predictions-week-12-advice/",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "Novig (listed as 61+)",
+     "over_odds": "-117",
+     "under_odds": "",
+     "p_over_implied": 0.5391705069124424,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sportsbettingdime.com/news/nfl/raiders-vs-browns-predictions-picks-betting-splits-week-12/",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-117",
+     "book": "Novig (listed as 61+)",
+     "decimal": 1.8547,
+     "p_model": 0.4305,
+     "ev_per_unit": -0.2016,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Ashton Jeanty",
+   "market": "rush_yds",
+   "line": 44.5,
+   "system_name": "Ashton Jeanty over 44.5 rushing yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.5272,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 52.6,
+   "median": 46.0,
+   "p10": 15.0,
+   "p90": 98.0,
+   "adjustments": [
+    "f_snap x1.067",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 77% vs season 68%",
+    "CLE blitz rate 27% (league 28%)",
+    "LV play-action rate 24% (league 22%)",
+    "LV no-huddle rate 8% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LV",
+   "pos": "RB",
+   "opp": "CLE",
+   "quotes": [
+    {
+     "book": "unknown (Bettors Insider)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://bettorsinsider.com/nfl/2026/11/28/3-skill-position-props-to-back-for-raiders-vs-browns-on-snf/",
+     "source_published": "Nov 28, 2026",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Ashton Jeanty",
+   "market": "rush_yds",
+   "line": 43.5,
+   "system_name": "Ashton Jeanty over 43.5 rushing yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.5359,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 52.6,
+   "median": 46.0,
+   "p10": 15.0,
+   "p90": 98.0,
+   "adjustments": [
+    "f_snap x1.067",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 77% vs season 68%",
+    "CLE blitz rate 27% (league 28%)",
+    "LV play-action rate 24% (league 22%)",
+    "LV no-huddle rate 8% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LV",
+   "pos": "RB",
+   "opp": "CLE",
+   "quotes": [
+    {
+     "book": "unknown (Pickswise SGP)",
+     "over_odds": "-108",
+     "under_odds": "",
+     "p_over_implied": 0.5192307692307693,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.pickswise.com/nfl/news/raiders-vs-browns-same-game-parlay-best-sgp-picks/",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-108",
+     "book": "unknown (Pickswise SGP)",
+     "decimal": 1.9259,
+     "p_model": 0.5359,
+     "ev_per_unit": 0.0321,
+     "kelly_full": 0.0347
+    }
+   }
+  },
+  {
+   "player": "Ashton Jeanty",
+   "market": "rec_yds",
+   "line": 29.5,
+   "system_name": "Ashton Jeanty over 29.5 receiving yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.5061,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 35.6,
+   "median": 30.0,
+   "p10": 5.0,
+   "p90": 73.0,
+   "adjustments": [
+    "f_snap x1.058",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 77% vs season 68%",
+    "CLE blitz rate 27% (league 28%)",
+    "LV play-action rate 24% (league 22%)",
+    "LV no-huddle rate 8% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LV",
+   "pos": "RB",
+   "opp": "CLE",
+   "quotes": [
+    {
+     "book": "unknown (Bettors Insider; Predictem lists the same number)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://bettorsinsider.com/nfl/2026/11/28/3-skill-position-props-to-back-for-raiders-vs-browns-on-snf/",
+     "source_published": "Nov 28, 2026",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Ashton Jeanty",
+   "market": "rec_yds",
+   "line": 27.5,
+   "system_name": "Ashton Jeanty over 27.5 receiving yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.5458,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 35.6,
+   "median": 30.0,
+   "p10": 5.0,
+   "p90": 73.0,
+   "adjustments": [
+    "f_snap x1.058",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 77% vs season 68%",
+    "CLE blitz rate 27% (league 28%)",
+    "LV play-action rate 24% (league 22%)",
+    "LV no-huddle rate 8% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LV",
+   "pos": "RB",
+   "opp": "CLE",
+   "quotes": [
+    {
+     "book": "unknown (Lineups.com pick)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.lineups.com/articles/raiders-browns-best-nfl-week-12-player-props/",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Ashton Jeanty",
+   "market": "rec",
+   "line": 3.5,
+   "system_name": "Ashton Jeanty over 3.5 receptions",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.5291,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 4.0,
+   "median": 4.0,
+   "p10": 1.0,
+   "p90": 7.0,
+   "adjustments": [
+    "f_snap x1.055",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 77% vs season 68%",
+    "CLE blitz rate 27% (league 28%)",
+    "LV play-action rate 24% (league 22%)",
+    "LV no-huddle rate 8% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LV",
+   "pos": "RB",
+   "opp": "CLE",
+   "quotes": [
+    {
+     "book": "unknown (SI pick)",
+     "over_odds": "-128",
+     "under_odds": "",
+     "p_over_implied": 0.5614035087719298,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.si.com/betting/raiders-vs-browns-best-nfl-prop-bets-for-sunday-night-football-in-week-12-target-ashton-jeanty-2026",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-128",
+     "book": "unknown (SI pick)",
+     "decimal": 1.7812,
+     "p_model": 0.5291,
+     "ev_per_unit": -0.0575,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Harold Fannin",
+   "market": "rec_yds",
+   "line": 40.5,
+   "system_name": "Harold Fannin Jr. over 40.5 receiving yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.5609,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 51.9,
+   "median": 46.0,
+   "p10": 11.0,
+   "p90": 100.0,
+   "adjustments": [
+    "f_snap x0.995",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 86% vs season 86%",
+    "CLE coming off a bye (14 days rest)",
+    "LV blitz rate 29% (league 28%)",
+    "CLE play-action rate 17% (league 22%)",
+    "CLE no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "CLE",
+   "pos": "TE",
+   "opp": "LV",
+   "quotes": [
+    {
+     "book": "unknown (SI pick)",
+     "over_odds": "-114",
+     "under_odds": "",
+     "p_over_implied": 0.5327102803738317,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.si.com/betting/raiders-vs-browns-best-nfl-prop-bets-for-sunday-night-football-in-week-12-target-ashton-jeanty-2026",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-114",
+     "book": "unknown (SI pick)",
+     "decimal": 1.8772,
+     "p_model": 0.5609,
+     "ev_per_unit": 0.0529,
+     "kelly_full": 0.0603
+    }
+   }
+  },
+  {
+   "player": "Harold Fannin",
+   "market": "rec_yds",
+   "line": 50.5,
+   "system_name": "Harold Fannin Jr. over 50.5 receiving yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.4496,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 51.9,
+   "median": 46.0,
+   "p10": 11.0,
+   "p90": 100.0,
+   "adjustments": [
+    "f_snap x0.995",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 86% vs season 86%",
+    "CLE coming off a bye (14 days rest)",
+    "LV blitz rate 29% (league 28%)",
+    "CLE play-action rate 17% (league 22%)",
+    "CLE no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "CLE",
+   "pos": "TE",
+   "opp": "LV",
+   "quotes": [
+    {
+     "book": "unknown (ABC7 betting preview)",
+     "over_odds": "-113",
+     "under_odds": "",
+     "p_over_implied": 0.5305164319248826,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://abc7news.com/post/betting-raiders-browns-tips-analysis-top-prop-plays/20098911/",
+     "source_published": "not shown",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-113",
+     "book": "unknown (ABC7 betting preview)",
+     "decimal": 1.885,
+     "p_model": 0.4496,
+     "ev_per_unit": -0.1526,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Harold Fannin",
+   "market": "rec_yds",
+   "line": 49.5,
+   "system_name": "Harold Fannin Jr. over 49.5 receiving yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.4631,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 51.9,
+   "median": 46.0,
+   "p10": 11.0,
+   "p90": 100.0,
+   "adjustments": [
+    "f_snap x0.995",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 86% vs season 86%",
+    "CLE coming off a bye (14 days rest)",
+    "LV blitz rate 29% (league 28%)",
+    "CLE play-action rate 17% (league 22%)",
+    "CLE no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "CLE",
+   "pos": "TE",
+   "opp": "LV",
+   "quotes": [
+    {
+     "book": "unknown (Central Oregon Daily, listed as 50+)",
+     "over_odds": "+105",
+     "under_odds": "",
+     "p_over_implied": 0.4878048780487805,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.centraloregondaily.com/sports/las_vegas_raiders/raiders-vs-browns-top-prop-bets-for-week-12-led-by-harold-fannin-jr/article_1903fd8a-fe5f-5c94-b258-b2788d0b8a28.html",
+     "source_published": "not shown",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+105",
+     "book": "unknown (Central Oregon Daily, listed as 50+)",
+     "decimal": 2.05,
+     "p_model": 0.4631,
+     "ev_per_unit": -0.0507,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Brock Bowers",
+   "market": "rec_yds",
+   "line": 66.5,
+   "system_name": "Brock Bowers over 66.5 receiving yards",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.2829,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Brock Bowers missed LV's last game (week 11): check his status.",
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 52.4,
+   "median": 48.0,
+   "p10": 17.0,
+   "p90": 95.0,
+   "adjustments": [
+    "f_snap x0.894",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 60% vs season 77%",
+    "CLE blitz rate 27% (league 28%)",
+    "LV play-action rate 24% (league 22%)",
+    "LV no-huddle rate 8% (league 9%)"
+   ],
+   "weather": null,
+   "team": "LV",
+   "pos": "TE",
+   "opp": "CLE",
+   "quotes": [
+    {
+     "book": "FanDuel",
+     "over_odds": "",
+     "under_odds": "-114",
+     "p_over_implied": null,
+     "p_under_implied": 0.5327102803738317,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://bettorsinsider.com/nfl/2026/11/28/3-skill-position-props-to-back-for-raiders-vs-browns-on-snf/",
+     "source_published": "Nov 28, 2026",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "under": {
+     "odds": "-114",
+     "book": "FanDuel",
+     "decimal": 1.8772,
+     "p_model": 0.717,
+     "ev_per_unit": 0.346,
+     "kelly_full": 0.3945
+    }
+   }
+  },
+  {
+   "player": "Quinshon Judkins",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Quinshon Judkins anytime TD",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.4673,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "27.5% this season",
+   "Inside-10 share": "45.7%",
+   "Team expected points": "22.2 (from the current spread and total)",
+   "Expected TDs": "0.63",
+   "quotes": [
+    {
+     "book": "Circa",
+     "over_odds": "+130",
+     "under_odds": "",
+     "p_over_implied": 0.43478260869565216,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/las-vegas-raiders-vs-cleveland-browns-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "BetMGM",
+     "over_odds": "+100",
+     "under_odds": "",
+     "p_over_implied": 0.5,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/raiders-browns-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "Fanatics",
+     "over_odds": "+120",
+     "under_odds": "",
+     "p_over_implied": 0.45454545454545453,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://betfanatics.com/blog/raiders-vs-browns-odds-spreads-and-lines",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+130",
+     "book": "Circa",
+     "decimal": 2.3,
+     "p_model": 0.4673,
+     "ev_per_unit": 0.0748,
+     "kelly_full": 0.0575
+    }
+   }
+  },
+  {
+   "player": "Ashton Jeanty",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Ashton Jeanty anytime TD",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.4206,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "31.7% this season",
+   "Inside-10 share": "32.6%",
+   "Team expected points": "16.2 (from the current spread and total)",
+   "Expected TDs": "0.55",
+   "quotes": [
+    {
+     "book": "Circa",
+     "over_odds": "+200",
+     "under_odds": "",
+     "p_over_implied": 0.3333333333333333,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/las-vegas-raiders-vs-cleveland-browns-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "BetMGM",
+     "over_odds": "+150",
+     "under_odds": "",
+     "p_over_implied": 0.4,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://sports.betmgm.com/en/blog/nfl/raiders-browns-first-anytime-td-odds-picks-week-12-gaa/",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "unknown (Pickswise)",
+     "over_odds": "+170",
+     "under_odds": "",
+     "p_over_implied": 0.37037037037037035,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.pickswise.com/nfl/news/raiders-vs-browns-anytime-td-scorers-best-picks-and-predictions/",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+200",
+     "book": "Circa",
+     "decimal": 3.0,
+     "p_model": 0.4206,
+     "ev_per_unit": 0.2618,
+     "kelly_full": 0.1309
+    }
+   }
+  },
+  {
+   "player": "Brock Bowers",
+   "market": "atd",
+   "line": 0.5,
+   "system_name": "Brock Bowers anytime TD",
+   "game": "LV @ CLE, Sun Nov 29 20:20 ET (Week 12)",
+   "p_over": 0.2396,
+   "p_push": 0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "Usage share (rushes + targets)": "11.3% this season",
+   "Inside-10 share": "11.6%",
+   "Team expected points": "16.2 (from the current spread and total)",
+   "Expected TDs": "0.27",
+   "quotes": [
+    {
+     "book": "ProphetX",
+     "over_odds": "+309",
+     "under_odds": "",
+     "p_over_implied": 0.24449877750611246,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.oddsshopper.com/articles/expert-picks/las-vegas-raiders-vs-cleveland-browns-anytime-td-picks-2026-11-29",
+     "source_published": "Nov 29, 2026 page (time not shown)",
+     "batch": "late"
+    },
+    {
+     "book": "Fanatics",
+     "over_odds": "+175",
+     "under_odds": "",
+     "p_over_implied": 0.36363636363636365,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://betfanatics.com/blog/raiders-vs-browns-odds-spreads-and-lines",
+     "source_published": "week 12 2026 (time not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+309",
+     "book": "ProphetX",
+     "decimal": 4.09,
+     "p_model": 0.2396,
+     "ev_per_unit": -0.0199,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Bryce Young",
+   "market": "pass_yds",
+   "line": 233.5,
+   "system_name": "Bryce Young over 233.5 passing yards",
+   "game": "CAR @ TB, Mon Nov 30 20:15 ET (Week 12)",
+   "p_over": 0.5667,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 256.5,
+   "median": 248.0,
+   "p10": 152.0,
+   "p90": 371.0,
+   "adjustments": [
+    "f_blitz x1.069",
+    "f_pa x1.009",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x1.002"
+   ],
+   "notes": [
+    "snap share last 2 100% vs season 96%",
+    "TB blitz rate 43% (league 28%)",
+    "CAR play-action rate 25% (league 22%)",
+    "CAR no-huddle rate 8% (league 9%)",
+    "his passing yards vary 23% game to game vs the engine's 36%: spread x0.91"
+   ],
+   "weather": null,
+   "team": "CAR",
+   "pos": "QB",
+   "opp": "TB",
+   "quotes": [
+    {
+     "book": "Lucky Rebel",
+     "over_odds": "-117",
+     "under_odds": "",
+     "p_over_implied": 0.5391705069124424,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.thesportsgeek.com/blog/monday-night-football-predictions-odds/",
+     "source_published": "not shown (MNF Nov 30, 2026 preview)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-117",
+     "book": "Lucky Rebel",
+     "decimal": 1.8547,
+     "p_model": 0.5667,
+     "ev_per_unit": 0.0512,
+     "kelly_full": 0.0598
+    }
+   }
+  },
+  {
+   "player": "Baker Mayfield",
+   "market": "pass_yds",
+   "line": 202.5,
+   "system_name": "Baker Mayfield over 202.5 passing yards",
+   "game": "CAR @ TB, Mon Nov 30 20:15 ET (Week 12)",
+   "p_over": 0.4107,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 192.6,
+   "median": 184.0,
+   "p10": 95.0,
+   "p90": 300.0,
+   "adjustments": [
+    "f_blitz x1.015",
+    "f_pa x0.991",
+    "f_qbchg x1.000",
+    "f_nohuddle_pre x1.004"
+   ],
+   "notes": [
+    "snap share last 2 100% vs season 98%",
+    "CAR blitz rate 31% (league 28%)",
+    "TB play-action rate 20% (league 22%)",
+    "TB no-huddle rate 7% (league 9%)",
+    "his passing yards vary 57% game to game vs the engine's 39%: spread x1.08"
+   ],
+   "weather": null,
+   "team": "TB",
+   "pos": "QB",
+   "opp": "CAR",
+   "quotes": [
+    {
+     "book": "consensus (Sharp Football Analysis table)",
+     "over_odds": "-115",
+     "under_odds": "-115",
+     "p_over_implied": 0.5348837209302325,
+     "p_under_implied": 0.5348837209302325,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+     "source_published": "odds updated Sat Nov 28, 2026 9:21 PM ET",
+     "batch": "late"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-115",
+     "book": "consensus (Sharp Football Analysis table)",
+     "decimal": 1.8696,
+     "p_model": 0.4107,
+     "ev_per_unit": -0.2322,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-115",
+     "book": "consensus (Sharp Football Analysis table)",
+     "decimal": 1.8696,
+     "p_model": 0.5893,
+     "ev_per_unit": 0.1017,
+     "kelly_full": 0.117
+    }
+   },
+   "edge_over": -0.0893
+  },
+  {
+   "player": "Bucky Irving",
+   "market": "rush_yds",
+   "line": 81.5,
+   "system_name": "Bucky Irving over 81.5 rushing yards",
+   "game": "CAR @ TB, Mon Nov 30 20:15 ET (Week 12)",
+   "p_over": 0.4586,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 81.3,
+   "median": 76.0,
+   "p10": 35.0,
+   "p90": 136.0,
+   "adjustments": [
+    "f_snap x1.038",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 68% vs season 64%",
+    "CAR blitz rate 31% (league 28%)",
+    "TB play-action rate 20% (league 22%)",
+    "TB no-huddle rate 7% (league 9%)"
+   ],
+   "weather": null,
+   "team": "TB",
+   "pos": "RB",
+   "opp": "CAR",
+   "quotes": [
+    {
+     "book": "Lucky Rebel",
+     "over_odds": "-115",
+     "under_odds": "",
+     "p_over_implied": 0.5348837209302325,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.thesportsgeek.com/blog/monday-night-football-predictions-odds/",
+     "source_published": "not shown (MNF Nov 30, 2026 preview)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-115",
+     "book": "Lucky Rebel",
+     "decimal": 1.8696,
+     "p_model": 0.4586,
+     "ev_per_unit": -0.1427,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Bucky Irving",
+   "market": "rush_yds",
+   "line": 79.5,
+   "system_name": "Bucky Irving over 79.5 rushing yards",
+   "game": "CAR @ TB, Mon Nov 30 20:15 ET (Week 12)",
+   "p_over": 0.4754,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 81.3,
+   "median": 76.0,
+   "p10": 35.0,
+   "p90": 136.0,
+   "adjustments": [
+    "f_snap x1.038",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 68% vs season 64%",
+    "CAR blitz rate 31% (league 28%)",
+    "TB play-action rate 20% (league 22%)",
+    "TB no-huddle rate 7% (league 9%)"
+   ],
+   "weather": null,
+   "team": "TB",
+   "pos": "RB",
+   "opp": "CAR",
+   "quotes": [
+    {
+     "book": "unknown (Covers top pick)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.covers.com/nfl/panthers-vs-buccaneers-prediction-picks-nov-30-2026",
+     "source_published": "not shown (week 12 MNF preview)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Bucky Irving",
+   "market": "rush_yds",
+   "line": 80.5,
+   "system_name": "Bucky Irving over 80.5 rushing yards",
+   "game": "CAR @ TB, Mon Nov 30 20:15 ET (Week 12)",
+   "p_over": 0.4669,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 81.3,
+   "median": 76.0,
+   "p10": 35.0,
+   "p90": 136.0,
+   "adjustments": [
+    "f_snap x1.038",
+    "f_vac_car x1.000",
+    "f_bye x1.000"
+   ],
+   "notes": [
+    "snap share last 2 68% vs season 64%",
+    "CAR blitz rate 31% (league 28%)",
+    "TB play-action rate 20% (league 22%)",
+    "TB no-huddle rate 7% (league 9%)"
+   ],
+   "weather": null,
+   "team": "TB",
+   "pos": "RB",
+   "opp": "CAR",
+   "quotes": [
+    {
+     "book": "unknown (CBS Sports pick)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://cbssports.com/betting/news/nfl-picks-against-the-spread-week-12-2026-expert-ats-picks-best-bets-predictions-player-props-for-nov-29",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Tetairoa McMillan",
+   "market": "rec",
+   "line": 4.5,
+   "system_name": "Tetairoa McMillan over 4.5 receptions",
+   "game": "CAR @ TB, Mon Nov 30 20:15 ET (Week 12)",
+   "p_over": 0.5101,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 4.8,
+   "median": 5.0,
+   "p10": 2.0,
+   "p90": 8.0,
+   "adjustments": [
+    "f_snap x0.996",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 82% vs season 82%",
+    "TB blitz rate 43% (league 28%)",
+    "CAR play-action rate 25% (league 22%)",
+    "CAR no-huddle rate 8% (league 9%)"
+   ],
+   "weather": null,
+   "team": "CAR",
+   "pos": "WR",
+   "opp": "TB",
+   "quotes": [
+    {
+     "book": "unknown (CLEATZ preview)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://cleatz.com/panthers-vs-buccaneers-mnf-betting-preview/",
+     "source_published": "not shown",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Emeka Egbuka",
+   "market": "rec",
+   "line": 3.5,
+   "system_name": "Emeka Egbuka over 3.5 receptions",
+   "game": "CAR @ TB, Mon Nov 30 20:15 ET (Week 12)",
+   "p_over": 0.4597,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 3.6,
+   "median": 3.0,
+   "p10": 1.0,
+   "p90": 6.0,
+   "adjustments": [
+    "f_snap x0.953",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 74% vs season 83%",
+    "CAR blitz rate 31% (league 28%)",
+    "TB play-action rate 20% (league 22%)",
+    "TB no-huddle rate 7% (league 9%)"
+   ],
+   "weather": null,
+   "team": "TB",
+   "pos": "WR",
+   "opp": "CAR",
+   "quotes": [
+    {
+     "book": "unknown (BettingPros primer pick, under)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://bettingpros.com/articles/nfl-betting-primer-picks-predictions-week-12-advice",
+     "source_published": "week 12 2026 (date not shown)",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Emeka Egbuka",
+   "market": "rec_yds",
+   "line": 39.5,
+   "system_name": "Emeka Egbuka over 39.5 receiving yards",
+   "game": "CAR @ TB, Mon Nov 30 20:15 ET (Week 12)",
+   "p_over": 0.371,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 36.1,
+   "median": 30.0,
+   "p10": 6.0,
+   "p90": 75.0,
+   "adjustments": [
+    "f_snap x0.950",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 74% vs season 83%",
+    "CAR blitz rate 31% (league 28%)",
+    "TB play-action rate 20% (league 22%)",
+    "TB no-huddle rate 7% (league 9%)"
+   ],
+   "weather": null,
+   "team": "TB",
+   "pos": "WR",
+   "opp": "CAR",
+   "quotes": [
+    {
+     "book": "Novig (listed as 40+)",
+     "over_odds": "+108",
+     "under_odds": "",
+     "p_over_implied": 0.4807692307692308,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://predictionmarketspicks.com/nfl/props/car-tb",
+     "source_published": "snapshots Nov 26-29, 2026",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "+108",
+     "book": "Novig (listed as 40+)",
+     "decimal": 2.08,
+     "p_model": 0.371,
+     "ev_per_unit": -0.2284,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Ted Hurst",
+   "market": "rec",
+   "line": 1.5,
+   "system_name": "Ted Hurst III over 1.5 receptions",
+   "game": "CAR @ TB, Mon Nov 30 20:15 ET (Week 12)",
+   "p_over": 0.525,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 1.7,
+   "median": 2.0,
+   "p10": 0.0,
+   "p90": 3.0,
+   "adjustments": [
+    "f_snap x0.823",
+    "f_vac x1.000"
+   ],
+   "notes": [
+    "snap share last 2 32% vs season 52%",
+    "CAR blitz rate 31% (league 28%)",
+    "TB play-action rate 20% (league 22%)",
+    "TB no-huddle rate 7% (league 9%)"
+   ],
+   "weather": null,
+   "team": "TB",
+   "pos": "WR",
+   "opp": "CAR",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "-200",
+     "under_odds": "",
+     "p_over_implied": 0.6666666666666666,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sportsbettingdime.com/news/nfl/week-12-nfl-player-props-picks-best-prop-bet-every-team/",
+     "source_published": "BetMGM odds as of Nov 28, 2026",
+     "batch": "late"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-200",
+     "book": "BetMGM",
+     "decimal": 1.5,
+     "p_model": 0.525,
+     "ev_per_unit": -0.2125,
+     "kelly_full": 0.0
+    }
+   }
+  }
+ ],
+ "skipped": [
+  {
+   "player": "Tommy DeVito",
+   "market": "pass_td",
+   "line": 0.5,
+   "why": "market not modeled"
+  },
+  {
+   "player": "Josh Johnson",
+   "market": "pass_td",
+   "line": 0.5,
+   "why": "market not modeled"
+  },
+  {
+   "player": "Mac Jones",
+   "market": "completions",
+   "line": 19.5,
+   "why": "market not modeled"
+  },
+  {
+   "player": "Mac Jones",
+   "market": "pass_td",
+   "line": 1.5,
+   "why": "market not modeled"
+  },
+  {
+   "player": "Jadarian Price",
+   "market": "other",
+   "line": 10.5,
+   "why": "market not modeled"
+  },
+  {
+   "player": "Fernando Mendoza",
+   "market": "pass_td",
+   "line": 0.5,
+   "why": "market not modeled"
+  },
+  {
+   "player": "Ashton Jeanty",
+   "market": "other",
+   "line": 69.5,
+   "why": "market not modeled"
+  },
+  {
+   "player": "Dylan Sampson",
+   "market": "other",
+   "line": 44.5,
+   "why": "market not modeled"
+  }
+ ]
+}
