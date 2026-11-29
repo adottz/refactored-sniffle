@@ -1,0 +1,51 @@
+{
+ "player_games": 22315,
+ "RB": {
+  "n_games": 4269,
+  "n_with_history": 3286,
+  "corr_game_dbpart_vs_snap": 0.899,
+  "corr_pre_dbpart_vs_snap": 0.947,
+  "mean_dbpart_minus_snap": -0.009,
+  "corr_next_tgtsh": {
+   "tgt_sh_pre": 0.525,
+   "db_part_pre": 0.432,
+   "offense_pct_pre": 0.374,
+   "tprr_pre": 0.344
+  },
+  "r2_tgtsh_only": 0.2755,
+  "r2_tgtsh_plus_dbpart": 0.2757,
+  "r2_tgtsh_plus_snap": 0.2762
+ },
+ "TE": {
+  "n_games": 5100,
+  "n_with_history": 4001,
+  "corr_game_dbpart_vs_snap": 0.928,
+  "corr_pre_dbpart_vs_snap": 0.958,
+  "mean_dbpart_minus_snap": -0.028,
+  "corr_next_tgtsh": {
+   "tgt_sh_pre": 0.719,
+   "db_part_pre": 0.675,
+   "offense_pct_pre": 0.608,
+   "tprr_pre": 0.537
+  },
+  "r2_tgtsh_only": 0.5172,
+  "r2_tgtsh_plus_dbpart": 0.5216,
+  "r2_tgtsh_plus_snap": 0.518
+ },
+ "WR": {
+  "n_games": 8144,
+  "n_with_history": 6311,
+  "corr_game_dbpart_vs_snap": 0.952,
+  "corr_pre_dbpart_vs_snap": 0.984,
+  "mean_dbpart_minus_snap": 0.043,
+  "corr_next_tgtsh": {
+   "tgt_sh_pre": 0.669,
+   "db_part_pre": 0.564,
+   "offense_pct_pre": 0.556,
+   "tprr_pre": 0.504
+  },
+  "r2_tgtsh_only": 0.4478,
+  "r2_tgtsh_plus_dbpart": 0.4479,
+  "r2_tgtsh_plus_snap": 0.4479
+ }
+}

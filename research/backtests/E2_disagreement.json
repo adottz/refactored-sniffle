@@ -1,0 +1,497 @@
+{
+ "model_minus_fair_all": {
+  "n": 57,
+  "mean": -0.0292,
+  "sd": 0.0999,
+  "mean_abs": 0.0777,
+  "share_abs_gt_0.05": 0.596,
+  "share_abs_gt_0.10": 0.228,
+  "share_abs_gt_0.12": 0.175
+ },
+ "model_minus_fair_named_books": {
+  "n": 12,
+  "mean": -0.0633,
+  "sd": 0.0801,
+  "mean_abs": 0.0901,
+  "share_abs_gt_0.05": 0.75,
+  "share_abs_gt_0.10": 0.333,
+  "share_abs_gt_0.12": 0.333
+ },
+ "atd_model_minus_exchange": {
+  "n": 27,
+  "mean": -0.0499,
+  "sd": 0.1032,
+  "mean_abs": 0.0698,
+  "share_abs_gt_0.05": 0.37,
+  "share_abs_gt_0.10": 0.185,
+  "share_abs_gt_0.12": 0.111
+ },
+ "atd_sportsbook_minus_exchange_implied": {
+  "n": 55,
+  "mean": 0.0321,
+  "sd": 0.0586,
+  "mean_abs": 0.0519,
+  "share_abs_gt_0.05": 0.436,
+  "share_abs_gt_0.10": 0.127,
+  "share_abs_gt_0.12": 0.036
+ },
+ "note": "w_model = s_mkt^2 / E[(model - fair)^2]: the precision weight a model deserves if its error and the market's error are independent and the market's error SD is about the cross-book SD. Rough; no outcomes used. ATD: exchange implied chance (with its small commission) is the reference; sportsbook gaps include their margin.",
+ "rows": [
+  {
+   "player": "Joe Burrow",
+   "market": "pass_yds",
+   "line": 284.5,
+   "p_model": 0.4658,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Joe Burrow",
+   "market": "pass_yds",
+   "line": 294.5,
+   "p_model": 0.4224,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Tyler Shough",
+   "market": "pass_yds",
+   "line": 230.5,
+   "p_model": 0.3664,
+   "fair": 0.5112,
+   "n_named_books": 0
+  },
+  {
+   "player": "Ja'Marr Chase",
+   "market": "rec_yds",
+   "line": 92.5,
+   "p_model": 0.4539,
+   "fair": 0.4946,
+   "n_named_books": 0
+  },
+  {
+   "player": "Chris Olave",
+   "market": "rec_yds",
+   "line": 69.5,
+   "p_model": 0.5316,
+   "fair": 0.4977,
+   "n_named_books": 0
+  },
+  {
+   "player": "Jacoby Brissett",
+   "market": "pass_yds",
+   "line": 235.5,
+   "p_model": 0.3302,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "C.J. Stroud",
+   "market": "pass_yds",
+   "line": 257.5,
+   "p_model": 0.503,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Derrick Henry",
+   "market": "rush_yds",
+   "line": 55.5,
+   "p_model": 0.5273,
+   "fair": 0.4911,
+   "n_named_books": 0
+  },
+  {
+   "player": "Zay Flowers",
+   "market": "rec_yds",
+   "line": 74.5,
+   "p_model": 0.4608,
+   "fair": 0.5011,
+   "n_named_books": 0
+  },
+  {
+   "player": "Mark Andrews",
+   "market": "rec_yds",
+   "line": 24.5,
+   "p_model": 0.5073,
+   "fair": 0.4931,
+   "n_named_books": 0
+  },
+  {
+   "player": "Nico Collins",
+   "market": "rec_yds",
+   "line": 57.5,
+   "p_model": 0.5709,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "J.J. McCarthy",
+   "market": "pass_yds",
+   "line": 218.5,
+   "p_model": 0.5271,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Anthony Richardson Sr.",
+   "market": "pass_yds",
+   "line": 163.5,
+   "p_model": 0.5345,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Cam Skattebo",
+   "market": "rush_yds",
+   "line": 74.5,
+   "p_model": 0.4236,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Jonathan Taylor",
+   "market": "rush_yds",
+   "line": 69.5,
+   "p_model": 0.4293,
+   "fair": 0.5006,
+   "n_named_books": 0
+  },
+  {
+   "player": "Malik Nabers",
+   "market": "rec_yds",
+   "line": 65.5,
+   "p_model": 0.4981,
+   "fair": 0.5006,
+   "n_named_books": 0
+  },
+  {
+   "player": "Tyler Warren",
+   "market": "rec_yds",
+   "line": 29.5,
+   "p_model": 0.5345,
+   "fair": 0.51,
+   "n_named_books": 0
+  },
+  {
+   "player": "Cam Ward",
+   "market": "pass_yds",
+   "line": 208.5,
+   "p_model": 0.3923,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Trevor Lawrence",
+   "market": "pass_yds",
+   "line": 254.5,
+   "p_model": 0.637,
+   "fair": 0.5023,
+   "n_named_books": 0
+  },
+  {
+   "player": "Tony Pollard",
+   "market": "rush_yds",
+   "line": 52.5,
+   "p_model": 0.6047,
+   "fair": 0.5066,
+   "n_named_books": 0
+  },
+  {
+   "player": "Geno Smith",
+   "market": "pass_yds",
+   "line": 203.5,
+   "p_model": 0.5321,
+   "fair": 0.4977,
+   "n_named_books": 0
+  },
+  {
+   "player": "Breece Hall",
+   "market": "rush_yds",
+   "line": 59.5,
+   "p_model": 0.4997,
+   "fair": 0.4989,
+   "n_named_books": 0
+  },
+  {
+   "player": "Ollie Gordon II",
+   "market": "rush_yds",
+   "line": 68.5,
+   "p_model": 0.4269,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Bijan Robinson",
+   "market": "rush_yds",
+   "line": 75.5,
+   "p_model": 0.5962,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Justin Jefferson",
+   "market": "rec_yds",
+   "line": 84.5,
+   "p_model": 0.3193,
+   "fair": 0.5,
+   "n_named_books": 1
+  },
+  {
+   "player": "Drake London",
+   "market": "rec_yds",
+   "line": 71.5,
+   "p_model": 0.4082,
+   "fair": 0.5,
+   "n_named_books": 1
+  },
+  {
+   "player": "Kyle Pitts",
+   "market": "rec_yds",
+   "line": 29.5,
+   "p_model": 0.531,
+   "fair": 0.5,
+   "n_named_books": 1
+  },
+  {
+   "player": "Aaron Jones",
+   "market": "rush_yds",
+   "line": 36.5,
+   "p_model": 0.5747,
+   "fair": 0.5023,
+   "n_named_books": 0
+  },
+  {
+   "player": "Anthony Richardson",
+   "market": "pass_yds",
+   "line": 163.5,
+   "p_model": 0.5345,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Anthony Richardson",
+   "market": "rush_yds",
+   "line": 39.5,
+   "p_model": 0.0098,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Ollie Gordon",
+   "market": "rush_yds",
+   "line": 68.5,
+   "p_model": 0.4269,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Joe Burrow",
+   "market": "rush_yds",
+   "line": 6.5,
+   "p_model": 0.5524,
+   "fair": 0.4865,
+   "n_named_books": 0
+  },
+  {
+   "player": "David Montgomery",
+   "market": "rush_yds",
+   "line": 45.5,
+   "p_model": 0.3781,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Nico Collins",
+   "market": "rec_yds",
+   "line": 61.5,
+   "p_model": 0.5371,
+   "fair": 0.5011,
+   "n_named_books": 0
+  },
+  {
+   "player": "Cam Skattebo",
+   "market": "rush_yds",
+   "line": 75.5,
+   "p_model": 0.4153,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Kyle McCord",
+   "market": "pass_yds",
+   "line": 170.5,
+   "p_model": 0.5289,
+   "fair": 0.5,
+   "n_named_books": 1
+  },
+  {
+   "player": "Breece Hall",
+   "market": "rush_yds",
+   "line": 62.5,
+   "p_model": 0.4623,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "T.J. Hockenson",
+   "market": "rec_yds",
+   "line": 46.5,
+   "p_model": 0.3807,
+   "fair": 0.5079,
+   "n_named_books": 1
+  },
+  {
+   "player": "Jordan Mason",
+   "market": "rush_yds",
+   "line": 54.5,
+   "p_model": 0.437,
+   "fair": 0.5224,
+   "n_named_books": 1
+  },
+  {
+   "player": "Jordan Mason",
+   "market": "rush_yds",
+   "line": 56.5,
+   "p_model": 0.4204,
+   "fair": 0.5069,
+   "n_named_books": 0
+  },
+  {
+   "player": "Tommy DeVito",
+   "market": "pass_yds",
+   "line": 176.5,
+   "p_model": 0.5763,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "DJ Uiagalelei",
+   "market": "pass_yds",
+   "line": 148.5,
+   "p_model": 0.6204,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Kimani Vidal",
+   "market": "rush_yds",
+   "line": 21.5,
+   "p_model": 0.4675,
+   "fair": 0.5056,
+   "n_named_books": 0
+  },
+  {
+   "player": "Rhamondre Stevenson",
+   "market": "rush_yds",
+   "line": 50.5,
+   "p_model": 0.3904,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Ladd McConkey",
+   "market": "rec_yds",
+   "line": 35.5,
+   "p_model": 0.5557,
+   "fair": 0.5069,
+   "n_named_books": 0
+  },
+  {
+   "player": "Quentin Johnston",
+   "market": "rec_yds",
+   "line": 17.5,
+   "p_model": 0.5718,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Jayden Daniels",
+   "market": "rush_yds",
+   "line": 31.5,
+   "p_model": 0.5357,
+   "fair": 0.5023,
+   "n_named_books": 0
+  },
+  {
+   "player": "Stefon Diggs",
+   "market": "rec_yds",
+   "line": 43.5,
+   "p_model": 0.5504,
+   "fair": 0.4954,
+   "n_named_books": 0
+  },
+  {
+   "player": "Antonio Williams",
+   "market": "rec_yds",
+   "line": 40.5,
+   "p_model": 0.557,
+   "fair": 0.5,
+   "n_named_books": 1
+  },
+  {
+   "player": "Antonio Williams",
+   "market": "rec_yds",
+   "line": 41.5,
+   "p_model": 0.5435,
+   "fair": 0.5,
+   "n_named_books": 1
+  },
+  {
+   "player": "Sam Darnold",
+   "market": "pass_yds",
+   "line": 220.5,
+   "p_model": 0.3905,
+   "fair": 0.5,
+   "n_named_books": 0
+  },
+  {
+   "player": "Zach Charbonnet",
+   "market": "rush_yds",
+   "line": 55.5,
+   "p_model": 0.4563,
+   "fair": 0.5023,
+   "n_named_books": 0
+  },
+  {
+   "player": "Christian McCaffrey",
+   "market": "rush_yds",
+   "line": 51.5,
+   "p_model": 0.4164,
+   "fair": 0.51,
+   "n_named_books": 1
+  },
+  {
+   "player": "Christian McCaffrey",
+   "market": "rec_yds",
+   "line": 29.5,
+   "p_model": 0.4469,
+   "fair": 0.5,
+   "n_named_books": 1
+  },
+  {
+   "player": "George Kittle",
+   "market": "rec_yds",
+   "line": 49.5,
+   "p_model": 0.3703,
+   "fair": 0.5,
+   "n_named_books": 1
+  },
+  {
+   "player": "Mike Evans",
+   "market": "rec_yds",
+   "line": 53.5,
+   "p_model": 0.3412,
+   "fair": 0.5,
+   "n_named_books": 1
+  },
+  {
+   "player": "Baker Mayfield",
+   "market": "pass_yds",
+   "line": 202.5,
+   "p_model": 0.4107,
+   "fair": 0.5,
+   "n_named_books": 0
+  }
+ ]
+}

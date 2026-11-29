@@ -19,6 +19,10 @@ STATS = [
     # soccer (player): checked first so "shots on target" isn't read as hockey shots
     ("shots on target", "soccer", "sot"), ("anytime goalscorer", "soccer", "goal"),
     # NFL
+    ("passing attempts", "nfl", "pass_att"), ("pass attempts", "nfl", "pass_att"), ("pass atts", "nfl", "pass_att"), ("pass att", "nfl", "pass_att"),
+    ("pass completions", "nfl", "completions"), ("passing completions", "nfl", "completions"), ("completions", "nfl", "completions"),
+    ("rushing attempts", "nfl", "rush_att"), ("rush attempts", "nfl", "rush_att"), ("rush atts", "nfl", "rush_att"), ("rush att", "nfl", "rush_att"),
+    ("carries", "nfl", "rush_att"),
     ("passing yards", "nfl", "pass_yds"), ("pass yds", "nfl", "pass_yds"), ("pass yards", "nfl", "pass_yds"),
     ("rushing yards", "nfl", "rush_yds"), ("rush yds", "nfl", "rush_yds"), ("rush yards", "nfl", "rush_yds"),
     ("receiving yards", "nfl", "rec_yds"), ("rec yds", "nfl", "rec_yds"), ("rec yards", "nfl", "rec_yds"),
@@ -159,7 +163,7 @@ def parse(text: str, sport: str | None = None) -> dict:
         if key in ("hr",) and line is None:
             side, line = "over", 0.5
         if key == "atd" and re.search(r"\bpass(ing)?\s*(td|tds|touchdowns?)\b", t):
-            return dict(out, sport="nfl", error="Passing touchdowns aren't modeled (NFL props: passing, rushing and receiving yards, receptions, anytime TD).")
+            return dict(out, sport="nfl", error="Passing touchdowns aren't modeled (NFL props: passing, rushing and receiving yards, receptions, pass attempts, completions, rushing attempts, anytime TD).")
         prx = r"[\s+/&]*".join(map(re.escape, phrase.split()))
         name = re.sub(rf"(?i)\b({prx}|over|under|o|u|anytime|to score)\b", " ", raw)
         name = re.sub(r"(?i)\b[ou](?=\d)", " ", name)

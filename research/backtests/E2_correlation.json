@@ -1,0 +1,275 @@
+{
+ "pairs": {
+  "same player: receptions x receiving yards": {
+   "2022-23": {
+    "n": 2689,
+    "corr_z": 0.808,
+    "phi_over_median": 0.587,
+    "p_over_a": 0.444,
+    "p_over_b": 0.535,
+    "p_both_over": 0.383
+   },
+   "2024-25": {
+    "n": 2655,
+    "corr_z": 0.798,
+    "phi_over_median": 0.592,
+    "p_over_a": 0.43,
+    "p_over_b": 0.521,
+    "p_both_over": 0.37
+   },
+   "pooled": {
+    "n": 5344,
+    "corr_z": 0.803,
+    "phi_over_median": 0.59,
+    "p_over_a": 0.437,
+    "p_over_b": 0.528,
+    "p_both_over": 0.377
+   }
+  },
+  "QB pass yds x same-team receiver rec yds": {
+   "2022-23": {
+    "n": 2471,
+    "corr_z": 0.358,
+    "phi_over_median": 0.256,
+    "p_over_a": 0.53,
+    "p_over_b": 0.537,
+    "p_both_over": 0.348
+   },
+   "2024-25": {
+    "n": 2445,
+    "corr_z": 0.378,
+    "phi_over_median": 0.247,
+    "p_over_a": 0.503,
+    "p_over_b": 0.523,
+    "p_both_over": 0.325
+   },
+   "pooled": {
+    "n": 4916,
+    "corr_z": 0.368,
+    "phi_over_median": 0.252,
+    "p_over_a": 0.516,
+    "p_over_b": 0.53,
+    "p_both_over": 0.336
+   }
+  },
+  "QB pass yds x same-team receiver receptions": {
+   "2022-23": {
+    "n": 2471,
+    "corr_z": 0.291,
+    "phi_over_median": 0.21,
+    "p_over_a": 0.53,
+    "p_over_b": 0.445,
+    "p_both_over": 0.288
+   },
+   "2024-25": {
+    "n": 2445,
+    "corr_z": 0.299,
+    "phi_over_median": 0.201,
+    "p_over_a": 0.503,
+    "p_over_b": 0.434,
+    "p_both_over": 0.268
+   },
+   "pooled": {
+    "n": 4916,
+    "corr_z": 0.295,
+    "phi_over_median": 0.206,
+    "p_over_a": 0.516,
+    "p_over_b": 0.44,
+    "p_both_over": 0.278
+   }
+  },
+  "QB pass yds x same-team RB rush yds": {
+   "2022-23": {
+    "n": 1095,
+    "corr_z": -0.086,
+    "phi_over_median": -0.066,
+    "p_over_a": 0.532,
+    "p_over_b": 0.535,
+    "p_both_over": 0.268
+   },
+   "2024-25": {
+    "n": 1038,
+    "corr_z": -0.093,
+    "phi_over_median": -0.047,
+    "p_over_a": 0.507,
+    "p_over_b": 0.527,
+    "p_both_over": 0.255
+   },
+   "pooled": {
+    "n": 2133,
+    "corr_z": -0.089,
+    "phi_over_median": -0.057,
+    "p_over_a": 0.52,
+    "p_over_b": 0.531,
+    "p_both_over": 0.262
+   }
+  },
+  "two same-team receivers: rec yds x rec yds": {
+   "2022-23": {
+    "n": 3012,
+    "corr_z": -0.016,
+    "phi_over_median": -0.009,
+    "p_over_a": 0.511,
+    "p_over_b": 0.526,
+    "p_both_over": 0.266
+   },
+   "2024-25": {
+    "n": 2803,
+    "corr_z": -0.004,
+    "phi_over_median": -0.02,
+    "p_over_a": 0.489,
+    "p_over_b": 0.522,
+    "p_both_over": 0.25
+   },
+   "pooled": {
+    "n": 5815,
+    "corr_z": -0.01,
+    "phi_over_median": -0.014,
+    "p_over_a": 0.5,
+    "p_over_b": 0.524,
+    "p_both_over": 0.259
+   }
+  },
+  "QB pass yds x opposing QB pass yds": {
+   "2022-23": {
+    "n": 394,
+    "corr_z": 0.046,
+    "phi_over_median": 0.065,
+    "p_over_a": 0.536,
+    "p_over_b": 0.51,
+    "p_both_over": 0.289
+   },
+   "2024-25": {
+    "n": 396,
+    "corr_z": 0.155,
+    "phi_over_median": 0.087,
+    "p_over_a": 0.485,
+    "p_over_b": 0.518,
+    "p_both_over": 0.273
+   },
+   "pooled": {
+    "n": 790,
+    "corr_z": 0.097,
+    "phi_over_median": 0.075,
+    "p_over_a": 0.51,
+    "p_over_b": 0.514,
+    "p_both_over": 0.281
+   }
+  },
+  "RB rush yds x opposing QB pass yds": {
+   "2022-23": {
+    "n": 1093,
+    "corr_z": -0.036,
+    "phi_over_median": -0.037,
+    "p_over_a": 0.533,
+    "p_over_b": 0.51,
+    "p_both_over": 0.263
+   },
+   "2024-25": {
+    "n": 1026,
+    "corr_z": 0.011,
+    "phi_over_median": -0.006,
+    "p_over_a": 0.517,
+    "p_over_b": 0.495,
+    "p_both_over": 0.254
+   },
+   "pooled": {
+    "n": 2119,
+    "corr_z": -0.013,
+    "phi_over_median": -0.022,
+    "p_over_a": 0.525,
+    "p_over_b": 0.503,
+    "p_both_over": 0.259
+   }
+  },
+  "RB rush yds x same-team receiver rec yds": {
+   "2022-23": {
+    "n": 3204,
+    "corr_z": -0.008,
+    "phi_over_median": -0.003,
+    "p_over_a": 0.518,
+    "p_over_b": 0.539,
+    "p_both_over": 0.279
+   },
+   "2024-25": {
+    "n": 3046,
+    "corr_z": -0.063,
+    "phi_over_median": -0.028,
+    "p_over_a": 0.511,
+    "p_over_b": 0.523,
+    "p_both_over": 0.26
+   },
+   "pooled": {
+    "n": 6250,
+    "corr_z": -0.036,
+    "phi_over_median": -0.015,
+    "p_over_a": 0.515,
+    "p_over_b": 0.531,
+    "p_both_over": 0.27
+   }
+  }
+ },
+ "kelly_two_bets_at_-110": {
+  "p=0.55, phi=0.0": {
+   "single_kelly": 0.055,
+   "joint_kelly_per_bet": 0.0548,
+   "ratio": 0.996
+  },
+  "p=0.58, phi=0.0": {
+   "single_kelly": 0.118,
+   "joint_kelly_per_bet": 0.1164,
+   "ratio": 0.986
+  },
+  "p=0.55, phi=0.1": {
+   "single_kelly": 0.055,
+   "joint_kelly_per_bet": 0.0498,
+   "ratio": 0.905
+  },
+  "p=0.58, phi=0.1": {
+   "single_kelly": 0.118,
+   "joint_kelly_per_bet": 0.106,
+   "ratio": 0.898
+  },
+  "p=0.55, phi=0.2": {
+   "single_kelly": 0.055,
+   "joint_kelly_per_bet": 0.0457,
+   "ratio": 0.831
+  },
+  "p=0.58, phi=0.2": {
+   "single_kelly": 0.118,
+   "joint_kelly_per_bet": 0.0973,
+   "ratio": 0.825
+  },
+  "p=0.55, phi=0.3": {
+   "single_kelly": 0.055,
+   "joint_kelly_per_bet": 0.0422,
+   "ratio": 0.767
+  },
+  "p=0.58, phi=0.3": {
+   "single_kelly": 0.118,
+   "joint_kelly_per_bet": 0.09,
+   "ratio": 0.763
+  },
+  "p=0.55, phi=0.5": {
+   "single_kelly": 0.055,
+   "joint_kelly_per_bet": 0.0366,
+   "ratio": 0.665
+  },
+  "p=0.58, phi=0.5": {
+   "single_kelly": 0.118,
+   "joint_kelly_per_bet": 0.0782,
+   "ratio": 0.663
+  },
+  "p=0.55, phi=0.7": {
+   "single_kelly": 0.055,
+   "joint_kelly_per_bet": 0.0323,
+   "ratio": 0.587
+  },
+  "p=0.58, phi=0.7": {
+   "single_kelly": 0.118,
+   "joint_kelly_per_bet": 0.0692,
+   "ratio": 0.586
+  }
+ },
+ "note": "corr_z = correlation of normal-scored PIT residuals; phi = correlation of over-the-engine-median outcomes. Same direction means both overs (or both unders; the sign is the same)."
+}

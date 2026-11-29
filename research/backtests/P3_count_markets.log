@@ -1,1 +1,8 @@
 validated 2022
+validated 2023
+validated 2024
+validated 2025
+att   n   1734  Brier model 0.2239  naive 0.2531  coin 0.2500 | -2: 0.2167 vs 0.2376 | +2: 0.2174 vs 0.2581 | PIT outside 10-90: 0.172 | bias -1.414
+car   n   3731  Brier model 0.2384  naive 0.2466  coin 0.2500 | -2: 0.2245 vs 0.2368 | +2: 0.1922 vs 0.2022 | PIT outside 10-90: 0.154 | bias 0.007
+comp  n   1734  Brier model 0.2253  naive 0.2537  coin 0.2500 | -2: 0.2147 vs 0.2306 | +2: 0.2087 vs 0.2513 | PIT outside 10-90: 0.161 | bias -0.946
+tgt   n   8001  Brier model 0.2331  naive 0.2436  coin 0.2500 | -2: 0.2011 vs 0.2150 | +2: 0.1549 vs 0.1606 | PIT outside 10-90: 0.189 | bias 0.109

@@ -1,0 +1,91 @@
+{
+ "team_games": 2174,
+ "mean_pfr_rate": 0.209,
+ "mean_participation_rate": 0.2982,
+ "corr_team_game": 0.519,
+ "corr_season_to_date": 0.607,
+ "corr_by_season": {
+  "2022": 0.456,
+  "2023": 0.538,
+  "2024": 0.538,
+  "2025": 0.55
+ }
+}
+PASS  Opponent pressure rate, PFR weekly (free for 2026)           passyd  gain  +5.16 /  +2.19  b +0.357 / +0.526  n=1727
+fail  Opponent pressure rate, PFR weekly (free for 2026)           recyd   gain  -2.03 /  -2.93  b +0.238 / -0.622  n=7626
+fail  Opponent pressure rate, PFR weekly (free for 2026)           rec     gain  -0.98 /  -0.30  b +0.795 / +0.664  n=7626
+PASS  Opponent pressure rate, PFR, z-scored                        passyd  gain  +6.82 /  +3.60  b +0.400 / +0.557  n=1727
+PASS  Opponent pressure rate, participation (round 1, no 2026 data passyd  gain +15.50 / +18.42  b +0.870 / +0.809  n=1727
+live+pfr_pressure {
+ "test2024-2025": {
+  "gain_vs_live_only": 4.32,
+  "coefs": {
+   "f_blitz": 0.39,
+   "f_pa": 0.149,
+   "f_qbchg": -0.243,
+   "f_nohuddle_pre": -0.047,
+   "f_pfrpress": 0.337
+  },
+  "drop_one": {
+   "f_blitz": 12.48,
+   "f_pa": 3.71,
+   "f_qbchg": 7.38,
+   "f_nohuddle_pre": 5.83,
+   "f_pfrpress": 4.32
+  }
+ },
+ "test2022-2023": {
+  "gain_vs_live_only": 3.04,
+  "coefs": {
+   "f_blitz": 0.488,
+   "f_pa": 0.188,
+   "f_qbchg": -0.195,
+   "f_nohuddle_pre": -0.059,
+   "f_pfrpress": 0.437
+  },
+  "drop_one": {
+   "f_blitz": 10.87,
+   "f_pa": 4.46,
+   "f_qbchg": 12.16,
+   "f_nohuddle_pre": 1.96,
+   "f_pfrpress": 3.04
+  }
+ }
+}
+live+participation_pressure {
+ "test2024-2025": {
+  "gain_vs_live_only": 10.77,
+  "coefs": {
+   "f_blitz": 0.331,
+   "f_pa": 0.181,
+   "f_qbchg": -0.255,
+   "f_nohuddle_pre": -0.032,
+   "f_press": 0.88
+  },
+  "drop_one": {
+   "f_blitz": 6.85,
+   "f_pa": 3.35,
+   "f_qbchg": 9.25,
+   "f_nohuddle_pre": 4.26,
+   "f_press": 10.77
+  }
+ },
+ "test2022-2023": {
+  "gain_vs_live_only": 18.31,
+  "coefs": {
+   "f_blitz": 0.379,
+   "f_pa": 0.198,
+   "f_qbchg": -0.209,
+   "f_nohuddle_pre": -0.059,
+   "f_press": 0.696
+  },
+  "drop_one": {
+   "f_blitz": 7.44,
+   "f_pa": 4.84,
+   "f_qbchg": 11.9,
+   "f_nohuddle_pre": 1.76,
+   "f_press": 18.31
+  }
+ }
+}
+saved research/backtests/A2_pfr_pressure.json

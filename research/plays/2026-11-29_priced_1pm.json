@@ -2140,6 +2140,50 @@
   },
   {
    "player": "Samaje Perine",
+   "market": "rush_att",
+   "line": 7.5,
+   "system_name": "Samaje Perine over 7.5 rushing attempts",
+   "game": "NO @ CIN, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.4073,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 7.4,
+   "median": 5.0,
+   "p10": 1.0,
+   "p90": 17.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 40% vs season 36%",
+    "NO blitz rate 37% (league 28%)",
+    "CIN play-action rate 13% (league 22%)",
+    "CIN no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "CIN",
+   "pos": "RB",
+   "opp": "NO",
+   "quotes": [
+    {
+     "book": "unknown",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sportbotai.com/news/cincinnati-bengals-vs-new-orleans-saints-player-props-2026-11-29",
+     "source_published": "2026-11-29 (title date)",
+     "batch": "early"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "Samaje Perine",
    "market": "atd",
    "line": 0.5,
    "system_name": "Samaje Perine anytime TD",
@@ -2204,6 +2248,7 @@
    ],
    "notes": [
     "snap share last 2 100% vs season 96%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)",
@@ -2271,6 +2316,51 @@
     }
    },
    "edge_over": -0.1698
+  },
+  {
+   "player": "Jacoby Brissett",
+   "market": "pass_att",
+   "line": 35.5,
+   "system_name": "Jacoby Brissett over 35.5 pass attempts",
+   "game": "BAL @ HOU, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.2849,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 30.9,
+   "median": 30.0,
+   "p10": 20.0,
+   "p90": 43.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 100% vs season 96%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
+    "HOU blitz rate 24% (league 28%)",
+    "BAL play-action rate 26% (league 22%)",
+    "BAL no-huddle rate 3% (league 9%)"
+   ],
+   "weather": null,
+   "team": "BAL",
+   "pos": "QB",
+   "opp": "HOU",
+   "quotes": [
+    {
+     "book": "unknown",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.fantasyalarm.com/articles/nfl/props/nfl-sunday-week-12-best-player-prop-picks-odds-predictions-11-29/199401",
+     "source_published": "2026-11-29 (title date)",
+     "batch": "early"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
   },
   {
    "player": "C.J. Stroud",
@@ -2531,6 +2621,62 @@
   },
   {
    "player": "C.J. Stroud",
+   "market": "completions",
+   "line": 22.5,
+   "system_name": "C.J. Stroud over 22.5 completions",
+   "game": "BAL @ HOU, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.4172,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 21.6,
+   "median": 21.0,
+   "p10": 13.0,
+   "p90": 31.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 100% vs season 99%",
+    "BAL blitz rate 33% (league 28%)",
+    "HOU play-action rate 19% (league 22%)",
+    "HOU no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "HOU",
+   "pos": "QB",
+   "opp": "BAL",
+   "quotes": [
+    {
+     "book": "unknown",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://myinsideedge.com/nfl/week-12/ravens-at-texans-prediction-preview/",
+     "source_published": "not stated (Week 12 2026)",
+     "batch": "early"
+    },
+    {
+     "book": "unknown (Inside Edge)",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://myinsideedge.com/nfl/week-12/ravens-at-texans-prediction-preview/",
+     "source_published": "date not shown (Week 12 matchup report)",
+     "batch": "refresh"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "C.J. Stroud",
    "market": "rush_yds",
    "line": 11.5,
    "system_name": "C.J. Stroud over 11.5 rushing yards",
@@ -2612,6 +2758,7 @@
    ],
    "notes": [
     "snap share last 2 52% vs season 54%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)"
@@ -2803,6 +2950,7 @@
    ],
    "notes": [
     "snap share last 2 88% vs season 71%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)"
@@ -2970,6 +3118,7 @@
    ],
    "notes": [
     "snap share last 2 60% vs season 63%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)"
@@ -3319,6 +3468,50 @@
   },
   {
    "player": "David Montgomery",
+   "market": "rush_att",
+   "line": 13.5,
+   "system_name": "David Montgomery over 13.5 rushing attempts",
+   "game": "BAL @ HOU, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.4155,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 12.5,
+   "median": 12.0,
+   "p10": 5.0,
+   "p90": 21.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 44% vs season 51%",
+    "BAL blitz rate 33% (league 28%)",
+    "HOU play-action rate 19% (league 22%)",
+    "HOU no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "HOU",
+   "pos": "RB",
+   "opp": "BAL",
+   "quotes": [
+    {
+     "book": "unknown",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.pickswise.com/nfl/news/nfl-week-12-player-props-best-bets-for-sundays-games/",
+     "source_published": "not stated (Week 12 2026)",
+     "batch": "early"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
+  },
+  {
+   "player": "David Montgomery",
    "market": "atd",
    "line": 0.5,
    "system_name": "David Montgomery anytime TD",
@@ -3358,6 +3551,51 @@
      "kelly_full": 0.0
     }
    }
+  },
+  {
+   "player": "Woody Marks",
+   "market": "rush_att",
+   "line": 8.5,
+   "system_name": "Woody Marks over 8.5 rushing attempts",
+   "game": "BAL @ HOU, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.7864,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Woody Marks missed HOU's last game (week 11): check his status.",
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 13.6,
+   "median": 13.0,
+   "p10": 6.0,
+   "p90": 23.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 56% vs season 60%",
+    "BAL blitz rate 33% (league 28%)",
+    "HOU play-action rate 19% (league 22%)",
+    "HOU no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "HOU",
+   "pos": "RB",
+   "opp": "BAL",
+   "quotes": [
+    {
+     "book": "unknown",
+     "over_odds": "",
+     "under_odds": "",
+     "p_over_implied": null,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.pickswise.com/nfl/news/nfl-week-12-player-props-best-bets-for-sundays-games/",
+     "source_published": "not stated (Week 12 2026)",
+     "batch": "early"
+    }
+   ],
+   "fair_over": null,
+   "best": {}
   },
   {
    "player": "Woody Marks",
@@ -3583,6 +3821,7 @@
    "notes": [
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -3663,6 +3902,7 @@
    "notes": [
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -3720,6 +3960,7 @@
    "notes": [
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -3798,6 +4039,7 @@
    "notes": [
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -3855,6 +4097,7 @@
    "notes": [
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -3898,6 +4141,73 @@
      "p_model": 0.0127,
      "ev_per_unit": -0.9762,
      "kelly_full": 0.0
+    }
+   }
+  },
+  {
+   "player": "Anthony Richardson",
+   "market": "rush_att",
+   "line": 8.5,
+   "system_name": "Anthony Richardson over 8.5 rushing attempts",
+   "game": "NYG @ IND, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.0026,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 2.1,
+   "median": 2.0,
+   "p10": 0.0,
+   "p90": 4.0,
+   "adjustments": [],
+   "notes": [
+    "targets vacated 15% (Will Mallory)",
+    "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
+    "NYG blitz rate 39% (league 28%)",
+    "IND play-action rate 27% (league 22%)",
+    "IND no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "IND",
+   "pos": "QB",
+   "opp": "NYG",
+   "quotes": [
+    {
+     "book": "FanDuel",
+     "over_odds": "",
+     "under_odds": "-125",
+     "p_over_implied": null,
+     "p_under_implied": 0.5555555555555556,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dimers.com/nfl/news/nfl-player-props-11-29-2026-ac",
+     "source_published": "updated 2026-11-29 12:56 AM ET",
+     "batch": "early"
+    },
+    {
+     "book": "FanDuel",
+     "over_odds": "",
+     "under_odds": "-125",
+     "p_over_implied": null,
+     "p_under_implied": 0.5555555555555556,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.dimers.com/nfl/news/nfl-player-props-11-29-2026-ac",
+     "source_published": "2026-11-29",
+     "batch": "refresh"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "under": {
+     "odds": "-125",
+     "book": "FanDuel",
+     "decimal": 1.8,
+     "p_model": 0.9974,
+     "ev_per_unit": 0.7954,
+     "kelly_full": 0.9942
     }
    }
   },
@@ -4196,6 +4506,7 @@
     "snap share last 2 68% vs season 75%",
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -4857,6 +5168,7 @@
     "snap share last 2 81% vs season 86%",
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -4924,6 +5236,7 @@
     "snap share last 2 33% vs season 25%",
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -6158,6 +6471,7 @@
    "notes": [
     "targets vacated 16% (De'Von Achane)",
     "carries vacated 47% (De'Von Achane)",
+    "QB quality: Kyle McCord -0.19 EPA/dropback vs -0.03 for MIA's earlier starters this season",
     "NYJ blitz rate 37% (league 28%)",
     "MIA play-action rate 23% (league 22%)",
     "MIA no-huddle rate 3% (league 9%)"
@@ -6410,6 +6724,7 @@
     "snap share last 2 72% vs season 61%",
     "targets vacated 16% (De'Von Achane)",
     "carries vacated 47% (De'Von Achane)",
+    "QB quality: Kyle McCord -0.19 EPA/dropback vs -0.03 for MIA's earlier starters this season",
     "NYJ blitz rate 37% (league 28%)",
     "MIA play-action rate 23% (league 22%)",
     "MIA no-huddle rate 3% (league 9%)"
@@ -7167,6 +7482,7 @@
    "notes": [
     "snap share last 2 95% vs season 98%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)",
@@ -7239,6 +7555,7 @@
    "notes": [
     "snap share last 2 95% vs season 98%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)",
@@ -7611,6 +7928,7 @@
    "notes": [
     "snap share last 2 86% vs season 84%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -7713,6 +8031,7 @@
    "notes": [
     "snap share last 2 86% vs season 84%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -8328,6 +8647,7 @@
    "notes": [
     "snap share last 2 41% vs season 55%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -8415,6 +8735,130 @@
   },
   {
    "player": "Joe Burrow",
+   "market": "completions",
+   "line": 26.5,
+   "system_name": "Joe Burrow over 26.5 completions",
+   "game": "NO @ CIN, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.439,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 25.9,
+   "median": 25.0,
+   "p10": 16.0,
+   "p90": 36.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 98% vs season 99%",
+    "NO blitz rate 37% (league 28%)",
+    "CIN play-action rate 13% (league 22%)",
+    "CIN no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "CIN",
+   "pos": "QB",
+   "opp": "NO",
+   "quotes": [
+    {
+     "book": "consensus (BettingPros)",
+     "over_odds": "-114",
+     "under_odds": "-114",
+     "p_over_implied": 0.5327102803738317,
+     "p_under_implied": 0.5327102803738317,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://www.bettingpros.com/nfl/props/joe-burrow/passing-completions/",
+     "source_published": "pre-game snapshot, Nov 27-29, 2026",
+     "batch": "refresh"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-114",
+     "book": "consensus (BettingPros)",
+     "decimal": 1.8772,
+     "p_model": 0.439,
+     "ev_per_unit": -0.1759,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-114",
+     "book": "consensus (BettingPros)",
+     "decimal": 1.8772,
+     "p_model": 0.561,
+     "ev_per_unit": 0.0531,
+     "kelly_full": 0.0605
+    }
+   },
+   "edge_over": -0.061
+  },
+  {
+   "player": "Joe Burrow",
+   "market": "pass_att",
+   "line": 37.5,
+   "system_name": "Joe Burrow over 37.5 pass attempts",
+   "game": "NO @ CIN, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.4291,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 36.4,
+   "median": 36.0,
+   "p10": 24.0,
+   "p90": 50.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 98% vs season 99%",
+    "NO blitz rate 37% (league 28%)",
+    "CIN play-action rate 13% (league 22%)",
+    "CIN no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "CIN",
+   "pos": "QB",
+   "opp": "NO",
+   "quotes": [
+    {
+     "book": "consensus (BettingPros)",
+     "over_odds": "-114",
+     "under_odds": "-114",
+     "p_over_implied": 0.5327102803738317,
+     "p_under_implied": 0.5327102803738317,
+     "fair_over_power": 0.5,
+     "fair_over_mult": 0.5,
+     "source_url": "https://www.bettingpros.com/nfl/props/joe-burrow/passing-completions/",
+     "source_published": "pre-game snapshot, Nov 27-29, 2026",
+     "batch": "refresh"
+    }
+   ],
+   "fair_over": 0.5,
+   "best": {
+    "over": {
+     "odds": "-114",
+     "book": "consensus (BettingPros)",
+     "decimal": 1.8772,
+     "p_model": 0.4291,
+     "ev_per_unit": -0.1944,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "-114",
+     "book": "consensus (BettingPros)",
+     "decimal": 1.8772,
+     "p_model": 0.5709,
+     "ev_per_unit": 0.0716,
+     "kelly_full": 0.0816
+    }
+   },
+   "edge_over": -0.0709
+  },
+  {
+   "player": "Joe Burrow",
    "market": "rush_yds",
    "line": 6.5,
    "system_name": "Joe Burrow over 6.5 rushing yards",
@@ -8478,6 +8922,68 @@
     }
    },
    "edge_over": 0.0659
+  },
+  {
+   "player": "Joe Burrow",
+   "market": "rush_att",
+   "line": 2.5,
+   "system_name": "Joe Burrow over 2.5 rushing attempts",
+   "game": "NO @ CIN, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.5369,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 2.9,
+   "median": 3.0,
+   "p10": 1.0,
+   "p90": 6.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 98% vs season 99%",
+    "NO blitz rate 37% (league 28%)",
+    "CIN play-action rate 13% (league 22%)",
+    "CIN no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "CIN",
+   "pos": "QB",
+   "opp": "NO",
+   "quotes": [
+    {
+     "book": "consensus (BettingPros)",
+     "over_odds": "+107",
+     "under_odds": "-132",
+     "p_over_implied": 0.4830917874396135,
+     "p_under_implied": 0.5689655172413793,
+     "fair_over_power": 0.456,
+     "fair_over_mult": 0.4592,
+     "source_url": "https://www.bettingpros.com/nfl/props/joe-burrow/passing-completions/",
+     "source_published": "pre-game snapshot, Nov 27-29, 2026",
+     "batch": "refresh"
+    }
+   ],
+   "fair_over": 0.456,
+   "best": {
+    "over": {
+     "odds": "+107",
+     "book": "consensus (BettingPros)",
+     "decimal": 2.07,
+     "p_model": 0.5369,
+     "ev_per_unit": 0.1114,
+     "kelly_full": 0.1041
+    },
+    "under": {
+     "odds": "-132",
+     "book": "consensus (BettingPros)",
+     "decimal": 1.7576,
+     "p_model": 0.4631,
+     "ev_per_unit": -0.1861,
+     "kelly_full": 0.0
+    }
+   },
+   "edge_over": 0.0809
   },
   {
    "player": "Chase Brown",
@@ -8805,6 +9311,59 @@
    }
   },
   {
+   "player": "C.J. Stroud",
+   "market": "pass_att",
+   "line": 32.5,
+   "system_name": "C.J. Stroud over 32.5 pass attempts",
+   "game": "BAL @ HOU, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.5171,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 33.7,
+   "median": 33.0,
+   "p10": 22.0,
+   "p90": 46.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 100% vs season 99%",
+    "BAL blitz rate 33% (league 28%)",
+    "HOU play-action rate 19% (league 22%)",
+    "HOU no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "HOU",
+   "pos": "QB",
+   "opp": "BAL",
+   "quotes": [
+    {
+     "book": "Novig",
+     "over_odds": "-127",
+     "under_odds": "",
+     "p_over_implied": 0.5594713656387665,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sportsbettingdime.com/news/nfl/ravens-vs-texans-touchdown-scorer-picks-player-props/",
+     "source_published": "odds as of Nov 28, 2026",
+     "batch": "refresh"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-127",
+     "book": "Novig",
+     "decimal": 1.7874,
+     "p_model": 0.5171,
+     "ev_per_unit": -0.0757,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
    "player": "Derrick Henry",
    "market": "rec",
    "line": 1.5,
@@ -8826,6 +9385,7 @@
    ],
    "notes": [
     "snap share last 2 52% vs season 54%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)"
@@ -8883,6 +9443,7 @@
    ],
    "notes": [
     "snap share last 2 52% vs season 46%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)"
@@ -9102,6 +9663,7 @@
    ],
    "notes": [
     "snap share last 2 88% vs season 71%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)"
@@ -9158,6 +9720,7 @@
    ],
    "notes": [
     "snap share last 2 88% vs season 71%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)"
@@ -9214,6 +9777,7 @@
    ],
    "notes": [
     "snap share last 2 60% vs season 63%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)"
@@ -9740,6 +10304,7 @@
    "notes": [
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -9797,6 +10362,7 @@
    "notes": [
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -9847,6 +10413,7 @@
     "snap share last 2 68% vs season 75%",
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -10041,6 +10608,61 @@
    ],
    "fair_over": null,
    "best": {}
+  },
+  {
+   "player": "Trevor Lawrence",
+   "market": "pass_att",
+   "line": 29.5,
+   "system_name": "Trevor Lawrence over 29.5 pass attempts",
+   "game": "TEN @ JAX, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.6315,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 33.3,
+   "median": 33.0,
+   "p10": 22.0,
+   "p90": 46.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 100% vs season 96%",
+    "targets vacated 26% (Parker Washington)",
+    "carries vacated 56% (Bhayshul Tuten)",
+    "TEN blitz rate 26% (league 28%)",
+    "JAX play-action rate 24% (league 22%)",
+    "JAX no-huddle rate 4% (league 9%)"
+   ],
+   "weather": null,
+   "team": "JAX",
+   "pos": "QB",
+   "opp": "TEN",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "-127",
+     "under_odds": "",
+     "p_over_implied": 0.5594713656387665,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://www.sportsbettingdime.com/news/nfl/titans-vs-jaguars-player-prop-picks-predictions/",
+     "source_published": "Nov 29, 2026 article (odds as of Nov 28)",
+     "batch": "refresh"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-127",
+     "book": "BetMGM",
+     "decimal": 1.7874,
+     "p_model": 0.6315,
+     "ev_per_unit": 0.1288,
+     "kelly_full": 0.1636
+    }
+   }
   },
   {
    "player": "Chris Rodriguez",
@@ -10714,6 +11336,7 @@
    "notes": [
     "targets vacated 16% (De'Von Achane)",
     "carries vacated 47% (De'Von Achane)",
+    "QB quality: Kyle McCord -0.19 EPA/dropback vs -0.03 for MIA's earlier starters this season",
     "NYJ blitz rate 37% (league 28%)",
     "MIA play-action rate 23% (league 22%)",
     "MIA no-huddle rate 3% (league 9%)"
@@ -10794,6 +11417,7 @@
    "notes": [
     "targets vacated 16% (De'Von Achane)",
     "carries vacated 47% (De'Von Achane)",
+    "QB quality: Kyle McCord -0.19 EPA/dropback vs -0.03 for MIA's earlier starters this season",
     "NYJ blitz rate 37% (league 28%)",
     "MIA play-action rate 23% (league 22%)",
     "MIA no-huddle rate 3% (league 9%)"
@@ -10977,6 +11601,7 @@
     "snap share last 2 72% vs season 61%",
     "targets vacated 16% (De'Von Achane)",
     "carries vacated 47% (De'Von Achane)",
+    "QB quality: Kyle McCord -0.19 EPA/dropback vs -0.03 for MIA's earlier starters this season",
     "NYJ blitz rate 37% (league 28%)",
     "MIA play-action rate 23% (league 22%)",
     "MIA no-huddle rate 3% (league 9%)"
@@ -11012,6 +11637,62 @@
    }
   },
   {
+   "player": "Ollie Gordon",
+   "market": "rush_att",
+   "line": 15.5,
+   "system_name": "Ollie Gordon II over 15.5 rushing attempts",
+   "game": "NYJ @ MIA, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.3013,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 12.5,
+   "median": 12.0,
+   "p10": 5.0,
+   "p90": 21.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 72% vs season 61%",
+    "targets vacated 16% (De'Von Achane)",
+    "carries vacated 47% (De'Von Achane)",
+    "QB quality: Kyle McCord -0.19 EPA/dropback vs -0.03 for MIA's earlier starters this season",
+    "NYJ blitz rate 37% (league 28%)",
+    "MIA play-action rate 23% (league 22%)",
+    "MIA no-huddle rate 3% (league 9%)"
+   ],
+   "weather": null,
+   "team": "MIA",
+   "pos": "RB",
+   "opp": "NYJ",
+   "quotes": [
+    {
+     "book": "DraftKings (16+ attempts)",
+     "over_odds": "-134",
+     "under_odds": "",
+     "p_over_implied": 0.5726495726495726,
+     "p_under_implied": null,
+     "fair_over_power": null,
+     "fair_over_mult": null,
+     "source_url": "https://fantraxhq.com/2026-week-12-nfl-draftkings-player-props/",
+     "source_published": "date not shown (Week 12)",
+     "batch": "refresh"
+    }
+   ],
+   "fair_over": null,
+   "best": {
+    "over": {
+     "odds": "-134",
+     "book": "DraftKings (16+ attempts)",
+     "decimal": 1.7463,
+     "p_model": 0.3013,
+     "ev_per_unit": -0.4739,
+     "kelly_full": 0.0
+    }
+   }
+  },
+  {
    "player": "Caleb Douglas",
    "market": "rec_yds",
    "line": 44.5,
@@ -11035,6 +11716,7 @@
     "snap share last 2 80% vs season 81%",
     "targets vacated 16% (De'Von Achane)",
     "carries vacated 47% (De'Von Achane)",
+    "QB quality: Kyle McCord -0.19 EPA/dropback vs -0.03 for MIA's earlier starters this season",
     "NYJ blitz rate 37% (league 28%)",
     "MIA play-action rate 23% (league 22%)",
     "MIA no-huddle rate 3% (league 9%)"
@@ -11093,6 +11775,7 @@
     "snap share last 2 87% vs season 83%",
     "targets vacated 16% (De'Von Achane)",
     "carries vacated 47% (De'Von Achane)",
+    "QB quality: Kyle McCord -0.19 EPA/dropback vs -0.03 for MIA's earlier starters this season",
     "NYJ blitz rate 37% (league 28%)",
     "MIA play-action rate 23% (league 22%)",
     "MIA no-huddle rate 3% (league 9%)"
@@ -11400,6 +12083,7 @@
    "notes": [
     "snap share last 2 86% vs season 84%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -11457,6 +12141,7 @@
    "notes": [
     "snap share last 2 86% vs season 84%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -11505,6 +12190,7 @@
    "notes": [
     "snap share last 2 86% vs season 84%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -11574,6 +12260,7 @@
    "notes": [
     "snap share last 2 66% vs season 66%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -11683,6 +12370,7 @@
    "notes": [
     "snap share last 2 48% vs season 47%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -11750,6 +12438,7 @@
    "notes": [
     "snap share last 2 48% vs season 47%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -11794,6 +12483,70 @@
    "edge_over": -0.0865
   },
   {
+   "player": "Jordan Mason",
+   "market": "rush_att",
+   "line": 13.5,
+   "system_name": "Jordan Mason over 13.5 rushing attempts",
+   "game": "ATL @ MIN, Sun Nov 29 13:00 ET (Week 12)",
+   "p_over": 0.3717,
+   "p_push": 0.0,
+   "fails": [],
+   "warns": [
+    "Check the final injury report (Friday) and inactives (90 min before kickoff)."
+   ],
+   "mean": 11.9,
+   "median": 11.0,
+   "p10": 5.0,
+   "p90": 20.0,
+   "adjustments": [],
+   "notes": [
+    "snap share last 2 48% vs season 47%",
+    "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
+    "ATL blitz rate 26% (league 28%)",
+    "MIN play-action rate 31% (league 22%)",
+    "MIN no-huddle rate 6% (league 9%)"
+   ],
+   "weather": null,
+   "team": "MIN",
+   "pos": "RB",
+   "opp": "ATL",
+   "quotes": [
+    {
+     "book": "BetMGM",
+     "over_odds": "-133",
+     "under_odds": "+100",
+     "p_over_implied": 0.5708154506437768,
+     "p_under_implied": 0.5,
+     "fair_over_power": 0.5367,
+     "fair_over_mult": 0.5331,
+     "source_url": "https://www.sportsbettingdime.com/news/nfl/expert-picks-td-bets-injuries-falcons-vs-vikings-nov-29/",
+     "source_published": "Nov 2026 (game article for Nov 29)",
+     "batch": "refresh"
+    }
+   ],
+   "fair_over": 0.5367,
+   "best": {
+    "over": {
+     "odds": "-133",
+     "book": "BetMGM",
+     "decimal": 1.7519,
+     "p_model": 0.3717,
+     "ev_per_unit": -0.3488,
+     "kelly_full": 0.0
+    },
+    "under": {
+     "odds": "+100",
+     "book": "BetMGM",
+     "decimal": 2.0,
+     "p_model": 0.6283,
+     "ev_per_unit": 0.2566,
+     "kelly_full": 0.2566
+    }
+   },
+   "edge_over": -0.165
+  },
+  {
    "player": "Aaron Jones",
    "market": "rush_yds",
    "line": 35.5,
@@ -11817,6 +12570,7 @@
    "notes": [
     "snap share last 2 41% vs season 55%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -11851,42 +12605,6 @@
    "why": "market not modeled"
   },
   {
-   "player": "Samaje Perine",
-   "market": "rush_att",
-   "line": 7.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "Jacoby Brissett",
-   "market": "pass_att",
-   "line": 35.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "C.J. Stroud",
-   "market": "completions",
-   "line": 22.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "David Montgomery",
-   "market": "rush_att",
-   "line": 13.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "Woody Marks",
-   "market": "rush_att",
-   "line": 8.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "Anthony Richardson Sr.",
-   "market": "rush_att",
-   "line": 8.5,
-   "why": "market not modeled"
-  },
-  {
    "player": "Cam Skattebo",
    "market": "other",
    "line": 90.5,
@@ -11906,25 +12624,7 @@
   },
   {
    "player": "Joe Burrow",
-   "market": "completions",
-   "line": 26.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "Joe Burrow",
-   "market": "pass_att",
-   "line": 37.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "Joe Burrow",
    "market": "pass_td",
-   "line": 2.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "Joe Burrow",
-   "market": "rush_att",
    "line": 2.5,
    "why": "market not modeled"
   },
@@ -11935,33 +12635,9 @@
    "why": "market not modeled"
   },
   {
-   "player": "C.J. Stroud",
-   "market": "pass_att",
-   "line": 32.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "C.J. Stroud",
-   "market": "completions",
-   "line": 22.5,
-   "why": "market not modeled"
-  },
-  {
    "player": "Anthony Richardson",
    "market": "pass_td",
    "line": 0.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "Anthony Richardson",
-   "market": "rush_att",
-   "line": 8.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "Trevor Lawrence",
-   "market": "pass_att",
-   "line": 29.5,
    "why": "market not modeled"
   },
   {
@@ -11974,12 +12650,6 @@
    "player": "Kyle McCord",
    "market": "pass_td",
    "line": 0.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "Ollie Gordon II",
-   "market": "rush_att",
-   "line": 15.5,
    "why": "market not modeled"
   },
   {
@@ -12004,12 +12674,6 @@
    "player": "Bijan Robinson",
    "market": "other",
    "line": 101.5,
-   "why": "market not modeled"
-  },
-  {
-   "player": "Jordan Mason",
-   "market": "rush_att",
-   "line": 13.5,
    "why": "market not modeled"
   }
  ]

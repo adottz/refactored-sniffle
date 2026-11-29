@@ -37,6 +37,7 @@
    "notes": [
     "snap share last 2 42% vs season 52%",
     "QB change: Mac Jones starts after Brock Purdy started last game",
+    "QB quality: Mac Jones +0.02 EPA/dropback vs +0.18 for SF's earlier starters this season",
     "SEA blitz rate 24% (league 28%)",
     "SF play-action rate 23% (league 22%)",
     "SF no-huddle rate 3% (league 9%)"
@@ -77,6 +78,7 @@
    "notes": [
     "snap share last 2 84% vs season 79%",
     "QB change: Mac Jones starts after Brock Purdy started last game",
+    "QB quality: Mac Jones +0.02 EPA/dropback vs +0.18 for SF's earlier starters this season",
     "SEA blitz rate 24% (league 28%)",
     "SF play-action rate 23% (league 22%)",
     "SF no-huddle rate 3% (league 9%)"
@@ -159,6 +161,7 @@
    "median": 168.0,
    "notes": [
     "QB change: DJ Uiagalelei starts after Justin Herbert started last game",
+    "QB quality: DJ Uiagalelei -0.09 EPA/dropback vs -0.02 for LAC's earlier starters this season",
     "NE blitz rate 35% (league 28%)",
     "LAC play-action rate 25% (league 22%)",
     "LAC no-huddle rate 5% (league 9%)"
@@ -244,6 +247,7 @@
    "notes": [
     "snap share last 2 62% vs season 68%",
     "QB change: Mac Jones starts after Brock Purdy started last game",
+    "QB quality: Mac Jones +0.02 EPA/dropback vs +0.18 for SF's earlier starters this season",
     "SEA blitz rate 24% (league 28%)",
     "SF play-action rate 23% (league 22%)",
     "SF no-huddle rate 3% (league 9%)"
@@ -284,6 +288,7 @@
    "median": 184.0,
    "notes": [
     "snap share last 2 100% vs season 98%",
+    "QB quality: Baker Mayfield +0.02 EPA/dropback vs -0.01 for TB's earlier starters this season",
     "CAR blitz rate 31% (league 28%)",
     "TB play-action rate 20% (league 22%)",
     "TB no-huddle rate 7% (league 9%)",
@@ -327,6 +332,7 @@
    "notes": [
     "snap share last 2 77% vs season 80%",
     "QB change: DJ Uiagalelei starts after Justin Herbert started last game",
+    "QB quality: DJ Uiagalelei -0.09 EPA/dropback vs -0.02 for LAC's earlier starters this season",
     "NE blitz rate 35% (league 28%)",
     "LAC play-action rate 25% (league 22%)",
     "LAC no-huddle rate 5% (league 9%)"
@@ -451,6 +457,7 @@
    "notes": [
     "snap share last 2 84% vs season 57%",
     "QB change: DJ Uiagalelei starts after Justin Herbert started last game",
+    "QB quality: DJ Uiagalelei -0.09 EPA/dropback vs -0.02 for LAC's earlier starters this season",
     "NE blitz rate 35% (league 28%)",
     "LAC play-action rate 25% (league 22%)",
     "LAC no-huddle rate 5% (league 9%)"
@@ -491,6 +498,7 @@
    "notes": [
     "snap share last 2 62% vs season 68%",
     "QB change: Mac Jones starts after Brock Purdy started last game",
+    "QB quality: Mac Jones +0.02 EPA/dropback vs +0.18 for SF's earlier starters this season",
     "SEA blitz rate 24% (league 28%)",
     "SF play-action rate 23% (league 22%)",
     "SF no-huddle rate 3% (league 9%)"
@@ -693,6 +701,7 @@
    "notes": [
     "snap share last 2 34% vs season 31%",
     "QB change: DJ Uiagalelei starts after Justin Herbert started last game",
+    "QB quality: DJ Uiagalelei -0.09 EPA/dropback vs -0.02 for LAC's earlier starters this season",
     "NE blitz rate 35% (league 28%)",
     "LAC play-action rate 25% (league 22%)",
     "LAC no-huddle rate 5% (league 9%)"

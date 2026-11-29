@@ -25,7 +25,8 @@ from pickcheck.common import OVERRIDES, norm_name  # noqa: E402
 from pickcheck.nfl import props as FP  # noqa: E402
 
 SUFFIX = re.compile(r"\s+(jr\.?|sr\.?|ii|iii|iv)$", re.I)     # the TD tables don't carry name suffixes
-MARKET = {"pass_yds": "pass_yds", "rush_yds": "rush_yds", "rec_yds": "rec_yds", "receptions": "rec", "anytime_td": "atd"}
+MARKET = {"pass_yds": "pass_yds", "rush_yds": "rush_yds", "rec_yds": "rec_yds", "receptions": "rec", "anytime_td": "atd",
+          "pass_att": "pass_att", "completions": "completions", "rush_att": "rush_att"}     # count markets added Nov 29 (Phase 3)
 
 
 def american_to_prob(s):

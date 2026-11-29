@@ -37,6 +37,7 @@
    "notes": [
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -77,6 +78,7 @@
    "notes": [
     "snap share last 2 86% vs season 84%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -116,6 +118,7 @@
    "median": 199.0,
    "notes": [
     "snap share last 2 100% vs season 96%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)",
@@ -127,6 +130,44 @@
     "f_qbchg x1.000",
     "f_nohuddle_pre x1.014"
    ],
+   "fails": [],
+   "current_line": true
+  },
+  {
+   "name": "Jordan Mason under 13.5 rushing attempts",
+   "player": "Jordan Mason",
+   "team": "MIN",
+   "opp": "ATL",
+   "game": "ATL @ MIN, Sun Nov 29 13:00 ET (Week 12)",
+   "market": "rush_att",
+   "line": 13.5,
+   "side": "under",
+   "batch": "refresh",
+   "best_odds": "+100",
+   "book": "BetMGM",
+   "captured": "Nov 2026 (game article for Nov 29)",
+   "p_model": 0.628,
+   "p_fair": 0.463,
+   "edge": 0.165,
+   "p_blend": 0.547,
+   "ev_model": 0.257,
+   "ev_blend": 0.094,
+   "kelly_q": 0.0235,
+   "stake": 1.0,
+   "warn": true,
+   "play": false,
+   "owner_verdict": "YES",
+   "mean": 11.9,
+   "median": 11.0,
+   "notes": [
+    "snap share last 2 48% vs season 47%",
+    "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
+    "ATL blitz rate 26% (league 28%)",
+    "MIN play-action rate 31% (league 22%)",
+    "MIN no-huddle rate 6% (league 9%)"
+   ],
+   "adjustments": [],
    "fails": [],
    "current_line": true
   },
@@ -245,6 +286,7 @@
    "notes": [
     "snap share last 2 66% vs season 66%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -409,6 +451,7 @@
    "notes": [
     "snap share last 2 48% vs season 47%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -418,6 +461,42 @@
     "f_vac_car x1.000",
     "f_bye x1.000"
    ],
+   "fails": [],
+   "current_line": true
+  },
+  {
+   "name": "Joe Burrow over 2.5 rushing attempts",
+   "player": "Joe Burrow",
+   "team": "CIN",
+   "opp": "NO",
+   "game": "NO @ CIN, Sun Nov 29 13:00 ET (Week 12)",
+   "market": "rush_att",
+   "line": 2.5,
+   "side": "over",
+   "batch": "refresh",
+   "best_odds": "+107",
+   "book": "consensus (BettingPros)",
+   "captured": "pre-game snapshot, Nov 27-29, 2026",
+   "p_model": 0.537,
+   "p_fair": 0.456,
+   "edge": 0.081,
+   "p_blend": 0.496,
+   "ev_model": 0.111,
+   "ev_blend": 0.028,
+   "kelly_q": 0.0064,
+   "stake": 0.64,
+   "warn": false,
+   "play": false,
+   "owner_verdict": "NO",
+   "mean": 2.9,
+   "median": 3.0,
+   "notes": [
+    "snap share last 2 98% vs season 99%",
+    "NO blitz rate 37% (league 28%)",
+    "CIN play-action rate 13% (league 22%)",
+    "CIN no-huddle rate 4% (league 9%)"
+   ],
+   "adjustments": [],
    "fails": [],
    "current_line": true
   },
@@ -531,6 +610,7 @@
    "notes": [
     "snap share last 2 48% vs season 47%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -572,6 +652,7 @@
    "notes": [
     "snap share last 2 41% vs season 55%",
     "targets vacated 20% (Jordan Addison)",
+    "QB quality: Kirk Cousins +0.05 EPA/dropback vs +0.01 for MIN's earlier starters this season",
     "ATL blitz rate 26% (league 28%)",
     "MIN play-action rate 31% (league 22%)",
     "MIN no-huddle rate 6% (league 9%)"
@@ -696,6 +777,7 @@
     "snap share last 2 68% vs season 75%",
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -788,6 +870,42 @@
    "current_line": true
   },
   {
+   "name": "Joe Burrow under 37.5 pass attempts",
+   "player": "Joe Burrow",
+   "team": "CIN",
+   "opp": "NO",
+   "game": "NO @ CIN, Sun Nov 29 13:00 ET (Week 12)",
+   "market": "pass_att",
+   "line": 37.5,
+   "side": "under",
+   "batch": "refresh",
+   "best_odds": "-114",
+   "book": "consensus (BettingPros)",
+   "captured": "pre-game snapshot, Nov 27-29, 2026",
+   "p_model": 0.571,
+   "p_fair": 0.5,
+   "edge": 0.071,
+   "p_blend": 0.536,
+   "ev_model": 0.072,
+   "ev_blend": 0.005,
+   "kelly_q": 0.0016,
+   "stake": 0.16,
+   "warn": false,
+   "play": false,
+   "owner_verdict": "NO",
+   "mean": 36.4,
+   "median": 36.0,
+   "notes": [
+    "snap share last 2 98% vs season 99%",
+    "NO blitz rate 37% (league 28%)",
+    "CIN play-action rate 13% (league 22%)",
+    "CIN no-huddle rate 4% (league 9%)"
+   ],
+   "adjustments": [],
+   "fails": [],
+   "current_line": true
+  },
+  {
    "name": "Ollie Gordon II under 68.5 rushing yards",
    "player": "Ollie Gordon",
    "team": "MIA",
@@ -817,6 +935,7 @@
     "snap share last 2 72% vs season 61%",
     "targets vacated 16% (De'Von Achane)",
     "carries vacated 47% (De'Von Achane)",
+    "QB quality: Kyle McCord -0.19 EPA/dropback vs -0.03 for MIA's earlier starters this season",
     "NYJ blitz rate 37% (league 28%)",
     "MIA play-action rate 23% (league 22%)",
     "MIA no-huddle rate 3% (league 9%)"
@@ -866,6 +985,42 @@
     "f_vac_car x1.000",
     "f_bye x1.000"
    ],
+   "fails": [],
+   "current_line": true
+  },
+  {
+   "name": "Joe Burrow under 26.5 completions",
+   "player": "Joe Burrow",
+   "team": "CIN",
+   "opp": "NO",
+   "game": "NO @ CIN, Sun Nov 29 13:00 ET (Week 12)",
+   "market": "completions",
+   "line": 26.5,
+   "side": "under",
+   "batch": "refresh",
+   "best_odds": "-114",
+   "book": "consensus (BettingPros)",
+   "captured": "pre-game snapshot, Nov 27-29, 2026",
+   "p_model": 0.561,
+   "p_fair": 0.5,
+   "edge": 0.061,
+   "p_blend": 0.531,
+   "ev_model": 0.053,
+   "ev_blend": -0.004,
+   "kelly_q": 0.0,
+   "stake": 0.0,
+   "warn": false,
+   "play": false,
+   "owner_verdict": "NO",
+   "mean": 25.9,
+   "median": 25.0,
+   "notes": [
+    "snap share last 2 98% vs season 99%",
+    "NO blitz rate 37% (league 28%)",
+    "CIN play-action rate 13% (league 22%)",
+    "CIN no-huddle rate 4% (league 9%)"
+   ],
+   "adjustments": [],
    "fails": [],
    "current_line": true
   },
@@ -979,6 +1134,7 @@
    "median": 69.0,
    "notes": [
     "snap share last 2 88% vs season 71%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)"
@@ -1019,6 +1175,7 @@
    "notes": [
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"
@@ -1142,6 +1299,7 @@
    "notes": [
     "targets vacated 16% (De'Von Achane)",
     "carries vacated 47% (De'Von Achane)",
+    "QB quality: Kyle McCord -0.19 EPA/dropback vs -0.03 for MIA's earlier starters this season",
     "NYJ blitz rate 37% (league 28%)",
     "MIA play-action rate 23% (league 22%)",
     "MIA no-huddle rate 3% (league 9%)"
@@ -1224,6 +1382,7 @@
    "median": 58.0,
    "notes": [
     "snap share last 2 52% vs season 54%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)"
@@ -1347,6 +1506,7 @@
    "median": 25.0,
    "notes": [
     "snap share last 2 60% vs season 63%",
+    "QB quality: Jacoby Brissett -0.03 EPA/dropback vs +0.04 for BAL's earlier starters this season",
     "HOU blitz rate 24% (league 28%)",
     "BAL play-action rate 26% (league 22%)",
     "BAL no-huddle rate 3% (league 9%)"
@@ -1388,6 +1548,7 @@
     "snap share last 2 81% vs season 86%",
     "targets vacated 15% (Will Mallory)",
     "QB change: Anthony Richardson starts after Daniel Jones started last game",
+    "QB quality: Anthony Richardson -0.11 EPA/dropback vs -0.07 for IND's earlier starters this season",
     "NYG blitz rate 39% (league 28%)",
     "IND play-action rate 27% (league 22%)",
     "IND no-huddle rate 4% (league 9%)"

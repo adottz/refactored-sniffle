@@ -17,8 +17,10 @@ from . import yards as Y
 from . import weather as WX
 
 DATA = str(path("nfl", "x").parent)
-MK = {"rec_yds": "recyd", "rec": "rec", "rush_yds": "rushyd", "pass_yds": "passyd"}
-LABEL = {"recyd": "receiving yards", "rec": "receptions", "rushyd": "rushing yards", "passyd": "passing yards", "atd": "anytime touchdown"}
+MK = {"rec_yds": "recyd", "rec": "rec", "rush_yds": "rushyd", "pass_yds": "passyd", "pass_att": "att", "completions": "comp", "rush_att": "car"}
+LABEL = {"recyd": "receiving yards", "rec": "receptions", "rushyd": "rushing yards", "passyd": "passing yards", "atd": "anytime touchdown",
+         "att": "pass attempts", "comp": "completions", "car": "rushing attempts"}
+COUNT = {"att": "passyd", "comp": "passyd", "car": "rushyd"}     # count markets (nfl-scout, Nov 29, 2026) and their yardage family
 CAPTURE = None          # the board builder sets a dict here to receive each check's simulation and inputs
 _MEMO = {}              # season / week level objects reused across checks in one process (the board runs many)
 
@@ -97,19 +99,20 @@ def _yards(player, stat, side, line, date):
         raise SystemExit(f"Not enough data to project {name}.")
     r = P_.iloc[0].to_dict()
     rng = np.random.default_rng(13)
-    sims = Y.simulate(r, D, K, rng, 40000)
+    sims = Y.simulate(r, D, K, rng, 40000, counts=True)
     mk = MK[stat]
+    fam = COUNT.get(mk, mk)
     if mk not in sims:
         raise SystemExit(f"{name} ({pos}) has no {LABEL[mk]} volume to project.")
     sm = sims[mk]
     kick_ts = pd.Timestamp(f"{pd.Timestamp(gm.gameday).date()} {gm.gametime}").tz_localize("America/New_York")
     roof_kind = WX.roof_type(gm.home_team, gm.roof)
     wx = _memo(("wx", gm.home_team, str(kick_ts)), lambda: WX.forecast(gm.home_team, kick_ts)) if roof_kind == "outdoors" else None
-    wf, wnote = WX.yards_factor(mk, wx, roof_kind)
+    wf, wnote = WX.yards_factor(mk, wx, roof_kind) if mk not in COUNT else (1.0, None)
     from . import extra as XN
     try:
         xfeats, xnotes = XN.features(pid, name, team, opp, S, Wk, gm, g)
-        xf, xused = XN.factor(mk, xfeats)
+        xf, xused = XN.factor(mk, xfeats) if mk not in COUNT else (1.0, [])
     except Exception as e:
         xf, xused, xnotes = 1.0, [], [f"extra features unavailable ({e.__class__.__name__})"]
     if wf * xf != 1.0:
@@ -123,27 +126,35 @@ def _yards(player, stat, side, line, date):
     over, pu, under = float((sm > line).mean()), float((sm == line).mean()), float((sm < line).mean())
     pl_ = load_cal("nfl_yards_platt")
     grp = ("rushyd_QB" if pos == "QB" else "rushyd_RB") if mk == "rushyd" else mk
-    if pl_.get(grp, {}).get("use") and pu < 0.001:
+    if mk in COUNT:      # counts can push at whole-number lines; recalibrate the decided chance, keep the push share
+        cc = load_cal("nfl_counts").get(mk, {})
+        if cc.get("use_platt") and over + under > 0:
+            dec = float(platt_apply(cc["platt"], over / (over + under)))
+            over, under = dec * (over + under), (1 - dec) * (over + under)
+    elif pl_.get(grp, {}).get("use") and pu < 0.001:
         over = float(platt_apply(pl_[grp]["platt"], over)); under = 1 - over
     w, l = (over, under) if side == "over" else (under, over)
     # form
     hist = pg[(pg.player_id == pid) & (pg.season == S)].sort_values("week")
-    col = {"recyd": "receiving_yards", "rec": "receptions", "rushyd": "rushing_yards", "passyd": "passing_yards"}[mk]
-    vol = {"recyd": "targets", "rec": "targets", "rushyd": "carries", "passyd": "attempts"}[mk]
+    col = {"recyd": "receiving_yards", "rec": "receptions", "rushyd": "rushing_yards", "passyd": "passing_yards", "att": "attempts", "comp": "completions", "car": "carries"}[mk]
+    vol = {"recyd": "targets", "rec": "targets", "rushyd": "carries", "passyd": "attempts", "att": "attempts", "comp": "attempts", "car": "carries"}[mk]
     hit = lambda x: int((x[col] > line).sum()) if side == "over" else int((x[col] < line).sum())
     form = [("This season", f"{len(hist)} games, {hist[col].mean():.1f} avg, median {hist[col].median():g}; {side} {line:g} hit {hit(hist)}/{len(hist)}" if len(hist) else "no games")]
     log = [f"Wk{int(x.week):<3} vs {x.opponent_team:<4} {int(x[vol]):>3} {vol:<8} {x[col]:>6g} {LABEL[mk]}" for _, x in hist.tail(8).iloc[::-1].iterrows()]
     proj = [("Projected volume", f"{r['mu_tgt']:.1f} targets ({r['tgt_share']:.0%} share of {r['v_tgt']:.0f} team targets)" if mk in ("recyd", "rec")
-             else f"{r['mu_car']:.1f} carries ({r['car_share']:.0%} share of {r['v_car']:.0f} team carries)" if mk == "rushyd"
+             else f"{r['mu_car']:.1f} carries ({r['car_share']:.0%} share of {r['v_car']:.0f} team carries)" if fam == "rushyd"
              else f"{r['mu_att']:.1f} pass attempts"),
-            ("Efficiency", f"catch rate {r['catch']:.0%}, {r['ypr']:.1f} yds/catch" if mk in ("recyd", "rec") else f"{r['ypc']:.2f} yds/carry" if mk == "rushyd"
+            ("Efficiency", f"catch rate {r['catch']:.0%}, {r['ypr']:.1f} yds/catch" if mk in ("recyd", "rec") else f"{r['ypc']:.2f} yds/carry" if fam == "rushyd"
              else f"completion {r['comp']:.0%}, {r['ypcomp']:.1f} yds/completion"),
-            (f"{opp} defense factor", f"x{r['o_def_ypt' if mk in ('recyd', 'rec') else 'o_def_ypc' if mk == 'rushyd' else 'o_def_ypa']:.2f} yards allowed vs league"),
+            (f"{opp} defense factor", f"x{r['o_def_ypt' if mk in ('recyd', 'rec') else 'o_def_ypc' if fam == 'rushyd' else 'o_def_ypa']:.2f} yards allowed vs league"
+             + (" (yardage only: not used for counts)" if mk in COUNT else "")),
             ("Game script input", (f"{team} {-r['spread']:+g} (favored by {r['spread']:g})" if r['spread'] > 0 else f"{team} {-r['spread']:+g} (underdog by {-r['spread']:g})" if r['spread'] < 0 else f"{team} pick'em")
              + f", total {r['total']:g} (current line, nflverse)" if not nolines else "no line yet: neutral game assumed"),
             ("Weather", WX.describe(wx, roof_kind) + (f" | {wnote}" if wnote else "")),
-            ("Tested adjustments", (f"x{xf:.3f}: " + ", ".join(f"{XN.LABEL[k]} x{m:.3f}" for k, m in xused) if xused else "none apply") + (" | " + "; ".join(xnotes) if xnotes else "")),
-            ("Projection", f"mean {sm.mean():.1f}, median {np.median(sm):.0f}; 10th-90th percentile {np.percentile(sm, 10):.0f}-{np.percentile(sm, 90):.0f}"),
+            ("Tested adjustments", "none for count markets (the extras were tested on yards)" if mk in COUNT else
+             ((f"x{xf:.3f}: " + ", ".join(f"{XN.LABEL[k]} x{m:.3f}" for k, m in xused) if xused else "none apply") + (" | " + "; ".join(xnotes) if xnotes else ""))),
+            ("Projection", f"mean {sm.mean():.1f}, median {np.median(sm):.0f}; 10th-90th percentile {np.percentile(sm, 10):.0f}-{np.percentile(sm, 90):.0f}"
+             + (f"; push at {line:g}: {pu:.1%}" if pu >= 0.001 else "")),
             (f"Chance {side} {line:g}", f"{w:.1%}")]
     checks = []
     from ..common import is_out
@@ -156,7 +167,7 @@ def _yards(player, stat, side, line, date):
         checks.append(Check("warn", f"{name} missed {team}'s last game (week {int(tl)}): check his status."))
     from . import analytics as NA
     try:
-        an = NA.panel(pid, pos, mk, line, side, team, opp, r["spread"], r["total"], S, Wk)
+        an = NA.panel(pid, pos, fam, line, side, team, opp, r["spread"], r["total"], S, Wk) if mk not in COUNT else []
     except Exception as e:      # the panel is context; never let it block a verdict
         an = [("Analytics", f"unavailable ({e.__class__.__name__})")]
     return dict(name=name, team=team, pos=pos, gm=gm, opp=opp, w=w, pu=pu, l=l, sec=[("Player", [("Name", f"{name} ({team}, {pos})")]),
@@ -246,7 +257,7 @@ def check_prop(player, stat, side, line, date=None):
         raise SystemExit(f"NFL stat not supported: {stat}")
     o = _yards(player, stat, side, line, date)
     gm = o["gm"]
-    cal = load_cal("nfl_yards").get(o["grp"], {})
+    cal = load_cal("nfl_counts").get(o["mk"], {}) if o["mk"] in COUNT else load_cal("nfl_yards").get(o["grp"], {})
     rec = dict(summary=cal.get("summary", ""), bands=cal.get("bands")) if cal else {}
     title = f"{gm.away_team} @ {gm.home_team}, {pd.Timestamp(gm.gameday):%a %b %-d} {gm.gametime} ET (Week {gm.week})"
     checks = o["checks"] + [Check("warn", "Check the final injury report (Friday) and inactives (90 min before kickoff).")]

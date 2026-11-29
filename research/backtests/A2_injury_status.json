@@ -1,0 +1,292 @@
+{
+ "rows": 31559,
+ "seasons": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "note": "practice = the LAST practice status in the file (the file keeps one row per player-week, not Wed/Thu/Fri separately)",
+ "all_positions": [
+  {
+   "status": "Doubtful",
+   "practice": "DNP",
+   "play_rate": 0.008,
+   "n": 517
+  },
+  {
+   "status": "Doubtful",
+   "practice": "Full",
+   "play_rate": 0.0,
+   "n": 53
+  },
+  {
+   "status": "Doubtful",
+   "practice": "Limited",
+   "play_rate": 0.004,
+   "n": 248
+  },
+  {
+   "status": "Out",
+   "practice": "DNP",
+   "play_rate": 0.0,
+   "n": 5302
+  },
+  {
+   "status": "Out",
+   "practice": "Full",
+   "play_rate": 0.0,
+   "n": 216
+  },
+  {
+   "status": "Out",
+   "practice": "Limited",
+   "play_rate": 0.002,
+   "n": 526
+  },
+  {
+   "status": "Out",
+   "practice": "none",
+   "play_rate": 0.05,
+   "n": 40
+  },
+  {
+   "status": "Questionable",
+   "practice": "DNP",
+   "play_rate": 0.482,
+   "n": 1260
+  },
+  {
+   "status": "Questionable",
+   "practice": "Full",
+   "play_rate": 0.753,
+   "n": 1700
+  },
+  {
+   "status": "Questionable",
+   "practice": "Limited",
+   "play_rate": 0.683,
+   "n": 4835
+  },
+  {
+   "status": "Questionable",
+   "practice": "none",
+   "play_rate": 0.672,
+   "n": 137
+  },
+  {
+   "status": "no status",
+   "practice": "DNP",
+   "play_rate": 0.782,
+   "n": 1818
+  },
+  {
+   "status": "no status",
+   "practice": "Full",
+   "play_rate": 0.949,
+   "n": 12710
+  },
+  {
+   "status": "no status",
+   "practice": "Limited",
+   "play_rate": 0.948,
+   "n": 2183
+  }
+ ],
+ "skill_positions": [
+  {
+   "status": "Doubtful",
+   "practice": "DNP",
+   "play_rate": 0.0,
+   "n": 190
+  },
+  {
+   "status": "Doubtful",
+   "practice": "Limited",
+   "play_rate": 0.013,
+   "n": 76
+  },
+  {
+   "status": "Out",
+   "practice": "DNP",
+   "play_rate": 0.001,
+   "n": 1648
+  },
+  {
+   "status": "Out",
+   "practice": "Full",
+   "play_rate": 0.0,
+   "n": 71
+  },
+  {
+   "status": "Out",
+   "practice": "Limited",
+   "play_rate": 0.0,
+   "n": 155
+  },
+  {
+   "status": "Questionable",
+   "practice": "DNP",
+   "play_rate": 0.45,
+   "n": 378
+  },
+  {
+   "status": "Questionable",
+   "practice": "Full",
+   "play_rate": 0.758,
+   "n": 487
+  },
+  {
+   "status": "Questionable",
+   "practice": "Limited",
+   "play_rate": 0.67,
+   "n": 1528
+  },
+  {
+   "status": "Questionable",
+   "practice": "none",
+   "play_rate": 0.732,
+   "n": 41
+  },
+  {
+   "status": "no status",
+   "practice": "DNP",
+   "play_rate": 0.719,
+   "n": 459
+  },
+  {
+   "status": "no status",
+   "practice": "Full",
+   "play_rate": 0.939,
+   "n": 3976
+  },
+  {
+   "status": "no status",
+   "practice": "Limited",
+   "play_rate": 0.951,
+   "n": 698
+  }
+ ],
+ "questionable_by_season_skill": {
+  "2021": {
+   "play_rate": 0.698,
+   "n": 447
+  },
+  "2022": {
+   "play_rate": 0.684,
+   "n": 471
+  },
+  "2023": {
+   "play_rate": 0.634,
+   "n": 503
+  },
+  "2024": {
+   "play_rate": 0.61,
+   "n": 420
+  },
+  "2025": {
+   "play_rate": 0.651,
+   "n": 361
+  },
+  "2026": {
+   "play_rate": 0.638,
+   "n": 232
+  }
+ },
+ "questionable_by_position": {
+  "C": {
+   "play_rate": 0.611,
+   "n": 208
+  },
+  "CB": {
+   "play_rate": 0.599,
+   "n": 1102
+  },
+  "DE": {
+   "play_rate": 0.694,
+   "n": 546
+  },
+  "DT": {
+   "play_rate": 0.734,
+   "n": 644
+  },
+  "FB": {
+   "play_rate": 0.709,
+   "n": 55
+  },
+  "G": {
+   "play_rate": 0.67,
+   "n": 476
+  },
+  "K": {
+   "play_rate": 0.661,
+   "n": 59
+  },
+  "LB": {
+   "play_rate": 0.725,
+   "n": 1040
+  },
+  "QB": {
+   "play_rate": 0.364,
+   "n": 206
+  },
+  "RB": {
+   "play_rate": 0.65,
+   "n": 628
+  },
+  "S": {
+   "play_rate": 0.689,
+   "n": 689
+  },
+  "T": {
+   "play_rate": 0.614,
+   "n": 686
+  },
+  "TE": {
+   "play_rate": 0.686,
+   "n": 437
+  },
+  "WR": {
+   "play_rate": 0.695,
+   "n": 1108
+  }
+ },
+ "team_q_play_rate_range": {
+  "min": 0.487,
+  "max": 0.833
+ },
+ "team_q_play_rate_year_to_year_corr": [
+  0.177,
+  0.435,
+  0.33,
+  0.281
+ ],
+ "questionable_played_snap_ratio": {
+  "DNP": {
+   "median_ratio": 0.96,
+   "mean_ratio": 0.889,
+   "n": 109
+  },
+  "Full": {
+   "median_ratio": 0.934,
+   "mean_ratio": 0.904,
+   "n": 177
+  },
+  "Limited": {
+   "median_ratio": 0.974,
+   "mean_ratio": 0.922,
+   "n": 628
+  },
+  "none": {
+   "median_ratio": 0.909,
+   "mean_ratio": 0.907,
+   "n": 17
+  }
+ },
+ "listed_no_status_played_snap_ratio": {
+  "median_ratio": 1.009,
+  "n": 3022
+ }
+}

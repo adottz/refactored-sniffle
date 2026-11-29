@@ -262,8 +262,9 @@ def _k(K, key, mu):
     return v
 
 
-def simulate(row, D, K, rng, n=4000):
-    """Return dict market -> samples for one player-game row."""
+def simulate(row, D, K, rng, n=4000, counts=False):
+    """Return dict market -> samples for one player-game row. counts=True also returns the simulated targets, carries,
+    pass attempts and completions (count markets; walk-forward tested in research/backtests/P3_count_markets.py)."""
     out = {}
     pos = row["position"]
     if row.get("mu_tgt", 0) > 0.05 and pos != "QB":
@@ -272,15 +273,21 @@ def simulate(row, D, K, rng, n=4000):
         pool = D["rec_" + pos]
         yds = _sum_draws(rng, rec, pool, row["ypr_adj"] / pool.mean())
         out["rec"] = rec; out["recyd"] = yds
+        if counts:
+            out["tgt"] = t
     if row.get("mu_car", 0) > 0.05:
         c = _nb(rng, row["mu_car"], K["car_qb"] if pos == "QB" else _k(K, "car", row["mu_car"]), n)
         pool = D["rush_" + pos]
         out["rushyd"] = _sum_draws(rng, c, pool, row["ypc_adj"] / pool.mean())
+        if counts:
+            out["car"] = c
     if pos == "QB" and row.get("mu_att", 0) > 5:
         a = _nb(rng, row["mu_att"], K["att"], n)
         cm = rng.binomial(a, np.clip(row["comp"], 0.3, 0.85))
         pool = D["comp"]
         out["passyd"] = _sum_draws(rng, cm, pool, row["ypcomp_adj"] / pool.mean())
+        if counts:
+            out["att"] = a; out["comp"] = cm
     return out
 
 

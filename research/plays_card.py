@@ -1,7 +1,8 @@
 """Turn priced lines (research/plays_run.py output) into the plays card numbers, using the PROVISIONAL rules below.
 
 PROVISIONAL RULES (2026-11-29; no market-line backtest exists yet, so none of this is validated):
-1. Markets: only the ones the system validates (passing, rushing, receiving yards, receptions, anytime TD).
+1. Markets: only the ones the system validates (passing, rushing, receiving yards, receptions, anytime TD; from Nov 29
+   also pass attempts, completions and rushing attempts, walk-forward tested in research/backtests/P3_count_markets.py).
 2. Prices: two-way quotes from a named sportsbook or exchange, or the Sharp Football "consensus" table (DK/FD/MGM/
    Fanatics/Caesars) for the fair price only. Excluded: unnamed books, pick'em apps, and the Statz rows (their near-uniform
    -116/-116 looks like a default, not a book price).
@@ -25,7 +26,7 @@ import sys
 from collections import defaultdict
 
 W_MODEL, EV_MIN, WARN, KELLY, CAP_PLAY, CAP_GAME = 0.5, 0.03, 0.12, 0.25, 1.0, 2.0
-VALID = {"pass_yds", "rush_yds", "rec_yds", "rec", "atd"}
+VALID = {"pass_yds", "rush_yds", "rec_yds", "rec", "atd", "pass_att", "completions", "rush_att"}
 BAD_BOOK = ("unknown", "statz", "prizepicks", "underdog", "pick'em", "pick-em", "dfs")
 
 

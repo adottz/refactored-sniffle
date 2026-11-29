@@ -1,0 +1,227 @@
+{
+ "att": {
+  "summary": "Walk-forward 2022-2025 (1,734 player-games, both sides counted) at a stand-in line = the player's average so far: Brier 0.224 vs 0.253 for a Poisson at his average and 0.250 for a coin flip; better than both in every season. Book lines are sharper than averages, so treat hit rates as a ceiling.",
+  "bands": [
+   {
+    "lo": 0.0,
+    "hi": 0.4,
+    "n": 838,
+    "pred": 0.273,
+    "hit": 0.288
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.45,
+    "n": 398,
+    "pred": 0.427,
+    "hit": 0.402
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.5,
+    "n": 497,
+    "pred": 0.475,
+    "hit": 0.487
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.55,
+    "n": 499,
+    "pred": 0.524,
+    "hit": 0.513
+   },
+   {
+    "lo": 0.55,
+    "hi": 0.6,
+    "n": 397,
+    "pred": 0.573,
+    "hit": 0.597
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.65,
+    "n": 284,
+    "pred": 0.623,
+    "hit": 0.63
+   },
+   {
+    "lo": 0.65,
+    "hi": 0.7,
+    "n": 172,
+    "pred": 0.671,
+    "hit": 0.698
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 191,
+    "pred": 0.74,
+    "hit": 0.717
+   },
+   {
+    "lo": 0.8,
+    "hi": 1.0,
+    "n": 192,
+    "pred": 0.916,
+    "hit": 0.844
+   }
+  ],
+  "platt": [
+   1.002,
+   -0.107
+  ],
+  "use_platt": false,
+  "label": "pass attempts",
+  "test": "research/backtests/P3_count_markets.py, P3_count_markets_cal.py (nfl-scout, Nov 29, 2026)"
+ },
+ "comp": {
+  "summary": "Walk-forward 2022-2025 (1,734 player-games, both sides counted) at a stand-in line = the player's average so far: Brier 0.225 vs 0.254 for a Poisson at his average and 0.250 for a coin flip; better than both in every season. Book lines are sharper than averages, so treat hit rates as a ceiling.",
+  "bands": [
+   {
+    "lo": 0.0,
+    "hi": 0.4,
+    "n": 796,
+    "pred": 0.278,
+    "hit": 0.281
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.45,
+    "n": 441,
+    "pred": 0.427,
+    "hit": 0.44
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.5,
+    "n": 494,
+    "pred": 0.475,
+    "hit": 0.451
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.55,
+    "n": 499,
+    "pred": 0.524,
+    "hit": 0.547
+   },
+   {
+    "lo": 0.55,
+    "hi": 0.6,
+    "n": 441,
+    "pred": 0.573,
+    "hit": 0.562
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.65,
+    "n": 315,
+    "pred": 0.623,
+    "hit": 0.667
+   },
+   {
+    "lo": 0.65,
+    "hi": 0.7,
+    "n": 144,
+    "pred": 0.672,
+    "hit": 0.688
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 161,
+    "pred": 0.746,
+    "hit": 0.696
+   },
+   {
+    "lo": 0.8,
+    "hi": 1.0,
+    "n": 177,
+    "pred": 0.914,
+    "hit": 0.853
+   }
+  ],
+  "platt": [
+   1.019,
+   -0.045
+  ],
+  "use_platt": false,
+  "label": "completions",
+  "test": "research/backtests/P3_count_markets.py, P3_count_markets_cal.py (nfl-scout, Nov 29, 2026)"
+ },
+ "car": {
+  "summary": "Walk-forward 2022-2025 (3,731 player-games, both sides counted) at a stand-in line = the player's average so far: Brier 0.238 vs 0.247 for a Poisson at his average and 0.250 for a coin flip; better than both in every season. Book lines are sharper than averages, so treat hit rates as a ceiling.",
+  "bands": [
+   {
+    "lo": 0.0,
+    "hi": 0.4,
+    "n": 1622,
+    "pred": 0.329,
+    "hit": 0.348
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.45,
+    "n": 1071,
+    "pred": 0.426,
+    "hit": 0.448
+   },
+   {
+    "lo": 0.45,
+    "hi": 0.5,
+    "n": 1038,
+    "pred": 0.474,
+    "hit": 0.492
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.55,
+    "n": 1037,
+    "pred": 0.526,
+    "hit": 0.507
+   },
+   {
+    "lo": 0.55,
+    "hi": 0.6,
+    "n": 1071,
+    "pred": 0.574,
+    "hit": 0.552
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.65,
+    "n": 777,
+    "pred": 0.623,
+    "hit": 0.607
+   },
+   {
+    "lo": 0.65,
+    "hi": 0.7,
+    "n": 448,
+    "pred": 0.673,
+    "hit": 0.663
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 312,
+    "pred": 0.74,
+    "hit": 0.712
+   },
+   {
+    "lo": 0.8,
+    "hi": 1.0,
+    "n": 86,
+    "pred": 0.849,
+    "hit": 0.779
+   }
+  ],
+  "platt": [
+   1.04,
+   0.135
+  ],
+  "use_platt": true,
+  "label": "rushing attempts",
+  "test": "research/backtests/P3_count_markets.py, P3_count_markets_cal.py (nfl-scout, Nov 29, 2026)"
+ }
+}
