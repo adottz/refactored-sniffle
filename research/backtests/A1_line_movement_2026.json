@@ -1,0 +1,132 @@
+{
+ "week_2": {
+  "snapshots": [
+   "20260915T192457Z",
+   "20260916T195648Z",
+   "20260917T184800Z"
+  ],
+  "posted_by_snapshot": {
+   "20260915T192457Z": {
+    "betonlineag": 24,
+    "betrivers": 11,
+    "bovada": 17,
+    "draftkings": 22,
+    "fanduel": 50,
+    "pinnacle": 22,
+    "all_books": 146,
+    "events": 3
+   },
+   "20260916T195648Z": {
+    "betmgm": 32,
+    "betonlineag": 152,
+    "betrivers": 58,
+    "bovada": 24,
+    "draftkings": 129,
+    "fanduel": 168,
+    "pinnacle": 110,
+    "all_books": 673,
+    "events": 15
+   },
+   "20260917T184800Z": {
+    "betmgm": 36,
+    "betonlineag": 152,
+    "betrivers": 59,
+    "bovada": 24,
+    "draftkings": 129,
+    "fanduel": 168,
+    "pinnacle": 110,
+    "all_books": 678,
+    "events": 15
+   }
+  },
+  "early_to_thu": {
+   "player_reception_yds": {
+    "n_pairs": 77,
+    "share_line_moved": 0.584,
+    "median_abs_move_when_moved": 2.0,
+    "share_up": 0.468,
+    "share_down": 0.117,
+    "share_price_only_moved_2pts": 0.0
+   },
+   "player_receptions": {
+    "n_pairs": 69,
+    "share_line_moved": 0.029,
+    "median_abs_move_when_moved": 1.0,
+    "share_up": 0.014,
+    "share_down": 0.014,
+    "share_price_only_moved_2pts": 0.348
+   }
+  }
+ },
+ "week_5": {
+  "snapshots": [
+   "20261007T170450Z",
+   "20261008T202938Z"
+  ],
+  "posted_by_snapshot": {
+   "20261007T170450Z": {
+    "betmgm": 77,
+    "betonlineag": 159,
+    "betrivers": 66,
+    "bovada": 96,
+    "draftkings": 168,
+    "fanduel": 176,
+    "pinnacle": 114,
+    "all_books": 856,
+    "events": 14
+   },
+   "20261008T202938Z": {
+    "betmgm": 81,
+    "betonlineag": 161,
+    "betrivers": 66,
+    "bovada": 100,
+    "draftkings": 172,
+    "fanduel": 179,
+    "pinnacle": 116,
+    "all_books": 875,
+    "events": 14
+   }
+  },
+  "early_to_thu": {
+   "player_reception_yds": {
+    "n_pairs": 479,
+    "share_line_moved": 0.132,
+    "median_abs_move_when_moved": 2.0,
+    "share_up": 0.086,
+    "share_down": 0.046,
+    "share_price_only_moved_2pts": 0.002
+   },
+   "player_receptions": {
+    "n_pairs": 377,
+    "share_line_moved": 0.011,
+    "median_abs_move_when_moved": 1.0,
+    "share_up": 0.011,
+    "share_down": 0.0,
+    "share_price_only_moved_2pts": 0.106
+   }
+  }
+ },
+ "early_line_result_by_move_direction": {
+  "line_moved_up": {
+   "n": 82,
+   "over_rate_at_early_line": 0.61
+  },
+  "line_moved_down": {
+   "n": 23,
+   "over_rate_at_early_line": 0.478
+  },
+  "note": "book-player-market pairs (books counted separately, so players repeat); games 2026 wk 2 and 5 only"
+ },
+ "player_level_median_line": {
+  "n_player_markets": 224,
+  "share_consensus_moved": 0.089,
+  "up": {
+   "n": 16,
+   "over_rate_at_early_line": 0.625
+  },
+  "down": {
+   "n": 4,
+   "over_rate_at_early_line": 0.25
+  }
+ }
+}
