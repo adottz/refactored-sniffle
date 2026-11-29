@@ -1,0 +1,3866 @@
+{
+ "injuries": {
+  "teams": [
+   {
+    "team": "NO",
+    "game": "NO @ CIN, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "Juwan Johnson",
+      "pos": "TE",
+      "status": "Out",
+      "note": "Hamstring/wrist. Kellen Moore called him day-to-day.",
+      "source_url": "https://www.nbcsports.com/fantasy/football/player-news/2026-11-27/saints-rule-out-juwan-johnson-hamstring",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Noah Fant",
+      "pos": "TE",
+      "status": "Questionable",
+      "note": "Calf. Added to the report late in the week; limited.",
+      "source_url": "https://www.neworleanssaints.com/news/injury-report-cincinnati-bengals-vs-new-orleans-saints-2026-nfl-week-12-friday",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Taliese Fuaga",
+      "pos": "OT",
+      "status": "Questionable",
+      "note": "Knee.",
+      "source_url": "https://www.neworleanssaints.com/news/injury-report-cincinnati-bengals-vs-new-orleans-saints-2026-nfl-week-12-friday",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Asim Richards",
+      "pos": "OT",
+      "status": "Questionable",
+      "note": "Knee.",
+      "source_url": "https://www.neworleanssaints.com/news/injury-report-cincinnati-bengals-vs-new-orleans-saints-2026-nfl-week-12-friday",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "CIN",
+    "game": "NO @ CIN, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "Dalton Risner",
+      "pos": "G",
+      "status": "Out",
+      "note": "Knee. Second straight missed game.",
+      "source_url": "https://www.bengals.com/news/week-12-2026-injury-report-saints-bengals",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jalen Davis",
+      "pos": "CB",
+      "status": "Doubtful",
+      "note": "Hamstring. One outlet says he is on IR and would need to be activated.",
+      "source_url": "https://www.bengals.com/news/week-12-2026-injury-report-saints-bengals",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Tee Higgins",
+      "pos": "WR",
+      "status": "Questionable",
+      "note": "Hamstring. Did not practice Friday after he 'woke up sore'. Zac Taylor said it is 'not a concern' and expects him to play.",
+      "source_url": "https://atozsports.com/nfl/cincinnati-bengals-news/bengals-friday-injury-report-vs-saints-nfl-week-12-tee-higgins-questionable-dalton-risner-out/",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Andrei Iosivas",
+      "pos": "WR",
+      "status": "Questionable",
+      "note": "Thumb. Activated from IR Sat Nov 28, the last day of his window, after missing 8 games. Still questionable. S Russ Yeast was waived to make room.",
+      "source_url": "https://www.bengals.com/news/andrei-iosivas-activated-week-12-2026-roster-update",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Russ Yeast",
+      "pos": "S",
+      "status": "Released/traded",
+      "note": "Waived Nov 28 for the Iosivas activation.",
+      "source_url": "https://local12.com/sports/bengals/bengals-activate-andrei-iosivas-with-tee-higgins-questionable-against-saints-waive-russ-yeast",
+      "source_date": "2026-11-28"
+     }
+    ]
+   },
+   {
+    "team": "BAL",
+    "game": "BAL @ HOU, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "Olaivavega (Vega) Ioane",
+      "pos": "G",
+      "status": "Out",
+      "note": "Hand, hurt in Thursday practice.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/ravens-final-injury-report-week-230353944.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Nnamdi Madubuike",
+      "pos": "DT",
+      "status": "Out",
+      "note": "Hamstring.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/ravens-final-injury-report-week-230353944.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jaylinn Hawkins",
+      "pos": "S",
+      "status": "Out",
+      "note": "Knee.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/ravens-final-injury-report-week-230353944.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Derrick Henry",
+      "pos": "RB",
+      "status": "Expected to play",
+      "note": "Re-entered concussion protocol midweek, then cleared. Full practice Friday, no game designation.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/no-game-designation-derrick-henry-211528495.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Zay Flowers",
+      "pos": "WR",
+      "status": "Expected to play",
+      "note": "Ankle. Limited Wednesday, full Friday, no designation.",
+      "source_url": "https://www.nbcsports.com/fantasy/football/player-news/2026-11-27/zay-flowers-ankle-good-to-go-for-week-12",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Lamar Jackson",
+      "pos": "QB",
+      "status": "IR",
+      "note": "Thumb, after surgery. A possible return around Week 16 has been reported.",
+      "source_url": "https://sports.yahoo.com/articles/demeco-ryans-admits-ravens-still-123617329.html",
+      "source_date": "2026-11-26"
+     }
+    ]
+   },
+   {
+    "team": "HOU",
+    "game": "BAL @ HOU, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "Kayshon Boutte",
+      "pos": "WR",
+      "status": "Out",
+      "note": "Hip.",
+      "source_url": "https://www.si.com/nfl/texans/onsi/texans-injury-report-has-4-players-ruled-out-for-week-12-vs-ravens",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Brevin Jordan",
+      "pos": "TE",
+      "status": "Out",
+      "note": "Finger/foot.",
+      "source_url": "https://www.si.com/nfl/texans/onsi/texans-injury-report-has-4-players-ruled-out-for-week-12-vs-ravens",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Keylan Rutledge",
+      "pos": "OL",
+      "status": "Out",
+      "note": "Neck/shoulder. Febechi Nwaiwu replaces him.",
+      "source_url": "https://www.si.com/nfl/texans/onsi/texans-injury-report-has-4-players-ruled-out-for-week-12-vs-ravens",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Danielle Hunter",
+      "pos": "DE",
+      "status": "Out",
+      "note": "Hamstring, third missed game.",
+      "source_url": "https://www.si.com/nfl/texans/onsi/texans-injury-report-has-4-players-ruled-out-for-week-12-vs-ravens",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jake Hummel",
+      "pos": "LB",
+      "status": "Questionable",
+      "note": "Abdomen/groin.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/texans-final-injury-report-week-080322233.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Woody Marks",
+      "pos": "RB",
+      "status": "Expected to play",
+      "note": "Cleared concussion protocol after missing Week 11. Full practices all week.",
+      "source_url": "https://heavy.com/sports/nfl/houston-texans/marks-harrison-injury-update-ravens-report/",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Marvin Harrison Jr.",
+      "pos": "WR",
+      "status": "Expected to play",
+      "note": "Hamstring. Full practice Friday after missing 2 games. No designation reported.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/latest-texans-marvin-harrison-jr-153155423.html",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "NYG",
+    "game": "NYG @ IND, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "Shelby Harris",
+      "pos": "DT",
+      "status": "Out",
+      "note": "Illness. Did not travel.",
+      "source_url": "https://www.giants.com/news/injury-report-statuses-for-giants-vs-colts",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Elijah Campbell",
+      "pos": "S",
+      "status": "Out",
+      "note": "Hamstring. Added Saturday.",
+      "source_url": "https://www.si.com/nfl/giants/onsi/giants-injury-update-dru-phillips-questionable-elijah-campbell-out-colts-01m8hw94t44z",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Dru Phillips",
+      "pos": "CB",
+      "status": "Questionable",
+      "note": "Neck. Downgraded Saturday.",
+      "source_url": "https://www.si.com/nfl/giants/onsi/giants-injury-update-dru-phillips-questionable-elijah-campbell-out-colts-01m8hw94t44z",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Abdul Carter",
+      "pos": "EDGE",
+      "status": "Expected to play",
+      "note": "Calf/ankle plus illness. Practiced Friday, no designation.",
+      "source_url": "https://www.bigblueview.com/new-york-giants-injuries/181571/injury-report-abdul-carter-expected-to-play",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Isaiah Likely",
+      "pos": "TE",
+      "status": "Expected to play",
+      "note": "Groin. Removed from the report Friday.",
+      "source_url": "https://www.bigblueview.com/new-york-giants-injuries/181571/injury-report-abdul-carter-expected-to-play",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Tyrone Tracy Jr.",
+      "pos": "RB",
+      "status": "IR",
+      "note": "Hamstring. Expected to miss at least one more game. Lower-grade source.",
+      "source_url": "https://wisevoter.com/world/us/2026/11/28/cam-skattebo-week-12-fantasy-start",
+      "source_date": "2026-11-28"
+     }
+    ]
+   },
+   {
+    "team": "IND",
+    "game": "NYG @ IND, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "Will Mallory",
+      "pos": "TE",
+      "status": "Out",
+      "note": "Hamstring.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/colts-vs-giants-week-12-150734225.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Seth McGowan",
+      "pos": "RB",
+      "status": "Out",
+      "note": "Hamstring. Steichen: 'will miss some time'.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/colts-vs-giants-week-12-150734225.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jerry Tillery",
+      "pos": "DT",
+      "status": "Out",
+      "note": "Calf.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/colts-vs-giants-week-12-150734225.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jalen Travis",
+      "pos": "OT",
+      "status": "Out",
+      "note": "Knee.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/colts-vs-giants-week-12-150734225.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Charvarius Ward Sr.",
+      "pos": "CB",
+      "status": "Out",
+      "note": "Knee.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/colts-vs-giants-week-12-150734225.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Drew Ogletree",
+      "pos": "TE",
+      "status": "Questionable",
+      "note": "Knee. Sources differ on his practice participation.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/colts-vs-giants-week-12-150734225.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Cam Taylor-Britt",
+      "pos": "CB",
+      "status": "Active-limited",
+      "note": "Groin. Was questionable on IR. Activated Sat Nov 28 and removed from the report, so available.",
+      "source_url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-saturday-nov-28",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Bernhard Raimann",
+      "pos": "LT",
+      "status": "Expected to play",
+      "note": "Concussion. Full practice Thursday after missing last week.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/colts-vs-giants-week-12-150734225.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Daniel Jones",
+      "pos": "QB",
+      "status": "Released/traded",
+      "note": "Waived Nov 20. Anthony Richardson named the starter.",
+      "source_url": "https://www.nfl.com/news/colts-waive-daniel-jones-name-anthony-richardson-new-starting-quarterback",
+      "source_date": "2026-11-20"
+     }
+    ]
+   },
+   {
+    "team": "TEN",
+    "game": "TEN @ JAX, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "Cor'Dale Flott",
+      "pos": "CB",
+      "status": "Out",
+      "note": "Neck. Starting CB.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/titans-cordale-flott-dan-moore-211748820.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Terrell Burgess",
+      "pos": "S",
+      "status": "Out",
+      "note": "Knee.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/titans-cordale-flott-dan-moore-211748820.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Dan Moore Jr.",
+      "pos": "OT",
+      "status": "Questionable",
+      "note": "Knee. DNP Wednesday, then limited. Described as a true game-time decision.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/titans-cordale-flott-dan-moore-211748820.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Fernando Carmona",
+      "pos": "G",
+      "status": "Questionable",
+      "note": "Ankle. NFL.com and CBS list him questionable; the Yahoo tracker lists him out (conflict).",
+      "source_url": "https://www.nfl.com/news/nfl-week-12-injury-report-2026-season",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Tyjae Spears",
+      "pos": "RB",
+      "status": "IR",
+      "note": "Knee, likely season-ending.",
+      "source_url": "https://www.footballguys.com/article/2026-backfield-breakdowns-week12",
+      "source_date": "2026-11-24"
+     }
+    ]
+   },
+   {
+    "team": "JAX",
+    "game": "TEN @ JAX, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "Parker Washington",
+      "pos": "WR",
+      "status": "Out",
+      "note": "Aggravated an AC joint (shoulder) injury in Thursday practice. Coen: week-to-week. Team leader with 44-748-6.",
+      "source_url": "https://www.bigcatcountry.com/jacksonville-jaguars-injuries/91970/jaguars-rule-out-parker-washington-for-week-12-receiver-considered-week-to-week",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Bhayshul Tuten",
+      "pos": "RB",
+      "status": "Out",
+      "note": "Ankle/foot. Leading rusher.",
+      "source_url": "https://www.nbcsports.com/fantasy/football/player-news/2026-11-27/jaguars-rule-out-bhayshul-tuten-foot-ankle",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "B.J. Green II",
+      "pos": "DE",
+      "status": "Out",
+      "note": "Forearm.",
+      "source_url": "https://clutchpoints.com/nfl/jacksonville-jaguars/jaguars-week-12-injury-report-vs-titans-late-parker-washington-injury-addition-causes-concern",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Patrick Mekari",
+      "pos": "OL",
+      "status": "Out",
+      "note": "Back. Designated to return from IR Nov 25.",
+      "source_url": "https://clutchpoints.com/nfl/jacksonville-jaguars/jaguars-week-12-injury-report-vs-titans-late-parker-washington-injury-addition-causes-concern",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Robert Hainsey",
+      "pos": "C",
+      "status": "Questionable",
+      "note": "Knee.",
+      "source_url": "https://www.nfl.com/news/nfl-week-12-injury-report-2026-season",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "NYJ",
+    "game": "NYJ @ MIA, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "Omar Cooper Jr.",
+      "pos": "WR",
+      "status": "Out",
+      "note": "Ankle/groin, second straight missed game. Glenn is aiming for a Dec 13 return after the Week 13 bye.",
+      "source_url": "https://www.newyorkjets.com/news/jets-injury-report-week-12-vs-dolphins-friday-11-27-2026",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "David Onyemata",
+      "pos": "DL",
+      "status": "Questionable",
+      "note": "Abdomen. The Jets report says questionable; the Yahoo tracker says out (conflict).",
+      "source_url": "https://www.newyorkjets.com/news/jets-injury-report-week-12-vs-dolphins-friday-11-27-2026",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Harrison Phillips",
+      "pos": "DT",
+      "status": "Questionable",
+      "note": "",
+      "source_url": "https://www.newyorkjets.com/news/jets-injury-report-week-12-vs-dolphins-friday-11-27-2026",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "T'Vondre Sweat",
+      "pos": "DT",
+      "status": "Questionable",
+      "note": "Knee. Activated from IR Sat Nov 28.",
+      "source_url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-saturday-nov-28",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Isaiah Williams",
+      "pos": "WR",
+      "status": "Expected to play",
+      "note": "Ribs. Full practice Thursday and Friday.",
+      "source_url": "https://www.washingtontimes.com/news/2026/nov/27/jets-rule-omar-cooper-jr-dolphins-matchup-tvondre-sweat-david/",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "MIA",
+    "game": "NYJ @ MIA, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "JuJu Brents",
+      "pos": "CB",
+      "status": "Out",
+      "note": "Neck/shoulder.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/dolphins-final-week-12-injury-214549773.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Bradley Pinion",
+      "pos": "P",
+      "status": "Out",
+      "note": "Right groin. Jack Browning punts.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/dolphins-final-week-12-injury-214549773.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jared Wayne",
+      "pos": "WR",
+      "status": "Out",
+      "note": "Quad.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/dolphins-final-week-12-injury-214549773.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Ronnie Harrison Jr.",
+      "pos": "LB",
+      "status": "Questionable",
+      "note": "Hamstring. Activated from IR Sat Nov 28. First game since Week 1 if he plays.",
+      "source_url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-saturday-nov-28",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Malik Willis",
+      "pos": "QB",
+      "status": "IR",
+      "note": "Sources differ on the injury (core muscle/groin vs knee).",
+      "source_url": "https://particle.news/story/dolphins-start-rookie-kyle-mccord-for-week-12-rematch-as-jets-add-defensive-reinforcements",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "De'Von Achane",
+      "pos": "RB",
+      "status": "IR",
+      "note": "Torn ACL in Week 3, out for the season.",
+      "source_url": "https://www.nfl.com/news/dolphins-rb-devon-achane-miss-2026-season-acl-tear",
+      "source_date": "2026-09"
+     }
+    ]
+   },
+   {
+    "team": "ATL",
+    "game": "ATL @ MIN, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "Zachariah Branch",
+      "pos": "WR",
+      "status": "Out",
+      "note": "Hamstring. DNP all week.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/falcons-vs-vikings-final-injury-185626644.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jahan Dotson",
+      "pos": "WR",
+      "status": "Out",
+      "note": "Hamstring. DNP all week.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/falcons-vs-vikings-final-injury-185626644.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Matthew Bergeron",
+      "pos": "G",
+      "status": "Out",
+      "note": "Back.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/falcons-vs-vikings-final-injury-185626644.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Billy Bowman Jr.",
+      "pos": "CB",
+      "status": "Out",
+      "note": "Hamstring.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/falcons-vs-vikings-final-injury-185626644.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "DeMarcco Hellams",
+      "pos": "S",
+      "status": "Out",
+      "note": "Foot. No other Falcons got a designation.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/falcons-vs-vikings-final-injury-185626644.html",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "MIN",
+    "game": "ATL @ MIN, Sun Nov 29 1:00 PM ET",
+    "players": [
+     {
+      "name": "Jordan Addison",
+      "pos": "WR",
+      "status": "Out",
+      "note": "Thumb (surgery). Third straight missed game.",
+      "source_url": "https://www.vikings.com/news/falcons-injury-report-week-12-2026-nfl-season",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Christian Darrisaw",
+      "pos": "LT",
+      "status": "Out",
+      "note": "Shoulder. Ryan Van Demark expected to start.",
+      "source_url": "https://www.vikings.com/news/falcons-injury-report-week-12-2026-nfl-season",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Isaiah Rodgers",
+      "pos": "CB",
+      "status": "Out",
+      "note": "Thigh.",
+      "source_url": "https://www.vikings.com/news/falcons-injury-report-week-12-2026-nfl-season",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Harrison Smith",
+      "pos": "S",
+      "status": "Questionable",
+      "note": "Thigh. DNP the first two days, limited Friday.",
+      "source_url": "https://www.vikings.com/news/falcons-injury-report-week-12-2026-nfl-season",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Blake Cashman",
+      "pos": "LB",
+      "status": "Questionable",
+      "note": "Back (per Yahoo).",
+      "source_url": "https://sports.yahoo.com/nfl/articles/vikings-week-12-injury-report-202625555.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Kyler Murray",
+      "pos": "QB",
+      "status": "Expected to play",
+      "note": "Off the injury report Friday. O'Connell indicated he is the No. 2 QB behind Cousins.",
+      "source_url": "https://www.thebiglead.com/vikings-make-decision-kyler-murray-back-up-week-12-not-injured/",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "NE",
+    "game": "NE @ LAC, Sun Nov 29 4:05 PM ET",
+    "players": [
+     {
+      "name": "Drake Maye",
+      "pos": "QB",
+      "status": "Out",
+      "note": "Right fibula fracture from Nov 15. Reported as no surgery and at least 6 weeks out. One NBC item says ankle (conflict). Kept on the active roster.",
+      "source_url": "https://www.patriots.com/news/week-12-injury-report-patriots-at-chargers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "A.J. Brown",
+      "pos": "WR",
+      "status": "IR",
+      "note": "Hamstring. Placed on IR for the second time this season, out at least 4 games.",
+      "source_url": "https://www.nfl.com/news/patriots-wr-a-j-brown-hamstring-placed-on-injured-reserve-for-second-time-this-season",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Romeo Doubs",
+      "pos": "WR",
+      "status": "Out",
+      "note": "Shoulder. On IR with the return window open; Vrabel said he was unlikely. Targeting Week 13.",
+      "source_url": "https://www.rotowire.com/football/headlines/romeo-doubs-injury-wont-return-in-week-12-650113",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Carlton Davis III",
+      "pos": "CB",
+      "status": "Out",
+      "note": "Knee.",
+      "source_url": "https://www.patriots.com/news/week-12-injury-report-patriots-at-chargers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Christian Barmore",
+      "pos": "DT",
+      "status": "Questionable",
+      "note": "Knee.",
+      "source_url": "https://www.patriots.com/news/week-12-injury-report-patriots-at-chargers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Reggie Gilliam",
+      "pos": "FB",
+      "status": "Questionable",
+      "note": "Knee.",
+      "source_url": "https://www.patriots.com/news/week-12-injury-report-patriots-at-chargers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Walter Rouse",
+      "pos": "OL",
+      "status": "Questionable",
+      "note": "Concussion protocol.",
+      "source_url": "https://www.patriots.com/news/week-12-injury-report-patriots-at-chargers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Alijah Vera-Tucker",
+      "pos": "G",
+      "status": "Questionable",
+      "note": "Hamstring. Activated from IR Sat Nov 28.",
+      "source_url": "https://www.nfl.com/news/nfl-news-roundup-latest-league-updates-from-saturday-nov-28",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "TreVeyon Henderson",
+      "pos": "RB",
+      "status": "IR",
+      "note": "Single-source (fantasy outlook) says he is on IR with an illness. Not confirmed from a team source.",
+      "source_url": "https://sports.yahoo.com/fantasy/articles/outlook-w12-ne-lac-ari-070358049.html",
+      "source_date": "2026-11-28"
+     }
+    ]
+   },
+   {
+    "team": "LAC",
+    "game": "NE @ LAC, Sun Nov 29 4:05 PM ET",
+    "players": [
+     {
+      "name": "Justin Herbert",
+      "pos": "QB",
+      "status": "Out",
+      "note": "Concussion, still in protocol.",
+      "source_url": "https://www.nfl.com/news/chargers-justin-herbert-concussion-out-dj-uiagalelei-first-career-start-patriots",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Keaton Mitchell",
+      "pos": "RB",
+      "status": "Out",
+      "note": "Knee. DNP all week.",
+      "source_url": "https://www.nbcsports.com/fantasy/football/player-news/2026-11-27/chargers-rule-out-keaton-mitchell-knee-in-wk-12",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Daiyan Henley",
+      "pos": "LB",
+      "status": "Out",
+      "note": "",
+      "source_url": "https://www.boltsfromtheblue.com/los-angeles-chargers-injuries/67371/chargers-injury-report-justin-herbert-ruled-out-patriots-daiyan-henley",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Akheem Mesidor",
+      "pos": "OLB",
+      "status": "Doubtful",
+      "note": "Ankle.",
+      "source_url": "https://www.patriots.com/news/week-12-injury-report-patriots-at-chargers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Brenen Thompson",
+      "pos": "WR",
+      "status": "Doubtful",
+      "note": "Hamstring.",
+      "source_url": "https://www.patriots.com/news/week-12-injury-report-patriots-at-chargers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "David Njoku",
+      "pos": "TE",
+      "status": "Questionable",
+      "note": "Shoulder.",
+      "source_url": "https://www.patriots.com/news/week-12-injury-report-patriots-at-chargers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Tarheeb Still",
+      "pos": "CB",
+      "status": "Questionable",
+      "note": "Ankle.",
+      "source_url": "https://www.patriots.com/news/week-12-injury-report-patriots-at-chargers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Dalvin Tomlinson",
+      "pos": "DT",
+      "status": "Questionable",
+      "note": "Knee.",
+      "source_url": "https://www.nfl.com/news/nfl-week-12-injury-report-2026-season",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Tuli Tuipulotu",
+      "pos": "OLB",
+      "status": "Questionable",
+      "note": "Ankle.",
+      "source_url": "https://www.patriots.com/news/week-12-injury-report-patriots-at-chargers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Kendall Williamson",
+      "pos": "S",
+      "status": "Questionable",
+      "note": "Calf.",
+      "source_url": "https://www.patriots.com/news/week-12-injury-report-patriots-at-chargers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Deane Leonard",
+      "pos": "CB",
+      "status": "IR",
+      "note": "Groin, placed Nov 27.",
+      "source_url": "https://www.spotrac.com/nfl/transactions",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "WAS",
+    "game": "WAS @ ARI, Sun Nov 29 4:25 PM ET",
+    "players": [
+     {
+      "name": "Amik Robertson",
+      "pos": "CB",
+      "status": "Out",
+      "note": "Ankle, second straight game. Quinn does not fear a long-term injury. Rasul Douglas expected to start.",
+      "source_url": "https://www.commanders.com/news/commanders-vs-cardinals-week-12-injury-report",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jayden Daniels",
+      "pos": "QB",
+      "status": "Expected to play",
+      "note": "Left elbow/hand. Full practice all week, no designation.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/jayden-daniels-play-week-12-214745345.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Treylon Burks",
+      "pos": "WR",
+      "status": "Expected to play",
+      "note": "Foot. Full Friday, no designation.",
+      "source_url": "https://www.hogshaven.com/washington-commanders-injuries/458084/commanders-cardinals-friday-injury-report-amik-robertson-treylon-burks-charles-omenihu-carson-beck",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Charles Omenihu",
+      "pos": "DL",
+      "status": "Expected to play",
+      "note": "Rib. Full Friday, no designation.",
+      "source_url": "https://www.hogshaven.com/washington-commanders-injuries/458084/commanders-cardinals-friday-injury-report-amik-robertson-treylon-burks-charles-omenihu-carson-beck",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Terry McLaurin",
+      "pos": "WR",
+      "status": "IR",
+      "note": "Season-ending surgery. Lower-grade source (player news page).",
+      "source_url": "https://www.foxsports.com/nfl/terry-mclaurin-player",
+      "source_date": "2026-11"
+     },
+     {
+      "name": "Brandon Aiyuk",
+      "pos": "WR",
+      "status": "Out",
+      "note": "Signed to the practice squad Nov 25 (one-year deal). Will not debut in Week 12.",
+      "source_url": "https://www.si.com/nfl/commanders/onsi/commanders-cardinals-final-injury-report-week-12",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "ARI",
+    "game": "WAS @ ARI, Sun Nov 29 4:25 PM ET",
+    "players": [
+     {
+      "name": "Carson Beck",
+      "pos": "QB",
+      "status": "Out",
+      "note": "Back. LaFleur said he may return in Week 13 vs PHI.",
+      "source_url": "https://arizonasports.com/arizona-cardinals-injury-report/cardinals-commanders-injury-report-carson-beck-ruled-out",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jon Gaines II",
+      "pos": "G",
+      "status": "Out",
+      "note": "Ankle.",
+      "source_url": "https://arizonasports.com/arizona-cardinals-injury-report/cardinals-commanders-injury-report-carson-beck-ruled-out",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Zach Carter",
+      "pos": "DL",
+      "status": "IR",
+      "note": "Knee.",
+      "source_url": "https://www.azcardinals.com/news/injury-report-week-12-vs-commanders",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Hunter Long",
+      "pos": "TE",
+      "status": "Questionable",
+      "note": "Ankle (one Yahoo item says knee). DNP Friday.",
+      "source_url": "https://www.azcardinals.com/news/injury-report-week-12-vs-commanders",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Cody Simon",
+      "pos": "LB",
+      "status": "Questionable",
+      "note": "Calf.",
+      "source_url": "https://www.azcardinals.com/news/injury-report-week-12-vs-commanders",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Karson Sharar",
+      "pos": "LB",
+      "status": "Questionable",
+      "note": "Groin.",
+      "source_url": "https://www.azcardinals.com/news/injury-report-week-12-vs-commanders",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "SEA",
+    "game": "SEA @ SF, Sun Nov 29 4:25 PM ET",
+    "players": [
+     {
+      "name": "Abraham Lucas",
+      "pos": "RT",
+      "status": "Out",
+      "note": "Ankle.",
+      "source_url": "https://www.seahawks.com/news/week-12-injury-report-seahawks-at-49ers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Quenton Nelson",
+      "pos": "LG",
+      "status": "Out",
+      "note": "Knee.",
+      "source_url": "https://www.seahawks.com/news/week-12-injury-report-seahawks-at-49ers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jarran Reed",
+      "pos": "DT",
+      "status": "Out",
+      "note": "",
+      "source_url": "https://www.seahawks.com/news/week-12-injury-report-seahawks-at-49ers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Sam Darnold",
+      "pos": "QB",
+      "status": "Expected to play",
+      "note": "Quad/ribs. Missed 2 games. Full practice, no designation.",
+      "source_url": "https://www.nbcsports.com/fantasy/football/player-news/2026-11-27/sam-darnold-quad-will-play-in-week-12-vs-49ers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jaxon Smith-Njigba",
+      "pos": "WR",
+      "status": "Expected to play",
+      "note": "Ankle. Limited early in the week, no designation.",
+      "source_url": "https://www.nbcsports.com/fantasy/football/player-news/2026-11-27/jaxon-smith-njigba-ankle-good-to-go-for-week-12",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Charles Cross",
+      "pos": "LT",
+      "status": "Expected to play",
+      "note": "Ankle. No designation.",
+      "source_url": "https://www.seahawks.com/news/week-12-injury-report-seahawks-at-49ers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Leonard Williams",
+      "pos": "DT",
+      "status": "Expected to play",
+      "note": "Stinger. No designation.",
+      "source_url": "https://www.seahawks.com/news/week-12-injury-report-seahawks-at-49ers",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "George Holani",
+      "pos": "RB",
+      "status": "IR",
+      "note": "Placed Nov 23. Velus Jones Jr. elevated from the practice squad for RB depth and special teams.",
+      "source_url": "https://www.fieldgulls.com/seattle-seahawks-news/180905/seattle-seahawks-turn-to-practice-squad-for-depth-rb-special-teams-sf-49ers-week-12",
+      "source_date": "2026-11-28"
+     }
+    ]
+   },
+   {
+    "team": "SF",
+    "game": "SEA @ SF, Sun Nov 29 4:25 PM ET",
+    "players": [
+     {
+      "name": "Brock Purdy",
+      "pos": "QB",
+      "status": "Out",
+      "note": "Ankle sprain (not high ankle). No surgery. Shanahan expects him back in Week 13 vs NYG.",
+      "source_url": "https://www.nfl.com/news/brock-purdy-ankle-out-49ers-seahawks-mac-jones-start",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Jordan Watkins",
+      "pos": "WR",
+      "status": "Out",
+      "note": "Groin.",
+      "source_url": "https://www.49erswebzone.com/articles/205570-49ers-seahawks-final-injury-report/",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Mike Evans",
+      "pos": "WR",
+      "status": "Questionable",
+      "note": "Achilles tendinitis. DNP Wednesday, limited Thu/Fri. Went 6-109-1 on about 43% of snaps in his Week 11 return. Shanahan expects him to sit Wednesdays.",
+      "source_url": "https://www.nbcsports.com/fantasy/football/player-news/2026-11-27/mike-evans-achilles-questionable-vs-seahawks",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Dre Greenlaw",
+      "pos": "LB",
+      "status": "Questionable",
+      "note": "Neck.",
+      "source_url": "https://www.49erswebzone.com/articles/205570-49ers-seahawks-final-injury-report/",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Siran Neal",
+      "pos": "S",
+      "status": "Questionable",
+      "note": "Knee/foot.",
+      "source_url": "https://www.49erswebzone.com/articles/205570-49ers-seahawks-final-injury-report/",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Austen Pleasants",
+      "pos": "T",
+      "status": "Active-limited",
+      "note": "Knee. Was questionable; activated from IR Sat Nov 28 and cleared.",
+      "source_url": "https://nfltraderumors.co/nfl-transactions-saturday-11-28-2/",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Upton Stout",
+      "pos": "CB",
+      "status": "Questionable",
+      "note": "Shoulder/neck.",
+      "source_url": "https://www.49erswebzone.com/articles/205570-49ers-seahawks-final-injury-report/",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Christian McCaffrey",
+      "pos": "RB",
+      "status": "Expected to play",
+      "note": "Wednesday rest day, full practice Thursday. Not on the questionable list. One aggregator page listed him as 'Injured' (conflict, low-grade).",
+      "source_url": "https://www.49erswebzone.com/articles/205570-49ers-seahawks-final-injury-report/",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "LV",
+    "game": "LV @ CLE, Sun Nov 29 8:20 PM ET (SNF)",
+    "players": [
+     {
+      "name": "Brock Bowers",
+      "pos": "TE",
+      "status": "Questionable",
+      "note": "Ankle; also missed last week. Limited Wed/Thu, DNP Friday. Kubiak: plays if healthy, and the Week 13 bye won't factor. Outlook mixed: one beat preview says trending to return, a sports-medicine analyst leans toward missing.",
+      "source_url": "https://www.raiders.com/news/raiders-browns-week-12-injury-report",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Adam Butler",
+      "pos": "DT",
+      "status": "Out",
+      "note": "",
+      "source_url": "https://www.raiders.com/news/raiders-browns-week-12-injury-report",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Tonka Hemingway",
+      "pos": "DT",
+      "status": "Out",
+      "note": "",
+      "source_url": "https://www.raiders.com/news/raiders-browns-week-12-injury-report",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Tim Keenan III",
+      "pos": "DT",
+      "status": "IR",
+      "note": "Placed on IR Nov 28.",
+      "source_url": "https://www.raiders.com/news/raiders-activate-de-patrick-johnson-from-the-reserve-injured-list-place-tim-keenan-and-jackson-powers-johnson-on-reserve-injured-list",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Jackson Powers-Johnson",
+      "pos": "G/C",
+      "status": "IR",
+      "note": "Achilles, hurt in Friday practice. Placed on IR Nov 28, possibly season-ending.",
+      "source_url": "https://www.raiders.com/news/raiders-activate-de-patrick-johnson-from-the-reserve-injured-list-place-tim-keenan-and-jackson-powers-johnson-on-reserve-injured-list",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "JJ Pegues",
+      "pos": "DT",
+      "status": "Questionable",
+      "note": "",
+      "source_url": "https://sports.yahoo.com/nfl/articles/browns-raiders-injuries-few-2-132439206.html",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Patrick Johnson",
+      "pos": "DE",
+      "status": "Active-limited",
+      "note": "Neck. Activated from IR Nov 28.",
+      "source_url": "https://www.raiders.com/news/raiders-activate-de-patrick-johnson-from-the-reserve-injured-list-place-tim-keenan-and-jackson-powers-johnson-on-reserve-injured-list",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Michael Mayer",
+      "pos": "TE",
+      "status": "Expected to play",
+      "note": "Full practice all week, no designation.",
+      "source_url": "https://clutchpoints.com/nfl/las-vegas-raiders/raiders-week-12-injury-report-vs-browns-brock-bowers-trending-to-return-with-las-vegas-playoff-hopes-dwindling",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "CLE",
+    "game": "LV @ CLE, Sun Nov 29 8:20 PM ET (SNF)",
+    "players": [
+     {
+      "name": "Derek Barnett",
+      "pos": "DE",
+      "status": "Out",
+      "note": "Hamstring.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/final-injury-report-browns-week-152945554.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Denzel Boston",
+      "pos": "WR",
+      "status": "Questionable",
+      "note": "Quad. Missed all week. Monken: quad has gotten better but not to the point of full practice.",
+      "source_url": "https://www.clevelandbrowns.com/news/denzel-boston-listed-as-questionable-for-week-12-against-the-raiders-injury-report",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Austin Barber",
+      "pos": "",
+      "status": "Questionable",
+      "note": "Knee. Limited Friday, trending in the right direction (CBS).",
+      "source_url": "https://sports.yahoo.com/nfl/articles/final-injury-report-browns-week-152945554.html",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Raheim Sanders",
+      "pos": "RB",
+      "status": "Active-limited",
+      "note": "Hip. Questionable on IR Friday, activated Sat Nov 28 with no designation. RB Jaleel McLaughlin waived.",
+      "source_url": "https://www.nbcsports.com/fantasy/football/player-news/2026-11-28/raheim-sanders-activated-from-ir-to-play-in-snf",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Jaleel McLaughlin",
+      "pos": "RB",
+      "status": "Released/traded",
+      "note": "Waived for the Sanders activation.",
+      "source_url": "https://www.xfnfootball.com/news/browns-activate-raheim-sanders-ir-waive-jaleel-mclaughlin-raiders/",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Harold Fannin Jr.",
+      "pos": "TE",
+      "status": "Expected to play",
+      "note": "Removed from the report, as were Hickman, Jenkins, McGuire, Whiteheart and Q. Williams.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/final-injury-report-browns-week-152945554.html",
+      "source_date": "2026-11-27"
+     }
+    ]
+   },
+   {
+    "team": "CAR",
+    "game": "CAR @ TB, Mon Nov 30 8:15 PM ET (MNF)",
+    "players": [
+     {
+      "name": "Bobby Okereke",
+      "pos": "LB",
+      "status": "Out",
+      "note": "Foot, fourth straight game.",
+      "source_url": "https://www.panthers.com/news/week-12-saturday-injury-report-two-ruled-out-for-bucs-game-tetairoa-mcmillan-cleared",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Patrick Jones II",
+      "pos": "OLB",
+      "status": "Out",
+      "note": "Ankle.",
+      "source_url": "https://www.panthers.com/news/week-12-saturday-injury-report-two-ruled-out-for-bucs-game-tetairoa-mcmillan-cleared",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Jonathon Brooks",
+      "pos": "RB",
+      "status": "Questionable",
+      "note": "Groin. On IR (window open), so he must be activated to play.",
+      "source_url": "https://www.panthers.com/news/week-12-saturday-injury-report-two-ruled-out-for-bucs-game-tetairoa-mcmillan-cleared",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Thomas Incoom",
+      "pos": "LB",
+      "status": "Questionable",
+      "note": "Calf. On IR (designated Nov 25), needs activation.",
+      "source_url": "https://www.panthers.com/news/week-12-saturday-injury-report-two-ruled-out-for-bucs-game-tetairoa-mcmillan-cleared",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Feleipe Franks",
+      "pos": "TE",
+      "status": "Questionable",
+      "note": "Wrist.",
+      "source_url": "https://www.panthers.com/news/week-12-saturday-injury-report-two-ruled-out-for-bucs-game-tetairoa-mcmillan-cleared",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Tetairoa McMillan",
+      "pos": "WR",
+      "status": "Expected to play",
+      "note": "Foot. DNP Thursday, then limited. Left off Saturday's final report, so cleared.",
+      "source_url": "https://www.panthers.com/news/week-12-saturday-injury-report-two-ruled-out-for-bucs-game-tetairoa-mcmillan-cleared",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Isaiah Simmons",
+      "pos": "S",
+      "status": "IR",
+      "note": "Placed Nov 27 to make room for a veteran CB activated from IR.",
+      "source_url": "https://www.panthers.com/team/transactions/",
+      "source_date": "2026-11-27"
+     },
+     {
+      "name": "Trevor Etienne",
+      "pos": "RB",
+      "status": "IR",
+      "note": "Listed on the team transactions page as placed on IR/designated to return; date unclear. He still appears as RB2 on the initial Week 12 depth chart (conflict).",
+      "source_url": "https://www.panthers.com/team/transactions/",
+      "source_date": "2026-11"
+     }
+    ]
+   },
+   {
+    "team": "TB",
+    "game": "CAR @ TB, Mon Nov 30 8:15 PM ET (MNF)",
+    "players": [
+     {
+      "name": "Antoine Winfield Jr.",
+      "pos": "S",
+      "status": "Out",
+      "note": "Ankle. Has not played since Week 9.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/week-12-injury-report-buccaneers-221415402.html",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Benjamin Morrison",
+      "pos": "CB",
+      "status": "IR",
+      "note": "Hamstring/back. Ruled out, then placed on IR Nov 28.",
+      "source_url": "https://nfltraderumors.co/",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Josh Hayes",
+      "pos": "CB",
+      "status": "Out",
+      "note": "Knee. Practiced fully but was not activated from IR.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/week-12-injury-report-buccaneers-221415402.html",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Jalen McMillan",
+      "pos": "WR",
+      "status": "Questionable",
+      "note": "Knee/calf. In his 21-day IR window, must be activated. Downgraded to limited late in the week. Has not played this season.",
+      "source_url": "https://nbcsports.com/nfl/profootballtalk/rumor-mill/news/bucs-list-jalen-mcmillan-as-questionable-to-play-on-monday-night",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Elijah Simmons",
+      "pos": "DL",
+      "status": "Questionable",
+      "note": "Concussion.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/week-12-injury-report-buccaneers-221415402.html",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "SirVocea Dennis",
+      "pos": "LB",
+      "status": "Questionable",
+      "note": "Back.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/week-12-injury-report-buccaneers-221415402.html",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Christian Rozeboom",
+      "pos": "LB",
+      "status": "Questionable",
+      "note": "Finger. On IR, needs activation.",
+      "source_url": "https://sports.yahoo.com/nfl/articles/week-12-injury-report-buccaneers-221415402.html",
+      "source_date": "2026-11-28"
+     },
+     {
+      "name": "Baker Mayfield",
+      "pos": "QB",
+      "status": "Expected to play",
+      "note": "Foot/right thumb. Full participant on the practice reports.",
+      "source_url": "https://www.buccaneers.com/news/buccaneers-panthers-injury-report-nov-27-week-12",
+      "source_date": "2026-11-27"
+     }
+    ]
+   }
+  ],
+  "qb_starters": [
+   {
+    "team": "NO",
+    "qb": "Tyler Shough",
+    "confirmed": true,
+    "note": "Incumbent, not on the injury report.",
+    "source_url": "https://www.neworleanssaints.com/video/tyler-shough-interview-saints-vs-bengals-2026-nfl-week-12-november-25-2026"
+   },
+   {
+    "team": "CIN",
+    "qb": "Joe Burrow",
+    "confirmed": true,
+    "note": "Incumbent, not on the injury report.",
+    "source_url": "https://www.bengals.com/news/week-12-2026-new-orleans-saints-opponent-preview-scouting-report"
+   },
+   {
+    "team": "BAL",
+    "qb": "Jacoby Brissett",
+    "confirmed": true,
+    "note": "Third start. Lamar Jackson is on IR (thumb). Brissett was acquired from ARI about 3 weeks ago.",
+    "source_url": "https://www.houstontexans.com/news/know-the-texans-foe-week-12-baltimore-ravens-2026"
+   },
+   {
+    "team": "HOU",
+    "qb": "C.J. Stroud",
+    "confirmed": true,
+    "note": "Incumbent, not on the injury report.",
+    "source_url": "https://sports.yahoo.com/nfl/articles/ravens-toughen-stop-c-j-183056184.html"
+   },
+   {
+    "team": "NYG",
+    "qb": "J.J. McCarthy",
+    "confirmed": true,
+    "note": "Starter per previews and the team site. Not on the injury report.",
+    "source_url": "https://www.giants.com/news/numbers-to-know-giants-colts-jj-mccarthy-cam-skattebo-malik-nabers-isaiah-likely-arvell-reese-abdul-carter-deonte-banks"
+   },
+   {
+    "team": "IND",
+    "qb": "Anthony Richardson",
+    "confirmed": true,
+    "note": "Named starter Nov 20 when Daniel Jones was waived. First start since 2024. A possible 4-game suspension looms.",
+    "source_url": "https://www.nfl.com/news/colts-waive-daniel-jones-name-anthony-richardson-new-starting-quarterback"
+   },
+   {
+    "team": "TEN",
+    "qb": "Cam Ward",
+    "confirmed": true,
+    "note": "Incumbent.",
+    "source_url": "https://sports.yahoo.com/nfl/articles/3-gutsy-predictions-titans-vs-004500235.html"
+   },
+   {
+    "team": "JAX",
+    "qb": "Trevor Lawrence",
+    "confirmed": true,
+    "note": "Incumbent.",
+    "source_url": "https://www.therx.com/nfl/titans-vs-jaguars-prediction-week-12-2026/56348/"
+   },
+   {
+    "team": "NYJ",
+    "qb": "Geno Smith",
+    "confirmed": true,
+    "note": "Week 11 ankle; Glenn said he keeps the job if imaging is clean, and he was on track to practice fully Friday.",
+    "source_url": "https://www.newyorkjets.com/news/geno-smith-focused-on-fast-start-four-quarter-effort-vs-dolphins-11-25-2026"
+   },
+   {
+    "team": "MIA",
+    "qb": "Kyle McCord",
+    "confirmed": true,
+    "note": "Third straight start. Malik Willis is on IR.",
+    "source_url": "https://particle.news/story/dolphins-start-rookie-kyle-mccord-for-week-12-rematch-as-jets-add-defensive-reinforcements"
+   },
+   {
+    "team": "ATL",
+    "qb": "Michael Penix Jr.",
+    "confirmed": true,
+    "note": "Incumbent, not on the injury report.",
+    "source_url": "https://www.vikings.com/news/atlanta-falcons-game-preview-nfl-week-12-2026"
+   },
+   {
+    "team": "MIN",
+    "qb": "Kirk Cousins",
+    "confirmed": true,
+    "note": "O'Connell indicated Kyler Murray (off the injury report) is the No. 2 and Carson Wentz the No. 3.",
+    "source_url": "https://www.thebiglead.com/vikings-make-decision-kyler-murray-back-up-week-12-not-injured/"
+   },
+   {
+    "team": "NE",
+    "qb": "Tommy DeVito",
+    "confirmed": true,
+    "note": "Vrabel confirmed. First start for NE. Drake Maye is out (fibula).",
+    "source_url": "https://sports.yahoo.com/nfl/articles/5-things-watch-tommy-devito-101217494.html"
+   },
+   {
+    "team": "LAC",
+    "qb": "DJ Uiagalelei",
+    "confirmed": true,
+    "note": "Harbaugh announced Friday. First career start. Herbert is out (concussion).",
+    "source_url": "https://www.nfl.com/news/chargers-justin-herbert-concussion-out-dj-uiagalelei-first-career-start-patriots"
+   },
+   {
+    "team": "WAS",
+    "qb": "Jayden Daniels",
+    "confirmed": true,
+    "note": "Left elbow/hand. Full practices, no designation.",
+    "source_url": "https://sports.yahoo.com/nfl/articles/jayden-daniels-play-week-12-214745345.html"
+   },
+   {
+    "team": "ARI",
+    "qb": "Josh Johnson",
+    "confirmed": true,
+    "note": "Second straight start. LaFleur ruled out Carson Beck (back).",
+    "source_url": "https://www.nbcsports.com/fantasy/football/player-news/2026-11-27/josh-johnson-to-start-vs-commanders"
+   },
+   {
+    "team": "SEA",
+    "qb": "Sam Darnold",
+    "confirmed": true,
+    "note": "Returns after 2 missed games (quad/ribs). No designation. Macdonald: 'Sam's our quarterback'.",
+    "source_url": "https://www.nbcsports.com/fantasy/football/player-news/2026-11-27/sam-darnold-quad-will-play-in-week-12-vs-49ers"
+   },
+   {
+    "team": "SF",
+    "qb": "Mac Jones",
+    "confirmed": true,
+    "note": "Shanahan announced Friday. Purdy is out (ankle). Jones's first start of 2026.",
+    "source_url": "https://www.nfl.com/news/brock-purdy-ankle-out-49ers-seahawks-mac-jones-start"
+   },
+   {
+    "team": "LV",
+    "qb": "Fernando Mendoza",
+    "confirmed": true,
+    "note": "Rookie, third career start.",
+    "source_url": "https://www.yardbarker.com/nfl/articles/raiders_rookie_fernando_mendoza_to_start_week_12_vs_browns/s1_17668_44563935"
+   },
+   {
+    "team": "CLE",
+    "qb": "Deshaun Watson",
+    "confirmed": true,
+    "note": "Depth chart and multiple previews say Watson. One Lineups.com preview naming Shedeur Sanders (with Gabriel in protocol) matches the 2025 Week 12 situation and looks stale.",
+    "source_url": "https://www.limaohio.com/sports/2026/11/26/watson-mendoza-face-primetime-pressure-in-browns-raiders/"
+   },
+   {
+    "team": "CAR",
+    "qb": "Bryce Young",
+    "confirmed": true,
+    "note": "Foot. Full participant.",
+    "source_url": "https://wisevoter.com/world/us/nc/charlotte/2026/11/26/bryce-young-injury-update-panthers-buccaneers"
+   },
+   {
+    "team": "TB",
+    "qb": "Baker Mayfield",
+    "confirmed": true,
+    "note": "Foot/right thumb. Full participant, expected to start.",
+    "source_url": "https://www.buccaneers.com/news/buccaneers-panthers-injury-report-nov-27-week-12"
+   }
+  ],
+  "role_news": [
+   {
+    "player": "Tee Higgins",
+    "team": "CIN",
+    "news": "Zac Taylor said on record that Higgins 'woke up sore' and he expects him to play. He is officially questionable.",
+    "verified": true,
+    "source_url": "https://atozsports.com/nfl/cincinnati-bengals-news/bengals-friday-injury-report-vs-saints-nfl-week-12-tee-higgins-questionable-dalton-risner-out/",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Andrei Iosivas",
+    "team": "CIN",
+    "news": "Activated from IR Nov 28 after 8 games out (thumb), while still questionable. Adds WR depth behind Chase/Higgins.",
+    "verified": true,
+    "source_url": "https://www.bengals.com/news/andrei-iosivas-activated-week-12-2026-roster-update",
+    "source_date": "2026-11-28"
+   },
+   {
+    "player": "Chase Brown / Samaje Perine",
+    "team": "CIN",
+    "news": "Committee: 6 carries each in Week 11. Brown has about 52% of rush attempts since Week 5 vs about 38% for Perine. Analysts expect the split to continue.",
+    "verified": false,
+    "source_url": "https://www.fantasylife.com/articles/fantasy/cincinnati-bengals-vs-new-orleans-saints-fantasy-football",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Noah Fant / Oscar Delp",
+    "team": "NO",
+    "news": "With Juwan Johnson out, Fant (questionable, calf) is in line to start at TE and Delp should see more snaps. Treyton Welch is a practice-squad elevation option.",
+    "verified": false,
+    "source_url": "https://www.rotoballer.com/player-news/juwan-johnson-ruled-out-for-week-12/2006019",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Travis Etienne / Alvin Kamara / CJ Donaldson",
+    "team": "NO",
+    "news": "Etienne leads the backfield (about 56% touch share on return in Week 10). Kamara was at a season-low 11% snap share but is the goal-line back. Rookie Donaldson plays 40%+ of snaps.",
+    "verified": false,
+    "source_url": "https://sports.yahoo.com/fantasy/articles/outlook-w12-no-cin-ten-101528369.html",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Derrick Henry",
+    "team": "BAL",
+    "news": "Cleared concussion protocol, full practice Friday, no designation. Justice Hill would start only if Henry couldn't go.",
+    "verified": true,
+    "source_url": "https://sports.yahoo.com/nfl/articles/no-game-designation-derrick-henry-211528495.html",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "David Montgomery / Woody Marks",
+    "team": "HOU",
+    "news": "OC Nick Caley said Monday the team plans to split backfield work between Montgomery and Marks once Marks clears protocol (he has). Montgomery had 26 carries in Week 11 and has half of HOU's carries inside the 5.",
+    "verified": true,
+    "source_url": "https://news-usa.today/texans-plan-to-split-backfield-work-between-montgomery-and-marks/",
+    "source_date": "2026-11-23"
+   },
+   {
+    "player": "Anthony Richardson",
+    "team": "IND",
+    "news": "Named starter after Daniel Jones was waived Nov 20. The final 6 games are described as his audition.",
+    "verified": true,
+    "source_url": "https://www.nfl.com/news/colts-waive-daniel-jones-name-anthony-richardson-new-starting-quarterback",
+    "source_date": "2026-11-20"
+   },
+   {
+    "player": "Jonathan Taylor / DJ Giddens",
+    "team": "IND",
+    "news": "With Seth McGowan out, Taylor is expected to take a larger load and rookie Giddens more snaps. Anthony Gould and Ashton Dulin take kick returns.",
+    "verified": false,
+    "source_url": "https://sports.yahoo.com/nfl/articles/colts-vs-giants-week-12-150734225.html",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Tyler Warren",
+    "team": "IND",
+    "news": "Expected to take more TE snaps with Will Mallory out. The source text was garbled.",
+    "verified": false,
+    "source_url": "https://sports.yahoo.com/nfl/articles/indianapolis-colts-injury-report-week-220434599.html",
+    "source_date": "2026-11-26"
+   },
+   {
+    "player": "Cam Skattebo",
+    "team": "NYG",
+    "news": "Bellcow role with Tyrone Tracy on IR: 87% of snaps and 67% of carries over the last two weeks, 56 carries in the last 3 games. Singletary is at about 10% of snaps.",
+    "verified": false,
+    "source_url": "https://www.footballguys.com/article/2026-backfield-breakdowns-week12",
+    "source_date": "2026-11-24"
+   },
+   {
+    "player": "Isaiah Likely",
+    "team": "NYG",
+    "news": "Removed from the injury report Friday (groin) and will play.",
+    "verified": true,
+    "source_url": "https://www.bigblueview.com/new-york-giants-injuries/181571/injury-report-abdul-carter-expected-to-play",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Chris Rodriguez Jr.",
+    "team": "JAX",
+    "news": "Expected to start and take most of the work with Tuten out (projections around 15-20 carries vs his 6.3/game average). LeQuint Allen mixes in on long down-and-distance; Ameer Abdullah is the backup. No Coen quote on the split.",
+    "verified": false,
+    "source_url": "https://www.dimers.com/nfl/news/projecting-the-next-man-up-for-jaguars-after-parker-washington-bhayshul-tuten-ruled-out-vs-titans",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Jakobi Meyers / Brian Thomas Jr. / Josh Cameron",
+    "team": "JAX",
+    "news": "Expected to absorb Parker Washington's targets: Meyers first in line, BTJ possibly more involved, rookie Cameron rising. Travis Hunter is unlikely to jump in offensive snaps because of his CB role.",
+    "verified": false,
+    "source_url": "https://www.dimers.com/nfl/news/projecting-the-next-man-up-for-jaguars-after-parker-washington-bhayshul-tuten-ruled-out-vs-titans",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Tony Pollard",
+    "team": "TEN",
+    "news": "Tyjae Spears is on IR (knee). Pollard played 54 of 68 snaps and had 21 of 25 RB carries in Week 11 and should get more passing-down work. Julius Chestnut-style insurance: 'Carter' is named as the backup.",
+    "verified": false,
+    "source_url": "https://sports.yahoo.com/nfl/articles/4-titans-playing-future-week-160004940.html",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Carnell Tate",
+    "team": "TEN",
+    "news": "Described as Cam Ward's No. 1 target (56 targets). He was inactive for the previous meeting with JAX because of injury and is expected to play.",
+    "verified": false,
+    "source_url": "https://www.rotowire.com/football/article/draftkings-nfl-week-12-top-picks-lineup-strategy-148674",
+    "source_date": "2026-11-28"
+   },
+   {
+    "player": "Garrett Wilson / Adonai Mitchell / Isaiah Williams",
+    "team": "NYJ",
+    "news": "With Omar Cooper Jr. out, Wilson and Mitchell lead the WR group. Isaiah Williams (ribs) returned to full practice Thursday and is a slot option.",
+    "verified": true,
+    "source_url": "https://www.washingtontimes.com/news/2026/nov/27/jets-rule-omar-cooper-jr-dolphins-matchup-tvondre-sweat-david/",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Ollie Gordon / Jaylen Wright",
+    "team": "MIA",
+    "news": "Achane is out for the season (ACL, IR). Gordon is described as the clear lead back with 4 rush TDs.",
+    "verified": false,
+    "source_url": "https://dknetwork.draftkings.com/2026/11/28/new-york-jets-vs-miami-dolphins-prediction-pick-for-nfl-week-12-on-sunday-11-29-26/",
+    "source_date": "2026-11-28"
+   },
+   {
+    "player": "Drake London / Bijan Robinson / Kyle Pitts",
+    "team": "ATL",
+    "news": "Branch and Dotson are both out; the next most productive WR is Olamide Zaccheaus (8 catches). London, Robinson and Pitts are expected to dominate targets.",
+    "verified": false,
+    "source_url": "https://nbcsports.com/fantasy/football/news/nfl-week-12-injury-report-drake-mayes-updated-timeline-dalton-kincaid-returns-to-practice-and-more",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Kirk Cousins / Kyler Murray",
+    "team": "MIN",
+    "news": "Cousins starts (his third start, first home start since returning). O'Connell indicated Murray is the No. 2 and Wentz the No. 3.",
+    "verified": true,
+    "source_url": "https://www.thebiglead.com/vikings-make-decision-kyler-murray-back-up-week-12-not-injured/",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Tai Felton",
+    "team": "MIN",
+    "news": "Expected to start opposite Justin Jefferson with Addison out. Jauan Jennings, Myles Price and Jeshaun Jones are the other options.",
+    "verified": false,
+    "source_url": "https://sports.yahoo.com/nfl/articles/final-injury-report-vikings-week-010531184.html",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Aaron Jones / Jordan Mason",
+    "team": "MIN",
+    "news": "Expected to keep splitting carries. Jones is the better receiver and has more red-zone opportunity games.",
+    "verified": false,
+    "source_url": "https://www.foxsports.com/nfl/aaron-jones-2-player",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Tommy DeVito",
+    "team": "NE",
+    "news": "Vrabel confirmed DeVito starts. The team is not pursuing outside QB help. Maye stays on the active roster to keep an IR-return designation.",
+    "verified": true,
+    "source_url": "https://www.yardbarker.com/nfl/articles/patriots_stick_with_devito_as_starter_after_maye_fibula_fracture/s1_17668_44607476",
+    "source_date": "2026-11-23"
+   },
+   {
+    "player": "Mack Hollins / Hunter Henry / DeMario Douglas",
+    "team": "NE",
+    "news": "With A.J. Brown (IR) and Romeo Doubs out, Hollins and TE Henry are positioned as the top two receiving options. Douglas leads the team in receiving yards (32-438-4).",
+    "verified": false,
+    "source_url": "https://www.patspulpit.com/new-england-patriots-analysis/145172/patriots-vs-chargers-preview-players-to-watch-stats-nfl-week-12",
+    "source_date": "2026-11-26"
+   },
+   {
+    "player": "Rhamondre Stevenson / Corey Kiner",
+    "team": "NE",
+    "news": "Stevenson is expected to lead a run-heavy plan to protect DeVito, with Kiner sharing work. Henderson is reportedly on IR (single source).",
+    "verified": false,
+    "source_url": "https://sports.yahoo.com/fantasy/articles/outlook-w12-ne-lac-ari-070358049.html",
+    "source_date": "2026-11-28"
+   },
+   {
+    "player": "DJ Uiagalelei",
+    "team": "LAC",
+    "news": "Harbaugh named him the starter Friday for his first career start. Jake Browning is the backup.",
+    "verified": true,
+    "source_url": "https://www.chargers.com/news/dj-uiagalelei-justin-herbert-starter-patriots-2026",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Omarion Hampton / Kimani Vidal",
+    "team": "LAC",
+    "news": "With Keaton Mitchell out, Hampton is the clear RB1 (about 52% snap/carry share in Weeks 9-11, expected to rise) and Vidal is next up. A heavier run plan is expected with a backup QB.",
+    "verified": false,
+    "source_url": "https://www.rotoballer.com/player-news/kimani-vidal-is-an-intriguing-desperation-flex-play-in-deeper-leagues-in-week-12/2006988",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Jacory Croskey-Merritt / Austin Ekeler / Rachaad White",
+    "team": "WAS",
+    "news": "Three-way committee last week: Croskey-Merritt 28 snaps, Ekeler 24, White 15. Croskey-Merritt recently came back from IR (13-54-1 last week).",
+    "verified": false,
+    "source_url": "https://www.footballguys.com/article/2026-backfield-breakdowns-week12",
+    "source_date": "2026-11-24"
+   },
+   {
+    "player": "Stefon Diggs / Brandon Aiyuk",
+    "team": "WAS",
+    "news": "With McLaurin on season-ending IR, Diggs is described as the No. 1 WR. Aiyuk signed to the practice squad Nov 25 and is not debuting this week; one report says he needs a few weeks to ramp up.",
+    "verified": true,
+    "source_url": "https://bvmsports.com/2026/11/25/commanders-sign-brandon-aiyuk-to-practice-squad-on-one-year-deal/",
+    "source_date": "2026-11-25"
+   },
+   {
+    "player": "Josh Johnson / Carson Beck",
+    "team": "ARI",
+    "news": "LaFleur ruled Beck out (back) and said he may return Week 13 vs PHI. Johnson starts for the second straight week (18/31, 155 yds, 1 TD in Week 11).",
+    "verified": true,
+    "source_url": "https://sports.yahoo.com/nfl/articles/carson-beck-ruled-week-12-175053855.html",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Trey McBride",
+    "team": "ARI",
+    "news": "Expected focal point against a WAS defense that allows the most yards to TEs. TE2 Hunter Long is questionable.",
+    "verified": false,
+    "source_url": "https://sports.yahoo.com/nfl/articles/commanders-vs-cardinals-week-12-160139955.html",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Sam Darnold",
+    "team": "SEA",
+    "news": "Returns as the starter after missing 2 games. Off the final report. Macdonald: 'That's the plan, assuming practice goes well' and 'Sam's our quarterback'.",
+    "verified": true,
+    "source_url": "https://sports.mynorthwest.com/nfl/seattle-seahawks/mike-macdonald-clear-sam-darnold-drew-lock-seattle-seahawks-qb",
+    "source_date": "2026-11-26"
+   },
+   {
+    "player": "Zach Charbonnet",
+    "team": "SEA",
+    "news": "Lead back: 72.7% snaps and about 61% touch share including goal line in his last game. Holani went on IR Nov 23 and Velus Jones Jr. was elevated from the practice squad.",
+    "verified": false,
+    "source_url": "https://www.fieldgulls.com/seattle-seahawks-news/180905/seattle-seahawks-turn-to-practice-squad-for-depth-rb-special-teams-sf-49ers-week-12",
+    "source_date": "2026-11-28"
+   },
+   {
+    "player": "Mac Jones",
+    "team": "SF",
+    "news": "Shanahan named Jones the starter for Purdy (ankle sprain, no surgery, expected back Week 13). Jones went 5-3 in 8 starts for SF last year.",
+    "verified": true,
+    "source_url": "https://www.nbcbayarea.com/news/sports/nfl/san-francisco-49ers/brock-purdy-injury-update-seahawks/4182605/",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Mike Evans",
+    "team": "SF",
+    "news": "Achilles tendinitis is being managed; Shanahan said to expect him to sit Wednesdays until it improves. He played about 43% of snaps in his Week 11 return. Officially questionable, which means a possible snap limit.",
+    "verified": false,
+    "source_url": "https://heavy.com/sports/nfl/san-francisco-49ers/mike-evans-injury-status-seahawks-game/",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Brock Bowers / Michael Mayer",
+    "team": "LV",
+    "news": "Kubiak said Bowers plays if healthy and the Week 13 bye won't factor in. If Bowers sits, Mayer (full practices, 42-408-1) leads the TE room.",
+    "verified": true,
+    "source_url": "https://www.silverandblackpride.com/las-vegas-raiders-injuries/147529/raiders-browns-sunday-night-football-injury-report-brock-bowers-tonka-hemingway-adam-butler",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Ashton Jeanty",
+    "team": "LV",
+    "news": "About 80% of snaps since Week 10, 59.2% touch share, 18.8% target share. Described as past his ankle injury.",
+    "verified": false,
+    "source_url": "https://www.fantasyalarm.com/articles/nfl/showdown-playbook/raiders-vs-browns-dfs-picks-snf-playbook-11-29-draftkings-fanduel/199409",
+    "source_date": "2026-11-28"
+   },
+   {
+    "player": "Raheim Sanders",
+    "team": "CLE",
+    "news": "Activated from IR Nov 28 with no designation; Jaleel McLaughlin waived. Expected to be RB3 or change-of-pace behind Quinshon Judkins and Dylan Sampson, plus a kick return option.",
+    "verified": true,
+    "source_url": "https://www.rotowire.com/football/headlines/raheim-sanders-news-activated-from-ir-cleared-to-play-sunday-650300",
+    "source_date": "2026-11-28"
+   },
+   {
+    "player": "Denzel Boston",
+    "team": "CLE",
+    "news": "Monken said Boston's quad has improved but not enough for full practice. He missed all week and is questionable.",
+    "verified": true,
+    "source_url": "https://www.clevelandbrowns.com/news/denzel-boston-listed-as-questionable-for-week-12-against-the-raiders-injury-report",
+    "source_date": "2026-11-27"
+   },
+   {
+    "player": "Tetairoa McMillan / Jalen Coker",
+    "team": "CAR",
+    "news": "McMillan (foot) was left off Saturday's final report and is cleared. Coker cleared concussion protocol and would absorb work if McMillan is limited.",
+    "verified": true,
+    "source_url": "https://www.panthers.com/news/week-12-saturday-injury-report-two-ruled-out-for-bucs-game-tetairoa-mcmillan-cleared",
+    "source_date": "2026-11-28"
+   },
+   {
+    "player": "Chuba Hubbard / Jonathon Brooks",
+    "team": "CAR",
+    "news": "Hubbard is listed RB1 on the depth chart. Brooks (groin) is questionable but still on IR and must be activated before Monday; analysts don't expect him to cut into Hubbard's work yet.",
+    "verified": false,
+    "source_url": "https://sports.yahoo.com/nfl/articles/panthers-release-initial-depth-chart-011522500.html",
+    "source_date": "2026-11-25"
+   },
+   {
+    "player": "Jalen McMillan",
+    "team": "TB",
+    "news": "Questionable and in his 21-day IR window; must be activated to play. Downgraded to limited late in the week, and one analysis says he is unlikely to play.",
+    "verified": true,
+    "source_url": "https://www.rotowire.com/football/headlines/jalen-mcmillan-injury-tagged-as-questionable-for-mnf-650294",
+    "source_date": "2026-11-28"
+   },
+   {
+    "player": "Bucky Irving / Kenny Gainwell",
+    "team": "TB",
+    "news": "Irving is the clear RB1. The team's depth-chart note says Gainwell played 41% of snaps vs DET (59 scrimmage yards), mostly as a receiver.",
+    "verified": false,
+    "source_url": "https://www.buccaneers.com/news/bucs-release-week-12-depth-chart-kenny-gainwell-picks-up-snaps",
+    "source_date": "2026-11-25"
+   },
+   {
+    "player": "Chris Godwin / Emeka Egbuka",
+    "team": "TB",
+    "news": "WR pecking order is unsettled. Godwin played 60 of 69 snaps last game; one listing shows Egbuka at 61% snaps but more targets per game (5.0 vs 2.3). Rookie Ted Hurst III moved up to WR3.",
+    "verified": false,
+    "source_url": "https://www.buccaneers.com/news/bucs-release-week-12-depth-chart-kenny-gainwell-picks-up-snaps",
+    "source_date": "2026-11-25"
+   }
+  ],
+  "gaps": "The Sunday Nov 29 official inactive lists were not published yet when I searched. The only inactives pages that came up were for Thursday games or from 2025, so nothing here reflects Sunday inactives. Every item comes from search-engine summaries of the source pages: WebFetch could not be used, so no page was read in full, and fine details (body parts, practice levels) carry some summary risk.\n\nFinal status still pending on game day:\n- Brock Bowers (LV, Q): sources split, one preview says trending to return, a sports-medicine analyst leans toward missing.\n- Tee Higgins (CIN, Q): Zac Taylor expects him to play.\n- Mike Evans (SF, Q): possible snap limit.\n- Denzel Boston (CLE, Q).\n- Noah Fant (NO, Q).\n- Jalen McMillan (TB), Jonathon Brooks (CAR), Thomas Incoom (CAR) and Christian Rozeboom (TB): each needs an IR activation by Monday.\n\nConflicts I could not resolve:\n- TEN G Fernando Carmona: questionable (NFL.com, CBS) vs out (Yahoo tracker).\n- NYJ DL David Onyemata: questionable (Jets report) vs out (Yahoo tracker).\n- IND TE Drew Ogletree: practice participation differs between outlets.\n- NE QB Drake Maye: fibula (official) vs ankle (one NBC item).\n- CLE starting QB: one Lineups.com preview says Shedeur Sanders; it appears to be recycled 2025 content. The depth chart and other previews say Deshaun Watson.\n- SF RB Christian McCaffrey: one low-grade aggregator lists him as 'Injured', but he is not on the 49ers' designation list.\n- CAR RB Trevor Etienne: listed as placed on IR on the team transactions page (date unclear), yet he appears as RB2 on the initial Week 12 depth chart.\n- CIN CB Jalen Davis: may still be on IR.\n\nWeak or single-source items:\n- NE RB TreVeyon Henderson on IR (illness), from a fantasy outlook only.\n- WAS WR Terry McLaurin season-ending IR, from a player news page.\n- NYG RB Tyrone Tracy on IR, from a low-grade site.\n\nThe TEN item on Tony Pollard contains stray text about the backup ('Julius Chestnut-style insurance') that is my own wording and is not sourced. The source names only 'Carter' as the backup.\n\nNo game-specific role news found for:\n- NYJ RB Breece Hall\n- the MIA WR group (Jaylen Waddle is on Denver now)\n- the ATL RB split beyond Bijan\n- TEN TEs\n- HOU WR Nico Collins (no injury listing found)\n- BAL TE Mark Andrews\n\nThe ESPN result that appeared (espn.co.uk inactives) was ignored, and the ESPN Research and Graziano items that showed up inside other outlets' summaries were not used as sources. No odds were collected, since that was out of scope."
+ },
+ "lines": [
+  {
+   "player": "Joe Burrow",
+   "team": "CIN",
+   "market": "pass_yds",
+   "line": 284.5,
+   "book": "consensus",
+   "over_odds": "-114",
+   "under_odds": "-114",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Joe Burrow",
+   "team": "CIN",
+   "market": "pass_yds",
+   "line": 285.5,
+   "book": "bet365 (via Statz, inferred)",
+   "over_odds": "-116",
+   "under_odds": "-116",
+   "source_url": "https://statz.ai/nfl/games/1024/saints-at-bengals/props",
+   "source_published": "about 2026-11-27 (page ~2 days old when searched)"
+  },
+  {
+   "player": "Joe Burrow",
+   "team": "CIN",
+   "market": "pass_yds",
+   "line": 283.5,
+   "book": "DraftKings",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.rotoballer.com/week-12-nfl-props-best-player-prop-bets-2026/2005796",
+   "source_published": "not stated (Week 12 2026 preview)"
+  },
+  {
+   "player": "Joe Burrow",
+   "team": "CIN",
+   "market": "pass_yds",
+   "line": 286.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "-139",
+   "source_url": "https://milehighsports.com/sunday-nfl-betting-board-top-week-12-picks-odds-and-player-props/",
+   "source_published": "2026-11-29"
+  },
+  {
+   "player": "Joe Burrow",
+   "team": "CIN",
+   "market": "pass_yds",
+   "line": 294.5,
+   "book": "unknown",
+   "over_odds": "-114",
+   "under_odds": "",
+   "source_url": "https://www.si.com/betting/saints-vs-bengals-best-nfl-prop-bets-and-anytime-touchdown-scorer-picks-for-nfl-week-12-01m8ca1rdyd1",
+   "source_published": "not stated (Nov 27-29, 2026)"
+  },
+  {
+   "player": "Joe Burrow",
+   "team": "CIN",
+   "market": "pass_yds",
+   "line": 279.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://thegruelingtruth.com/football/nfl/football/nfl/week-12-new-orleans-saints-at-cincinnati-bengals-2026/",
+   "source_published": "not stated (Week 12 2026 preview)"
+  },
+  {
+   "player": "Tyler Shough",
+   "team": "NO",
+   "market": "pass_yds",
+   "line": 233.5,
+   "book": "bet365 (via Statz, inferred)",
+   "over_odds": "-116",
+   "under_odds": "-116",
+   "source_url": "https://statz.ai/nfl/games/1024/saints-at-bengals/props",
+   "source_published": "about 2026-11-27"
+  },
+  {
+   "player": "Tyler Shough",
+   "team": "NO",
+   "market": "pass_yds",
+   "line": 230.5,
+   "book": "consensus",
+   "over_odds": "-120",
+   "under_odds": "-110",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Tyler Shough",
+   "team": "NO",
+   "market": "rush_yds",
+   "line": 18.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.covers.com/nfl/saints-vs-bengals-prediction-picks-nov-29-2026",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Tyler Shough",
+   "team": "NO",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "consensus",
+   "over_odds": "+425",
+   "under_odds": "",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Ja'Marr Chase",
+   "team": "CIN",
+   "market": "rec_yds",
+   "line": 95.5,
+   "book": "bet365 (via Statz, inferred)",
+   "over_odds": "-116",
+   "under_odds": "-116",
+   "source_url": "https://statz.ai/nfl/games/1024/saints-at-bengals/props",
+   "source_published": "about 2026-11-27"
+  },
+  {
+   "player": "Ja'Marr Chase",
+   "team": "CIN",
+   "market": "rec_yds",
+   "line": 92.5,
+   "book": "consensus",
+   "over_odds": "-113",
+   "under_odds": "-111",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Ja'Marr Chase",
+   "team": "CIN",
+   "market": "receptions",
+   "line": 7.5,
+   "book": "bet365 (via Statz, inferred)",
+   "over_odds": "-120",
+   "under_odds": "-111",
+   "source_url": "https://statz.ai/nfl/games/1024/saints-at-bengals/props",
+   "source_published": "about 2026-11-27"
+  },
+  {
+   "player": "Ja'Marr Chase",
+   "team": "CIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "-130",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/saints-bengals-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Ja'Marr Chase",
+   "team": "CIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "bet365",
+   "over_odds": "-130",
+   "under_odds": "",
+   "source_url": "https://news.bet365.com/en-us/article/nfl-bengals-saints-predictions-player-props-odds/2026112808352821492",
+   "source_published": "2026-11-28 (URL timestamp)"
+  },
+  {
+   "player": "Ja'Marr Chase",
+   "team": "CIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "-125",
+   "under_odds": "",
+   "source_url": "https://www.fantasyalarm.com/articles/nfl/props/nfl-anytime-td-picks-today-best-touchdown-scorer-predictions-11-29-2026/199273",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Tee Higgins",
+   "team": "CIN",
+   "market": "rec_yds",
+   "line": 68.5,
+   "book": "unknown",
+   "over_odds": "-114",
+   "under_odds": "",
+   "source_url": "https://www.si.com/betting/saints-vs-bengals-best-nfl-prop-bets-and-anytime-touchdown-scorer-picks-for-nfl-week-12-01m8ca1rdyd1",
+   "source_published": "not stated (Nov 27-29, 2026)"
+  },
+  {
+   "player": "Tee Higgins",
+   "team": "CIN",
+   "market": "rec_yds",
+   "line": 65.5,
+   "book": "bet365 (via Statz, inferred)",
+   "over_odds": "-116",
+   "under_odds": "-116",
+   "source_url": "https://statz.ai/nfl/games/1024/saints-at-bengals/props",
+   "source_published": "about 2026-11-27"
+  },
+  {
+   "player": "Tee Higgins",
+   "team": "CIN",
+   "market": "receptions",
+   "line": 4.5,
+   "book": "bet365 (via Statz, inferred)",
+   "over_odds": "+100",
+   "under_odds": "-132",
+   "source_url": "https://statz.ai/nfl/games/1024/saints-at-bengals/props",
+   "source_published": "about 2026-11-27"
+  },
+  {
+   "player": "Tee Higgins",
+   "team": "CIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+110",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/saints-bengals-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Tee Higgins",
+   "team": "CIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "PointsBet",
+   "over_odds": "+120",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-orleans-saints-vs-cincinnati-bengals-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Tee Higgins",
+   "team": "CIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "+100",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/saints-vs-bengals-odds-spreads-and-lines",
+   "source_published": "not stated"
+  },
+  {
+   "player": "Chris Olave",
+   "team": "NO",
+   "market": "rec_yds",
+   "line": 65.5,
+   "book": "bet365 (via Statz, inferred)",
+   "over_odds": "-116",
+   "under_odds": "-116",
+   "source_url": "https://statz.ai/nfl/games/1024/saints-at-bengals/props",
+   "source_published": "about 2026-11-27"
+  },
+  {
+   "player": "Chris Olave",
+   "team": "NO",
+   "market": "rec_yds",
+   "line": 69.5,
+   "book": "consensus",
+   "over_odds": "-111",
+   "under_odds": "-113",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Chris Olave",
+   "team": "NO",
+   "market": "rec_yds",
+   "line": 70.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "-110",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-picks-week-12-2026/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Chris Olave",
+   "team": "NO",
+   "market": "receptions",
+   "line": 5.5,
+   "book": "bet365 (via Statz, inferred)",
+   "over_odds": "-125",
+   "under_odds": "-105",
+   "source_url": "https://statz.ai/nfl/games/1024/saints-at-bengals/props",
+   "source_published": "about 2026-11-27"
+  },
+  {
+   "player": "Chris Olave",
+   "team": "NO",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+170",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/saints-bengals-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Chris Olave",
+   "team": "NO",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "DraftKings",
+   "over_odds": "+220",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-orleans-saints-vs-cincinnati-bengals-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Chris Olave",
+   "team": "NO",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "+205",
+   "under_odds": "",
+   "source_url": "https://www.fantasyalarm.com/articles/nfl/props/nfl-anytime-td-picks-today-best-touchdown-scorer-predictions-11-29-2026/199273",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Chase Brown",
+   "team": "CIN",
+   "market": "rush_yds",
+   "line": 44.5,
+   "book": "bet365 (via Statz, inferred)",
+   "over_odds": "-116",
+   "under_odds": "-116",
+   "source_url": "https://statz.ai/nfl/games/1024/saints-at-bengals/props",
+   "source_published": "about 2026-11-27"
+  },
+  {
+   "player": "Chase Brown",
+   "team": "CIN",
+   "market": "rush_yds",
+   "line": 43.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://thegruelingtruth.com/football/nfl/football/nfl/week-12-new-orleans-saints-at-cincinnati-bengals-2026/",
+   "source_published": "not stated (Week 12 2026 preview)"
+  },
+  {
+   "player": "Chase Brown",
+   "team": "CIN",
+   "market": "rush_yds",
+   "line": 42.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://vsin.com/nfl/favorite-week-12-nfl-player-props-from-dustin-swedelson-and-optaai/",
+   "source_published": "2026-11-27"
+  },
+  {
+   "player": "Chase Brown",
+   "team": "CIN",
+   "market": "rec_yds",
+   "line": 24.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.lineups.com/articles/nfl-week-12-player-props-chase-brown-cam-skattebo-and-jacory-croskey-merritt-best-bets/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Chase Brown",
+   "team": "CIN",
+   "market": "rec_yds",
+   "line": 26.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.covers.com/nfl/saints-vs-bengals-prediction-picks-nov-29-2026",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Chase Brown",
+   "team": "CIN",
+   "market": "other",
+   "line": 69.5,
+   "book": "Novig",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.rotoballer.com/nfl-betting-picks-and-props-for-novig-week-12/2001868",
+   "source_published": "not stated (Week 12 2026); market is rushing + receiving yards"
+  },
+  {
+   "player": "Chase Brown",
+   "team": "CIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "-118",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/saints-bengals-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Chase Brown",
+   "team": "CIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "-155",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/saints-vs-bengals-odds-spreads-and-lines",
+   "source_published": "not stated"
+  },
+  {
+   "player": "Chase Brown",
+   "team": "CIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "-106",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-orleans-saints-vs-cincinnati-bengals-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Chase Brown",
+   "team": "CIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "bet365",
+   "over_odds": "-120",
+   "under_odds": "",
+   "source_url": "https://news.bet365.com/en-us/article/nfl-bengals-saints-predictions-player-props-odds/2026112808352821492",
+   "source_published": "2026-11-28 (URL timestamp)"
+  },
+  {
+   "player": "Travis Etienne Jr.",
+   "team": "NO",
+   "market": "rush_yds",
+   "line": 48.5,
+   "book": "bet365 (via Statz, inferred)",
+   "over_odds": "-116",
+   "under_odds": "-116",
+   "source_url": "https://statz.ai/nfl/games/1024/saints-at-bengals/props",
+   "source_published": "about 2026-11-27"
+  },
+  {
+   "player": "Travis Etienne Jr.",
+   "team": "NO",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+145",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/saints-bengals-prediction-odds-player-prop-bets-picks-week-12-jaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Alvin Kamara",
+   "team": "NO",
+   "market": "rush_yds",
+   "line": 7.5,
+   "book": "consensus",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.bettingpros.com/nfl/props/alvin-kamara/rushing-yards/",
+   "source_published": "not confirmed (rolling player page)"
+  },
+  {
+   "player": "Alvin Kamara",
+   "team": "NO",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+390",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/saints-bengals-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Samaje Perine",
+   "team": "CIN",
+   "market": "rush_att",
+   "line": 7.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.sportbotai.com/news/cincinnati-bengals-vs-new-orleans-saints-player-props-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Samaje Perine",
+   "team": "CIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+140",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/saints-bengals-prediction-odds-player-prop-bets-picks-week-12-jaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Jacoby Brissett",
+   "team": "BAL",
+   "market": "pass_yds",
+   "line": 235.5,
+   "book": "consensus",
+   "over_odds": "-114",
+   "under_odds": "-114",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Jacoby Brissett",
+   "team": "BAL",
+   "market": "pass_att",
+   "line": 35.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.fantasyalarm.com/articles/nfl/props/nfl-sunday-week-12-best-player-prop-picks-odds-predictions-11-29/199401",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "C.J. Stroud",
+   "team": "HOU",
+   "market": "pass_yds",
+   "line": 257.5,
+   "book": "consensus",
+   "over_odds": "-114",
+   "under_odds": "-114",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "C.J. Stroud",
+   "team": "HOU",
+   "market": "pass_yds",
+   "line": 256.5,
+   "book": "unknown",
+   "over_odds": "-115",
+   "under_odds": "-115",
+   "source_url": "https://www.fantasyalarm.com/articles/nfl/nfl-best-bets/nfl-best-bets-sunday-week-12-picks-predictions-player-props/199272",
+   "source_published": "about 2026-11-27 (~2 days old when searched)"
+  },
+  {
+   "player": "C.J. Stroud",
+   "team": "HOU",
+   "market": "pass_yds",
+   "line": 260.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "-111",
+   "source_url": "https://www.pickswise.com/nfl/news/nfl-week-12-player-props-best-bets-for-sundays-games/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "C.J. Stroud",
+   "team": "HOU",
+   "market": "pass_yds",
+   "line": 250,
+   "book": "Underdog (pick'em)",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://fantasylife.com/articles/dfs/underdog-pick-em-selections-for-week-12",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "C.J. Stroud",
+   "team": "HOU",
+   "market": "completions",
+   "line": 22.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://myinsideedge.com/nfl/week-12/ravens-at-texans-prediction-preview/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "C.J. Stroud",
+   "team": "HOU",
+   "market": "rush_yds",
+   "line": 11.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://myinsideedge.com/nfl/week-12/ravens-at-texans-prediction-preview/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Derrick Henry",
+   "team": "BAL",
+   "market": "rush_yds",
+   "line": 55.5,
+   "book": "consensus",
+   "over_odds": "-112",
+   "under_odds": "-120",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Derrick Henry",
+   "team": "BAL",
+   "market": "rush_yds",
+   "line": 55.5,
+   "book": "Fanatics",
+   "over_odds": "",
+   "under_odds": "-110",
+   "source_url": "https://picksandparlays.net/free-picks/nfl/derrick-henry-rushing-yards-prop-picks-vs-texans-november-29-2026",
+   "source_published": "not stated (game-day page for 2026-11-29)"
+  },
+  {
+   "player": "Derrick Henry",
+   "team": "BAL",
+   "market": "rush_yds",
+   "line": 55.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "-112",
+   "source_url": "https://bigguyfantasysports.com/nfl-week-12-prop-picks-and-best-prop-bet-predictions-2026",
+   "source_published": "2026-11-28"
+  },
+  {
+   "player": "Derrick Henry",
+   "team": "BAL",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "-115",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/baltimore-ravens-vs-houston-texans-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Derrick Henry",
+   "team": "BAL",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "-155",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/ravens-texans-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Derrick Henry",
+   "team": "BAL",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "-135",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/ravens-vs-texans-odds-spreads-and-lines",
+   "source_published": "not stated"
+  },
+  {
+   "player": "Zay Flowers",
+   "team": "BAL",
+   "market": "rec_yds",
+   "line": 74.5,
+   "book": "consensus",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET (both sides described only as about -114)"
+  },
+  {
+   "player": "Zay Flowers",
+   "team": "BAL",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "consensus",
+   "over_odds": "+205",
+   "under_odds": "",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Zay Flowers",
+   "team": "BAL",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+150",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/ravens-texans-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Zay Flowers",
+   "team": "BAL",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "+217",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/baltimore-ravens-vs-houston-texans-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Mark Andrews",
+   "team": "BAL",
+   "market": "rec_yds",
+   "line": 24.5,
+   "book": "consensus",
+   "over_odds": "-109",
+   "under_odds": "-115",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Mark Andrews",
+   "team": "BAL",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+390",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/ravens-texans-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Nico Collins",
+   "team": "HOU",
+   "market": "rec_yds",
+   "line": 57.5,
+   "book": "FanDuel",
+   "over_odds": "-114",
+   "under_odds": "",
+   "source_url": "https://www.sportsbookreview.com/picks/nfl/player-props-week-12-2026/",
+   "source_published": "not stated (Nov 27-29, 2026)"
+  },
+  {
+   "player": "Nico Collins",
+   "team": "HOU",
+   "market": "rec_yds",
+   "line": 57.5,
+   "book": "consensus",
+   "over_odds": "-114",
+   "under_odds": "-114",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Nico Collins",
+   "team": "HOU",
+   "market": "rec_yds",
+   "line": 59.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.covers.com/nfl/ravens-vs-texans-prediction-picks-nov-29-2026",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Nico Collins",
+   "team": "HOU",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+125",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/ravens-texans-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Nico Collins",
+   "team": "HOU",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "+145",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/ravens-vs-texans-odds-spreads-and-lines",
+   "source_published": "not stated"
+  },
+  {
+   "player": "Nico Collins",
+   "team": "HOU",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "+135",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/baltimore-ravens-vs-houston-texans-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "David Montgomery",
+   "team": "HOU",
+   "market": "rush_att",
+   "line": 13.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.pickswise.com/nfl/news/nfl-week-12-player-props-best-bets-for-sundays-games/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "David Montgomery",
+   "team": "HOU",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "-165",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/ravens-vs-texans-odds-spreads-and-lines",
+   "source_published": "not stated (outlier: other books reportedly +105 to +120)"
+  },
+  {
+   "player": "Woody Marks",
+   "team": "HOU",
+   "market": "rush_att",
+   "line": 8.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.pickswise.com/nfl/news/nfl-week-12-player-props-best-bets-for-sundays-games/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Woody Marks",
+   "team": "HOU",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "consensus",
+   "over_odds": "+210",
+   "under_odds": "",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Xavier Hutchinson",
+   "team": "HOU",
+   "market": "receptions",
+   "line": 2.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://myinsideedge.com/nfl/week-12/ravens-at-texans-prediction-preview/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Xavier Hutchinson",
+   "team": "HOU",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "+264",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/baltimore-ravens-vs-houston-texans-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "J.J. McCarthy",
+   "team": "NYG",
+   "market": "pass_yds",
+   "line": 218.5,
+   "book": "consensus",
+   "over_odds": "-115",
+   "under_odds": "-115",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Anthony Richardson Sr.",
+   "team": "IND",
+   "market": "pass_yds",
+   "line": 163.5,
+   "book": "consensus",
+   "over_odds": "-114",
+   "under_odds": "-114",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Anthony Richardson Sr.",
+   "team": "IND",
+   "market": "pass_yds",
+   "line": 160.5,
+   "book": "Fanatics",
+   "over_odds": "-115",
+   "under_odds": "",
+   "source_url": "https://www.dimers.com/nfl/news/backup-qbs-take-over-nfl-week-12-how-dimers-projects-mac-jones-anthony-richardson-and-dj-uigalelei",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Anthony Richardson Sr.",
+   "team": "IND",
+   "market": "rush_yds",
+   "line": 39.5,
+   "book": "unknown",
+   "over_odds": "+113",
+   "under_odds": "",
+   "source_url": "https://www.covers.com/nfl/giants-vs-colts-prediction-picks-nov-29-2026",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Anthony Richardson Sr.",
+   "team": "IND",
+   "market": "rush_yds",
+   "line": 35.5,
+   "book": "Fanatics",
+   "over_odds": "-125",
+   "under_odds": "",
+   "source_url": "https://www.covers.com/nfl/giants-vs-colts-prediction-picks-nov-29-2026",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Anthony Richardson Sr.",
+   "team": "IND",
+   "market": "rush_yds",
+   "line": 37.5,
+   "book": "FanDuel",
+   "over_odds": "-114",
+   "under_odds": "",
+   "source_url": "https://fantraxhq.com/week-12-nfl-player-props/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Anthony Richardson Sr.",
+   "team": "IND",
+   "market": "rush_att",
+   "line": 8.5,
+   "book": "FanDuel",
+   "over_odds": "",
+   "under_odds": "-125",
+   "source_url": "https://www.dimers.com/nfl/news/nfl-player-props-11-29-2026-ac",
+   "source_published": "updated 2026-11-29 12:56 AM ET"
+  },
+  {
+   "player": "Anthony Richardson Sr.",
+   "team": "IND",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "+300",
+   "under_odds": "",
+   "source_url": "https://www.express-gazette.com/sports/nfl-week-12-player-prop-picks-anthony-richardson-brian-thomas-jr-and-quinshon-judkins-252987",
+   "source_published": "2026-11-29 (credits New York Post)"
+  },
+  {
+   "player": "Cam Skattebo",
+   "team": "NYG",
+   "market": "rush_yds",
+   "line": 74.5,
+   "book": "consensus",
+   "over_odds": "-115",
+   "under_odds": "-115",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Cam Skattebo",
+   "team": "NYG",
+   "market": "rush_yds",
+   "line": 74.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://vsin.com/nfl/favorite-week-12-nfl-player-props-from-dustin-swedelson-and-optaai/",
+   "source_published": "2026-11-27"
+  },
+  {
+   "player": "Cam Skattebo",
+   "team": "NYG",
+   "market": "rush_yds",
+   "line": 69.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.lineups.com/articles/nfl-week-12-player-props-chase-brown-cam-skattebo-and-jacory-croskey-merritt-best-bets/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Cam Skattebo",
+   "team": "NYG",
+   "market": "other",
+   "line": 90.5,
+   "book": "unknown",
+   "over_odds": "-108",
+   "under_odds": "",
+   "source_url": "https://www.bettingpros.com/articles/nfl-betting-primer-picks-predictions-week-12-advice/",
+   "source_published": "not stated (Week 12 2026); market is rushing + receiving yards"
+  },
+  {
+   "player": "Cam Skattebo",
+   "team": "NYG",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "-150",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/giants-colts-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Cam Skattebo",
+   "team": "NYG",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "DraftKings exchange (Dkex)",
+   "over_odds": "-122",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-york-giants-vs-indianapolis-colts-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Cam Skattebo",
+   "team": "NYG",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "-145",
+   "under_odds": "",
+   "source_url": "https://www.sportsgambler.com/betting-tips/nfl/new-york-giants-vs-indianapolis-colts-prediction-odds-2026-11-29/",
+   "source_published": "not stated (game page for 2026-11-29)"
+  },
+  {
+   "player": "Jonathan Taylor",
+   "team": "IND",
+   "market": "rush_yds",
+   "line": 69.5,
+   "book": "consensus",
+   "over_odds": "-114",
+   "under_odds": "-114",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Jonathan Taylor",
+   "team": "IND",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+100",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/giants-colts-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Jonathan Taylor",
+   "team": "IND",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "+111",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-york-giants-vs-indianapolis-colts-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Jonathan Taylor",
+   "team": "IND",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "-110",
+   "under_odds": "",
+   "source_url": "https://www.sportsgambler.com/betting-tips/nfl/new-york-giants-vs-indianapolis-colts-prediction-odds-2026-11-29/",
+   "source_published": "not stated (game page for 2026-11-29)"
+  },
+  {
+   "player": "Malik Nabers",
+   "team": "NYG",
+   "market": "rec_yds",
+   "line": 65.5,
+   "book": "consensus",
+   "over_odds": "-114",
+   "under_odds": "-114",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Malik Nabers",
+   "team": "NYG",
+   "market": "rec_yds",
+   "line": 65.5,
+   "book": "unknown",
+   "over_odds": "-113",
+   "under_odds": "",
+   "source_url": "https://milehighsports.com/sunday-nfl-betting-board-top-week-12-picks-odds-and-player-props/",
+   "source_published": "2026-11-29"
+  },
+  {
+   "player": "Malik Nabers",
+   "team": "NYG",
+   "market": "rec_yds",
+   "line": 63.5,
+   "book": "unknown",
+   "over_odds": "-114",
+   "under_odds": "",
+   "source_url": "https://www.fantasylife.com/articles/betting/week-12-nfl-player-props-and-anytime-td-bets",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Malik Nabers",
+   "team": "NYG",
+   "market": "receptions",
+   "line": 5.5,
+   "book": "PrizePicks",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.fantasylife.com/articles/dfs/prizepicks-nfl-player-props-for-week-12",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Malik Nabers",
+   "team": "NYG",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+140",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/giants-colts-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Malik Nabers",
+   "team": "NYG",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "DraftKings exchange (Dkex)",
+   "over_odds": "+170",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-york-giants-vs-indianapolis-colts-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Malik Nabers",
+   "team": "NYG",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "+145",
+   "under_odds": "",
+   "source_url": "https://www.sportsgambler.com/betting-tips/nfl/new-york-giants-vs-indianapolis-colts-prediction-odds-2026-11-29/",
+   "source_published": "not stated (game page for 2026-11-29)"
+  },
+  {
+   "player": "Isaiah Likely",
+   "team": "NYG",
+   "market": "rec_yds",
+   "line": 50.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.fantasyalarm.com/articles/nfl/props/nfl-sunday-week-12-best-player-prop-picks-odds-predictions-11-29/199401",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Isaiah Likely",
+   "team": "NYG",
+   "market": "rec_yds",
+   "line": 50.5,
+   "book": "unknown",
+   "over_odds": "-113",
+   "under_odds": "-113",
+   "source_url": "https://www.gambling911.com/isaiah-likely-touchdown-scorer-prop-bet-payouts-vs-the-colts",
+   "source_published": "date unclear"
+  },
+  {
+   "player": "Isaiah Likely",
+   "team": "NYG",
+   "market": "rec_yds",
+   "line": 48.5,
+   "book": "unknown (DFS pick'em)",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.sportsbettingdime.com/news/nfl/week-12-best-dfs-value-plays/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Isaiah Likely",
+   "team": "NYG",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "+190",
+   "under_odds": "",
+   "source_url": "https://bigguyfantasysports.com/nfl-week-12-prop-picks-and-best-prop-bet-predictions-2026",
+   "source_published": "2026-11-28"
+  },
+  {
+   "player": "Malachi Fields",
+   "team": "NYG",
+   "market": "rec_yds",
+   "line": 39.5,
+   "book": "unknown",
+   "over_odds": "+153",
+   "under_odds": "",
+   "source_url": "https://bigguyfantasysports.com/nfl-week-12-prop-picks-and-best-prop-bet-predictions-2026",
+   "source_published": "2026-11-28"
+  },
+  {
+   "player": "Tyler Warren",
+   "team": "IND",
+   "market": "rec_yds",
+   "line": 29.5,
+   "book": "consensus",
+   "over_odds": "-120",
+   "under_odds": "-111",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Ashton Dulin",
+   "team": "IND",
+   "market": "rec_yds",
+   "line": 16.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.newsminimalist.com/articles/colts-vs-giants-week-12-three-player-props-to-target-fc22fd5f",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Cam Ward",
+   "team": "TEN",
+   "market": "pass_yds",
+   "line": 208.5,
+   "book": "consensus",
+   "over_odds": "-114",
+   "under_odds": "-114",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Cam Ward",
+   "team": "TEN",
+   "market": "rush_yds",
+   "line": 10.5,
+   "book": "bet365 (via Statz, inferred)",
+   "over_odds": "-116",
+   "under_odds": "-116",
+   "source_url": "https://statz.ai/nfl/players/cam-ward-13873931/rushing-yards",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Trevor Lawrence",
+   "team": "JAX",
+   "market": "pass_yds",
+   "line": 254.5,
+   "book": "consensus",
+   "over_odds": "-113",
+   "under_odds": "-111",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Trevor Lawrence",
+   "team": "JAX",
+   "market": "pass_yds",
+   "line": 253.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "-115",
+   "source_url": "https://milehighsports.com/sunday-nfl-betting-board-top-week-12-picks-odds-and-player-props/",
+   "source_published": "2026-11-29"
+  },
+  {
+   "player": "Trevor Lawrence",
+   "team": "JAX",
+   "market": "pass_yds",
+   "line": 249.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.covers.com/nfl/titans-vs-jaguars-prediction-picks-nov-29-2026",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Trevor Lawrence",
+   "team": "JAX",
+   "market": "pass_yds",
+   "line": 266.5,
+   "book": "PrizePicks",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.fantasylife.com/articles/dfs/prizepicks-nfl-player-props-for-week-12",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Tony Pollard",
+   "team": "TEN",
+   "market": "rush_yds",
+   "line": 52.5,
+   "book": "consensus",
+   "over_odds": "-120",
+   "under_odds": "-114",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Tony Pollard",
+   "team": "TEN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "+138",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/tennessee-titans-vs-jacksonville-jaguars-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Tony Pollard",
+   "team": "TEN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "+115",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/titans-vs-jaguars-odds-spreads-and-lines",
+   "source_published": "not stated (appears to predate Tuten/Washington ruled out)"
+  },
+  {
+   "player": "Chris Rodriguez Jr.",
+   "team": "JAX",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "-160",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/tennessee-titans-vs-jacksonville-jaguars-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Chris Rodriguez Jr.",
+   "team": "JAX",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "-165",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/titans-jaguars-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Chris Rodriguez Jr.",
+   "team": "JAX",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "+175",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/titans-vs-jaguars-odds-spreads-and-lines",
+   "source_published": "not stated (likely posted before Tuten was ruled out; stale)"
+  },
+  {
+   "player": "Chris Rodriguez Jr.",
+   "team": "JAX",
+   "market": "rec_yds",
+   "line": 8.5,
+   "book": "unknown",
+   "over_odds": "-115",
+   "under_odds": "",
+   "source_url": "https://bigguyfantasysports.com/nfl-week-12-prop-picks-and-best-prop-bet-predictions-2026",
+   "source_published": "2026-11-28"
+  },
+  {
+   "player": "Brian Thomas Jr.",
+   "team": "JAX",
+   "market": "rec_yds",
+   "line": 38.5,
+   "book": "unknown",
+   "over_odds": "-112",
+   "under_odds": "",
+   "source_url": "https://www.express-gazette.com/sports/nfl-week-12-player-prop-picks-anthony-richardson-brian-thomas-jr-and-quinshon-judkins-252987",
+   "source_published": "2026-11-29 (credits New York Post)"
+  },
+  {
+   "player": "Brian Thomas Jr.",
+   "team": "JAX",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "+250",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/tennessee-titans-vs-jacksonville-jaguars-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Brian Thomas Jr.",
+   "team": "JAX",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+360",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/titans-jaguars-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Brian Thomas Jr.",
+   "team": "JAX",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "+235",
+   "under_odds": "",
+   "source_url": "https://athlonsports.com/betting/best-touchdown-prop-bets-parlay-2026-nfl-week12",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Josh Cameron",
+   "team": "JAX",
+   "market": "rec_yds",
+   "line": 39.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.covers.com/nfl/titans-vs-jaguars-prediction-picks-nov-29-2026",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Travis Hunter",
+   "team": "JAX",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "+800",
+   "under_odds": "",
+   "source_url": "https://www.fantasyalarm.com/articles/nfl/props/nfl-anytime-td-picks-today-best-touchdown-scorer-predictions-11-29-2026/199273",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Gunnar Helm",
+   "team": "TEN",
+   "market": "receptions",
+   "line": 3.5,
+   "book": "DraftKings",
+   "over_odds": "",
+   "under_odds": "-166",
+   "source_url": "https://www.dimers.com/nfl/news/nfl-player-props-11-29-2026-ac",
+   "source_published": "updated 2026-11-29 12:56 AM ET"
+  },
+  {
+   "player": "Geno Smith",
+   "team": "NYJ",
+   "market": "pass_yds",
+   "line": 203.5,
+   "book": "consensus",
+   "over_odds": "-111",
+   "under_odds": "-113",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET (market label inferred from table)"
+  },
+  {
+   "player": "Geno Smith",
+   "team": "NYJ",
+   "market": "pass_yds",
+   "line": 204.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.covers.com/nfl/jets-vs-dolphins-prediction-picks-nov-29-2026",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Geno Smith",
+   "team": "NYJ",
+   "market": "pass_td",
+   "line": 1.5,
+   "book": "DraftKings",
+   "over_odds": "",
+   "under_odds": "-154",
+   "source_url": "https://www.sportsbookreview.com/picks/nfl/best-bets-ats-picks-player-props-week-12-2026/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Kyle McCord",
+   "team": "MIA",
+   "market": "pass_yds",
+   "line": 184.5,
+   "book": "unknown",
+   "over_odds": "-115",
+   "under_odds": "",
+   "source_url": "https://foxsportsradionewjersey.com/2026/11/25/jets-dolphins-picks-predictions-and-best-bets-for-week-12/",
+   "source_published": "2026-11-25"
+  },
+  {
+   "player": "Kyle McCord",
+   "team": "MIA",
+   "market": "pass_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.dimers.com/nfl/news/nfl-player-props-11-29-2026-ac",
+   "source_published": "updated 2026-11-29 12:56 AM ET"
+  },
+  {
+   "player": "Breece Hall",
+   "team": "NYJ",
+   "market": "rush_yds",
+   "line": 59.5,
+   "book": "consensus",
+   "over_odds": "-114",
+   "under_odds": "-115",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET (market label inferred, matches Mile High)"
+  },
+  {
+   "player": "Breece Hall",
+   "team": "NYJ",
+   "market": "rush_yds",
+   "line": 59.5,
+   "book": "unknown",
+   "over_odds": "-113",
+   "under_odds": "",
+   "source_url": "https://milehighsports.com/sunday-nfl-betting-board-top-week-12-picks-odds-and-player-props/",
+   "source_published": "2026-11-29"
+  },
+  {
+   "player": "Breece Hall",
+   "team": "NYJ",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "consensus",
+   "over_odds": "+120",
+   "under_odds": "",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Breece Hall",
+   "team": "NYJ",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "-105",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/jets-dolphins-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Breece Hall",
+   "team": "NYJ",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "+130",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-york-jets-vs-miami-dolphins-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Breece Hall",
+   "team": "NYJ",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "-110",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/jets-vs-dolphins-odds-spreads-and-lines",
+   "source_published": "not stated"
+  },
+  {
+   "player": "Ollie Gordon II",
+   "team": "MIA",
+   "market": "rush_yds",
+   "line": 68.5,
+   "book": "consensus",
+   "over_odds": "-115",
+   "under_odds": "-115",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET (market label inferred from table)"
+  },
+  {
+   "player": "Ollie Gordon II",
+   "team": "MIA",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "-118",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/jets-dolphins-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Ollie Gordon II",
+   "team": "MIA",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "+130",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-york-jets-vs-miami-dolphins-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Ollie Gordon II",
+   "team": "MIA",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "-125",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/jets-vs-dolphins-odds-spreads-and-lines",
+   "source_published": "not stated"
+  },
+  {
+   "player": "Ollie Gordon II",
+   "team": "MIA",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "+115",
+   "under_odds": "",
+   "source_url": "https://www.lineups.com/articles/nfl-week-12-touchdown-picks-ollie-gordon-jonathan-taylor-jacory-croskey-merritt-anytime-td-bets/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Garrett Wilson",
+   "team": "NYJ",
+   "market": "rec_yds",
+   "line": 52.5,
+   "book": "DraftKings",
+   "over_odds": "-114",
+   "under_odds": "",
+   "source_url": "https://ftnfantasy.com/nfl/best-nfl-week-12-player-prop-bets-2026",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Garrett Wilson",
+   "team": "NYJ",
+   "market": "rec_yds",
+   "line": 52.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.sportsbettingdime.com/news/nfl/nfl-player-props-line-movement-tracking-week-12-odds-shifts/",
+   "source_published": "odds as of 2026-11-27 (opened 60.5)"
+  },
+  {
+   "player": "Garrett Wilson",
+   "team": "NYJ",
+   "market": "rec_yds",
+   "line": 57.5,
+   "book": "consensus",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Garrett Wilson",
+   "team": "NYJ",
+   "market": "rec_yds",
+   "line": 59.5,
+   "book": "unknown",
+   "over_odds": "+100",
+   "under_odds": "",
+   "source_url": "https://www.bettingnews.com/articles/nfl/nfl-week-12-expert-staff-picks/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Garrett Wilson",
+   "team": "NYJ",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "consensus",
+   "over_odds": "+165",
+   "under_odds": "",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Garrett Wilson",
+   "team": "NYJ",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+175",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/jets-dolphins-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Garrett Wilson",
+   "team": "NYJ",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "+182",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-york-jets-vs-miami-dolphins-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Garrett Wilson",
+   "team": "NYJ",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "+170",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/jets-vs-dolphins-odds-spreads-and-lines",
+   "source_published": "not stated"
+  },
+  {
+   "player": "Braelon Allen",
+   "team": "NYJ",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "+160",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/jets-dolphins-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Braelon Allen",
+   "team": "NYJ",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Novig",
+   "over_odds": "+217",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/new-york-jets-vs-miami-dolphins-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Braelon Allen",
+   "team": "NYJ",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "+180",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/jets-vs-dolphins-odds-spreads-and-lines",
+   "source_published": "not stated"
+  },
+  {
+   "player": "Caleb Douglas",
+   "team": "MIA",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "+285",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/jets-vs-dolphins-odds-spreads-and-lines",
+   "source_published": "not stated"
+  },
+  {
+   "player": "Mason Taylor",
+   "team": "NYJ",
+   "market": "rec_yds",
+   "line": 16.5,
+   "book": "unknown",
+   "over_odds": "-113",
+   "under_odds": "",
+   "source_url": "https://www.pickswise.com/nfl/news/nfl-week-12-player-props-best-bets-for-sundays-games/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Michael Penix Jr.",
+   "team": "ATL",
+   "market": "pass_yds",
+   "line": 199.5,
+   "book": "theScore Bet",
+   "over_odds": "",
+   "under_odds": "-105",
+   "source_url": "https://www.si.com/betting/player-prop-countdown-top-10-nfl-player-props-for-week-12-fade-michael-penix-jr-against-vikings-defense-01m89syqtgxp",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Michael Penix Jr.",
+   "team": "ATL",
+   "market": "pass_yds",
+   "line": 200.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "-114",
+   "source_url": "https://www.wagertalk.com/news/nfl/best-nfl-player-props-week-12-top-picks-td-bets/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Kirk Cousins",
+   "team": "MIN",
+   "market": "pass_yds",
+   "line": 249.5,
+   "book": "FanDuel",
+   "over_odds": "-114",
+   "under_odds": "",
+   "source_url": "https://www.dailynorseman.com/minnesota-vikings-odds/102061/vikings-vs-falcons-predictions-week-12-picks",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Kirk Cousins",
+   "team": "MIN",
+   "market": "pass_yds",
+   "line": 242.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "-108",
+   "source_url": "https://milehighsports.com/sunday-nfl-betting-board-top-week-12-picks-odds-and-player-props/",
+   "source_published": "2026-11-29"
+  },
+  {
+   "player": "Bijan Robinson",
+   "team": "ATL",
+   "market": "rush_yds",
+   "line": 75.5,
+   "book": "consensus",
+   "over_odds": "-114",
+   "under_odds": "-114",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Bijan Robinson",
+   "team": "ATL",
+   "market": "rush_yds",
+   "line": 69.5,
+   "book": "bet365",
+   "over_odds": "-115",
+   "under_odds": "",
+   "source_url": "https://oddspedia.com/insights/american-football/nfl-week-12-player-props",
+   "source_published": "not confirmed"
+  },
+  {
+   "player": "Bijan Robinson",
+   "team": "ATL",
+   "market": "rec_yds",
+   "line": 21.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.covers.com/sport/football/nfl/player-props",
+   "source_published": "not stated (Covers projections page)"
+  },
+  {
+   "player": "Bijan Robinson",
+   "team": "ATL",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "-125",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/falcons-vikings-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Bijan Robinson",
+   "team": "ATL",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "-175",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/falcons-vs-vikings-odds-spreads-and-lines",
+   "source_published": "not stated"
+  },
+  {
+   "player": "Bijan Robinson",
+   "team": "ATL",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "DraftKings exchange (Dkex)",
+   "over_odds": "-108",
+   "under_odds": "",
+   "source_url": "https://www.oddsshopper.com/articles/expert-picks/atlanta-falcons-vs-minnesota-vikings-anytime-td-picks-2026-11-29",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Justin Jefferson",
+   "team": "MIN",
+   "market": "rec_yds",
+   "line": 84.5,
+   "book": "consensus",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Justin Jefferson",
+   "team": "MIN",
+   "market": "rec_yds",
+   "line": 84.5,
+   "book": "FanDuel",
+   "over_odds": "-125",
+   "under_odds": "",
+   "source_url": "https://fantraxhq.com/2026-fantasy-football-week-12-prop-plays-fanduel-sportsbook/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Justin Jefferson",
+   "team": "MIN",
+   "market": "rec_yds",
+   "line": 84.5,
+   "book": "unknown",
+   "over_odds": "-125",
+   "under_odds": "",
+   "source_url": "https://vsin.com/nfl/expert-nfl-picks-week-12-best-bets-predictions-and-player-props-from-zachary-cohen/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Justin Jefferson",
+   "team": "MIN",
+   "market": "rec_yds",
+   "line": 85.5,
+   "book": "unknown",
+   "over_odds": "-114",
+   "under_odds": "-114",
+   "source_url": "https://www.sportsgambler.com/betting-tips/nfl/atlanta-falcons-vs-minnesota-vikings-prediction-odds-2026-11-29/",
+   "source_published": "not stated (game page for 2026-11-29)"
+  },
+  {
+   "player": "Justin Jefferson",
+   "team": "MIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "BetMGM",
+   "over_odds": "-110",
+   "under_odds": "",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/falcons-vikings-first-anytime-td-odds-picks-week-12-gaa/",
+   "source_published": "not stated (Week 12 preview)"
+  },
+  {
+   "player": "Justin Jefferson",
+   "team": "MIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "-110",
+   "under_odds": "",
+   "source_url": "https://www.fantasyalarm.com/articles/nfl/props/nfl-anytime-td-picks-today-best-touchdown-scorer-predictions-11-29-2026/199273",
+   "source_published": "2026-11-29 (title date)"
+  },
+  {
+   "player": "Justin Jefferson",
+   "team": "MIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "+125",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/falcons-vs-vikings-odds-spreads-and-lines",
+   "source_published": "not stated (conflicts with Fanatics -110 above)"
+  },
+  {
+   "player": "Justin Jefferson",
+   "team": "MIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "-100",
+   "under_odds": "",
+   "source_url": "https://www.sportsgambler.com/betting-tips/nfl/atlanta-falcons-vs-minnesota-vikings-prediction-odds-2026-11-29/",
+   "source_published": "not stated (game page for 2026-11-29)"
+  },
+  {
+   "player": "Drake London",
+   "team": "ATL",
+   "market": "rec_yds",
+   "line": 71.5,
+   "book": "consensus",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Drake London",
+   "team": "ATL",
+   "market": "rec_yds",
+   "line": 70.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "-112",
+   "source_url": "https://bigguyfantasysports.com/nfl-week-12-prop-picks-and-best-prop-bet-predictions-2026",
+   "source_published": "2026-11-28"
+  },
+  {
+   "player": "Drake London",
+   "team": "ATL",
+   "market": "receptions",
+   "line": 5.5,
+   "book": "unknown",
+   "over_odds": "+102",
+   "under_odds": "",
+   "source_url": "https://www.pickswise.com/nfl/news/nfl-week-12-player-props-best-bets-for-sundays-games/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Drake London",
+   "team": "ATL",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "unknown",
+   "over_odds": "+230",
+   "under_odds": "",
+   "source_url": "https://www.sportsgambler.com/betting-tips/nfl/atlanta-falcons-vs-minnesota-vikings-prediction-odds-2026-11-29/",
+   "source_published": "not stated (game page for 2026-11-29)"
+  },
+  {
+   "player": "Kyle Pitts",
+   "team": "ATL",
+   "market": "rec_yds",
+   "line": 25.5,
+   "book": "FanDuel",
+   "over_odds": "-114",
+   "under_odds": "",
+   "source_url": "https://fantraxhq.com/2026-fantasy-football-week-12-prop-plays-fanduel-sportsbook/",
+   "source_published": "not stated (Week 12 2026)"
+  },
+  {
+   "player": "Kyle Pitts",
+   "team": "ATL",
+   "market": "rec_yds",
+   "line": 29.5,
+   "book": "unknown",
+   "over_odds": "",
+   "under_odds": "",
+   "source_url": "https://www.covers.com/sport/football/nfl/player-props",
+   "source_published": "not stated (Covers projections page)"
+  },
+  {
+   "player": "Aaron Jones",
+   "team": "MIN",
+   "market": "rush_yds",
+   "line": 36.5,
+   "book": "consensus",
+   "over_odds": "-113",
+   "under_odds": "-111",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/",
+   "source_published": "odds updated 2026-11-27 10:23 PM ET"
+  },
+  {
+   "player": "Jordan Mason",
+   "team": "MIN",
+   "market": "anytime_td",
+   "line": 0.5,
+   "book": "Fanatics",
+   "over_odds": "+105",
+   "under_odds": "",
+   "source_url": "https://betfanatics.com/blog/falcons-vs-vikings-odds-spreads-and-lines",
+   "source_published": "not stated"
+  }
+ ],
+ "line_notes": [
+  "I collected 171 rows across all six 1:00 PM ET games. The search budget ran out partway through: the 200-search limit is shared by every agent in this run. My last searches, for Jonathan Taylor's carries and the Colts receivers, were refused, so some gaps below are still open. I did not use WebFetch and blocked ESPN. Every row comes from WebSearch result summaries, not full-page reads. Where a summary did not clearly tie a number to a URL, I left the row out.\n\nHOW TO READ THE BOOKS:\n- \"consensus\" means the Sharp Football Analysis Week 12 odds table, last updated Fri Nov 27, 10:23 PM ET. It covers DraftKings, FanDuel, BetMGM, Fanatics and Caesars, but only 2-4 books per player. Its table labels are unreliable. I inferred the market from the size of the number for Geno Smith 203.5 (passing yards) and Ollie Gordon 68.5 (rushing yards); a second source backs Breece Hall 59.5 rushing. I left out Sharp Football's Chase Brown 25.5 (-114/-115) and 43.5 (-120/-114) rows because the labels were swapped or ambiguous. Other sources suggest 25.5 is receiving yards and 43.5 is rushing yards.\n- \"bet365 (via Statz, inferred)\": Statz says its props tool shows bet365 props, but the rows themselves don't name a book. Nearly every Statz line shows -116 on both sides.\n- Novig, Dkex (DraftKings exchange), PointsBet and other \"best price\" books come from OddsShopper's TD pages.\n- The anytime TD odds for \"consensus\" rows are the consensus \"Yes\" price.\n\nINJURY AND ROSTER CONTEXT THAT AFFECTS THESE LINES (from reports Nov 25-28; inactives were not yet out):\n- JAX: Bhayshul Tuten (RB) and Parker Washington (WR) are OUT. I left out their stale Fanatics TD prices (Tuten -215, Washington +165) and Fantasy Life's Washington -105. Chris Rodriguez Jr. is the expected lead back. Fanatics' Rodriguez +175 and Pollard +115 likely predate that news.\n- NO: TE Juwan Johnson is reported OUT (Sharp Football and Statz), so I left out SI's +420 TD price for him.\n- CIN: Tee Higgins is QUESTIONABLE (hamstring; missed Friday's practice; coach Zac Taylor says he should play).\n- BAL: Lamar Jackson is on IR and Jacoby Brissett starts. Derrick Henry cleared concussion protocol. Zay Flowers (ankle) is off the final report.\n- HOU: Woody Marks is back from a concussion and will split carries with David Montgomery.\n- IND: Daniel Jones was released and Anthony Richardson Sr. starts. Josh Downs was traded, Alec Pierce is on IR, and Michael Pittman Jr. is now a Steeler.\n- NYG: J.J. McCarthy starts (traded from MIN).\n- MIN: Kirk Cousins starts.\n- MIA: Kyle McCord starts (Malik Willis on IR).\n- TEN: Carnell Tate is cleared to play.\n\nCONFLICTS AND RELIABILITY FLAGS:\n- Burrow passing yards ranges from 279.5 to 294.5 across six sources.\n- Garrett Wilson receiving yards: 52.5 at DraftKings (FTN; Sportsbetting Dime says it opened at 60.5), 57.5 in the Sharp Football list, and 59.5 at +100 (Betting News, probably older).\n- Fanatics shows Montgomery TD at -165, while other books are reported at +105 to +120 and one preview says he has not scored this season. Treat it as suspect.\n- Two different Fanatics prices for a Jefferson TD (-110 via Fantasy Alarm, +125 via the Fanatics blog).\n- Kamara rushing yards 7.5 (BettingPros rolling page), Bijan Robinson 69.5 at bet365 (Oddspedia) and Isaiah Likely 50.5 at -113 (Gambling911) have unconfirmed dates.\n- I left out a claimed McCarthy passing-yards move (opened 212.5, now 208.5; BetMGM 203.5) and an attempts line of 32.5 at -125 because I could not tie them to a source.\n- Underdog and PrizePicks rows are pick'em lines, not sportsbook lines.\n- I recorded no Kalshi or Polymarket cent prices.\n\nGAPS (no sourced line found):\n- Burrow and McCarthy attempts and completions; Stroud attempts; Shough attempts.\n- Rushing yards for Justice Hill, Montgomery and Marks (only their attempts); Jordan Mason rushing yards (one source gave 75.5 but it looked mislabeled; another gave 39.5 as an old line).\n- Colts receivers other than Tyler Warren and Ashton Dulin.\n- Titans receivers (Tate, Ridley, Ayomanor): Kalshi prices only.\n- Dolphins receivers and Darren Waller: VSiN has a Waller 26.5 but doesn't name his game, so I left it out.\n- Jordan Addison, T.J. Hockenson, Mark Andrews receptions, Zay Flowers receptions, and Nico Collins receptions.\n- Receptions lines in general are thin: only Chase, Higgins, Olave, Nabers, London, Hutchinson and Helm.\n\nA follow-up run with a fresh search budget could fill these gaps."
+ ],
+ "picks": null
+}

@@ -35,3 +35,12 @@
   those outputs are unvalidated.
 - H3 (medium): ATD one-way prices carry large margins (often 20%+ on the board); the model's TD probabilities may look like
   edges only because the de-vig assumption is wrong.
+- 02:45 ET: every Phase 1 agent and 2 fast-lane agents failed on the account's 5-hour usage limit (reset 06:10 ET). Session
+  restarted 10:20 ET. Injury/QB sweep and 1 PM lines (Fri-Sat sources) had finished.
+- 10:25 ET: priced 1 PM lines (research/plays/2026-11-29_priced_early.json). Big model-vs-market gaps: Brissett under 235.5
+  (model 67%), Shough under 230.5 (64%), Lawrence over 254.5 (64%), Jefferson under 85.5 (69%, unnamed book). All flagged as
+  warnings, not plays: the market has the QB/injury news, and the engine doesn't model QB quality changes for receivers.
+- Plays card rules are PROVISIONAL (research/plays_card.py docstring): 50/50 log-odds blend model/no-vig market, EV(blend)
+  >= +3% at the best named price, |model - fair| > 12 pts = warning, quarter Kelly capped 1u/play, 2u/game.
+- Phase 3 candidate from today: signed QB-quality change for pass catchers (the binary QB-change flag failed for rec/recyd in
+  round 1; a signed starter-quality delta was never tried). Nine teams have new or backup starters this week.
