@@ -53,3 +53,10 @@
     attempts by ~1.4 and completions by ~0.9 on average, and is overconfident above 80%; recalibration didn't help every
     season, so left raw. Candidate follow-up: a walk-forward mean-shift for team pass volume.
   - Found a mild look-ahead in yards.py --validate (per-play pools 2019-2025) and that --qb overrides never reached props.
+- 3:30 PM ET: late inactives confirmed both late plays (Stevenson, Darnold). The 1 PM re-check was missed (usage limit
+  11:30-3:20 ET).
+- H4 (low, one slate): the model leans UNDER against books. On 59 two-way lines today its P(over) averaged 3.1 pts below the
+  no-vig market (below on 54%); rushing yards were -5.1 pts (65% below); yardage medians averaged 3.5 yds under the line.
+  Either the books shade overs (the claimed "unders bias"), or the model runs low on volume for teams whose situation
+  changed (Brissett, Richardson cases). Grade with results: research/plays/2026-11-29_priced_*.json hold every line's model
+  and fair chance.
