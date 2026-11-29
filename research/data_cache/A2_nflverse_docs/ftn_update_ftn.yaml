@@ -1,0 +1,42 @@
+on:
+  schedule:
+    # every six hours
+    - cron: '7 */6 * 9-12,1-2 *'
+  workflow_dispatch:
+
+name: Update FTN Data
+
+permissions:
+  contents: read
+
+jobs:
+  update_ftn:
+    name: Update FTN data
+    runs-on: ubuntu-latest
+    # R + all dependencies preinstalled, see https://github.com/nflverse/actions
+    container: ghcr.io/nflverse/r-runner:latest
+    steps:
+      # Checkout + nflverse packages at their latest commit + DESCRIPTION deps
+      - uses: nflverse/actions/setup@v1
+        with:
+          packages: nflverse/nflverse-data nflverse/nflreadr
+
+      # write to the raw release here and ftn_charting in nflverse-data
+      # only.
+      # Minted after setup, which installs unpinned GitHub code.
+      - id: upload-token
+        uses: nflverse/actions/app-token@v1
+        with:
+          client-id: ${{ vars.NFLVERSE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.NFLVERSE_APP_PRIVATE_KEY }}
+          repositories: nflverse-ftn, nflverse-data
+          contents: write
+
+      - name: Update FTN data
+        run: Rscript exec/update_ftn.R
+        env:
+          # gh cli (nflversedata uploads) and piggyback
+          GH_TOKEN: ${{ steps.upload-token.outputs.token }}
+          GITHUB_PAT: ${{ steps.upload-token.outputs.token }}
+          FTN_API_KEY: ${{ secrets.FTN_API_KEY }}
+          FTN_NFLVERSE_ENDPOINT: ${{ secrets.FTN_NFLVERSE_ENDPOINT }}
