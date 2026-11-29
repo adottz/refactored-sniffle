@@ -1,0 +1,345 @@
+{
+ "inactives_published": true,
+ "teams": [
+  {
+   "team": "NE",
+   "inactives": [
+    "QB Drake Maye (fibula)",
+    "CB Carlton Davis III (knee)",
+    "OL Walter Rouse (concussion)",
+    "OT Dametrious Crownover",
+    "OT Marcus Bryant",
+    "DT Joshua Farmer"
+   ],
+   "notable_actives": [
+    "QB Tommy DeVito starts (Vrabel: 'Tommy's our starter'); rookie Behren Morton is the backup",
+    "DT Christian Barmore (knee, questionable) active after passing pregame exam",
+    "G Alijah Vera-Tucker activated from IR (hamstring) and active",
+    "RBs on game-day roster: Rhamondre Stevenson, Corey Kiner (also KR), Lan Larison (also KR)",
+    "Not on the inactive list but out: WR A.J. Brown (placed on IR this week), WR Romeo Doubs (ruled out Friday, practicing in IR return window), RB TreVeyon Henderson (IR since Nov 14, illness)"
+   ],
+   "source_time": "Nov 29, 2026, game-day inactives (about 90 min before 4:05 PM ET kickoff; Boston Globe live blog logged them around 3:00 PM ET)",
+   "source_url": "https://www.patriots.com/news/week-12-inactives-patriots-at-chargers"
+  },
+  {
+   "team": "LAC",
+   "inactives": [
+    "QB Justin Herbert (concussion)",
+    "LB Daiyan Henley",
+    "CB Tarheeb Still (ankle)",
+    "RB Keaton Mitchell",
+    "CB Isas Waxter (personal)",
+    "WR Brenen Thompson (hamstring)",
+    "OLB Akheem Mesidor (ankle)"
+   ],
+   "notable_actives": [
+    "QB DJ Uiagalelei makes his first NFL start; Jake Browning (signed to active roster this week) is the backup",
+    "Tuli Tuipulotu (ankle), David Njoku (shoulder), Dalvin Tomlinson (knee) were questionable and are active",
+    "RB Omarion Hampton active; with Keaton Mitchell inactive his share is expected to rise (analysis, not a team statement)"
+   ],
+   "source_time": "Nov 29, 2026, game-day inactives (about 90 min before 4:05 PM ET kickoff)",
+   "source_url": "https://www.chargers.com/news/patriots-justin-herbert-inactives-week-12-2026"
+  },
+  {
+   "team": "WAS",
+   "inactives": [
+    "CB Amik Robertson (ankle)",
+    "QB Athan Kaliakmanis (emergency third QB)",
+    "RB Robert Henry Jr.",
+    "DT Ricky Barber",
+    "OL Tanoa Togiai"
+   ],
+   "notable_actives": [
+    "No practice-squad elevations for the second straight week",
+    "Robertson was the only Commanders player with a game designation"
+   ],
+   "source_time": "Nov 29, 2026, game-day inactives (about 90 min before 4:25 PM ET kickoff)",
+   "source_url": "https://sports.yahoo.com/nfl/articles/commanders-week-12-inactives-200814362.html"
+  },
+  {
+   "team": "ARI",
+   "inactives": [
+    "QB Carson Beck (back spasms)",
+    "QB Joey Aguilar",
+    "DL Andrew Billings",
+    "OL Kingsley Eguakun",
+    "OL Jon Gaines II (ankle)",
+    "CB Starling Thomas V"
+   ],
+   "notable_actives": [
+    "QB Josh Johnson starts (second straight start); backup kept 'in house' by the coach before the game",
+    "State Farm Stadium roof announced open for this game"
+   ],
+   "source_time": "Nov 29, 2026, game-day inactives (about 90 min before 4:25 PM ET kickoff)",
+   "source_url": "https://sports.yahoo.com/nfl/articles/cardinals-week-12-inactives-200247721.html"
+  },
+  {
+   "team": "SEA",
+   "inactives": [
+    "QB Jalen Milroe (emergency third QB)",
+    "RB Emanuel Wilson (healthy scratch)",
+    "G Quenton Nelson (knee)",
+    "T Abraham Lucas (ankle)",
+    "T Chase Lundt (healthy scratch)",
+    "DT Jarran Reed (toe)"
+   ],
+   "notable_actives": [
+    "QB Sam Darnold active and starting after 2 missed games (cracked rib + quad); Macdonald and OC Brian Fleury: 'no limitations'; he will wear extra rib padding",
+    "DT Leonard Williams (stinger) and LT Charles Cross back and active",
+    "WR Jaxon Smith-Njigba active (ankle; limited Wed/Thu, then removed from the injury report Friday)",
+    "WR Cooper Kupp, RBs Zach Charbonnet and Jadarian Price are not on the inactive list"
+   ],
+   "source_time": "Nov 29, 2026, game-day inactives (about 90 min before 4:25 PM ET kickoff)",
+   "source_url": "https://www.seahawks.com/news/seahawks-at-49ers-week-12-inactives"
+  },
+  {
+   "team": "SF",
+   "inactives": [
+    "QB Brock Purdy (ankle)",
+    "OL Enrique Cruz Jr.",
+    "DL Khalid Kareem",
+    "WR Jordan Watkins (groin)",
+    "CB Ephesians Prysock"
+   ],
+   "notable_actives": [
+    "WR Mike Evans (questionable, Achilles tendinitis) active; no snap limit announced for this game",
+    "LB Dre Greenlaw (questionable) active",
+    "CB Nate Hobbs active for the first time this year after coming off IR (why Prysock is inactive); CB Upton Stout active",
+    "QB Mac Jones starts (Shanahan, Friday)",
+    "Christian McCaffrey and George Kittle are not on the injury report or the inactive list (McCaffrey had only rest days, full practice Thursday)"
+   ],
+   "source_time": "Nov 29, 2026, game-day inactives (about 90 min before 4:25 PM ET kickoff)",
+   "source_url": "https://www.49erswebzone.com/articles/205610-49ers-announce-players-inactive-seahawks/"
+  }
+ ],
+ "watch_players": [
+  {
+   "player": "Rhamondre Stevenson (NE RB)",
+   "status": "active",
+   "news": "On the game-day roster, not on the inactive list, and not on the Week 12 Friday injury report. He is the lead back with Henderson on IR. Season: 403 rushing yards on 108 carries (3.7 per carry, a career low) per the Patriots game release. Betting previews (unverified) say he had 6 carries in each of NE's last two games and his carries depend on game script (13.6 per game in wins, 8.6 in losses).",
+   "verified": true,
+   "source_url": "https://www.patriots.com/news/week-12-inactives-patriots-at-chargers"
+  },
+  {
+   "player": "TreVeyon Henderson (NE RB)",
+   "status": "inactive",
+   "news": "On injured reserve since Nov 14 with an illness (unexplained neurological symptoms, per his own Nov 6 statement). He hasn't played since Oct 22 and is eligible to return before Week 15 at KC (Dec 21). No timetable.",
+   "verified": true,
+   "source_url": "https://www.patspulpit.com/new-england-patriots-analysis/144255/treveyon-henderson-injured-reserveactivating-greg-van-roten-reggie-gilliam-impact"
+  },
+  {
+   "player": "Corey Kiner (NE RB)",
+   "status": "active",
+   "news": "On the game-day roster as RB2 and kick returner, with Lan Larison as RB3/KR. Last game (Week 10 at DET): 10 carries for 25 yards, per a preview. Expected to pair with Stevenson while Henderson is out.",
+   "verified": true,
+   "source_url": "https://www.patspulpit.com/new-england-patriots-roster/145553/patriots-vs-chargers-game-day-roster-nfl-week-12"
+  },
+  {
+   "player": "Tommy DeVito (NE QB)",
+   "status": "active",
+   "news": "Starting for Drake Maye (fractured right fibula, inactive). Vrabel confirmed it Monday ('Tommy's our starter'). It is his first start since 2024. In Week 10 relief he went 12/24 for 81 yards, 1 TD and 1 INT. Rookie Behren Morton is the backup. NE is missing WRs A.J. Brown (IR) and Romeo Doubs (out).",
+   "verified": true,
+   "source_url": "https://www.yardbarker.com/nfl/articles/patriots_stick_with_devito_as_starter_after_maye_fibula_fracture/s1_17668_44607476"
+  },
+  {
+   "player": "Sam Darnold (SEA QB)",
+   "status": "active",
+   "news": "Active and starting after missing 2 games with a cracked rib and a quad injury. He practiced fully and has no game designation. Macdonald: 'no limitations', and 'I don't think anybody's fully healthy at this point, but he's healthy.' OC Fleury: 'No limitations whatsoever.' He will wear extra rib padding. Drew Lock sits.",
+   "verified": true,
+   "source_url": "https://sports.mynorthwest.com/nfl/seattle-seahawks/sam-darnold-will-start-seahawks-rule-out-just-3-players-vs-49ers"
+  },
+  {
+   "player": "Jaxon Smith-Njigba (SEA WR)",
+   "status": "active",
+   "news": "Ankle: limited Wednesday and Thursday, then removed from the injury report Friday (per Gregg Bell). Not on the inactive list. A sports doctor's gait video raised questions (unverified, not a team source).",
+   "verified": true,
+   "source_url": "https://www.nbcsports.com/fantasy/football/player-news/2026-11-27/jaxon-smith-njigba-ankle-good-to-go-for-week-12"
+  },
+  {
+   "player": "Cooper Kupp (SEA WR)",
+   "status": "active",
+   "news": "Not on the Seahawks inactive list. No injury designation found this week. Season: 23 catches (35 targets), 272 yards, 3 TD in 10 games. Active status comes from his absence on the official list, not a separate report.",
+   "verified": true,
+   "source_url": "https://www.seahawks.com/news/seahawks-at-49ers-week-12-inactives"
+  },
+  {
+   "player": "Zach Charbonnet (SEA RB)",
+   "status": "active",
+   "news": "Not on the inactive list. He has been the lead back since returning from a torn ACL in Week 8: carries rose from 6 to 20, with about 61% of the touch share in recent weeks (preview stat). Jadarian Price is healthy as RB2 and Emanuel Wilson is a healthy scratch. SF has allowed the fewest rushing yards in the NFL (812). Jarran Reed (SEA DT) is out on the other side.",
+   "verified": true,
+   "source_url": "https://www.si.com/nfl/seahawks/onsi/5-seattle-seahawks-ruled-inactive-vs-san-francisco-49ers"
+  },
+  {
+   "player": "Mike Evans (SF WR)",
+   "status": "active",
+   "news": "Questionable (right Achilles tendinitis), officially active per the 49ers. No snap limit has been announced for this game. Last week vs MIN, in his return from a 3-game absence, he played 43% of snaps and caught 6 of 7 targets for 109 yards and a TD. Shanahan said they tried 'to not up his wear and tear too much.' Before last week Glazer reported no strict pitch count but the team would 'be smart'; that comment was about Week 11 and has not been repeated for this game. A snap limit is possible but unconfirmed.",
+   "verified": true,
+   "source_url": "https://www.ninersnation.com/san-francisco-49ers-injuries/166422/mike-evans-and-dre-greenlaw-will-play-no-jordan-watkins-today"
+  },
+  {
+   "player": "George Kittle (SF TE)",
+   "status": "active",
+   "news": "Not on the injury report or the inactive list. Season: 47 catches, 591 yards (about 59 yards per game) through 10 games; over his receiving-yards prop in 6 of 10 games (Dunkel Index). He loses Brock Purdy; Mac Jones starts.",
+   "verified": true,
+   "source_url": "https://sports.yahoo.com/nfl/articles/week-12-inactives-49ers-200500901.html"
+  },
+  {
+   "player": "Mac Jones (SF QB)",
+   "status": "active",
+   "news": "Starting for Brock Purdy (ankle sprain, inactive), announced by Shanahan Friday. It is his first start of the season. Shanahan is 'optimistic' Purdy plays Week 13 vs NYG. Analysts expect a run-heavy, short-pass plan built around McCaffrey (narrative, unverified).",
+   "verified": true,
+   "source_url": "https://www.nfl.com/news/brock-purdy-ankle-out-49ers-seahawks-mac-jones-start"
+  },
+  {
+   "player": "Christian McCaffrey (SF RB)",
+   "status": "active",
+   "news": "No injury designation; his practice absences were rest days, with a full practice Thursday. He has scored in 9 straight games (14 TD: 11 rushing, 3 receiving). SEA DT Jarran Reed is out.",
+   "verified": true,
+   "source_url": "https://www.49erswebzone.com/articles/205570-49ers-seahawks-final-injury-report/"
+  },
+  {
+   "player": "Omarion Hampton (LAC RB)",
+   "status": "active",
+   "news": "Not on the inactive list. Keaton Mitchell (inactive) had been splitting work: Hampton had 52% of snaps and carries over Weeks 9-11, per one analysis. He has 194 rushing yards on 36 carries over his last two games. Previews expect a bigger load with Uiagalelei starting (unverified, narrative).",
+   "verified": true,
+   "source_url": "https://www.chargers.com/news/patriots-justin-herbert-inactives-week-12-2026"
+  },
+  {
+   "player": "DJ Uiagalelei (LAC QB)",
+   "status": "active",
+   "news": "First NFL start, for Justin Herbert (concussion protocol, inactive; could return Week 13). He went undrafted in 2025; his only 2026 appearance was mop-up duty vs HOU. Jake Browning is the backup. The Chargers rank 29th in pass-block win rate (preview stat).",
+   "verified": true,
+   "source_url": "https://www.nfl.com/news/chargers-justin-herbert-concussion-out-dj-uiagalelei-first-career-start-patriots"
+  }
+ ],
+ "weather": [
+  {
+   "game": "SEA @ SF (Levi's Stadium, outdoors, 4:25 PM ET / 1:25 PM PT)",
+   "forecast": "NWS hourly, updated Nov 29 18:47 UTC (1:47 PM ET). Kickoff hour (1 PM PT): 66F, S wind 16 mph, rain chance 22%. 2 PM PT: 17 mph, 42%. 3 PM PT: 17 mph, 60%, light rain likely. 4 PM PT: 16 mph, 85%, light rain. NWS gusts during the game: about 30-31 mph. NWS text: 'Rain after 1pm... SSE wind around 17 mph, gusts as high as 31 mph. Chance of precipitation 90%. New rainfall less than a tenth of an inch.' Repo rules: 16 mph sustained at kickoff falls in the 10-19 mph totals band and the 15+ mph passing/receiving-yards band, so both wind adjustments apply. The rain rule (70%+ chance in the kickoff hour) does NOT trigger at 22%, although rain is likely in the second half.",
+   "source_url": "https://api.weather.gov/gridpoints/MTR/97,86/forecast/hourly"
+  },
+  {
+   "game": "WAS @ ARI (State Farm Stadium, retractable, 4:25 PM ET / 2:25 PM MST)",
+   "forecast": "The Cardinals announced Saturday that the roof will be OPEN. NWS hourly (updated 19:01 UTC): 2 PM MST 75F, E wind 5 mph, 0% precipitation, mostly cloudy; 3 PM 77F, 5 mph. No wind or rain effect under the repo rules.",
+   "source_url": "https://arizonasports.com/nfl/arizona-cardinals/state-farm-stadium-roof-open-commanders"
+  },
+  {
+   "game": "NE @ LAC (SoFi Stadium, indoor, 4:05 PM ET)",
+   "forecast": "Indoor (SoFi canopy roof); weather not a factor.",
+   "source_url": ""
+  }
+ ],
+ "line_moves": [
+  {
+   "player": "Rhamondre Stevenson",
+   "market": "rushing yards",
+   "line": 50.5,
+   "book": "Unnamed book quoted by Las Vegas Sports Betting (alt lines: 45.5 O -160 / U +120; 55.5 O +115 / U -150)",
+   "over_odds": "-115",
+   "under_odds": "-115",
+   "source_time": "Nov 29, 2026 (posted today)",
+   "source_url": "https://lasvegassportsbetting.com/new-england-at-la-chargers-nfl-props-predictions-on-rhamondre-stevenson-2026-11-29"
+  },
+  {
+   "player": "Rhamondre Stevenson",
+   "market": "rushing yards",
+   "line": 47.5,
+   "book": "bet365 (via Covers)",
+   "over_odds": "-115",
+   "under_odds": "",
+   "source_time": "Page date unclear (search metadata showed about 63 days old); may be stale",
+   "source_url": "https://www.covers.com/sport/football/nfl/teams/main/los-angeles-chargers/picks"
+  },
+  {
+   "player": "Sam Darnold",
+   "market": "passing yards",
+   "line": 220.5,
+   "book": "Consensus (Sharp Football Analysis table)",
+   "over_odds": "-112",
+   "under_odds": "-112",
+   "source_time": "Odds last updated Saturday night, Nov 28, 2026",
+   "source_url": "https://www.sharpfootballanalysis.com/betting/nfl-player-props-odds-picks-predictions/"
+  },
+  {
+   "player": "Sam Darnold",
+   "market": "passing yards",
+   "line": 221.5,
+   "book": "DraftKings (DK Network)",
+   "over_odds": "",
+   "under_odds": "-113",
+   "source_time": "Nov 29, 2026",
+   "source_url": "https://dknetwork.draftkings.com/2026/11/29/seahawks-vs-49ers-nfl-player-prop-bets-for-sunday-11-29-26/"
+  },
+  {
+   "player": "Sam Darnold",
+   "market": "passing yards",
+   "line": 224.5,
+   "book": "Dunkel Index line; Covers cites the same number (Kalshi over about 51%)",
+   "over_odds": "-111",
+   "under_odds": "",
+   "source_time": "Nov 28-29, 2026",
+   "source_url": "https://www.dunkelindex.com/news/sam-darnold-nfl-player-prop-predictions-lines-and-trends-2026-week-12"
+  },
+  {
+   "player": "Mike Evans",
+   "market": "receiving yards",
+   "line": 57.5,
+   "book": "BetMGM",
+   "over_odds": "-115",
+   "under_odds": "-115",
+   "source_time": "Week 12 preview, Nov 28-29, 2026",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/seahawks-49ers-prediction-odds-player-prop-bets-picks-week-12-jaa/"
+  },
+  {
+   "player": "Mike Evans",
+   "market": "receiving yards",
+   "line": 58.5,
+   "book": "Stat Pick market listing (book not named)",
+   "over_odds": "-110",
+   "under_odds": "-114",
+   "source_time": "Week 12, Nov 2026",
+   "source_url": "https://www.statpick.ai/start-sit/compare/george-kittle-vs-mike-evans"
+  },
+  {
+   "player": "Mike Evans",
+   "market": "receiving yards",
+   "line": 53.5,
+   "book": "Statz listing (book not named), the earlier number",
+   "over_odds": "-116",
+   "under_odds": "-116",
+   "source_time": "Week 12, around Nov 28-29, 2026",
+   "source_url": "https://statz.ai/nfl/players/mike-evans-815/receiving-yards"
+  },
+  {
+   "player": "George Kittle",
+   "market": "receiving yards",
+   "line": 49.5,
+   "book": "BetMGM",
+   "over_odds": "-115",
+   "under_odds": "-115",
+   "source_time": "Week 12 preview, Nov 28-29, 2026",
+   "source_url": "https://sports.betmgm.com/en/blog/nfl/seahawks-49ers-first-anytime-td-odds-picks-week-12-gaa/"
+  },
+  {
+   "player": "George Kittle",
+   "market": "receiving yards",
+   "line": 45.5,
+   "book": "Stat Pick market listing (book not named)",
+   "over_odds": "-117",
+   "under_odds": "-114",
+   "source_time": "Week 12, Nov 2026",
+   "source_url": "https://www.statpick.ai/start-sit/compare/george-kittle-vs-mike-evans"
+  },
+  {
+   "player": "George Kittle",
+   "market": "receiving yards",
+   "line": 44.5,
+   "book": "Dunkel Index",
+   "over_odds": "-110",
+   "under_odds": "",
+   "source_time": "Week 12, Nov 28-29, 2026",
+   "source_url": "https://www.dunkelindex.com/news/george-kittle-nfl-player-prop-predictions-lines-and-trends-2026-week-12"
+  }
+ ],
+ "notes": "All six inactive lists are published and agree across team sites, NFL.com, Yahoo, SI and team blogs. Stevenson, Kiner, DeVito, Darnold, JSN, Kupp, Charbonnet, Evans, Kittle, Mac Jones, McCaffrey, Hampton and Uiagalelei are all active. Henderson is out (IR). Kupp, Charbonnet, Kittle and McCaffrey are active because they are missing from the official lists and carry no injury designation; I found no separate report on them.\n\nOverride-relevant facts (confirmed): NFL starting QBs are NE=Tommy DeVito, LAC=DJ Uiagalelei, SF=Mac Jones, SEA=Sam Darnold, ARI=Josh Johnson.\n- Players out: NE Maye, Henderson (IR), A.J. Brown (IR), Doubs, C. Davis; LAC Herbert, Keaton Mitchell, Brenen Thompson; SF Purdy, Jordan Watkins; SEA Q. Nelson, A. Lucas, J. Reed.\n- Source strings: 'patriots.com / chargers.com / seahawks.com / 49ers via 49erswebzone, Nov 29 2026 inactives'.\n\nMike Evans snap limit: none announced for this game. Last week he played 43% of snaps, and the 49ers have said they manage his wear and tear. Treat a limit as possible but unverified; it is not a basis for an override.\n\nWeather: I pulled the NWS forecast directly from api.weather.gov with curl (the repo's own weather source; no WebFetch). Levi's Stadium has 16-17 mph sustained wind with 30-31 mph gusts during the game, which triggers both of the repo's wind adjustments (totals, and passing/receiving yards). Rain is likely after about 2-3 PM PT, but the kickoff-hour chance is only 22%, so the repo's rain rule does not apply. State Farm roof is open with calm wind. SoFi is indoors.\n\nLines:\n- Prop lines vary by book and timestamp. Evans moved up from the 53.5 Statz number to 57.5 (BetMGM) and 58.5 (Stat Pick).\n- Kittle is 49.5 at BetMGM but 44.5-45.5 elsewhere. Polymarket had Kittle 40+ yards at 56c.\n- Darnold is 220.5 (consensus, Saturday night), 221.5 (DraftKings, today) and 224.5 (Dunkel/Covers).\n- Stevenson is 50.5 at -115 each way (posted today); a bet365 47.5 on Covers may be stale. One article says his rushing+receiving line rose from 63.5 to 71.5 (sportsbettingdime).\n- SEA-SF game line is about SEA -1 to -1.5, total 41-41.5 (Rotowire/BetMGM, bet365), though one BetMGM preview showed SF -2 / 47 and still treated Purdy as playing (stale).\n\nNews (unverified):\n- Previews expect SF to run heavily through McCaffrey with short throws from Mac Jones.\n- Hampton is expected to get more work with Mitchell out. One piece quoted the Chargers coach saying Hampton plays about 30 snaps a game (not confirmed).\n- Yahoo preview: WAS WR Terry McLaurin is on IR (torn patellar tendon).\n- NFL Network: Maye could miss the rest of the season.\n\nAbout 47 web searches were used, with espn.com blocked."
+}

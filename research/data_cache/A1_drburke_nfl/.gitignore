@@ -1,0 +1,56 @@
+__pycache__/
+*.pyc
+.claude/
+
+# ESPN cookies stay ONLY in repo Secrets (ESPN_S2/ESPN_SWID) — the espn-pull Action uses them and
+# commits the pulled data; never commit a local cookie file.
+data/espn_cookies.json
+data/espn/
+
+# transient run logs (top-level outputs/)
+outputs/*.log
+
+# SQLite sidecars (WAL mode) + a stray empty file once created by a mistyped path.
+*.db-wal
+*.db-shm
+data/nfl_odds.db
+
+# The mined-to-exhaustion odds DB is NO LONGER version-controlled: 32 pushed 1.2 GB
+# versions exhausted the 10 GB LFS quota. Sync it between PCs with
+# `python scripts/sync_data.py push|pull` — a Release asset, which does NOT count
+# against the LFS quota. Never re-add it to git or LFS.
+db/nfl_odds.db
+
+# Derived model/backtest caches: rebuilt from the odds DB by scripts/prop_*.py and
+# scripts/late_breakout_*.py, and shipped in the same Release bundle as the DB.
+# Tracking them put 41 MB of churn in git for artifacts nothing at draft time reads.
+outputs/*.pkl
+outputs/models/*.pkl
+
+config/gdelt_bq.json
+
+# Personal access token for scripts/sync_data.py — never commit.
+config/gh_token.txt
+
+# nflverse parquet mirror pulled by scripts/cheap_stars_build.py when db/nfl_odds.db
+# isn't synced locally. Rebuildable from the nflverse-data releases; ~30 MB of churn.
+data/nflverse_cache/
+
+data/odds_api_key.txt
+data/props_frames/lines_cache.json
+
+# Model League: per-run prediction dumps are regenerable from the registry code hashes
+league/registry/submissions/
+league/baselines/run.log
+
+# nflverse download cache (game_shape_study.py) — regenerable, no need to version
+data/nflverse/
+
+# Large regenerable run artefacts. Left out deliberately: the .git dir is already 1.3 GB and the
+# LFS quota is exhausted (see scripts/sync_data.py), so these are rebuilt rather than versioned.
+#   wiki_*.jsonl      140 MB of Wikipedia pageviews per month, re-pulled by the news collector
+#   *_frame.parquet   intermediate study frames (ros_player_study.py --rebuild remakes them)
+#   run_*.parquet     one dump per generator run; the CSV that was actually sent IS tracked
+data/news/wiki_*.jsonl
+outputs/models/ros_player_frame.parquet
+outputs/sabersim/run_*.parquet

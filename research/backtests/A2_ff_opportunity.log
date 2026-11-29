@@ -2,3 +2,9 @@ fail  ff_opportunity: expected vs actual so far (luck)     recyd   gain  +0.18 /
 fail  ff_opportunity: expected vs actual so far (luck)     rec     gain  -2.68 / -12.51  b +0.363 / -0.668  n=7447
 fail  ff_opportunity: expected vs actual so far (luck)     rushyd  gain  +1.33 /  -0.42  b -0.076 / -0.187  n=3769
 fail  ff_opportunity: expected vs actual so far (luck)     passyd  gain  -7.88 /  +6.90  b +0.497 / +0.145  n=1699
+fail  ff_opportunity: expected per game vs engine mean     recyd   gain  -3.76 /  -0.70  b +0.192 / -0.021  n=7447
+fail  ff_opportunity: expected per game vs engine mean     rec     gain  -1.36 /  -1.48  b +0.150 / -0.157  n=7447
+PASS  ff_opportunity: expected per game vs engine mean     rushyd  gain  +2.91 /  +1.77  b +0.166 / +0.160  n=3769
+fail  ff_opportunity: expected per game vs engine mean     passyd  gain  -4.38 /  +4.10  b +0.243 / +0.050  n=1699
+rushyd f_xvs {"test2024-2025": {"drop_one_gain": 1.46, "coefs": {"f_snap": 0.586, "f_vac_car": 0.255, "f_xvs": 0.266}}, "test2022-2023": {"drop_one_gain": 4.13, "coefs": {"f_snap": 0.452, "f_vac_car": 0.327, "f_xvs": 0.198}}}
+saved research/backtests/A2_ff_opportunity.json

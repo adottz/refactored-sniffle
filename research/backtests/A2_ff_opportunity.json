@@ -1,0 +1,110 @@
+{
+ "alone": [
+  {
+   "idea": "ff_opportunity: expected vs actual so far (luck)",
+   "market": "recyd",
+   "gain_a": 0.18,
+   "gain_b": 0.01,
+   "b_a": 0.034,
+   "b_b": 0.061,
+   "n": 7447,
+   "passes": false
+  },
+  {
+   "idea": "ff_opportunity: expected vs actual so far (luck)",
+   "market": "rec",
+   "gain_a": -2.68,
+   "gain_b": -12.51,
+   "b_a": 0.363,
+   "b_b": -0.668,
+   "n": 7447,
+   "passes": false
+  },
+  {
+   "idea": "ff_opportunity: expected vs actual so far (luck)",
+   "market": "rushyd",
+   "gain_a": 1.33,
+   "gain_b": -0.42,
+   "b_a": -0.076,
+   "b_b": -0.187,
+   "n": 3769,
+   "passes": false
+  },
+  {
+   "idea": "ff_opportunity: expected vs actual so far (luck)",
+   "market": "passyd",
+   "gain_a": -7.88,
+   "gain_b": 6.9,
+   "b_a": 0.497,
+   "b_b": 0.145,
+   "n": 1699,
+   "passes": false
+  },
+  {
+   "idea": "ff_opportunity: expected per game vs engine mean",
+   "market": "recyd",
+   "gain_a": -3.76,
+   "gain_b": -0.7,
+   "b_a": 0.192,
+   "b_b": -0.021,
+   "n": 7447,
+   "passes": false
+  },
+  {
+   "idea": "ff_opportunity: expected per game vs engine mean",
+   "market": "rec",
+   "gain_a": -1.36,
+   "gain_b": -1.48,
+   "b_a": 0.15,
+   "b_b": -0.157,
+   "n": 7447,
+   "passes": false
+  },
+  {
+   "idea": "ff_opportunity: expected per game vs engine mean",
+   "market": "rushyd",
+   "gain_a": 2.91,
+   "gain_b": 1.77,
+   "b_a": 0.166,
+   "b_b": 0.16,
+   "n": 3769,
+   "passes": true
+  },
+  {
+   "idea": "ff_opportunity: expected per game vs engine mean",
+   "market": "passyd",
+   "gain_a": -4.38,
+   "gain_b": 4.1,
+   "b_a": 0.243,
+   "b_b": 0.05,
+   "n": 1699,
+   "passes": false
+  }
+ ],
+ "active_rows": {
+  "recyd": 7447,
+  "rec": 7447,
+  "rushyd": 3769,
+  "passyd": 1699
+ },
+ "joint": {
+  "rushyd:f_xvs": {
+   "test2024-2025": {
+    "drop_one_gain": 1.46,
+    "coefs": {
+     "f_snap": 0.586,
+     "f_vac_car": 0.255,
+     "f_xvs": 0.266
+    }
+   },
+   "test2022-2023": {
+    "drop_one_gain": 4.13,
+    "coefs": {
+     "f_snap": 0.452,
+     "f_vac_car": 0.327,
+     "f_xvs": 0.198
+    }
+   }
+  }
+ }
+}
