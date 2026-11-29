@@ -115,7 +115,15 @@ weekly final status); route participation for 2026.
    live.
 10. **Docs vs code**: CLAUDE.md says weather wind 10-19 mph lowers totals and 15+ lowers passing. The code matches
     (`nfl_weather.json`).
-11. **The app board is a snapshot.** Injuries after the build aren't in it until refreshed.
+11. **Mild look-ahead in the yardage validation (found during this run):** `yards.py --validate` builds the per-play
+    yardage pools from 2019-2025 (`play_dists(..., range(2019, 2026))`) and uses them for every validated season, so the
+    2022-2024 tests see the shape of later seasons' per-play yards. Live checks use `range(2019, S)` (no leak). It's
+    position-wide shapes only (not players or teams), so the effect is probably small, but the record bands are
+    slightly optimistic.
+12. **The `--qb` news override didn't reach props:** `nfl/check.py` (game lines) applied it, but the prop QB-change
+    feature read the schedule's listed starter only. Today that matters: nflverse still lists Drake Maye for NE, but
+    DeVito starts. Fixed on the branch (`extra._starter`).
+13. **The app board is a snapshot.** Injuries after the build aren't in it until refreshed.
 
 ## 7. Ranked research questions (steer Phase 1)
 1. Where can historical NFL **prop lines** (with timestamps) be had free or cheap, to backtest at real lines and

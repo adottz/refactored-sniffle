@@ -1,0 +1,323 @@
+{
+ "data": "data/nfl/games.csv 2006-2025 (REG+POST), closing quotes as provided by nflverse",
+ "moneyline": {
+  "n_games": 5280,
+  "median_overround": 0.0247,
+  "by_method": {
+   "multiplicative": {
+    "logloss": 0.60947,
+    "brier_x1e4": 2111.19
+   },
+   "additive": {
+    "logloss": 0.60933,
+    "brier_x1e4": 2111.05
+   },
+   "power": {
+    "logloss": 0.60932,
+    "brier_x1e4": 2111.19
+   },
+   "odds_ratio": {
+    "logloss": 0.60932,
+    "brier_x1e4": 2111.04
+   },
+   "wpo": {
+    "logloss": 0.60933,
+    "brier_x1e4": 2111.05
+   }
+  },
+  "logloss_diff_vs_multiplicative_x1e4": {
+   "additive": [
+    -1.4,
+    -4.87,
+    2.34
+   ],
+   "power": [
+    -1.51,
+    -7.17,
+    4.4
+   ],
+   "odds_ratio": [
+    -1.51,
+    -5.46,
+    2.38
+   ],
+   "wpo": [
+    -1.4,
+    -5.22,
+    2.31
+   ]
+  },
+  "by_favourite_bucket": {
+   "0.5-0.6": {
+    "n": 1582,
+    "fav_won": 0.5436,
+    "mean_p_multiplicative": 0.5543,
+    "mean_p_additive": 0.5558,
+    "mean_p_power": 0.5565,
+    "mean_p_odds_ratio": 0.5559,
+    "mean_p_wpo": 0.5558
+   },
+   "0.6-0.7": {
+    "n": 1754,
+    "fav_won": 0.6317,
+    "mean_p_multiplicative": 0.6479,
+    "mean_p_additive": 0.6519,
+    "mean_p_power": 0.6538,
+    "mean_p_odds_ratio": 0.652,
+    "mean_p_wpo": 0.6519
+   },
+   "0.7-0.8": {
+    "n": 1337,
+    "fav_won": 0.7562,
+    "mean_p_multiplicative": 0.747,
+    "mean_p_additive": 0.7538,
+    "mean_p_power": 0.7573,
+    "mean_p_odds_ratio": 0.7541,
+    "mean_p_wpo": 0.7538
+   },
+   "0.8-1.0": {
+    "n": 607,
+    "fav_won": 0.86,
+    "mean_p_multiplicative": 0.8476,
+    "mean_p_additive": 0.857,
+    "mean_p_power": 0.8625,
+    "mean_p_odds_ratio": 0.8577,
+    "mean_p_wpo": 0.857
+   }
+  },
+  "calibration_slope_multiplicative": {
+   "2006-2015": {
+    "n": 2531,
+    "intercept": -0.05,
+    "slope": 0.995,
+    "se": [
+     0.046,
+     0.057
+    ]
+   },
+   "2016-2025": {
+    "n": 2749,
+    "intercept": -0.042,
+    "slope": 1.075,
+    "se": [
+     0.043,
+     0.057
+    ]
+   },
+   "all": {
+    "n": 5280,
+    "intercept": -0.047,
+    "slope": 1.034,
+    "se": [
+     0.032,
+     0.04
+    ]
+   }
+  }
+ },
+ "totals_juice": {
+  "n": 5216,
+  "n_unequal": 3824,
+  "brier_x1e4_fair": 2501.0,
+  "brier_x1e4_half": 2500.0,
+  "brier_gain_x1e4_ci": [
+   -1.0,
+   -3.9,
+   1.86
+  ],
+  "buckets": {
+   "(0.0, 0.465]": {
+    "n": 10,
+    "hit": 0.6,
+    "mean_p_fair": 0.4622
+   },
+   "(0.465, 0.485]": {
+    "n": 382,
+    "hit": 0.4764,
+    "mean_p_fair": 0.4804
+   },
+   "(0.485, 0.495]": {
+    "n": 973,
+    "hit": 0.4892,
+    "mean_p_fair": 0.4903
+   },
+   "(0.495, 0.505]": {
+    "n": 2196,
+    "hit": 0.5082,
+    "mean_p_fair": 0.5001
+   },
+   "(0.505, 0.515]": {
+    "n": 1135,
+    "hit": 0.4881,
+    "mean_p_fair": 0.5097
+   },
+   "(0.515, 0.535]": {
+    "n": 512,
+    "hit": 0.4961,
+    "mean_p_fair": 0.5201
+   },
+   "(0.535, 1.0]": {
+    "n": 8,
+    "hit": 0.5,
+    "mean_p_fair": 0.5383
+   }
+  },
+  "linear_slope_on_fair_minus_half": [
+   0.105,
+   0.635
+  ],
+  "logit_calibration": {
+   "intercept": -0.013,
+   "slope": 0.105,
+   "se": [
+    0.028,
+    0.635
+   ]
+  },
+  "by_period": {
+   "2006-2015": {
+    "n": 2479,
+    "brier_gain_x1e4": -2.91
+   },
+   "2016-2025": {
+    "n": 2737,
+    "brier_gain_x1e4": 0.73
+   }
+  }
+ },
+ "spread_juice": {
+  "n": 5162,
+  "n_unequal": 4226,
+  "brier_x1e4_fair": 2501.18,
+  "brier_x1e4_half": 2500.0,
+  "brier_gain_x1e4_ci": [
+   -1.18,
+   -6.02,
+   3.36
+  ],
+  "buckets": {
+   "(0.0, 0.465]": {
+    "n": 152,
+    "hit": 0.4605,
+    "mean_p_fair": 0.4586
+   },
+   "(0.465, 0.485]": {
+    "n": 811,
+    "hit": 0.4883,
+    "mean_p_fair": 0.4779
+   },
+   "(0.485, 0.495]": {
+    "n": 798,
+    "hit": 0.4799,
+    "mean_p_fair": 0.49
+   },
+   "(0.495, 0.505]": {
+    "n": 1554,
+    "hit": 0.4852,
+    "mean_p_fair": 0.5001
+   },
+   "(0.505, 0.515]": {
+    "n": 942,
+    "hit": 0.5149,
+    "mean_p_fair": 0.5101
+   },
+   "(0.515, 0.535]": {
+    "n": 772,
+    "hit": 0.487,
+    "mean_p_fair": 0.5221
+   },
+   "(0.535, 1.0]": {
+    "n": 133,
+    "hit": 0.4436,
+    "mean_p_fair": 0.5427
+   }
+  },
+  "linear_slope_on_fair_minus_half": [
+   0.303,
+   0.404
+  ],
+  "logit_calibration": {
+   "intercept": -0.045,
+   "slope": 0.302,
+   "se": [
+    0.028,
+    0.404
+   ]
+  },
+  "by_period": {
+   "2006-2015": {
+    "n": 2467,
+    "brier_gain_x1e4": -4.83
+   },
+   "2016-2025": {
+    "n": 2695,
+    "brier_gain_x1e4": 2.16
+   }
+  }
+ },
+ "method_gap_at_prop_prices": {
+  "-110/-110": {
+   "multiplicative": 0.5,
+   "additive": 0.5,
+   "power": 0.5,
+   "odds_ratio": 0.5,
+   "wpo": 0.5
+  },
+  "-115/-105": {
+   "multiplicative": 0.5108,
+   "additive": 0.5113,
+   "power": 0.5116,
+   "odds_ratio": 0.5114,
+   "wpo": 0.5113
+  },
+  "-120/100": {
+   "multiplicative": 0.5217,
+   "additive": 0.5227,
+   "power": 0.5232,
+   "odds_ratio": 0.5228,
+   "wpo": 0.5227
+  },
+  "-125/-105": {
+   "multiplicative": 0.5203,
+   "additive": 0.5217,
+   "power": 0.5224,
+   "odds_ratio": 0.5218,
+   "wpo": 0.5217
+  },
+  "-130/100": {
+   "multiplicative": 0.5306,
+   "additive": 0.5326,
+   "power": 0.5337,
+   "odds_ratio": 0.5327,
+   "wpo": 0.5326
+  },
+  "-140/110": {
+   "multiplicative": 0.5506,
+   "additive": 0.5536,
+   "power": 0.5552,
+   "odds_ratio": 0.5538,
+   "wpo": 0.5536
+  },
+  "-150/120": {
+   "multiplicative": 0.569,
+   "additive": 0.5727,
+   "power": 0.5747,
+   "odds_ratio": 0.5729,
+   "wpo": 0.5727
+  },
+  "-200/160": {
+   "multiplicative": 0.6341,
+   "additive": 0.641,
+   "power": 0.6446,
+   "odds_ratio": 0.6414,
+   "wpo": 0.641
+  },
+  "-300/230": {
+   "multiplicative": 0.7122,
+   "additive": 0.7235,
+   "power": 0.7297,
+   "odds_ratio": 0.7243,
+   "wpo": 0.7235
+  }
+ }
+}
