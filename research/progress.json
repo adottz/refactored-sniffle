@@ -1,0 +1,87 @@
+{
+  "run": "nfl-scout 2026-11-29 (season 2026, week 12)",
+  "branch": "nfl-scout/2026-11-29",
+  "started_et": "2026-11-29 02:33",
+  "fast_lane": {
+    "status": "in_progress: intel agents running; pricing script research/plays_run.py ready",
+    "note": "11 games, 10 on Sun Nov 29 (1:00 / 4:05 / 4:25 / 8:20 PM ET), CAR @ TB Mon 8:15 PM ET"
+  },
+  "phases": {
+    "phase_0_audit": {
+      "status": "complete",
+      "file": "research/00_system_audit.md"
+    },
+    "phase_1_research": {
+      "status": "in_progress",
+      "tracks": {
+        "A_data_sources": {
+          "status": "in_progress",
+          "workflow_run": "wf_d3cc62ef-184"
+        },
+        "B_volume_role": {
+          "status": "in_progress",
+          "workflow_run": "wf_a8f55944-3be"
+        },
+        "C_efficiency_matchups": {
+          "status": "in_progress",
+          "workflow_run": "wf_9ad6d5b0-e8b"
+        },
+        "D_modeling": {
+          "status": "in_progress",
+          "workflow_run": "wf_22715d65-a7c"
+        },
+        "E_markets_strategy": {
+          "status": "in_progress",
+          "workflow_run": "wf_749137db-018"
+        },
+        "F_systems_edges": {
+          "status": "in_progress",
+          "workflow_run": "wf_61c06cbb-c2e"
+        },
+        "G_practitioners": {
+          "status": "in_progress",
+          "workflow_run": "wf_d793247d-2fd"
+        },
+        "H_this_week": {
+          "status": "in_progress",
+          "note": "fast-lane intel workflow wf_11bb5dfb-96c (injuries, lines, expert picks); re-sweep before inactives"
+        }
+      },
+      "verification": "pending",
+      "design": "7 workflows in parallel (one per track A-G): research parts (A,B,C,D,E have 2 agents; F is collect->test), editor merge, independent verifiers (chunks of 10 claims). H from the fast lane."
+    },
+    "phase_2_synthesis": {
+      "status": "pending",
+      "files": [
+        "research/KNOWLEDGE_BASE.md",
+        "research/sources.csv",
+        "research/UPGRADE_PLAN.md"
+      ]
+    },
+    "phase_3_upgrades": {
+      "status": "pending",
+      "dir": "research/backtests/"
+    },
+    "phase_4_plays": {
+      "status": "pending",
+      "files": [
+        "research/plays/2026-11-29_week12.md",
+        "research/bets_log.csv"
+      ]
+    },
+    "definition_of_done": {
+      "status": "pending",
+      "files": [
+        "research/FINAL_REPORT.md",
+        "CLAUDE.md section"
+      ]
+    }
+  },
+  "constraints_noted": [
+    "Owner rule in CLAUDE.md: no EV / +EV / price or value talk in verdicts. This mission asks for EV and Kelly stakes on the plays card: followed for this run as the newer instruction, flagged in the final report.",
+    "Owner rule: never ESPN (Track A mentions ESPN analytics): not used.",
+    "Owner rules: no FBref/Understat scraping; never route around a block; MoneyPuck limits (hockey only).",
+    "WebFetch does not work in this cloud environment (DNS fails outside the proxy); research relies on WebSearch plus direct downloads from allowed hosts.",
+    "No prop-odds feed or key exists in the system; current lines come from public pages found by search (they can lag) unless the owner adds an odds API key."
+  ]
+}
