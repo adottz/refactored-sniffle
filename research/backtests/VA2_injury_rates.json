@@ -1,0 +1,144 @@
+{
+ "rows_questionable": 2386,
+ "by_season": {
+  "2021": {
+   "play_off": 0.679,
+   "play_stat": 0.635,
+   "n": 433
+  },
+  "2022": {
+   "play_off": 0.653,
+   "play_stat": 0.607,
+   "n": 461
+  },
+  "2023": {
+   "play_off": 0.598,
+   "play_stat": 0.547,
+   "n": 490
+  },
+  "2024": {
+   "play_off": 0.58,
+   "play_stat": 0.563,
+   "n": 412
+  },
+  "2025": {
+   "play_off": 0.585,
+   "play_stat": 0.582,
+   "n": 352
+  },
+  "2026": {
+   "play_off": 0.618,
+   "play_stat": 0.588,
+   "n": 238
+  }
+ },
+ "pooled": {
+  "play_off": 0.62,
+  "n": 2386
+ },
+ "by_practice": {
+  "\n    ": {
+   "play_off": 0.731,
+   "n": 26
+  },
+  "DNP": {
+   "play_off": 0.433,
+   "n": 381
+  },
+  "Full": {
+   "play_off": 0.7,
+   "n": 476
+  },
+  "Limited": {
+   "play_off": 0.64,
+   "n": 1492
+  }
+ },
+ "by_position": {
+  "QB": {
+   "play_off": 0.364,
+   "n": 206
+  },
+  "RB": {
+   "play_off": 0.592,
+   "n": 628
+  },
+  "TE": {
+   "play_off": 0.666,
+   "n": 440
+  },
+  "WR": {
+   "play_off": 0.665,
+   "n": 1112
+  }
+ },
+ "qb_by_role": {
+  "starter_50pct": {
+   "play_off": 0.448,
+   "n": 134
+  },
+  "below_50pct": {
+   "play_off": 0.28,
+   "n": 25
+  },
+  "under_2_games": {
+   "play_off": 0.17,
+   "n": 47
+  }
+ },
+ "qb_starter_by_season": {
+  "2021": {
+   "play_off": 0.464,
+   "n": 28
+  },
+  "2022": {
+   "play_off": 0.556,
+   "n": 27
+  },
+  "2023": {
+   "play_off": 0.556,
+   "n": 27
+  },
+  "2024": {
+   "play_off": 0.375,
+   "n": 24
+  },
+  "2025": {
+   "play_off": 0.25,
+   "n": 20
+  },
+  "2026": {
+   "play_off": 0.375,
+   "n": 8
+  }
+ },
+ "RB_regular_40pct": {
+  "play_off": 0.715,
+  "n": 281
+ },
+ "WR_regular_40pct": {
+  "play_off": 0.736,
+  "n": 663
+ },
+ "TE_regular_40pct": {
+  "play_off": 0.763,
+  "n": 241
+ },
+ "regular_played_snap_ratio": {
+  "DNP": {
+   "median": 0.96,
+   "mean": 0.886,
+   "n": 105
+  },
+  "Full": {
+   "median": 0.919,
+   "mean": 0.899,
+   "n": 165
+  },
+  "Limited": {
+   "median": 0.959,
+   "mean": 0.923,
+   "n": 586
+  }
+ }
+}

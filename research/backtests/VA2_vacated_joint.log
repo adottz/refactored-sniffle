@@ -5,3 +5,14 @@ fail  vacated targets (fri), own share excluded        recyd  gain  +8.02 /  -0.
 fail  vacated targets (fri), own share excluded        rec    gain  +5.41 /  +0.04  b +0.683 / +0.541  n=7774
 PASS  vacated targets (frip), own share excluded       recyd  gain +12.62 /  +6.14  b +0.445 / +0.582  n=7774
 PASS  vacated targets (frip), own share excluded       rec    gain +11.20 /  +6.46  b +0.441 / +0.456  n=7774
+PASS  vacated targets (frip_s), own share excluded     recyd  gain +12.60 /  +6.11  b +0.443 / +0.576  n=7774
+PASS  vacated targets (frip_s), own share excluded     rec    gain +11.65 /  +6.28  b +0.463 / +0.456  n=7774
+recyd hind {"test2024-2025": {"drop_one_gain_vacated": 8.94, "coefs": {"f_snap": 0.402, "f_vt_hind": 0.45}, "n_test": 3874}, "test2022-2023": {"drop_one_gain_vacated": 9.13, "coefs": {"f_snap": 0.467, "f_vt_hind": 0.4}, "n_test": 3900}}
+recyd fri {"test2024-2025": {"drop_one_gain_vacated": 7.39, "coefs": {"f_snap": 0.414, "f_vt_fri": 0.384}, "n_test": 3874}, "test2022-2023": {"drop_one_gain_vacated": -0.29, "coefs": {"f_snap": 0.499, "f_vt_fri": 0.823}, "n_test": 3900}}
+recyd frip {"test2024-2025": {"drop_one_gain_vacated": 11.06, "coefs": {"f_snap": 0.398, "f_vt_frip": 0.43}, "n_test": 3874}, "test2022-2023": {"drop_one_gain_vacated": 4.93, "coefs": {"f_snap": 0.462, "f_vt_frip": 0.544}, "n_test": 3900}}
+recyd frip_s {"test2024-2025": {"drop_one_gain_vacated": 10.95, "coefs": {"f_snap": 0.398, "f_vt_frip_s": 0.424}, "n_test": 3874}, "test2022-2023": {"drop_one_gain_vacated": 4.77, "coefs": {"f_snap": 0.462, "f_vt_frip_s": 0.539}, "n_test": 3900}}
+rec hind {"test2024-2025": {"drop_one_gain_vacated": 9.87, "coefs": {"f_snap": 0.29, "f_vt_hind": 0.444}, "n_test": 3874}, "test2022-2023": {"drop_one_gain_vacated": 9.83, "coefs": {"f_snap": 0.406, "f_vt_hind": 0.192}, "n_test": 3900}}
+rec fri {"test2024-2025": {"drop_one_gain_vacated": 1.52, "coefs": {"f_snap": 0.11, "f_vt_fri": 0.203}, "n_test": 3874}, "test2022-2023": {"drop_one_gain_vacated": -10.75, "coefs": {"f_snap": 0.664, "f_vt_fri": 0.428}, "n_test": 3900}}
+rec frip {"test2024-2025": {"drop_one_gain_vacated": 2.96, "coefs": {"f_snap": 0.126, "f_vt_frip": 0.164}, "n_test": 3874}, "test2022-2023": {"drop_one_gain_vacated": 8.37, "coefs": {"f_snap": 0.405, "f_vt_frip": 0.194}, "n_test": 3900}}
+rec frip_s {"test2024-2025": {"drop_one_gain_vacated": 2.98, "coefs": {"f_snap": 0.126, "f_vt_frip_s": 0.164}, "n_test": 3874}, "test2022-2023": {"drop_one_gain_vacated": 8.17, "coefs": {"f_snap": 0.405, "f_vt_frip_s": 0.194}, "n_test": 3900}}
+saved research/backtests/VA2_vacated_joint.json

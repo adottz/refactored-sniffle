@@ -1,0 +1,142 @@
+{
+ "part1_recompute_1a": {
+  "passyd": {
+   "n": 1734,
+   "over_rate": 0.531,
+   "brier_engine": 0.2281,
+   "brier_const_leave_one_season_out_mean_of_seasons": 0.2496,
+   "share_gain_from_base_rate_loso": 0.02,
+   "walk_forward_2023_25": {
+    "brier_const": 0.2493,
+    "brier_engine": 0.2279
+   }
+  },
+  "rec": {
+   "n": 20233,
+   "over_rate": 0.39,
+   "brier_engine": 0.2251,
+   "brier_const_leave_one_season_out_mean_of_seasons": 0.238,
+   "share_gain_from_base_rate_loso": 0.48,
+   "walk_forward_2023_25": {
+    "brier_const": 0.2385,
+    "brier_engine": 0.225
+   }
+  },
+  "recyd": {
+   "n": 20233,
+   "over_rate": 0.369,
+   "brier_engine": 0.2217,
+   "brier_const_leave_one_season_out_mean_of_seasons": 0.233,
+   "share_gain_from_base_rate_loso": 0.6,
+   "walk_forward_2023_25": {
+    "brier_const": 0.2346,
+    "brier_engine": 0.2225
+   }
+  },
+  "rushyd": {
+   "n": 12387,
+   "over_rate": 0.319,
+   "brier_engine": 0.1793,
+   "brier_const_leave_one_season_out_mean_of_seasons": 0.2174,
+   "share_gain_from_base_rate_loso": 0.46,
+   "walk_forward_2023_25": {
+    "brier_const": 0.2171,
+    "brier_engine": 0.1799
+   }
+  }
+ },
+ "part2_mean_vs_median_line": {
+  "passyd": {
+   "n": 1734,
+   "over_rate_at_mean_line": 0.531,
+   "over_rate_at_median_line": 0.528,
+   "median_of_mean_minus_median_line": 0.0,
+   "share_mean_line_above_median_line": 0.423
+  },
+  "rec": {
+   "n": 20233,
+   "over_rate_at_mean_line": 0.39,
+   "over_rate_at_median_line": 0.369,
+   "median_of_mean_minus_median_line": 0.0,
+   "share_mean_line_above_median_line": 0.068
+  },
+  "recyd": {
+   "n": 20233,
+   "over_rate_at_mean_line": 0.369,
+   "over_rate_at_median_line": 0.419,
+   "median_of_mean_minus_median_line": 2.0,
+   "share_mean_line_above_median_line": 0.626
+  },
+  "rushyd": {
+   "n": 12387,
+   "over_rate_at_mean_line": 0.319,
+   "over_rate_at_median_line": 0.328,
+   "median_of_mean_minus_median_line": 0.0,
+   "share_mean_line_above_median_line": 0.499
+  }
+ },
+ "part3_bettable": {
+  "passyd": {
+   "rule": "stand-in >= 0",
+   "n": 1734,
+   "over_rate_at_standin": 0.531,
+   "over_rate_at_median_line": 0.528,
+   "brier_engine": 0.2281,
+   "brier_base_rate_const": 0.2495,
+   "share_gain_from_base_rate": 0.02
+  },
+  "rec": {
+   "rule": "stand-in >= 2.5",
+   "n": 8333,
+   "over_rate_at_standin": 0.403,
+   "over_rate_at_median_line": 0.386,
+   "brier_engine": 0.229,
+   "brier_base_rate_const": 0.241,
+   "share_gain_from_base_rate": 0.43
+  },
+  "recyd": {
+   "rule": "stand-in >= 20.5",
+   "n": 7882,
+   "over_rate_at_standin": 0.401,
+   "over_rate_at_median_line": 0.448,
+   "brier_engine": 0.2308,
+   "brier_base_rate_const": 0.2406,
+   "share_gain_from_base_rate": 0.49
+  },
+  "rushyd": {
+   "rule": "stand-in >= 30.5 and RB",
+   "n": 2389,
+   "over_rate_at_standin": 0.419,
+   "over_rate_at_median_line": 0.46,
+   "brier_engine": 0.2354,
+   "brier_base_rate_const": 0.2435,
+   "share_gain_from_base_rate": 0.44
+  }
+ },
+ "part4_player_skew_only": {
+  "passyd": {
+   "n": 1734,
+   "brier_engine": 0.2281,
+   "brier_player_skew_only": 0.2537,
+   "share_gain_from_player_skew": -0.17
+  },
+  "rec": {
+   "n": 20233,
+   "brier_engine": 0.2251,
+   "brier_player_skew_only": 0.2343,
+   "share_gain_from_player_skew": 0.63
+  },
+  "recyd": {
+   "n": 20233,
+   "brier_engine": 0.2217,
+   "brier_player_skew_only": 0.2318,
+   "share_gain_from_player_skew": 0.64
+  },
+  "rushyd": {
+   "n": 12387,
+   "brier_engine": 0.1793,
+   "brier_player_skew_only": 0.1926,
+   "share_gain_from_player_skew": 0.81
+  }
+ }
+}

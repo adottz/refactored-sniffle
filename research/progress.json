@@ -88,5 +88,6 @@
     "WebFetch does not work in this cloud environment (DNS fails outside the proxy); research relies on WebSearch plus direct downloads from allowed hosts.",
     "No prop-odds feed or key exists in the system; current lines come from public pages found by search (they can lag) unless the owner adds an odds API key."
   ],
-  "key_finding": "At real book lines the engine has no edge (A1); market weight 0.75+ (E2). Under verification."
+  "key_finding": "At real book lines the engine has no edge (A1); market weight 0.75+ (E2). Under verification.",
+  "status": "STOPPED by owner 2026-11-30 (usage). Done: audit, A/E tracks (unverified), D partial, real-line harness, Phase 3 kept items. Not done: B, C, F, G, synthesis, final report."
 }

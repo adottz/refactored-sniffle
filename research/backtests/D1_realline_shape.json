@@ -225,5 +225,39 @@
    }
   }
  },
+ "4_receptions_level_only_cross_sample": {
+  "close (wk 2-3)": {
+   "c_fit_on_other_sample": 1.034,
+   "n_test": 424,
+   "brier_engine": 0.2601,
+   "brier_level_fixed": 0.2601,
+   "brier_market": 0.2486,
+   "gain_x1e4": -0.0,
+   "gain_ci95_by_game_x1e4": [
+    -18.0,
+    18.0
+   ],
+   "gap_left_to_market_x1e4": 115.4,
+   "mean_p_engine": 0.423,
+   "mean_p_level_fixed": 0.439,
+   "over_rate": 0.455
+  },
+  "mid (wk 5+)": {
+   "c_fit_on_other_sample": 1.084,
+   "n_test": 188,
+   "brier_engine": 0.2433,
+   "brier_level_fixed": 0.242,
+   "brier_market": 0.2412,
+   "gain_x1e4": 13.1,
+   "gain_ci95_by_game_x1e4": [
+    -55.0,
+    97.0
+   ],
+   "gap_left_to_market_x1e4": 7.3,
+   "mean_p_engine": 0.429,
+   "mean_p_level_fixed": 0.479,
+   "over_rate": 0.489
+  }
+ },
  "note": "Brier gains x1e4, positive = the change helps. Bootstrap by game (2,000 draws). Close rows: one book per player-market (P3 'primary'); mid rows: median no-vig over books."
 }

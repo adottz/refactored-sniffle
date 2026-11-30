@@ -413,5 +413,56 @@ RES["fd_all"], _ = score(fp, "pn", "line", "fd")
 RES["fd_by_market"] = {mk: {k: v for k, v in score(fp[fp.mk == mk], "pn", "line", mk)[0].items()
                             if k in ("n", "brier_engine", "brier_market", "over_rate")} for mk in ("rec", "recyd", "rushyd", "passyd")}
 
+
+# ================================================================== (D) model CLV, week 2: mid-week (Wed/Thu) -> PropLine close
+W2 = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(str(CACHE / "A1_gh_2026_props" / "azcal_props_2026_w2_2026091[67]*.csv")))])
+W2 = W2[W2.market.isin(["player_reception_yds", "player_receptions"])].copy()
+W2["side"] = W2.outcome.str.lower()
+W2 = W2[W2.snap_ts == W2.groupby(["event_id", "book", "market", "player"]).snap_ts.transform("max")]
+w2 = W2.pivot_table(index=["home", "away", "book", "market", "player", "point"], columns="side", values="price_dec",
+                    aggfunc="first").reset_index().dropna(subset=["over", "under"])
+w2["pn_mid"] = devig_mult(1 / w2.over, 1 / w2.under)
+w2["d50"] = (w2.pn_mid - 0.5).abs()
+w2 = w2.sort_values("d50").drop_duplicates(["home", "away", "book", "market", "player"])
+w2["kf"], w2["home_ab"] = w2.player.map(key_full), w2.home.map(TEAMS)
+cw = C[(C.week == 2) & C.has_eng & C.actual.notna()].copy()
+cw["kf"] = cw.player.map(key_full)
+medmid = w2.groupby(["home_ab", "market", "kf"]).point.median().rename("mid_med").reset_index()
+same = w2[["home_ab", "market", "kf", "book", "point", "pn_mid"]].rename(columns={"point": "mid_same"})
+cw = cw.merge(medmid, on=["home_ab", "market", "kf"], how="left").merge(same, on=["home_ab", "market", "kf", "book"], how="left")
+
+
+def clv(df, mid_col):
+    x = df[df[mid_col].notna()].copy()
+    x["p_mid"] = [float((SIMS[(2026, 2, p_, m_)]["s"] > L).mean()) for p_, m_, L in zip(x.player_id, x.mk, x[mid_col])]
+    x["lean"] = np.where(x.p_mid > 0.55, 1, np.where(x.p_mid < 0.45, -1, 0))
+    x["mv"] = (x.line - x[mid_col]) * x.lean
+    ln = x[x.lean != 0]
+    o = {"n": int(len(x)), "n_lean": int(len(ln)), "share_lean_under": round(float((ln.lean < 0).mean()), 3),
+         "mean_signed_line_move": round(float(ln.mv.mean()), 3),
+         "share_toward": round(float((ln.mv > 0).mean()), 3), "share_against": round(float((ln.mv < 0).mean()), 3),
+         "by_market": {m_: round(float(g_.mv.mean()), 3) for m_, g_ in ln.groupby("mk")}}
+    if "pn_mid" in x and mid_col == "mid_same":
+        u = ln[ln.line == ln.mid_same]
+        o["unchanged_line_n"] = int(len(u))
+        o["unchanged_line_mean_signed_novig_move"] = round(float(((u.p_mult - u.pn_mid) * u.lean).mean()), 4)
+    return o
+
+
+RES["clv_week2_A1_method_all_books"] = clv(cw, "mid_med")
+RES["clv_week2_A1_method_no_bovada"] = clv(cw[cw.book != "bovada"], "mid_med")
+RES["clv_week2_same_book"] = clv(cw, "mid_same")
+
+# ================================================================== (E) engine 60%+ across the three samples
+yz = pd.concat([mC.assign(src="close_all_books")[["src", "p_eng", "over"]], mM.assign(src="midweek")[["src", "p_eng", "over"]]])
+fpm = fp[fp.has_eng & fp.actual.notna() & (fp.actual != fp.line)].copy()
+fpm["over"] = (fpm.actual > fpm.line).astype(float)
+yz = pd.concat([yz, fpm.assign(src="fd2025")[["src", "p_eng", "over"]]])
+z = yz[yz.p_eng >= 0.6]
+RES["yes_zone_pooled_three_samples"] = {"n": int(len(z)), "hit": round(float(z.over.mean()), 3),
+                                        "mean_p_engine": round(float(z.p_eng.mean()), 3),
+                                        "wilson95": wilson(int(z.over.sum()), len(z)),
+                                        "by_sample": {k_: [int(len(v_)), round(float(v_.over.mean()), 3)] for k_, v_ in z.groupby("src")}}
+
 OUT.write_text(json.dumps(RES, indent=1, default=str))
 print(json.dumps(RES, indent=1, default=str))

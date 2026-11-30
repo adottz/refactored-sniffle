@@ -80,6 +80,40 @@ for mk, gr in V.groupby("mk"):
         "share_mean_line_above_median_line": round(float((y.line > y.med_line).mean()), 3),
     }
 
+# part 4: a per-player "skew only" predictor with no engine: the share of the player's games in the stand-in's own
+# window that went over the stand-in, shrunk toward the leave-one-season-out base rate (4 pseudo-games).
+hr = []
+for S in sorted(V.season.unique()):
+    prev = pg[pg.season == S - 1]
+    for Wk in sorted(V[V.season == S].week.unique()):
+        cur = pg[(pg.season == S) & (pg.week < Wk)]
+        nc = cur.groupby("player_id").size()
+        use = set(nc[nc >= 2].index)
+        win = pd.concat([cur[cur.player_id.isin(use)], prev[~prev.player_id.isin(use)]])
+        rows = V[(V.season == S) & (V.week == Wk)]
+        for mk, col in COLS.items():
+            r = rows[rows.mk == mk][["pid", "line"]]
+            w = win[["player_id", col]].merge(r, left_on="player_id", right_on="pid")
+            w["o"] = (w[col] > w.line).astype(float)
+            a = w.groupby("pid").o.agg(["sum", "size"]).reset_index()
+            a["season"], a["week"], a["mk"] = S, Wk, mk
+            hr.append(a)
+H = pd.concat(hr, ignore_index=True).rename(columns={"sum": "k_over", "size": "n_win"})
+V = V.merge(H, on=["season", "week", "pid", "mk"], how="left")
+res["part4_player_skew_only"] = {}
+for mk, gr in V.groupby("mk"):
+    x = gr[(gr.actual != gr.line) & gr.n_win.notna()].copy()
+    x["over"] = (x.actual > x.line).astype(float)
+    ps = []
+    for s, h in x.groupby("season"):
+        base = x[x.season != s].over.mean()
+        ps.append(pd.Series((h.k_over + 4 * base) / (h.n_win + 4), index=h.index))
+    x["p_skew"] = pd.concat(ps)
+    eb, sb = brier(x.p_over_line, x.over), brier(x.p_skew, x.over)
+    res["part4_player_skew_only"][mk] = {"n": int(len(x)), "brier_engine": round(eb, 4),
+                                         "brier_player_skew_only": round(sb, 4),
+                                         "share_gain_from_player_skew": round((0.25 - sb) / (0.25 - eb), 2)}
+
 THR = {"recyd": 20.5, "rec": 2.5, "rushyd": 30.5, "passyd": 0}
 for mk, gr in V.groupby("mk"):
     x = gr[(gr.line >= THR[mk]) & (gr.actual != gr.line)].copy()
