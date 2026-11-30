@@ -68,6 +68,7 @@ def main(argv=None):
     ap.add_argument("--qb", help='news override: starting QB, e.g. "PIT=Russell Wilson" (NFL game picks)')
     ap.add_argument("--lineup", choices=["start", "bench"], help="news override: confirmed lineup for a soccer player prop")
     ap.add_argument("--source", help="where the news came from (logged with the override)")
+    ap.add_argument("--odds", help='price of the pick and of the other side, American, e.g. "-115/-105": adds the market\'s no-vig chance and a blend')
     a = ap.parse_args(argv)
     if a.pick:
         p = parse(a.pick, a.sport)
@@ -102,6 +103,9 @@ def main(argv=None):
         with open(log, "a") as fh:
             fh.write(json.dumps(dict(at=_dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"), pick=v.pick, game=v.game, out=a.out, minutes=a.minutes,
                                      qb=a.qb, lineup=a.lineup, source=a.source, verdict=v.verdict, chance=round(v.p_decided, 4), result=None)) + "\n")
+    if a.odds:
+        from .pricing import market_section
+        v.sections.append(("Market (second opinion)", market_section(v.p_decided, a.odds)))
     if a.json:
         print(json.dumps(v.to_dict(), indent=1, default=str))
     else:
