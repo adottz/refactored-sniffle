@@ -1,0 +1,7 @@
+{"self_counted_rows": {"hind": 0, "fri": 2, "frip": 2, "frip_s": 2}, "active_rows": {"recyd:hind": 3258, "recyd:fri": 1318, "recyd:frip": 2434, "recyd:frip_s": 2445, "rec:hind": 3258, "rec:fri": 1318, "rec:frip": 2434, "rec:frip_s": 2445}}
+PASS  vacated targets (hind), own share excluded       recyd  gain +10.83 / +10.73  b +0.470 / +0.446  n=7774
+PASS  vacated targets (hind), own share excluded       rec    gain  +8.30 /  +5.76  b +0.301 / +0.431  n=7774
+fail  vacated targets (fri), own share excluded        recyd  gain  +8.02 /  -0.24  b +0.395 / +0.879  n=7774
+fail  vacated targets (fri), own share excluded        rec    gain  +5.41 /  +0.04  b +0.683 / +0.541  n=7774
+PASS  vacated targets (frip), own share excluded       recyd  gain +12.62 /  +6.14  b +0.445 / +0.582  n=7774
+PASS  vacated targets (frip), own share excluded       rec    gain +11.20 /  +6.46  b +0.441 / +0.456  n=7774

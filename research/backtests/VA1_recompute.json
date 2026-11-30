@@ -1,0 +1,746 @@
+{
+ "engine_rows_2026_validate": 6932,
+ "base_rate_at_standin_2022_25": {
+  "passyd": 0.531,
+  "rec": 0.39,
+  "recyd": 0.369,
+  "rushyd": 0.319
+ },
+ "close_join": {
+  "rows_in_file": 1840,
+  "match_how": {
+   "exact": 1773,
+   "no_player": 39,
+   "initial_last": 28
+  },
+  "match_how_bovada": {
+   "exact": 803,
+   "no_player": 15,
+   "initial_last": 4
+  },
+  "suffix_team_agrees_with_nflverse": 0.919,
+  "rows_with_engine": 1795,
+  "max_abs_devig_vs_file": 0.0,
+  "median_hold": 0.0678,
+  "file_actual_equals_nflverse_share": 0.999,
+  "disagree_examples": [
+   {
+    "player": "Brian Robinson",
+    "mk": "recyd",
+    "actual": 0.0,
+    "file_actual": 19.0,
+    "book": "fliff"
+   },
+   {
+    "player": "Brian Robinson",
+    "mk": "rec",
+    "actual": 0.0,
+    "file_actual": 2.0,
+    "book": "fliff"
+   }
+  ],
+  "disagree_abs_median": 10.5
+ },
+ "close_A1_rows_no_bovada": {
+  "n": 992,
+  "games": 32,
+  "over_rate": 0.458,
+  "brier_engine": 0.2601,
+  "brier_market": 0.2485,
+  "brier_coin": 0.25,
+  "engine_minus_market": {
+   "diff": 0.0116,
+   "boot95": [
+    -0.0009,
+    0.0243
+   ],
+   "cluster_normal95": [
+    -0.0012,
+    0.0244
+   ],
+   "games": 32,
+   "share_boot_gt0": 0.964
+  },
+  "engine_minus_coin": {
+   "diff": 0.0101,
+   "boot95": [
+    -0.0024,
+    0.0225
+   ],
+   "cluster_normal95": [
+    -0.0026,
+    0.0227
+   ],
+   "games": 32,
+   "share_boot_gt0": 0.941
+  },
+  "engine_ge60": {
+   "n": 87,
+   "hit": 0.552,
+   "mean_p_engine": 0.674,
+   "mean_p_market": 0.518,
+   "wilson95": [
+    0.447,
+    0.652
+   ]
+  },
+  "engine_le40": {
+   "n": 400,
+   "under_hit": 0.545,
+   "mean_p_under_engine": 0.689
+  },
+  "standin_same_rows": {
+   "n": 943,
+   "over_rate_at_standin": 0.418,
+   "brier_engine_at_standin": 0.2228,
+   "brier_base_rate_const_2022_25": 0.2451,
+   "brier_engine_at_book_line_same_rows": 0.2601,
+   "share_of_standin_gain_from_base_rate": 0.18
+  }
+ },
+ "close_all_books": {
+  "n": 1795,
+  "games": 32,
+  "over_rate": 0.448,
+  "brier_engine": 0.2576,
+  "brier_market": 0.2465,
+  "brier_coin": 0.25,
+  "engine_minus_market": {
+   "diff": 0.0111,
+   "boot95": [
+    -0.0008,
+    0.0227
+   ],
+   "cluster_normal95": [
+    -0.0007,
+    0.0229
+   ],
+   "games": 32,
+   "share_boot_gt0": 0.967
+  },
+  "engine_minus_coin": {
+   "diff": 0.0076,
+   "boot95": [
+    -0.0044,
+    0.0193
+   ],
+   "cluster_normal95": [
+    -0.0044,
+    0.0196
+   ],
+   "games": 32,
+   "share_boot_gt0": 0.895
+  },
+  "engine_ge60": {
+   "n": 140,
+   "hit": 0.536,
+   "mean_p_engine": 0.671,
+   "mean_p_market": 0.517,
+   "wilson95": [
+    0.453,
+    0.616
+   ]
+  },
+  "engine_le40": {
+   "n": 751,
+   "under_hit": 0.561,
+   "mean_p_under_engine": 0.692
+  },
+  "standin_same_rows": {
+   "n": 1710,
+   "over_rate_at_standin": 0.42,
+   "brier_engine_at_standin": 0.2215,
+   "brier_base_rate_const_2022_25": 0.2457,
+   "brier_engine_at_book_line_same_rows": 0.2574,
+   "share_of_standin_gain_from_base_rate": 0.15
+  }
+ },
+ "close_all_books_power_devig": {
+  "brier_market_power": 0.2465,
+  "brier_market_mult": 0.2465
+ },
+ "close_bovada_only": {
+  "n": 803,
+  "games": 32,
+  "over_rate": 0.437,
+  "brier_engine": 0.2546,
+  "brier_market": 0.2441,
+  "brier_coin": 0.25,
+  "engine_minus_market": {
+   "diff": 0.0105,
+   "boot95": [
+    -0.002,
+    0.0223
+   ],
+   "cluster_normal95": [
+    -0.0017,
+    0.0227
+   ],
+   "games": 32,
+   "share_boot_gt0": 0.953
+  },
+  "engine_minus_coin": {
+   "diff": 0.0046,
+   "boot95": [
+    -0.0088,
+    0.0177
+   ],
+   "cluster_normal95": [
+    -0.0089,
+    0.0182
+   ],
+   "games": 32,
+   "share_boot_gt0": 0.754
+  },
+  "engine_ge60": {
+   "n": 53,
+   "hit": 0.509,
+   "mean_p_engine": 0.667,
+   "mean_p_market": 0.516,
+   "wilson95": [
+    0.379,
+    0.639
+   ]
+  },
+  "engine_le40": {
+   "n": 351,
+   "under_hit": 0.578,
+   "mean_p_under_engine": 0.696
+  },
+  "standin_same_rows": {
+   "n": 767,
+   "over_rate_at_standin": 0.424,
+   "brier_engine_at_standin": 0.22,
+   "brier_base_rate_const_2022_25": 0.2464,
+   "brier_engine_at_book_line_same_rows": 0.2542,
+   "share_of_standin_gain_from_base_rate": 0.12
+  }
+ },
+ "close_all_books_week3_only": {
+  "n": 908,
+  "games": 16,
+  "over_rate": 0.461,
+  "brier_engine": 0.2561,
+  "brier_market": 0.2457,
+  "brier_coin": 0.25,
+  "engine_minus_market": {
+   "diff": 0.0103,
+   "boot95": [
+    -0.0062,
+    0.0263
+   ],
+   "cluster_normal95": [
+    -0.0062,
+    0.0269
+   ],
+   "games": 16,
+   "share_boot_gt0": 0.894
+  },
+  "engine_minus_coin": {
+   "diff": 0.0061,
+   "boot95": [
+    -0.0108,
+    0.0223
+   ],
+   "cluster_normal95": [
+    -0.0107,
+    0.0229
+   ],
+   "games": 16,
+   "share_boot_gt0": 0.759
+  },
+  "engine_ge60": {
+   "n": 65,
+   "hit": 0.554,
+   "mean_p_engine": 0.673,
+   "mean_p_market": 0.528,
+   "wilson95": [
+    0.433,
+    0.668
+   ]
+  },
+  "engine_le40": {
+   "n": 383,
+   "under_hit": 0.567,
+   "mean_p_under_engine": 0.689
+  },
+  "standin_same_rows": {
+   "n": 908,
+   "over_rate_at_standin": 0.421,
+   "brier_engine_at_standin": 0.209,
+   "brier_base_rate_const_2022_25": 0.2458,
+   "brier_engine_at_book_line_same_rows": 0.2561,
+   "share_of_standin_gain_from_base_rate": 0.1
+  }
+ },
+ "close_all_books_by_market": {
+  "rec": {
+   "n": 891,
+   "games": 32,
+   "over_rate": 0.447,
+   "brier_engine": 0.2556,
+   "brier_market": 0.2458,
+   "brier_coin": 0.25,
+   "engine_minus_market": {
+    "diff": 0.0098,
+    "boot95": [
+     -0.0044,
+     0.0232
+    ],
+    "cluster_normal95": [
+     -0.0041,
+     0.0237
+    ],
+    "games": 32,
+    "share_boot_gt0": 0.915
+   },
+   "engine_minus_coin": {
+    "diff": 0.0056,
+    "boot95": [
+     -0.0088,
+     0.0195
+    ],
+    "cluster_normal95": [
+     -0.0087,
+     0.02
+    ],
+    "games": 32,
+    "share_boot_gt0": 0.782
+   },
+   "engine_ge60": {
+    "n": 84,
+    "hit": 0.595,
+    "mean_p_engine": 0.673,
+    "mean_p_market": 0.535,
+    "wilson95": [
+     0.488,
+     0.694
+    ]
+   },
+   "engine_le40": {
+    "n": 401,
+    "under_hit": 0.554,
+    "mean_p_under_engine": 0.701
+   },
+   "standin_same_rows": {
+    "n": 849,
+    "over_rate_at_standin": 0.41,
+    "brier_engine_at_standin": 0.2135,
+    "brier_base_rate_const_2022_25": 0.2423,
+    "brier_engine_at_book_line_same_rows": 0.2537,
+    "share_of_standin_gain_from_base_rate": 0.21
+   }
+  },
+  "recyd": {
+   "n": 904,
+   "games": 32,
+   "over_rate": 0.45,
+   "brier_engine": 0.2596,
+   "brier_market": 0.2472,
+   "brier_coin": 0.25,
+   "engine_minus_market": {
+    "diff": 0.0124,
+    "boot95": [
+     0.0007,
+     0.024
+    ],
+    "cluster_normal95": [
+     0.0006,
+     0.0242
+    ],
+    "games": 32,
+    "share_boot_gt0": 0.981
+   },
+   "engine_minus_coin": {
+    "diff": 0.0096,
+    "boot95": [
+     -0.0024,
+     0.0215
+    ],
+    "cluster_normal95": [
+     -0.0026,
+     0.0218
+    ],
+    "games": 32,
+    "share_boot_gt0": 0.941
+   },
+   "engine_ge60": {
+    "n": 56,
+    "hit": 0.446,
+    "mean_p_engine": 0.67,
+    "mean_p_market": 0.49,
+    "wilson95": [
+     0.324,
+     0.576
+    ]
+   },
+   "engine_le40": {
+    "n": 350,
+    "under_hit": 0.569,
+    "mean_p_under_engine": 0.682
+   },
+   "standin_same_rows": {
+    "n": 861,
+    "over_rate_at_standin": 0.431,
+    "brier_engine_at_standin": 0.2295,
+    "brier_base_rate_const_2022_25": 0.249,
+    "brier_engine_at_book_line_same_rows": 0.2611,
+    "share_of_standin_gain_from_base_rate": 0.05
+   }
+  }
+ },
+ "midweek_join": {
+  "player_markets": 551,
+  "match_how": {
+   "exact": 537,
+   "no_player": 12,
+   "initial_last": 2
+  },
+  "with_engine": 539,
+  "weeks": [
+   2,
+   5,
+   6,
+   7,
+   9,
+   11
+  ],
+  "hours_before_median": 93.1
+ },
+ "midweek_all": {
+  "n": 539,
+  "games": 38,
+  "over_rate": 0.475,
+  "brier_engine": 0.2515,
+  "brier_market": 0.2469,
+  "brier_coin": 0.25,
+  "engine_minus_market": {
+   "diff": 0.0045,
+   "boot95": [
+    -0.0056,
+    0.015
+   ],
+   "cluster_normal95": [
+    -0.0059,
+    0.0149
+   ],
+   "games": 38,
+   "share_boot_gt0": 0.811
+  },
+  "engine_minus_coin": {
+   "diff": 0.0015,
+   "boot95": [
+    -0.009,
+    0.0127
+   ],
+   "cluster_normal95": [
+    -0.0095,
+    0.0124
+   ],
+   "games": 38,
+   "share_boot_gt0": 0.601
+  },
+  "engine_ge60": {
+   "n": 27,
+   "hit": 0.63,
+   "mean_p_engine": 0.641,
+   "mean_p_market": 0.519,
+   "wilson95": [
+    0.442,
+    0.785
+   ]
+  },
+  "engine_le40": {
+   "n": 178,
+   "under_hit": 0.556,
+   "mean_p_under_engine": 0.666
+  },
+  "standin_same_rows": {
+   "n": 531,
+   "over_rate_at_standin": 0.444,
+   "brier_engine_at_standin": 0.2334,
+   "brier_base_rate_const_2022_25": 0.251,
+   "brier_engine_at_book_line_same_rows": 0.2513,
+   "share_of_standin_gain_from_base_rate": -0.06
+  }
+ },
+ "midweek_all_median_consensus": {
+  "brier_market_median_novig": 0.2469,
+  "brier_market_mean_novig": 0.2469
+ },
+ "midweek_weeks3plus": {
+  "n": 377,
+  "games": 23,
+  "over_rate": 0.462,
+  "brier_engine": 0.2472,
+  "brier_market": 0.2461,
+  "brier_coin": 0.25,
+  "engine_minus_market": {
+   "diff": 0.001,
+   "boot95": [
+    -0.0091,
+    0.0129
+   ],
+   "cluster_normal95": [
+    -0.0102,
+    0.0122
+   ],
+   "games": 23,
+   "share_boot_gt0": 0.569
+  },
+  "engine_minus_coin": {
+   "diff": -0.0028,
+   "boot95": [
+    -0.0129,
+    0.0096
+   ],
+   "cluster_normal95": [
+    -0.0141,
+    0.0084
+   ],
+   "games": 23,
+   "share_boot_gt0": 0.296
+  },
+  "engine_ge60": {
+   "n": 17,
+   "hit": 0.706,
+   "mean_p_engine": 0.636,
+   "mean_p_market": 0.528,
+   "wilson95": [
+    0.469,
+    0.867
+   ]
+  },
+  "engine_le40": {
+   "n": 116,
+   "under_hit": 0.595,
+   "mean_p_under_engine": 0.671
+  },
+  "standin_same_rows": {
+   "n": 377,
+   "over_rate_at_standin": 0.43,
+   "brier_engine_at_standin": 0.2303,
+   "brier_base_rate_const_2022_25": 0.2473,
+   "brier_engine_at_book_line_same_rows": 0.2472,
+   "share_of_standin_gain_from_base_rate": 0.14
+  }
+ },
+ "midweek_by_market": {
+  "rec": {
+   "n": 270,
+   "games": 38,
+   "over_rate": 0.489,
+   "brier_engine": 0.2486,
+   "brier_market": 0.2433,
+   "brier_coin": 0.25,
+   "engine_minus_market": {
+    "diff": 0.0053,
+    "boot95": [
+     -0.0071,
+     0.0189
+    ],
+    "cluster_normal95": [
+     -0.0077,
+     0.0184
+    ],
+    "games": 38,
+    "share_boot_gt0": 0.792
+   },
+   "engine_minus_coin": {
+    "diff": -0.0014,
+    "boot95": [
+     -0.0151,
+     0.0141
+    ],
+    "cluster_normal95": [
+     -0.0162,
+     0.0134
+    ],
+    "games": 38,
+    "share_boot_gt0": 0.42
+   },
+   "engine_ge60": {
+    "n": 16,
+    "hit": 0.688,
+    "mean_p_engine": 0.643,
+    "mean_p_market": 0.531,
+    "wilson95": [
+     0.444,
+     0.858
+    ]
+   },
+   "engine_le40": {
+    "n": 106,
+    "under_hit": 0.566,
+    "mean_p_under_engine": 0.673
+   },
+   "standin_same_rows": {
+    "n": 266,
+    "over_rate_at_standin": 0.455,
+    "brier_engine_at_standin": 0.2315,
+    "brier_base_rate_const_2022_25": 0.2521,
+    "brier_engine_at_book_line_same_rows": 0.248,
+    "share_of_standin_gain_from_base_rate": -0.11
+   }
+  },
+  "recyd": {
+   "n": 269,
+   "games": 38,
+   "over_rate": 0.461,
+   "brier_engine": 0.2543,
+   "brier_market": 0.2506,
+   "brier_coin": 0.25,
+   "engine_minus_market": {
+    "diff": 0.0037,
+    "boot95": [
+     -0.0064,
+     0.0135
+    ],
+    "cluster_normal95": [
+     -0.0064,
+     0.0139
+    ],
+    "games": 38,
+    "share_boot_gt0": 0.774
+   },
+   "engine_minus_coin": {
+    "diff": 0.0043,
+    "boot95": [
+     -0.0059,
+     0.0142
+    ],
+    "cluster_normal95": [
+     -0.0059,
+     0.0144
+    ],
+    "games": 38,
+    "share_boot_gt0": 0.807
+   },
+   "engine_ge60": {
+    "n": 11,
+    "hit": 0.545,
+    "mean_p_engine": 0.639,
+    "mean_p_market": 0.503,
+    "wilson95": [
+     0.28,
+     0.787
+    ]
+   },
+   "engine_le40": {
+    "n": 72,
+    "under_hit": 0.542,
+    "mean_p_under_engine": 0.655
+   },
+   "standin_same_rows": {
+    "n": 265,
+    "over_rate_at_standin": 0.434,
+    "brier_engine_at_standin": 0.2353,
+    "brier_base_rate_const_2022_25": 0.2498,
+    "brier_engine_at_book_line_same_rows": 0.2546,
+    "share_of_standin_gain_from_base_rate": 0.01
+   }
+  }
+ },
+ "midweek_disagree_10pts": {
+  "n": 189,
+  "engine_side_won": 0.545,
+  "brier_engine": 0.2582,
+  "brier_market": 0.2507
+ },
+ "fd_join": {
+  "two_way": 325,
+  "match_how": {
+   "exact": 318,
+   "initial_last": 7
+  },
+  "with_engine": 324,
+  "src_game_id_agrees": 1.0,
+  "minutes_before_kickoff": [
+   64.3,
+   64.4
+  ]
+ },
+ "fd_all": {
+  "n": 324,
+  "games": 12,
+  "over_rate": 0.497,
+  "brier_engine": 0.2488,
+  "brier_market": 0.2475,
+  "brier_coin": 0.25,
+  "engine_minus_market": {
+   "diff": 0.0013,
+   "boot95": [
+    -0.0097,
+    0.0123
+   ],
+   "cluster_normal95": [
+    -0.0104,
+    0.013
+   ],
+   "games": 12,
+   "share_boot_gt0": 0.604
+  },
+  "engine_minus_coin": {
+   "diff": -0.0012,
+   "boot95": [
+    -0.0127,
+    0.0107
+   ],
+   "cluster_normal95": [
+    -0.0135,
+    0.0112
+   ],
+   "games": 12,
+   "share_boot_gt0": 0.424
+  },
+  "engine_ge60": {
+   "n": 27,
+   "hit": 0.778,
+   "mean_p_engine": 0.649,
+   "mean_p_market": 0.507,
+   "wilson95": [
+    0.592,
+    0.894
+   ]
+  },
+  "engine_le40": {
+   "n": 105,
+   "under_hit": 0.543,
+   "mean_p_under_engine": 0.677
+  },
+  "standin_same_rows": {
+   "n": 296,
+   "over_rate_at_standin": 0.443,
+   "brier_engine_at_standin": 0.2484,
+   "brier_base_rate_const_2022_25": 0.2494,
+   "brier_engine_at_book_line_same_rows": 0.2551,
+   "share_of_standin_gain_from_base_rate": 0.37
+  }
+ },
+ "fd_by_market": {
+  "rec": {
+   "n": 122,
+   "over_rate": 0.5,
+   "brier_engine": 0.2423,
+   "brier_market": 0.2438
+  },
+  "recyd": {
+   "n": 124,
+   "over_rate": 0.524,
+   "brier_engine": 0.2566,
+   "brier_market": 0.2497
+  },
+  "rushyd": {
+   "n": 56,
+   "over_rate": 0.375,
+   "brier_engine": 0.2401,
+   "brier_market": 0.2497
+  },
+  "passyd": {
+   "n": 22,
+   "over_rate": 0.636,
+   "brier_engine": 0.2633,
+   "brier_market": 0.25
+  }
+ }
+}

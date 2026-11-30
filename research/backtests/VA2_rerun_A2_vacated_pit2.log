@@ -1,0 +1,39 @@
+{
+ "hindsight_vacated_regulars_2022_2025": {
+  "carries": {
+   "not listed, roster RES": 331,
+   "Out": 158,
+   "Questionable": 75,
+   "not listed, roster INA": 57,
+   "played_no_stat": 57,
+   "not listed, roster DEV": 53,
+   "not listed, roster ACT": 49,
+   "Doubtful": 33,
+   "not listed, roster not on roster": 17,
+   "not listed, roster CUT": 9
+  },
+  "targets": {
+   "not listed, roster RES": 475,
+   "Out": 377,
+   "played_no_stat": 188,
+   "Questionable": 132,
+   "Doubtful": 54,
+   "not listed, roster INA": 43,
+   "not listed, roster ACT": 25,
+   "not listed, roster not on roster": 12,
+   "not listed, roster DEV": 7,
+   "not listed, roster CUT": 2
+  }
+ }
+}
+PASS  vacated targets: hindsight (no stats row)                          recyd   gain +10.83 / +10.73  b +0.470 / +0.446
+PASS  vacated targets: hindsight (no stats row)                          rec     gain  +8.30 /  +5.76  b +0.301 / +0.431
+PASS  vacated targets: no offensive snap (inactives time)                recyd   gain +10.74 /  +9.33  b +0.464 / +0.473
+PASS  vacated targets: no offensive snap (inactives time)                rec     gain +10.20 /  +6.31  b +0.461 / +0.433
+PASS  vacated targets: Friday: Out/Doubtful + reserve/off roster         recyd   gain +12.62 /  +6.08  b +0.445 / +0.582
+PASS  vacated targets: Friday: Out/Doubtful + reserve/off roster         rec     gain +11.20 /  +6.45  b +0.441 / +0.456
+PASS  vacated carries: hindsight (no stats row)                          rushyd  gain +12.11 / +12.47  b +0.366 / +0.381
+PASS  vacated carries: no offensive snap (inactives time)                rushyd  gain +11.62 / +10.10  b +0.348 / +0.388
+PASS  vacated carries: Friday: Out/Doubtful + reserve/off roster         rushyd  gain  +7.95 /  +8.65  b +0.377 / +0.357
+{"recyd:f_vt_hind": 3258, "rec:f_vt_hind": 3258, "recyd:f_vt_nos": 2870, "rec:f_vt_nos": 2870, "recyd:f_vt_frip": 2434, "rec:f_vt_frip": 2434, "rushyd:f_vc_hind": 1087, "rushyd:f_vc_nos": 1021, "rushyd:f_vc_frip": 823}
+saved research/backtests/VA2_rerun_A2_vacated_pit2.json

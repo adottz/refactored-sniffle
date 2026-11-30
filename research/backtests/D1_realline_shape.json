@@ -1,0 +1,229 @@
+{
+ "rows": {
+  "close rec": 424,
+  "close recyd": 429,
+  "mid rec": 265,
+  "mid recyd": 264
+ },
+ "1_overconfidence_slope_live": {
+  "close rec": {
+   "n": 424,
+   "games": 32,
+   "intercept": -0.135,
+   "slope": 0.133,
+   "slope_ci95_by_game": [
+    -0.1374,
+    0.4486
+   ],
+   "sd_logit_engine": 0.666,
+   "sd_logit_market": 0.316
+  },
+  "close recyd": {
+   "n": 429,
+   "games": 32,
+   "intercept": -0.153,
+   "slope": 0.035,
+   "slope_ci95_by_game": [
+    -0.2195,
+    0.33
+   ],
+   "sd_logit_engine": 0.604,
+   "sd_logit_market": 0.182
+  },
+  "mid rec": {
+   "n": 265,
+   "games": 38,
+   "intercept": 0.179,
+   "slope": 0.713,
+   "slope_ci95_by_game": [
+    0.1854,
+    1.3643
+   ],
+   "sd_logit_engine": 0.498,
+   "sd_logit_market": 0.283
+  },
+  "mid recyd": {
+   "n": 264,
+   "games": 38,
+   "intercept": -0.113,
+   "slope": 0.192,
+   "slope_ci95_by_game": [
+    -0.2765,
+    0.7295
+   ],
+   "sd_logit_engine": 0.358,
+   "sd_logit_market": 0.025
+  },
+  "close pooled": {
+   "n": 853,
+   "slope": 0.088,
+   "intercept": -0.143,
+   "slope_ci95_by_game": [
+    -0.1445,
+    0.3602
+   ]
+  },
+  "mid pooled": {
+   "n": 529,
+   "slope": 0.494,
+   "intercept": 0.032,
+   "slope_ci95_by_game": [
+    0.0824,
+    1.0034
+   ]
+  }
+ },
+ "2_priced_population_level": {
+  "close rec": {
+   "mean_actual": 2.797,
+   "mean_raw": 2.579,
+   "mean_live": 2.579,
+   "ratio_actual_over_live": 1.084,
+   "ratio_ci95_by_game": [
+    1.0218,
+    1.1461
+   ],
+   "mean_line": 2.616,
+   "over_rate": 0.455,
+   "mean_p_live": 0.425,
+   "mean_p_market": 0.498
+  },
+  "close recyd": {
+   "mean_actual": 31.224,
+   "mean_raw": 28.55,
+   "mean_live": 28.602,
+   "ratio_actual_over_live": 1.092,
+   "ratio_ci95_by_game": [
+    1.0251,
+    1.1586
+   ],
+   "mean_line": 26.787,
+   "over_rate": 0.459,
+   "mean_p_live": 0.428,
+   "mean_p_market": 0.49
+  },
+  "mid rec": {
+   "mean_actual": 3.517,
+   "mean_raw": 3.304,
+   "mean_live": 3.331,
+   "ratio_actual_over_live": 1.056,
+   "ratio_ci95_by_game": [
+    0.9749,
+    1.1323
+   ],
+   "mean_line": 3.357,
+   "over_rate": 0.494,
+   "mean_p_live": 0.433,
+   "mean_p_market": 0.492
+  },
+  "mid recyd": {
+   "mean_actual": 40.265,
+   "mean_raw": 38.121,
+   "mean_live": 38.697,
+   "ratio_actual_over_live": 1.041,
+   "ratio_ci95_by_game": [
+    0.9515,
+    1.1238
+   ],
+   "mean_line": 35.826,
+   "over_rate": 0.462,
+   "mean_p_live": 0.451,
+   "mean_p_market": 0.5
+  }
+ },
+ "3_receptions_target_variance_swap": {
+  "fit 2024-2025": {
+   "params_from": "fit 2024-2025",
+   "tier_k": [
+    2.53,
+    11.0,
+    21.49
+   ],
+   "power_a_p": [
+    0.815,
+    0.775
+   ],
+   "close": {
+    "n": 424,
+    "replication_corr_with_sim_p_a": 0.9998,
+    "replication_mean_abs_diff": 0.0026,
+    "mean_abs_change_pow_vs_eng": 0.0117,
+    "brier_sim_p_a": 0.2603,
+    "brier_engine_form_analytic": 0.2601,
+    "brier_power_var_analytic": 0.2604,
+    "brier_market": 0.2486,
+    "gain_pow_vs_eng_x1e4": -2.7,
+    "gain_ci95_by_game_x1e4": [
+     -18.0,
+     12.0
+    ],
+    "gap_to_market_engine_form_x1e4": 115.4,
+    "gap_to_market_power_var_x1e4": 118.2
+   },
+   "mid": {
+    "n": 265,
+    "replication_corr_with_sim_p_a": 0.9997,
+    "replication_mean_abs_diff": 0.0022,
+    "mean_abs_change_pow_vs_eng": 0.0085,
+    "brier_sim_p_a": 0.249,
+    "brier_engine_form_analytic": 0.2492,
+    "brier_power_var_analytic": 0.2488,
+    "brier_market": 0.2431,
+    "gain_pow_vs_eng_x1e4": 4.5,
+    "gain_ci95_by_game_x1e4": [
+     -11.0,
+     21.0
+    ],
+    "gap_to_market_engine_form_x1e4": 60.9,
+    "gap_to_market_power_var_x1e4": 56.4
+   }
+  },
+  "fit 2022-2023": {
+   "params_from": "fit 2022-2023",
+   "tier_k": [
+    2.63,
+    10.65,
+    22.09
+   ],
+   "power_a_p": [
+    0.741,
+    0.859
+   ],
+   "close": {
+    "n": 424,
+    "replication_corr_with_sim_p_a": 0.9999,
+    "replication_mean_abs_diff": 0.0019,
+    "mean_abs_change_pow_vs_eng": 0.0109,
+    "brier_sim_p_a": 0.2603,
+    "brier_engine_form_analytic": 0.2601,
+    "brier_power_var_analytic": 0.2603,
+    "brier_market": 0.2486,
+    "gain_pow_vs_eng_x1e4": -1.7,
+    "gain_ci95_by_game_x1e4": [
+     -14.0,
+     12.0
+    ],
+    "gap_to_market_engine_form_x1e4": 115.3,
+    "gap_to_market_power_var_x1e4": 117.0
+   },
+   "mid": {
+    "n": 265,
+    "replication_corr_with_sim_p_a": 0.9998,
+    "replication_mean_abs_diff": 0.0018,
+    "mean_abs_change_pow_vs_eng": 0.0082,
+    "brier_sim_p_a": 0.249,
+    "brier_engine_form_analytic": 0.2491,
+    "brier_power_var_analytic": 0.2486,
+    "brier_market": 0.2431,
+    "gain_pow_vs_eng_x1e4": 4.7,
+    "gain_ci95_by_game_x1e4": [
+     -9.0,
+     20.0
+    ],
+    "gap_to_market_engine_form_x1e4": 59.8,
+    "gap_to_market_power_var_x1e4": 55.0
+   }
+  }
+ },
+ "note": "Brier gains x1e4, positive = the change helps. Bootstrap by game (2,000 draws). Close rows: one book per player-market (P3 'primary'); mid rows: median no-vig over books."
+}
