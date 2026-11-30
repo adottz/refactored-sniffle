@@ -61,7 +61,9 @@
         "signed_qb_quality": "REJECTED for activation: passes stand-in joint test, but at real 2026 lines no gain (closes +0.0004 [-0.0002,+0.0011], mid-week -0.0006 [-0.0019,+0.0007]; P3_realline). Code stays dormant.",
         "count_markets": "KEPT (new markets; stand-in validated only: no real attempts/completions lines to test). Flag in reports.",
         "qb_volume": "REJECTED for activation (same real-line test as above; dormant).",
-        "realline_harness": "DONE: research/backtests/P3_realline.py (+json/md/rows). Live system vs market at 2026 closes +0.013 Brier [+0.001,+0.025] (worse); mid-week +0.004 n.s.; blends w0.1-0.25 tie the market."
+        "realline_harness": "DONE: research/backtests/P3_realline.py (+json/md/rows). Live system vs market at 2026 closes +0.013 Brier [+0.001,+0.025] (worse); mid-week +0.004 n.s.; blends w0.1-0.25 tie the market.",
+        "honest_record": "KEPT: every NFL prop verdict shows the real-line record (P3_honest_record.py -> calibration/nfl_reallines.json)",
+        "odds_second_opinion": "KEPT: --odds shows market no-vig chance + 0.25 blend (pickcheck/pricing.py); verdict rule unchanged pending owner"
       }
     },
     "phase_4_plays": {
