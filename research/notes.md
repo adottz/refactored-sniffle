@@ -67,3 +67,6 @@
   so plays come only from reduced-juice books and exchanges. Verification (finish-AE workflow) running.
 - Implication for Phase 3: judge every upgrade at real lines where possible (A1 data in research/data_cache/), not only at
   the stand-in line. The QB-quality, QB-volume and count-market results so far are stand-in-only.
+- Nov 30 11:15 ET, week 12 graded: plays 1-2 (-1.11u), conditional lost. Every two-way line priced: model Brier 0.252 vs
+  market 0.250 vs coin 0.250; overs hit 63%. Rushing yards were the model's weak spot (0.277). Supports A1, and H4's under
+  lean lost this week.
