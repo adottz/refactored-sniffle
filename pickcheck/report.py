@@ -47,6 +47,8 @@ def render(v: Verdict) -> str:
                 L.append(f"  {b['lo']:.0%}-{b['hi']:.0%}".ljust(18) + f"{b['n']:>5}   {round(b['n'] * b['hit']):>5}    {b['hit']:.1%}")
         if r.get("yes_record"):
             L.append("  " + r["yes_record"])
+        if r.get("real_lines"):
+            L.append("  " + r["real_lines"])
     if v.checks:
         L.append("")
         L.append("CHECKS")

@@ -62,6 +62,7 @@ parts = []
 for s in range(2022, 2026):
     a = O[O.season == s].copy(); a["wk_before"] = a.week - 1
     b = Fk[Fk.season == s].drop(columns="season")
+    a["pid"] = a["pid"].astype(str).astype(object); b["pid"] = b["pid"].astype(str).astype(object)  # rerun fix: StringDtype vs object keys
     m = pd.merge_asof(a.sort_values("wk_before"), b.sort_values("fweek"), left_on="wk_before", right_on="fweek", by="pid", direction="backward")
     parts.append(m)
 O = pd.concat(parts, ignore_index=True)

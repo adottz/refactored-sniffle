@@ -1,38 +1,51 @@
-Traceback (most recent call last):
-  File "/home/user/refactored-sniffle/research/backtests/D1_xtd.py", line 65, in <module>
-    m = pd.merge_asof(a.sort_values("wk_before"), b.sort_values("fweek"), left_on="wk_before", right_on="fweek", by="pid", direction="backward")
-  File "/usr/local/lib/python3.13/site-packages/pandas/core/reshape/merge.py", line 917, in merge_asof
-    op = _AsOfMerge(
-        left,
-    ...<13 lines>...
-        direction=direction,
-    )
-  File "/usr/local/lib/python3.13/site-packages/pandas/core/reshape/merge.py", line 2353, in __init__
-    _OrderedMerge.__init__(
-    ~~~~~~~~~~~~~~~~~~~~~~^
-        self,
-        ^^^^^
-    ...<9 lines>...
-        fill_method=None,
-        ^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "/usr/local/lib/python3.13/site-packages/pandas/core/reshape/merge.py", line 2265, in __init__
-    _MergeOperation.__init__(
-    ~~~~~~~~~~~~~~~~~~~~~~~~^
-        self,
-        ^^^^^
-    ...<9 lines>...
-        sort=True,  # factorize sorts
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "/usr/local/lib/python3.13/site-packages/pandas/core/reshape/merge.py", line 1026, in __init__
-    self._maybe_require_matching_dtypes(self.left_join_keys, self.right_join_keys)
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/site-packages/pandas/core/reshape/merge.py", line 2478, in _maybe_require_matching_dtypes
-    _check_dtype_match(lk, rk, i)
-    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/site-packages/pandas/core/reshape/merge.py", line 2474, in _check_dtype_match
-    raise MergeError(msg)
-pandas.errors.MergeError: incompatible merge keys [0] <StringDtype(na_value=nan)> and dtype('O'), must be the same type
+{
+ "n": 15827,
+ "share_with_xtd_history": 1.0,
+ "corr_f_xtd_f_atd": 0.586,
+ "f_xtd": {
+  "test2024-2025": {
+   "b": 0.236,
+   "gain_brier_x1e4": 5.9,
+   "gain_logloss_x1e4": 17.84,
+   "n": 7864,
+   "active": 7864
+  },
+  "test2022-2023": {
+   "b": 0.353,
+   "gain_brier_x1e4": 2.58,
+   "gain_logloss_x1e4": 10.56,
+   "n": 7963,
+   "active": 7963
+  },
+  "passes": true
+ },
+ "f_atd": {
+  "test2024-2025": {
+   "b": 0.156,
+   "gain_brier_x1e4": 4.99,
+   "gain_logloss_x1e4": 14.74,
+   "n": 7864,
+   "active": 7864
+  },
+  "test2022-2023": {
+   "b": 0.206,
+   "gain_brier_x1e4": 3.08,
+   "gain_logloss_x1e4": 9.53,
+   "n": 7963,
+   "active": 7963
+  },
+  "passes": true
+ },
+ "joint": {
+  "test2024-2025": {
+   "b_xtd": 0.149,
+   "b_atd": 0.097,
+   "drop_xtd_x1e4": 1.81
+  },
+  "test2022-2023": {
+   "b_xtd": 0.261,
+   "b_atd": 0.106,
+   "drop_xtd_x1e4": 0.3
+  }
+ }
+}

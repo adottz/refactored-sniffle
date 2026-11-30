@@ -1,0 +1,47 @@
+{
+ "rec": {
+  "stats": {
+   "close": {
+    "n": 424,
+    "games": 32,
+    "brier_model": 0.2603,
+    "brier_market": 0.2486,
+    "n60": 225,
+    "hit60": 0.556
+   },
+   "mid": {
+    "n": 265,
+    "games": 38,
+    "brier_model": 0.2481,
+    "brier_market": 0.2431,
+    "n60": 115,
+    "hit60": 0.574
+   }
+  },
+  "text": "At REAL sportsbook lines the model has not beaten the books on receptions: closing lines (2026, 424 props): Brier 0.260 vs 0.249 for the books' no-vig price; its 60%+ calls hit 56% (n=225); mid-week lines (2026, 265 props): Brier 0.248 vs 0.243 for the books' no-vig price; its 60%+ calls hit 57% (n=115). Treat the chance as a second opinion next to the market's, not an edge on its own."
+ },
+ "recyd": {
+  "stats": {
+   "close": {
+    "n": 429,
+    "games": 32,
+    "brier_model": 0.2626,
+    "brier_market": 0.2484,
+    "n60": 196,
+    "hit60": 0.526
+   },
+   "mid": {
+    "n": 264,
+    "games": 38,
+    "brier_model": 0.2533,
+    "brier_market": 0.2507,
+    "n60": 77,
+    "hit60": 0.558
+   }
+  },
+  "text": "At REAL sportsbook lines the model has not beaten the books on receiving yards: closing lines (2026, 429 props): Brier 0.263 vs 0.248 for the books' no-vig price; its 60%+ calls hit 53% (n=196); mid-week lines (2026, 264 props): Brier 0.253 vs 0.251 for the books' no-vig price; its 60%+ calls hit 56% (n=77). Treat the chance as a second opinion next to the market's, not an edge on its own."
+ },
+ "_default": {
+  "text": "Not yet measured at real sportsbook lines for this market. Where it has been (receptions and receiving yards, 2026), the model did no better than the books' no-vig price, so treat its chance as a second opinion, not an edge."
+ }
+}

@@ -248,7 +248,7 @@ def check_prop(player, stat, side, line, date=None):
         w = o["p"] if side == "over" else 1 - o["p"]
         cal = load_cal("nfl_td")
         rec = dict(summary=cal.get("summary", "Walk-forward 2022-2025 (ledger TD engine v1): Brier 0.156 vs 0.170 for a flat guess, within 2.3 points in every bin of 300+."),
-                   bands=cal.get("bands"))
+                   bands=cal.get("bands"), real_lines=(load_cal("nfl_reallines").get("_default") or {}).get("text"))
         gm = o["gm"]
         title = f"{gm.away_team} @ {gm.home_team}, {pd.Timestamp(gm.gameday):%a %b %-d} {gm.gametime} ET (Week {gm.week})"
         checks = [Check("warn", "Check the final injury report (Friday) and inactives (90 min before kickoff).")]
@@ -260,6 +260,9 @@ def check_prop(player, stat, side, line, date=None):
     gm = o["gm"]
     cal = load_cal("nfl_counts").get(o["mk"], {}) if o["mk"] in COUNT else load_cal("nfl_yards").get(o["grp"], {})
     rec = dict(summary=cal.get("summary", ""), bands=cal.get("bands")) if cal else {}
+    rl = load_cal("nfl_reallines")      # honest record at real book lines (nfl-scout, Nov 30, 2026)
+    if rl:
+        rec["real_lines"] = (rl.get(o["mk"]) or rl.get("_default") or {}).get("text")
     title = f"{gm.away_team} @ {gm.home_team}, {pd.Timestamp(gm.gameday):%a %b %-d} {gm.gametime} ET (Week {gm.week})"
     checks = o["checks"] + [Check("warn", "Check the final injury report (Friday) and inactives (90 min before kickoff).")]
     model = ("Team volume from recent volume, the opponent's and the current spread/total; player share and efficiency exponentially "
