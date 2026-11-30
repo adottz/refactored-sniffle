@@ -22,10 +22,10 @@ the data doesn't support.
    both teams: injuries, game-time decisions, minutes limits, starting lineup changes, starting QB / goalie / pitcher.
    Prefer official team/league sources and established beat reporters. X, Instagram, TikTok and Reddit can't be opened
    here; screenshots the owner sends can.
-   - **Use ONE background agent per batch of picks (owner, Nov 30, 2026), not one per pick and never several per pick.**
-     Its job is only facts: (a) news/status for everyone involved, and (b) the current line and both sides' prices from
-     2-3 named books, with times. Cap it at about 15 searches. Agents don't give opinions on the pick; the system and
-     the write-up do. A single pick with nothing pending can be checked with a few searches inline instead.
+   - **Every pick gets its own background agent (owner, Nov 30, 2026).** Several picks: launch them in parallel, one per
+     pick (picks from the same game can share one). Its job is only facts: (a) news/status for everyone involved, and
+     (b) the current line and both sides' prices from 2-3 named books, with times. About 10-15 searches each. Agents
+     report facts, not opinions on the pick; the system and the write-up decide.
    - When a price comes back, run with `--odds "<pick price>/<other side price>"` so the market's no-vig chance shows
      next to the model's.
    - Confirmed news that changes an input -> re-run with an override and say so:
@@ -45,19 +45,15 @@ the data doesn't support.
    - Form context: hit rate vs this line (season / last 10 / last 5), median vs line, consistency.
    - What would flip it (e.g. a teammate ruled out, a different line, a QB change) and the main risk.
    - For a NO, say whether it's "close but short of 60%", "coin flip", or "the data leans the other way".
-   **Write-up (owner's request, Nov 30, 2026; every sport, YES and NO):** after the verdict line, 3 short paragraphs in a
-   bettor's voice, like a sharp analyst's prop write-up, built only from the run's numbers and verified news:
-   1. Role and opportunity: minutes / snaps / targets / shots / innings and how news changes them (e.g. a teammate out),
-      with the numbers.
-   2. Form and history at this line: hit rate in comparable games, average and median vs the line, how close the misses
-      were. Only use splits knowable BEFORE the game (projected minutes, a teammate out), never splits on things that are
-      outcomes (his usage or minutes in that game); say the sample size.
-   3. Matchup and context: pace, opponent rank vs this stat/position, weather/venue, plus where the line sits vs his
-      usual lines and the market's no-vig chance if a price was given.
-   Then one line: **"Against:"** the strongest case for the other side, and **"Flips if:"** what would change it.
-   Rules: be as willing to write a strong NO as a YES; no hype the numbers don't support; no EV or "value" words; if the
-   model and the market disagree by 10+ points, say so plainly. Real-line tests (Nov 2026) found the model alone doesn't
-   beat book lines, so treat that gap as a warning, not an edge.
+   **Write-up (owner's request, Nov 30, 2026; every sport, YES and NO):** after the verdict line, a short write-up in a
+   sharp bettor's voice, creative in how it's told but factual in every number (owner's example: a Brandon Miller points
+   write-up covering minutes after an injury, usage, hit rate in comparable games, pace and opponent ranks, where the line
+   sits). No fixed template; cover what actually drove the call: role/opportunity and news, form vs this line (with
+   sample sizes), matchup and context, and the market's chance when a price is known. Then **"Against:"** the best case
+   for the other side and **"Flips if:"** what would change it.
+   Rules: be as willing to write a strong NO as a YES; only use splits knowable before the game (never filter on the
+   player's own in-game usage/minutes); no hype the numbers don't support; no EV or "value" words; if the model and the
+   market disagree by 10+ points, say so plainly (real-line tests, Nov 2026: the model alone doesn't beat book lines).
 4. Several picks: run each one and give a short verdict list first, then the details.
 5. If a run fails (player not found, no game, a data source down), say exactly what failed. Don't guess numbers.
 
