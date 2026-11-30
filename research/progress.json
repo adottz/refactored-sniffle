@@ -55,12 +55,13 @@
       ]
     },
     "phase_3_upgrades": {
-      "status": "started early",
+      "status": "in_progress (harness done; decisions recorded; next: honest record table + market-aware verdicts)",
       "dir": "research/backtests/",
       "items": {
-        "signed_qb_quality": "joint drop-one: passyd +6.08/+1.33 KEEP; recyd +3.61/+1.45 KEEP (with f_qbvol in). Live code dormant; independent audit wf_e6a23448-0ae running",
-        "count_markets": "KEPT and live on branch",
-        "qb_volume": "alone: recyd PASS (+4.56/+1.08), passyd/rec fail; joint: recyd +2.64/+1.85 KEEP. Live code dormant pending audit"
+        "signed_qb_quality": "REJECTED for activation: passes stand-in joint test, but at real 2026 lines no gain (closes +0.0004 [-0.0002,+0.0011], mid-week -0.0006 [-0.0019,+0.0007]; P3_realline). Code stays dormant.",
+        "count_markets": "KEPT (new markets; stand-in validated only: no real attempts/completions lines to test). Flag in reports.",
+        "qb_volume": "REJECTED for activation (same real-line test as above; dormant).",
+        "realline_harness": "DONE: research/backtests/P3_realline.py (+json/md/rows). Live system vs market at 2026 closes +0.013 Brier [+0.001,+0.025] (worse); mid-week +0.004 n.s.; blends w0.1-0.25 tie the market."
       }
     },
     "phase_4_plays": {

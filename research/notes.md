@@ -70,3 +70,10 @@
 - Nov 30 11:15 ET, week 12 graded: plays 1-2 (-1.11u), conditional lost. Every two-way line priced: model Brier 0.252 vs
   market 0.250 vs coin 0.250; overs hit 63%. Rushing yards were the model's weak spot (0.277). Supports A1, and H4's under
   lean lost this week.
+- Nov 30: P3 real-line harness (independent agent, research/backtests/P3_realline.*) reproduces A1. The live system is worse
+  than the close (+0.013 Brier, CI excludes 0) and ties mid-week lines. The QB inputs add nothing at real lines, so they
+  stay dormant. Blends at w=0.1-0.25 tie the market. The market's own 60%+ side hit 66%, the model's 54-57%.
+  Next upgrade candidates that follow from this: (1) an honest record (real-line and median-type stand-in bands) in place
+  of the inflated mean-type stand-in bands; (2) a market-aware verdict when a price is given (show the no-vig chance and
+  blend at w<=0.25); (3) a CLV logging habit; (4) D1's reconciled team-total scaling (+17/+6 at stand-in) needs a
+  real-line test.
