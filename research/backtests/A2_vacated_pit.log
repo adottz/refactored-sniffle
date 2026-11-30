@@ -1,0 +1,11 @@
+PASS  vacated targets: hindsight (did not play)                      recyd   gain +10.83 / +10.73  b +0.470 / +0.446
+PASS  vacated targets: hindsight (did not play)                      rec     gain  +8.30 /  +5.76  b +0.301 / +0.431
+fail  vacated targets: Friday report (Out/Doubtful)                  recyd   gain  +7.97 /  -0.36  b +0.392 / +0.879
+fail  vacated targets: Friday report (Out/Doubtful)                  rec     gain  +5.41 /  +0.02  b +0.683 / +0.541
+PASS  vacated targets: inactives (Out/Doubtful + Questionable who sa recyd   gain  +9.81 /  +6.78  b +0.633 / +0.732
+PASS  vacated targets: inactives (Out/Doubtful + Questionable who sa rec     gain  +7.58 /  +5.18  b +0.662 / +0.459
+PASS  vacated carries: hindsight (did not play)                      rushyd  gain +12.11 / +12.47  b +0.366 / +0.381
+PASS  vacated carries: Friday report (Out/Doubtful)                  rushyd  gain  +9.42 / +10.92  b +0.831 / +0.671
+PASS  vacated carries: inactives (Out/Doubtful + Questionable who sa rushyd  gain +13.26 / +14.11  b +0.740 / +0.681
+{"carries": {"not listed": 569, "Out": 158, "Questionable": 79, "Doubtful": 33}, "targets": {"not listed": 734, "Out": 377, "Questionable": 150, "Doubtful": 54}} {"recyd:f_vt_hind": 3258, "rec:f_vt_hind": 3258, "recyd:f_vt_fri": 1319, "rec:f_vt_fri": 1319, "recyd:f_vt_ina": 1716, "rec:f_vt_ina": 1716, "rushyd:f_vc_hind": 1087, "rushyd:f_vc_fri": 260, "rushyd:f_vc_ina": 368}
+saved research/backtests/A2_vacated_pit.json

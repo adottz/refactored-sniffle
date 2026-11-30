@@ -228,6 +228,17 @@ res["engine_vs_market_disagree_10pts"] = {
     "brier_engine": round(brier(big.p_engine_modal, big.over), 4) if len(big) else None,
     "brier_consensus": round(brier(big.p_cons_nv, big.over), 4) if len(big) else None,
 }
+res["all_markets_at_modal_line"] = {
+    "n": int(len(C2)), "brier_engine": round(brier(C2.p_engine_modal, C2.over), 4),
+    "brier_consensus_novig": round(brier(C2.p_cons_nv, C2.over), 4),
+    "brier_engine_minus_consensus_ci95_by_game": boot_diff(C2.p_engine_modal.values, C2.p_cons_nv.values,
+                                                           C2.over.values, C2.game_id.values),
+    "engine_ge_60pct_n": int((C2.p_engine_modal >= 0.6).sum()),
+    "engine_ge_60pct_over_hit": round(float(C2[C2.p_engine_modal >= 0.6].over.mean()), 3),
+    "engine_le_40pct_n": int((C2.p_engine_modal <= 0.4).sum()),
+    "engine_le_40pct_under_hit": round(float(1 - C2[C2.p_engine_modal <= 0.4].over.mean()), 3),
+    "pinnacle_quotes_vs_fanduel_quotes": [int((pv.book == "pinnacle").sum()), int((pv.book == "fanduel").sum())],
+}
 blend = {}
 for w in (0.0, 0.25, 0.5, 0.75, 1.0):
     p = w * C2.p_engine_modal + (1 - w) * C2.p_cons_nv

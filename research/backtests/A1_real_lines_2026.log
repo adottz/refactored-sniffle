@@ -112,6 +112,23 @@
   "brier_engine": 0.2573,
   "brier_consensus": 0.2495
  },
+ "all_markets_at_modal_line": {
+  "n": 537,
+  "brier_engine": 0.2518,
+  "brier_consensus_novig": 0.2472,
+  "brier_engine_minus_consensus_ci95_by_game": [
+   -0.0057,
+   0.0155
+  ],
+  "engine_ge_60pct_n": 29,
+  "engine_ge_60pct_over_hit": 0.586,
+  "engine_le_40pct_n": 183,
+  "engine_le_40pct_under_hit": 0.563,
+  "pinnacle_quotes_vs_fanduel_quotes": [
+   407,
+   527
+  ]
+ },
  "blend_weight_on_engine_brier_in_sample": {
   "0.0": 0.2472,
   "0.25": 0.2462,

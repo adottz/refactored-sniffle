@@ -1,0 +1,137 @@
+{
+ "source": "PropLine CC BY 4.0 sample (one preferred-book close per player-market), 2026 weeks 2-3",
+ "rows_joined": 954,
+ "actual_matches_nflverse_share": 0.899,
+ "by_market": {
+  "rec": {
+   "n": 473,
+   "games": 32,
+   "books": {
+    "pinnacle": 119,
+    "betmgm": 112,
+    "fanduel": 95,
+    "draftkings": 89,
+    "fliff": 50,
+    "kalshi": 7,
+    "novig": 1
+   },
+   "close_minus_standin_median": 0.0,
+   "close_minus_engine_median_median": 0.5,
+   "close_minus_engine_mean_median": -0.01,
+   "over_rate_at_close": 0.446,
+   "over_rate_at_standin_same_rows": 0.403,
+   "brier_engine_at_close": 0.26,
+   "brier_novig_close": 0.2484,
+   "brier_coin": 0.25,
+   "brier_engine_minus_close_ci95_by_game": [
+    -0.0035,
+    0.0265
+   ],
+   "same_rows_n": 452,
+   "same_rows_brier_engine_at_standin": 0.2118,
+   "same_rows_brier_engine_at_close": 0.2585,
+   "open_to_close_share_moved": 0.081,
+   "result_at_open_when_line_rose": {
+    "n": 14,
+    "over_rate": 0.643
+   },
+   "result_at_open_when_line_fell": {
+    "n": 22,
+    "over_rate": 0.227
+   }
+  },
+  "recyd": {
+   "n": 481,
+   "games": 32,
+   "books": {
+    "pinnacle": 154,
+    "draftkings": 150,
+    "fanduel": 84,
+    "fliff": 44,
+    "betmgm": 32,
+    "fanatics": 10,
+    "betrivers": 4,
+    "novig": 2,
+    "kalshi": 1
+   },
+   "close_minus_standin_median": -3.0,
+   "close_minus_engine_median_median": 3.12,
+   "close_minus_engine_mean_median": -2.52,
+   "over_rate_at_close": 0.455,
+   "over_rate_at_standin_same_rows": 0.427,
+   "brier_engine_at_close": 0.2637,
+   "brier_novig_close": 0.2486,
+   "brier_coin": 0.25,
+   "brier_engine_minus_close_ci95_by_game": [
+    0.0036,
+    0.0271
+   ],
+   "same_rows_n": 459,
+   "same_rows_brier_engine_at_standin": 0.2302,
+   "same_rows_brier_engine_at_close": 0.2657,
+   "open_to_close_share_moved": 0.628,
+   "result_at_open_when_line_rose": {
+    "n": 173,
+    "over_rate": 0.509
+   },
+   "result_at_open_when_line_fell": {
+    "n": 112,
+    "over_rate": 0.42
+   }
+  }
+ },
+ "all": {
+  "n": 954,
+  "brier_engine_at_close": 0.2619,
+  "brier_novig_close": 0.2485,
+  "brier_engine_minus_close_ci95_by_game": [
+   0.0013,
+   0.0259
+  ],
+  "engine_ge_60pct_n": 88,
+  "engine_ge_60pct_hit": 0.511,
+  "engine_le_40pct_n": 387,
+  "engine_le_40pct_under_hit": 0.553
+ },
+ "blend_week_split": {
+  "fit_wk2_test_wk3": {
+   "w_engine": 0.25,
+   "n_test": 494,
+   "brier_test_blend": 0.2468,
+   "brier_test_market": 0.2466,
+   "brier_test_engine": 0.2628
+  },
+  "fit_wk3_test_wk2": {
+   "w_engine": 0.1,
+   "n_test": 460,
+   "brier_test_blend": 0.2498,
+   "brier_test_market": 0.2506,
+   "brier_test_engine": 0.2608
+  }
+ },
+ "model_clv_week2": {
+  "n_joined": 177,
+  "n_with_lean": 136,
+  "share_close_moved_from_midweek": 0.475,
+  "mean_signed_move_toward_engine_lean": -0.515,
+  "share_moved_toward_lean": 0.176,
+  "share_moved_against_lean": 0.301,
+  "by_market": {
+   "rec": {
+    "n": 70,
+    "mean_signed_move": 0.079
+   },
+   "recyd": {
+    "n": 66,
+    "mean_signed_move": -1.144
+   }
+  },
+  "note": "mid-week = median line across books Wed/Thu; close = PropLine preferred book (books can differ)"
+ },
+ "caveats": [
+  "two weeks of one season",
+  "one preferred book per player at the close (mostly Bovada/Pinnacle/DK)",
+  "engine v1 without live extras",
+  "week 2-3 inputs lean on last season"
+ ]
+}

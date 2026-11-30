@@ -1,0 +1,416 @@
+{
+ "p_sit_questionable_walkforward": {
+  "2022": {
+   "DNP": 0.583,
+   "Full": 0.111,
+   "Limited": 0.226,
+   "none": 0.25,
+   "_all": 0.289
+  },
+  "2023": {
+   "DNP": 0.506,
+   "Full": 0.094,
+   "Limited": 0.225,
+   "none": 0.2,
+   "_all": 0.262
+  },
+  "2024": {
+   "DNP": 0.472,
+   "Full": 0.186,
+   "Limited": 0.244,
+   "none": 0.111,
+   "_all": 0.277
+  },
+  "2025": {
+   "DNP": 0.478,
+   "Full": 0.142,
+   "Limited": 0.255,
+   "none": 0.188,
+   "_all": 0.28
+  }
+ },
+ "recyd": {
+  "n": 17534,
+  "n_with_questionable_regular": 3971,
+  "n_questionable_regular_sat": 1259,
+  "all": {
+   "n": 17534,
+   "2022-23": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 3.55,
+     "crps_gain_vs_base_x100": 0.69
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 5.2,
+     "crps_gain_vs_base_x100": 0.98
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 5.76,
+     "crps_gain_vs_base_x100": 1.28
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 11.11,
+     "crps_gain_vs_base_x100": 2.19
+    }
+   },
+   "2024-25": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 7.86,
+     "crps_gain_vs_base_x100": 1.47
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 8.7,
+     "crps_gain_vs_base_x100": 1.53
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 8.2,
+     "crps_gain_vs_base_x100": 1.51
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 12.43,
+     "crps_gain_vs_base_x100": 2.01
+    }
+   },
+   "mean_abs_pts_friday_vs_at_inactives": 0.13,
+   "mean_abs_pts_weighted_vs_at_inactives": 0.18
+  },
+  "questionable_teammate": {
+   "n": 3971,
+   "2022-23": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 4.97,
+     "crps_gain_vs_base_x100": 1.45
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 11.69,
+     "crps_gain_vs_base_x100": 2.66
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 14.02,
+     "crps_gain_vs_base_x100": 3.87
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 21.5,
+     "crps_gain_vs_base_x100": 4.52
+    }
+   },
+   "2024-25": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 6.14,
+     "crps_gain_vs_base_x100": 1.05
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 10.13,
+     "crps_gain_vs_base_x100": 1.35
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 7.75,
+     "crps_gain_vs_base_x100": 1.25
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 9.19,
+     "crps_gain_vs_base_x100": 0.75
+    }
+   },
+   "mean_abs_pts_friday_vs_at_inactives": 0.59,
+   "mean_abs_pts_weighted_vs_at_inactives": 0.78
+  },
+  "questionable_teammate_sat": {
+   "n": 1259,
+   "2022-23": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 11.02,
+     "crps_gain_vs_base_x100": 3.78
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 23.48,
+     "crps_gain_vs_base_x100": 6.73
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 38.76,
+     "crps_gain_vs_base_x100": 11.2
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 42.4,
+     "crps_gain_vs_base_x100": 12.0
+    }
+   },
+   "2024-25": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 10.39,
+     "crps_gain_vs_base_x100": 0.82
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 16.62,
+     "crps_gain_vs_base_x100": 1.92
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 15.63,
+     "crps_gain_vs_base_x100": 1.47
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 17.39,
+     "crps_gain_vs_base_x100": 0.08
+    }
+   },
+   "mean_abs_pts_friday_vs_at_inactives": 1.85,
+   "mean_abs_pts_weighted_vs_at_inactives": 1.13
+  }
+ },
+ "rec": {
+  "n": 17534,
+  "n_with_questionable_regular": 3971,
+  "n_questionable_regular_sat": 1259,
+  "all": {
+   "n": 17534,
+   "2022-23": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 1.0,
+     "crps_gain_vs_base_x100": -0.04
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 1.45,
+     "crps_gain_vs_base_x100": -0.06
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 1.63,
+     "crps_gain_vs_base_x100": -0.04
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 3.48,
+     "crps_gain_vs_base_x100": -0.11
+    }
+   },
+   "2024-25": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 1.79,
+     "crps_gain_vs_base_x100": 0.01
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 2.05,
+     "crps_gain_vs_base_x100": -0.02
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 2.23,
+     "crps_gain_vs_base_x100": -0.01
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 4.73,
+     "crps_gain_vs_base_x100": -0.09
+    }
+   },
+   "mean_abs_pts_friday_vs_at_inactives": 0.03,
+   "mean_abs_pts_weighted_vs_at_inactives": 0.04
+  },
+  "questionable_teammate": {
+   "n": 3971,
+   "2022-23": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 1.63,
+     "crps_gain_vs_base_x100": 0.01
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 3.46,
+     "crps_gain_vs_base_x100": -0.05
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 4.22,
+     "crps_gain_vs_base_x100": 0.02
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 7.11,
+     "crps_gain_vs_base_x100": -0.03
+    }
+   },
+   "2024-25": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 1.67,
+     "crps_gain_vs_base_x100": -0.0
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 2.9,
+     "crps_gain_vs_base_x100": -0.13
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 3.79,
+     "crps_gain_vs_base_x100": -0.07
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 5.55,
+     "crps_gain_vs_base_x100": -0.22
+    }
+   },
+   "mean_abs_pts_friday_vs_at_inactives": 0.15,
+   "mean_abs_pts_weighted_vs_at_inactives": 0.2
+  },
+  "questionable_teammate_sat": {
+   "n": 1259,
+   "2022-23": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 2.92,
+     "crps_gain_vs_base_x100": 0.07
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 5.57,
+     "crps_gain_vs_base_x100": 0.03
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 10.86,
+     "crps_gain_vs_base_x100": 0.07
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 18.45,
+     "crps_gain_vs_base_x100": 0.12
+    }
+   },
+   "2024-25": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 1.69,
+     "crps_gain_vs_base_x100": 0.0
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 3.59,
+     "crps_gain_vs_base_x100": -0.08
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 8.6,
+     "crps_gain_vs_base_x100": -0.21
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 7.71,
+     "crps_gain_vs_base_x100": -0.3
+    }
+   },
+   "mean_abs_pts_friday_vs_at_inactives": 0.47,
+   "mean_abs_pts_weighted_vs_at_inactives": 0.3
+  }
+ },
+ "rushyd": {
+  "n": 5210,
+  "n_with_questionable_regular": 461,
+  "n_questionable_regular_sat": 173,
+  "all": {
+   "n": 5210,
+   "2022-23": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 5.23,
+     "crps_gain_vs_base_x100": 1.47
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 6.39,
+     "crps_gain_vs_base_x100": 1.75
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 8.38,
+     "crps_gain_vs_base_x100": 2.31
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 11.62,
+     "crps_gain_vs_base_x100": 3.14
+    }
+   },
+   "2024-25": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 11.69,
+     "crps_gain_vs_base_x100": 2.86
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 12.6,
+     "crps_gain_vs_base_x100": 3.08
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 14.97,
+     "crps_gain_vs_base_x100": 3.89
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 20.77,
+     "crps_gain_vs_base_x100": 4.89
+    }
+   },
+   "mean_abs_pts_friday_vs_at_inactives": 0.09,
+   "mean_abs_pts_weighted_vs_at_inactives": 0.1
+  },
+  "questionable_teammate": {
+   "n": 461,
+   "2022-23": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 0.29,
+     "crps_gain_vs_base_x100": 0.22
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 12.16,
+     "crps_gain_vs_base_x100": 3.06
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 32.5,
+     "crps_gain_vs_base_x100": 8.74
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 39.09,
+     "crps_gain_vs_base_x100": 11.14
+    }
+   },
+   "2024-25": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 16.84,
+     "crps_gain_vs_base_x100": 4.1
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 28.33,
+     "crps_gain_vs_base_x100": 6.99
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 58.36,
+     "crps_gain_vs_base_x100": 17.23
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 52.2,
+     "crps_gain_vs_base_x100": 16.67
+    }
+   },
+   "mean_abs_pts_friday_vs_at_inactives": 1.02,
+   "mean_abs_pts_weighted_vs_at_inactives": 1.18
+  },
+  "questionable_teammate_sat": {
+   "n": 173,
+   "2022-23": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 4.5,
+     "crps_gain_vs_base_x100": 0.33
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 36.42,
+     "crps_gain_vs_base_x100": 8.58
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 92.9,
+     "crps_gain_vs_base_x100": 23.73
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 96.86,
+     "crps_gain_vs_base_x100": 24.92
+    }
+   },
+   "2024-25": {
+    "friday": {
+     "brier_gain_vs_base_x1e4": 32.27,
+     "crps_gain_vs_base_x100": 9.15
+    },
+    "weighted": {
+     "brier_gain_vs_base_x1e4": 72.63,
+     "crps_gain_vs_base_x100": 22.67
+    },
+    "at_inactives": {
+     "brier_gain_vs_base_x1e4": 138.97,
+     "crps_gain_vs_base_x100": 42.87
+    },
+    "hindsight": {
+     "brier_gain_vs_base_x1e4": 150.92,
+     "crps_gain_vs_base_x100": 45.91
+    }
+   },
+   "mean_abs_pts_friday_vs_at_inactives": 2.71,
+   "mean_abs_pts_weighted_vs_at_inactives": 1.77
+  }
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "vacated_regulars_by_report_status": {
+  "carries": {
+   "not listed": 569,
+   "Out": 158,
+   "Questionable": 79,
+   "Doubtful": 33
+  },
+  "targets": {
+   "not listed": 734,
+   "Out": 377,
+   "Questionable": 150,
+   "Doubtful": 54
+  }
+ },
+ "alone": [
+  {
+   "idea": "vacated targets: hindsight (did not play)",
+   "market": "recyd",
+   "gain_a": 10.83,
+   "gain_b": 10.73,
+   "b_a": 0.47,
+   "b_b": 0.446,
+   "n": 7774,
+   "passes": true
+  },
+  {
+   "idea": "vacated targets: hindsight (did not play)",
+   "market": "rec",
+   "gain_a": 8.3,
+   "gain_b": 5.76,
+   "b_a": 0.301,
+   "b_b": 0.431,
+   "n": 7774,
+   "passes": true
+  },
+  {
+   "idea": "vacated targets: Friday report (Out/Doubtful)",
+   "market": "recyd",
+   "gain_a": 7.97,
+   "gain_b": -0.36,
+   "b_a": 0.392,
+   "b_b": 0.879,
+   "n": 7774,
+   "passes": false
+  },
+  {
+   "idea": "vacated targets: Friday report (Out/Doubtful)",
+   "market": "rec",
+   "gain_a": 5.41,
+   "gain_b": 0.02,
+   "b_a": 0.683,
+   "b_b": 0.541,
+   "n": 7774,
+   "passes": false
+  },
+  {
+   "idea": "vacated targets: inactives (Out/Doubtful + Questionable who sat)",
+   "market": "recyd",
+   "gain_a": 9.81,
+   "gain_b": 6.78,
+   "b_a": 0.633,
+   "b_b": 0.732,
+   "n": 7774,
+   "passes": true
+  },
+  {
+   "idea": "vacated targets: inactives (Out/Doubtful + Questionable who sat)",
+   "market": "rec",
+   "gain_a": 7.58,
+   "gain_b": 5.18,
+   "b_a": 0.662,
+   "b_b": 0.459,
+   "n": 7774,
+   "passes": true
+  },
+  {
+   "idea": "vacated carries: hindsight (did not play)",
+   "market": "rushyd",
+   "gain_a": 12.11,
+   "gain_b": 12.47,
+   "b_a": 0.366,
+   "b_b": 0.381,
+   "n": 3876,
+   "passes": true
+  },
+  {
+   "idea": "vacated carries: Friday report (Out/Doubtful)",
+   "market": "rushyd",
+   "gain_a": 9.42,
+   "gain_b": 10.92,
+   "b_a": 0.831,
+   "b_b": 0.671,
+   "n": 3876,
+   "passes": true
+  },
+  {
+   "idea": "vacated carries: inactives (Out/Doubtful + Questionable who sat)",
+   "market": "rushyd",
+   "gain_a": 13.26,
+   "gain_b": 14.11,
+   "b_a": 0.74,
+   "b_b": 0.681,
+   "n": 3876,
+   "passes": true
+  }
+ ],
+ "active_rows": {
+  "recyd:f_vt_hind": 3258,
+  "rec:f_vt_hind": 3258,
+  "recyd:f_vt_fri": 1319,
+  "rec:f_vt_fri": 1319,
+  "recyd:f_vt_ina": 1716,
+  "rec:f_vt_ina": 1716,
+  "rushyd:f_vc_hind": 1087,
+  "rushyd:f_vc_fri": 260,
+  "rushyd:f_vc_ina": 368
+ }
+}

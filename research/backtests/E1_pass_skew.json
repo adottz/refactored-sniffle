@@ -1,0 +1,123 @@
+{
+ "n": 1542,
+ "n_2022_23": 753,
+ "n_2024_25": 789,
+ "fit2022-23_test2024-25": {
+  "fitted_s_up": 0.84,
+  "fitted_s_dn": 1.0,
+  "fitted_symmetric_s": 0.9,
+  "test_engine": {
+   "crps": 42.4212,
+   "brier_200+": 0.2194,
+   "said_200+": 0.6147,
+   "hit_200+": 0.6388,
+   "brier_250+": 0.2272,
+   "said_250+": 0.3916,
+   "hit_250+": 0.3878,
+   "brier_300+": 0.127,
+   "said_300+": 0.2177,
+   "hit_300+": 0.1496,
+   "brier_standin": 0.2295,
+   "share_below_q05": 0.0621,
+   "share_above_q95": 0.0139
+  },
+  "test_asymmetric": {
+   "crps": 42.0549,
+   "brier_200+": 0.2194,
+   "said_200+": 0.6135,
+   "hit_200+": 0.6388,
+   "brier_250+": 0.2274,
+   "said_250+": 0.3731,
+   "hit_250+": 0.3878,
+   "brier_300+": 0.1237,
+   "said_300+": 0.1835,
+   "hit_300+": 0.1497,
+   "brier_standin": 0.2298,
+   "share_below_q05": 0.0621,
+   "share_above_q95": 0.033
+  },
+  "test_symmetric": {
+   "crps": 42.2163,
+   "brier_200+": 0.2187,
+   "said_200+": 0.6269,
+   "hit_200+": 0.6388,
+   "brier_250+": 0.2272,
+   "said_250+": 0.3814,
+   "hit_250+": 0.3878,
+   "brier_300+": 0.1246,
+   "said_300+": 0.1969,
+   "hit_300+": 0.1496,
+   "brier_standin": 0.2299,
+   "share_below_q05": 0.0786,
+   "share_above_q95": 0.0203
+  },
+  "gain_x1e4": {
+   "crps_asym": 86.3,
+   "crps_sym": 48.3,
+   "brier_300+_asym": 32.8,
+   "brier_200+_asym": -0.1,
+   "brier_250+_asym": -2.1,
+   "brier_standin_asym": -2.1
+  },
+  "note": "crps gains are relative (per 10,000 of the engine's CRPS); Brier gains are absolute x1e4"
+ },
+ "fit2024-25_test2022-23": {
+  "fitted_s_up": 0.76,
+  "fitted_s_dn": 1.0,
+  "fitted_symmetric_s": 0.86,
+  "test_engine": {
+   "crps": 41.4799,
+   "brier_200+": 0.2079,
+   "said_200+": 0.6152,
+   "hit_200+": 0.6454,
+   "brier_250+": 0.221,
+   "said_250+": 0.3898,
+   "hit_250+": 0.3891,
+   "brier_300+": 0.1463,
+   "said_300+": 0.216,
+   "hit_300+": 0.1893,
+   "brier_standin": 0.2342,
+   "share_below_q05": 0.0717,
+   "share_above_q95": 0.0226
+  },
+  "test_asymmetric": {
+   "crps": 41.3455,
+   "brier_200+": 0.2081,
+   "said_200+": 0.6104,
+   "hit_200+": 0.6454,
+   "brier_250+": 0.2228,
+   "said_250+": 0.3597,
+   "hit_250+": 0.3896,
+   "brier_300+": 0.1495,
+   "said_300+": 0.1761,
+   "hit_300+": 0.1946,
+   "brier_standin": 0.2356,
+   "share_below_q05": 0.0717,
+   "share_above_q95": 0.0691
+  },
+  "test_symmetric": {
+   "crps": 41.3886,
+   "brier_200+": 0.2071,
+   "said_200+": 0.6319,
+   "hit_200+": 0.6454,
+   "brier_250+": 0.2217,
+   "said_250+": 0.3764,
+   "hit_250+": 0.3891,
+   "brier_300+": 0.1495,
+   "said_300+": 0.1927,
+   "hit_300+": 0.194,
+   "brier_standin": 0.2353,
+   "share_below_q05": 0.0823,
+   "share_above_q95": 0.0491
+  },
+  "gain_x1e4": {
+   "crps_asym": 32.4,
+   "crps_sym": 22.0,
+   "brier_300+_asym": -31.1,
+   "brier_200+_asym": -2.1,
+   "brier_250+_asym": -18.2,
+   "brier_standin_asym": -13.7
+  },
+  "note": "crps gains are relative (per 10,000 of the engine's CRPS); Brier gains are absolute x1e4"
+ }
+}
