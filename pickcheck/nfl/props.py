@@ -122,6 +122,7 @@ def _yards(player, stat, side, line, date):
         xnotes = list(xnotes) + [f"his passing yards vary {spread_note[0]:.0%} game to game vs the engine's {spread_note[1]:.0%}: spread x{spread_note[2]:.2f}"]
     if CAPTURE is not None:
         CAPTURE.update(sm=sm, sims=sims, r=r, mk=mk, wf=wf, wnote=wnote, wx=wx, roof=roof_kind, xf=xf, xused=list(xused), xnotes=list(xnotes),
+                       xfeats=dict(xfeats) if isinstance(locals().get("xfeats"), dict) else {},
                        pid=pid, name=name, team=team, pos=pos, opp=opp, gm=gm, nolines=nolines, S=S, Wk=Wk)
     over, pu, under = float((sm > line).mean()), float((sm == line).mean()), float((sm < line).mean())
     pl_ = load_cal("nfl_yards_platt")
