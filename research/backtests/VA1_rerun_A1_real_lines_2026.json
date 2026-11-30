@@ -1,0 +1,145 @@
+{
+ "source": "azcal/mbm-nfl public Odds API snapshots, 2026 weeks 2,5,6,7,9,11",
+ "snapshot_hours_before_kickoff_median": 93.1,
+ "player_markets": 537,
+ "games": 38,
+ "by_market": {
+  "rec": {
+   "n": 269,
+   "median_books_per_player": 5.0,
+   "share_books_disagree_on_line": 0.134,
+   "book_line_minus_standin_median": 0.0,
+   "book_line_minus_engine_median_median": 0.5,
+   "book_line_minus_engine_mean_median": 0.02,
+   "over_rate_at_book_line": 0.491,
+   "over_rate_at_standin_line": 0.457,
+   "brier_engine_at_book_line": 0.249,
+   "brier_consensus_novig": 0.2438,
+   "brier_coin": 0.25,
+   "brier_engine_minus_consensus_ci95_by_game": [
+    -0.0078,
+    0.0185
+   ],
+   "same_rows_brier_engine_at_standin": 0.231,
+   "same_rows_brier_engine_at_book_line": 0.2483,
+   "same_rows_n": 265,
+   "mean_abs_engine_minus_consensus": 0.091,
+   "pinnacle": {
+    "n": 190,
+    "brier_novig_own_line": 0.2504
+   }
+  },
+  "recyd": {
+   "n": 268,
+   "median_books_per_player": 6.0,
+   "share_books_disagree_on_line": 0.851,
+   "book_line_minus_standin_median": -4.0,
+   "book_line_minus_engine_median_median": 3.85,
+   "book_line_minus_engine_mean_median": -2.85,
+   "over_rate_at_book_line": 0.459,
+   "over_rate_at_standin_line": 0.432,
+   "brier_engine_at_book_line": 0.2547,
+   "brier_consensus_novig": 0.2506,
+   "brier_coin": 0.25,
+   "brier_engine_minus_consensus_ci95_by_game": [
+    -0.0067,
+    0.0148
+   ],
+   "same_rows_brier_engine_at_standin": 0.235,
+   "same_rows_brier_engine_at_book_line": 0.255,
+   "same_rows_n": 264,
+   "mean_abs_engine_minus_consensus": 0.082,
+   "pinnacle": {
+    "n": 217,
+    "brier_novig_own_line": 0.2507
+   }
+  }
+ },
+ "by_book": {
+  "betmgm": {
+   "n_quotes": 284,
+   "median_hold": 0.0695,
+   "mean_abs_line_minus_consensus_median": 0.502,
+   "brier_novig_own_line": 0.2474,
+   "brier_engine_at_book_line": 0.243
+  },
+  "betonlineag": {
+   "n_quotes": 473,
+   "median_hold": 0.0639,
+   "mean_abs_line_minus_consensus_median": 0.179,
+   "brier_novig_own_line": 0.2478,
+   "brier_engine_at_book_line": 0.2511
+  },
+  "betrivers": {
+   "n_quotes": 207,
+   "median_hold": 0.0725,
+   "mean_abs_line_minus_consensus_median": 0.824,
+   "brier_novig_own_line": 0.2498,
+   "brier_engine_at_book_line": 0.249
+  },
+  "bovada": {
+   "n_quotes": 266,
+   "median_hold": 0.0695,
+   "mean_abs_line_minus_consensus_median": 0.216,
+   "brier_novig_own_line": 0.2434,
+   "brier_engine_at_book_line": 0.2452
+  },
+  "draftkings": {
+   "n_quotes": 468,
+   "median_hold": 0.0582,
+   "mean_abs_line_minus_consensus_median": 0.326,
+   "brier_novig_own_line": 0.247,
+   "brier_engine_at_book_line": 0.2513
+  },
+  "fanduel": {
+   "n_quotes": 472,
+   "median_hold": 0.0638,
+   "mean_abs_line_minus_consensus_median": 0.204,
+   "brier_novig_own_line": 0.2504,
+   "brier_engine_at_book_line": 0.2557
+  },
+  "pinnacle": {
+   "n_quotes": 407,
+   "median_hold": 0.0638,
+   "mean_abs_line_minus_consensus_median": 0.199,
+   "brier_novig_own_line": 0.2506,
+   "brier_engine_at_book_line": 0.2522
+  }
+ },
+ "engine_vs_market_disagree_10pts": {
+  "n": 192,
+  "engine_side_won_rate": 0.547,
+  "brier_engine": 0.2573,
+  "brier_consensus": 0.2495
+ },
+ "all_markets_at_modal_line": {
+  "n": 537,
+  "brier_engine": 0.2518,
+  "brier_consensus_novig": 0.2472,
+  "brier_engine_minus_consensus_ci95_by_game": [
+   -0.0057,
+   0.0155
+  ],
+  "engine_ge_60pct_n": 29,
+  "engine_ge_60pct_over_hit": 0.586,
+  "engine_le_40pct_n": 183,
+  "engine_le_40pct_under_hit": 0.563,
+  "pinnacle_quotes_vs_fanduel_quotes": [
+   407,
+   527
+  ]
+ },
+ "blend_weight_on_engine_brier_in_sample": {
+  "0.0": 0.2472,
+  "0.25": 0.2462,
+  "0.5": 0.2466,
+  "0.75": 0.2485,
+  "1.0": 0.2518
+ },
+ "caveats": [
+  "mid-week snapshots, not closing lines",
+  "one season, 6 weeks, mostly receivers with 3+ books",
+  "engine v1 without the live extras (snap trend, vacated targets, weather)",
+  "blend weights are in-sample: illustration only"
+ ]
+}

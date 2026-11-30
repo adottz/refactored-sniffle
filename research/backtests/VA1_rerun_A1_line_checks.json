@@ -1,0 +1,206 @@
+{
+ "standin_line_skew": {
+  "passyd": {
+   "pooled_over_rate": 0.527,
+   "pooled_brier_engine": 0.2281,
+   "pooled_brier_constant_walkforward": 0.2499,
+   "by_season": {
+    "2022": {
+     "n": 432,
+     "over_rate": 0.484,
+     "brier_constant_other_seasons": 0.2531,
+     "brier_engine": 0.2288,
+     "line_minus_engine_median": 5.0
+    },
+    "2023": {
+     "n": 437,
+     "over_rate": 0.526,
+     "brier_constant_other_seasons": 0.2493,
+     "brier_engine": 0.2309,
+     "line_minus_engine_median": 4.62
+    },
+    "2024": {
+     "n": 441,
+     "over_rate": 0.56,
+     "brier_constant_other_seasons": 0.2483,
+     "brier_engine": 0.2249,
+     "line_minus_engine_median": -2.88
+    },
+    "2025": {
+     "n": 437,
+     "over_rate": 0.538,
+     "brier_constant_other_seasons": 0.2488,
+     "brier_engine": 0.228,
+     "line_minus_engine_median": -0.66
+    }
+   }
+  },
+  "rec": {
+   "pooled_over_rate": 0.386,
+   "pooled_brier_engine": 0.2251,
+   "pooled_brier_constant_walkforward": 0.2369,
+   "by_season": {
+    "2022": {
+     "n": 5121,
+     "over_rate": 0.378,
+     "brier_constant_other_seasons": 0.2353,
+     "brier_engine": 0.2254,
+     "line_minus_engine_median": 0.5
+    },
+    "2023": {
+     "n": 5174,
+     "over_rate": 0.388,
+     "brier_constant_other_seasons": 0.2375,
+     "brier_engine": 0.2255,
+     "line_minus_engine_median": 0.5
+    },
+    "2024": {
+     "n": 5095,
+     "over_rate": 0.391,
+     "brier_constant_other_seasons": 0.2382,
+     "brier_engine": 0.2259,
+     "line_minus_engine_median": 0.5
+    },
+    "2025": {
+     "n": 5100,
+     "over_rate": 0.384,
+     "brier_constant_other_seasons": 0.2366,
+     "brier_engine": 0.2235,
+     "line_minus_engine_median": 0.5
+    }
+   }
+  },
+  "recyd": {
+   "pooled_over_rate": 0.365,
+   "pooled_brier_engine": 0.2217,
+   "pooled_brier_constant_walkforward": 0.2318,
+   "by_season": {
+    "2022": {
+     "n": 5121,
+     "over_rate": 0.347,
+     "brier_constant_other_seasons": 0.2272,
+     "brier_engine": 0.2191,
+     "line_minus_engine_median": 5.26
+    },
+    "2023": {
+     "n": 5174,
+     "over_rate": 0.373,
+     "brier_constant_other_seasons": 0.2339,
+     "brier_engine": 0.2263,
+     "line_minus_engine_median": 4.63
+    },
+    "2024": {
+     "n": 5095,
+     "over_rate": 0.373,
+     "brier_constant_other_seasons": 0.2339,
+     "brier_engine": 0.2233,
+     "line_minus_engine_median": 4.5
+    },
+    "2025": {
+     "n": 5100,
+     "over_rate": 0.366,
+     "brier_constant_other_seasons": 0.2321,
+     "brier_engine": 0.2179,
+     "line_minus_engine_median": 4.18
+    }
+   }
+  },
+  "rushyd": {
+   "pooled_over_rate": 0.315,
+   "pooled_brier_engine": 0.1793,
+   "pooled_brier_constant_walkforward": 0.2157,
+   "by_season": {
+    "2022": {
+     "n": 3256,
+     "over_rate": 0.316,
+     "brier_constant_other_seasons": 0.216,
+     "brier_engine": 0.1776,
+     "line_minus_engine_median": 1.5
+    },
+    "2023": {
+     "n": 3224,
+     "over_rate": 0.308,
+     "brier_constant_other_seasons": 0.2133,
+     "brier_engine": 0.1757,
+     "line_minus_engine_median": 1.5
+    },
+    "2024": {
+     "n": 3032,
+     "over_rate": 0.314,
+     "brier_constant_other_seasons": 0.2154,
+     "brier_engine": 0.1806,
+     "line_minus_engine_median": 2.28
+    },
+    "2025": {
+     "n": 3053,
+     "over_rate": 0.321,
+     "brier_constant_other_seasons": 0.218,
+     "brier_engine": 0.1837,
+     "line_minus_engine_median": 1.5
+    }
+   }
+  }
+ },
+ "fanduel_2025_wk2": {
+  "quotes_two_way": 325,
+  "joined_no_push": 317,
+  "by_market": {
+   "passyd": {
+    "n": 22,
+    "fd_line_minus_standin_median": 4.0,
+    "fd_line_minus_engine_median_median": 3.21,
+    "fd_line_minus_engine_mean_median": -5.08,
+    "over_rate_at_fd_line": 0.636,
+    "brier_engine_at_fd_line": 0.2651,
+    "brier_fd_novig": 0.25,
+    "brier_engine_at_standin_same_players": 0.2738,
+    "mean_abs_gap_engine_vs_fd_novig": 0.061,
+    "median_hold": 0.0566
+   },
+   "rec": {
+    "n": 119,
+    "fd_line_minus_standin_median": 0.0,
+    "fd_line_minus_engine_median_median": 0.5,
+    "fd_line_minus_engine_mean_median": -0.03,
+    "over_rate_at_fd_line": 0.496,
+    "brier_engine_at_fd_line": 0.238,
+    "brier_fd_novig": 0.243,
+    "brier_engine_at_standin_same_players": 0.2431,
+    "mean_abs_gap_engine_vs_fd_novig": 0.102,
+    "median_hold": 0.0587
+   },
+   "recyd": {
+    "n": 121,
+    "fd_line_minus_standin_median": -5.0,
+    "fd_line_minus_engine_median_median": 2.53,
+    "fd_line_minus_engine_mean_median": -4.14,
+    "over_rate_at_fd_line": 0.512,
+    "brier_engine_at_fd_line": 0.2544,
+    "brier_fd_novig": 0.2497,
+    "brier_engine_at_standin_same_players": 0.2462,
+    "mean_abs_gap_engine_vs_fd_novig": 0.088,
+    "median_hold": 0.0566
+   },
+   "rushyd": {
+    "n": 55,
+    "fd_line_minus_standin_median": -3.0,
+    "fd_line_minus_engine_median_median": 3.81,
+    "fd_line_minus_engine_mean_median": -2.06,
+    "over_rate_at_fd_line": 0.382,
+    "brier_engine_at_fd_line": 0.2438,
+    "brier_fd_novig": 0.2497,
+    "brier_engine_at_standin_same_players": 0.2501,
+    "mean_abs_gap_engine_vs_fd_novig": 0.096,
+    "median_hold": 0.0566
+   }
+  },
+  "all": {
+   "n": 317,
+   "brier_engine_at_fd_line": 0.2471,
+   "brier_fd_novig": 0.2472,
+   "brier_coin": 0.25,
+   "share_engine_gap_over_10pts": 0.382,
+   "caveat": "one week (2025 wk 2), one book, kickoff-60 snapshot; far too small to judge skill; engine run here for week 2 (n_cur = 1, mostly last-season inputs)"
+  }
+ }
+}
