@@ -60,3 +60,10 @@
   Either the books shade overs (the claimed "unders bias"), or the model runs low on volume for teams whose situation
   changed (Brissett, Richardson cases). Grade with results: research/plays/2026-11-29_priced_*.json hold every line's model
   and fair chance.
+- Nov 30 00:25 ET: Track A part 1 found real-line samples (2026 Odds API snapshots, PropLine 2026 closes, FanDuel 2025 wk2)
+  and scored the engine at them. It has no edge vs the market, and at 2026 closes it is worse (CI +0.001..+0.026 Brier).
+  The stand-in record is inflated mainly by skew (the stand-in line is the average, books sit near the median).
+  This overturns H1's "medium" and makes it HIGH: the market must get most of the weight. E2 proposes w_model=0.25, EV >= 2%,
+  so plays come only from reduced-juice books and exchanges. Verification (finish-AE workflow) running.
+- Implication for Phase 3: judge every upgrade at real lines where possible (A1 data in research/data_cache/), not only at
+  the stand-in line. The QB-quality, QB-volume and count-market results so far are stand-in-only.
