@@ -1,0 +1,168 @@
+{
+ "passyd": {
+  "n": 1740,
+  "splits": {
+   "fit 2022-2023 test 2024-2025": {
+    "engine": {
+     "brier_standin": 0.22616,
+     "brier_median_line": 0.25005,
+     "pinball": 20.7039
+    },
+    "width": {
+     "params": [
+      -0.1122,
+      -0.0716,
+      -0.1436,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "brier_standin": 0.2258,
+     "brier_median_line": 0.25005,
+     "pinball": 20.5005,
+     "gain_x1e4_standin": 3.6,
+     "gain_x1e4_median_line": -0.0,
+     "gain_pinball_pct": 0.98
+    },
+    "width+shift": {
+     "params": [
+      -0.1119,
+      -0.07,
+      -0.1425,
+      0.1287,
+      -0.1956,
+      0.2813
+     ],
+     "brier_standin": 0.2258,
+     "brier_median_line": 0.25005,
+     "pinball": 20.5042,
+     "gain_x1e4_standin": 3.5,
+     "gain_x1e4_median_line": 0.0,
+     "gain_pinball_pct": 0.96
+    }
+   },
+   "fit 2024-2025 test 2022-2023": {
+    "engine": {
+     "brier_standin": 0.22874,
+     "brier_median_line": 0.24999,
+     "pinball": 20.5015
+    },
+    "width": {
+     "params": [
+      -0.1354,
+      -0.1355,
+      -0.1078,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "brier_standin": 0.22927,
+     "brier_median_line": 0.24999,
+     "pinball": 20.3935,
+     "gain_x1e4_standin": -5.3,
+     "gain_x1e4_median_line": 0.0,
+     "gain_pinball_pct": 0.53
+    },
+    "width+shift": {
+     "params": [
+      -0.1383,
+      -0.137,
+      -0.1147,
+      -0.0706,
+      0.1714,
+      0.1745
+     ],
+     "brier_standin": 0.22924,
+     "brier_median_line": 0.24995,
+     "pinball": 20.3894,
+     "gain_x1e4_standin": -5.0,
+     "gain_x1e4_median_line": 0.5,
+     "gain_pinball_pct": 0.55
+    }
+   }
+  }
+ },
+ "pass_att": {
+  "n": 1727,
+  "splits": {
+   "fit 2022-2023 test 2024-2025": {
+    "engine": {
+     "brier_standin": 0.21397,
+     "brier_median_line": 0.2477,
+     "pinball": 2.3871
+    },
+    "width": {
+     "params": [
+      -0.0619,
+      -0.0863,
+      -0.1215,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "brier_standin": 0.21341,
+     "brier_median_line": 0.24749,
+     "pinball": 2.3764,
+     "gain_x1e4_standin": 5.6,
+     "gain_x1e4_median_line": 2.2,
+     "gain_pinball_pct": 0.45
+    },
+    "width+shift": {
+     "params": [
+      -0.0676,
+      -0.0806,
+      -0.1133,
+      -0.7036,
+      0.2614,
+      0.4542
+     ],
+     "brier_standin": 0.21269,
+     "brier_median_line": 0.24692,
+     "pinball": 2.3656,
+     "gain_x1e4_standin": 12.8,
+     "gain_x1e4_median_line": 7.8,
+     "gain_pinball_pct": 0.9
+    }
+   },
+   "fit 2024-2025 test 2022-2023": {
+    "engine": {
+     "brier_standin": 0.2325,
+     "brier_median_line": 0.24825,
+     "pinball": 2.3491
+    },
+    "width": {
+     "params": [
+      -0.0939,
+      -0.0718,
+      -0.151,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "brier_standin": 0.23285,
+     "brier_median_line": 0.24822,
+     "pinball": 2.3428,
+     "gain_x1e4_standin": -3.5,
+     "gain_x1e4_median_line": 0.3,
+     "gain_pinball_pct": 0.27
+    },
+    "width+shift": {
+     "params": [
+      -0.089,
+      -0.0572,
+      -0.1575,
+      -0.2149,
+      -0.5237,
+      0.5481
+     ],
+     "brier_standin": 0.23281,
+     "brier_median_line": 0.2485,
+     "pinball": 2.3458,
+     "gain_x1e4_standin": -3.2,
+     "gain_x1e4_median_line": -2.5,
+     "gain_pinball_pct": 0.14
+    }
+   }
+  }
+ }
+}

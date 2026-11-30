@@ -4,10 +4,26 @@ Track A, part 2 of 2. Written 2026-11-29 (NFL 2026, week 12). Every source acces
 in A1. Grades: A = primary data or reproducible code, B = credible analyst with a transparent method, C = plausible but
 unverified, D = opinion. "Own check" = a test on the repo's data; every number from one reproduces from the script named.
 
-STATUS: draft in progress (sections marked PENDING are still being filled).
+STATUS: complete. A continuation on 2026-11-30 added:
+- F0. Its first script had run on Nov 29; the second was written but cut off, and the section was never written. The
+  second script was run on Nov 30.
+- The per-finding confidence / apply / effort / status lines where they were missing.
+- "Findings at a glance", "Open questions", "Time-sensitive" and the search log.
+
+The other sections are as written on Nov 29, except:
+- Headline 6's range is corrected to 61-70%, matching F5's own numbers.
+- Three additions are marked "Added Nov 30": the QB split in F5, `date_pulled` in F8, and a note in F12.
 
 ## Headline findings
 
+0. **The live vacated-targets rule is narrower than the one that was validated, and on its own it fails.** Round 1 tested
+   "a regular with no stats row this week", which is hindsight. Built the live way (regulars Out or Doubtful on the final
+   report), vacated targets fail one direction for receiving yards (+7.97 / -0.36) and receptions (+5.41 / +0.02).
+   - The main miss: regulars on injured reserve or other reserve lists. They aren't on the injury report, so the live
+     rule never counts them.
+   - Adding them, which is knowable by Friday, passes both ways: +12.62 / +6.08 and +11.20 / +6.45.
+   - The "played but no stat" leak is small.
+   - Vacated carries pass as built live. (F0)
 1. **PFR weekly pressure counts are a free, current-season stand-in for the missing 2026 participation pressure rate.**
    Own test: opponent pressure rate built from PFR `times_pressured` passes alone for passing yards (+5.2 / +2.2) and keeps
    helping next to the four live passing features (drop-one +4.3 / +3.0). It recovers about a quarter to a third of what the
@@ -28,14 +44,15 @@ STATUS: draft in progress (sections marked PENDING are still being filled).
    outdoor 2022 games and every 2026 game after week 4; the play-by-play weather text fills almost all of it, and in
    2021-2022 the numeric and text winds disagree (mean gap 2.6-3.2 mph). Open-Meteo's Previous Runs API archives
    forecasts by lead time (from 2024), the only free way found to backtest on what the forecast said. (F9)
-6. **Injury timing (Q11):** Questionable skill players played 64-70% of the time in 2021-2026 (QBs only 36%); when they
-   played, their snap share was about 96% of their usual (median). Inactives (90 minutes before kickoff) never reach
-   nflverse before kickoff; the injury file refreshes about once a day (07:00 UTC dispatch). (F5)
+6. **Injury timing (Q11):** Questionable skill players played 61-70% of the time in 2021-2026 (QBs only 36%; starting
+   QBs 45%); when they played, their snap share was about 96% of their usual (median). Inactives (90 minutes before
+   kickoff) never reach nflverse before kickoff; the injury file refreshes about once a day (07:00 UTC dispatch). (F5)
 
 ## Contents
+- F0 Vacated targets and carries at the time they're knowable (tested)
 - F1 PFR pressure as a 2026 pressure source (tested)
 - F2 ff_opportunity expected volume (tested)
-- F3 FTN first-read target share (tested) - PENDING
+- F3 FTN first-read target share (tested)
 - F4 Next Gen Trends and NGS (free in-season team tendencies)
 - F5 Injuries and practice reports: content, timing, point-in-time, what Questionable means
 - F6 Depth charts and weekly rosters
@@ -45,9 +62,76 @@ STATUS: draft in progress (sections marked PENDING are still being filled).
 - F10 nflverse inventory table
 - F11 Paid and other player-data sources (PFF, FTN Data, Fantasy Points, SIS, Reception Perception, NFL Pro, PFR, ESPN)
 - F12 Injury and news feeds
-- Open questions; Time-sensitive
+- Findings at a glance (confidence, apply, effort, status for F0-F12)
+- Open questions; Time-sensitive; Search log
 
 ---
+
+## F0. Vacated targets and carries, rebuilt from what was knowable at the time (own test, Q11)
+
+**Why.** The live vacated features in `pickcheck/nfl/extra.py` count regulars who are listed Out or Doubtful on the
+final injury report, or ruled out by a `--out` override. Round 1 validated them differently, in `research/nfl_tests.py`.
+There a regular counted as "vacated" if he had no row in that week's player stats, which is hindsight. "Regular" means
+12%+ of team targets (or 20%+ of carries) so far, with 2+ games. Two scripts rebuild the feature from what was knowable,
+each in the house harness (fit 2022-23 -> test 2024-25 and the reverse; Brier x 10,000 at the stand-in line;
+7,774 receiver-games, 3,876 rusher-games):
+- `research/backtests/A2_vacated_pit.py` (output `.json`/`.log`)
+- `research/backtests/A2_vacated_pit2.py` (run 2026-11-30)
+
+**Who the hindsight "vacated" regulars were** (2022-2025):
+
+| | Target regulars (1,315) | Carry regulars (839) |
+| --- | --- | --- |
+| On a reserve list (roster RES), not on the injury report | 475 | 331 |
+| Out on the final report | 377 | 158 |
+| **Played but had no target / carry (outcome leak)** | 188 | 57 |
+| Questionable, then didn't play | 132 | 75 |
+| Doubtful | 54 | 33 |
+| Inactive, not on the report | 43 | 57 |
+| Practice squad (DEV), cut or off the roster | 21 | 79 |
+| Listed active, not on the report, no stats row | 25 | 49 |
+
+(Weekly roster status is from `load_rosters_weekly`, cached in `research/data_cache/A2_rosters_weekly/`.)
+
+**Results:**
+
+| Version (when it's knowable) | Rec yds | Receptions | Rush yds (carries) |
+| --- | --- | --- | --- |
+| Hindsight: no stats row (round 1) | +10.83 / +10.73 | +8.30 / +5.76 | +12.11 / +12.47 |
+| No offensive snap (inactives, T-90) | +10.74 / +9.33 | +10.20 / +6.31 | +11.62 / +10.10 |
+| Out/Doubtful + Questionable who sat (inactives) | +9.81 / +6.78 | +7.58 / +5.18 | +13.26 / +14.11 |
+| **Out/Doubtful only (Friday; the live rule)** | **+7.97 / -0.36 (fail)** | **+5.41 / +0.02 (fail)** | +9.42 / +10.92 |
+| Friday + reserve list / off the roster | +12.62 / +6.08 | +11.20 / +6.45 | +7.95 / +8.65 |
+
+Strengths (b) for the Friday + reserve version are +0.45 / +0.58 for rec yds and +0.44 / +0.46 for receptions. That is
+the same range as round 1's fitted coefficients: 0.40-0.45 for rec yds and 0.19-0.44 for receptions, with live `keep`
+values of 0.43 and 0.27. The feature is active (above 1) on 2,434 receiver-games, against 1,319 for the
+Out/Doubtful-only rule and 3,258 for hindsight.
+
+**Reading:**
+- The "played but no stat" leak is small. Dropping it (the no-snap version) keeps almost all of round 1's gain.
+- The live receiving rule is narrower than what was validated, and on its own it fails one direction. What it leaves
+  out is mainly regulars on injured reserve or other reserve lists. They aren't on the weekly injury report, so the
+  live code never counts them, though the test shows their share still frees up targets for teammates.
+- Adding them, which is knowable by Friday, restores the gain in both directions.
+- Rushing is fine as it is. Adding reserve-list backs doesn't help there (+7.95 / +8.65 vs +9.42 / +10.92).
+
+**Caveats:**
+- `load_rosters_weekly` doesn't document when in the week its status is captured, so "knowable on Friday" is an
+  approximation.
+- For a player who isn't on the report, the script also requires "no offensive snap", which is outcome information.
+  It is harmless for reserve-list players, who can't play. It leaks a little for practice-squad regulars who were
+  elevated and played (not counted). It undercounts traded regulars, who play for their new team.
+- The "Questionable who sat" row (first script) defines "sat" as no stats row, so it carries the same small leak.
+- The strengths were fit on the same 2022-2025 seasons as the record bands (audit weakness 4).
+
+**Confidence:** medium-high: it passes both directions, with large samples and strengths close to the live ones. The
+roster-status timing is the soft spot. **Apply:** in the vacated block of `pickcheck/nfl/extra.py` (receiving yards
+and receptions only), also count regulars whose current weekly roster status is not ACT or INA. That means reading
+`load_rosters_weekly` for the current season in `pickcheck/nfl/data.py`. Then refit `f_vac` in
+`calibration/nfl_extra.json` on the new definition (drop-one, with snap trend). For Questionable regulars, a T-90
+`--out` re-run is what turns the inactives gain into a live one (F5, F12). **Effort:** S-M. **Status:** a gap in a live
+feature, new (round 1 and 2 never tested the live definition).
 
 ## F1. PFR weekly pressure counts as a free 2026 pressure source (own test)
 
@@ -133,7 +217,9 @@ first-read targets so far + 0.03) / (target share so far + 0.03), earlier weeks 
   that also means Fantasy Points' paid first-read data is unlikely to add much to THIS engine (inference, not tested on
   their data). hhavynn's "modest" fantasy-points gain was on a different model without a target-share base.
 
-**Confidence:** medium (clean test; one feature form). **Status:** tested and failed (new test; not in round 1/2 lists).
+**Confidence:** medium (clean test; one feature form). **Apply:** none (don't add it to `pickcheck/nfl/extra.py`). Any
+later FTN feature that uses `read_thrown` should state which code it treats as the first read. **Effort:** none.
+**Status:** tested and failed (a new test; not in the round 1 or 2 lists).
 
 ## F4. Next Gen Stats: nflverse files vs the NGS site, and the new free "Next Gen Trends"
 
@@ -159,6 +245,10 @@ first-read targets so far + 0.03) / (target share so far + 0.03), earlier weeks 
 
 **Status vs system:** NGS files: already have (panel only). Next Gen Trends: new, manual use only. **Effort:** S (a
 "check the NGS Trends page" line in the news-check step) / L (anything automated: blocked by terms).
+**Confidence:** high on what Next Gen Trends shows and on the terms (NFL's own pages plus SVG); low on the NFL Pro price
+(an old article). **Apply:** for passing-yards picks, the news check can read the opponent's Next Gen Trends page (blitz,
+pressure, man/zone) as display-only context in the report. It can't change the verdict: there's no pre-2026 history to
+backtest, and round 1 dropped every NGS feature it tested.
 
 ## F5. Injuries and practice reports (Q11)
 
@@ -186,6 +276,13 @@ agrees): played = any snap in PFR snap counts, regular season 2021-2026.
 - QB/RB/WR/TE Questionable: played 61-70% by season (2021 0.698, 2022 0.684, 2023 0.634, 2024 0.610, 2025 0.651, 2026
   0.638 so far). By last practice day: DNP 45%, Limited 67%, Full 76%. Doubtful 0-1%, Out ~0%.
 - **QBs Questionable played only 36% (206 cases)**, far below every other position (WR 70%, RB 65%, TE 69%).
+  - Added Nov 30, split by role going in (`research/backtests/A2_injury_qb.py`; played = any offensive snap):
+    - Starting QBs (50%+ of snaps so far, 2+ games) played 45% (134). Backups played 28% (25). QBs with fewer than 2
+      earlier games that season, early-season starters included, played 17% (47). So the 36% is partly backups, but
+      injured starters still sit more often than not.
+    - Starter rates by season: 25%-56% on 20-28 cases each, which is noisy.
+    - Regulars (40%+ snaps so far) at the other positions play more often than the pooled rates: RB 72% (281), WR 74%
+      (659), TE 76% (240). Players below 40% of snaps play 52-54%.
 - Team habits: team-level Questionable play rates range 49%-83% pooled, but year-to-year correlation is only 0.18-0.44:
   mostly noise, not a stable team trait.
 - **When a Questionable skill player plays, his role is nearly intact**: offensive snap share vs his own season average
@@ -208,8 +305,17 @@ history (`research/data_cache/A2_practice_archive/README.md`). Caveat: it is der
 systematic retrieval; the repo's author argues the filing is a public fact. Reading the repo is not scraping nfl.com, but
 flag it to the owner.
 
-**Status:** injuries: already have. Practice progression: new. Questionable-starter play rates: new (display). **Effort:**
-S for display; M to add a "chance he plays" line to the report.
+**Status:** injuries: already have. Practice progression: new. Questionable-starter play rates: new (display).
+**Effort:** S for display; M to add a "chance he plays" line to the report.
+**Confidence:** high on the file's contents, the lost timestamp and the play rates (own checks; thousands of
+player-weeks), medium on the QB rates (206 cases, 134 of them starters), medium-low on official deadlines (grade C
+secondary sources only). **Apply:** in the injuries/checks section of the NFL prop report (`pickcheck/nfl/props.py`):
+- Show a Questionable player's base rate by role (a starting QB 45%; an RB, WR or TE regular 72-76%) and by last
+  practice day for skill players (DNP 45%, Limited 67%, Full 76%).
+- Show the practice progression from the archive's `progression.json` when it has the player.
+- Keep the T-90 inactives check in the CLAUDE.md news step.
+
+None of these change the verdict: round 2 dropped the status features.
 
 ## F6. Depth charts and weekly rosters
 
@@ -231,6 +337,12 @@ S for display; M to add a "chance he plays" line to the report.
   map; the INA status is post hoc, not a pre-game inactives feed.
 
 **Status:** not used; **Effort:** S to display, M to test (2025-2026 only for the timestamped version).
+**Confidence:** high on the source change and the timestamps (nflreadr NEWS, the workflow code, own check); low that depth
+charts would add anything here (one grade C outside test, though it agrees with the system's own results). **Apply:**
+nothing until the owner rules on ESPN-sourced data. If he allows it, add a display-only depth rank for the player and his
+position group to the checks section of `pickcheck/nfl/props.py`, and test the backup-QB case only, using 2025-2026
+timestamped snapshots against `extra._starter`. Weekly rosters: use them as an ID crosswalk and for reserve-list status
+(F0's follow-up does this).
 
 ## F7. Participation (routes, pressure, coverage): 2026 timing and substitutes (Q3, Q7)
 
@@ -273,6 +385,14 @@ S for display; M to add a "chance he plays" line to the report.
   Dynatyze, HeatRadar publish 2026 route counts, but each either charts its own or doesn't say where the numbers come from
   (grade C) and none offers a licensed bulk download found. First-read share: FTN read_thrown (F3).
 
+**Confidence:** high that 2026 participation won't arrive in season (nflverse's own schedule page; the Feb 10, 2026 date
+for the 2025 file rests on one search snippet of an X post). The route proxy and stabilization checks are medium: own
+checks, one proxy, regulars only. **Apply:** nothing live now. When the 2026 participation file lands (about February
+2027), rerun round 1's pressure feature on 2022-2026 in the house harness (`research/nfl_tests.py`). Keep PFR pressure
+(F1) for in-season use. Don't add free route counts to `pickcheck/nfl/yards.py`: target share already carries what they
+know. **Effort:** S (rerun when the file lands). **Status:** participation: research only (2022-2025 on disk). Route
+proxy and stabilization: new checks, no change to the system.
+
 ## F8. FTN charting (fields, timing, license)
 
 - Fields (nflverse dictionary): hash, QB location, backfield count, box count, no-huddle, motion, play action, screen, RPO,
@@ -291,6 +411,18 @@ S for display; M to add a "chance he plays" line to the report.
 - Paid FTN Data: CSV package $599; API $3,000/yr private use, $5,000/yr commercial, with participation for skill positions
   and charting back to 2019 ([FTN pricing](https://www.ftndata.com/pricing)). Paid participation in season is the one
   route to 2026 routes/pressure/coverage from the same source as the backtest data.
+- Added 2026-11-30 (own check): in the 2026 file, weeks 1-8 already carry re-pull dates (Oct 5 - Nov 4), so even
+  within a season only the latest few weeks show when they first landed. Per-week values as of Nov 29 are saved in
+  `research/data_cache/A2_ftn_date_pulled_2026.csv`.
+
+**Confidence:** high (dictionary, workflow file, own checks of `date_pulled`). **Apply:** already live (blitz, play
+action and no-huddle in `pickcheck/nfl/extra.py`). Two cautions:
+- For a Thursday game, the previous week may not be in yet: 40-71 hours after Monday night runs from Wednesday
+  afternoon to Thursday night.
+- Never use `date_pulled` as a point-in-time stamp in backtests.
+
+A published board built on FTN fields needs the "FTN Data via nflverse" credit (CC-BY-SA). **Effort:** S. **Status:**
+already have; the timing caveats are new.
 
 ## F9. Weather
 
@@ -308,6 +440,17 @@ S for display; M to add a "chance he plays" line to the report.
   January 2024 ([docs](https://open-meteo.com/en/docs/previous-runs-api)). This is the only free source found that answers
   "what did the forecast say on Friday", needed to test whether forecast wind (what the system acts on) is as predictive
   as observed wind (what it was fitted on). Not reachable from this container (only raw GitHub and PyPI are), so untested.
+
+**Confidence:** high on field coverage and the disagreement (own check). Medium-low on the reading that 2022's holes
+explain part of the receiving factor's drift: it's an inference, and I didn't refit. **Apply:**
+- Refit `pickcheck/calibration/nfl_weather.json` with kickoff wind filled from the play-by-play text, then compare the
+  factors by season.
+- In `pickcheck/nfl/weather.py`, nothing changes live: it uses the NWS forecast, not the schedule fields.
+- Open-Meteo needs api.open-meteo.com allowed on the `refactored-sniffle` environment (an owner approval) and a
+  non-commercial use check. Then run a forecast-vs-observed wind test for 2024-2026.
+
+**Effort:** S (refit) / M (Open-Meteo, including the environment change). **Status:** NWS live: have. Text fill: new.
+Open-Meteo: new, untested.
 
 ## F10. nflverse inventory (what each dataset holds, timing, history, point-in-time caveats)
 
@@ -332,6 +475,13 @@ nflverse". "Uses" = audit section 3.
 | `load_ff_opportunity` | expected vs actual receptions, yards, TDs, first downs, fantasy points | player-game, play | 2006+ | after each game window (Fri, Sun x2, Mon, Tue) | model frozen on 2006-2020 data | no -> F2 |
 | `load_officials`, `load_contracts`, `load_trades`, `load_combine`, `load_draft_picks`, `load_ff_playerids`, `load_ff_rankings` | officials per game, OTC contracts, trades, combine, draft, cross-site ids, FantasyPros ranks (weekly archive 2019+) | various | various | various | rankings are expert consensus (D-grade as a signal) | referee tested in round 2 (failed) |
 
+**Confidence:** high (workflow files, dictionaries and own checks). Update times are the jobs' schedules: an external
+cron dispatches several of them, so actual arrival can lag. **Apply:** this is the reference table for Phase 2; the
+actions are in F0, F1, F2, F5, F8 and F9. One cheap addition: a freshness line in the NFL report showing the latest week
+in each input file (injuries, snap counts, FTN, player stats) against the current week. A local download time wouldn't
+catch a stalled upstream job, because `pickcheck/nfl/data.py` re-downloads on its own schedule whether or not the
+upstream file changed. **Effort:** S. **Status:** inventory; the freshness line is new.
+
 ## F11. Paid and other player-data sources
 
 | Source | What it has | Grain / history | Weekly timing | Access, cost (vendor's own page unless noted) | License / terms | Uses |
@@ -355,6 +505,14 @@ first-read data look less valuable here (F3, F7). Recommend testing before payin
 or FP Data ($200) for one season's history, rebuilt into the house harness; the FTN API ($3,000) is the only one whose
 fields match the backtest data exactly.
 
+**Confidence:** high on prices and terms where the vendor's own page was read (PFF, FTN, SIS, the FP list price, PFR).
+Low on the Reception Perception price (not found), the NFL Pro price (old article), PFF's weekly timing and the FP
+price conflict. The "what would matter" reading is inference from round 1 and F1, not a test on vendor data.
+**Apply:** nothing until a test. If the owner wants to try one, CLAUDE.md's rule applies: explain the service, cost,
+limits and catch before asking him to sign up. Map IDs via `load_rosters_weekly` (pff and sportradar ids), then rerun
+the pressure feature in `research/nfl_tests.py`. **Effort:** M-L (purchase, ID mapping, harness rebuild). **Status:**
+new; none used.
+
 ## F12. Injury and news feeds (Q11)
 
 | Feed | What / when | Cost, access | Use here |
@@ -374,9 +532,124 @@ on club sites / news (and in ESPN feeds, excluded). Sportsbook rules: FanDuel vo
 or plays no snap; DraftKings needs one snap; Bovada differs ([FanDuel](https://support.fanduel.com/s/article/What-happens-to-my-prop-bet-if-a-player-is-inactive-or-injured)).
 So for a Questionable player's OWN prop the Friday risk is mostly a void, plus a ~4-10% snap cut if he plays (F5); for a
 TEAMMATE's prop (vacated volume) acting on Friday means pricing a 30-35% chance the volume frees up, and F0 shows the
-backtested value of vacated targets depends on knowing who actually sat. How fast lines move on news: no measured study
+backtested value of vacated targets depends on knowing who actually sat. (Added Nov 30: a Friday-knowable version that
+adds reserve-list regulars also passes; see F0.) How fast lines move on news: no measured study
 found (only grade-D blog claims that props reprice slower than spreads); measuring it needs timestamped prop prices (A1).
 
-## Open questions - PENDING
+**Confidence:** high on the official and nflverse timing and on FanDuel's void rule (its own page). Medium on Sleeper
+(own description plus one third-party check). Low on MySportsFeeds (not checked) and on line-movement speed (no
+measured source). **Apply:** add two items to the CLAUDE.md news step for NFL props:
+- At T-90, read the club-site inactives for both teams, then re-run with `--out` for any regular ruled out. In F0,
+  adding Questionable regulars who sat (known only at T-90) is one of the two ways vacated targets pass.
+- Read the practice archive's progression for any Questionable player.
 
-## Time-sensitive - PENDING
+No paid feed. **Effort:** S. **Status:** nflverse injuries and the manual news check: have. Practice archive and the
+T-90 re-run rule: new. The other feeds: not used.
+
+## Findings at a glance
+
+Status: "new" = not in the system; "have" = already used. The paths are under `pickcheck/` unless shown otherwise.
+
+| # | Finding | Confidence | Apply to the system | Effort | Status |
+| --- | --- | --- | --- | --- | --- |
+| F0 | Built from Friday-knowable data, the live vacated-targets rule (Out/Doubtful) fails one direction (rec yds +7.97 / -0.36). Adding reserve-list and off-roster regulars passes (+12.62 / +6.08; receptions +11.20 / +6.45). Vacated carries pass as built. The "played, no stat" leak is small | Medium-high | `nfl/extra.py` vacated block + a current-season `load_rosters_weekly` loader in `nfl/data.py`; refit `f_vac` in `calibration/nfl_extra.json` (drop-one) | S-M | new (a gap in a live feature) |
+| F1 | PFR weekly pressure rate passes for passing yards, alone and next to the four live features (drop-one +4.3 / +3.0), at about a quarter to a third of participation pressure's value | Medium (sign needs a verifier) | `nfl/extra.py` passing features, `pfr_pass_week` loader, `passyd.keep` | S-M | new |
+| F2 | ff_opportunity expected rushing yards helps QB rushing (+21.7 / +8.6) and fails for everything else | Medium-low (split chosen after the pooled look) | QB branch of rushing yards in `nfl/extra.py`, after a confirmatory run | S | new |
+| F3 | FTN first-read share adds nothing over target share; `read_thrown` codes contradict the dictionary | Medium | none | none | tested, failed |
+| F4 | Next Gen Trends (free since Nov 12, 2026) is the only free 2026 team man/zone and NGS pressure source; terms bar automated use | High (exists, terms); low (NFL Pro price) | Manual display in the news check for passing props; no verdict change | S (manual) / L (blocked) | new (manual only); NGS files: have |
+| F5 | The injury file keeps only the last practice day and has had no timestamp since 2025. Questionable regulars play 72-76% (starting QBs 45%), keeping about 96% of their snaps (median). The practice archive has had Wed-Fri progression since Sep 2026 | High (QB rates medium) | Display in the report's checks section of `nfl/props.py`; news step | S-M | have (injuries); new (rates, archive) |
+| F6 | Depth charts are ESPN-sourced and timestamped from 2025; outside evidence says they add little beyond backup QBs | High (source); low (value) | Owner ruling first; then display only | S / M to test | not used |
+| F7 | 2026 participation arrives only after the postseason (about Feb 2027). Free route proxies add nothing over target share. Usage stabilizes before efficiency | High (timing); medium (checks) | Rerun round 1's pressure feature in `research/nfl_tests.py` when the file lands | S | research only |
+| F8 | FTN lands Tue-Wed after a week. `date_pulled` is overwritten, even within 2026 (weeks 1-8) | High | Already live; Thursday-game and point-in-time cautions; CC-BY-SA credit on anything published | S | have (caveats new) |
+| F9 | Schedule wind is missing for 49% of outdoor 2022 games and for 2026 after week 4; the play-by-play text fills it; Open-Meteo archives past forecasts | High (coverage); medium-low (drift link) | Refit `calibration/nfl_weather.json` with text-filled wind; Open-Meteo needs a host on the environment | S / M | new (NWS live: have) |
+| F10 | nflverse inventory: timing, history and point-in-time traps; several jobs depend on an external cron | High | Phase 2 reference; a freshness line (latest week in each file) in the NFL report | S | inventory |
+| F11 | Paid: in-season pressure/coverage (FTN API, PFF Pro) is the paid data most likely to matter; routes and first-read less so | High (prices read); low (RP, NFL Pro, FP conflict) | None until a test; CLAUDE.md's account/payment rule | M-L | new, none used |
+| F12 | Inactives (T-90) reach this system only through club sites and news (ESPN excluded); nflverse can't deliver them before kickoff | High (official timing); low (MySportsFeeds, line speed) | A T-90 inactives step and `--out` re-run in the CLAUDE.md news step | S | partly have (manual news check) |
+
+## Open questions
+
+Each one says why it's still open and what would settle it.
+
+1. **F0, joint and combined versions.** Two things weren't run (time):
+   - whether the Friday + reserve-list vacated-targets version keeps its gain next to snap trend (drop-one, like round
+     1's joint test);
+   - whether adding Questionable-who-sat at T-90 on top beats either version alone.
+
+   One more harness run settles both, and it should come before `f_vac` is changed.
+2. **F0, when the weekly roster status is captured.** `load_rosters_weekly` doesn't say when in the week its status is
+   taken. "Knowable by Friday" assumes it's before kickoff. Snapshotting the current-season file daily for two or three
+   weeks and comparing it against reserve moves would settle it.
+3. **F1, the sign.** Higher opponent pressure scales passing yards UP in both fits, and in round 1's participation
+   version too. My reading, that it corrects the engine's own opponent adjustment, is untested. A refit with the
+   engine's opponent factor removed, or with pressure interacted with it, would settle it.
+4. **F1, who charts PFR's pressures**, and whether the definition changed during 2018-2026. I searched on Nov 29 and
+   found nothing; there's no search budget left to try again. This matters for the feature's stability across seasons.
+5. **F2, a confirmatory QB-only test** on data not used to choose the split: 2021 as a test season, or 2026 once it's
+   complete. Not run.
+6. **F3, FTN's own meaning of the `read_thrown` codes.** I couldn't check whether nflreadr #325 has been resolved: this
+   session's GitHub access doesn't cover that repo (403 "not enabled"), and no search budget is left. It matters little
+   for F3: under the dictionary's reading, code "0" covers about 1% of targets, too few for a share feature, and the
+   dominant code "1" failed.
+7. **F4, licensed access to Next Gen Trends.** Whether NFL will offer an export or past seasons is unknown. Until it
+   does, nothing built on it can be backtested.
+8. **F5/F12, a primary source for the injury-report deadlines** (Friday 4:00 PM ET; Saturday for Monday games). Only
+   secondary sources were found; the league's policy page didn't surface.
+9. **Owner rulings needed (data rules):**
+   - nflverse's 2025+ depth charts are ESPN content (F6).
+   - The practice-report archive is derived from automated captures of nfl.com (F5).
+   - The PFR snap counts the system already uses, and the PFR advanced stats F1 would add, come from an nflverse job
+     that uses a scraping-proxy key (F10, F11).
+10. **F9, forecast vs observed wind.** Is forecast wind (what the system acts on) as predictive as kickoff wind (what it
+    was fit on)? That needs Open-Meteo's Previous Runs API, whose host isn't allowed here. Separately: does a refit with
+    text-filled wind shrink the receiving factor's season drift? Not run (S).
+11. **F11, does paid in-season pressure recover the participation-level gain** (+10.8 / +18.3 drop-one)? That needs a
+    purchase and an ID-mapped rebuild. Prices that are still unverified, with no search budget to check them:
+    - PFF+: $99.99 vs $119.99;
+    - Fantasy Points: $200 vs included for subscribers;
+    - NFL+ Premium;
+    - Reception Perception;
+    - the terms of MySportsFeeds' free tier.
+12. **F12, how fast prop lines move after inactives or news.** No measured study was found. Settling it needs
+    timestamped prop prices (A1, E2).
+13. **F5, Questionable starting QBs (45%, 134 cases)** vary from 25% to 56% by season on 20-28 cases each. Whether it's
+    stable enough to show as one number is open. Pooling 2021-2026 is the best available.
+
+## Time-sensitive
+
+- **2026 participation file:** expected around February 2027 (2025's went live about Feb 10, 2026). When it lands,
+  rerun round 1's pressure feature on 2022-2026 and compare it with the PFR proxy (F1, F7).
+- **Next Gen Trends:** launched about Nov 12, 2026, so its contents, URLs and terms may change. It's for manual use
+  only; recheck the terms before relying on it.
+- **Practice-report archive:** captures since Sep 9, 2026 can't be backfilled, and if the repo goes away the 2026
+  Wed/Thu/Fri history goes with it.
+  - Cached here: only the README and the week-of-Nov-25 `progression.json`, in
+    `research/data_cache/A2_practice_archive/`.
+  - Mirroring its `data/` folder weekly needs GitHub access to that repo, which this session doesn't have.
+- **FTN `date_pulled`:** in the 2026 file, weeks 1-8 have already been overwritten by re-pulls. The values as of Nov 29
+  (weeks 9-12 still look like first pulls) are saved in `research/data_cache/A2_ftn_date_pulled_2026.csv`; the next
+  rebuild will overwrite the rest.
+- **nflverse source changes:**
+  - Depth charts switched to ESPN in 2025 and could switch again.
+  - The injury file lost `date_modified` in 2025.
+  - The rosters/injuries/depth-chart and PFR jobs run from an external cron with the GitHub schedule disabled. If it
+    stops, files go stale without an error; the freshness line (F10) would show it.
+- **2026 schedule wind:** the numeric wind is empty after week 4 (as of Nov 29). nflverse may backfill it, so recheck
+  before any 2026 weather refit and fill from the play-by-play text either way (F9).
+- **Vendor prices are as of Nov 29, 2026** (PFF, FTN Data, Fantasy Points, SIS). PFF had a Black Friday 2026 promo on
+  PFF+, end date not found; PFF+ doesn't include the API, which needs PFF Pro. Recheck before any purchase.
+- **Injury-report rules:** no 2026 change found (NFL-NFLPA joint statement, Aug 26, 2026; NFP IR notes, Oct 23, 2026).
+  Recheck in the 2027 offseason.
+- **Sleeper API:** free with no key today; its terms could change (weak source anyway).
+
+## Search log and limits
+- **Nov 29 attempt:** its web-search count wasn't recorded (cut off by a usage limit). The sources it read are in
+  `A2_sources.csv`.
+- **Nov 30 continuation:** no web searches. E1 reports the shared budget for this workflow (about 200) as used up.
+  - Two GitHub API reads were refused (403 "not enabled for this session"): `nflverse/nflreadr` issue 325 and
+    `russellkt/practice-report-archive`.
+  - Own runs:
+    - `research/backtests/A2_vacated_pit2.py`: the script was written Nov 29; it was run Nov 30 and took a few minutes,
+      with `.json`/`.log` saved.
+    - `research/backtests/A2_injury_qb.py` (new, `.json`/`.log`).
+    - The FTN `date_pulled` snapshot.
+  - Nothing in `pickcheck/`, `app/` or `logs/` was changed.

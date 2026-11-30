@@ -1,0 +1,546 @@
+False A recyd {'n': 7774, 'draws': 200, 'false_pass_rate': 0.165, 'both_gains_positive_rate': np.float64(0.41), 'mean_gain': 0.05, 'p95_min_gain': 1.48, 'max_min_gain': 3.11} 6 s
+False A rec {'n': 7774, 'draws': 200, 'false_pass_rate': 0.055, 'both_gains_positive_rate': np.float64(0.255), 'mean_gain': -0.53, 'p95_min_gain': 0.5, 'max_min_gain': 1.87} 13 s
+False A rushyd {'n': 3876, 'draws': 200, 'false_pass_rate': 0.12, 'both_gains_positive_rate': np.float64(0.21), 'mean_gain': -0.92, 'p95_min_gain': 1.7, 'max_min_gain': 4.0} 16 s
+False A passyd {'n': 1734, 'draws': 200, 'false_pass_rate': 0.15, 'both_gains_positive_rate': np.float64(0.24), 'mean_gain': -2.56, 'p95_min_gain': 2.32, 'max_min_gain': 7.27} 18 s
+False B recyd {'n': 7774, 'draws': 200, 'false_pass_rate': 0.02, 'both_gains_positive_rate': np.float64(0.17), 'mean_gain': -0.74, 'p95_min_gain': 0.25, 'max_min_gain': 1.57} 24 s
+False B rec {'n': 7774, 'draws': 200, 'false_pass_rate': 0.04, 'both_gains_positive_rate': np.float64(0.15), 'mean_gain': -0.99, 'p95_min_gain': 0.4, 'max_min_gain': 1.08} 31 s
+False B rushyd {'n': 3876, 'draws': 200, 'false_pass_rate': 0.08, 'both_gains_positive_rate': np.float64(0.165), 'mean_gain': -1.46, 'p95_min_gain': 0.8, 'max_min_gain': 2.63} 35 s
+False B passyd {'n': 1734, 'draws': 200, 'false_pass_rate': 0.165, 'both_gains_positive_rate': np.float64(0.245), 'mean_gain': -2.19, 'p95_min_gain': 2.82, 'max_min_gain': 10.89} 37 s
+False C recyd {'n': 7774, 'draws': 200, 'false_pass_rate': 0.11, 'both_gains_positive_rate': np.float64(0.31), 'mean_gain': -0.2, 'p95_min_gain': 1.51, 'max_min_gain': 2.88} 44 s
+False C rec {'n': 7774, 'draws': 200, 'false_pass_rate': 0.035, 'both_gains_positive_rate': np.float64(0.22), 'mean_gain': -0.69, 'p95_min_gain': 0.42, 'max_min_gain': 1.21} 52 s
+False C rushyd {'n': 3876, 'draws': 200, 'false_pass_rate': 0.145, 'both_gains_positive_rate': np.float64(0.245), 'mean_gain': -1.24, 'p95_min_gain': 1.47, 'max_min_gain': 4.52} 56 s
+False C passyd {'n': 1734, 'draws': 200, 'false_pass_rate': 0.16, 'both_gains_positive_rate': np.float64(0.23), 'mean_gain': -2.06, 'p95_min_gain': 2.69, 'max_min_gain': 6.88} 59 s
+False D recyd {'n': 7774, 'draws': 200, 'false_pass_rate': 0.065, 'both_gains_positive_rate': np.float64(0.23), 'mean_gain': -0.88, 'p95_min_gain': 0.54, 'max_min_gain': 1.37} 66 s
+False D rec {'n': 7774, 'draws': 200, 'false_pass_rate': 0.05, 'both_gains_positive_rate': np.float64(0.145), 'mean_gain': -1.32, 'p95_min_gain': 0.43, 'max_min_gain': 1.74} 72 s
+False D rushyd {'n': 3876, 'draws': 200, 'false_pass_rate': 0.085, 'both_gains_positive_rate': np.float64(0.18), 'mean_gain': -1.54, 'p95_min_gain': 0.82, 'max_min_gain': 3.82} 76 s
+False D passyd {'n': 1734, 'draws': 200, 'false_pass_rate': 0.135, 'both_gains_positive_rate': np.float64(0.215), 'mean_gain': -2.11, 'p95_min_gain': 2.18, 'max_min_gain': 9.53} 78 s
+False E recyd {'n': 7774, 'draws': 200, 'false_pass_rate': 0.18, 'both_gains_positive_rate': np.float64(0.305), 'mean_gain': -0.21, 'p95_min_gain': 1.83, 'max_min_gain': 4.36} 86 s
+False E rec {'n': 7774, 'draws': 200, 'false_pass_rate': 0.145, 'both_gains_positive_rate': np.float64(0.285), 'mean_gain': -0.4, 'p95_min_gain': 0.83, 'max_min_gain': 5.9} 92 s
+False E rushyd {'n': 3876, 'draws': 200, 'false_pass_rate': 0.15, 'both_gains_positive_rate': np.float64(0.27), 'mean_gain': -0.63, 'p95_min_gain': 1.42, 'max_min_gain': 8.58} 96 s
+False E passyd {'n': 1734, 'draws': 200, 'false_pass_rate': 0.145, 'both_gains_positive_rate': np.float64(0.185), 'mean_gain': -3.26, 'p95_min_gain': 1.47, 'max_min_gain': 4.71} 98 s
+True A recyd {'n': 7774, 'draws': 200, 'false_pass_rate': 0.06, 'both_gains_positive_rate': np.float64(0.23), 'mean_gain': -0.41, 'p95_min_gain': 0.74, 'max_min_gain': 1.71} 105 s
+True A rec {'n': 7774, 'draws': 200, 'false_pass_rate': 0.025, 'both_gains_positive_rate': np.float64(0.16), 'mean_gain': -0.6, 'p95_min_gain': 0.36, 'max_min_gain': 2.19} 115 s
+True A rushyd {'n': 3876, 'draws': 200, 'false_pass_rate': 0.08, 'both_gains_positive_rate': np.float64(0.2), 'mean_gain': -1.2, 'p95_min_gain': 0.66, 'max_min_gain': 2.47} 119 s
+True A passyd {'n': 1734, 'draws': 200, 'false_pass_rate': 0.15, 'both_gains_positive_rate': np.float64(0.22), 'mean_gain': -2.89, 'p95_min_gain': 1.31, 'max_min_gain': 5.95} 122 s
+True B recyd {'n': 7774, 'draws': 200, 'false_pass_rate': 0.015, 'both_gains_positive_rate': np.float64(0.18), 'mean_gain': -0.7, 'p95_min_gain': 0.25, 'max_min_gain': 1.45} 129 s
+True B rec {'n': 7774, 'draws': 200, 'false_pass_rate': 0.015, 'both_gains_positive_rate': np.float64(0.02), 'mean_gain': -0.98, 'p95_min_gain': 0.0, 'max_min_gain': 2.58} 138 s
+True B rushyd {'n': 3876, 'draws': 200, 'false_pass_rate': 0.08, 'both_gains_positive_rate': np.float64(0.2), 'mean_gain': -1.41, 'p95_min_gain': 0.92, 'max_min_gain': 2.72} 143 s
+True B passyd {'n': 1734, 'draws': 200, 'false_pass_rate': 0.13, 'both_gains_positive_rate': np.float64(0.21), 'mean_gain': -2.33, 'p95_min_gain': 2.74, 'max_min_gain': 9.61} 145 s
+True C recyd {'n': 7774, 'draws': 200, 'false_pass_rate': 0.02, 'both_gains_positive_rate': np.float64(0.155), 'mean_gain': -0.61, 'p95_min_gain': 0.23, 'max_min_gain': 0.92} 154 s
+True C rec {'n': 7774, 'draws': 200, 'false_pass_rate': 0.045, 'both_gains_positive_rate': np.float64(0.13), 'mean_gain': -0.85, 'p95_min_gain': 0.38, 'max_min_gain': 1.58} 164 s
+True C rushyd {'n': 3876, 'draws': 200, 'false_pass_rate': 0.09, 'both_gains_positive_rate': np.float64(0.245), 'mean_gain': -1.45, 'p95_min_gain': 1.21, 'max_min_gain': 3.02} 169 s
+True C passyd {'n': 1734, 'draws': 200, 'false_pass_rate': 0.125, 'both_gains_positive_rate': np.float64(0.195), 'mean_gain': -2.43, 'p95_min_gain': 1.27, 'max_min_gain': 6.07} 172 s
+True D recyd {'n': 7774, 'draws': 200, 'false_pass_rate': 0.05, 'both_gains_positive_rate': np.float64(0.23), 'mean_gain': -0.77, 'p95_min_gain': 0.45, 'max_min_gain': 1.49} 180 s
+True D rec {'n': 7774, 'draws': 200, 'false_pass_rate': 0.01, 'both_gains_positive_rate': np.float64(0.035), 'mean_gain': -0.96, 'p95_min_gain': 0.0, 'max_min_gain': 1.71} 190 s
+True D rushyd {'n': 3876, 'draws': 200, 'false_pass_rate': 0.105, 'both_gains_positive_rate': np.float64(0.18), 'mean_gain': -1.43, 'p95_min_gain': 1.16, 'max_min_gain': 5.0} 195 s
+True D passyd {'n': 1734, 'draws': 200, 'false_pass_rate': 0.095, 'both_gains_positive_rate': np.float64(0.165), 'mean_gain': -1.95, 'p95_min_gain': 1.72, 'max_min_gain': 6.55} 197 s
+True E recyd {'n': 7774, 'draws': 200, 'false_pass_rate': 0.14, 'both_gains_positive_rate': np.float64(0.275), 'mean_gain': -0.41, 'p95_min_gain': 1.17, 'max_min_gain': 2.7} 205 s
+True E rec {'n': 7774, 'draws': 200, 'false_pass_rate': 0.005, 'both_gains_positive_rate': np.float64(0.035), 'mean_gain': -0.57, 'p95_min_gain': 0.0, 'max_min_gain': 0.77} 214 s
+True E rushyd {'n': 3876, 'draws': 200, 'false_pass_rate': 0.12, 'both_gains_positive_rate': np.float64(0.25), 'mean_gain': -0.78, 'p95_min_gain': 1.13, 'max_min_gain': 5.42} 219 s
+True E passyd {'n': 1734, 'draws': 200, 'false_pass_rate': 0.09, 'both_gains_positive_rate': np.float64(0.15), 'mean_gain': -3.47, 'p95_min_gain': 0.82, 'max_min_gain': 2.61} 221 s
+{
+ "ndraw": {
+  "A": 200,
+  "B": 200,
+  "C": 200,
+  "D": 200,
+  "E": 200
+ },
+ "by_type_market_calibrated_baseline": {
+  "A_recyd": {
+   "n": 7774,
+   "draws": 200,
+   "false_pass_rate": 0.06,
+   "both_gains_positive_rate": 0.23,
+   "mean_gain": -0.41,
+   "p95_min_gain": 0.74,
+   "max_min_gain": 1.71
+  },
+  "A_rec": {
+   "n": 7774,
+   "draws": 200,
+   "false_pass_rate": 0.025,
+   "both_gains_positive_rate": 0.16,
+   "mean_gain": -0.6,
+   "p95_min_gain": 0.36,
+   "max_min_gain": 2.19
+  },
+  "A_rushyd": {
+   "n": 3876,
+   "draws": 200,
+   "false_pass_rate": 0.08,
+   "both_gains_positive_rate": 0.2,
+   "mean_gain": -1.2,
+   "p95_min_gain": 0.66,
+   "max_min_gain": 2.47
+  },
+  "A_passyd": {
+   "n": 1734,
+   "draws": 200,
+   "false_pass_rate": 0.15,
+   "both_gains_positive_rate": 0.22,
+   "mean_gain": -2.89,
+   "p95_min_gain": 1.31,
+   "max_min_gain": 5.95
+  },
+  "B_recyd": {
+   "n": 7774,
+   "draws": 200,
+   "false_pass_rate": 0.015,
+   "both_gains_positive_rate": 0.18,
+   "mean_gain": -0.7,
+   "p95_min_gain": 0.25,
+   "max_min_gain": 1.45
+  },
+  "B_rec": {
+   "n": 7774,
+   "draws": 200,
+   "false_pass_rate": 0.015,
+   "both_gains_positive_rate": 0.02,
+   "mean_gain": -0.98,
+   "p95_min_gain": 0.0,
+   "max_min_gain": 2.58
+  },
+  "B_rushyd": {
+   "n": 3876,
+   "draws": 200,
+   "false_pass_rate": 0.08,
+   "both_gains_positive_rate": 0.2,
+   "mean_gain": -1.41,
+   "p95_min_gain": 0.92,
+   "max_min_gain": 2.72
+  },
+  "B_passyd": {
+   "n": 1734,
+   "draws": 200,
+   "false_pass_rate": 0.13,
+   "both_gains_positive_rate": 0.21,
+   "mean_gain": -2.33,
+   "p95_min_gain": 2.74,
+   "max_min_gain": 9.61
+  },
+  "C_recyd": {
+   "n": 7774,
+   "draws": 200,
+   "false_pass_rate": 0.02,
+   "both_gains_positive_rate": 0.155,
+   "mean_gain": -0.61,
+   "p95_min_gain": 0.23,
+   "max_min_gain": 0.92
+  },
+  "C_rec": {
+   "n": 7774,
+   "draws": 200,
+   "false_pass_rate": 0.045,
+   "both_gains_positive_rate": 0.13,
+   "mean_gain": -0.85,
+   "p95_min_gain": 0.38,
+   "max_min_gain": 1.58
+  },
+  "C_rushyd": {
+   "n": 3876,
+   "draws": 200,
+   "false_pass_rate": 0.09,
+   "both_gains_positive_rate": 0.245,
+   "mean_gain": -1.45,
+   "p95_min_gain": 1.21,
+   "max_min_gain": 3.02
+  },
+  "C_passyd": {
+   "n": 1734,
+   "draws": 200,
+   "false_pass_rate": 0.125,
+   "both_gains_positive_rate": 0.195,
+   "mean_gain": -2.43,
+   "p95_min_gain": 1.27,
+   "max_min_gain": 6.07
+  },
+  "D_recyd": {
+   "n": 7774,
+   "draws": 200,
+   "false_pass_rate": 0.05,
+   "both_gains_positive_rate": 0.23,
+   "mean_gain": -0.77,
+   "p95_min_gain": 0.45,
+   "max_min_gain": 1.49
+  },
+  "D_rec": {
+   "n": 7774,
+   "draws": 200,
+   "false_pass_rate": 0.01,
+   "both_gains_positive_rate": 0.035,
+   "mean_gain": -0.96,
+   "p95_min_gain": 0.0,
+   "max_min_gain": 1.71
+  },
+  "D_rushyd": {
+   "n": 3876,
+   "draws": 200,
+   "false_pass_rate": 0.105,
+   "both_gains_positive_rate": 0.18,
+   "mean_gain": -1.43,
+   "p95_min_gain": 1.16,
+   "max_min_gain": 5.0
+  },
+  "D_passyd": {
+   "n": 1734,
+   "draws": 200,
+   "false_pass_rate": 0.095,
+   "both_gains_positive_rate": 0.165,
+   "mean_gain": -1.95,
+   "p95_min_gain": 1.72,
+   "max_min_gain": 6.55
+  },
+  "E_recyd": {
+   "n": 7774,
+   "draws": 200,
+   "false_pass_rate": 0.14,
+   "both_gains_positive_rate": 0.275,
+   "mean_gain": -0.41,
+   "p95_min_gain": 1.17,
+   "max_min_gain": 2.7
+  },
+  "E_rec": {
+   "n": 7774,
+   "draws": 200,
+   "false_pass_rate": 0.005,
+   "both_gains_positive_rate": 0.035,
+   "mean_gain": -0.57,
+   "p95_min_gain": 0.0,
+   "max_min_gain": 0.77
+  },
+  "E_rushyd": {
+   "n": 3876,
+   "draws": 200,
+   "false_pass_rate": 0.12,
+   "both_gains_positive_rate": 0.25,
+   "mean_gain": -0.78,
+   "p95_min_gain": 1.13,
+   "max_min_gain": 5.42
+  },
+  "E_passyd": {
+   "n": 1734,
+   "draws": 200,
+   "false_pass_rate": 0.09,
+   "both_gains_positive_rate": 0.15,
+   "mean_gain": -3.47,
+   "p95_min_gain": 0.82,
+   "max_min_gain": 2.61
+  }
+ },
+ "false_pass_rate_A_avg": 0.1225,
+ "false_pass_rate_A_avg_calibrated_baseline": 0.0787,
+ "false_pass_rate_B_avg": 0.0763,
+ "false_pass_rate_B_avg_calibrated_baseline": 0.06,
+ "false_pass_rate_C_avg": 0.1125,
+ "false_pass_rate_C_avg_calibrated_baseline": 0.07,
+ "false_pass_rate_D_avg": 0.0838,
+ "false_pass_rate_D_avg_calibrated_baseline": 0.065,
+ "false_pass_rate_E_avg": 0.155,
+ "false_pass_rate_E_avg_calibrated_baseline": 0.0887,
+ "null_min_gain_quantiles": {
+  "recyd": {
+   "p90": 0.54,
+   "p95": 1.21,
+   "p99": 2.45,
+   "n": 1000
+  },
+  "rec": {
+   "p90": 0.3,
+   "p95": 0.57,
+   "p99": 1.08,
+   "n": 1000
+  },
+  "rushyd": {
+   "p90": 0.68,
+   "p95": 1.32,
+   "p99": 3.27,
+   "n": 1000
+  },
+  "passyd": {
+   "p90": 1.11,
+   "p95": 2.46,
+   "p99": 4.71,
+   "n": 1000
+  }
+ },
+ "expected_false_stage1_passes_range": [
+  12.4,
+  25.3
+ ],
+ "implied_false_discovery_share_range": [
+  0.366,
+  0.743
+ ],
+ "historical_passes_vs_null": [
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Target-share trend (last 3 vs season)",
+   "market": "recyd",
+   "min_gain": 0.59,
+   "null_tail_share": 0.093,
+   "grade": "within null 95%"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Snap-share trend (last 2 vs season)",
+   "market": "recyd",
+   "min_gain": 12.85,
+   "null_tail_share": 0.0,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Snap-share trend (last 2 vs season)",
+   "market": "rec",
+   "min_gain": 5.93,
+   "null_tail_share": 0.0,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Snap-share trend (last 2 vs season)",
+   "market": "rushyd",
+   "min_gain": 24.64,
+   "null_tail_share": 0.0,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Vacated targets (teammates out)",
+   "market": "recyd",
+   "min_gain": 10.73,
+   "null_tail_share": 0.0,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Vacated targets (teammates out)",
+   "market": "rec",
+   "min_gain": 5.76,
+   "null_tail_share": 0.001,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "NGS stacked boxes faced (8+)",
+   "market": "rushyd",
+   "min_gain": 2.47,
+   "null_tail_share": 0.017,
+   "grade": "above null p95"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Opponent pass rate over expected faced (funnel)",
+   "market": "recyd",
+   "min_gain": 0.55,
+   "null_tail_share": 0.098,
+   "grade": "within null 95%"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Opponent pressure rate",
+   "market": "passyd",
+   "min_gain": 16.61,
+   "null_tail_share": 0.0,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Opponent man coverage x receiver separation",
+   "market": "recyd",
+   "min_gain": 0.59,
+   "null_tail_share": 0.093,
+   "grade": "within null 95%"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Team play-action rate (FTN)",
+   "market": "passyd",
+   "min_gain": 5.39,
+   "null_tail_share": 0.006,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Opponent blitz rate (FTN)",
+   "market": "passyd",
+   "min_gain": 7.47,
+   "null_tail_share": 0.003,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Short week (5 or fewer days rest)",
+   "market": "passyd",
+   "min_gain": 4.37,
+   "null_tail_share": 0.014,
+   "grade": "above null p95"
+  },
+  {
+   "file": "nfl_results_batch1.json",
+   "idea": "Hot hand: last 3 vs season (rushing)",
+   "market": "rushyd",
+   "min_gain": 5.31,
+   "null_tail_share": 0.002,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_batch2.json",
+   "idea": "QB change (new starter vs last game)",
+   "market": "passyd",
+   "min_gain": 6.65,
+   "null_tail_share": 0.005,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_batch2.json",
+   "idea": "Indoor game",
+   "market": "passyd",
+   "min_gain": 4.24,
+   "null_tail_share": 0.014,
+   "grade": "above null p95"
+  },
+  {
+   "file": "nfl_results_batch2.json",
+   "idea": "Indoor game",
+   "market": "recyd",
+   "min_gain": 1.81,
+   "null_tail_share": 0.024,
+   "grade": "above null p95"
+  },
+  {
+   "file": "nfl_results_batch2.json",
+   "idea": "Prime time (7 PM+ kickoff)",
+   "market": "rushyd",
+   "min_gain": 2.39,
+   "null_tail_share": 0.02,
+   "grade": "above null p95"
+  },
+  {
+   "file": "nfl_results_batch3.json",
+   "idea": "Opponent defensive backs out (injury report)",
+   "market": "rec",
+   "min_gain": 0.55,
+   "null_tail_share": 0.054,
+   "grade": "within null 95%"
+  },
+  {
+   "file": "nfl_results_batch3.json",
+   "idea": "QB's top targets out (vacated targets)",
+   "market": "passyd",
+   "min_gain": 1.89,
+   "null_tail_share": 0.071,
+   "grade": "within null 95%"
+  },
+  {
+   "file": "nfl_results_batch4.json",
+   "idea": "Receiver drop rate so far (FTN)",
+   "market": "rec",
+   "min_gain": 0.69,
+   "null_tail_share": 0.037,
+   "grade": "above null p95"
+  },
+  {
+   "file": "nfl_results_batch4.json",
+   "idea": "Receiver drop rate so far (FTN)",
+   "market": "recyd",
+   "min_gain": 0.58,
+   "null_tail_share": 0.094,
+   "grade": "within null 95%"
+  },
+  {
+   "file": "nfl_results_batch5.json",
+   "idea": "Vacated carries (backfield teammates out)",
+   "market": "rushyd",
+   "min_gain": 12.11,
+   "null_tail_share": 0.0,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_batch6.json",
+   "idea": "Team no-huddle rate (FTN)",
+   "market": "passyd",
+   "min_gain": 2.78,
+   "null_tail_share": 0.038,
+   "grade": "above null p95"
+  },
+  {
+   "file": "nfl_results_batch6.json",
+   "idea": "Team RPO rate (FTN)",
+   "market": "passyd",
+   "min_gain": 3.4,
+   "null_tail_share": 0.028,
+   "grade": "above null p95"
+  },
+  {
+   "file": "nfl_results_batch6.json",
+   "idea": "Opponent pass rushers per dropback (FTN)",
+   "market": "passyd",
+   "min_gain": 3.6,
+   "null_tail_share": 0.024,
+   "grade": "above null p95"
+  },
+  {
+   "file": "nfl_results_proxy.json",
+   "idea": "Opponent pressure, play-by-play proxy (QB hits + sacks)",
+   "market": "passyd",
+   "min_gain": 0.76,
+   "null_tail_share": 0.125,
+   "grade": "within null 95%"
+  },
+  {
+   "file": "nfl_results_round2.json",
+   "idea": "Own injury tag: Questionable but active",
+   "market": "rushyd",
+   "min_gain": 1.1,
+   "null_tail_share": 0.06,
+   "grade": "within null 95%"
+  },
+  {
+   "file": "nfl_results_round2.json",
+   "idea": "Own practice: limited (latest report)",
+   "market": "passyd",
+   "min_gain": 0.63,
+   "null_tail_share": 0.137,
+   "grade": "within null 95%"
+  },
+  {
+   "file": "nfl_results_round2.json",
+   "idea": "Head referee's plays per game",
+   "market": "recyd",
+   "min_gain": 2.69,
+   "null_tail_share": 0.009,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_round2.json",
+   "idea": "Head referee's plays per game",
+   "market": "rec",
+   "min_gain": 0.94,
+   "null_tail_share": 0.018,
+   "grade": "above null p95"
+  },
+  {
+   "file": "nfl_results_round2.json",
+   "idea": "Coming off a bye",
+   "market": "rushyd",
+   "min_gain": 4.28,
+   "null_tail_share": 0.003,
+   "grade": "above null p99"
+  },
+  {
+   "file": "nfl_results_round2.json",
+   "idea": "Opponent coming off a bye",
+   "market": "rushyd",
+   "min_gain": 1.93,
+   "null_tail_share": 0.029,
+   "grade": "above null p95"
+  }
+ ],
+ "historical_passes_vs_null_counts": {
+  "above null p99": 13,
+  "above null p95": 11,
+  "within null 95%": 9
+ }
+}

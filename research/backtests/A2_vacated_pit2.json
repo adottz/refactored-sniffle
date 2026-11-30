@@ -1,0 +1,131 @@
+{
+ "hindsight_vacated_regulars_2022_2025": {
+  "carries": {
+   "not listed, roster RES": 331,
+   "Out": 158,
+   "Questionable": 75,
+   "not listed, roster INA": 57,
+   "played_no_stat": 57,
+   "not listed, roster DEV": 53,
+   "not listed, roster ACT": 49,
+   "Doubtful": 33,
+   "not listed, roster not on roster": 17,
+   "not listed, roster CUT": 9
+  },
+  "targets": {
+   "not listed, roster RES": 475,
+   "Out": 377,
+   "played_no_stat": 188,
+   "Questionable": 132,
+   "Doubtful": 54,
+   "not listed, roster INA": 43,
+   "not listed, roster ACT": 25,
+   "not listed, roster not on roster": 12,
+   "not listed, roster DEV": 7,
+   "not listed, roster CUT": 2
+  }
+ },
+ "alone": [
+  {
+   "idea": "vacated targets: hindsight (no stats row)",
+   "market": "recyd",
+   "gain_a": 10.83,
+   "gain_b": 10.73,
+   "b_a": 0.47,
+   "b_b": 0.446,
+   "n": 7774,
+   "passes": true
+  },
+  {
+   "idea": "vacated targets: hindsight (no stats row)",
+   "market": "rec",
+   "gain_a": 8.3,
+   "gain_b": 5.76,
+   "b_a": 0.301,
+   "b_b": 0.431,
+   "n": 7774,
+   "passes": true
+  },
+  {
+   "idea": "vacated targets: no offensive snap (inactives time)",
+   "market": "recyd",
+   "gain_a": 10.74,
+   "gain_b": 9.33,
+   "b_a": 0.464,
+   "b_b": 0.473,
+   "n": 7774,
+   "passes": true
+  },
+  {
+   "idea": "vacated targets: no offensive snap (inactives time)",
+   "market": "rec",
+   "gain_a": 10.2,
+   "gain_b": 6.31,
+   "b_a": 0.461,
+   "b_b": 0.433,
+   "n": 7774,
+   "passes": true
+  },
+  {
+   "idea": "vacated targets: Friday: Out/Doubtful + reserve/off roster",
+   "market": "recyd",
+   "gain_a": 12.62,
+   "gain_b": 6.08,
+   "b_a": 0.445,
+   "b_b": 0.582,
+   "n": 7774,
+   "passes": true
+  },
+  {
+   "idea": "vacated targets: Friday: Out/Doubtful + reserve/off roster",
+   "market": "rec",
+   "gain_a": 11.2,
+   "gain_b": 6.45,
+   "b_a": 0.441,
+   "b_b": 0.456,
+   "n": 7774,
+   "passes": true
+  },
+  {
+   "idea": "vacated carries: hindsight (no stats row)",
+   "market": "rushyd",
+   "gain_a": 12.11,
+   "gain_b": 12.47,
+   "b_a": 0.366,
+   "b_b": 0.381,
+   "n": 3876,
+   "passes": true
+  },
+  {
+   "idea": "vacated carries: no offensive snap (inactives time)",
+   "market": "rushyd",
+   "gain_a": 11.62,
+   "gain_b": 10.1,
+   "b_a": 0.348,
+   "b_b": 0.388,
+   "n": 3876,
+   "passes": true
+  },
+  {
+   "idea": "vacated carries: Friday: Out/Doubtful + reserve/off roster",
+   "market": "rushyd",
+   "gain_a": 7.95,
+   "gain_b": 8.65,
+   "b_a": 0.377,
+   "b_b": 0.357,
+   "n": 3876,
+   "passes": true
+  }
+ ],
+ "active_rows": {
+  "recyd:f_vt_hind": 3258,
+  "rec:f_vt_hind": 3258,
+  "recyd:f_vt_nos": 2870,
+  "rec:f_vt_nos": 2870,
+  "recyd:f_vt_frip": 2434,
+  "rec:f_vt_frip": 2434,
+  "rushyd:f_vc_hind": 1087,
+  "rushyd:f_vc_nos": 1021,
+  "rushyd:f_vc_frip": 823
+ }
+}

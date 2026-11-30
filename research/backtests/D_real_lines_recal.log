@@ -1,0 +1,482 @@
+{
+ "n_rows": {
+  "close26": 954,
+  "fd25": 317,
+  "mid26": 511
+ },
+ "by_sample": {
+  "close26": {
+   "n": 954,
+   "games": 32,
+   "over_rate": 0.451,
+   "brier_market": 0.2485,
+   "logloss_market": 0.6901,
+   "brier_raw": 0.2615,
+   "logloss_raw": 0.7269,
+   "brier_raw_minus_market_ci95": [
+    0.0001,
+    0.0262
+   ],
+   "brier_platt_si": 0.2615,
+   "logloss_platt_si": 0.7267,
+   "brier_platt_si_minus_market_ci95": [
+    0.0005,
+    0.026
+   ],
+   "brier_platt_si_minus_raw_ci95": [
+    -0.0013,
+    0.0013
+   ],
+   "brier_pit": 0.2622,
+   "logloss_pit": 0.728,
+   "brier_pit_minus_market_ci95": [
+    0.001,
+    0.0266
+   ],
+   "brier_pit_minus_raw_ci95": [
+    -0.0007,
+    0.002
+   ],
+   "brier_platt_l50": 0.2618,
+   "logloss_platt_l50": 0.7277,
+   "brier_platt_l50_minus_market_ci95": [
+    0.0008,
+    0.0261
+   ],
+   "brier_platt_l50_minus_raw_ci95": [
+    -0.0016,
+    0.0021
+   ],
+   "by_market": {
+    "rec": {
+     "n": 473,
+     "over_rate": 0.446,
+     "brier_market": 0.2484,
+     "brier_raw": 0.2597,
+     "brier_platt_si": 0.2609,
+     "brier_pit": 0.2608,
+     "brier_platt_l50": 0.2637,
+     "mean_raw": 0.429,
+     "mean_market": 0.499,
+     "line_minus_engine_median": 0.5
+    },
+    "recyd": {
+     "n": 481,
+     "over_rate": 0.455,
+     "brier_market": 0.2486,
+     "brier_raw": 0.2633,
+     "brier_platt_si": 0.2622,
+     "brier_pit": 0.2634,
+     "brier_platt_l50": 0.26,
+     "mean_raw": 0.431,
+     "mean_market": 0.492,
+     "line_minus_engine_median": 3.12
+    }
+   },
+   "encompassing_logit": {
+    "a_market": 0.674,
+    "b_engine": 0.126,
+    "b_engine_ci95": [
+     -0.1276,
+     0.4298
+    ]
+   },
+   "encompassing_logit_with_intercept": {
+    "a_market": 0.695,
+    "b_engine": 0.013,
+    "intercept": -0.182,
+    "b_engine_ci95": [
+     -0.2785,
+     0.324
+    ]
+   },
+   "encompassing_engine_below_market": {
+    "n": 701,
+    "a_market": 0.606,
+    "b_engine": 0.213,
+    "b_engine_ci95": [
+     -0.0521,
+     0.5101
+    ],
+    "engine_side_hit": 0.551
+   },
+   "encompassing_engine_above_market": {
+    "n": 253,
+    "a_market": 0.767,
+    "b_engine": -0.214,
+    "b_engine_ci95": [
+     -0.7352,
+     0.4338
+    ],
+    "engine_side_hit": 0.455
+   },
+   "fixed_w_logodds_blend_brier": {
+    "0.0": 0.2485,
+    "0.1": 0.2481,
+    "0.2": 0.2481,
+    "0.3": 0.2487,
+    "0.5": 0.2509,
+    "1.0": 0.2615
+   },
+   "power": {
+    "sd_paired_diff": 0.1451,
+    "rows_per_game": 29.8,
+    "design_effect": 2.11,
+    "rows_needed_delta_0.002": 86971,
+    "rows_needed_delta_0.005": 13916,
+    "rows_needed_delta_0.01": 3479
+   },
+   "logodds_blend_leave_one_week_out": {
+    "folds": [
+     {
+      "test_week": 2,
+      "w": 0.044,
+      "n": 460,
+      "brier_blend": 0.2501,
+      "brier_market": 0.2506
+     },
+     {
+      "test_week": 3,
+      "w": 0.229,
+      "n": 494,
+      "brier_blend": 0.2474,
+      "brier_market": 0.2466
+     }
+    ],
+    "mean_w": 0.137,
+    "n_weighted_brier_blend": 0.2487,
+    "n_weighted_brier_market": 0.2485
+   }
+  },
+  "fd25": {
+   "n": 317,
+   "games": 12,
+   "over_rate": 0.492,
+   "brier_market": 0.2472,
+   "logloss_market": 0.6875,
+   "brier_raw": 0.2467,
+   "logloss_raw": 0.6876,
+   "brier_raw_minus_market_ci95": [
+    -0.0125,
+    0.0114
+   ],
+   "brier_platt_si": 0.2438,
+   "logloss_platt_si": 0.6811,
+   "brier_platt_si_minus_market_ci95": [
+    -0.0138,
+    0.007
+   ],
+   "brier_platt_si_minus_raw_ci95": [
+    -0.0085,
+    0.0022
+   ],
+   "brier_pit": 0.2457,
+   "logloss_pit": 0.6852,
+   "brier_pit_minus_market_ci95": [
+    -0.0126,
+    0.0088
+   ],
+   "brier_pit_minus_raw_ci95": [
+    -0.0066,
+    0.0038
+   ],
+   "brier_platt_l50": 0.2448,
+   "logloss_platt_l50": 0.6831,
+   "brier_platt_l50_minus_market_ci95": [
+    -0.0129,
+    0.0073
+   ],
+   "brier_platt_l50_minus_raw_ci95": [
+    -0.0074,
+    0.0031
+   ],
+   "by_market": {
+    "passyd": {
+     "n": 22,
+     "over_rate": 0.636,
+     "brier_market": 0.25,
+     "brier_raw": 0.2622,
+     "brier_platt_si": 0.2531,
+     "brier_pit": 0.2623,
+     "brier_platt_l50": 0.256,
+     "mean_raw": 0.486,
+     "mean_market": 0.5,
+     "line_minus_engine_median": 2.21
+    },
+    "rec": {
+     "n": 119,
+     "over_rate": 0.496,
+     "brier_market": 0.243,
+     "brier_raw": 0.2381,
+     "brier_platt_si": 0.2362,
+     "brier_pit": 0.236,
+     "brier_platt_l50": 0.2362,
+     "mean_raw": 0.441,
+     "mean_market": 0.487,
+     "line_minus_engine_median": 0.5
+    },
+    "recyd": {
+     "n": 121,
+     "over_rate": 0.512,
+     "brier_market": 0.2497,
+     "brier_raw": 0.2542,
+     "brier_platt_si": 0.2518,
+     "brier_pit": 0.2523,
+     "brier_platt_l50": 0.2506,
+     "mean_raw": 0.46,
+     "mean_market": 0.5,
+     "line_minus_engine_median": 2.39
+    },
+    "rushyd_QB": {
+     "n": 18,
+     "over_rate": 0.389,
+     "brier_market": 0.2508,
+     "brier_raw": 0.2206,
+     "brier_platt_si": 0.2235,
+     "brier_pit": 0.222,
+     "brier_platt_l50": 0.2265,
+     "mean_raw": 0.445,
+     "mean_market": 0.502,
+     "line_minus_engine_median": 1.28
+    },
+    "rushyd_RB": {
+     "n": 37,
+     "over_rate": 0.378,
+     "brier_market": 0.2491,
+     "brier_raw": 0.2536,
+     "brier_platt_si": 0.2463,
+     "brier_pit": 0.2566,
+     "brier_platt_l50": 0.2558,
+     "mean_raw": 0.441,
+     "mean_market": 0.499,
+     "line_minus_engine_median": 4.64
+    }
+   },
+   "encompassing_logit": {
+    "a_market": 1.088,
+    "b_engine": 0.489,
+    "b_engine_ci95": [
+     0.0607,
+     0.9457
+    ]
+   },
+   "encompassing_logit_with_intercept": {
+    "a_market": 1.11,
+    "b_engine": 0.564,
+    "intercept": 0.107,
+    "b_engine_ci95": [
+     0.1154,
+     1.0025
+    ]
+   },
+   "encompassing_engine_below_market": {
+    "n": 207,
+    "a_market": 0.431,
+    "b_engine": 0.391,
+    "b_engine_ci95": [
+     -0.1233,
+     0.9885
+    ],
+    "engine_side_hit": 0.527
+   },
+   "encompassing_engine_above_market": {
+    "n": 110,
+    "a_market": 2.404,
+    "b_engine": 1.17,
+    "b_engine_ci95": [
+     -0.0737,
+     2.2525
+    ],
+    "engine_side_hit": 0.527
+   },
+   "fixed_w_logodds_blend_brier": {
+    "0.0": 0.2472,
+    "0.1": 0.2457,
+    "0.2": 0.2446,
+    "0.3": 0.2438,
+    "0.5": 0.2434,
+    "1.0": 0.2467
+   },
+   "power": {
+    "sd_paired_diff": 0.1139,
+    "rows_per_game": 26.4,
+    "design_effect": 1.0,
+    "rows_needed_delta_0.002": 25448,
+    "rows_needed_delta_0.005": 4072,
+    "rows_needed_delta_0.01": 1018
+   }
+  },
+  "mid26": {
+   "n": 511,
+   "games": 37,
+   "over_rate": 0.476,
+   "brier_market": 0.247,
+   "logloss_market": 0.687,
+   "brier_raw": 0.251,
+   "logloss_raw": 0.6951,
+   "brier_raw_minus_market_ci95": [
+    -0.0069,
+    0.0156
+   ],
+   "brier_platt_si": 0.2501,
+   "logloss_platt_si": 0.6929,
+   "brier_platt_si_minus_market_ci95": [
+    -0.0072,
+    0.0138
+   ],
+   "brier_platt_si_minus_raw_ci95": [
+    -0.0031,
+    0.0011
+   ],
+   "brier_pit": 0.2505,
+   "logloss_pit": 0.6939,
+   "brier_pit_minus_market_ci95": [
+    -0.0069,
+    0.0143
+   ],
+   "brier_pit_minus_raw_ci95": [
+    -0.0028,
+    0.0018
+   ],
+   "brier_platt_l50": 0.2498,
+   "logloss_platt_l50": 0.6924,
+   "brier_platt_l50_minus_market_ci95": [
+    -0.0076,
+    0.0137
+   ],
+   "brier_platt_l50_minus_raw_ci95": [
+    -0.0039,
+    0.0015
+   ],
+   "by_market": {
+    "rec": {
+     "n": 254,
+     "over_rate": 0.492,
+     "brier_market": 0.2433,
+     "brier_raw": 0.2478,
+     "brier_platt_si": 0.2462,
+     "brier_pit": 0.2463,
+     "brier_platt_l50": 0.2467,
+     "mean_raw": 0.433,
+     "mean_market": 0.493,
+     "line_minus_engine_median": 0.5
+    },
+    "recyd": {
+     "n": 257,
+     "over_rate": 0.459,
+     "brier_market": 0.2506,
+     "brier_raw": 0.2542,
+     "brier_platt_si": 0.2538,
+     "brier_pit": 0.2547,
+     "brier_platt_l50": 0.2529,
+     "mean_raw": 0.448,
+     "mean_market": 0.5,
+     "line_minus_engine_median": 3.65
+    }
+   },
+   "encompassing_logit": {
+    "a_market": 0.945,
+    "b_engine": 0.332,
+    "b_engine_ci95": [
+     -0.0742,
+     0.7819
+    ]
+   },
+   "encompassing_logit_with_intercept": {
+    "a_market": 0.947,
+    "b_engine": 0.327,
+    "intercept": -0.004,
+    "b_engine_ci95": [
+     -0.1298,
+     0.8626
+    ]
+   },
+   "encompassing_engine_below_market": {
+    "n": 381,
+    "a_market": 1.291,
+    "b_engine": 0.327,
+    "b_engine_ci95": [
+     -0.1841,
+     0.9048
+    ],
+    "engine_side_hit": 0.543
+   },
+   "encompassing_engine_above_market": {
+    "n": 130,
+    "a_market": 0.071,
+    "b_engine": 0.205,
+    "b_engine_ci95": [
+     -1.3613,
+     1.6925
+    ],
+    "engine_side_hit": 0.531
+   },
+   "fixed_w_logodds_blend_brier": {
+    "0.0": 0.247,
+    "0.1": 0.2462,
+    "0.2": 0.2458,
+    "0.3": 0.2456,
+    "0.5": 0.2461,
+    "1.0": 0.251
+   },
+   "power": {
+    "sd_paired_diff": 0.1034,
+    "rows_per_game": 13.8,
+    "design_effect": 3.16,
+    "rows_needed_delta_0.002": 66253,
+    "rows_needed_delta_0.005": 10601,
+    "rows_needed_delta_0.01": 2651
+   },
+   "logodds_blend_leave_one_week_out": {
+    "folds": [
+     {
+      "test_week": 2,
+      "w": 0.466,
+      "n": 151,
+      "brier_blend": 0.2539,
+      "brier_market": 0.2507
+     },
+     {
+      "test_week": 5,
+      "w": 0.401,
+      "n": 168,
+      "brier_blend": 0.2467,
+      "brier_market": 0.2453
+     },
+     {
+      "test_week": 6,
+      "w": 0.285,
+      "n": 48,
+      "brier_blend": 0.2512,
+      "brier_market": 0.2541
+     },
+     {
+      "test_week": 7,
+      "w": 0.162,
+      "n": 88,
+      "brier_blend": 0.2408,
+      "brier_market": 0.245
+     },
+     {
+      "test_week": 9,
+      "w": 0.325,
+      "n": 30,
+      "brier_blend": 0.2291,
+      "brier_market": 0.2314
+     },
+     {
+      "test_week": 11,
+      "w": 0.291,
+      "n": 26,
+      "brier_blend": 0.2415,
+      "brier_market": 0.2477
+     }
+    ],
+    "mean_w": 0.322,
+    "n_weighted_brier_blend": 0.2469,
+    "n_weighted_brier_market": 0.247
+   }
+  }
+ }
+}
+exit 0

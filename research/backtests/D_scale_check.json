@@ -1,0 +1,274 @@
+{
+ "passyd": {
+  "group": {
+   "directions": [
+    {
+     "s": {
+      "0": 0.8975403065361045
+     },
+     "crps_gain_x1e4_rel": 55.2,
+     "brier_gain_line_x1e4": -3.6,
+     "brier_gain_L25_x1e4": -0.6,
+     "brier_gain_L50_x1e4": -5.8,
+     "brier_gain_L75_x1e4": 7.5
+    },
+    {
+     "s": {
+      "0": 0.8483886432321054
+     },
+     "crps_gain_x1e4_rel": 22.8,
+     "brier_gain_line_x1e4": -9.5,
+     "brier_gain_L25_x1e4": -0.4,
+     "brier_gain_L50_x1e4": -10.8,
+     "brier_gain_L75_x1e4": -4.7
+    }
+   ],
+   "passes": {
+    "crps_gain_x1e4_rel": true,
+    "brier_gain_line_x1e4": false,
+    "brier_gain_L25_x1e4": false,
+    "brier_gain_L50_x1e4": false,
+    "brier_gain_L75_x1e4": false
+   }
+  },
+  "tercile": {
+   "directions": [
+    {
+     "s": {
+      "0": 1.0298207481151318,
+      "1": 0.9130188914877936,
+      "2": 0.7891345805322147
+     },
+     "crps_gain_x1e4_rel": 77.2,
+     "brier_gain_line_x1e4": 1.2,
+     "brier_gain_L25_x1e4": 1.9,
+     "brier_gain_L50_x1e4": -4.7,
+     "brier_gain_L75_x1e4": 10.4
+    },
+    {
+     "s": {
+      "0": 0.992167673442584,
+      "1": 0.826708117005321,
+      "2": 0.7710331268155346
+     },
+     "crps_gain_x1e4_rel": 49.9,
+     "brier_gain_line_x1e4": -6.5,
+     "brier_gain_L25_x1e4": 1.2,
+     "brier_gain_L50_x1e4": -2.8,
+     "brier_gain_L75_x1e4": 1.7
+    }
+   ],
+   "passes": {
+    "crps_gain_x1e4_rel": true,
+    "brier_gain_line_x1e4": false,
+    "brier_gain_L25_x1e4": true,
+    "brier_gain_L50_x1e4": false,
+    "brier_gain_L75_x1e4": true
+   }
+  }
+ },
+ "recyd": {
+  "group": {
+   "directions": [
+    {
+     "s": {
+      "0": 0.9999995920924669
+     },
+     "crps_gain_x1e4_rel": -0.0,
+     "brier_gain_line_x1e4": -0.0,
+     "brier_gain_L25_x1e4": 0.0,
+     "brier_gain_L50_x1e4": -0.0,
+     "brier_gain_L75_x1e4": -0.0
+    },
+    {
+     "s": {
+      "0": 0.9999973061212928
+     },
+     "crps_gain_x1e4_rel": -0.0,
+     "brier_gain_line_x1e4": -0.0,
+     "brier_gain_L25_x1e4": 0.0,
+     "brier_gain_L50_x1e4": -0.0,
+     "brier_gain_L75_x1e4": -0.0
+    }
+   ],
+   "passes": {
+    "crps_gain_x1e4_rel": false,
+    "brier_gain_line_x1e4": false,
+    "brier_gain_L25_x1e4": false,
+    "brier_gain_L50_x1e4": false,
+    "brier_gain_L75_x1e4": false
+   }
+  },
+  "tercile": {
+   "directions": [
+    {
+     "s": {
+      "0": 0.9999989592119602,
+      "1": 1.0267437062342317,
+      "2": 1.0009130577172347
+     },
+     "crps_gain_x1e4_rel": -1.1,
+     "brier_gain_line_x1e4": 0.3,
+     "brier_gain_L25_x1e4": -0.3,
+     "brier_gain_L50_x1e4": 0.3,
+     "brier_gain_L75_x1e4": 0.8
+    },
+    {
+     "s": {
+      "0": 0.9999992437166128,
+      "1": 1.0000001852252984,
+      "2": 0.9624967263258682
+     },
+     "crps_gain_x1e4_rel": -2.8,
+     "brier_gain_line_x1e4": -1.0,
+     "brier_gain_L25_x1e4": 0.7,
+     "brier_gain_L50_x1e4": -1.5,
+     "brier_gain_L75_x1e4": -1.7
+    }
+   ],
+   "passes": {
+    "crps_gain_x1e4_rel": false,
+    "brier_gain_line_x1e4": false,
+    "brier_gain_L25_x1e4": false,
+    "brier_gain_L50_x1e4": false,
+    "brier_gain_L75_x1e4": false
+   }
+  }
+ },
+ "rushyd_QB": {
+  "group": {
+   "directions": [
+    {
+     "s": {
+      "0": 1.1249963512164138
+     },
+     "crps_gain_x1e4_rel": 6.5,
+     "brier_gain_line_x1e4": 6.2,
+     "brier_gain_L25_x1e4": 3.6,
+     "brier_gain_L50_x1e4": 6.7,
+     "brier_gain_L75_x1e4": -0.0
+    },
+    {
+     "s": {
+      "0": 1.0726963231471938
+     },
+     "crps_gain_x1e4_rel": 31.9,
+     "brier_gain_line_x1e4": 8.0,
+     "brier_gain_L25_x1e4": 17.0,
+     "brier_gain_L50_x1e4": 12.2,
+     "brier_gain_L75_x1e4": 9.3
+    }
+   ],
+   "passes": {
+    "crps_gain_x1e4_rel": true,
+    "brier_gain_line_x1e4": true,
+    "brier_gain_L25_x1e4": true,
+    "brier_gain_L50_x1e4": true,
+    "brier_gain_L75_x1e4": false
+   }
+  },
+  "tercile": {
+   "directions": [
+    {
+     "s": {
+      "0": 1.2261113220925093,
+      "1": 1.153995547476429,
+      "2": 1.0508241675568104
+     },
+     "crps_gain_x1e4_rel": 22.2,
+     "brier_gain_line_x1e4": 6.5,
+     "brier_gain_L25_x1e4": 1.1,
+     "brier_gain_L50_x1e4": 5.2,
+     "brier_gain_L75_x1e4": -3.3
+    },
+    {
+     "s": {
+      "0": 1.2059084581397945,
+      "1": 1.0966207472582126,
+      "2": 0.9873588839281592
+     },
+     "crps_gain_x1e4_rel": 43.0,
+     "brier_gain_line_x1e4": 9.1,
+     "brier_gain_L25_x1e4": 34.5,
+     "brier_gain_L50_x1e4": 25.6,
+     "brier_gain_L75_x1e4": 2.4
+    }
+   ],
+   "passes": {
+    "crps_gain_x1e4_rel": true,
+    "brier_gain_line_x1e4": true,
+    "brier_gain_L25_x1e4": true,
+    "brier_gain_L50_x1e4": true,
+    "brier_gain_L75_x1e4": false
+   }
+  }
+ },
+ "rushyd_RB": {
+  "group": {
+   "directions": [
+    {
+     "s": {
+      "0": 0.8603607938307916
+     },
+     "crps_gain_x1e4_rel": -63.7,
+     "brier_gain_line_x1e4": -19.4,
+     "brier_gain_L25_x1e4": -10.2,
+     "brier_gain_L50_x1e4": -5.3,
+     "brier_gain_L75_x1e4": -10.4
+    },
+    {
+     "s": {
+      "0": 1.0024767549002696
+     },
+     "crps_gain_x1e4_rel": -2.2,
+     "brier_gain_line_x1e4": 0.1,
+     "brier_gain_L25_x1e4": -0.2,
+     "brier_gain_L50_x1e4": -0.1,
+     "brier_gain_L75_x1e4": -0.3
+    }
+   ],
+   "passes": {
+    "crps_gain_x1e4_rel": false,
+    "brier_gain_line_x1e4": false,
+    "brier_gain_L25_x1e4": false,
+    "brier_gain_L50_x1e4": false,
+    "brier_gain_L75_x1e4": false
+   }
+  },
+  "tercile": {
+   "directions": [
+    {
+     "s": {
+      "0": 1.0000024114459996,
+      "1": 0.9277475472809948,
+      "2": 0.7255786408061544
+     },
+     "crps_gain_x1e4_rel": -125.7,
+     "brier_gain_line_x1e4": -24.1,
+     "brier_gain_L25_x1e4": -15.6,
+     "brier_gain_L50_x1e4": -13.6,
+     "brier_gain_L75_x1e4": -22.5
+    },
+    {
+     "s": {
+      "0": 0.9999978160105228,
+      "1": 1.013712230242592,
+      "2": 1.0072267106586872
+     },
+     "crps_gain_x1e4_rel": -8.3,
+     "brier_gain_line_x1e4": 0.0,
+     "brier_gain_L25_x1e4": -1.5,
+     "brier_gain_L50_x1e4": -0.2,
+     "brier_gain_L75_x1e4": -0.5
+    }
+   ],
+   "passes": {
+    "crps_gain_x1e4_rel": false,
+    "brier_gain_line_x1e4": false,
+    "brier_gain_L25_x1e4": false,
+    "brier_gain_L50_x1e4": false,
+    "brier_gain_L75_x1e4": false
+   }
+  }
+ }
+}

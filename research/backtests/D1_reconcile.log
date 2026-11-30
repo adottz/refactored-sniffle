@@ -1,0 +1,145 @@
+{
+ "missing_team_share": 0.0,
+ "team_games": 1747,
+ "corr_Q_S": 0.69,
+ "mean_Q": 233.3,
+ "mean_S": 232.5,
+ "mean_actual_pass": 225.2,
+ "mean_actual_rec_sum": 233.5,
+ "corr_actual_pass_with_Q": 0.316,
+ "corr_actual_pass_with_S": 0.265,
+ "splits": {
+  "fit 2022-2023 test 2024-2025": {
+   "n_test_qb": 878,
+   "coef_pass_on_Q_S": [
+    0.795,
+    0.177
+   ],
+   "c_level_only": 0.972,
+   "coef_recsum_on_Q_S": [
+    0.76,
+    0.25
+   ],
+   "qb": {
+    "engine": {
+     "brier_standin": 0.22651,
+     "brier_median_line": 0.25005,
+     "pinball": 20.93357,
+     "mse_mean": 5947.01993,
+     "gain_x1e4_standin": 0.0,
+     "gain_x1e4_median_line": 0.0,
+     "gain_pinball_pct": 0.0,
+     "gain_mse_pct": 0.0
+    },
+    "level_only (c*Q)": {
+     "brier_standin": 0.22798,
+     "brier_median_line": 0.25094,
+     "pinball": 20.90326,
+     "mse_mean": 5857.89719,
+     "gain_x1e4_standin": -14.7,
+     "gain_x1e4_median_line": -8.9,
+     "gain_pinball_pct": 0.14,
+     "gain_mse_pct": 1.5
+    },
+    "reconciled (a*Q+b*S)": {
+     "brier_standin": 0.22701,
+     "brier_median_line": 0.24973,
+     "pinball": 20.8448,
+     "mse_mean": 5826.93036,
+     "gain_x1e4_standin": -5.0,
+     "gain_x1e4_median_line": 3.2,
+     "gain_pinball_pct": 0.42,
+     "gain_mse_pct": 2.02
+    }
+   },
+   "n_test_receivers": 9331,
+   "f_quantiles": [
+    0.876,
+    0.949,
+    1.001,
+    1.082,
+    1.263
+   ],
+   "receivers": {
+    "engine": {
+     "brier_standin": 0.21998,
+     "brier_median_line": 0.2362,
+     "gain_x1e4_standin": 0.0,
+     "gain_x1e4_median_line": 0.0
+    },
+    "scaled to reconciled team total": {
+     "brier_standin": 0.21827,
+     "brier_median_line": 0.23442,
+     "gain_x1e4_standin": 17.1,
+     "gain_x1e4_median_line": 17.8
+    }
+   }
+  },
+  "fit 2024-2025 test 2022-2023": {
+   "n_test_qb": 869,
+   "coef_pass_on_Q_S": [
+    0.796,
+    0.163
+   ],
+   "c_level_only": 0.957,
+   "coef_recsum_on_Q_S": [
+    0.811,
+    0.177
+   ],
+   "qb": {
+    "engine": {
+     "brier_standin": 0.22988,
+     "brier_median_line": 0.25,
+     "pinball": 20.82214,
+     "mse_mean": 5830.13261,
+     "gain_x1e4_standin": 0.0,
+     "gain_x1e4_median_line": 0.0,
+     "gain_pinball_pct": 0.0,
+     "gain_mse_pct": 0.0
+    },
+    "level_only (c*Q)": {
+     "brier_standin": 0.23354,
+     "brier_median_line": 0.25377,
+     "pinball": 20.93501,
+     "mse_mean": 5797.60769,
+     "gain_x1e4_standin": -36.6,
+     "gain_x1e4_median_line": -37.7,
+     "gain_pinball_pct": -0.54,
+     "gain_mse_pct": 0.56
+    },
+    "reconciled (a*Q+b*S)": {
+     "brier_standin": 0.23244,
+     "brier_median_line": 0.25292,
+     "pinball": 20.89357,
+     "mse_mean": 5772.68305,
+     "gain_x1e4_standin": -25.6,
+     "gain_x1e4_median_line": -29.2,
+     "gain_pinball_pct": -0.34,
+     "gain_mse_pct": 0.99
+    }
+   },
+   "n_test_receivers": 9343,
+   "f_quantiles": [
+    0.865,
+    0.933,
+    0.974,
+    1.043,
+    1.201
+   ],
+   "receivers": {
+    "engine": {
+     "brier_standin": 0.22257,
+     "brier_median_line": 0.2382,
+     "gain_x1e4_standin": 0.0,
+     "gain_x1e4_median_line": 0.0
+    },
+    "scaled to reconciled team total": {
+     "brier_standin": 0.222,
+     "brier_median_line": 0.23748,
+     "gain_x1e4_standin": 5.7,
+     "gain_x1e4_median_line": 7.2
+    }
+   }
+  }
+ }
+}

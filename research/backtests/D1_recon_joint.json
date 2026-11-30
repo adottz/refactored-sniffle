@@ -1,0 +1,160 @@
+{
+ "n_team_games_with_Q_and_S": 1747,
+ "f_recon_quantiles": [
+  0.841,
+  0.927,
+  0.988,
+  1.088,
+  1.309
+ ],
+ "recyd": {
+  "one_at_a_time": {
+   "test2024-2025": {
+    "b": 0.517,
+    "gain_x1e4": 17.66,
+    "n": 3874,
+    "active": 3504
+   },
+   "test2022-2023": {
+    "b": 0.687,
+    "gain_x1e4": 6.1,
+    "n": 3900,
+    "active": 3509
+   }
+  },
+  "joint_with_live": {
+   "test2024-2025": {
+    "coefs": {
+     "f_snap": 0.405,
+     "f_vac": 0.4,
+     "f_recon": 0.285
+    },
+    "gain_vs_live": 7.22,
+    "drop_one": {
+     "f_recon": 7.22
+    },
+    "n": 3874
+   },
+   "test2022-2023": {
+    "coefs": {
+     "f_snap": 0.427,
+     "f_vac": 0.224,
+     "f_recon": 0.561
+    },
+    "gain_vs_live": -0.01,
+    "drop_one": {
+     "f_recon": -0.01
+    },
+    "n": 3900
+   }
+  },
+  "joint_with_live_and_qbq": {
+   "test2024-2025": {
+    "coefs": {
+     "f_snap": 0.416,
+     "f_vac": 0.469,
+     "f_qbq": 0.884,
+     "f_recon": 0.254
+    },
+    "gain_vs_live": 11.57,
+    "drop_one": {
+     "f_qbq": 4.34,
+     "f_recon": 6.33
+    },
+    "n": 3874
+   },
+   "test2022-2023": {
+    "coefs": {
+     "f_snap": 0.431,
+     "f_vac": 0.27,
+     "f_qbq": 1.064,
+     "f_recon": 0.558
+    },
+    "gain_vs_live": 1.8,
+    "drop_one": {
+     "f_qbq": 1.81,
+     "f_recon": -0.31
+    },
+    "n": 3900
+   }
+  },
+  "passes_one": true,
+  "passes_joint_live": false,
+  "passes_joint_live_qbq": false
+ },
+ "rec": {
+  "one_at_a_time": {
+   "test2024-2025": {
+    "b": 0.414,
+    "gain_x1e4": 11.39,
+    "n": 3874,
+    "active": 3504
+   },
+   "test2022-2023": {
+    "b": 0.17,
+    "gain_x1e4": 2.62,
+    "n": 3900,
+    "active": 3509
+   }
+  },
+  "joint_with_live": {
+   "test2024-2025": {
+    "coefs": {
+     "f_snap": 0.118,
+     "f_vac": 0.112,
+     "f_recon": 0.095
+    },
+    "gain_vs_live": -5.4,
+    "drop_one": {
+     "f_recon": -5.4
+    },
+    "n": 3874
+   },
+   "test2022-2023": {
+    "coefs": {
+     "f_snap": 0.424,
+     "f_vac": 0.138,
+     "f_recon": 0.012
+    },
+    "gain_vs_live": -2.56,
+    "drop_one": {
+     "f_recon": -2.56
+    },
+    "n": 3900
+   }
+  },
+  "joint_with_live_and_qbq": {
+   "test2024-2025": {
+    "coefs": {
+     "f_snap": 0.118,
+     "f_vac": 0.109,
+     "f_qbq": 0.102,
+     "f_recon": 0.152
+    },
+    "gain_vs_live": -4.02,
+    "drop_one": {
+     "f_qbq": 1.37,
+     "f_recon": -2.15
+    },
+    "n": 3874
+   },
+   "test2022-2023": {
+    "coefs": {
+     "f_snap": 0.376,
+     "f_vac": 0.23,
+     "f_qbq": 0.193,
+     "f_recon": -0.019
+    },
+    "gain_vs_live": 1.39,
+    "drop_one": {
+     "f_qbq": 3.95,
+     "f_recon": 4.91
+    },
+    "n": 3900
+   }
+  },
+  "passes_one": true,
+  "passes_joint_live": false,
+  "passes_joint_live_qbq": false
+ }
+}

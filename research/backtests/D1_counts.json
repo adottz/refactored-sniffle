@@ -1,0 +1,1106 @@
+{
+ "n_rows": {
+  "targets": 20490,
+  "carries": 12565,
+  "attempts": 1747
+ },
+ "A_targets": {
+  "fit 2022-2023 test 2024-2025": {
+   "poisson": {
+    "params": [],
+    "test_ll": -1.91278,
+    "test_rps": 1.07017,
+    "ll_gain_x1e4_vs_engine_form": -625.2,
+    "rps_gain_x1e4_vs_engine_form": -134.9
+   },
+   "nb2_one_k": {
+    "params": [
+     1.7416
+    ],
+    "test_ll": -1.86747,
+    "test_rps": 1.06309,
+    "ll_gain_x1e4_vs_engine_form": -172.1,
+    "rps_gain_x1e4_vs_engine_form": -64.1
+   },
+   "nb2_tier_k (engine form)": {
+    "params": [
+     0.9664,
+     2.3655,
+     3.095
+    ],
+    "test_ll": -1.85026,
+    "test_rps": 1.05668,
+    "ll_gain_x1e4_vs_engine_form": 0.0,
+    "rps_gain_x1e4_vs_engine_form": 0.0
+   },
+   "nb1 var=phi*mu": {
+    "params": [
+     -0.4153
+    ],
+    "test_ll": -1.83849,
+    "test_rps": 1.05449,
+    "ll_gain_x1e4_vs_engine_form": 117.7,
+    "rps_gain_x1e4_vs_engine_form": 21.9
+   },
+   "power var=mu+a*mu^p": {
+    "params": [
+     -0.2995,
+     0.859
+    ],
+    "test_ll": -1.83731,
+    "test_rps": 1.05401,
+    "ll_gain_x1e4_vs_engine_form": 129.5,
+    "rps_gain_x1e4_vs_engine_form": 26.7
+   },
+   "zinb_tier (mean kept)": {
+    "params": [
+     1.0052,
+     2.4733,
+     3.271,
+     -4.8261
+    ],
+    "test_ll": -1.85048,
+    "test_rps": 1.05654,
+    "ll_gain_x1e4_vs_engine_form": -2.2,
+    "rps_gain_x1e4_vs_engine_form": 1.4
+   },
+   "nb2_tier + mean stretch a+b*mu": {
+    "params": [
+     0.9216,
+     2.3391,
+     3.0839,
+     -0.001,
+     1.0341
+    ],
+    "test_ll": -1.84999,
+    "test_rps": 1.05706,
+    "ll_gain_x1e4_vs_engine_form": 2.7,
+    "rps_gain_x1e4_vs_engine_form": -3.8
+   },
+   "_diag": {
+    "n_test": 10195,
+    "mean_mu": 2.874,
+    "mean_y": 2.889,
+    "var_over_mean_of_residual": 1.583,
+    "zero_share_actual": 0.2726
+   }
+  },
+  "fit 2024-2025 test 2022-2023": {
+   "poisson": {
+    "params": [],
+    "test_ll": -1.92638,
+    "test_rps": 1.08218,
+    "ll_gain_x1e4_vs_engine_form": -613.2,
+    "rps_gain_x1e4_vs_engine_form": -134.6
+   },
+   "nb2_one_k": {
+    "params": [
+     1.7292
+    ],
+    "test_ll": -1.88168,
+    "test_rps": 1.07585,
+    "ll_gain_x1e4_vs_engine_form": -166.2,
+    "rps_gain_x1e4_vs_engine_form": -71.3
+   },
+   "nb2_tier_k (engine form)": {
+    "params": [
+     0.9291,
+     2.3975,
+     3.0674
+    ],
+    "test_ll": -1.86506,
+    "test_rps": 1.06872,
+    "ll_gain_x1e4_vs_engine_form": 0.0,
+    "rps_gain_x1e4_vs_engine_form": 0.0
+   },
+   "nb1 var=phi*mu": {
+    "params": [
+     -0.3784
+    ],
+    "test_ll": -1.85833,
+    "test_rps": 1.06726,
+    "ll_gain_x1e4_vs_engine_form": 67.3,
+    "rps_gain_x1e4_vs_engine_form": 14.6
+   },
+   "power var=mu+a*mu^p": {
+    "params": [
+     -0.2042,
+     0.7748
+    ],
+    "test_ll": -1.85801,
+    "test_rps": 1.06666,
+    "ll_gain_x1e4_vs_engine_form": 70.5,
+    "rps_gain_x1e4_vs_engine_form": 20.6
+   },
+   "zinb_tier (mean kept)": {
+    "params": [
+     0.9383,
+     2.4296,
+     3.131,
+     -6.1737
+    ],
+    "test_ll": -1.86454,
+    "test_rps": 1.06863,
+    "ll_gain_x1e4_vs_engine_form": 5.2,
+    "rps_gain_x1e4_vs_engine_form": 0.9
+   },
+   "nb2_tier + mean stretch a+b*mu": {
+    "params": [
+     0.8924,
+     2.3369,
+     3.0821,
+     -0.0044,
+     1.0301
+    ],
+    "test_ll": -1.86441,
+    "test_rps": 1.06802,
+    "ll_gain_x1e4_vs_engine_form": 6.5,
+    "rps_gain_x1e4_vs_engine_form": 7.0
+   },
+   "_diag": {
+    "n_test": 10295,
+    "mean_mu": 2.913,
+    "mean_y": 2.943,
+    "var_over_mean_of_residual": 1.572,
+    "zero_share_actual": 0.2647
+   }
+  }
+ },
+ "A_carries": {
+  "fit 2022-2023 test 2024-2025": {
+   "poisson": {
+    "params": [],
+    "test_ll": -1.9321,
+    "test_rps": 1.38605,
+    "ll_gain_x1e4_vs_engine_form": -1949.8,
+    "rps_gain_x1e4_vs_engine_form": -508.3
+   },
+   "nb2_one_k": {
+    "params": [
+     1.1511
+    ],
+    "test_ll": -1.76343,
+    "test_rps": 1.36457,
+    "ll_gain_x1e4_vs_engine_form": -263.1,
+    "rps_gain_x1e4_vs_engine_form": -293.5
+   },
+   "nb2_tier_k (engine form)": {
+    "params": [
+     0.5263,
+     1.6476,
+     2.6954
+    ],
+    "test_ll": -1.73712,
+    "test_rps": 1.33522,
+    "ll_gain_x1e4_vs_engine_form": 0.0,
+    "rps_gain_x1e4_vs_engine_form": 0.0
+   },
+   "nb1 var=phi*mu": {
+    "params": [
+     0.5082
+    ],
+    "test_ll": -1.74313,
+    "test_rps": 1.3318,
+    "ll_gain_x1e4_vs_engine_form": -60.1,
+    "rps_gain_x1e4_vs_engine_form": 34.2
+   },
+   "power var=mu+a*mu^p": {
+    "params": [
+     0.1187,
+     1.2856
+    ],
+    "test_ll": -1.73772,
+    "test_rps": 1.33582,
+    "ll_gain_x1e4_vs_engine_form": -6.0,
+    "rps_gain_x1e4_vs_engine_form": -6.0
+   },
+   "zinb_tier (mean kept)": {
+    "params": [
+     0.557,
+     1.7844,
+     2.7599,
+     -4.8292
+    ],
+    "test_ll": -1.73714,
+    "test_rps": 1.33419,
+    "ll_gain_x1e4_vs_engine_form": -0.2,
+    "rps_gain_x1e4_vs_engine_form": 10.3
+   },
+   "nb2_tier + mean stretch a+b*mu": {
+    "params": [
+     0.5211,
+     1.6387,
+     2.7423,
+     -0.0018,
+     1.0049
+    ],
+    "test_ll": -1.73704,
+    "test_rps": 1.33462,
+    "ll_gain_x1e4_vs_engine_form": 0.8,
+    "rps_gain_x1e4_vs_engine_form": 6.0
+   },
+   "_diag": {
+    "n_test": 6085,
+    "mean_mu": 4.074,
+    "mean_y": 4.085,
+    "var_over_mean_of_residual": 2.569,
+    "zero_share_actual": 0.4127
+   }
+  },
+  "fit 2024-2025 test 2022-2023": {
+   "poisson": {
+    "params": [],
+    "test_ll": -1.88652,
+    "test_rps": 1.35713,
+    "ll_gain_x1e4_vs_engine_form": -2076.4,
+    "rps_gain_x1e4_vs_engine_form": -668.3
+   },
+   "nb2_one_k": {
+    "params": [
+     1.2671
+    ],
+    "test_ll": -1.70634,
+    "test_rps": 1.31812,
+    "ll_gain_x1e4_vs_engine_form": -274.6,
+    "rps_gain_x1e4_vs_engine_form": -278.2
+   },
+   "nb2_tier_k (engine form)": {
+    "params": [
+     0.6766,
+     1.7621,
+     2.7319
+    ],
+    "test_ll": -1.67888,
+    "test_rps": 1.2903,
+    "ll_gain_x1e4_vs_engine_form": 0.0,
+    "rps_gain_x1e4_vs_engine_form": 0.0
+   },
+   "nb1 var=phi*mu": {
+    "params": [
+     0.3971
+    ],
+    "test_ll": -1.68788,
+    "test_rps": 1.29391,
+    "ll_gain_x1e4_vs_engine_form": -90.0,
+    "rps_gain_x1e4_vs_engine_form": -36.1
+   },
+   "power var=mu+a*mu^p": {
+    "params": [
+     0.0359,
+     1.2655
+    ],
+    "test_ll": -1.68133,
+    "test_rps": 1.29515,
+    "ll_gain_x1e4_vs_engine_form": -24.5,
+    "rps_gain_x1e4_vs_engine_form": -48.5
+   },
+   "zinb_tier (mean kept)": {
+    "params": [
+     0.6873,
+     1.8081,
+     2.7324,
+     -5.9526
+    ],
+    "test_ll": -1.67707,
+    "test_rps": 1.29021,
+    "ll_gain_x1e4_vs_engine_form": 18.1,
+    "rps_gain_x1e4_vs_engine_form": 0.9
+   },
+   "nb2_tier + mean stretch a+b*mu": {
+    "params": [
+     0.6699,
+     1.7635,
+     2.7375,
+     -0.0019,
+     1.0122
+    ],
+    "test_ll": -1.67976,
+    "test_rps": 1.2911,
+    "ll_gain_x1e4_vs_engine_form": -8.8,
+    "rps_gain_x1e4_vs_engine_form": -8.0
+   },
+   "_diag": {
+    "n_test": 6480,
+    "mean_mu": 3.965,
+    "mean_y": 3.847,
+    "var_over_mean_of_residual": 2.625,
+    "zero_share_actual": 0.4397
+   }
+  }
+ },
+ "A_attempts": {
+  "fit 2022-2023 test 2024-2025": {
+   "poisson": {
+    "params": [],
+    "test_ll": -4.11237,
+    "test_rps": 5.10951,
+    "ll_gain_x1e4_vs_engine_form": -3728.6,
+    "rps_gain_x1e4_vs_engine_form": -1055.9
+   },
+   "nb2_one_k": {
+    "params": [
+     2.7342
+    ],
+    "test_ll": -3.73951,
+    "test_rps": 5.00392,
+    "ll_gain_x1e4_vs_engine_form": 0.0,
+    "rps_gain_x1e4_vs_engine_form": 0.0
+   },
+   "nb2_tier_k (engine form)": {
+    "params": [
+     2.7342
+    ],
+    "test_ll": -3.73951,
+    "test_rps": 5.00392,
+    "ll_gain_x1e4_vs_engine_form": 0.0,
+    "rps_gain_x1e4_vs_engine_form": 0.0
+   },
+   "nb1 var=phi*mu": {
+    "params": [
+     0.7607
+    ],
+    "test_ll": -3.73482,
+    "test_rps": 5.00281,
+    "ll_gain_x1e4_vs_engine_form": 46.9,
+    "rps_gain_x1e4_vs_engine_form": 11.1
+   },
+   "power var=mu+a*mu^p": {
+    "params": [
+     0.2874,
+     1.1355
+    ],
+    "test_ll": -3.73541,
+    "test_rps": 5.00291,
+    "ll_gain_x1e4_vs_engine_form": 41.0,
+    "rps_gain_x1e4_vs_engine_form": 10.1
+   },
+   "zinb_tier (mean kept)": {
+    "params": [
+     3.0348,
+     -5.1825
+    ],
+    "test_ll": -3.69681,
+    "test_rps": 4.98094,
+    "ll_gain_x1e4_vs_engine_form": 427.0,
+    "rps_gain_x1e4_vs_engine_form": 229.8
+   },
+   "nb2_tier + mean stretch a+b*mu": {
+    "params": [
+     2.7661,
+     -0.0038,
+     0.9631
+    ],
+    "test_ll": -3.72874,
+    "test_rps": 4.9743,
+    "ll_gain_x1e4_vs_engine_form": 107.7,
+    "rps_gain_x1e4_vs_engine_form": 296.2
+   },
+   "discretised normal sd=s0+s1*mu (allows under-dispersion)": {
+    "params": [
+     4.8468,
+     0.1297
+    ],
+    "test_ll": -3.62158,
+    "test_rps": 4.98981,
+    "ll_gain_x1e4_vs_engine_form": 1179.3,
+    "rps_gain_x1e4_vs_engine_form": 141.1
+   },
+   "_diag": {
+    "n_test": 878,
+    "mean_mu": 32.582,
+    "mean_y": 31.08,
+    "var_over_mean_of_residual": 2.526,
+    "zero_share_actual": 0.0046
+   }
+  },
+  "fit 2024-2025 test 2022-2023": {
+   "poisson": {
+    "params": [],
+    "test_ll": -4.06427,
+    "test_rps": 5.12088,
+    "ll_gain_x1e4_vs_engine_form": -3237.3,
+    "rps_gain_x1e4_vs_engine_form": -946.4
+   },
+   "nb2_one_k": {
+    "params": [
+     2.6574
+    ],
+    "test_ll": -3.74054,
+    "test_rps": 5.02624,
+    "ll_gain_x1e4_vs_engine_form": 0.0,
+    "rps_gain_x1e4_vs_engine_form": 0.0
+   },
+   "nb2_tier_k (engine form)": {
+    "params": [
+     2.6574
+    ],
+    "test_ll": -3.74054,
+    "test_rps": 5.02624,
+    "ll_gain_x1e4_vs_engine_form": 0.0,
+    "rps_gain_x1e4_vs_engine_form": 0.0
+   },
+   "nb1 var=phi*mu": {
+    "params": [
+     0.8225
+    ],
+    "test_ll": -3.73949,
+    "test_rps": 5.02354,
+    "ll_gain_x1e4_vs_engine_form": 10.5,
+    "rps_gain_x1e4_vs_engine_form": 27.0
+   },
+   "power var=mu+a*mu^p": {
+    "params": [
+     18.0853,
+     -3.9685
+    ],
+    "test_ll": -3.76869,
+    "test_rps": 5.07742,
+    "ll_gain_x1e4_vs_engine_form": -281.5,
+    "rps_gain_x1e4_vs_engine_form": -511.8
+   },
+   "zinb_tier (mean kept)": {
+    "params": [
+     2.8174,
+     -5.7914
+    ],
+    "test_ll": -3.64889,
+    "test_rps": 5.00608,
+    "ll_gain_x1e4_vs_engine_form": 916.5,
+    "rps_gain_x1e4_vs_engine_form": 201.6
+   },
+   "nb2_tier + mean stretch a+b*mu": {
+    "params": [
+     2.6999,
+     -0.0036,
+     0.9536
+    ],
+    "test_ll": -3.73357,
+    "test_rps": 5.01828,
+    "ll_gain_x1e4_vs_engine_form": 69.7,
+    "rps_gain_x1e4_vs_engine_form": 79.6
+   },
+   "discretised normal sd=s0+s1*mu (allows under-dispersion)": {
+    "params": [
+     12.0039,
+     -0.0892
+    ],
+    "test_ll": -3.62349,
+    "test_rps": 5.00429,
+    "ll_gain_x1e4_vs_engine_form": 1170.5,
+    "rps_gain_x1e4_vs_engine_form": 219.5
+   },
+   "_diag": {
+    "n_test": 869,
+    "mean_mu": 33.117,
+    "mean_y": 31.835,
+    "var_over_mean_of_residual": 2.502,
+    "zero_share_actual": 0.0081
+   }
+  }
+ },
+ "B_catches_given_targets": {
+  "fit 2022-2023 test 2024-2025": {
+   "rho": 0.018,
+   "n_test": 7416,
+   "test_ll_binomial": -1.15917,
+   "test_ll_betabinomial": -1.15902,
+   "ll_gain_x1e4": 1.5,
+   "catch_rate_actual_over_engine": 0.998
+  },
+  "fit 2024-2025 test 2022-2023": {
+   "rho": 0.0095,
+   "n_test": 7570,
+   "test_ll_binomial": -1.18463,
+   "test_ll_betabinomial": -1.18337,
+   "ll_gain_x1e4": 12.6,
+   "catch_rate_actual_over_engine": 0.9952
+  }
+ },
+ "B_note": "receptions in the weekly file match the validation 'actual' on 1.000 of rows",
+ "C_receptions": {
+  "fit 2022-2023 test 2024-2025": {
+   "engine pmf (own simulation)": {
+    "test_ll": -1.6101,
+    "test_rps": 0.80381,
+    "brier_standin": 0.22489,
+    "n_standin": 10060,
+    "brier_median_line": 0.22233,
+    "n_median_line": 10195,
+    "ll_gain_x1e4_vs_engine": 0.0,
+    "brier_standin_gain_x1e4_vs_engine": 0.0
+   },
+   "poisson(mu_tgt*p)": {
+    "test_ll": -1.62537,
+    "test_rps": 0.80876,
+    "brier_standin": 0.22703,
+    "n_standin": 10060,
+    "brier_median_line": 0.22331,
+    "n_median_line": 10195,
+    "ll_gain_x1e4_vs_engine": -152.7,
+    "brier_standin_gain_x1e4_vs_engine": -21.4
+   },
+   "nb2 refit on receptions": {
+    "test_ll": -1.59262,
+    "test_rps": 0.8029,
+    "brier_standin": 0.22495,
+    "n_standin": 10060,
+    "brier_median_line": 0.22241,
+    "n_median_line": 10195,
+    "ll_gain_x1e4_vs_engine": 174.8,
+    "brier_standin_gain_x1e4_vs_engine": -0.6
+   },
+   "NB targets x binomial catches (engine structure, refit k)": {
+    "test_ll": -1.59456,
+    "test_rps": 0.80331,
+    "brier_standin": 0.22497,
+    "n_standin": 10060,
+    "brier_median_line": 0.22234,
+    "n_median_line": 10195,
+    "ll_gain_x1e4_vs_engine": 155.4,
+    "brier_standin_gain_x1e4_vs_engine": -0.8
+   },
+   "NB targets x beta-binomial catches": {
+    "test_ll": -1.59455,
+    "test_rps": 0.8034,
+    "brier_standin": 0.22497,
+    "n_standin": 10060,
+    "brier_median_line": 0.22234,
+    "n_median_line": 10195,
+    "ll_gain_x1e4_vs_engine": 155.5,
+    "brier_standin_gain_x1e4_vs_engine": -0.8
+   }
+  },
+  "fit 2024-2025 test 2022-2023": {
+   "engine pmf (own simulation)": {
+    "test_ll": -1.63231,
+    "test_rps": 0.81841,
+    "brier_standin": 0.22541,
+    "n_standin": 10173,
+    "brier_median_line": 0.22426,
+    "n_median_line": 10295,
+    "ll_gain_x1e4_vs_engine": 0.0,
+    "brier_standin_gain_x1e4_vs_engine": 0.0
+   },
+   "poisson(mu_tgt*p)": {
+    "test_ll": -1.63973,
+    "test_rps": 0.824,
+    "brier_standin": 0.22744,
+    "n_standin": 10173,
+    "brier_median_line": 0.22488,
+    "n_median_line": 10295,
+    "ll_gain_x1e4_vs_engine": -74.2,
+    "brier_standin_gain_x1e4_vs_engine": -20.3
+   },
+   "nb2 refit on receptions": {
+    "test_ll": -1.60557,
+    "test_rps": 0.81695,
+    "brier_standin": 0.2253,
+    "n_standin": 10173,
+    "brier_median_line": 0.22412,
+    "n_median_line": 10295,
+    "ll_gain_x1e4_vs_engine": 267.4,
+    "brier_standin_gain_x1e4_vs_engine": 1.1
+   },
+   "NB targets x binomial catches (engine structure, refit k)": {
+    "test_ll": -1.60689,
+    "test_rps": 0.81745,
+    "brier_standin": 0.22544,
+    "n_standin": 10173,
+    "brier_median_line": 0.22424,
+    "n_median_line": 10295,
+    "ll_gain_x1e4_vs_engine": 254.2,
+    "brier_standin_gain_x1e4_vs_engine": -0.3
+   },
+   "NB targets x beta-binomial catches": {
+    "test_ll": -1.60684,
+    "test_rps": 0.81747,
+    "brier_standin": 0.22544,
+    "n_standin": 10173,
+    "brier_median_line": 0.22424,
+    "n_median_line": 10295,
+    "ll_gain_x1e4_vs_engine": 254.7,
+    "brier_standin_gain_x1e4_vs_engine": -0.3
+   }
+  }
+ },
+ "C_note": "engine pmf is read from the validation file's p_ge (3,000 sims; 10+ lumped; floored at 1e-4), so its log-likelihood carries a small simulation-noise penalty; RPS and Brier don't.",
+ "D_mean_calibration": {
+  "targets": {
+   "intercept": -0.018,
+   "slope": 1.014,
+   "slope_ci95_by_week": [
+    0.993,
+    1.036
+   ],
+   "slope_by_season": {
+    "2022": 1.012,
+    "2023": 1.024,
+    "2024": 1.06,
+    "2025": 0.962
+   },
+   "top_decile_actual_over_pred": 1.009,
+   "bottom_decile_actual_over_pred": 1.215,
+   "deciles": [
+    {
+     "pred": 0.37,
+     "act": 0.45,
+     "n": 2049
+    },
+    {
+     "pred": 0.73,
+     "act": 0.74,
+     "n": 2049
+    },
+    {
+     "pred": 1.09,
+     "act": 1.05,
+     "n": 2049
+    },
+    {
+     "pred": 1.48,
+     "act": 1.44,
+     "n": 2049
+    },
+    {
+     "pred": 1.94,
+     "act": 1.93,
+     "n": 2049
+    },
+    {
+     "pred": 2.52,
+     "act": 2.44,
+     "n": 2049
+    },
+    {
+     "pred": 3.23,
+     "act": 3.25,
+     "n": 2049
+    },
+    {
+     "pred": 4.17,
+     "act": 4.21,
+     "n": 2049
+    },
+    {
+     "pred": 5.54,
+     "act": 5.73,
+     "n": 2049
+    },
+    {
+     "pred": 7.85,
+     "act": 7.92,
+     "n": 2049
+    }
+   ]
+  },
+  "carries": {
+   "intercept": -0.041,
+   "slope": 0.996,
+   "slope_ci95_by_week": [
+    0.983,
+    1.011
+   ],
+   "slope_by_season": {
+    "2022": 0.976,
+    "2023": 0.99,
+    "2024": 1.011,
+    "2025": 1.01
+   },
+   "top_decile_actual_over_pred": 0.994,
+   "bottom_decile_actual_over_pred": 0.984,
+   "deciles": [
+    {
+     "pred": 0.08,
+     "act": 0.08,
+     "n": 1257
+    },
+    {
+     "pred": 0.16,
+     "act": 0.14,
+     "n": 1256
+    },
+    {
+     "pred": 0.3,
+     "act": 0.24,
+     "n": 1257
+    },
+    {
+     "pred": 0.53,
+     "act": 0.36,
+     "n": 1256
+    },
+    {
+     "pred": 1.17,
+     "act": 1.12,
+     "n": 1257
+    },
+    {
+     "pred": 2.53,
+     "act": 2.56,
+     "n": 1256
+    },
+    {
+     "pred": 3.9,
+     "act": 3.87,
+     "n": 1256
+    },
+    {
+     "pred": 6.02,
+     "act": 5.83,
+     "n": 1257
+    },
+    {
+     "pred": 10.16,
+     "act": 10.19,
+     "n": 1256
+    },
+    {
+     "pred": 15.33,
+     "act": 15.24,
+     "n": 1257
+    }
+   ]
+  },
+  "attempts": {
+   "intercept": 1.894,
+   "slope": 0.9,
+   "slope_ci95_by_week": [
+    0.748,
+    1.063
+   ],
+   "slope_by_season": {
+    "2022": 0.974,
+    "2023": 0.536,
+    "2024": 1.185,
+    "2025": 1.176
+   },
+   "top_decile_actual_over_pred": 0.961,
+   "bottom_decile_actual_over_pred": 0.965,
+   "deciles": [
+    {
+     "pred": 27.64,
+     "act": 26.67,
+     "n": 175
+    },
+    {
+     "pred": 30.01,
+     "act": 28.97,
+     "n": 175
+    },
+    {
+     "pred": 31.0,
+     "act": 30.08,
+     "n": 174
+    },
+    {
+     "pred": 31.78,
+     "act": 30.98,
+     "n": 175
+    },
+    {
+     "pred": 32.4,
+     "act": 29.86,
+     "n": 175
+    },
+    {
+     "pred": 33.01,
+     "act": 31.8,
+     "n": 174
+    },
+    {
+     "pred": 33.72,
+     "act": 32.22,
+     "n": 175
+    },
+    {
+     "pred": 34.57,
+     "act": 33.11,
+     "n": 174
+    },
+    {
+     "pred": 35.75,
+     "act": 33.79,
+     "n": 175
+    },
+    {
+     "pred": 38.59,
+     "act": 37.08,
+     "n": 175
+    }
+   ]
+  },
+  "rec": {
+   "intercept": -0.02,
+   "slope": 1.017,
+   "slope_ci95_by_week": [
+    0.998,
+    1.039
+   ],
+   "slope_by_season": {
+    "2022": 1.012,
+    "2023": 1.023,
+    "2024": 1.073,
+    "2025": 0.962
+   },
+   "top_decile_actual_over_pred": 1.013,
+   "bottom_decile_actual_over_pred": 1.15,
+   "deciles": [
+    {
+     "pred": 0.26,
+     "act": 0.3,
+     "n": 2049
+    },
+    {
+     "pred": 0.51,
+     "act": 0.52,
+     "n": 2050
+    },
+    {
+     "pred": 0.75,
+     "act": 0.73,
+     "n": 2048
+    },
+    {
+     "pred": 1.02,
+     "act": 0.98,
+     "n": 2052
+    },
+    {
+     "pred": 1.33,
+     "act": 1.29,
+     "n": 2046
+    },
+    {
+     "pred": 1.72,
+     "act": 1.72,
+     "n": 2049
+    },
+    {
+     "pred": 2.23,
+     "act": 2.24,
+     "n": 2050
+    },
+    {
+     "pred": 2.83,
+     "act": 2.86,
+     "n": 2048
+    },
+    {
+     "pred": 3.69,
+     "act": 3.78,
+     "n": 2049
+    },
+    {
+     "pred": 5.23,
+     "act": 5.3,
+     "n": 2049
+    }
+   ]
+  },
+  "recyd": {
+   "intercept": -0.469,
+   "slope": 1.024,
+   "slope_ci95_by_week": [
+    0.997,
+    1.05
+   ],
+   "slope_by_season": {
+    "2022": 1.022,
+    "2023": 1.055,
+    "2024": 1.048,
+    "2025": 0.971
+   },
+   "top_decile_actual_over_pred": 1.015,
+   "bottom_decile_actual_over_pred": 1.046,
+   "deciles": [
+    {
+     "pred": 2.41,
+     "act": 2.53,
+     "n": 2049
+    },
+    {
+     "pred": 4.92,
+     "act": 4.88,
+     "n": 2049
+    },
+    {
+     "pred": 7.34,
+     "act": 6.99,
+     "n": 2049
+    },
+    {
+     "pred": 10.02,
+     "act": 9.33,
+     "n": 2049
+    },
+    {
+     "pred": 13.22,
+     "act": 12.69,
+     "n": 2049
+    },
+    {
+     "pred": 17.25,
+     "act": 16.61,
+     "n": 2049
+    },
+    {
+     "pred": 22.54,
+     "act": 21.91,
+     "n": 2049
+    },
+    {
+     "pred": 30.52,
+     "act": 30.54,
+     "n": 2049
+    },
+    {
+     "pred": 42.62,
+     "act": 44.93,
+     "n": 2049
+    },
+    {
+     "pred": 64.95,
+     "act": 65.9,
+     "n": 2049
+    }
+   ]
+  },
+  "rushyd (RB)": {
+   "intercept": -0.297,
+   "slope": 0.995,
+   "slope_ci95_by_week": [
+    0.967,
+    1.028
+   ],
+   "slope_by_season": {
+    "2022": 0.964,
+    "2023": 0.979,
+    "2024": 1.042,
+    "2025": 0.995
+   },
+   "top_decile_actual_over_pred": 0.962,
+   "bottom_decile_actual_over_pred": 0.303,
+   "deciles": [
+    {
+     "pred": 2.22,
+     "act": 0.67,
+     "n": 574
+    },
+    {
+     "pred": 5.64,
+     "act": 5.64,
+     "n": 573
+    },
+    {
+     "pred": 11.04,
+     "act": 10.93,
+     "n": 574
+    },
+    {
+     "pred": 16.0,
+     "act": 16.7,
+     "n": 573
+    },
+    {
+     "pred": 22.05,
+     "act": 21.35,
+     "n": 574
+    },
+    {
+     "pred": 29.6,
+     "act": 27.52,
+     "n": 573
+    },
+    {
+     "pred": 40.17,
+     "act": 39.02,
+     "n": 573
+    },
+    {
+     "pred": 51.15,
+     "act": 54.26,
+     "n": 574
+    },
+    {
+     "pred": 61.25,
+     "act": 61.31,
+     "n": 573
+    },
+    {
+     "pred": 78.62,
+     "act": 75.66,
+     "n": 574
+    }
+   ]
+  },
+  "passyd": {
+   "intercept": 11.161,
+   "slope": 0.917,
+   "slope_ci95_by_week": [
+    0.77,
+    1.063
+   ],
+   "slope_by_season": {
+    "2022": 0.93,
+    "2023": 0.862,
+    "2024": 0.826,
+    "2025": 1.119
+   },
+   "top_decile_actual_over_pred": 0.958,
+   "bottom_decile_actual_over_pred": 0.981,
+   "deciles": [
+    {
+     "pred": 186.94,
+     "act": 183.33,
+     "n": 175
+    },
+    {
+     "pred": 204.99,
+     "act": 197.83,
+     "n": 175
+    },
+    {
+     "pred": 213.83,
+     "act": 208.25,
+     "n": 174
+    },
+    {
+     "pred": 221.9,
+     "act": 213.89,
+     "n": 175
+    },
+    {
+     "pred": 229.3,
+     "act": 219.37,
+     "n": 175
+    },
+    {
+     "pred": 236.11,
+     "act": 222.77,
+     "n": 174
+    },
+    {
+     "pred": 242.74,
+     "act": 238.05,
+     "n": 175
+    },
+    {
+     "pred": 251.39,
+     "act": 241.43,
+     "n": 174
+    },
+    {
+     "pred": 261.54,
+     "act": 254.47,
+     "n": 175
+    },
+    {
+     "pred": 284.24,
+     "act": 272.2,
+     "n": 175
+    }
+   ]
+  }
+ },
+ "D_note": "slope of actual on the engine's predicted mean, pooled 2022-2025; CI from a bootstrap over season-weeks. slope > 1: predictions too compressed (high projections too low, low ones too high); < 1: too spread."
+}

@@ -1,0 +1,74 @@
+{
+ "m_tests": 163,
+ "n_stage1_passes_graded": 33,
+ "bh": {
+  "0.05": {
+   "n_survive": 10,
+   "survivors": [
+    "Snap-share trend (last 2 vs season) [recyd]",
+    "Snap-share trend (last 2 vs season) [rec]",
+    "Snap-share trend (last 2 vs season) [rushyd]",
+    "Vacated targets (teammates out) [recyd]",
+    "Opponent pressure rate [passyd]",
+    "Vacated carries (backfield teammates out) [rushyd]",
+    "Vacated targets (teammates out) [rec]",
+    "Hot hand: last 3 vs season (rushing) [rushyd]",
+    "Coming off a bye [rushyd]",
+    "Opponent blitz rate (FTN) [passyd]"
+   ],
+   "live_features_failing": [
+    "Team play-action rate (FTN) [passyd] p=0.006",
+    "QB change (new starter vs last game) [passyd] p=0.005",
+    "Team no-huddle rate (FTN) [passyd] p=0.038"
+   ]
+  },
+  "0.1": {
+   "n_survive": 12,
+   "survivors": [
+    "Snap-share trend (last 2 vs season) [recyd]",
+    "Snap-share trend (last 2 vs season) [rec]",
+    "Snap-share trend (last 2 vs season) [rushyd]",
+    "Vacated targets (teammates out) [recyd]",
+    "Opponent pressure rate [passyd]",
+    "Vacated carries (backfield teammates out) [rushyd]",
+    "Vacated targets (teammates out) [rec]",
+    "Hot hand: last 3 vs season (rushing) [rushyd]",
+    "Coming off a bye [rushyd]",
+    "Opponent blitz rate (FTN) [passyd]",
+    "QB change (new starter vs last game) [passyd]",
+    "Team play-action rate (FTN) [passyd]"
+   ],
+   "live_features_failing": [
+    "Team no-huddle rate (FTN) [passyd] p=0.038"
+   ]
+  },
+  "0.2": {
+   "n_survive": 20,
+   "survivors": [
+    "Snap-share trend (last 2 vs season) [recyd]",
+    "Snap-share trend (last 2 vs season) [rec]",
+    "Snap-share trend (last 2 vs season) [rushyd]",
+    "Vacated targets (teammates out) [recyd]",
+    "Opponent pressure rate [passyd]",
+    "Vacated carries (backfield teammates out) [rushyd]",
+    "Vacated targets (teammates out) [rec]",
+    "Hot hand: last 3 vs season (rushing) [rushyd]",
+    "Coming off a bye [rushyd]",
+    "Opponent blitz rate (FTN) [passyd]",
+    "QB change (new starter vs last game) [passyd]",
+    "Team play-action rate (FTN) [passyd]",
+    "Head referee's plays per game [recyd]",
+    "Indoor game [passyd]",
+    "Short week (5 or fewer days rest) [passyd]",
+    "NGS stacked boxes faced (8+) [rushyd]",
+    "Head referee's plays per game [rec]",
+    "Prime time (7 PM+ kickoff) [rushyd]",
+    "Indoor game [recyd]",
+    "Opponent pass rushers per dropback (FTN) [passyd]"
+   ],
+   "live_features_failing": [
+    "Team no-huddle rate (FTN) [passyd] p=0.038"
+   ]
+  }
+ }
+}

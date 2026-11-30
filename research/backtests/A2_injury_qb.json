@@ -1,0 +1,166 @@
+{
+ "QB": {
+  "threshold": 0.5,
+  "regular": {
+   "play_rate": 0.448,
+   "n": 134
+  },
+  "below_threshold": {
+   "play_rate": 0.28,
+   "n": 25
+  },
+  "under_2_games": {
+   "play_rate": 0.17,
+   "n": 47
+  },
+  "regular_by_season": {
+   "2021": {
+    "play_rate": 0.464,
+    "n": 28
+   },
+   "2022": {
+    "play_rate": 0.556,
+    "n": 27
+   },
+   "2023": {
+    "play_rate": 0.556,
+    "n": 27
+   },
+   "2024": {
+    "play_rate": 0.375,
+    "n": 24
+   },
+   "2025": {
+    "play_rate": 0.25,
+    "n": 20
+   },
+   "2026": {
+    "play_rate": 0.375,
+    "n": 8
+   }
+  }
+ },
+ "RB": {
+  "threshold": 0.4,
+  "regular": {
+   "play_rate": 0.715,
+   "n": 281
+  },
+  "below_threshold": {
+   "play_rate": 0.536,
+   "n": 239
+  },
+  "under_2_games": {
+   "play_rate": 0.398,
+   "n": 108
+  },
+  "regular_by_season": {
+   "2021": {
+    "play_rate": 0.701,
+    "n": 87
+   },
+   "2022": {
+    "play_rate": 0.773,
+    "n": 44
+   },
+   "2023": {
+    "play_rate": 0.712,
+    "n": 52
+   },
+   "2024": {
+    "play_rate": 0.689,
+    "n": 45
+   },
+   "2025": {
+    "play_rate": 0.8,
+    "n": 30
+   },
+   "2026": {
+    "play_rate": 0.609,
+    "n": 23
+   }
+  }
+ },
+ "WR": {
+  "threshold": 0.4,
+  "regular": {
+   "play_rate": 0.737,
+   "n": 659
+  },
+  "below_threshold": {
+   "play_rate": 0.528,
+   "n": 271
+  },
+  "under_2_games": {
+   "play_rate": 0.612,
+   "n": 178
+  },
+  "regular_by_season": {
+   "2021": {
+    "play_rate": 0.805,
+    "n": 113
+   },
+   "2022": {
+    "play_rate": 0.784,
+    "n": 139
+   },
+   "2023": {
+    "play_rate": 0.696,
+    "n": 138
+   },
+   "2024": {
+    "play_rate": 0.696,
+    "n": 112
+   },
+   "2025": {
+    "play_rate": 0.71,
+    "n": 100
+   },
+   "2026": {
+    "play_rate": 0.719,
+    "n": 57
+   }
+  }
+ },
+ "TE": {
+  "threshold": 0.4,
+  "regular": {
+   "play_rate": 0.762,
+   "n": 240
+  },
+  "below_threshold": {
+   "play_rate": 0.516,
+   "n": 126
+  },
+  "under_2_games": {
+   "play_rate": 0.577,
+   "n": 71
+  },
+  "regular_by_season": {
+   "2021": {
+    "play_rate": 0.775,
+    "n": 40
+   },
+   "2022": {
+    "play_rate": 0.754,
+    "n": 61
+   },
+   "2023": {
+    "play_rate": 0.778,
+    "n": 45
+   },
+   "2024": {
+    "play_rate": 0.688,
+    "n": 32
+   },
+   "2025": {
+    "play_rate": 0.8,
+    "n": 40
+   },
+   "2026": {
+    "play_rate": 0.773,
+    "n": 22
+   }
+  }
+ }
+}

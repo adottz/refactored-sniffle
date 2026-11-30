@@ -1,0 +1,1816 @@
+{
+ "script": "research/backtests/P3_realline.py",
+ "season": 2026,
+ "nsim_live": 40000,
+ "candidate_strengths": {
+  "recyd": {
+   "f_snap": 0.434,
+   "f_vac": 0.489,
+   "f_qbq": 0.848,
+   "f_qbvol": 0.939
+  },
+  "rec": {
+   "f_snap": 0.41,
+   "f_vac": 0.271
+  }
+ },
+ "live_strengths": {
+  "recyd": {
+   "f_snap": 0.431,
+   "f_vac": 0.43
+  },
+  "rec": {
+   "f_snap": 0.41,
+   "f_vac": 0.271
+  }
+ },
+ "devig": "power (p_o^k + p_u^k = 1)",
+ "blend": "logit(p) = w*logit(p_b) + (1-w)*logit(p_market), p clipped to [0.001, 0.999]",
+ "bootstrap": "2000 resamples of games",
+ "point_in_time": [
+  "Engine fit: data/nfl/yards_fit_2026.json (league priors, volume model, dispersion) is fit on 2022-2025 only; per-play yard pools use 2019-2025 (props.py: play_dists(range(2019, S))).",
+  "Player and team features (yards.features): season-2026 games with week < Wk plus 2025. Asserted per row: the projection's last game is before the week (pit_last_game_before).",
+  "Live extras (extra.features): weekly stats and snap counts with week < Wk; QB quality uses play-by-play before week Wk; QB pass volume uses attempts before week Wk.",
+  "Vacated targets read that week's injury report (Out/Doubtful), which is final before kickoff: fine for closes. For mid-week snapshots (median about 4 days before kickoff) it is look-ahead; see the sensitivity row.",
+  "This game's QB (QB quality, QB volume) is nflverse's listed starter for the game. For past games that is the actual starter, so a surprise starter is a small look-ahead.",
+  "Spread and total come from nflverse games.csv (closing numbers). That is fine at the close and a few days of look-ahead for mid-week snapshots.",
+  "Weather: NWS forecasts are not archived. For a past kickoff the live lookup returns no forecast, so the live path applies no weather factor (1.0 on every row). Live picks in wind get a factor this harness cannot test.",
+  "Team: the live path takes the player's team from his latest game in the data. A row whose live game is not the real-line game (a later trade) is dropped, as is one where the name matched another player."
+ ],
+ "caveats": [
+  "One season. Closes are 2 weeks (2-3), when the extras are mostly dormant (snap trend needs 3 prior games; QB volume needs 2 earlier games plus a QB change).",
+  "The closes come from one book per player-market (joined rows: Pinnacle, DraftKings, FanDuel, BetMGM, Fliff and a few others; no Bovada row survives the join). Many closing receiving-yards prices are a flat -110/-110 or -112/-112 (no-vig 0.500), so at those rows the market adds nothing beyond its line. Mid-week is a median over books.",
+  "Closes and mid-week overlap in week 2 (same player-games at different lines), so they are reported separately, never pooled.",
+  "Blend weights are fixed (0.1, 0.25, 0.5), not fitted here.",
+  "The live path re-reads nflverse files (current season refreshed every 12 h), so a rerun after a stat correction can move a number in the 4th decimal."
+ ],
+ "complete": true,
+ "weeks_done": [
+  2,
+  3,
+  5,
+  6,
+  7,
+  9,
+  11
+ ],
+ "rows": {
+  "close": {
+   "rows": 873,
+   "projected": 853,
+   "dropped": {
+    "live path refused: Not enough data to project Jared Wayne. [traded later: the live path uses his latest team MIA, this game was for HOU]": 4,
+    "live path refused: Not enough data to project Keenan Allen. [traded later: the live path uses his latest team SF, this game was for IND]": 4,
+    "live path refused: Not enough data to project Josh Downs. [traded later: the live path uses his latest team KC, this game was for IND]": 4,
+    "live path refused: Not enough data to project Marvin Harrison Jr.. [traded later: the live path uses his latest team HOU, this game was for ARI]": 4,
+    "live path refused: Not enough data to project Odell Beckham Jr.. [traded later: the live path uses his latest team MIN, this game was for NYG]": 2,
+    "live path refused: Not enough data to project Zach Ertz. [first game for PHI: no earlier game with this team, so the live path refuses (live too)]": 2
+   },
+   "pushes_at_line": 0
+  },
+  "mid": {
+   "rows": 537,
+   "projected": 529,
+   "dropped": {
+    "live path refused: Not enough data to project Josh Downs. [traded later: the live path uses his latest team KC, this game was for IND]": 4,
+    "live path refused: Not enough data to project Keenan Allen. [traded later: the live path uses his latest team SF, this game was for IND]": 2,
+    "live path refused: Not enough data to project Marvin Harrison Jr.. [traded later: the live path uses his latest team HOU, this game was for ARI]": 2
+   },
+   "pushes_at_line": 0
+  }
+ },
+ "close_all_rows_a1_comparable": {
+  "n": 927,
+  "note": "all 954-style rows incl. the second book of duplicated player-markets (as A1 scored)",
+  "brier": {
+   "a_engine_raw": 0.2596,
+   "b_live": 0.2596,
+   "c_live_qb": 0.26,
+   "d_market": 0.2485,
+   "e_coin": 0.25,
+   "blend_b_w0.1": 0.2478,
+   "blend_b_w0.25": 0.2477,
+   "blend_b_w0.5": 0.2498
+  },
+  "brier_market_multiplicative": 0.2485,
+  "diffs": {
+   "p_b - p_market": {
+    "diff": 0.0111,
+    "ci95": [
+     -0.0014,
+     0.0242
+    ]
+   },
+   "p_a - p_market": {
+    "diff": 0.0112,
+    "ci95": [
+     -0.0013,
+     0.0242
+    ]
+   },
+   "p_c - p_b": {
+    "diff": 0.0004,
+    "ci95": [
+     -0.0002,
+     0.0013
+    ]
+   }
+  }
+ },
+ "checks": {
+  "weather_factor_all_one": true,
+  "weather_notes": {
+   "kickoff hour not in the forecast": 1097,
+   "indoors: no forecast lookup": 359
+  },
+  "live_sm_reproduced_from_sims_and_xfeats": 1456,
+  "of_ok_rows": 1456,
+  "extra_features_errors": 0,
+  "games_without_spread_total": 0
+ },
+ "results": {
+  "close": {
+   "pooled": {
+    "n": 853,
+    "games": 32,
+    "over_rate": 0.457,
+    "brier": {
+     "a_engine_raw": 0.2615,
+     "b_live": 0.2615,
+     "c_live_qb": 0.2618,
+     "d_market": 0.2485,
+     "e_coin": 0.25,
+     "blend_b_w0.1": 0.248,
+     "blend_b_w0.25": 0.2482,
+     "blend_b_w0.5": 0.2507
+    },
+    "diffs": {
+     "p_b - p_market": {
+      "diff": 0.013,
+      "ci95": [
+       0.0013,
+       0.0254
+      ]
+     },
+     "p_c - p_b": {
+      "diff": 0.0004,
+      "ci95": [
+       -0.0002,
+       0.0011
+      ]
+     },
+     "p_a - p_market": {
+      "diff": 0.013,
+      "ci95": [
+       0.0014,
+       0.0255
+      ]
+     },
+     "p_b - p_a": {
+      "diff": -0.0,
+      "ci95": [
+       -0.0002,
+       0.0001
+      ]
+     },
+     "p_c - p_market": {
+      "diff": 0.0133,
+      "ci95": [
+       0.0017,
+       0.0257
+      ]
+     },
+     "p_blend_0.1 - p_market": {
+      "diff": -0.0005,
+      "ci95": [
+       -0.0019,
+       0.001
+      ]
+     },
+     "p_blend_0.25 - p_market": {
+      "diff": -0.0003,
+      "ci95": [
+       -0.0037,
+       0.0034
+      ]
+     },
+     "p_blend_0.5 - p_market": {
+      "diff": 0.0023,
+      "ci95": [
+       -0.0042,
+       0.0092
+      ]
+     }
+    },
+    "mean_abs_b_minus_d": 0.1134,
+    "mean_abs_c_minus_b": 0.0017,
+    "calibration_b": [
+     {
+      "bin": "0.00-0.20",
+      "n": 37,
+      "mean_p": 0.136,
+      "over_rate": 0.459
+     },
+     {
+      "bin": "0.20-0.30",
+      "n": 88,
+      "mean_p": 0.261,
+      "over_rate": 0.432
+     },
+     {
+      "bin": "0.30-0.40",
+      "n": 223,
+      "mean_p": 0.357,
+      "over_rate": 0.466
+     },
+     {
+      "bin": "0.40-0.45",
+      "n": 148,
+      "mean_p": 0.424,
+      "over_rate": 0.439
+     },
+     {
+      "bin": "0.45-0.50",
+      "n": 135,
+      "mean_p": 0.472,
+      "over_rate": 0.437
+     },
+     {
+      "bin": "0.50-0.55",
+      "n": 99,
+      "mean_p": 0.523,
+      "over_rate": 0.404
+     },
+     {
+      "bin": "0.55-0.60",
+      "n": 50,
+      "mean_p": 0.572,
+      "over_rate": 0.56
+     },
+     {
+      "bin": "0.60-0.70",
+      "n": 57,
+      "mean_p": 0.643,
+      "over_rate": 0.526
+     },
+     {
+      "bin": "0.70-0.80",
+      "n": 11,
+      "mean_p": 0.738,
+      "over_rate": 0.727
+     },
+     {
+      "bin": "0.80-1.00",
+      "n": 5,
+      "mean_p": 0.869,
+      "over_rate": 0.2
+     }
+    ],
+    "chance_60_plus": {
+     "b_live": {
+      "over_side": {
+       "n": 73,
+       "hit": 0.534,
+       "ci95": [
+        0.421,
+        0.644
+       ],
+       "base_rate_all_rows": 0.457
+      },
+      "under_side": {
+       "n": 348,
+       "hit": 0.543,
+       "ci95": [
+        0.491,
+        0.595
+       ],
+       "base_rate_all_rows": 0.543
+      },
+      "both": {
+       "n": 421,
+       "hit": 0.542,
+       "ci95": [
+        0.494,
+        0.589
+       ]
+      }
+     },
+     "a_engine_raw": {
+      "over_side": {
+       "n": 73,
+       "hit": 0.534,
+       "ci95": [
+        0.421,
+        0.644
+       ],
+       "base_rate_all_rows": 0.457
+      },
+      "under_side": {
+       "n": 349,
+       "hit": 0.544,
+       "ci95": [
+        0.492,
+        0.596
+       ],
+       "base_rate_all_rows": 0.543
+      },
+      "both": {
+       "n": 422,
+       "hit": 0.543,
+       "ci95": [
+        0.495,
+        0.59
+       ]
+      }
+     },
+     "c_live_qb": {
+      "over_side": {
+       "n": 72,
+       "hit": 0.528,
+       "ci95": [
+        0.414,
+        0.639
+       ],
+       "base_rate_all_rows": 0.457
+      },
+      "under_side": {
+       "n": 352,
+       "hit": 0.545,
+       "ci95": [
+        0.493,
+        0.597
+       ],
+       "base_rate_all_rows": 0.543
+      },
+      "both": {
+       "n": 424,
+       "hit": 0.542,
+       "ci95": [
+        0.495,
+        0.589
+       ]
+      }
+     },
+     "d_market": {
+      "over_side": {
+       "n": 30,
+       "hit": 0.633,
+       "ci95": [
+        0.455,
+        0.781
+       ],
+       "base_rate_all_rows": 0.457
+      },
+      "under_side": {
+       "n": 46,
+       "hit": 0.674,
+       "ci95": [
+        0.53,
+        0.791
+       ],
+       "base_rate_all_rows": 0.543
+      },
+      "both": {
+       "n": 76,
+       "hit": 0.658,
+       "ci95": [
+        0.546,
+        0.755
+       ]
+      }
+     }
+    },
+    "by_week": {
+     "2": {
+      "n": 412,
+      "b_live": 0.263,
+      "d_market": 0.2514
+     },
+     "3": {
+      "n": 441,
+      "b_live": 0.26,
+      "d_market": 0.2457
+     }
+    }
+   },
+   "rec": {
+    "n": 424,
+    "games": 32,
+    "over_rate": 0.455,
+    "brier": {
+     "a_engine_raw": 0.2603,
+     "b_live": 0.2603,
+     "c_live_qb": 0.2603,
+     "d_market": 0.2486,
+     "e_coin": 0.25,
+     "blend_b_w0.1": 0.2478,
+     "blend_b_w0.25": 0.2476,
+     "blend_b_w0.5": 0.2497
+    },
+    "diffs": {
+     "p_b - p_market": {
+      "diff": 0.0117,
+      "ci95": [
+       -0.0026,
+       0.0259
+      ]
+     },
+     "p_c - p_b": {
+      "diff": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "p_a - p_market": {
+      "diff": 0.0117,
+      "ci95": [
+       -0.0026,
+       0.0259
+      ]
+     },
+     "p_b - p_a": {
+      "diff": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "p_c - p_market": {
+      "diff": 0.0117,
+      "ci95": [
+       -0.0026,
+       0.0259
+      ]
+     },
+     "p_blend_0.1 - p_market": {
+      "diff": -0.0008,
+      "ci95": [
+       -0.0024,
+       0.0008
+      ]
+     },
+     "p_blend_0.25 - p_market": {
+      "diff": -0.0009,
+      "ci95": [
+       -0.0049,
+       0.003
+      ]
+     },
+     "p_blend_0.5 - p_market": {
+      "diff": 0.0011,
+      "ci95": [
+       -0.0065,
+       0.0088
+      ]
+     }
+    },
+    "mean_abs_b_minus_d": 0.1196,
+    "mean_abs_c_minus_b": 0.0,
+    "calibration_b": [
+     {
+      "bin": "0.00-0.20",
+      "n": 21,
+      "mean_p": 0.143,
+      "over_rate": 0.524
+     },
+     {
+      "bin": "0.20-0.30",
+      "n": 52,
+      "mean_p": 0.257,
+      "over_rate": 0.365
+     },
+     {
+      "bin": "0.30-0.40",
+      "n": 109,
+      "mean_p": 0.355,
+      "over_rate": 0.486
+     },
+     {
+      "bin": "0.40-0.45",
+      "n": 63,
+      "mean_p": 0.422,
+      "over_rate": 0.429
+     },
+     {
+      "bin": "0.45-0.50",
+      "n": 64,
+      "mean_p": 0.473,
+      "over_rate": 0.375
+     },
+     {
+      "bin": "0.50-0.55",
+      "n": 42,
+      "mean_p": 0.527,
+      "over_rate": 0.381
+     },
+     {
+      "bin": "0.55-0.60",
+      "n": 30,
+      "mean_p": 0.573,
+      "over_rate": 0.567
+     },
+     {
+      "bin": "0.60-0.70",
+      "n": 36,
+      "mean_p": 0.645,
+      "over_rate": 0.611
+     },
+     {
+      "bin": "0.70-0.80",
+      "n": 4,
+      "mean_p": 0.748,
+      "over_rate": 0.75
+     },
+     {
+      "bin": "0.80-1.00",
+      "n": 3,
+      "mean_p": 0.849,
+      "over_rate": 0.333
+     }
+    ],
+    "chance_60_plus": {
+     "b_live": {
+      "over_side": {
+       "n": 43,
+       "hit": 0.605,
+       "ci95": [
+        0.456,
+        0.736
+       ],
+       "base_rate_all_rows": 0.455
+      },
+      "under_side": {
+       "n": 182,
+       "hit": 0.544,
+       "ci95": [
+        0.471,
+        0.615
+       ],
+       "base_rate_all_rows": 0.545
+      },
+      "both": {
+       "n": 225,
+       "hit": 0.556,
+       "ci95": [
+        0.49,
+        0.619
+       ]
+      }
+     },
+     "a_engine_raw": {
+      "over_side": {
+       "n": 43,
+       "hit": 0.605,
+       "ci95": [
+        0.456,
+        0.736
+       ],
+       "base_rate_all_rows": 0.455
+      },
+      "under_side": {
+       "n": 182,
+       "hit": 0.544,
+       "ci95": [
+        0.471,
+        0.615
+       ],
+       "base_rate_all_rows": 0.545
+      },
+      "both": {
+       "n": 225,
+       "hit": 0.556,
+       "ci95": [
+        0.49,
+        0.619
+       ]
+      }
+     },
+     "c_live_qb": {
+      "over_side": {
+       "n": 43,
+       "hit": 0.605,
+       "ci95": [
+        0.456,
+        0.736
+       ],
+       "base_rate_all_rows": 0.455
+      },
+      "under_side": {
+       "n": 182,
+       "hit": 0.544,
+       "ci95": [
+        0.471,
+        0.615
+       ],
+       "base_rate_all_rows": 0.545
+      },
+      "both": {
+       "n": 225,
+       "hit": 0.556,
+       "ci95": [
+        0.49,
+        0.619
+       ]
+      }
+     },
+     "d_market": {
+      "over_side": {
+       "n": 30,
+       "hit": 0.633,
+       "ci95": [
+        0.455,
+        0.781
+       ],
+       "base_rate_all_rows": 0.455
+      },
+      "under_side": {
+       "n": 34,
+       "hit": 0.618,
+       "ci95": [
+        0.45,
+        0.761
+       ],
+       "base_rate_all_rows": 0.545
+      },
+      "both": {
+       "n": 64,
+       "hit": 0.625,
+       "ci95": [
+        0.503,
+        0.733
+       ]
+      }
+     }
+    },
+    "by_week": {
+     "2": {
+      "n": 204,
+      "b_live": 0.2594,
+      "d_market": 0.2497
+     },
+     "3": {
+      "n": 220,
+      "b_live": 0.2611,
+      "d_market": 0.2476
+     }
+    }
+   },
+   "recyd": {
+    "n": 429,
+    "games": 32,
+    "over_rate": 0.459,
+    "brier": {
+     "a_engine_raw": 0.2627,
+     "b_live": 0.2626,
+     "c_live_qb": 0.2633,
+     "d_market": 0.2484,
+     "e_coin": 0.25,
+     "blend_b_w0.1": 0.2481,
+     "blend_b_w0.25": 0.2488,
+     "blend_b_w0.5": 0.2518
+    },
+    "diffs": {
+     "p_b - p_market": {
+      "diff": 0.0143,
+      "ci95": [
+       0.0032,
+       0.0264
+      ]
+     },
+     "p_c - p_b": {
+      "diff": 0.0007,
+      "ci95": [
+       -0.0004,
+       0.0023
+      ]
+     },
+     "p_a - p_market": {
+      "diff": 0.0143,
+      "ci95": [
+       0.0034,
+       0.0264
+      ]
+     },
+     "p_b - p_a": {
+      "diff": -0.0001,
+      "ci95": [
+       -0.0004,
+       0.0002
+      ]
+     },
+     "p_c - p_market": {
+      "diff": 0.015,
+      "ci95": [
+       0.0038,
+       0.0273
+      ]
+     },
+     "p_blend_0.1 - p_market": {
+      "diff": -0.0002,
+      "ci95": [
+       -0.0016,
+       0.0013
+      ]
+     },
+     "p_blend_0.25 - p_market": {
+      "diff": 0.0004,
+      "ci95": [
+       -0.0028,
+       0.0042
+      ]
+     },
+     "p_blend_0.5 - p_market": {
+      "diff": 0.0034,
+      "ci95": [
+       -0.0026,
+       0.0103
+      ]
+     }
+    },
+    "mean_abs_b_minus_d": 0.1073,
+    "mean_abs_c_minus_b": 0.0034,
+    "calibration_b": [
+     {
+      "bin": "0.00-0.20",
+      "n": 16,
+      "mean_p": 0.128,
+      "over_rate": 0.375
+     },
+     {
+      "bin": "0.20-0.30",
+      "n": 36,
+      "mean_p": 0.267,
+      "over_rate": 0.528
+     },
+     {
+      "bin": "0.30-0.40",
+      "n": 114,
+      "mean_p": 0.36,
+      "over_rate": 0.447
+     },
+     {
+      "bin": "0.40-0.45",
+      "n": 85,
+      "mean_p": 0.425,
+      "over_rate": 0.447
+     },
+     {
+      "bin": "0.45-0.50",
+      "n": 71,
+      "mean_p": 0.471,
+      "over_rate": 0.493
+     },
+     {
+      "bin": "0.50-0.55",
+      "n": 57,
+      "mean_p": 0.52,
+      "over_rate": 0.421
+     },
+     {
+      "bin": "0.55-0.60",
+      "n": 20,
+      "mean_p": 0.571,
+      "over_rate": 0.55
+     },
+     {
+      "bin": "0.60-0.70",
+      "n": 21,
+      "mean_p": 0.64,
+      "over_rate": 0.381
+     },
+     {
+      "bin": "0.70-0.80",
+      "n": 7,
+      "mean_p": 0.732,
+      "over_rate": 0.714
+     },
+     {
+      "bin": "0.80-1.00",
+      "n": 2,
+      "mean_p": 0.898,
+      "over_rate": 0.0
+     }
+    ],
+    "chance_60_plus": {
+     "b_live": {
+      "over_side": {
+       "n": 30,
+       "hit": 0.433,
+       "ci95": [
+        0.274,
+        0.608
+       ],
+       "base_rate_all_rows": 0.459
+      },
+      "under_side": {
+       "n": 166,
+       "hit": 0.542,
+       "ci95": [
+        0.466,
+        0.616
+       ],
+       "base_rate_all_rows": 0.541
+      },
+      "both": {
+       "n": 196,
+       "hit": 0.526,
+       "ci95": [
+        0.456,
+        0.594
+       ]
+      }
+     },
+     "a_engine_raw": {
+      "over_side": {
+       "n": 30,
+       "hit": 0.433,
+       "ci95": [
+        0.274,
+        0.608
+       ],
+       "base_rate_all_rows": 0.459
+      },
+      "under_side": {
+       "n": 167,
+       "hit": 0.545,
+       "ci95": [
+        0.469,
+        0.619
+       ],
+       "base_rate_all_rows": 0.541
+      },
+      "both": {
+       "n": 197,
+       "hit": 0.528,
+       "ci95": [
+        0.458,
+        0.596
+       ]
+      }
+     },
+     "c_live_qb": {
+      "over_side": {
+       "n": 29,
+       "hit": 0.414,
+       "ci95": [
+        0.255,
+        0.593
+       ],
+       "base_rate_all_rows": 0.459
+      },
+      "under_side": {
+       "n": 170,
+       "hit": 0.547,
+       "ci95": [
+        0.472,
+        0.62
+       ],
+       "base_rate_all_rows": 0.541
+      },
+      "both": {
+       "n": 199,
+       "hit": 0.528,
+       "ci95": [
+        0.458,
+        0.596
+       ]
+      }
+     },
+     "d_market": {
+      "over_side": {
+       "n": 0,
+       "hit": null,
+       "ci95": [
+        null,
+        null
+       ],
+       "base_rate_all_rows": 0.459
+      },
+      "under_side": {
+       "n": 12,
+       "hit": 0.833,
+       "ci95": [
+        0.552,
+        0.953
+       ],
+       "base_rate_all_rows": 0.541
+      },
+      "both": {
+       "n": 12,
+       "hit": 0.833,
+       "ci95": [
+        0.552,
+        0.953
+       ]
+      }
+     }
+    },
+    "by_week": {
+     "2": {
+      "n": 208,
+      "b_live": 0.2665,
+      "d_market": 0.2532
+     },
+     "3": {
+      "n": 221,
+      "b_live": 0.2589,
+      "d_market": 0.2438
+     }
+    }
+   },
+   "extras_active_rows": {
+    "f_snap": 0,
+    "f_vac": 31,
+    "f_qbq": 104,
+    "f_qbvol": 30,
+    "n": 853,
+    "live_factor_not_one": 31,
+    "cand_factor_differs_recyd": 68,
+    "median_abs_live_factor_minus_1": 0.0
+   },
+   "a1_reference_same_rows": {
+    "note": "A1 scored engine v1 with 6,000 sims and the multiplicative no-vig price",
+    "brier_market_multiplicative": 0.2485,
+    "brier_market_power": 0.2485
+   }
+  },
+  "mid": {
+   "pooled": {
+    "n": 529,
+    "games": 38,
+    "over_rate": 0.478,
+    "brier": {
+     "a_engine_raw": 0.2519,
+     "b_live": 0.2507,
+     "c_live_qb": 0.2502,
+     "d_market": 0.2469,
+     "e_coin": 0.25,
+     "blend_b_w0.1": 0.2462,
+     "blend_b_w0.25": 0.2457,
+     "blend_b_w0.5": 0.246
+    },
+    "diffs": {
+     "p_b - p_market": {
+      "diff": 0.0038,
+      "ci95": [
+       -0.0063,
+       0.0139
+      ]
+     },
+     "p_c - p_b": {
+      "diff": -0.0006,
+      "ci95": [
+       -0.0019,
+       0.0007
+      ]
+     },
+     "p_a - p_market": {
+      "diff": 0.0049,
+      "ci95": [
+       -0.0055,
+       0.0159
+      ]
+     },
+     "p_b - p_a": {
+      "diff": -0.0011,
+      "ci95": [
+       -0.0043,
+       0.0011
+      ]
+     },
+     "p_c - p_market": {
+      "diff": 0.0033,
+      "ci95": [
+       -0.0069,
+       0.0135
+      ]
+     },
+     "p_blend_0.1 - p_market": {
+      "diff": -0.0007,
+      "ci95": [
+       -0.0018,
+       0.0003
+      ]
+     },
+     "p_blend_0.25 - p_market": {
+      "diff": -0.0012,
+      "ci95": [
+       -0.0038,
+       0.0014
+      ]
+     },
+     "p_blend_0.5 - p_market": {
+      "diff": -0.0009,
+      "ci95": [
+       -0.0061,
+       0.0043
+      ]
+     }
+    },
+    "mean_abs_b_minus_d": 0.0844,
+    "mean_abs_c_minus_b": 0.0037,
+    "calibration_b": [
+     {
+      "bin": "0.00-0.20",
+      "n": 3,
+      "mean_p": 0.097,
+      "over_rate": 0.0
+     },
+     {
+      "bin": "0.20-0.30",
+      "n": 31,
+      "mean_p": 0.267,
+      "over_rate": 0.323
+     },
+     {
+      "bin": "0.30-0.40",
+      "n": 133,
+      "mean_p": 0.357,
+      "over_rate": 0.459
+     },
+     {
+      "bin": "0.40-0.45",
+      "n": 116,
+      "mean_p": 0.424,
+      "over_rate": 0.44
+     },
+     {
+      "bin": "0.45-0.50",
+      "n": 108,
+      "mean_p": 0.473,
+      "over_rate": 0.528
+     },
+     {
+      "bin": "0.50-0.55",
+      "n": 68,
+      "mean_p": 0.525,
+      "over_rate": 0.529
+     },
+     {
+      "bin": "0.55-0.60",
+      "n": 46,
+      "mean_p": 0.577,
+      "over_rate": 0.543
+     },
+     {
+      "bin": "0.60-0.70",
+      "n": 23,
+      "mean_p": 0.642,
+      "over_rate": 0.565
+     },
+     {
+      "bin": "0.70-0.80",
+      "n": 1,
+      "mean_p": 0.706,
+      "over_rate": 0.0
+     }
+    ],
+    "chance_60_plus": {
+     "b_live": {
+      "over_side": {
+       "n": 24,
+       "hit": 0.542,
+       "ci95": [
+        0.351,
+        0.721
+       ],
+       "base_rate_all_rows": 0.478
+      },
+      "under_side": {
+       "n": 168,
+       "hit": 0.571,
+       "ci95": [
+        0.496,
+        0.644
+       ],
+       "base_rate_all_rows": 0.522
+      },
+      "both": {
+       "n": 192,
+       "hit": 0.568,
+       "ci95": [
+        0.497,
+        0.636
+       ]
+      }
+     },
+     "a_engine_raw": {
+      "over_side": {
+       "n": 27,
+       "hit": 0.593,
+       "ci95": [
+        0.407,
+        0.755
+       ],
+       "base_rate_all_rows": 0.478
+      },
+      "under_side": {
+       "n": 178,
+       "hit": 0.551,
+       "ci95": [
+        0.477,
+        0.622
+       ],
+       "base_rate_all_rows": 0.522
+      },
+      "both": {
+       "n": 205,
+       "hit": 0.556,
+       "ci95": [
+        0.488,
+        0.622
+       ]
+      }
+     },
+     "c_live_qb": {
+      "over_side": {
+       "n": 23,
+       "hit": 0.565,
+       "ci95": [
+        0.368,
+        0.744
+       ],
+       "base_rate_all_rows": 0.478
+      },
+      "under_side": {
+       "n": 171,
+       "hit": 0.573,
+       "ci95": [
+        0.498,
+        0.645
+       ],
+       "base_rate_all_rows": 0.522
+      },
+      "both": {
+       "n": 194,
+       "hit": 0.572,
+       "ci95": [
+        0.502,
+        0.64
+       ]
+      }
+     },
+     "d_market": {
+      "over_side": {
+       "n": 14,
+       "hit": 0.643,
+       "ci95": [
+        0.388,
+        0.837
+       ],
+       "base_rate_all_rows": 0.478
+      },
+      "under_side": {
+       "n": 23,
+       "hit": 0.652,
+       "ci95": [
+        0.449,
+        0.812
+       ],
+       "base_rate_all_rows": 0.522
+      },
+      "both": {
+       "n": 37,
+       "hit": 0.649,
+       "ci95": [
+        0.488,
+        0.782
+       ]
+      }
+     }
+    },
+    "by_week": {
+     "2": {
+      "n": 154,
+      "b_live": 0.2599,
+      "d_market": 0.2489
+     },
+     "5": {
+      "n": 180,
+      "b_live": 0.2549,
+      "d_market": 0.2458
+     },
+     "6": {
+      "n": 48,
+      "b_live": 0.2469,
+      "d_market": 0.255
+     },
+     "7": {
+      "n": 90,
+      "b_live": 0.2284,
+      "d_market": 0.2468
+     },
+     "9": {
+      "n": 30,
+      "b_live": 0.2468,
+      "d_market": 0.2294
+     },
+     "11": {
+      "n": 27,
+      "b_live": 0.256,
+      "d_market": 0.2482
+     }
+    }
+   },
+   "rec": {
+    "n": 265,
+    "games": 38,
+    "over_rate": 0.494,
+    "brier": {
+     "a_engine_raw": 0.249,
+     "b_live": 0.2481,
+     "c_live_qb": 0.2481,
+     "d_market": 0.2431,
+     "e_coin": 0.25,
+     "blend_b_w0.1": 0.2424,
+     "blend_b_w0.25": 0.2419,
+     "blend_b_w0.5": 0.2425
+    },
+    "diffs": {
+     "p_b - p_market": {
+      "diff": 0.0049,
+      "ci95": [
+       -0.0084,
+       0.0186
+      ]
+     },
+     "p_c - p_b": {
+      "diff": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "p_a - p_market": {
+      "diff": 0.0058,
+      "ci95": [
+       -0.0074,
+       0.0198
+      ]
+     },
+     "p_b - p_a": {
+      "diff": -0.0009,
+      "ci95": [
+       -0.0046,
+       0.0016
+      ]
+     },
+     "p_c - p_market": {
+      "diff": 0.0049,
+      "ci95": [
+       -0.0084,
+       0.0186
+      ]
+     },
+     "p_blend_0.1 - p_market": {
+      "diff": -0.0007,
+      "ci95": [
+       -0.0021,
+       0.0007
+      ]
+     },
+     "p_blend_0.25 - p_market": {
+      "diff": -0.0013,
+      "ci95": [
+       -0.0047,
+       0.0022
+      ]
+     },
+     "p_blend_0.5 - p_market": {
+      "diff": -0.0007,
+      "ci95": [
+       -0.0075,
+       0.0062
+      ]
+     }
+    },
+    "mean_abs_b_minus_d": 0.0901,
+    "mean_abs_c_minus_b": 0.0,
+    "calibration_b": [
+     {
+      "bin": "0.00-0.20",
+      "n": 2,
+      "mean_p": 0.097,
+      "over_rate": 0.0
+     },
+     {
+      "bin": "0.20-0.30",
+      "n": 26,
+      "mean_p": 0.264,
+      "over_rate": 0.385
+     },
+     {
+      "bin": "0.30-0.40",
+      "n": 72,
+      "mean_p": 0.355,
+      "over_rate": 0.458
+     },
+     {
+      "bin": "0.40-0.45",
+      "n": 51,
+      "mean_p": 0.424,
+      "over_rate": 0.412
+     },
+     {
+      "bin": "0.45-0.50",
+      "n": 43,
+      "mean_p": 0.473,
+      "over_rate": 0.581
+     },
+     {
+      "bin": "0.50-0.55",
+      "n": 32,
+      "mean_p": 0.525,
+      "over_rate": 0.5
+     },
+     {
+      "bin": "0.55-0.60",
+      "n": 24,
+      "mean_p": 0.575,
+      "over_rate": 0.708
+     },
+     {
+      "bin": "0.60-0.70",
+      "n": 15,
+      "mean_p": 0.644,
+      "over_rate": 0.6
+     }
+    ],
+    "chance_60_plus": {
+     "b_live": {
+      "over_side": {
+       "n": 15,
+       "hit": 0.6,
+       "ci95": [
+        0.357,
+        0.802
+       ],
+       "base_rate_all_rows": 0.494
+      },
+      "under_side": {
+       "n": 100,
+       "hit": 0.57,
+       "ci95": [
+        0.472,
+        0.663
+       ],
+       "base_rate_all_rows": 0.506
+      },
+      "both": {
+       "n": 115,
+       "hit": 0.574,
+       "ci95": [
+        0.483,
+        0.66
+       ]
+      }
+     },
+     "a_engine_raw": {
+      "over_side": {
+       "n": 15,
+       "hit": 0.6,
+       "ci95": [
+        0.357,
+        0.802
+       ],
+       "base_rate_all_rows": 0.494
+      },
+      "under_side": {
+       "n": 104,
+       "hit": 0.567,
+       "ci95": [
+        0.471,
+        0.658
+       ],
+       "base_rate_all_rows": 0.506
+      },
+      "both": {
+       "n": 119,
+       "hit": 0.571,
+       "ci95": [
+        0.482,
+        0.657
+       ]
+      }
+     },
+     "c_live_qb": {
+      "over_side": {
+       "n": 15,
+       "hit": 0.6,
+       "ci95": [
+        0.357,
+        0.802
+       ],
+       "base_rate_all_rows": 0.494
+      },
+      "under_side": {
+       "n": 100,
+       "hit": 0.57,
+       "ci95": [
+        0.472,
+        0.663
+       ],
+       "base_rate_all_rows": 0.506
+      },
+      "both": {
+       "n": 115,
+       "hit": 0.574,
+       "ci95": [
+        0.483,
+        0.66
+       ]
+      }
+     },
+     "d_market": {
+      "over_side": {
+       "n": 14,
+       "hit": 0.643,
+       "ci95": [
+        0.388,
+        0.837
+       ],
+       "base_rate_all_rows": 0.494
+      },
+      "under_side": {
+       "n": 23,
+       "hit": 0.652,
+       "ci95": [
+        0.449,
+        0.812
+       ],
+       "base_rate_all_rows": 0.506
+      },
+      "both": {
+       "n": 37,
+       "hit": 0.649,
+       "ci95": [
+        0.488,
+        0.782
+       ]
+      }
+     }
+    },
+    "by_week": {
+     "2": {
+      "n": 77,
+      "b_live": 0.2636,
+      "d_market": 0.2478
+     },
+     "5": {
+      "n": 90,
+      "b_live": 0.2504,
+      "d_market": 0.2411
+     },
+     "6": {
+      "n": 24,
+      "b_live": 0.2492,
+      "d_market": 0.2601
+     },
+     "7": {
+      "n": 45,
+      "b_live": 0.2202,
+      "d_market": 0.2428
+     },
+     "9": {
+      "n": 15,
+      "b_live": 0.2377,
+      "d_market": 0.2045
+     },
+     "11": {
+      "n": 14,
+      "b_live": 0.2469,
+      "d_market": 0.2444
+     }
+    }
+   },
+   "recyd": {
+    "n": 264,
+    "games": 38,
+    "over_rate": 0.462,
+    "brier": {
+     "a_engine_raw": 0.2547,
+     "b_live": 0.2533,
+     "c_live_qb": 0.2522,
+     "d_market": 0.2507,
+     "e_coin": 0.25,
+     "blend_b_w0.1": 0.25,
+     "blend_b_w0.25": 0.2495,
+     "blend_b_w0.5": 0.2496
+    },
+    "diffs": {
+     "p_b - p_market": {
+      "diff": 0.0027,
+      "ci95": [
+       -0.0068,
+       0.0119
+      ]
+     },
+     "p_c - p_b": {
+      "diff": -0.0011,
+      "ci95": [
+       -0.0037,
+       0.0014
+      ]
+     },
+     "p_a - p_market": {
+      "diff": 0.0041,
+      "ci95": [
+       -0.0069,
+       0.0144
+      ]
+     },
+     "p_b - p_a": {
+      "diff": -0.0014,
+      "ci95": [
+       -0.0056,
+       0.0019
+      ]
+     },
+     "p_c - p_market": {
+      "diff": 0.0016,
+      "ci95": [
+       -0.0087,
+       0.0114
+      ]
+     },
+     "p_blend_0.1 - p_market": {
+      "diff": -0.0007,
+      "ci95": [
+       -0.0017,
+       0.0003
+      ]
+     },
+     "p_blend_0.25 - p_market": {
+      "diff": -0.0012,
+      "ci95": [
+       -0.0037,
+       0.0012
+      ]
+     },
+     "p_blend_0.5 - p_market": {
+      "diff": -0.0011,
+      "ci95": [
+       -0.006,
+       0.0036
+      ]
+     }
+    },
+    "mean_abs_b_minus_d": 0.0787,
+    "mean_abs_c_minus_b": 0.0075,
+    "calibration_b": [
+     {
+      "bin": "0.00-0.20",
+      "n": 1,
+      "mean_p": 0.098,
+      "over_rate": 0.0
+     },
+     {
+      "bin": "0.20-0.30",
+      "n": 5,
+      "mean_p": 0.278,
+      "over_rate": 0.0
+     },
+     {
+      "bin": "0.30-0.40",
+      "n": 61,
+      "mean_p": 0.36,
+      "over_rate": 0.459
+     },
+     {
+      "bin": "0.40-0.45",
+      "n": 65,
+      "mean_p": 0.423,
+      "over_rate": 0.462
+     },
+     {
+      "bin": "0.45-0.50",
+      "n": 65,
+      "mean_p": 0.473,
+      "over_rate": 0.492
+     },
+     {
+      "bin": "0.50-0.55",
+      "n": 36,
+      "mean_p": 0.524,
+      "over_rate": 0.556
+     },
+     {
+      "bin": "0.55-0.60",
+      "n": 22,
+      "mean_p": 0.579,
+      "over_rate": 0.364
+     },
+     {
+      "bin": "0.60-0.70",
+      "n": 8,
+      "mean_p": 0.639,
+      "over_rate": 0.5
+     },
+     {
+      "bin": "0.70-0.80",
+      "n": 1,
+      "mean_p": 0.706,
+      "over_rate": 0.0
+     }
+    ],
+    "chance_60_plus": {
+     "b_live": {
+      "over_side": {
+       "n": 9,
+       "hit": 0.444,
+       "ci95": [
+        0.189,
+        0.733
+       ],
+       "base_rate_all_rows": 0.462
+      },
+      "under_side": {
+       "n": 68,
+       "hit": 0.574,
+       "ci95": [
+        0.455,
+        0.684
+       ],
+       "base_rate_all_rows": 0.538
+      },
+      "both": {
+       "n": 77,
+       "hit": 0.558,
+       "ci95": [
+        0.447,
+        0.664
+       ]
+      }
+     },
+     "a_engine_raw": {
+      "over_side": {
+       "n": 12,
+       "hit": 0.583,
+       "ci95": [
+        0.32,
+        0.807
+       ],
+       "base_rate_all_rows": 0.462
+      },
+      "under_side": {
+       "n": 74,
+       "hit": 0.527,
+       "ci95": [
+        0.415,
+        0.637
+       ],
+       "base_rate_all_rows": 0.538
+      },
+      "both": {
+       "n": 86,
+       "hit": 0.535,
+       "ci95": [
+        0.43,
+        0.637
+       ]
+      }
+     },
+     "c_live_qb": {
+      "over_side": {
+       "n": 8,
+       "hit": 0.5,
+       "ci95": [
+        0.215,
+        0.785
+       ],
+       "base_rate_all_rows": 0.462
+      },
+      "under_side": {
+       "n": 71,
+       "hit": 0.577,
+       "ci95": [
+        0.462,
+        0.685
+       ],
+       "base_rate_all_rows": 0.538
+      },
+      "both": {
+       "n": 79,
+       "hit": 0.57,
+       "ci95": [
+        0.46,
+        0.673
+       ]
+      }
+     },
+     "d_market": {
+      "over_side": {
+       "n": 0,
+       "hit": null,
+       "ci95": [
+        null,
+        null
+       ],
+       "base_rate_all_rows": 0.462
+      },
+      "under_side": {
+       "n": 0,
+       "hit": null,
+       "ci95": [
+        null,
+        null
+       ],
+       "base_rate_all_rows": 0.538
+      },
+      "both": {
+       "n": 0,
+       "hit": null,
+       "ci95": [
+        null,
+        null
+       ]
+      }
+     }
+    },
+    "by_week": {
+     "2": {
+      "n": 77,
+      "b_live": 0.2563,
+      "d_market": 0.25
+     },
+     "5": {
+      "n": 90,
+      "b_live": 0.2593,
+      "d_market": 0.2506
+     },
+     "6": {
+      "n": 24,
+      "b_live": 0.2445,
+      "d_market": 0.2499
+     },
+     "7": {
+      "n": 45,
+      "b_live": 0.2367,
+      "d_market": 0.2508
+     },
+     "9": {
+      "n": 15,
+      "b_live": 0.2559,
+      "d_market": 0.2544
+     },
+     "11": {
+      "n": 13,
+      "b_live": 0.2658,
+      "d_market": 0.2523
+     }
+    }
+   },
+   "extras_active_rows": {
+    "f_snap": 355,
+    "f_vac": 41,
+    "f_qbq": 132,
+    "f_qbvol": 90,
+    "n": 529,
+    "live_factor_not_one": 357,
+    "cand_factor_differs_recyd": 184,
+    "median_abs_live_factor_minus_1": 0.0147
+   },
+   "sensitivity_3plus_books": {
+    "n": 470,
+    "b_live": 0.2501,
+    "d_market": 0.2471,
+    "diffs": {
+     "p_b - p_market": {
+      "diff": 0.003,
+      "ci95": [
+       -0.0082,
+       0.0154
+      ]
+     },
+     "p_c - p_b": {
+      "diff": -0.0009,
+      "ci95": [
+       -0.0022,
+       0.0002
+      ]
+     }
+    }
+   },
+   "sensitivity_rows_without_vacated_targets": {
+    "n": 488,
+    "b_live": 0.249,
+    "d_market": 0.2461,
+    "diffs": {
+     "p_b - p_market": {
+      "diff": 0.0029,
+      "ci95": [
+       -0.0076,
+       0.0143
+      ]
+     }
+    }
+   },
+   "a1_reference_same_rows": {
+    "note": "A1 scored engine v1 with 6,000 sims and the multiplicative no-vig price",
+    "brier_market_multiplicative": 0.2471,
+    "brier_market_power": 0.2469
+   }
+  }
+ }
+}

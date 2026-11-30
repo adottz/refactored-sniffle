@@ -1,0 +1,32 @@
+rec done
+recyd done
+rushyd_RB done
+rushyd_QB done
+passyd done
+pass_att done
+completions done
+carries_RB done
+rec 20490 PIT deciles [0.0998, 0.0975, 0.1012, 0.101, 0.1014, 0.1002, 0.1022, 0.0991, 0.0972, 0.1003] cov50 0.5018 cov90 0.8959
+    fit 2022-2023 test 2024-2025 standin {'recal_G': -0.1, 'error_table': -68.0} medline {'recal_G': 0.1, 'error_table': -51.8} pinball% {'recal_G': -0.04, 'error_table': -10.14}
+    fit 2024-2025 test 2022-2023 standin {'recal_G': -0.9, 'error_table': -63.0} medline {'recal_G': -0.3, 'error_table': -64.4} pinball% {'recal_G': -0.08, 'error_table': -9.52}
+recyd 20490 PIT deciles [0.1025, 0.096, 0.0984, 0.1037, 0.1026, 0.0989, 0.1017, 0.1003, 0.0984, 0.0974] cov50 0.5053 cov90 0.8986
+    fit 2022-2023 test 2024-2025 standin {'recal_G': 0.0, 'error_table': -482.9} medline {'recal_G': 0.6, 'error_table': -888.0} pinball% {'recal_G': 0.0, 'error_table': -14.84}
+    fit 2024-2025 test 2022-2023 standin {'recal_G': -0.5, 'error_table': -504.1} medline {'recal_G': 0.0, 'error_table': -896.8} pinball% {'recal_G': -0.01, 'error_table': -12.22}
+rushyd_RB 5735 PIT deciles [0.1029, 0.0996, 0.1062, 0.1029, 0.1037, 0.1034, 0.1044, 0.1011, 0.0928, 0.083] cov50 0.52 cov90 0.9022
+    fit 2022-2023 test 2024-2025 standin {'recal_G': -4.8, 'error_table': -608.3} medline {'recal_G': 6.5, 'error_table': -754.3} pinball% {'recal_G': -0.54, 'error_table': -8.52}
+    fit 2024-2025 test 2022-2023 standin {'recal_G': 4.6, 'error_table': -797.0} medline {'recal_G': 3.0, 'error_table': -905.9} pinball% {'recal_G': 0.08, 'error_table': -4.9}
+rushyd_QB 1747 PIT deciles [0.194, 0.0979, 0.0813, 0.0853, 0.0939, 0.0761, 0.0716, 0.083, 0.087, 0.1299] cov50 0.4041 cov90 0.7796
+    fit 2022-2023 test 2024-2025 standin {'recal_G': 25.7, 'error_table': -21.5} medline {'recal_G': 14.7, 'error_table': -47.5} pinball% {'recal_G': -0.75, 'error_table': -4.31}
+    fit 2024-2025 test 2022-2023 standin {'recal_G': 46.3, 'error_table': -91.1} medline {'recal_G': 28.9, 'error_table': -86.1} pinball% {'recal_G': 0.46, 'error_table': -1.77}
+passyd 1747 PIT deciles [0.0962, 0.0807, 0.1088, 0.0962, 0.111, 0.1254, 0.1145, 0.1122, 0.0962, 0.059] cov50 0.5638 cov90 0.9159
+    fit 2022-2023 test 2024-2025 standin {'recal_G': 4.2, 'error_table': 4.0} medline {'recal_G': -2.2, 'error_table': -1.9} pinball% {'recal_G': 0.84, 'error_table': 1.17}
+    fit 2024-2025 test 2022-2023 standin {'recal_G': -11.7, 'error_table': -7.2} medline {'recal_G': 0.1, 'error_table': -8.6} pinball% {'recal_G': 0.45, 'error_table': 0.5}
+pass_att 1734 PIT deciles [0.1159, 0.0784, 0.1055, 0.1171, 0.1107, 0.1044, 0.1113, 0.1107, 0.09, 0.0559] cov50 0.5623 cov90 0.8991
+    fit 2022-2023 test 2024-2025 standin {'recal_G': 6.7, 'error_table': 10.6} medline {'recal_G': 11.0, 'error_table': 18.3} pinball% {'recal_G': 0.89, 'error_table': 1.04}
+    fit 2024-2025 test 2022-2023 standin {'recal_G': -4.1, 'error_table': -1.0} medline {'recal_G': 6.9, 'error_table': 7.8} pinball% {'recal_G': 0.53, 'error_table': 0.35}
+completions 1734 PIT deciles [0.1101, 0.094, 0.1032, 0.0975, 0.1055, 0.1148, 0.1234, 0.109, 0.0917, 0.0507] cov50 0.5444 cov90 0.9118
+    fit 2022-2023 test 2024-2025 standin {'recal_G': 1.7, 'error_table': 7.6} medline {'recal_G': 0.3, 'error_table': 1.0} pinball% {'recal_G': 0.81, 'error_table': 0.84}
+    fit 2024-2025 test 2022-2023 standin {'recal_G': -6.3, 'error_table': -2.5} medline {'recal_G': 0.7, 'error_table': 1.1} pinball% {'recal_G': 0.65, 'error_table': 0.56}
+carries_RB 5654 PIT deciles [0.0948, 0.0934, 0.095, 0.1132, 0.1052, 0.1135, 0.1134, 0.1013, 0.0929, 0.0773] cov50 0.5515 cov90 0.9117
+    fit 2022-2023 test 2024-2025 standin {'recal_G': -12.2, 'error_table': -94.5} medline {'recal_G': 8.0, 'error_table': -86.4} pinball% {'recal_G': -0.55, 'error_table': -6.27}
+    fit 2024-2025 test 2022-2023 standin {'recal_G': 1.7, 'error_table': -163.9} medline {'recal_G': 2.5, 'error_table': -169.0} pinball% {'recal_G': 0.27, 'error_table': -0.18}

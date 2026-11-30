@@ -1,0 +1,273 @@
+{
+ "rows_without_spread": 0,
+ "pit_by_script": {
+  "recyd": {
+   "dog 7.5+": {
+    "n": 2181,
+    "pit_mean": 0.497,
+    "cover50": 0.52,
+    "cover90": 0.901
+   },
+   "dog 3-7": {
+    "n": 6633,
+    "pit_mean": 0.502,
+    "cover50": 0.496,
+    "cover90": 0.896
+   },
+   "pick": {
+    "n": 3901,
+    "pit_mean": 0.495,
+    "cover50": 0.496,
+    "cover90": 0.899
+   },
+   "fav 3-7": {
+    "n": 6011,
+    "pit_mean": 0.496,
+    "cover50": 0.512,
+    "cover90": 0.9
+   },
+   "fav 7.5+": {
+    "n": 1764,
+    "pit_mean": 0.503,
+    "cover50": 0.519,
+    "cover90": 0.899
+   },
+   "total <=41.5": {
+    "n": 6353,
+    "pit_mean": 0.504,
+    "cover50": 0.503,
+    "cover90": 0.896
+   },
+   "41.5-46.5": {
+    "n": 8718,
+    "pit_mean": 0.5,
+    "cover50": 0.502,
+    "cover90": 0.902
+   },
+   ">46.5": {
+    "n": 5419,
+    "pit_mean": 0.492,
+    "cover50": 0.512,
+    "cover90": 0.897
+   }
+  },
+  "rec": {
+   "dog 7.5+": {
+    "n": 2181,
+    "pit_mean": 0.506,
+    "cover50": 0.512,
+    "cover90": 0.887
+   },
+   "dog 3-7": {
+    "n": 6633,
+    "pit_mean": 0.505,
+    "cover50": 0.489,
+    "cover90": 0.891
+   },
+   "pick": {
+    "n": 3901,
+    "pit_mean": 0.493,
+    "cover50": 0.493,
+    "cover90": 0.894
+   },
+   "fav 3-7": {
+    "n": 6011,
+    "pit_mean": 0.497,
+    "cover50": 0.511,
+    "cover90": 0.903
+   },
+   "fav 7.5+": {
+    "n": 1764,
+    "pit_mean": 0.499,
+    "cover50": 0.524,
+    "cover90": 0.908
+   },
+   "total <=41.5": {
+    "n": 6353,
+    "pit_mean": 0.505,
+    "cover50": 0.492,
+    "cover90": 0.89
+   },
+   "41.5-46.5": {
+    "n": 8718,
+    "pit_mean": 0.501,
+    "cover50": 0.503,
+    "cover90": 0.9
+   },
+   ">46.5": {
+    "n": 5419,
+    "pit_mean": 0.491,
+    "cover50": 0.511,
+    "cover90": 0.896
+   }
+  },
+  "rushyd_RB": {
+   "dog 7.5+": {
+    "n": 598,
+    "pit_mean": 0.5,
+    "cover50": 0.512,
+    "cover90": 0.898
+   },
+   "dog 3-7": {
+    "n": 1830,
+    "pit_mean": 0.477,
+    "cover50": 0.519,
+    "cover90": 0.903
+   },
+   "pick": {
+    "n": 1109,
+    "pit_mean": 0.486,
+    "cover50": 0.532,
+    "cover90": 0.903
+   },
+   "fav 3-7": {
+    "n": 1688,
+    "pit_mean": 0.49,
+    "cover50": 0.495,
+    "cover90": 0.897
+   },
+   "fav 7.5+": {
+    "n": 510,
+    "pit_mean": 0.507,
+    "cover50": 0.588,
+    "cover90": 0.92
+   },
+   "total <=41.5": {
+    "n": 1789,
+    "pit_mean": 0.485,
+    "cover50": 0.5,
+    "cover90": 0.894
+   },
+   "41.5-46.5": {
+    "n": 2424,
+    "pit_mean": 0.484,
+    "cover50": 0.524,
+    "cover90": 0.904
+   },
+   ">46.5": {
+    "n": 1522,
+    "pit_mean": 0.496,
+    "cover50": 0.537,
+    "cover90": 0.908
+   }
+  },
+  "passyd": {
+   "dog 7.5+": {
+    "n": 161,
+    "pit_mean": 0.427,
+    "cover50": 0.509,
+    "cover90": 0.87
+   },
+   "dog 3-7": {
+    "n": 563,
+    "pit_mean": 0.492,
+    "cover50": 0.547,
+    "cover90": 0.902
+   },
+   "pick": {
+    "n": 334,
+    "pit_mean": 0.48,
+    "cover50": 0.539,
+    "cover90": 0.898
+   },
+   "fav 3-7": {
+    "n": 531,
+    "pit_mean": 0.509,
+    "cover50": 0.595,
+    "cover90": 0.945
+   },
+   "fav 7.5+": {
+    "n": 158,
+    "pit_mean": 0.506,
+    "cover50": 0.627,
+    "cover90": 0.949
+   },
+   "total <=41.5": {
+    "n": 508,
+    "pit_mean": 0.466,
+    "cover50": 0.506,
+    "cover90": 0.876
+   },
+   "41.5-46.5": {
+    "n": 751,
+    "pit_mean": 0.499,
+    "cover50": 0.569,
+    "cover90": 0.928
+   },
+   ">46.5": {
+    "n": 488,
+    "pit_mean": 0.501,
+    "cover50": 0.617,
+    "cover90": 0.939
+   }
+  }
+ },
+ "dispersion_by_script": {
+  "targets": {
+   "fit 2022-2023 test 2024-2025": {
+    "n_test": 10195,
+    "script_coefs_spread_absspread_total": [
+     0.1,
+     -0.049,
+     -0.001
+    ],
+    "ll_gain_x1e4": 0.1,
+    "rps_gain_x1e4": -2.5
+   },
+   "fit 2024-2025 test 2022-2023": {
+    "n_test": 10295,
+    "script_coefs_spread_absspread_total": [
+     0.1,
+     0.241,
+     0.012
+    ],
+    "ll_gain_x1e4": -3.3,
+    "rps_gain_x1e4": -2.4
+   }
+  },
+  "carries_RB": {
+   "fit 2022-2023 test 2024-2025": {
+    "n_test": 2809,
+    "script_coefs_spread_absspread_total": [
+     0.082,
+     0.237,
+     0.138
+    ],
+    "ll_gain_x1e4": -18.6,
+    "rps_gain_x1e4": 5.1
+   },
+   "fit 2024-2025 test 2022-2023": {
+    "n_test": 2926,
+    "script_coefs_spread_absspread_total": [
+     -0.096,
+     -0.107,
+     0.232
+    ],
+    "ll_gain_x1e4": -18.5,
+    "rps_gain_x1e4": -30.8
+   }
+  },
+  "attempts_QB": {
+   "fit 2022-2023 test 2024-2025": {
+    "n_test": 878,
+    "script_coefs_spread_absspread_total": [
+     0.096,
+     -0.047,
+     0.547
+    ],
+    "ll_gain_x1e4": 163.3,
+    "rps_gain_x1e4": 252.3
+   },
+   "fit 2024-2025 test 2022-2023": {
+    "n_test": 869,
+    "script_coefs_spread_absspread_total": [
+     0.189,
+     -0.166,
+     0.669
+    ],
+    "ll_gain_x1e4": 80.5,
+    "rps_gain_x1e4": -2.1
+   }
+  }
+ }
+}
