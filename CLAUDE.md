@@ -18,9 +18,16 @@ the data doesn't support.
    ("Vinicius goal or assist", "Mbappe over 1.5 shots on target"); the confirmed lineup is read automatically about an
    hour before kickoff. La Liga cards get no verdict (they didn't beat a simple average in testing). Keep the La Liga box
    scores current: `python -m pickcheck.soccer.highlightly --pull` (100 requests a day; each played match is one).
-2. **News check (every pick).** Before trusting the run, search the web for the last 24-48 hours of news on the player and
-   both teams: injuries, game-time decisions, minutes limits, starting lineup changes, starting QB. Prefer official team/league
-   sources and established beat reporters. X, Instagram, TikTok and Reddit can't be opened here; screenshots the owner sends can.
+2. **News check (every pick, every sport).** Before trusting the run, check the last 24-48 hours of news on the player and
+   both teams: injuries, game-time decisions, minutes limits, starting lineup changes, starting QB / goalie / pitcher.
+   Prefer official team/league sources and established beat reporters. X, Instagram, TikTok and Reddit can't be opened
+   here; screenshots the owner sends can.
+   - **Use ONE background agent per batch of picks (owner, Nov 30, 2026), not one per pick and never several per pick.**
+     Its job is only facts: (a) news/status for everyone involved, and (b) the current line and both sides' prices from
+     2-3 named books, with times. Cap it at about 15 searches. Agents don't give opinions on the pick; the system and
+     the write-up do. A single pick with nothing pending can be checked with a few searches inline instead.
+   - When a price comes back, run with `--odds "<pick price>/<other side price>"` so the market's no-vig chance shows
+     next to the model's.
    - Confirmed news that changes an input -> re-run with an override and say so:
      `--out "Name, Name"` (players out), `--minutes 24` (NBA minutes limit for the player), `--qb "PIT=Name"` (NFL starter),
      `--lineup start|bench` (soccer player prop once the lineup is out; it sharpens every soccer prop market),
@@ -38,6 +45,19 @@ the data doesn't support.
    - Form context: hit rate vs this line (season / last 10 / last 5), median vs line, consistency.
    - What would flip it (e.g. a teammate ruled out, a different line, a QB change) and the main risk.
    - For a NO, say whether it's "close but short of 60%", "coin flip", or "the data leans the other way".
+   **Write-up (owner's request, Nov 30, 2026; every sport, YES and NO):** after the verdict line, 3 short paragraphs in a
+   bettor's voice, like a sharp analyst's prop write-up, built only from the run's numbers and verified news:
+   1. Role and opportunity: minutes / snaps / targets / shots / innings and how news changes them (e.g. a teammate out),
+      with the numbers.
+   2. Form and history at this line: hit rate in comparable games, average and median vs the line, how close the misses
+      were. Only use splits knowable BEFORE the game (projected minutes, a teammate out), never splits on things that are
+      outcomes (his usage or minutes in that game); say the sample size.
+   3. Matchup and context: pace, opponent rank vs this stat/position, weather/venue, plus where the line sits vs his
+      usual lines and the market's no-vig chance if a price was given.
+   Then one line: **"Against:"** the strongest case for the other side, and **"Flips if:"** what would change it.
+   Rules: be as willing to write a strong NO as a YES; no hype the numbers don't support; no EV or "value" words; if the
+   model and the market disagree by 10+ points, say so plainly. Real-line tests (Nov 2026) found the model alone doesn't
+   beat book lines, so treat that gap as a warning, not an edge.
 4. Several picks: run each one and give a short verdict list first, then the details.
 5. If a run fails (player not found, no game, a data source down), say exactly what failed. Don't guess numbers.
 
