@@ -1,0 +1,268 @@
+{
+ "league_rate_by_season": {
+  "2018": {
+   "rate": 0.2453,
+   "team_games": 496
+  },
+  "2019": {
+   "rate": 0.2283,
+   "team_games": 496
+  },
+  "2020": {
+   "rate": 0.2288,
+   "team_games": 512
+  },
+  "2021": {
+   "rate": 0.2271,
+   "team_games": 544
+  },
+  "2022": {
+   "rate": 0.2069,
+   "team_games": 542
+  },
+  "2023": {
+   "rate": 0.2062,
+   "team_games": 544
+  },
+  "2024": {
+   "rate": 0.2104,
+   "team_games": 544
+  },
+  "2025": {
+   "rate": 0.2157,
+   "team_games": 544
+  },
+  "2026": {
+   "rate": 0.2207,
+   "team_games": 334
+  }
+ },
+ "centering": {
+  "c_2018_2025": 0.2207,
+  "c_2018_2021": 0.2332
+ },
+ "joint": {
+  "A2 replicate: live + pfr (centre 2018-2025)": {
+   "test2024-2025": {
+    "drop_one_gain": 4.32,
+    "per_test_season": {
+     "2024": 1.9,
+     "2025": 6.77
+    },
+    "coefs": {
+     "f_blitz": 0.39,
+     "f_pa": 0.149,
+     "f_qbchg": -0.243,
+     "f_nohuddle_pre": -0.047,
+     "f_pfr_a2": 0.337
+    }
+   },
+   "test2022-2023": {
+    "drop_one_gain": 3.04,
+    "per_test_season": {
+     "2022": 4.75,
+     "2023": 1.37
+    },
+    "coefs": {
+     "f_blitz": 0.488,
+     "f_pa": 0.188,
+     "f_qbchg": -0.195,
+     "f_nohuddle_pre": -0.059,
+     "f_pfr_a2": 0.437
+    }
+   }
+  },
+  "live + pfr (centre 2018-2021)": {
+   "test2024-2025": {
+    "drop_one_gain": 1.62,
+    "per_test_season": {
+     "2024": 0.7,
+     "2025": 2.55
+    },
+    "coefs": {
+     "f_blitz": 0.374,
+     "f_pa": 0.16,
+     "f_qbchg": -0.244,
+     "f_nohuddle_pre": -0.043,
+     "f_pfr_pre21": 0.095
+    }
+   },
+   "test2022-2023": {
+    "drop_one_gain": -0.92,
+    "per_test_season": {
+     "2022": 1.31,
+     "2023": -3.11
+    },
+    "coefs": {
+     "f_blitz": 0.509,
+     "f_pa": 0.195,
+     "f_qbchg": -0.196,
+     "f_nohuddle_pre": -0.057,
+     "f_pfr_pre21": 0.332
+    }
+   }
+  },
+  "live + pfr (centre = training seasons)": {
+   "test2024-2025": {
+    "drop_one_gain": 5.96,
+    "per_test_season": {
+     "2024": 3.08,
+     "2025": 8.87
+    },
+    "coefs": {
+     "f_blitz": 0.381,
+     "f_pa": 0.153,
+     "f_qbchg": -0.266,
+     "f_nohuddle_pre": -0.045,
+     "f_tc": 0.557
+    }
+   },
+   "test2022-2023": {
+    "drop_one_gain": 6.45,
+    "per_test_season": {
+     "2022": 7.21,
+     "2023": 5.7
+    },
+    "coefs": {
+     "f_blitz": 0.46,
+     "f_pa": 0.196,
+     "f_qbchg": -0.199,
+     "f_nohuddle_pre": -0.06,
+     "f_tc": 0.559
+    }
+   }
+  },
+  "live + pbp hits proxy, then + pfr": {
+   "test2024-2025": {
+    "drop_one_gain": 0.13,
+    "per_test_season": {
+     "2024": -0.87,
+     "2025": 1.16
+    },
+    "coefs": {
+     "f_blitz": 0.366,
+     "f_pa": 0.156,
+     "f_qbchg": -0.245,
+     "f_nohuddle_pre": -0.044,
+     "f_hits": 0.504,
+     "f_pfr_a2": 0.062
+    }
+   },
+   "test2022-2023": {
+    "drop_one_gain": -9.09,
+    "per_test_season": {
+     "2022": 0.22,
+     "2023": -18.24
+    },
+    "coefs": {
+     "f_blitz": 0.546,
+     "f_pa": 0.199,
+     "f_qbchg": -0.196,
+     "f_nohuddle_pre": -0.064,
+     "f_hits": -0.986,
+     "f_pfr_a2": 1.01
+    }
+   }
+  },
+  "live + opp pass EPA allowed, then + pfr": {
+   "test2024-2025": {
+    "drop_one_gain": 3.12,
+    "per_test_season": {
+     "2024": 1.84,
+     "2025": 4.43
+    },
+    "coefs": {
+     "f_blitz": 0.393,
+     "f_pa": 0.146,
+     "f_qbchg": -0.245,
+     "f_nohuddle_pre": -0.046,
+     "f_pepa": -0.001,
+     "f_pfr_a2": 0.319
+    }
+   },
+   "test2022-2023": {
+    "drop_one_gain": 3.08,
+    "per_test_season": {
+     "2022": 7.39,
+     "2023": -1.16
+    },
+    "coefs": {
+     "f_blitz": 0.386,
+     "f_pa": 0.168,
+     "f_qbchg": -0.202,
+     "f_nohuddle_pre": -0.063,
+     "f_pepa": -0.072,
+     "f_pfr_a2": 0.292
+    }
+   }
+  },
+  "live + pbp hits proxy (proxy's own drop-one)": {
+   "test2024-2025": {
+    "drop_one_gain": -0.5,
+    "per_test_season": {
+     "2024": -1.08,
+     "2025": 0.08
+    },
+    "coefs": {
+     "f_blitz": 0.382,
+     "f_pa": 0.157,
+     "f_qbchg": -0.245,
+     "f_nohuddle_pre": -0.043,
+     "f_hits": 0.482
+    }
+   },
+   "test2022-2023": {
+    "drop_one_gain": 1.97,
+    "per_test_season": {
+     "2022": 1.65,
+     "2023": 2.28
+    },
+    "coefs": {
+     "f_blitz": 0.494,
+     "f_pa": 0.182,
+     "f_qbchg": -0.206,
+     "f_nohuddle_pre": -0.055,
+     "f_hits": 0.15
+    }
+   }
+  }
+ },
+ "sign_by_quintile": {
+  "0": {
+   "pfr_rate_mean": 0.1528,
+   "n": 346,
+   "actual_minus_engine_mean": -13.27,
+   "over_rate": 0.5058,
+   "engine_p_over": 0.5319
+  },
+  "1": {
+   "pfr_rate_mean": 0.1881,
+   "n": 345,
+   "actual_minus_engine_mean": -9.29,
+   "over_rate": 0.5275,
+   "engine_p_over": 0.5296
+  },
+  "2": {
+   "pfr_rate_mean": 0.2119,
+   "n": 345,
+   "actual_minus_engine_mean": -4.96,
+   "over_rate": 0.5449,
+   "engine_p_over": 0.5274
+  },
+  "3": {
+   "pfr_rate_mean": 0.2366,
+   "n": 345,
+   "actual_minus_engine_mean": -4.21,
+   "over_rate": 0.5507,
+   "engine_p_over": 0.5158
+  },
+  "4": {
+   "pfr_rate_mean": 0.2786,
+   "n": 346,
+   "actual_minus_engine_mean": -5.1,
+   "over_rate": 0.5376,
+   "engine_p_over": 0.4938
+  }
+ },
+ "corr_pfr_pre_vs_opp_pass_epa_pre": -0.477
+}

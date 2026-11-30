@@ -1,3 +1,8 @@
 built 2021 425
 built 2025 437
 built 2026 266
+{"consistency_2025": {"matched": 252, "corr_mean": 0.9978, "mean_abs_diff": 0.388, "stored_mean": 22.376}}
+2021 {"n": 213, "active_f_xvs": 213, "gain_vs_live": 52.01, "ci90": [13.05, 89.23], "brier_engine": 0.2484, "brier_live": 0.2467, "brier_live_xvs": 0.2415}
+2026_to_date {"n": 151, "active_f_xvs": 140, "gain_vs_live": -13.77, "ci90": [-53.48, 26.32], "brier_engine": 0.206, "brier_live": 0.2091, "brier_live_xvs": 0.2105}
+2021+2026 {"n": 364, "active_f_xvs": 353, "gain_vs_live": 24.72, "ci90": [-3.99, 51.54], "brier_engine": 0.2308, "brier_live": 0.2311, "brier_live_xvs": 0.2286}
+saved research/backtests/VA2_ffopp_confirm.json
