@@ -9,7 +9,8 @@ import { isWin, regularSeason, sortGames, type GameRecord, type PriorRecord } fr
 import { addDays } from "@/lib/util/dates";
 import type { DetectedEvent, PlayerInfo } from "./types";
 
-export const DERIVED_SYSTEM_TYPES = new Set(["SEASON_OPENED", "TRADE_DEADLINE_PASSED", "HOT_SEAT", "HOT_SEAT_EASED", "CONTRACT_YEAR"]);
+/** System event types re-derived on every run (with the memory verdicts from engine/memory). */
+export const DERIVED_SYSTEM_TYPES = new Set(["SEASON_OPENED", "TRADE_DEADLINE_PASSED", "HOT_SEAT", "HOT_SEAT_EASED", "CONTRACT_YEAR", "PROMISE_KEPT", "PROMISE_BROKEN", "STATEMENT_CONTRADICTED"]);
 
 export interface SystemInput {
   seasonId: string;

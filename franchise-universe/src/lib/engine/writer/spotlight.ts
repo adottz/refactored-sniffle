@@ -44,7 +44,7 @@ export function writeArcSpotlight(w: WriterWorld, arc: ArcRecord, date: string):
     timeline.length ? `Since then:\n${timeline.join("\n")}` : null,
     `Where it stands: ${status.toLowerCase()}, ${(IMPORTANCE_LABELS[arc.importance] ?? "notable").toLowerCase()} importance. Direction: ${arc.direction.toLowerCase()}.`,
     watch.length ? `What to watch: ${joinList(watch.map((x) => lowerFirst(x.replace(/\.$/, ""))))}.` : null,
-    signOff(c, author),
+    signOff(c, author, { mood: 0 }),
   );
   return {
     dedupeKey: `spotlight:${arc.arcKey}:${arc.status}:${arc.importance}`,

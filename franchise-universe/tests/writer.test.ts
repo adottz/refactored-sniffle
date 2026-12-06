@@ -66,11 +66,11 @@ describe("recaps", () => {
     const { w, games } = richSeason();
     const g = games[2];
     const a = writeRecap(w, g, []);
-    expect(a.dedupeKey).toBe(expectedRecapKey(w, g));
+    expect(a.dedupeKey).toBe(expectedRecapKey(w, g, []));
     const corrected = { ...g, runsFor: g.runsFor + 3 };
     w.games.set(g.id, corrected);
     expect(writeRecap(w, corrected, []).dedupeKey).not.toBe(a.dedupeKey);
-    expect(expectedRecapKey(w, corrected)).not.toBe(a.dedupeKey);
+    expect(expectedRecapKey(w, corrected, [])).not.toBe(a.dedupeKey);
   });
 
   it("walk-off and comeback headlines name what happened", () => {

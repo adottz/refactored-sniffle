@@ -86,6 +86,11 @@ export interface ArticleDraft {
   basisNotes: string[];
   /** The facts the article was written from (the AI rewrite may use nothing else). */
   facts: Record<string, unknown>;
+  /**
+   * Hash of the core facts (game, record). A refreshed piece with the same
+   * core but new context is updated in place instead of being superseded.
+   */
+  coreKey?: string | null;
 }
 
 export type { ArcEvent };

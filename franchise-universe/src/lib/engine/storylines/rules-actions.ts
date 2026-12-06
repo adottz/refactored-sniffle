@@ -6,7 +6,7 @@
 import { INJURY_SEVERITIES, ROLES, type InjurySeverity, type Role } from "@/lib/domain/enums";
 import { INJURY_IMPORTANCE } from "@/lib/engine/events/actions";
 import type { ArcBook } from "./book";
-import { apNumber, num, pick, playerText, rngFor, str } from "./text";
+import { apNumber, num, pick, playerText, rngFor, str, userText } from "./text";
 import type { ArcEvent } from "./types";
 
 const VOLATILE = new Set(["EGO_STAR", "COMPETITIVE_STAR", "YOUNG_AMBITIOUS", "EMOTIONAL"]);
@@ -90,7 +90,7 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
       const sev = String(f.severity) as InjurySeverity;
       const info = ctx.players.get(p.id);
       const star = info && (info.role === "ACE" || info.role === "CLOSER" || (info.overall ?? 0) >= 85);
-      const desc = str(d, "description", "an injury");
+      const desc = userText(d, "description", "an injury");
       const ret = str(d, "expectedReturnDate");
       const body = `${p.name} (${desc}) is ${sev === "DAY_TO_DAY" ? "day-to-day" : sev === "SEASON_ENDING" ? "out for the season" : `on the ${INJURY_SEVERITIES[sev] ?? "injured list"}`}${ret && sev !== "SEASON_ENDING" ? `, with a target return around ${ret}` : ""}.`;
       for (const a of book.openArcs((x) => x.playerIds.includes(p.id) && x.type !== "INJURY")) {
@@ -123,8 +123,8 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
         kind: setback ? "ESCALATED" : "UPDATE",
         title: setback ? "Setback" : "Injury update",
         body: setback
-          ? `A setback for ${p.name}: now ${sev === "SEASON_ENDING" ? "out for the season" : `listed as ${INJURY_SEVERITIES[sev] ?? "injured"}`}.${str(d, "note") ? ` ${str(d, "note")}` : ""}`
-          : `Update on ${p.name}: ${INJURY_SEVERITIES[sev] ?? "still out"}.${str(d, "note") ? ` ${str(d, "note")}` : ""}`,
+          ? `A setback for ${p.name}: now ${sev === "SEASON_ENDING" ? "out for the season" : `listed as ${INJURY_SEVERITIES[sev] ?? "injured"}`}.${userText(d, "note") ? ` ${userText(d, "note")}` : ""}`
+          : `Update on ${p.name}: ${INJURY_SEVERITIES[sev] ?? "still out"}.${userText(d, "note") ? ` ${userText(d, "note")}` : ""}`,
         status: setback ? "ESCALATING" : undefined,
         importance: setback ? Math.min(5, (book.get(`injury:${season}:${f.injuryId}`)?.importance ?? 2) + 1) : undefined,
       });
@@ -218,7 +218,7 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
           dormantDays: null,
           fadeDays: null,
           devTitle: "Retirement announced",
-          devBody: `${p.name} announced a retirement.${str(d, "note") ? ` ${str(d, "note")}` : ""}`,
+          devBody: `${p.name} announced a retirement.${userText(d, "note") ? ` ${userText(d, "note")}` : ""}`,
         });
         touched = true;
       }
@@ -286,7 +286,8 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
     case "CUSTOM_EVENT": {
       const key = f.storylineKey as string | undefined;
       if (!key || !book.isOpen(key)) return false;
-      return book.develop(e, key, { kind: "UPDATE", title: str(d, "title", "Update"), body: str(d, "description", str(d, "title")), importance: f.importance ? Number(f.importance) : undefined });
+      // The user's own words: kept verbatim (USER_NOTE is never rewritten).
+      return book.develop(e, key, { kind: "USER_NOTE", title: userText(d, "title", "Update"), body: userText(d, "description", userText(d, "title")), importance: f.importance ? Number(f.importance) : undefined });
     }
     case "CONVERSATION_RESOLVED": {
       if (!p) return false;
@@ -352,7 +353,7 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
       const kept = e.type === "PROMISE_KEPT";
       return book.resolve(e, key, {
         title: kept ? "Promise kept" : "Promise broken",
-        body: kept ? `${ctx.managerName} kept the promise. ${str(d, "note")}`.trim() : `The promise wasn't kept. ${str(d, "note")} It won't be forgotten soon.`.trim(),
+        body: kept ? `${ctx.managerName} kept the promise. ${userText(d, "note")}`.trim() : `The promise wasn't kept. ${userText(d, "note")} It won't be forgotten soon.`.trim(),
         direction: kept ? "Kept" : "Broken",
         importance: kept ? undefined : 3,
       });
@@ -439,7 +440,7 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
       book.open(e, {
         key: `life:${season}:${e.dedupeKey}`,
         type: "HUMAN_INTEREST",
-        title: str(d, "title", "Around the Clubhouse"),
+        title: userText(d, "title", "Around the Clubhouse"),
         description: str(d, "text"),
         importance: 1,
         status: "DEVELOPING",
@@ -450,7 +451,7 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
         teamIds: [ctx.userTeamId],
         dormantDays: 5,
         fadeDays: 5,
-        devTitle: str(d, "title", "Clubhouse note"),
+        devTitle: userText(d, "title", "Clubhouse note"),
         devBody: str(d, "text"),
       });
       return true;

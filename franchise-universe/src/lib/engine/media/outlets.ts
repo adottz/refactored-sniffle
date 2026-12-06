@@ -55,15 +55,18 @@ export interface JournalistSeed {
   voice: string[];
 }
 
+// Each journalist gets four of these as signature phrases. INSIDER phrases
+// lead into a sourced clause; everyone else's close a piece (see writer/voice.ts
+// for which ones fit good or bad news, or only a big moment).
 const VOICE: Record<JournalistPersonality, string[]> = {
-  SKEPTIC: ["Color me unconvinced.", "Ask again in a month.", "The schedule had something to do with it.", "Let's not print the playoff tickets yet."],
-  OPTIMIST: ["There's a lot to like here.", "This is what it looks like when it clicks.", "Enjoy it.", "The arrow is pointing up."],
-  CONTRARIAN: ["Everyone has this backwards.", "Here's the take nobody wants to hear.", "The consensus is wrong again.", "Look closer."],
-  STAT_HEAD: ["The underlying numbers tell a different story.", "Sample size matters.", "Run differential doesn't lie for long.", "Context is everything."],
-  OLD_SCHOOL: ["Games are won between the white lines.", "Fundamentals win in September.", "Somebody has to be accountable.", "That's how the game is supposed to be played."],
+  SKEPTIC: ["Color me unconvinced.", "Ask again in a month.", "The schedule had something to do with it.", "Let's not print the playoff tickets yet.", "Show me it lasts.", "Proceed with caution.", "I'll believe it when I see more of it."],
+  OPTIMIST: ["There's a lot to like here.", "This is what it looks like when it clicks.", "Enjoy it.", "The arrow is pointing up.", "Keep the faith.", "Better days are ahead.", "Believe it."],
+  CONTRARIAN: ["Everyone has this backwards.", "Here's the take nobody wants to hear.", "The consensus is wrong again.", "Look closer.", "Think about it.", "Don't believe the noise.", "Hear me out."],
+  STAT_HEAD: ["The underlying numbers tell a different story.", "Sample size matters.", "Run differential doesn't lie for long.", "Context is everything.", "Trust the larger sample.", "Numbers first, narratives second.", "The process matters more than the result."],
+  OLD_SCHOOL: ["Games are won between the white lines.", "Fundamentals win in September.", "Somebody has to be accountable.", "That's how the game is supposed to be played.", "Play the game the right way.", "Hustle never slumps.", "Respect the game."],
   INSIDER: ["I'm told", "According to people familiar with the club's thinking,", "Word around the league is", "Sources say"],
-  STORYTELLER: ["Some nights are about more than the box score.", "Remember where you were.", "Behind every number is a person.", "This one will be told for years."],
-  PROVOCATEUR: ["I said what I said.", "Somebody has to say it.", "Hot take? It's the truth.", "Fight me."],
+  STORYTELLER: ["Some nights are about more than the box score.", "Remember where you were.", "Behind every number is a person.", "This one will be told for years.", "Every season writes its own story.", "That's baseball.", "The game keeps its own memory."],
+  PROVOCATEUR: ["I said what I said.", "Somebody has to say it.", "Hot take? It's the truth.", "Fight me.", "Bookmark this.", "You heard it here first.", "Don't @ me."],
 };
 
 function cityOrTeam(city: string, name: string): string {
@@ -175,7 +178,7 @@ export function generateMedia(seed: string, team: { city: string; name: string }
       baseStance: stance,
       baseRelationship: 50 + Math.round(stance / 3),
       credibility: Math.round((outlet.credibility + rng.int(-8, 8)) / 1),
-      voice: rng.sample(VOICE[personality], 3),
+      voice: rng.sample(VOICE[personality], personality === "INSIDER" ? 3 : 4),
     };
   });
   return { outlets, journalists };

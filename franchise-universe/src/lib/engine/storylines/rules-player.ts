@@ -25,7 +25,7 @@ function surgeType(book: ArcBook, p: PlayerText): string {
 
 function surgeTitle(type: string, p: PlayerText, rng: ReturnType<typeof rngFor>): string {
   if (type === "ROOKIE_RISE") return pick(rng, [`Rookie ${p.name} Has Arrived`, `${p.last}'s Rookie Breakthrough`, `The ${p.last} Show: A Rookie Takes Off`]);
-  if (type === "BREAKOUT") return pick(rng, [`${p.name}'s Breakout`, `Where Did This ${p.last} Come From?`, `${p.last} Is Forcing the Issue`]);
+  if (type === "BREAKOUT") return pick(rng, [`${p.name}'s Breakout`, `${p.last} Is Turning Heads`, `${p.last} Is Forcing the Issue`]);
   return pick(rng, [`${p.name} Is Locked In`, `${p.last} Is on a Tear`, `Nobody Can Cool Off ${p.last}`]);
 }
 

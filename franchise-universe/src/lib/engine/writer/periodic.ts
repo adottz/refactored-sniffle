@@ -16,12 +16,19 @@ import { apNumber, formatPct } from "@/lib/util/format";
 import { canonicalJson, stableHash } from "@/lib/util/rng";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts, sentence } from "./compose";
-import { divisionContext, joinList, oppShort, pName, recordText, streakPhrase } from "./phrases";
+import { divisionContext, joinList, oppShort, pName, quoted, recordText, streakPhrase } from "./phrases";
 import type { ArcEvent, ArticleDraft, StatementInfo, WriterWorld } from "./types";
 import { signOff } from "./voice";
 
 function hashOf(value: unknown): string {
   return stableHash(canonicalJson(value)).slice(0, 10);
+}
+
+/** The line values the digests can mention (standouts), for hashing. */
+function linesDigest(g: GameRecord): Array<Array<string | number | null>> {
+  return g.lines
+    .map((l) => [l.playerId, l.homeRuns, l.hits, l.rbi, l.stolenBases, l.strikeoutsPitched, l.decision, l.outsPitched, l.earnedRuns])
+    .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
 }
 
 // ------------------------------------------------------------------ weekly
@@ -83,15 +90,39 @@ function weeklyStandouts(w: WriterWorld, games: GameRecord[]): string[] {
   return out;
 }
 
+const OPEN_ARC_STATUSES = ["DEVELOPING", "ACTIVE", "ESCALATING"];
+
+/**
+ * Storylines open at the end of a date, as their developments stood then, so
+ * a look back at a past week never mentions what only happened after it.
+ */
+export function arcsOpenAt(w: WriterWorld, date: string, limit = 3): Array<{ arcKey: string; title: string; status: string; importance: number }> {
+  const out: Array<{ arcKey: string; title: string; status: string; importance: number; last: string }> = [];
+  for (const a of w.arcs.values()) {
+    const devs = a.developments.filter((d) => d.date <= date);
+    if (!devs.length) continue;
+    // Developments are kept in the order they happened; the last one on or before the date holds the status then.
+    const last = devs.reduce((acc, d) => (d.date >= acc.date ? d : acc), devs[0]);
+    if (!OPEN_ARC_STATUSES.includes(last.statusAfter)) continue;
+    out.push({ arcKey: a.arcKey, title: a.title, status: last.statusAfter, importance: last.importanceAfter, last: last.date });
+  }
+  return out
+    .sort((a, b) => b.importance - a.importance || (b.last < a.last ? -1 : b.last > a.last ? 1 : a.arcKey < b.arcKey ? -1 : 1))
+    .slice(0, limit)
+    .map(({ last: _last, ...rest }) => rest);
+}
+
 export function writeWeekly(w: WriterWorld, input: WeeklyInput): ArticleDraft | null {
   const games = sortGames(Array.from(w.games.values()).filter((g) => g.date >= input.weekStart && g.date <= input.weekEnd));
   if (!games.length) return null;
+  const open = arcsOpenAt(w, input.weekEnd);
   const facts = {
     weekStart: input.weekStart,
     weekEnd: input.weekEnd,
-    games: games.map((g) => [g.id, g.runsFor, g.runsAgainst, g.lines.length, w.recordAfter.get(g.id)?.wins ?? null, w.recordAfter.get(g.id)?.losses ?? null]),
-    events: input.events.map((e) => e.dedupeKey).sort(),
+    games: games.map((g) => [g.id, g.date, g.isHome, g.opponentId, g.runsFor, g.runsAgainst, g.innings, g.gameType, linesDigest(g), w.recordAfter.get(g.id) ?? null]),
+    events: input.events.map((e) => `${e.dedupeKey}#${e.factsHash}`).sort(),
     division: divisionContext(w, input.weekEnd)?.text ?? null,
+    arcs: open.map((a) => `${a.arcKey}:${a.status}`),
   };
   const family = `weekly:${input.weekStart}`;
   const c = new Composer(["weekly", w.seed, input.weekStart], recentParts(w.recentTemplateKeys));
@@ -105,13 +136,17 @@ export function writeWeekly(w: WriterWorld, input: WeeklyInput): ArticleDraft | 
   const last = reg[reg.length - 1];
   const rec = last ? w.recordAfter.get(last.id) : undefined;
   const range = `${formatShort(input.weekStart)} to ${formatShort(input.weekEnd)}`;
+  // The first week of tracking: the week's record is the season's record.
+  const sameAsSeason = Boolean(rec && rec.wins === wins && rec.losses === losses);
   const headline =
     wins === games.length && games.length >= 3
-      ? c.choose("wk.perfect", [["a", `Perfect Week: ${T} Go ${wins}-0`], ["b", `Week in Review: ${T} Win All ${apNumber(wins)}`]])
+      ? c.choose("wk.perfect", [["a", `Perfect Week: ${T} Go ${wins}-0`], ["b", `Week in Review: ${T} Win All ${wins < 10 ? apNumber(wins).replace(/^./, (ch) => ch.toUpperCase()) : wins}`]])
       : losses === games.length && games.length >= 3
         ? c.choose("wk.winless", [["a", `Winless Week: ${T} Go 0-${losses}`], ["b", `Week in Review: A Week to Forget for the ${T}`]])
-        : c.choose("wk.hl", [["a", `Week in Review: ${T} Go ${wins}-${losses}`], ["b", `The ${T}' Week: ${wins}-${losses}${rec ? `, Now ${recordText(rec)}` : ""}`], ["c", `${wins > losses ? "A Winning Week" : wins < losses ? "A Losing Week" : "A Split Week"} for the ${T}`]]);
-  const lede = `The ${T} went ${wins}-${losses} from ${range}, ${rf >= ra ? "outscoring" : "outscored by"} opponents ${Math.max(rf, ra)}-${Math.min(rf, ra)}.${rec ? ` They're ${recordText(rec)}${streakPhrase(rec.streak) ? `, ${streakPhrase(rec.streak)}` : ""}.` : ""}`;
+        : c.choose("wk.hl", [["a", `Week in Review: ${T} Go ${wins}-${losses}`], ["b", `The ${T}' Week: ${wins}-${losses}${rec && !sameAsSeason ? `, Now ${recordText(rec)}` : ""}`], ["c", `${wins > losses ? "A Winning Week" : wins < losses ? "A Losing Week" : "A Split Week"} for the ${T}`]]);
+  const sp = rec ? streakPhrase(rec.streak) : null;
+  const standing = rec ? (sameAsSeason ? (sp ? ` They're ${sp}.` : "") : ` They're ${recordText(rec)}${sp ? `, ${sp}` : ""}.`) : "";
+  const lede = `The ${T} went ${wins}-${losses} from ${range}, ${rf >= ra ? "outscoring" : "outscored by"} opponents ${Math.max(rf, ra)}-${Math.min(rf, ra)}.${standing}`;
   const results = `Results: ${games
     .map((g) => `${formatDay(g.date).split(",")[0]} ${g.isHome ? "vs." : "at"} ${oppShort(w, g.opponentId)}, ${isWin(g) ? "W" : "L"} ${Math.max(g.runsFor, g.runsAgainst)}-${Math.min(g.runsFor, g.runsAgainst)}${g.innings > 9 ? ` (${g.innings})` : ""}`)
     .join("; ")}.`;
@@ -124,15 +159,13 @@ export function writeWeekly(w: WriterWorld, input: WeeklyInput): ArticleDraft | 
     .map((e) => eventBlurb(w, e))
     .filter((x): x is string => Boolean(x));
   const notableText = notable.length ? `Notable: ${notable.join(" ")}` : null;
-  const open = Array.from(w.arcs.values())
-    .filter((a) => ["DEVELOPING", "ACTIVE", "ESCALATING"].includes(a.status))
-    .sort((a, b) => b.importance - a.importance || (b.lastDevelopmentDate < a.lastDevelopmentDate ? -1 : 1))
-    .slice(0, 3);
-  const arcsText = open.length ? `Storylines to watch: ${open.map((a) => `${a.title} (${STORYLINE_STATUSES[a.status as StorylineStatus]?.toLowerCase() ?? a.status})`).join("; ")}.` : null;
+  const arcsText = open.length ? `Storylines to watch: ${open.map((a) => `${quoted(a.title)} (${STORYLINE_STATUSES[a.status as StorylineStatus]?.toLowerCase() ?? a.status})`).join("; ")}.` : null;
   const div = divisionContext(w, input.weekEnd);
-  const body = paragraphs(lede, results, standoutText, notableText, arcsText, div?.text, signOff(c, author));
+  const body = paragraphs(lede, results, standoutText, notableText, arcsText, div?.text, signOff(c, author, { mood: Math.sign(wins - losses) }));
   return {
     dedupeKey: `${family}#${hashOf(facts)}`,
+    // The week's games and records are core; events, standings and storylines are context.
+    coreKey: hashOf({ weekStart: facts.weekStart, weekEnd: facts.weekEnd, games: facts.games }),
     date: input.weekEnd,
     type: "WEEKLY",
     headline,
@@ -220,7 +253,7 @@ export function writePowerRankings(w: WriterWorld, input: RankingsInput): Articl
   const prevOrder = prevRows && prevRows.length === rows.length ? rank(prevRows) : null;
   const sources = new Set(rows.filter((r) => r.teamId !== w.userTeam.id).map((r) => r.source));
   const simulated = sources.has("SIMULATED");
-  const facts = { date: input.date, order, records: rows.map((r) => [r.teamId, r.wins, r.losses]) };
+  const facts = { date: input.date, order, records: rows.map((r) => [r.teamId, r.wins, r.losses, r.source]), prevOrder };
   const c = new Composer(["rankings", w.seed, input.date], recentParts(w.recentTemplateKeys));
   const { outlet, author } = chooseAuthor(w, "POWER_RANKINGS", c.rng);
   const T = w.team.short;
@@ -244,7 +277,7 @@ export function writePowerRankings(w: WriterWorld, input: RankingsInput): Articl
     lines.join("\n"),
     myRank > 10 ? `${myRank}. ${T} (${mine.wins}-${mine.losses}, ${formatPct(mine.pct)})${prevRank ? (move > 0 ? ` up ${move}` : move < 0 ? ` down ${-move}` : " no change") : ""}` : null,
     `The ${T} are No. ${myRank}${prevRank ? (move > 0 ? `, up ${apNumber(move)} spot${move === 1 ? "" : "s"} from last week` : move < 0 ? `, down ${apNumber(-move)} spot${move === -1 ? "" : "s"} from last week` : ", unchanged from last week") : ""}.`,
-    signOff(c, author),
+    signOff(c, author, { mood: Math.sign(move) }),
   );
   const notes = Array.from(sources)
     .filter((s) => s !== "CALCULATED")
@@ -355,7 +388,7 @@ export function writePressCoverage(w: WriterWorld, input: PressInput): ArticleDr
             ? c.choose("press.read.fun", [["a", `${M} kept it light.`]])
             : null;
   if (read) paras.push(read);
-  const kicker = signOff(c, author);
+  const kicker = signOff(c, author, { mood: 0 });
   return {
     dedupeKey: `press:${input.pressId}`,
     date: input.date,
@@ -486,11 +519,11 @@ export function writeSeasonReview(w: WriterWorld, s: SeasonReviewInput): Article
   if (s.trades.length) paras.push(`Trades: ${s.trades.join("; ")}.`);
   if (s.awards.length) paras.push(`Honors: ${s.awards.join("; ")}.`);
   const arcs = s.arcs.slice().sort((a, b) => b.importance - a.importance).slice(0, 6);
-  if (arcs.length) paras.push(`The storylines that defined the year: ${arcs.map((a) => `${a.title} (${a.verdict.replace(/\.$/, "").toLowerCase()})`).join("; ")}.`);
+  if (arcs.length) paras.push(`The storylines that defined the year: ${arcs.map((a) => `${quoted(a.title)} (${a.verdict.replace(/\.$/, "").toLowerCase()})`).join("; ")}.`);
   paras.push(champ ? "This one gets a banner." : c.choose("rev.end", [["a", "The offseason starts now."], ["b", "On to next year."]]));
-  const kicker = signOff(c, author);
+  const kicker = signOff(c, author, { mood: champ || beat ? 1 : missed ? -1 : 0, moment: champ, big: champ });
   return {
-    dedupeKey: `review:${s.seasonId}#${hashOf({ w: s.wins, l: s.losses, p: s.postseasonResult, g: s.bestGames.map((b) => b.gameId) })}`,
+    dedupeKey: `review:${s.seasonId}#${hashOf({ ...s, best: s.bestGames.map((b) => { const g = w.games.get(b.gameId); return g ? [g.id, g.date, g.runsFor, g.runsAgainst, g.opponentId] : null; }) })}`,
     date: s.endDate,
     type: "SEASON_REVIEW",
     headline,
@@ -543,7 +576,13 @@ export function writeCatchUp(w: WriterWorld, gamesIn: GameRecord[], events: ArcE
   if (games.length < 2) return null;
   const first = games[0];
   const last = games[games.length - 1];
-  const facts = { games: games.map((g) => [g.id, g.runsFor, g.runsAgainst]) };
+  const lastRegular = games.filter((g) => g.gameType !== "POSTSEASON").pop();
+  const facts = {
+    games: games.map((g) => [g.id, g.date, g.runsFor, g.runsAgainst, linesDigest(g)]),
+    record: lastRegular ? (w.recordAfter.get(lastRegular.id) ?? null) : null,
+    events: events.filter((e) => e.significance >= 40).map((e) => `${e.dedupeKey}#${e.factsHash}`).sort(),
+    division: divisionContext(w, last.date)?.text ?? null,
+  };
   const c = new Composer(["catchup", w.seed, first.id, last.id], recentParts(w.recentTemplateKeys));
   const { outlet, author } = chooseAuthor(w, "WEEKLY", c.rng);
   const T = w.team.short;
@@ -551,8 +590,7 @@ export function writeCatchUp(w: WriterWorld, gamesIn: GameRecord[], events: ArcE
   const losses = games.length - wins;
   const rf = games.reduce((a, g) => a + g.runsFor, 0);
   const ra = games.reduce((a, g) => a + g.runsAgainst, 0);
-  const lastReg = games.filter((g) => g.gameType !== "POSTSEASON").pop();
-  const rec = lastReg ? w.recordAfter.get(lastReg.id) : undefined;
+  const rec = lastRegular ? w.recordAfter.get(lastRegular.id) : undefined;
   const range = first.date === last.date ? formatShort(first.date) : `${formatShort(first.date)} to ${formatShort(last.date)}`;
   const headline = c.choose("cu.hl", [
     ["a", `Catching Up: The ${T}' ${games.length} Games From ${range}`],

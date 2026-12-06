@@ -77,7 +77,8 @@ export function detectSeriesEvents(input: DetectionInput): DetectedEvent[] {
         playerIds: [],
         teamIds: [input.userTeamId, s.opponentId],
       });
-    } else if (isRival && (s.result === "WON" || s.result === "LOST" || s.result === "SPLIT")) {
+    } else if (isRival && games >= 2 && (s.result === "WON" || s.result === "LOST" || s.result === "SPLIT")) {
+      // A lone game against a rival is a game, not a series.
       events.push({
         type: "RIVALRY_SERIES",
         dedupeKey: `rivalseries:${s.key}`,
@@ -93,7 +94,7 @@ export function detectSeriesEvents(input: DetectionInput): DetectedEvent[] {
     }
 
     // Against the best or worst teams, when the standings are known before the series.
-    if (input.standingsAsOf && s.result !== "SPLIT") {
+    if (input.standingsAsOf && games >= 2 && s.result !== "SPLIT") {
       const rows = input.standingsAsOf(addDays(s.startDate, -1));
       const oppRow = rows?.find((r) => r.teamId === s.opponentId);
       if (rows && oppRow && oppRow.wins + oppRow.losses >= 20) {

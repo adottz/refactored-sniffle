@@ -7,10 +7,11 @@ import type { GameRecord, PlayerLine } from "@/lib/stats/types";
 import { isWin, margin } from "@/lib/stats/types";
 import { weekday } from "@/lib/util/dates";
 import { apNumber, ordinal } from "@/lib/util/format";
+import { verbatim } from "@/lib/util/grammar";
 import { canonicalJson, stableHash } from "@/lib/util/rng";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts, sentence } from "./compose";
-import { battingLine, decisionText, divisionContext, oppShort, pitchingLine, pLast, pName, recordText, streakPhrase } from "./phrases";
+import { battingLine, decisionText, divisionContext, oppShort, pitchingLine, pLast, pName, quoted, quotedEnd, recordText, storylineRef, streakPhrase } from "./phrases";
 import type { ArcEvent, ArticleDraft, WriterWorld } from "./types";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -70,7 +71,7 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
       ? c.choose("hl.walkoff.hero", [["a", `${pLast(w, hero)} Walks It Off as ${T} Edge ${O}, ${score}`], ["b", `${pLast(w, hero)}'s Walk-Off Lifts ${T} Past ${O}`], ["c", `Walk-Off! ${pLast(w, hero)} Sends ${T} Home Happy`]])
       : c.choose("hl.walkoff", [["a", `${T} Walk Off the ${O}, ${score}`], ["b", `${T} Walk It Off Against the ${O}`]]);
   } else if (g.isWalkOff && !win && !g.isHome) {
-    headline = c.choose("hl.walkedoff", [["a", `${O} Walk Off the ${T}, ${score}`], ["b", `${T} Fall on a Walk-Off in ${g.isHome ? "Their Own Park" : "Enemy Territory"}`]]);
+    headline = c.choose("hl.walkedoff", [["a", `${O} Walk Off the ${T}, ${score}`], ["b", `${T} Fall on a Walk-Off in Enemy Territory`]]);
   } else if (multiHr && (multiHr.homeRuns ?? 0) >= 3) {
     headline = c.choose("hl.3hr", [["a", `${pLast(w, multiHr.playerId)} Homers ${apNumber(multiHr.homeRuns!).replace(/^./, (x) => x.toUpperCase())} Times${win ? ` as ${T} Beat ${O}` : ` in Loss to ${O}`}`], ["b", `${apNumber(multiHr.homeRuns!).replace(/^./, (x) => x.toUpperCase())}-Homer Night for ${pLast(w, multiHr.playerId)}`]]);
   } else if (win && g.comebackDeficit && g.comebackDeficit >= 3) {
@@ -109,32 +110,66 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
     const t = w.teams.get(g.opponentId);
     return t?.city ? `in ${t.city}` : "on the road";
   })();
-  const recClause = rec && !post ? `, ${win ? "improving" : "falling"} to ${recordText(rec)}` : "";
+  const recText = rec && !post ? recordText(rec) : null;
+  // The record clause attaches to the club as the sentence's subject.
+  const recClause = recText ? `, ${win ? "improving" : "falling"} to ${recText}` : "";
+  const dropClause = recText ? `, dropping the ${T} to ${recText}` : "";
   const pogLine = pog ? lines.find((l) => l.playerId === pog) : undefined;
   const pogAction = pogLine ? (battingLine(pogLine) ?? pitchingLine(pogLine)) : null;
-  const lede = win
-    ? c.choose("lede.win", [
-        ["a", `The ${T} beat the ${O} ${score} ${venue} on ${day}${recClause}.`],
-        pog && pogAction ? ["b", `${pName(w, pog)} ${pogAction}, and the ${T} beat the ${O} ${score} ${venue} on ${day}.`] : null,
-        ["c", `${day} belonged to the ${T}, who handled the ${O} ${score} ${venue}${recClause}.`],
-      ])
-    : c.choose("lede.loss", [
-        ["a", `The ${O} beat the ${T} ${score} ${venue} on ${day}${recClause}.`],
-        ["b", `The ${T} dropped a ${score} decision to the ${O} ${venue} on ${day}${recClause}.`],
-        ["c", `It wasn't the ${T}' night. The ${O} won ${score} ${venue} on ${day}${recClause ? `, and the ${T} fell to ${rec ? recordText(rec) : ""}` : ""}.`],
-      ]);
+  const walkOffWin = g.isWalkOff && win && g.isHome;
+  const walkedOff = g.isWalkOff && !win && !g.isHome;
+  let lede: string;
+  /** True when the lede already gives the record (the context then adds only the streak). */
+  let ledeHasRecord = Boolean(recText);
+  /** The player the lede is built around, so the performers don't repeat that line. */
+  let ledePlayer: string | null = null;
+  if (walkOffWin) {
+    lede = hero
+      ? c.choose("lede.walkoff.hero", [
+          ["a", `${pName(w, hero)} delivered a walk-off hit, and the ${T} beat the ${O} ${score} at home on ${day}${recClause}.`],
+          ["b", `The ${T} beat the ${O} ${score} at home on ${day} on a walk-off hit by ${pName(w, hero)}${recClause}.`],
+        ])
+      : c.choose("lede.walkoff", [
+          ["a", `The ${T} walked off the ${O} ${score} at home on ${day}${recClause}.`],
+          ["b", `The ${T} beat the ${O} ${score} on a walk-off at home on ${day}${recClause}.`],
+        ]);
+  } else if (walkedOff) {
+    lede = c.choose("lede.walkedoff", [
+      ["a", `The ${O} walked off the ${T} ${score} ${venue} on ${day}${dropClause}.`],
+      ["b", `The ${T} lost to the ${O} ${score} on a walk-off ${venue} on ${day}${recClause}.`],
+    ]);
+  } else if (win) {
+    lede = c.choose("lede.win", [
+      ["a", `The ${T} beat the ${O} ${score} ${venue} on ${day}${recClause}.`],
+      pog && pogAction ? ["b", `${pName(w, pog)} ${pogAction}, and the ${T} beat the ${O} ${score} ${venue} on ${day}.`] : null,
+      ["c", `${day} belonged to the ${T}, who handled the ${O} ${score} ${venue}${recClause}.`],
+    ]);
+    if (c.picked("lede.win") === "b") {
+      ledeHasRecord = false;
+      ledePlayer = pog;
+    }
+  } else {
+    lede = c.choose("lede.loss", [
+      ["a", `The ${O} beat the ${T} ${score} ${venue} on ${day}${dropClause}.`],
+      ["b", `The ${T} dropped a ${score} decision to the ${O} ${venue} on ${day}${recClause}.`],
+      ["c", `It wasn't the ${T}' night. The ${O} won ${score} ${venue} on ${day}${recText ? `, and the ${T} fell to ${recText}` : ""}.`],
+    ]);
+  }
 
   // ----------------------------------------------------------- performers
   const perf: string[] = [];
   const featured = new Set<string>();
-  for (const l of hitters.slice(0, win ? 3 : 2)) {
+  if (ledePlayer) featured.add(ledePlayer);
+  for (const l of hitters.filter((x) => x.playerId !== ledePlayer).slice(0, win ? 3 : 2)) {
     const bl = battingLine(l);
     if (!bl) continue;
     featured.add(l.playerId);
     const tagNote = l.tags.includes("GRAND_SLAM") ? ", including a grand slam" : l.tags.includes("CYCLE") ? " to hit for the cycle" : "";
     perf.push(`${pName(w, l.playerId)} ${bl}${tagNote}.`);
   }
-  if (starterLine && pitchImpact(starterLine) > -1) {
+  if (starterLine && starterLine.playerId === ledePlayer) {
+    // Already the lede.
+  } else if (starterLine && pitchImpact(starterLine) > -1) {
     const pl = pitchingLine(starterLine);
     const dec = decisionText(starterLine);
     if (pl) {
@@ -158,11 +193,11 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
 
   // ------------------------------------------------------------------ flow
   const flow: string[] = [];
-  if (g.comebackDeficit && win) flow.push(c.choose("flow.comeback", [["a", `The ${T} trailed by ${g.comebackDeficit} before rallying.`], ["b", `It looked bleak when the ${T} fell behind by ${g.comebackDeficit}. They came all the way back.`]]));
-  if (g.blownLeadSize && !win) flow.push(c.choose("flow.blown", [["a", `The ${T} led by ${g.blownLeadSize} at one point and couldn't hold it.`], ["b", `A ${g.blownLeadSize}-run lead disappeared.`]]));
+  const runs = (n: number) => `${apNumber(n)} run${n === 1 ? "" : "s"}`;
+  if (g.comebackDeficit && win) flow.push(c.choose("flow.comeback", [["a", `The ${T} trailed by ${runs(g.comebackDeficit)} before rallying.`], ["b", `It looked bleak when the ${T} fell behind by ${runs(g.comebackDeficit)}. They came all the way back.`]]));
+  if (g.blownLeadSize && !win) flow.push(c.choose("flow.blown", [["a", `The ${T} led by ${runs(g.blownLeadSize)} at one point and couldn't hold it.`], ["b", `A ${apNumber(g.blownLeadSize)}-run lead disappeared.`]]));
   if (g.innings > 9) flow.push(`It took ${g.innings} innings to settle.`);
-  if (g.isWalkOff && win && g.isHome) flow.push(hero ? `${pName(w, hero)} ended it with a walk-off hit.` : "The game ended on a walk-off.");
-  if (g.isWalkOff && !win && !g.isHome) flow.push(`The ${O} ended it on a walk-off.`);
+  // Walk-offs are in the lede.
   for (const m of g.moments) {
     switch (m) {
       case "NO_HIT_BID_LATE":
@@ -197,14 +232,15 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
   const flowText = sentence(...flow);
 
   // ---------------------------------------------------------------- notes
-  const notes = g.summary && g.summary.trim().length > 0 ? `From the scorebook notes: ${g.summary.trim().replace(/\s+/g, " ")}` : null;
+  const notes = g.summary && g.summary.trim().length > 0 ? `From the scorebook notes: ${verbatim(g.summary.trim().replace(/\s+/g, " "))}` : null;
 
   // -------------------------------------------------------------- context
   const ctxBits: string[] = [];
   const basisNotes: string[] = [];
   if (rec && !post) {
     const sp = streakPhrase(streak);
-    ctxBits.push(`The ${T} are ${recordText(rec)}${sp ? `, ${sp}` : ""}.`);
+    if (!ledeHasRecord) ctxBits.push(`The ${T} are ${recordText(rec)}${sp ? `, ${sp}` : ""}.`);
+    else if (sp) ctxBits.push(`They're ${sp}.`);
   }
   const div = !post ? divisionContext(w, g.date) : null;
   if (div) {
@@ -214,21 +250,31 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
   const context = sentence(...ctxBits);
 
   // ------------------------------------------------------------ storyline
-  const arcKeys = Array.from(new Set(events.flatMap((e) => w.eventArcs.get(e.id) ?? [])));
-  const arcs = arcKeys.map((k) => w.arcs.get(k)).filter((a): a is NonNullable<typeof a> => Boolean(a)).sort((a, b) => b.importance - a.importance);
-  const topArc = arcs[0];
-  const storyline = topArc
-    ? c.choose("arc", [
-        ["a", `It's the latest chapter in a storyline that's been building: ${topArc.title}.`],
-        ["b", `File this one under "${topArc.title}."`],
-        ["c", `${topArc.title} remains the story to watch.`],
-      ])
+  const ref = storylineRef(w, events);
+  const topArc = ref?.arc;
+  const storyline = ref
+    ? ref.kind === "OPENED"
+      ? c.choose("arc.opened", [
+          ["a", `It opens a new storyline: ${quotedEnd(ref.arc.title)}`],
+          ["b", `A new storyline starts here: ${quotedEnd(ref.arc.title)}`],
+        ])
+      : ref.kind === "RESOLVED"
+        ? c.choose("arc.resolved", [
+            ["a", `It also closes the book on ${quotedEnd(ref.arc.title)}`],
+            ["b", `With it, ${quoted(ref.arc.title)} comes to an end.`],
+          ])
+        : c.choose("arc", [
+            ["a", `It's the latest chapter in a storyline that's been building: ${quotedEnd(ref.arc.title)}`],
+            ["b", `File this one under ${quotedEnd(ref.arc.title)}`],
+            ["c", `${quoted(ref.arc.title)} remains the story to watch.`],
+          ])
     : null;
 
   const body = paragraphs(lede, performers, flowText, notes, context, storyline);
   const notable = Math.max(0, ...events.map((e) => e.significance));
   return {
-    dedupeKey: `recap:${g.id}#${recapHash(g, rec ?? null, div?.text ?? null)}`,
+    dedupeKey: `recap:${g.id}#${recapHash(g, rec ?? null, div?.text ?? null, ref ? `${ref.arc.arcKey}:${ref.kind}` : null)}`,
+    coreKey: recapHash(g, rec ?? null, null, null),
     date: g.date,
     type: "RECAP",
     headline,
@@ -250,18 +296,21 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
 }
 
 /**
- * Hash of everything a recap is written from. A recap is rewritten (and the
- * old one retracted with a correction note) only when one of these changes.
+ * Hash of what a recap is written from. With all four parts it is the recap's
+ * key; with only the game and the record it is the core: a change there gets
+ * a new version with a note, while a change in the division line or the
+ * storyline link alone updates the live recap in place.
  */
-export function recapHash(g: GameRecord, record: { wins: number; losses: number; streak: number } | null, division: string | null): string {
+export function recapHash(g: GameRecord, record: { wins: number; losses: number; streak: number } | null, division: string | null, storyline: string | null = null): string {
   const { createdAt: _created, ...rest } = g;
   void _created;
-  return stableHash(canonicalJson({ game: rest, record, division })).slice(0, 10);
+  return stableHash(canonicalJson({ game: rest, record, division, storyline })).slice(0, 10);
 }
 
 /** The dedupe key the recap of a game would have now (to spot stale recaps). */
-export function expectedRecapKey(w: WriterWorld, g: GameRecord): string {
+export function expectedRecapKey(w: WriterWorld, g: GameRecord, events: ArcEvent[]): string {
   const rec = w.recordAfter.get(g.id) ?? null;
   const div = g.gameType !== "POSTSEASON" ? divisionContext(w, g.date) : null;
-  return `recap:${g.id}#${recapHash(g, rec, div?.text ?? null)}`;
+  const ref = storylineRef(w, events);
+  return `recap:${g.id}#${recapHash(g, rec, div?.text ?? null, ref ? `${ref.arc.arcKey}:${ref.kind}` : null)}`;
 }

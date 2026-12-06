@@ -82,6 +82,7 @@ CREATE TABLE "Season" (
     "priorStreak" INTEGER NOT NULL DEFAULT 0,
     "priorRunsFor" INTEGER,
     "priorRunsAgainst" INTEGER,
+    "trackingStartDate" TEXT,
     "expectation" TEXT NOT NULL,
     "postseasonResult" TEXT,
     "finalWins" INTEGER,
@@ -491,6 +492,9 @@ CREATE TABLE "MemoryFact" (
     "dueDate" TEXT,
     "status" TEXT NOT NULL DEFAULT 'OPEN',
     "resolvedDate" TEXT,
+    "verdictNote" TEXT,
+    "userResolution" TEXT,
+    "userResolvedDate" TEXT,
     "sourceType" TEXT NOT NULL,
     "sourceId" TEXT,
     "dedupeKey" TEXT NOT NULL,
@@ -551,6 +555,7 @@ CREATE TABLE "Article" (
     "revisitsId" TEXT,
     "contentBasis" TEXT NOT NULL DEFAULT 'NARRATIVE',
     "basisNotes" TEXT NOT NULL DEFAULT '[]',
+    "facts" TEXT NOT NULL DEFAULT '{}',
     "generator" TEXT NOT NULL DEFAULT 'deterministic',
     "templateKey" TEXT,
     "aiStatus" TEXT NOT NULL DEFAULT 'NONE',
@@ -558,6 +563,7 @@ CREATE TABLE "Article" (
     "correctionNote" TEXT,
     "read" BOOLEAN NOT NULL DEFAULT false,
     "dedupeKey" TEXT NOT NULL,
+    "coreKey" TEXT,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "Article_franchiseId_fkey" FOREIGN KEY ("franchiseId") REFERENCES "Franchise" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT "Article_outletId_fkey" FOREIGN KEY ("outletId") REFERENCES "MediaOutlet" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
@@ -763,6 +769,7 @@ CREATE TABLE "SocialPost" (
     "reposts" INTEGER NOT NULL,
     "hidden" BOOLEAN NOT NULL DEFAULT false,
     "generator" TEXT NOT NULL DEFAULT 'deterministic',
+    "templateId" TEXT,
     "dedupeKey" TEXT NOT NULL,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "SocialPost_franchiseId_fkey" FOREIGN KEY ("franchiseId") REFERENCES "Franchise" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
@@ -1037,3 +1044,4 @@ CREATE INDEX "AiGeneration_franchiseId_status_idx" ON "AiGeneration"("franchiseI
 
 -- CreateIndex
 CREATE INDEX "AiGeneration_inputHash_idx" ON "AiGeneration"("inputHash");
+

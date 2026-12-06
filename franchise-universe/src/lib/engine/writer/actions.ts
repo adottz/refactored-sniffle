@@ -7,11 +7,12 @@
 import { INJURY_SEVERITIES, OWNER_EXPECTATIONS, ROLES, ROLE_RANK, type InjurySeverity, type Role } from "@/lib/domain/enums";
 import { formatLong } from "@/lib/util/dates";
 import { apNumber } from "@/lib/util/format";
+import { polishText, verbatim } from "@/lib/util/grammar";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts } from "./compose";
 import { joinList, oppFull, oppShort, pDescribed, pLast, pName } from "./phrases";
 import type { ArcEvent, ArticleDraft, JournalistInfo, WriterWorld } from "./types";
-import { angleLine, signOff, type Mood } from "./voice";
+import { actionAngleLine, signOff, type ActionAngle, type Mood } from "./voice";
 
 interface Piece {
   type: string;
@@ -22,6 +23,8 @@ interface Piece {
   breaking?: boolean;
   importance: number;
   mood?: Mood;
+  /** The opinion line, for the few action stories that carry one. */
+  angle?: ActionAngle;
   subject?: string | null;
   notes?: string[];
   /** Prefer a particular outlet or personality for the byline. */
@@ -48,6 +51,11 @@ function s(e: ArcEvent, k: string): string | null {
 function d(e: ArcEvent, k: string): string | null {
   const v = e.display[k];
   return typeof v === "string" && v.trim() ? v.trim() : null;
+}
+/** Free text the user typed (notes, titles, descriptions): marked so grammar passes leave it verbatim. */
+function u(e: ArcEvent, k: string): string | null {
+  const v = d(e, k);
+  return v ? verbatim(v) : null;
 }
 function list(e: ArcEvent, k: string): string[] {
   const v = e.facts[k];
@@ -90,7 +98,7 @@ const injuryReported: Builder = (w, e, c) => {
   const sev = (s(e, "severity") ?? "IL_10") as InjurySeverity;
   const star = isStar(w, p);
   if (sev === "DAY_TO_DAY" && !star) return [];
-  const desc = d(e, "description");
+  const desc = u(e, "description");
   const ret = d(e, "expectedReturnDate");
   const L = pLast(w, p);
   const T = w.team.short;
@@ -119,7 +127,7 @@ const injuryUpdated: Builder = (w, e, c) => {
   const p = pid(e);
   if (!p || f(e, "setback") !== true) return [];
   const sev = (s(e, "severity") ?? "IL_15") as InjurySeverity;
-  const note = d(e, "note");
+  const note = u(e, "note");
   return [
     {
       type: "INJURY",
@@ -177,8 +185,8 @@ const tradeMade: Builder = (w, e, c) => {
   const acquiredLabels = list(e, "acquiredLabels");
   const sentLabels = list(e, "sentLabels");
   const partnerId = s(e, "counterpartyTeamId");
-  const partner = partnerId ? oppFull(w, partnerId) : (d(e, "partner") ?? "another club");
-  const partnerShort = partnerId ? oppShort(w, partnerId) : (d(e, "partner") ?? "another club");
+  const partner = partnerId ? oppFull(w, partnerId) : (u(e, "partner") ?? "another club");
+  const partnerShort = partnerId ? oppShort(w, partnerId) : (u(e, "partner") ?? "another club");
   const T = w.team.short;
   const headliner = acquiredLabels[0] ?? "New Talent";
   const deadline = f(e, "deadline") === true;
@@ -194,7 +202,7 @@ const tradeMade: Builder = (w, e, c) => {
       `The ${T} have acquired ${joinList(acquiredLabels) || "new talent"} from the ${partner}${sentLabels.length ? ` in exchange for ${joinList(sentLabels)}` : ""}.`,
       acquired.length && w.players.get(acquired[0])?.role ? `${pName(w, acquired[0])} projects as ${ROLES[w.players.get(acquired[0])!.role as Role]?.toLowerCase() ?? "a contributor"}.` : null,
       deadline ? "The move came ahead of the trade deadline." : null,
-      d(e, "notes"),
+      u(e, "notes"),
     ],
     players: acquired,
     breaking: true,
@@ -209,7 +217,9 @@ const tradeMade: Builder = (w, e, c) => {
     paras: [g.reason, g.grade === "Incomplete" ? null : "Of course, trades are judged in October, not on the day they're made."],
     players: acquired,
     importance: 2,
-    mood: g.grade.startsWith("A") || g.grade.startsWith("B") ? 1 : -1,
+    // An incomplete grade takes no side.
+    mood: g.grade === "Incomplete" ? 0 : g.grade.startsWith("A") || g.grade.startsWith("B") ? 1 : -1,
+    angle: g.grade === "Incomplete" ? undefined : g.grade.startsWith("A") || g.grade.startsWith("B") ? "TRADE_UP" : "TRADE_DOWN",
     prefer: { outlets: ["SIXTY", "COURIER", "FULLCOUNT"] },
   };
   return [breaking, reaction];
@@ -226,7 +236,7 @@ const signing: Builder = (w, e, c) => {
     {
       type: "CONTRACT",
       headline: ext ? c.choose("ct.ext", [["a", `${pLast(w, p)} Signs Extension With the ${w.team.short}`], ["b", `${pLast(w, p)} Is Staying Put`]]) : c.choose("ct.sign", [["a", `${w.team.short} Sign ${pName(w, p)}`], ["b", `New Arrival: ${pLast(w, p)} Joins the ${w.team.short}`]]),
-      paras: [`${pDescribed(w, p)} ${ext ? "signed a contract extension" : "signed with the club"}${years ? ` (${apNumber(years)} year${years === 1 ? "" : "s"}${money})` : money ? ` (${money.trim()})` : ""}.`, d(e, "note")],
+      paras: [`${pDescribed(w, p)} ${ext ? "signed a contract extension" : "signed with the club"}${years ? ` (${apNumber(years)} year${years === 1 ? "" : "s"}${money})` : money ? ` (${money.trim()})` : ""}.`, u(e, "note")],
       players: [p],
       importance: isStar(w, p) ? 3 : 2,
       mood: 1,
@@ -239,7 +249,7 @@ const rosterMove: Builder = (w, e, c) => {
   const p = pid(e);
   if (!p) return [];
   const L = pLast(w, p);
-  const note = d(e, "note");
+  const note = u(e, "note");
   const info = w.players.get(p);
   switch (e.type) {
     case "CALL_UP":
@@ -251,6 +261,7 @@ const rosterMove: Builder = (w, e, c) => {
           players: [p],
           importance: info?.isProspect ? 3 : 2,
           mood: 1,
+          angle: "CALL_UP",
           subject: L,
         },
       ];
@@ -321,6 +332,7 @@ const roleChanged: Builder = (w, e, c) => {
       players: [p],
       importance: closer || ace ? 3 : 2,
       mood: up ? 1 : -1,
+      angle: up ? "ROLE_UP" : "ROLE_DOWN",
       subject: L,
     },
   ];
@@ -329,13 +341,13 @@ const roleChanged: Builder = (w, e, c) => {
 const customEvent: Builder = (w, e) => {
   const importance = n(e, "importance") ?? 2;
   if (importance < 3) return [];
-  const title = d(e, "title");
+  const title = u(e, "title");
   if (!title) return [];
   return [
     {
       type: "FEATURE",
       headline: title,
-      paras: [d(e, "description") ?? title],
+      paras: [u(e, "description") ?? title],
       players: e.playerIds,
       importance: Math.min(5, importance),
       mood: 0,
@@ -345,12 +357,12 @@ const customEvent: Builder = (w, e) => {
 };
 
 const clinchMarked: Builder = (w, e) => {
-  const title = d(e, "title") ?? "Clinched";
+  const title = u(e, "title") ?? "Clinched";
   return [
     {
       type: "BREAKING",
       headline: `${w.team.short}: ${title}`,
-      paras: [d(e, "description") ?? `The ${w.team.short} have ${title.toLowerCase()}.`, "Recorded from your save."],
+      paras: [u(e, "description") ?? `The ${w.team.short} have ${title.toLowerCase()}.`, "Recorded from your save."],
       importance: 4,
       breaking: true,
       notes: ["Entered by you"],
@@ -361,15 +373,15 @@ const clinchMarked: Builder = (w, e) => {
 // ------------------------------------------------------------------ rumors
 
 const rumor: Builder = (w, e, c) => {
-  const subject = d(e, "subject") ?? (pid(e) ? pName(w, pid(e)!) : "a player");
-  const outlet = d(e, "outlet") ?? "The Dugout Wire";
+  const subject = u(e, "subject") ?? (pid(e) ? pName(w, pid(e)!) : "a player");
+  const outlet = u(e, "outlet") ?? "The Dugout Wire";
   const linked = Array.isArray(e.display.linkedTeams) ? (e.display.linkedTeams as string[]) : [];
   const shopping = s(e, "direction") === "SHOPPING";
   const cred = n(e, "credibility") ?? 50;
   const authorId = typeof e.display.journalistId === "string" ? e.display.journalistId : null;
   const disclaimer = "This is a rumor. Nothing has been agreed, and rumors in this universe are fiction until a trade is actually entered.";
   if (e.type === "RUMOR_STARTED") {
-    const motivation = d(e, "motivation");
+    const motivation = u(e, "motivation");
     return [
       {
         type: "RUMOR",
@@ -397,7 +409,7 @@ const rumor: Builder = (w, e, c) => {
   // A rumor that ended in an actual trade is covered by the trade itself.
   if (e.type === "RUMOR_RESOLVED" && status === "TRADED") return [];
   const text =
-    d(e, "text") ??
+    u(e, "text") ??
     (e.type === "RUMOR_RESOLVED"
       ? status === "FALSE"
         ? `The talk around ${subject} turned out to be nothing.`
@@ -425,7 +437,7 @@ const rumor: Builder = (w, e, c) => {
 const hotSeat: Builder = (w, e, c) => {
   const M = w.managerName;
   if (e.type === "HOT_SEAT_EASED") {
-    return [{ type: "ANALYSIS", headline: c.choose("hs.eased", [["a", `The Heat Is Off ${M}, for Now`], ["b", `${M}'s Seat Cools`]]), paras: [`The pressure on ${M} has eased as the ${w.team.short} have steadied.`], importance: 2, mood: 1 }];
+    return [{ type: "ANALYSIS", headline: c.choose("hs.eased", [["a", `The Heat Is Off ${M}, for Now`], ["b", `${M}'s Seat Cools`]]), paras: [`The pressure on ${M} has eased as the ${w.team.short} have steadied.`], importance: 2, mood: 1, angle: "SEAT_EASED" }];
   }
   const level = n(e, "level") ?? 1;
   const record = e.facts.wins != null && e.facts.losses != null ? `${e.facts.wins}-${e.facts.losses}` : null;
@@ -446,6 +458,7 @@ const hotSeat: Builder = (w, e, c) => {
       ],
       importance: 2 + Math.min(2, level),
       mood: -1,
+      angle: "SEAT_HOT",
       prefer: { personalities: ["PROVOCATEUR", "SKEPTIC", "OLD_SCHOOL"] },
     },
   ];
@@ -473,8 +486,8 @@ const contractYear: Builder = (w, e, c) => {
 };
 
 const randomEvent: Builder = (w, e) => {
-  const title = d(e, "title");
-  const text = d(e, "text");
+  const title = u(e, "title");
+  const text = u(e, "text");
   if (!title || !text) return [];
   const importance = n(e, "importance") ?? 1;
   return [
@@ -491,8 +504,8 @@ const randomEvent: Builder = (w, e) => {
 };
 
 const promiseBroken: Builder = (w, e, c) => {
-  const text = d(e, "text");
-  const quote = d(e, "quote");
+  const text = u(e, "text");
+  const quote = u(e, "quote");
   return [
     {
       type: "OPINION",
@@ -501,14 +514,15 @@ const promiseBroken: Builder = (w, e, c) => {
       players: e.playerIds,
       importance: 3,
       mood: -1,
+      angle: "CREDIBILITY",
       prefer: { personalities: ["SKEPTIC", "PROVOCATEUR", "OLD_SCHOOL"] },
     },
   ];
 };
 
 const contradicted: Builder = (w, e, c) => {
-  const quote = d(e, "quote");
-  const action = d(e, "action") ?? d(e, "text");
+  const quote = u(e, "quote");
+  const action = u(e, "action") ?? u(e, "text");
   return [
     {
       type: "OPINION",
@@ -521,6 +535,7 @@ const contradicted: Builder = (w, e, c) => {
       players: e.playerIds,
       importance: 3,
       mood: -1,
+      angle: "CREDIBILITY",
       prefer: { personalities: ["SKEPTIC", "PROVOCATEUR"] },
     },
   ];
@@ -553,7 +568,9 @@ const seasonOpened: Builder = (w, e, c) => {
     .filter((p) => p.teamId === w.userTeam.id && p.rosterStatus === "ACTIVE" && (p.role === "ACE" || p.role === "CLOSER" || p.role === "STARTER"))
     .sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0))
     .slice(0, 3);
-  const rookies = Array.from(w.players.values()).filter((p) => p.teamId === w.userTeam.id && p.isRookie && p.rosterStatus === "ACTIVE");
+  // A rookie the club leans on is named once, with the leaders.
+  const leaderIds = new Set(leaders.map((p) => p.id));
+  const rookies = Array.from(w.players.values()).filter((p) => p.teamId === w.userTeam.id && p.isRookie && p.rosterStatus === "ACTIVE" && !leaderIds.has(p.id));
   return [
     {
       type: "PREVIEW",
@@ -562,11 +579,12 @@ const seasonOpened: Builder = (w, e, c) => {
         `A new season begins for the ${T}, with ${w.managerName} in the dugout.`,
         priorW != null && priorL != null ? `Last season ended at ${priorW}-${priorL}.` : null,
         owner ? `Ownership's expectation: ${OWNER_EXPECTATIONS[owner as keyof typeof OWNER_EXPECTATIONS]?.toLowerCase() ?? owner}.` : null,
-        leaders.length ? `The club will lean on ${joinList(leaders.map((p) => p.name))}.` : null,
-        rookies.length ? `Rookies to watch: ${joinList(rookies.slice(0, 3).map((p) => p.name))}.` : null,
+        leaders.length ? `The club will lean on ${joinList(leaders.map((p) => (p.isRookie ? `rookie ${p.name}` : p.name)))}.` : null,
+        rookies.length ? `${leaderIds.size && leaders.some((p) => p.isRookie) ? "Other rookies" : "Rookies"} to watch: ${joinList(rookies.slice(0, 3).map((p) => p.name))}.` : null,
       ],
       importance: 3,
-      mood: w.designation === "REBUILD" ? 0 : 1,
+      // Nothing has happened yet: no opinion line about how things are going.
+      mood: 0,
       prefer: { outlets: ["COURIER", "SIXTY"] },
     },
   ];
@@ -637,15 +655,15 @@ export function writeActionArticles(w: WriterWorld, e: ArcEvent): ArticleDraft[]
       outletId = pickd.outlet?.id ?? null;
     }
     if (author) recentAuthors.unshift(author.id);
-    const angle = piece.mood && piece.type !== "BREAKING" && piece.type !== "RUMOR" ? angleLine(c, author, piece.mood, { team: w.team.short, manager: w.managerName, subject: piece.subject ?? null }) : null;
-    const kicker = piece.type === "OPINION" || piece.type === "FEATURE" ? signOff(c, author) : null;
+    const angle = piece.angle && piece.type !== "BREAKING" && piece.type !== "RUMOR" ? actionAngleLine(c, author, piece.angle, { team: w.team.short, manager: w.managerName, subject: piece.subject ?? null }) : null;
+    const kicker = piece.type === "OPINION" || piece.type === "FEATURE" ? signOff(c, author, { mood: piece.mood ?? 0, big: (piece.importance ?? 2) >= 4 }) : null;
     const arcKey = (w.eventArcs.get(e.id) ?? [])[0] ?? null;
     out.push({
       dedupeKey: `action:${e.dedupeKey}:${e.factsHash}${piece.variant ? `:${piece.variant}` : ""}`,
       date: e.date,
       type: piece.type,
-      headline: piece.headline.replace(/\s+/g, " ").trim(),
-      subheadline: piece.sub ?? null,
+      headline: polishText(piece.headline.replace(/\s+/g, " ").trim()),
+      subheadline: piece.sub ? polishText(piece.sub) : null,
       body: paragraphs(...piece.paras, angle, kicker),
       isBreaking: Boolean(piece.breaking),
       importance: piece.importance,

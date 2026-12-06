@@ -5,7 +5,7 @@ import { detectSystemEvents, type SystemInput } from "@/lib/engine/events/system
 import { factsHash, type DetectedEvent } from "@/lib/engine/events/types";
 import { hotSeatLevel, hotSeatTimeline, orgMetricsAt, playerMetricsAt, remaining, type MetricChangeLite, type OrgInput } from "@/lib/engine/metrics/compute";
 import { eventConsequences, type ConsequenceWorld } from "@/lib/engine/metrics/consequences";
-import { generatePosts, type SocialWorld } from "@/lib/engine/social/posts";
+import { generatePosts, lineKey, type SocialWorld } from "@/lib/engine/social/posts";
 import { NO_PRIOR } from "@/lib/stats/types";
 import { results } from "./helpers/factories";
 import { player } from "./helpers/detection";
@@ -299,6 +299,45 @@ describe("social posts", () => {
     const quiet = generatePosts({ ...world(), fanIntensity: 0 }, s);
     const loud = generatePosts({ ...world(), fanIntensity: 100 }, s);
     expect(quiet.length).toBeLessThan(loud.length);
+  });
+
+  it("a fan account posts once a day, and no thread repeats itself", () => {
+    const w: SocialWorld = { ...world(), fanIntensity: 100, dayPosts: new Map(), accountRecent: new Map(), recentTexts: new Set() };
+    const date = "2026-04-13";
+    const situations = [
+      { key: "game:g3#a", date, kind: "GAME" as const, mood: 2, what: "Walk-off win over the Yankees, 4-3", opponentId: "NYY", significance: 90, player: "Brennan" },
+      { key: "event:streak#b", date, kind: "STREAK" as const, mood: 2, what: "Seven straight wins", significance: 85 },
+      { key: "event:trend#c", date, kind: "TEAM_TREND" as const, mood: 1, what: "Twelve wins in fifteen games", significance: 70 },
+    ];
+    const all = situations.flatMap((s) => generatePosts(w, s));
+    const fans = new Set(w.accounts.filter((a) => a.archetype !== "TEAM").map((a) => a.id));
+    const topLevel = all.filter((p) => !p.parentKey && fans.has(p.accountId));
+    expect(topLevel.length).toBeGreaterThan(3);
+    expect(new Set(topLevel.map((p) => p.accountId)).size).toBe(topLevel.length);
+    for (const s of situations) {
+      const thread = all.filter((p) => p.dedupeKey.startsWith(`post:${s.key}:`)).map((p) => lineKey(p.body));
+      expect(new Set(thread).size).toBe(thread.length);
+    }
+  });
+
+  it("replies answer what the post says: a fan staying upbeat after a loss draws a skeptic, not a pep talk", () => {
+    const pepTalk = ["Glass half full", "Deep breaths", "Long season. Hang in there", "Tomorrow's another game", "Bad nights happen", "Better days are coming", "Have some faith", "Through thick and thin", "Win or lose, I'm here", "Still wearing the cap", "Fair-weather talk", "Real fans stick around"];
+    for (let i = 0; i < 40; i++) {
+      const w: SocialWorld = { ...world(), seed: `seed-${i}`, fanIntensity: 100 };
+      const posts = generatePosts(w, { key: `game:l${i}#x`, date: "2026-04-14", kind: "GAME", mood: -1, what: "Loss to the Yankees, 2-6", opponentId: "NYY", significance: 70 });
+      for (const reply of posts.filter((p) => p.parentKey)) {
+        const parent = posts.find((p) => p.dedupeKey === reply.parentKey)!;
+        const author = w.accounts.find((a) => a.id === parent.accountId)!;
+        if (author.archetype === "OPTIMIST") expect(pepTalk.some((t) => reply.body.includes(t))).toBe(false);
+        // A rival gloating gets an answer from the home side, never from another rival.
+        if (author.archetype === "RIVAL") expect(w.accounts.find((a) => a.id === reply.accountId)!.archetype).not.toBe("RIVAL");
+      }
+    }
+  });
+
+  it("compares posts by their words, not their mentions or hashtags", () => {
+    expect(lineKey("@fan1 Long season.  Hang in there. #RedSox #Rally")).toBe("long season. hang in there.");
+    expect(lineKey("Brennan is just getting started.")).toBe(lineKey("Brennan is just getting started. #RedSox"));
   });
 
   it("only quote the manager verbatim", () => {

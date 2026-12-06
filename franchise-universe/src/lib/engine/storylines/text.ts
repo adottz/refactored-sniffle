@@ -4,6 +4,7 @@
  */
 import { MILESTONE_STAT_LABEL, type MilestoneStat } from "@/lib/stats/players";
 import { apNumber, numberWord } from "@/lib/util/format";
+import { verbatim } from "@/lib/util/grammar";
 import { createRng, type Rng } from "@/lib/util/rng";
 import type { ArcContext, ArcEvent } from "./types";
 
@@ -67,6 +68,12 @@ export function opponentName(display: Record<string, unknown>, key = "opponent")
 export function str(display: Record<string, unknown>, key: string, fallback = ""): string {
   const v = display[key];
   return v == null ? fallback : String(v);
+}
+
+/** Free text the user typed: marked so the grammar pass leaves it verbatim. */
+export function userText(display: Record<string, unknown>, key: string, fallback = ""): string {
+  const v = display[key];
+  return typeof v === "string" && v.trim() ? verbatim(v.trim()) : fallback;
 }
 
 export function num(facts: Record<string, unknown>, key: string): number {

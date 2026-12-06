@@ -159,6 +159,9 @@ model Season {
   priorStreak      Int     @default(0)
   priorRunsFor     Int?
   priorRunsAgainst Int?
+  // First date whose games are logged here: the prior record covers everything
+  // before it, so no game can be counted twice. Null = from opening day.
+  trackingStartDate String?
   // Designation the season started with (REBUILD | DEVELOPING | CONTENDER | WIN_NOW).
   expectation      String
   // MISSED | WILD_CARD | DIVISION_SERIES | LCS | WORLD_SERIES | CHAMPION (user-entered or from postseason games)
@@ -715,9 +718,15 @@ model MemoryFact {
   text        String
   importance  Int      @default(2)
   dueDate     String?
-  // OPEN | KEPT | BROKEN | SUPERSEDED | EXPIRED
+  // Computed by the engine on every run from the logged facts:
+  // OPEN | KEPT | BROKEN | CONTRADICTED | EXPIRED (couldn't be verified) | SUPERSEDED
   status      String   @default("OPEN")
   resolvedDate String?
+  // Why the engine reached its verdict, in plain words.
+  verdictNote String?
+  // KEPT | BROKEN when the user settled a promise by hand (wins over the engine).
+  userResolution   String?
+  userResolvedDate String?
   sourceType  String
   sourceId    String?
   dedupeKey   String
@@ -808,6 +817,10 @@ model Article {
   // JSON array of short notes on where the facts came from, shown as badges
   // (e.g. "Standings: simulated background league").
   basisNotes     String   @default("[]")
+  // JSON facts the article was written from: the only facts an AI rewrite may
+  // use, and what lets the engine tell whether a piece still holds after a
+  // correction.
+  facts          String   @default("{}")
   // Which template family or model wrote it.
   generator      String   @default("deterministic")
   templateKey    String?
@@ -817,6 +830,10 @@ model Article {
   correctionNote String?
   read           Boolean  @default(false)
   dedupeKey      String
+  // Hash of the core facts (the game, the record). When only context changes
+  // (a storyline link, a standings line), the live piece is updated in place;
+  // when the core changes, a new version replaces it with a note.
+  coreKey        String?
   createdAt      DateTime @default(now())
 
   players        ArticlePlayer[]
@@ -1081,6 +1098,8 @@ model SocialPost {
   reposts     Int
   hidden      Boolean  @default(false)
   generator   String   @default("deterministic")
+  // The stock line it was written from, so an account never repeats itself.
+  templateId  String?
   dedupeKey   String
   createdAt   DateTime @default(now())
 

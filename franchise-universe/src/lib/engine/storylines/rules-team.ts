@@ -11,6 +11,59 @@ import type { ArcEvent } from "./types";
 
 const streakImportance = (n: number) => (n >= 15 ? 5 : n >= 10 ? 4 : n >= 7 ? 3 : n >= 5 ? 2 : 1);
 
+/** The season series against one club, through the event's game (or date). */
+function seasonSeries(book: ArcBook, opponentId: string, e: ArcEvent | null, upTo?: string): { wins: number; losses: number } {
+  const { results, gameOrder } = book.ctx;
+  const bound = e?.gameId != null ? gameOrder.get(e.gameId) : undefined;
+  const until = e?.date ?? upTo ?? book.ctx.asOfDate;
+  let wins = 0;
+  let losses = 0;
+  for (const r of results) {
+    if (r.opponentId !== opponentId) continue;
+    const counts = bound != null ? (gameOrder.get(r.gameId) ?? Number.POSITIVE_INFINITY) <= bound : r.date <= until;
+    if (!counts) continue;
+    if (r.won) wins++;
+    else losses++;
+  }
+  return { wins, losses };
+}
+
+function seriesLine(T: string, O: string, wins: number, losses: number): string {
+  if (wins > losses) return `The ${T} lead the season series ${wins}-${losses}.`;
+  if (wins < losses) return `The ${O} lead the season series ${losses}-${wins}.`;
+  return wins + losses > 0 ? `The season series is even at ${wins}-${losses}.` : "";
+}
+
+function rivalryDescription(T: string, O: string, wins: number, losses: number, flashpoints: number): string {
+  const series = seriesLine(T, O, wins, losses) || `The ${T} and the ${O} have history.`;
+  return `${series} ${flashpoints ? `${apNumber(flashpoints)} flashpoint${flashpoints === 1 ? "" : "s"} this season.` : ""}`.trim();
+}
+
+function rivalryDirection(T: string, O: string, wins: number, losses: number): string {
+  return wins > losses ? `${T} have the upper hand` : wins < losses ? `${O} have the upper hand` : "Even";
+}
+
+/**
+ * An arc's description is its current summary: the season series in a
+ * rivalry arc is brought up to the last game played (or the season's end),
+ * including games after its last development. Developments keep the series
+ * as it stood when they were written.
+ */
+export function refreshRivalries(book: ArcBook, upTo: string): void {
+  const T = book.ctx.team.short;
+  for (const arc of book.all()) {
+    if (arc.type !== "RIVALRY") continue;
+    const oppId = arc.teamIds.find((t) => t !== book.ctx.userTeamId);
+    const opp = oppId ? book.ctx.teams.get(oppId) : undefined;
+    if (!opp) continue;
+    const { wins, losses } = seasonSeries(book, opp.id, null, upTo);
+    const flashpoints = Number((arc.state as { flashpoints?: number }).flashpoints ?? 0);
+    arc.description = rivalryDescription(T, opp.name, wins, losses, flashpoints);
+    if (arc.status !== "RESOLVED" && arc.status !== "ARCHIVED") arc.direction = rivalryDirection(T, opp.name, wins, losses);
+    arc.state = { ...arc.state, wins, losses };
+  }
+}
+
 export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
   const ctx = book.ctx;
   const T = ctx.team.short;
@@ -33,8 +86,18 @@ export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
         });
       }
       const record = str(d, "record");
+      // A second run in the same season gets its own title rather than repeating the first.
+      const again = book.all().some((a) => a.type === "MOMENTUM" && a.arcKey !== key);
       const title =
-        n >= 15 ? `${apNumber(n)} and Counting: The ${T}' Historic Run` : n >= 10 ? `The ${T} Can't Stop Winning` : n >= 7 ? `Red-Hot ${T} Run Streak to ${n}` : n >= 5 ? `The ${T} Are Rolling` : `The ${T} Find a Groove`;
+        n >= 15
+          ? `${apNumber(n)} and Counting: The ${T}' Historic Run`
+          : n >= 10
+            ? again ? `Another Double-Digit Run for the ${T}` : `The ${T} Can't Stop Winning`
+            : n >= 7
+              ? `Red-Hot ${T} Run Streak to ${n}`
+              : n >= 5
+                ? again ? `The ${T} Are Rolling Again` : `The ${T} Are Rolling`
+                : again ? `The ${T} Are Back on a Roll` : `The ${T} Find a Groove`;
       const direction = n >= 10 ? "Historic run" : n >= 7 ? "Red-hot" : n >= 5 ? "Building momentum" : "Early momentum";
       const status = n >= 7 ? "ESCALATING" : n >= 5 ? "ACTIVE" : "DEVELOPING";
       const recordNote = f.franchiseRecord ? ` That's a new franchise record, topping the old mark of ${f.previousRecord}.` : "";
@@ -197,11 +260,11 @@ export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
       if (!isRivalMoment && !(isRival && (e.type === "SWEEP" || e.type === "SWEPT" || e.type === "RIVALRY_SERIES"))) return false;
       const key = `rivalry:${season}:${opp.id}`;
       const O = opp.name;
-      const state = (book.get(key)?.state ?? {}) as { wins?: number; losses?: number; flashpoints?: number };
-      const wins = (state.wins ?? 0) + (e.type === "GAME_MOMENT" ? 0 : num(f, "wins"));
-      const losses = (state.losses ?? 0) + (e.type === "GAME_MOMENT" ? 0 : num(f, "losses"));
+      const state = (book.get(key)?.state ?? {}) as { flashpoints?: number };
+      // Every game against the club counts, not only the ones in a series event.
+      const { wins, losses } = seasonSeries(book, opp.id, e);
       const flashpoints = (state.flashpoints ?? 0) + (isRivalMoment ? 1 : 0);
-      const ahead = wins > losses ? `The ${T} lead the season series ${wins}-${losses}.` : wins < losses ? `The ${O} lead the season series ${losses}-${wins}.` : wins + losses > 0 ? `The season series is even at ${wins}-${losses}.` : "";
+      const ahead = seriesLine(T, O, wins, losses);
       let title: string;
       let body: string;
       if (isRivalMoment) {
@@ -223,11 +286,11 @@ export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
       const opened = book.open(e, {
         key,
         type: "RIVALRY",
-        title: `${T} vs. ${O}: The Rivalry`,
-        description: `${ahead || `The ${T} and the ${O} have history.`} ${flashpoints ? `${apNumber(flashpoints)} flashpoint${flashpoints === 1 ? "" : "s"} this season.` : ""}`.trim(),
+        title: `${T} vs. ${O}`,
+        description: rivalryDescription(T, O, wins, losses, flashpoints),
         importance: isRivalMoment ? 3 : 2,
         status: isRivalMoment ? "ESCALATING" : "ACTIVE",
-        direction: wins > losses ? `${T} have the upper hand` : wins < losses ? `${O} have the upper hand` : "Even",
+        direction: rivalryDirection(T, O, wins, losses),
         possible: ["The next series between the clubs", "Another flashpoint on the field", "A September meeting with the standings at stake"],
         resolution: "Runs through the end of the season series.",
         state: { wins, losses, flashpoints },

@@ -23,19 +23,29 @@ export const LAST_NAMES = [
   "Marsh", "Tanaka", "Corbett", "Lucero", "Halvorsen", "Bramble", "Achebe", "Rourke", "Santangelo", "Wexler",
 ];
 
-export function personName(rng: Rng, used?: Set<string>): { first: string; last: string; full: string } {
-  for (let i = 0; i < 50; i++) {
+/**
+ * A random fictional name not already in `used` (full names). With
+ * `usedLast`, the last name is also kept unique, so a roster never has two
+ * players a story would both call by the same surname.
+ */
+export function personName(rng: Rng, used?: Set<string>, usedLast?: Set<string>): { first: string; last: string; full: string } {
+  const take = (first: string, last: string) => {
+    const full = `${first} ${last}`;
+    used?.add(full);
+    usedLast?.add(last);
+    return { first, last, full };
+  };
+  for (let i = 0; i < 80; i++) {
     const first = rng.pick(FIRST_NAMES);
     const last = rng.pick(LAST_NAMES);
-    const full = `${first} ${last}`;
-    if (!used || !used.has(full)) {
-      used?.add(full);
-      return { first, last, full };
-    }
+    if (used?.has(`${first} ${last}`) || usedLast?.has(last)) continue;
+    return take(first, last);
   }
-  const first = rng.pick(FIRST_NAMES);
-  const last = `${rng.pick(LAST_NAMES)}-${rng.pick(LAST_NAMES)}`;
-  const full = `${first} ${last}`;
-  used?.add(full);
-  return { first, last, full };
+  // Pools exhausted (only in very large universes): hyphenate until unique.
+  for (;;) {
+    const first = rng.pick(FIRST_NAMES);
+    const last = `${rng.pick(LAST_NAMES)}-${rng.pick(LAST_NAMES)}`;
+    if (used?.has(`${first} ${last}`) || usedLast?.has(last)) continue;
+    return take(first, last);
+  }
 }

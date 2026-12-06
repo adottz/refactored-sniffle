@@ -6,11 +6,12 @@
 import { MILESTONE_STAT_LABEL, type MilestoneStat } from "@/lib/stats/players";
 import { STANDINGS_SOURCE_LABEL } from "@/lib/engine/league/standings";
 import { formatLong } from "@/lib/util/dates";
+import { canonicalJson, stableHash } from "@/lib/util/rng";
 import { apNumber, formatGamesBack, ordinal } from "@/lib/util/format";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts, sentence } from "./compose";
 import { divisionName } from "@/lib/mlb/teams";
-import { oppShort, pDescribed, pitchingLine, pLast, pName, recordText } from "./phrases";
+import { oppShort, pDescribed, pitchingLine, pLast, pName, quoted, quotedEnd, recordText, storylineRef } from "./phrases";
 import type { ArcEvent, ArticleDraft, JournalistInfo, WriterWorld } from "./types";
 import { angleLine, signOff, type Mood } from "./voice";
 
@@ -876,26 +877,56 @@ const FAMILIES: Record<string, Family> = {
   CHAMPIONSHIP: { types: ["BREAKING"], build: october },
 };
 
+/** Events about one series (opinion lines speak of "a series"). */
+const SERIES_TYPES = new Set(["SWEEP", "SWEPT", "RIVALRY_SERIES", "SERIES_WIN_VS_CONTENDER", "SWEPT_BY_CONTENDER"]);
+
+/** Events about a single game or moment (opinion lines then don't speak of a "stretch"). */
+const MOMENT_TYPES = new Set([
+  "WIN_STREAK_ENDED",
+  "LOSING_STREAK_ENDED",
+  "NO_HITTER",
+  "CYCLE",
+  "MULTI_HR_GAME",
+  "WALK_OFF_WIN",
+  "COMEBACK_WIN",
+  "BLOWOUT_LOSS",
+  "GAME_MOMENT",
+  "SLUMP_BROKEN",
+  "HITTING_STREAK_ENDED",
+  "MILESTONE_REACHED",
+  "SEASON_MILESTONE",
+  "FIRST_CAREER",
+  "MLB_DEBUT",
+  "WIN_MILESTONE",
+  "LOSS_MILESTONE",
+]);
+
 export function hasFeature(type: string): boolean {
   return type in FAMILIES;
 }
 
-function arcParagraph(w: WriterWorld, e: ArcEvent, c: Composer): { text: string; key: string } | null {
-  const keys = w.eventArcs.get(e.id) ?? [];
-  const arcs = keys
-    .map((k) => w.arcs.get(k))
-    .filter((a): a is NonNullable<typeof a> => Boolean(a))
-    .sort((a, b) => b.importance - a.importance);
-  const arc = arcs[0];
-  if (!arc) return null;
+function arcParagraph(w: WriterWorld, e: ArcEvent, c: Composer): { text: string; key: string; ref: string } | null {
+  const ref = storylineRef(w, [e]);
+  if (!ref) return null;
+  const { arc, kind } = ref;
   const devs = arc.developments.filter((d) => d.date <= e.date).length;
-  const since = arc.createdDate < e.date ? formatLong(arc.createdDate) : null;
-  const text = c.choose("feat.arc", [
-    since ? ["a", `It's the latest turn in a storyline that has been building since ${since}: ${arc.title}.`] : ["a", `It opens a new storyline: ${arc.title}.`],
-    devs >= 3 ? ["b", `That makes ${apNumber(devs)} chapters and counting in "${arc.title}."`] : null,
-    ["c", `File it under "${arc.title}."`],
-  ]);
-  return { text, key: arc.arcKey };
+  const text =
+    kind === "OPENED"
+      ? c.choose("feat.arc.opened", [
+          ["a", `It opens a new storyline: ${quotedEnd(arc.title)}`],
+          ["b", `Call it the first chapter of ${quotedEnd(arc.title)}`],
+        ])
+      : kind === "RESOLVED"
+        ? c.choose("feat.arc.resolved", [
+            ["a", `It also closes the book on ${quotedEnd(arc.title)}`],
+            ["b", `With it, ${quoted(arc.title)} comes to an end.`],
+          ])
+        : c.choose("feat.arc", [
+            ["a", `It's the latest turn in a storyline that has been building since ${formatLong(arc.createdDate)}: ${quotedEnd(arc.title)}`],
+            devs >= 3 ? ["b", `That makes ${apNumber(devs)} chapters and counting in ${quotedEnd(arc.title)}`] : null,
+            ["c", `File it under ${quotedEnd(arc.title)}`],
+          ]);
+  return { text, key: arc.arcKey, ref: `${arc.arcKey}:${kind}` };
 }
 
 /** Writes the standalone piece for an event, or null when the event doesn't get one. */
@@ -908,13 +939,18 @@ export function writeFeature(w: WriterWorld, e: ArcEvent): ArticleDraft | null {
   const { outlet, author } = chooseAuthor(w, type, c.rng);
   const piece = fam.build({ w, e, c, T: w.team.short, author, personality: author?.personality ?? "SKEPTIC" });
   if (!piece) return null;
-  const angle = piece.mood !== 0 && type !== "BREAKING" ? angleLine(c, author, piece.mood, { team: w.team.short, manager: w.managerName, subject: piece.subject ?? null }) : null;
+  const angle = piece.mood !== 0 && type !== "BREAKING" ? angleLine(c, author, piece.mood, { team: w.team.short, manager: w.managerName, subject: piece.subject ?? null, scope: MOMENT_TYPES.has(e.type) ? "moment" : SERIES_TYPES.has(e.type) ? "series" : "stretch" }) : null;
   const arc = arcParagraph(w, e, c);
-  const kicker = type === "OPINION" || type === "FEATURE" || type === "ANALYSIS" ? signOff(c, author) : null;
+  const kicker = type === "OPINION" || type === "FEATURE" || type === "ANALYSIS" ? signOff(c, author, { mood: piece.mood ?? 0, moment: Boolean(e.gameId), big: Boolean(piece.breaking) || (piece.importance ?? 2) >= 4 }) : null;
   const body = paragraphs(...piece.paras, angle, arc?.text, kicker);
   const players = Array.from(new Set([...(piece.players ?? []), ...e.playerIds]));
+  // The record a piece can state comes from the logged games, not the event's
+  // facts; it's hashed after "#" so a corrected earlier game rewrites the piece.
+  const context = { record: num(e, "wins") == null && e.gameId ? (w.recordAfter.get(e.gameId) ?? null) : null, storyline: arc?.ref ?? null };
   return {
-    dedupeKey: `feature:${e.dedupeKey}:${e.factsHash}`,
+    dedupeKey: `feature:${e.dedupeKey}:${e.factsHash}#${stableHash(canonicalJson(context)).slice(0, 8)}`,
+    // The record is core; the storyline link is context.
+    coreKey: stableHash(canonicalJson({ record: context.record })).slice(0, 8),
     date: e.date,
     type,
     headline: piece.headline.replace(/\s+/g, " ").trim(),

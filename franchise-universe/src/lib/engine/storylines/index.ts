@@ -3,10 +3,11 @@
  */
 import { DESIGNATION_EXPECTED_PCT } from "@/lib/domain/enums";
 import { formatPct } from "@/lib/util/format";
+import { polishText, stripVerbatim } from "@/lib/util/grammar";
 import { ArcBook } from "./book";
 import { applyActionEvent, tradeHook } from "./rules-actions";
 import { applyPlayerEvent } from "./rules-player";
-import { applyTeamEvent } from "./rules-team";
+import { applyTeamEvent, refreshRivalries } from "./rules-team";
 import type { ArcContext, ArcEvent, ArcRecord, ReplayResult } from "./types";
 
 export * from "./types";
@@ -34,9 +35,10 @@ export function replayArcs(events: readonly ArcEvent[], ctx: ArcContext): Replay
   }
   const end = ctx.seasonEndDate ?? ctx.asOfDate;
   book.advanceTo(end);
+  refreshRivalries(book, end);
   if (ctx.seasonEndDate) book.closeSeason(ctx.seasonEndDate, (arc) => seasonVerdict(arc, ctx));
   book.applyOverrides();
-  return { arcs: book.all(), eventArcs: book.eventArcs };
+  return { arcs: book.all().map(polish), eventArcs: book.eventArcs };
 }
 
 function seasonVerdict(arc: ArcRecord, ctx: ArcContext): { title: string; body: string } {
@@ -74,4 +76,21 @@ function seasonVerdict(arc: ArcRecord, ctx: ArcContext): { title: string; body: 
     default:
       return { title: "Season over", body: "The season ended with this storyline still open; it closes with the year." };
   }
+}
+
+/**
+ * Final grammar pass over an arc's generated text (a/an before numbers and
+ * names). The user's own words are marked verbatim and come through as typed.
+ */
+function polish(arc: ArcRecord): ArcRecord {
+  return {
+    ...arc,
+    title: polishText(arc.title),
+    description: polishText(arc.description),
+    possibleDevelopments: arc.possibleDevelopments.map(polishText),
+    resolutionConditions: polishText(arc.resolutionConditions),
+    developments: arc.developments.map((d) =>
+      d.kind === "USER_NOTE" ? { ...d, title: stripVerbatim(d.title), body: stripVerbatim(d.body) } : { ...d, title: polishText(d.title), body: polishText(d.body) },
+    ),
+  };
 }

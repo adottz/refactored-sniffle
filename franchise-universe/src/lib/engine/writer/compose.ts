@@ -3,6 +3,7 @@
  * steering away from variants used in recent articles so coverage doesn't
  * repeat itself. Every choice is recorded in the article's template key.
  */
+import { fixArticles, polishText } from "@/lib/util/grammar";
 import { createRng, type Rng } from "@/lib/util/rng";
 
 export type Variant = readonly [id: string, text: string];
@@ -10,6 +11,7 @@ export type Variant = readonly [id: string, text: string];
 export class Composer {
   readonly rng: Rng;
   private parts: string[] = [];
+  private picks = new Map<string, string>();
 
   constructor(
     seedParts: Array<string | number>,
@@ -26,7 +28,20 @@ export class Composer {
     const pool = fresh.length ? fresh : usable;
     const v = this.rng.pick(pool);
     this.parts.push(`${slot}.${v[0]}`);
-    return v[1];
+    this.picks.set(slot, v[0]);
+    return fixArticles(v[1]);
+  }
+
+  /** Like `choose`, but only among variants not used recently: "" when there are none. */
+  chooseFresh(slot: string, variants: ReadonlyArray<Variant | null | false | undefined>): string {
+    const usable = variants.filter((v): v is Variant => Boolean(v && v[1]));
+    const fresh = usable.filter((v) => !this.recent.has(`${slot}.${v[0]}`));
+    return fresh.length ? this.choose(slot, fresh) : "";
+  }
+
+  /** The id of the variant last chosen for a slot, if any. */
+  picked(slot: string): string | null {
+    return this.picks.get(slot) ?? null;
   }
 
   /** Records a fixed part (no choice) for the template key. */
@@ -49,16 +64,20 @@ export function recentParts(keys: readonly (string | null)[]): Set<string> {
   return out;
 }
 
+/** Joins paragraphs into a finished body: grammar fixed, verbatim marks removed. */
 export function paragraphs(...items: Array<string | null | undefined | false>): string {
   return items
     .map((p) => (p ? p.trim() : ""))
     .filter(Boolean)
+    .map(polishText)
     .join("\n\n");
 }
 
+/** Joins sentences; verbatim marks are kept until the text is finished by paragraphs(). */
 export function sentence(...items: Array<string | null | undefined | false>): string {
   return items
     .map((p) => (p ? p.trim() : ""))
     .filter(Boolean)
+    .map(fixArticles)
     .join(" ");
 }

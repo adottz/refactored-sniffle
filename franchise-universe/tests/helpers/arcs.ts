@@ -1,6 +1,6 @@
 import { factsHash, type DetectedEvent, type DetectionInput } from "@/lib/engine/events";
 import type { ArcContext, ArcEvent } from "@/lib/engine/storylines";
-import { sortGames } from "@/lib/stats/types";
+import { isWin, regularSeason, sortGames } from "@/lib/stats/types";
 
 export function toArcEvents(events: DetectedEvent[], extra: ArcEvent[] = []): ArcEvent[] {
   return [
@@ -56,6 +56,7 @@ export function arcContext(input: DetectionInput, overrides: Partial<ArcContext>
     seasonEndDate: null,
     overrides: new Map(),
     gameOrder: new Map(games.map((g, i) => [g.id, i])),
+    results: regularSeason(games).map((g) => ({ gameId: g.id, date: g.date, opponentId: g.opponentId, won: isWin(g) })),
     ...overrides,
   };
 }

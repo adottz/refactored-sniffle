@@ -7,7 +7,8 @@ import { divisionName } from "@/lib/mlb/teams";
 import type { PlayerLine } from "@/lib/stats/types";
 import { apNumber, formatGamesBack, formatStreak, ordinal } from "@/lib/util/format";
 import type { StandingRow } from "@/lib/engine/events/types";
-import type { WriterWorld } from "./types";
+import type { ArcRecord } from "@/lib/engine/storylines/types";
+import type { ArcEvent, WriterWorld } from "./types";
 
 export function teamFull(w: WriterWorld): string {
   return w.team.name;
@@ -21,6 +22,16 @@ export function oppShort(w: WriterWorld, teamId: string): string {
 export function oppFull(w: WriterWorld, teamId: string): string {
   const t = w.teams.get(teamId);
   return t ? (t.city ? `${t.city} ${t.name}` : t.name) : "their opponent";
+}
+
+/** A storyline title in quotes, mid-sentence. */
+export function quoted(title: string): string {
+  return `"${title}"`;
+}
+
+/** A storyline title in quotes that ends a sentence: the period goes inside, and none follows a ? or !. */
+export function quotedEnd(title: string): string {
+  return /[.?!]$/.test(title) ? `"${title}"` : `"${title}."`;
 }
 
 export function pName(w: WriterWorld, id: string): string {
@@ -173,4 +184,25 @@ export function divisionContext(w: WriterWorld, date: string): { text: string; n
   const sources = new Set(divRows.filter((r) => r.teamId !== me.id).map((r) => r.source));
   const note = sources.has("SIMULATED") ? "Standings: other clubs' records come from the simulated background league" : sources.size ? "Standings: from the standings you entered" : null;
   return { text, note };
+}
+
+/**
+ * The storyline a piece mentions: the most important arc the given events
+ * touched, and whether they opened it, ended it, or added to it.
+ */
+export function storylineRef(w: WriterWorld, events: ArcEvent[]): { arc: ArcRecord; kind: "OPENED" | "RESOLVED" | "UPDATE" } | null {
+  const ids = new Set(events.map((e) => e.id));
+  const keys = Array.from(new Set(events.flatMap((e) => w.eventArcs.get(e.id) ?? [])));
+  const refs = keys
+    .map((k) => w.arcs.get(k))
+    .filter((a): a is ArcRecord => Boolean(a))
+    .map((arc) => {
+      const devs = arc.developments.filter((d) => d.eventId && ids.has(d.eventId));
+      if (!devs.length) return null;
+      const kind = devs.some((d) => d.kind === "RESOLVED") ? ("RESOLVED" as const) : devs.some((d) => d.kind === "OPENED") ? ("OPENED" as const) : ("UPDATE" as const);
+      return { arc, kind };
+    })
+    .filter((r): r is NonNullable<typeof r> => Boolean(r))
+    .sort((a, b) => b.arc.importance - a.arc.importance || (a.arc.arcKey < b.arc.arcKey ? -1 : 1));
+  return refs[0] ?? null;
 }

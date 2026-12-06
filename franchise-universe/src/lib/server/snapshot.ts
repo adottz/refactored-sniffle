@@ -136,6 +136,29 @@ export function toPlayerInfo(p: Player, seasonYear: number): PlayerInfo {
   };
 }
 
+/**
+ * Stories call players by surname. When two players share one (two Garcias),
+ * each is called by first initial and surname instead, or by full name if
+ * the initials match too, so a sentence never points at the wrong player.
+ * Display only: event identities hash facts, not names.
+ */
+export function withShortNames(players: PlayerInfo[]): PlayerInfo[] {
+  const key = (s: string) => s.trim().toLowerCase();
+  const bySurname = new Map<string, PlayerInfo[]>();
+  for (const p of players) {
+    const list = bySurname.get(key(p.lastName)) ?? [];
+    list.push(p);
+    bySurname.set(key(p.lastName), list);
+  }
+  return players.map((p) => {
+    const same = bySurname.get(key(p.lastName)) ?? [];
+    if (same.length < 2 || !p.firstName.trim()) return p;
+    const initial = p.firstName.trim()[0]!.toUpperCase();
+    const clash = same.some((o) => o.id !== p.id && o.firstName.trim()[0]?.toUpperCase() === initial);
+    return { ...p, lastName: clash ? p.name : `${initial}. ${p.lastName.trim()}` };
+  });
+}
+
 export function toTeamInfo(t: Team): TeamInfo {
   return {
     id: t.id,
@@ -345,7 +368,7 @@ export async function loadSeasonSnapshot(db: DbClient, franchiseId: string, seas
     userTeamId: userTeam.id,
     games,
     prior,
-    players: new Map(players.map((p) => [p.id, toPlayerInfo(p, season.year)])),
+    players: new Map(withShortNames(players.map((p) => toPlayerInfo(p, season.year))).map((p) => [p.id, p])),
     teams: new Map(teams.map((t) => [t.id, toTeamInfo(t)])),
     settings: {
       statTracking,

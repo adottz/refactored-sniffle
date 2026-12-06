@@ -56,6 +56,12 @@ export interface ArcContext {
   overrides: Map<string, { status: string; date: string }>;
   /** Position of each game in the season, for ordering events within a day. */
   gameOrder: Map<string, number>;
+  /**
+   * Regular-season results against each opponent, in game order. Rivalry
+   * arcs count the season series from these, so a single game against the
+   * rival (no series event) still counts.
+   */
+  results: Array<{ gameId: string; date: string; opponentId: string; won: boolean }>;
 }
 
 export type DevKind = "OPENED" | "UPDATE" | "ESCALATED" | "TURN" | "RESOLVED" | "DORMANT" | "USER_NOTE" | "CORRECTION" | "DECISION";
