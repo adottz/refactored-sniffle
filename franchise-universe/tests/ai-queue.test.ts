@@ -111,6 +111,21 @@ describe("processing", () => {
     expect(job.error).toMatch(/gendered/);
   });
 
+  it("keeps the draft's headline when the rewrite's headline can't be checked", async () => {
+    const before = await article();
+    await enqueueArticleRewrites(db, u.franchiseId, [articleId], { cfg: ON });
+    const loose = new FakeProvider((d) => ({ headline: "Thunderous Night in the Bronx", subheadline: null, body: `${d.body}\n\nIt was that kind of day at the ballpark.` }));
+    const result = await processArticleQueue(db, u.franchiseId, { provider: loose, cfg: ON });
+    expect(result.done).toBe(1);
+    const after = await article();
+    expect(after.headline).toBe(before.headline);
+    expect(after.body).toBe(`${before.body}\n\nIt was that kind of day at the ballpark.`);
+    expect(after.generator).toBe("ai:test-model");
+    // Reverting still works: the applied text is what the job recorded.
+    expect(await revertArticleRewrite(db, u.franchiseId, articleId)).toBe(true);
+    expect((await article()).body).toBe(before.body);
+  });
+
   it("retries a provider error, then gives up and keeps the deterministic text", async () => {
     const before = await article();
     await enqueueArticleRewrites(db, u.franchiseId, [articleId], { cfg: ON });

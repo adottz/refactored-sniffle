@@ -221,12 +221,35 @@ export function guardText(output: string, src: GuardSource): GuardResult {
   return { ok: problems.length === 0, problems };
 }
 
-export function guardArticle(out: { headline: string; subheadline: string | null; body: string }, src: GuardSource): GuardResult {
-  const text = [out.headline, out.subheadline ?? "", out.body].join("\n");
+export interface ArticleGuardResult extends GuardResult {
+  /**
+   * The rewrite's headline (or subheadline) used capitalized words the facts
+   * don't contain. Headlines are in title case, so those may just be ordinary
+   * words ("Powers", "Rout"), but they can't be checked: the draft's headline
+   * (or subheadline) is kept and the rest of the rewrite is judged on its own.
+   */
+  keepDraftHeadline: boolean;
+  keepDraftSubheadline: boolean;
+}
+
+const UNCHECKABLE = "names or places not in the facts";
+
+/** Splits a title's problems into those that only make it uncheckable and real ones. */
+function titleProblems(text: string, src: GuardSource, label: string): { uncheckable: boolean; problems: string[] } {
+  if (!text.trim()) return { uncheckable: false, problems: [] };
   const r = guardText(text, src);
+  const real = r.problems.filter((p) => !p.startsWith(UNCHECKABLE)).map((p) => `${label}: ${p}`);
+  return { uncheckable: r.problems.length > real.length, problems: real };
+}
+
+export function guardArticle(out: { headline: string; subheadline: string | null; body: string }, src: GuardSource): ArticleGuardResult {
+  const problems = [...guardText(out.body, src).problems];
+  const head = titleProblems(out.headline, src, "headline");
+  const sub = titleProblems(out.subheadline ?? "", src, "subheadline");
+  problems.push(...head.problems, ...sub.problems);
   const draftLen = src.draft.length;
-  if (out.body.length > Math.max(600, draftLen * 2.5)) r.problems.push("much longer than the draft");
-  if (out.body.length < Math.min(120, draftLen * 0.4)) r.problems.push("much shorter than the draft");
-  if (!out.headline.trim()) r.problems.push("empty headline");
-  return { ok: r.problems.length === 0, problems: r.problems };
+  if (out.body.length > Math.max(600, draftLen * 2.5)) problems.push("much longer than the draft");
+  if (out.body.length < Math.min(120, draftLen * 0.4)) problems.push("much shorter than the draft");
+  if (!out.headline.trim()) problems.push("empty headline");
+  return { ok: problems.length === 0, problems, keepDraftHeadline: head.uncheckable, keepDraftSubheadline: sub.uncheckable };
 }

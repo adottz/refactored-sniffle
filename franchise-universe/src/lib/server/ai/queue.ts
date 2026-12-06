@@ -211,9 +211,10 @@ export async function processArticleQueue(db: DbClient, franchiseId: string, opt
       continue;
     }
 
+    // A title the guard couldn't check keeps the draft's wording.
     const clean = {
-      headline: fixArticles(output.headline.trim()),
-      subheadline: output.subheadline?.trim() ? fixArticles(output.subheadline.trim()) : null,
+      headline: guard.keepDraftHeadline ? input.draft.headline : fixArticles(output.headline.trim()),
+      subheadline: guard.keepDraftSubheadline ? input.draft.subheadline : output.subheadline?.trim() ? fixArticles(output.subheadline.trim()) : null,
       body: fixArticles(output.body.trim().replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n")),
     };
     // Apply only if the article still reads exactly as the job saw it.

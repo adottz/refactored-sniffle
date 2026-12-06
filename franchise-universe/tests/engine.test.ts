@@ -76,6 +76,20 @@ describe("the AI fact guard", () => {
     expect(guardText("It was Leah. Brennan homered twice in the 5-3 win.", people).problems).toEqual([]);
   });
 
+  it("keeps the draft's headline when the rewrite's title-case headline can't be checked", () => {
+    const body = "Mason Hale went deep twice, and the Red Sox handled the Yankees 5-3 on Tuesday.";
+    const loose = guardArticle({ headline: "Hale Powers Red Sox Past Yankees", subheadline: "A Thunderous Tuesday", body }, src);
+    expect(loose.ok).toBe(true);
+    expect(loose.keepDraftHeadline).toBe(true);
+    expect(loose.keepDraftSubheadline).toBe(true);
+    const tight = guardArticle({ headline: "Hale Homers Twice as Red Sox Beat Yankees", subheadline: null, body }, { ...src, draft: `Hale homers twice as Red Sox beat Yankees\n${src.draft}` });
+    expect(tight).toMatchObject({ ok: true, keepDraftHeadline: false, keepDraftSubheadline: false });
+    // A headline that invents a number or a quote still sinks the whole rewrite.
+    const bad = guardArticle({ headline: "Hale Hits 4 Homers", subheadline: null, body }, src);
+    expect(bad.ok).toBe(false);
+    expect(bad.problems).toContain("headline: number not in the facts: 4");
+  });
+
   it("rejects rewrites far longer or shorter than the draft", () => {
     const r = guardArticle({ headline: "Red Sox win", subheadline: null, body: "Red Sox. ".repeat(200) }, src);
     expect(r.ok).toBe(false);
