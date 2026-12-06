@@ -8,6 +8,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { GameInputSchema, type GameData, type GameInput } from "@/lib/domain/inputs";
 import { addDays, maxDate } from "@/lib/util/dates";
 import { canonicalJson } from "@/lib/util/rng";
+import { linkScheduleForGame, releaseScheduleForGame } from "../calendar/schedule";
 import type { DbClient } from "../db-types";
 
 export class GameEntryError extends Error {}
@@ -158,6 +159,7 @@ async function saveInTransaction(tx: DbClient, franchiseId: string, g: GameData,
   }
 
   if (changed) {
+    await linkScheduleForGame(tx, id);
     // Logging a game means the universe has reached that day.
     const active = season.status === "ACTIVE";
     await tx.franchise.update({
@@ -165,7 +167,7 @@ async function saveInTransaction(tx: DbClient, franchiseId: string, g: GameData,
       data: { engineDirty: true, ...(active ? { currentDate: maxDate(franchise.currentDate, g.date) } : {}) },
     });
     if (active) {
-      const phase = g.gameType === "POSTSEASON" ? "POSTSEASON" : season.phase === "PRESEASON" ? "REGULAR_SEASON" : season.phase;
+      const phase = g.gameType === "POSTSEASON" ? "POSTSEASON" : season.phase === "PRESEASON" || season.phase === "OFFSEASON" ? "REGULAR_SEASON" : season.phase;
       if (phase !== season.phase) await tx.season.update({ where: { id: season.id }, data: { phase } });
     }
   }
@@ -177,6 +179,7 @@ export async function deleteGame(client: PrismaClient, franchiseId: string, game
   return client.$transaction(async (tx) => {
     const game = await tx.game.findUnique({ where: { id: gameId } });
     if (!game || game.franchiseId !== franchiseId) throw new GameEntryError("That game doesn't exist in this universe.");
+    await releaseScheduleForGame(tx, gameId);
     await tx.game.delete({ where: { id: gameId } });
     await tx.franchise.update({ where: { id: franchiseId }, data: { engineDirty: true } });
     return { seasonId: game.seasonId };

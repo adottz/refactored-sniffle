@@ -449,14 +449,35 @@ export const CalendarMarkSchema = z.object({
 });
 export type CalendarMarkInput = z.input<typeof CalendarMarkSchema>;
 
-export const ScheduleEntrySchema = z.object({
-  date: isoDate,
-  seq: int(1, 3).default(1),
-  opponentId: text(40),
-  isHome: z.boolean(),
-});
+export const ScheduleEntrySchema = z
+  .object({
+    date: isoDate,
+    seq: int(1, 3).default(1),
+    opponentId: text(40),
+    isHome: z.boolean(),
+    gameType: oneOf(GAME_TYPES).default("REGULAR"),
+    postseasonRound: oneOf(POSTSEASON_ROUNDS).nullable().optional(),
+    seriesGameNumber: optInt(1, 7),
+    seriesLength: optInt(1, 7),
+  })
+  .superRefine((g, ctx) => {
+    if (g.gameType === "POSTSEASON" && !g.postseasonRound) ctx.addIssue({ code: "custom", path: ["postseasonRound"], message: "Pick the postseason round." });
+    if (g.gameType === "REGULAR" && (g.postseasonRound || g.seriesGameNumber || g.seriesLength)) ctx.addIssue({ code: "custom", path: ["postseasonRound"], message: "Series details are for postseason games." });
+    if (g.seriesGameNumber != null && g.seriesLength != null && g.seriesGameNumber > g.seriesLength) ctx.addIssue({ code: "custom", path: ["seriesGameNumber"], message: "The game number is past the series length." });
+  });
+export type ScheduleEntryInput = z.input<typeof ScheduleEntrySchema>;
+export type ScheduleEntry = z.output<typeof ScheduleEntrySchema>;
 export const ScheduleInputSchema = z.object({ games: z.array(ScheduleEntrySchema).min(1).max(200) });
 export type ScheduleInput = z.input<typeof ScheduleInputSchema>;
+
+/** Moving the universe clock. */
+export const AdvanceInputSchema = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("DAYS"), days: int(1, 60).default(1) }),
+  z.object({ mode: z.literal("NEXT_GAME") }),
+  z.object({ mode: z.literal("NEXT_SERIES") }),
+  z.object({ mode: z.literal("DATE"), date: isoDate }),
+]);
+export type AdvanceInput = z.input<typeof AdvanceInputSchema>;
 
 export const ProfileInputSchema = z.object({
   saveName: text(60),
@@ -487,3 +508,22 @@ export const ThresholdInputSchema = z.object({
   loseStreakThresholds: thresholdList(30).optional(),
   hittingStreakThresholds: thresholdList(60).optional(),
 });
+export type ThresholdInput = z.input<typeof ThresholdInputSchema>;
+
+const MILESTONE_STATS = ["HR", "H", "RBI", "SB", "K", "W", "SV"] as const;
+const milestoneList = z
+  .array(int(1, 10_000))
+  .max(12)
+  .transform((v) => Array.from(new Set(v)).sort((a, b) => a - b));
+const milestoneSet = z.partialRecord(z.enum(MILESTONE_STATS), milestoneList.nullable());
+
+/**
+ * Milestone overrides: a list replaces the default list for that stat; null
+ * (or an empty list) puts the default back.
+ */
+export const MilestoneInputSchema = z.object({ career: milestoneSet.optional(), season: milestoneSet.optional() });
+export type MilestoneInput = z.input<typeof MilestoneInputSchema>;
+
+/** Restarting the active season: the clock goes back to this date (default: where tracking began). */
+export const RestartSeasonSchema = z.object({ date: isoDate.nullable().optional(), confirm: z.literal("RESTART") });
+export type RestartSeasonInput = z.input<typeof RestartSeasonSchema>;

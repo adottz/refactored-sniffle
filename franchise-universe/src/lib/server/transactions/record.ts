@@ -459,39 +459,48 @@ export async function deleteTransaction(client: PrismaClient, franchiseId: strin
         });
         if (later) throw new ActionError(`A later move involves the same player (${later.summary}). Delete that one first.`);
       }
-      for (const a of t.assets) {
-        if (!a.playerId) continue;
-        const p = await tx.player.findUnique({ where: { id: a.playerId } });
-        if (!p) continue;
-        if (a.created) {
-          const used = await tx.playerGameStat.count({ where: { playerId: p.id } });
-          const otherAssets = await tx.transactionAsset.count({ where: { playerId: p.id, transactionId: { not: t.id } } });
-          if (used === 0 && otherAssets === 0) {
-            await tx.socialAccount.deleteMany({ where: { playerId: p.id } });
-            await tx.player.delete({ where: { id: p.id } });
-          } else {
-            // Played for you already: keep the history, send them back.
-            await tx.player.update({ where: { id: p.id }, data: { teamId: t.counterpartyTeamId, rosterStatus: t.counterpartyTeamId ? "ACTIVE" : "FREE_AGENT" } });
-          }
-          continue;
-        }
-        const prev = parseJson<PlayerState | null>(a.prevState, null);
-        if (prev) await tx.player.update({ where: { id: p.id }, data: prev });
-      }
-      // Rumors this deal ended go back to being rumors.
-      const rumors = await tx.tradeRumor.findMany({ where: { franchiseId, resolvedTransactionId: t.id } });
-      for (const r of rumors) {
-        const updates = parseJson<Array<{ status?: string }>>(r.updates, []).filter((u) => u.status !== "COMPLETED");
-        const lastStatus = [...updates].reverse().find((u) => u.status && u.status !== "COMPLETED")?.status ?? "RUMOR";
-        await tx.tradeRumor.update({ where: { id: r.id }, data: { status: lastStatus, resolvedDate: null, resolvedTransactionId: null, updates: JSON.stringify(updates) } });
-        await withdrawActionEvents(tx, franchiseId, `rumor:${r.id}:resolved`, "The trade it ended in was deleted.");
-      }
-      await withdrawActionEvents(tx, franchiseId, `txn:${t.id}`, `The ${TRANSACTION_TYPES[t.type as keyof typeof TRANSACTION_TYPES]?.toLowerCase() ?? "transaction"} was deleted.`);
-      await tx.transaction.delete({ where: { id: t.id } });
+      await undoTransactionInTx(tx, franchiseId, t);
       await markDirty(tx, franchiseId);
     },
     { timeout: 30_000, maxWait: 30_000 },
   );
+}
+
+/**
+ * Puts the roster back as it was before a transaction and removes it with its
+ * coverage. The caller checks that no later move depends on it (undoing a
+ * season's moves newest first satisfies that).
+ */
+export async function undoTransactionInTx(tx: DbClient, franchiseId: string, t: { id: string; type: string; counterpartyTeamId: string | null; assets: Array<{ playerId: string | null; created: boolean; prevState: string | null }> }): Promise<void> {
+  for (const a of t.assets) {
+    if (!a.playerId) continue;
+    const p = await tx.player.findUnique({ where: { id: a.playerId } });
+    if (!p) continue;
+    if (a.created) {
+      const used = await tx.playerGameStat.count({ where: { playerId: p.id } });
+      const otherAssets = await tx.transactionAsset.count({ where: { playerId: p.id, transactionId: { not: t.id } } });
+      if (used === 0 && otherAssets === 0) {
+        await tx.socialAccount.deleteMany({ where: { playerId: p.id } });
+        await tx.player.delete({ where: { id: p.id } });
+      } else {
+        // Played for you already: keep the history, send them back.
+        await tx.player.update({ where: { id: p.id }, data: { teamId: t.counterpartyTeamId, rosterStatus: t.counterpartyTeamId ? "ACTIVE" : "FREE_AGENT" } });
+      }
+      continue;
+    }
+    const prev = parseJson<PlayerState | null>(a.prevState, null);
+    if (prev) await tx.player.update({ where: { id: p.id }, data: prev });
+  }
+  // Rumors this deal ended go back to being rumors.
+  const rumors = await tx.tradeRumor.findMany({ where: { franchiseId, resolvedTransactionId: t.id } });
+  for (const r of rumors) {
+    const updates = parseJson<Array<{ status?: string }>>(r.updates, []).filter((u) => u.status !== "COMPLETED");
+    const lastStatus = [...updates].reverse().find((u) => u.status && u.status !== "COMPLETED")?.status ?? "RUMOR";
+    await tx.tradeRumor.update({ where: { id: r.id }, data: { status: lastStatus, resolvedDate: null, resolvedTransactionId: null, updates: JSON.stringify(updates) } });
+    await withdrawActionEvents(tx, franchiseId, `rumor:${r.id}:resolved`, "The trade it ended in was deleted.");
+  }
+  await withdrawActionEvents(tx, franchiseId, `txn:${t.id}`, `The ${TRANSACTION_TYPES[t.type as keyof typeof TRANSACTION_TYPES]?.toLowerCase() ?? "transaction"} was deleted.`);
+  await tx.transaction.delete({ where: { id: t.id } });
 }
 
 /** Default role for a player joining with only a position known. */
