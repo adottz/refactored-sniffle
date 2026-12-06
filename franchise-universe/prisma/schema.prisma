@@ -649,6 +649,10 @@ model Storyline {
   // RESOLVED when the user closed the arc by hand; replays keep it closed.
   userOverride         String?
   userOverrideDate     String?
+  // The user's corrections to how the arc is described (shown instead of the
+  // engine's wording; replays never overwrite them).
+  userTitle            String?
+  userDescription      String?
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 
@@ -829,6 +833,8 @@ model Article {
   retracted      Boolean  @default(false)
   correctionNote String?
   read           Boolean  @default(false)
+  // Removed from the feeds by the user (kept for history; the engine never shows it again).
+  userHidden     Boolean  @default(false)
   dedupeKey      String
   // Hash of the core facts (the game, the record). When only context changes
   // (a storyline link, a standings line), the live piece is updated in place;
@@ -1096,7 +1102,9 @@ model SocialPost {
   sentiment   Float
   likes       Int
   reposts     Int
+  // Hidden by the engine (its event was invalidated); userHidden: hidden by the user.
   hidden      Boolean  @default(false)
+  userHidden  Boolean  @default(false)
   generator   String   @default("deterministic")
   // The stock line it was written from, so an account never repeats itself.
   templateId  String?
@@ -1154,6 +1162,11 @@ model TransactionAsset {
   // Name as entered (kept even if the player row is later removed).
   label         String
   isProspect    Boolean @default(false)
+  // The player row was created by this transaction (a newly acquired player).
+  created       Boolean @default(false)
+  // JSON of the player's fields before the move (team, status, role, contract),
+  // so deleting the transaction puts the roster back exactly as it was.
+  prevState     String?
 }
 
 // In-universe rumors. Always fiction; never a confirmed transaction.

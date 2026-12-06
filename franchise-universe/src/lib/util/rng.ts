@@ -127,3 +127,8 @@ function sortKeys(value: unknown): unknown {
 export function newSeed(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 }
+
+/** A short random id for user-created keys (not seeded: user actions aren't replayed). */
+export function newId(): string {
+  return globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+}

@@ -10,6 +10,7 @@ import {
   BUDGET_LEVELS,
   DESIGNATIONS,
   GAME_TYPES,
+  INJURY_SEVERITIES,
   keysOf,
   MANAGER_PERSONALITIES,
   MOMENTS,
@@ -322,3 +323,167 @@ export const GameInputSchema = z
   });
 export type GameInput = z.input<typeof GameInputSchema>;
 export type GameData = z.output<typeof GameInputSchema>;
+
+// ---------------------------------------------------------------------------
+// Roster moves and transactions
+
+export const MOVE_KINDS = ["CALL_UP", "OPTION", "RELEASE", "RETIREMENT"] as const;
+export type MoveKind = (typeof MOVE_KINDS)[number];
+
+export const MoveInputSchema = z.object({
+  playerId: text(40),
+  kind: z.enum(MOVE_KINDS),
+  date: isoDate.nullable().optional(),
+  note: optText(500),
+});
+export type MoveInput = z.input<typeof MoveInputSchema>;
+
+export const ContractInputSchema = z.object({
+  playerId: text(40),
+  date: isoDate.nullable().optional(),
+  years: optInt(1, 15),
+  /** Thousands of dollars per year. */
+  salary: optInt(0, 1_000_000),
+  note: optText(500),
+});
+export type ContractInput = z.input<typeof ContractInputSchema>;
+
+/** A player who joins in a trade or a signing without being on file yet. */
+export const NewPlayerSchema = PlayerInputSchema;
+
+export const SigningInputSchema = z
+  .object({
+    date: isoDate.nullable().optional(),
+    /** An existing player (a free agent or a player on another club's file)... */
+    playerId: z.string().trim().max(40).nullable().optional(),
+    /** ...or a new one. */
+    newPlayer: NewPlayerSchema.nullable().optional(),
+    years: optInt(1, 15),
+    salary: optInt(0, 1_000_000),
+    note: optText(500),
+  })
+  .refine((v) => Boolean(v.playerId) !== Boolean(v.newPlayer), { message: "Choose a player on file or add a new one.", path: ["playerId"] });
+export type SigningInput = z.input<typeof SigningInputSchema>;
+
+const TradeIn = z.union([z.object({ playerId: text(40) }), z.object({ newPlayer: NewPlayerSchema })]);
+const TradeOut = z.union([z.object({ playerId: text(40) }), z.object({ label: text(80), isProspect: z.boolean().default(true) })]);
+
+export const TradeInputSchema = z
+  .object({
+    date: isoDate.nullable().optional(),
+    counterpartyTeamId: text(40),
+    acquired: z.array(TradeIn).max(10).default([]),
+    sent: z.array(TradeOut).max(10).default([]),
+    notes: optText(1000),
+  })
+  .refine((v) => v.acquired.length + v.sent.length > 0, { message: "A trade needs at least one player coming or going.", path: ["acquired"] });
+export type TradeInput = z.input<typeof TradeInputSchema>;
+
+// ---------------------------------------------------------------------------
+// Injuries
+
+export const InjuryInputSchema = z.object({
+  playerId: text(40),
+  date: isoDate.nullable().optional(),
+  description: text(120),
+  severity: oneOf(INJURY_SEVERITIES),
+  expectedDays: optInt(1, 400),
+  expectedReturnDate: isoDate.nullable().optional(),
+  gameId: z.string().trim().max(40).nullable().optional(),
+  notes: optText(500),
+});
+export type InjuryInput = z.input<typeof InjuryInputSchema>;
+
+export const InjuryUpdateSchema = z.object({
+  /** UPDATE: news (a setback, a new timeline). CORRECT: fix what was entered (coverage is corrected, not added to). */
+  mode: z.enum(["UPDATE", "CORRECT"]),
+  date: isoDate.nullable().optional(),
+  description: z.string().trim().min(1).max(120).optional(),
+  severity: oneOf(INJURY_SEVERITIES).optional(),
+  expectedReturnDate: isoDate.nullable().optional(),
+  setback: z.boolean().default(false),
+  note: optText(500),
+});
+export type InjuryUpdate = z.input<typeof InjuryUpdateSchema>;
+
+// ---------------------------------------------------------------------------
+// Storylines, custom events, calendar
+
+export const CustomStorylineSchema = z.object({
+  title: text(120),
+  description: text(1000),
+  importance: int(1, 5).default(2),
+  playerIds: z.array(z.string().max(40)).max(10).default([]),
+  teamIds: z.array(z.string().max(40)).max(5).default([]),
+  possibleDevelopments: z.array(z.string().trim().min(1).max(160)).max(6).default([]),
+  resolutionConditions: optText(300),
+});
+export type CustomStorylineInput = z.input<typeof CustomStorylineSchema>;
+
+export const StorylineNoteSchema = z.object({
+  title: text(120),
+  body: text(1000),
+  importance: optInt(1, 5),
+  /** Also publish it as a news item (importance 3+). */
+  publish: z.boolean().default(false),
+  date: isoDate.nullable().optional(),
+});
+export type StorylineNoteInput = z.input<typeof StorylineNoteSchema>;
+
+export const CustomEventSchema = z.object({
+  date: isoDate.nullable().optional(),
+  title: text(120),
+  description: text(1000),
+  importance: int(1, 5).default(2),
+  playerIds: z.array(z.string().max(40)).max(10).default([]),
+  storylineId: z.string().max(40).nullable().optional(),
+});
+export type CustomEventInput = z.input<typeof CustomEventSchema>;
+
+export const CALENDAR_MARKS = ["CLINCHED_PLAYOFFS", "CLINCHED_DIVISION", "CLINCHED_BYE", "ELIMINATED", "ALL_STAR_BREAK", "NOTE"] as const;
+export const CalendarMarkSchema = z.object({
+  date: isoDate.nullable().optional(),
+  type: z.enum(CALENDAR_MARKS),
+  title: optText(120),
+  description: optText(500),
+});
+export type CalendarMarkInput = z.input<typeof CalendarMarkSchema>;
+
+export const ScheduleEntrySchema = z.object({
+  date: isoDate,
+  seq: int(1, 3).default(1),
+  opponentId: text(40),
+  isHome: z.boolean(),
+});
+export const ScheduleInputSchema = z.object({ games: z.array(ScheduleEntrySchema).min(1).max(200) });
+export type ScheduleInput = z.input<typeof ScheduleInputSchema>;
+
+export const ProfileInputSchema = z.object({
+  saveName: text(60),
+  managerName: text(60),
+  managerPersonality: oneOf(MANAGER_PERSONALITIES),
+  designation: oneOf(DESIGNATIONS),
+  ownerExpectation: oneOf(OWNER_EXPECTATIONS),
+  narrativeDifficulty: oneOf(NARRATIVE_DIFFICULTIES),
+  ownerName: text(60),
+  ownerStyle: oneOf(OWNER_STYLES),
+  gmName: text(60),
+  budgetLevel: oneOf(BUDGET_LEVELS),
+  payrollNote: optText(200),
+  lastChampionshipYear: optInt(1876, 2200),
+  lastPlayoffYear: optInt(1876, 2200),
+});
+export type ProfileInput = z.input<typeof ProfileInputSchema>;
+
+const thresholdList = (max: number) =>
+  z
+    .array(int(2, max))
+    .min(1)
+    .max(8)
+    .transform((v) => Array.from(new Set(v)).sort((a, b) => a - b));
+
+export const ThresholdInputSchema = z.object({
+  winStreakThresholds: thresholdList(30).optional(),
+  loseStreakThresholds: thresholdList(30).optional(),
+  hittingStreakThresholds: thresholdList(60).optional(),
+});
