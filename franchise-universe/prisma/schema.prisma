@@ -800,6 +800,9 @@ model Article {
   revisitsId     String?
   // NARRATIVE (fiction written about real logged facts) | SIMULATED (background league)
   contentBasis   String   @default("NARRATIVE")
+  // JSON array of short notes on where the facts came from, shown as badges
+  // (e.g. "Standings: simulated background league").
+  basisNotes     String   @default("[]")
   // Which template family or model wrote it.
   generator      String   @default("deterministic")
   templateKey    String?

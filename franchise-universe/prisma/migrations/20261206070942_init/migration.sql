@@ -548,6 +548,7 @@ CREATE TABLE "Article" (
     "gameId" TEXT,
     "revisitsId" TEXT,
     "contentBasis" TEXT NOT NULL DEFAULT 'NARRATIVE',
+    "basisNotes" TEXT NOT NULL DEFAULT '[]',
     "generator" TEXT NOT NULL DEFAULT 'deterministic',
     "templateKey" TEXT,
     "aiStatus" TEXT NOT NULL DEFAULT 'NONE',
