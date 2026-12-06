@@ -1,0 +1,495 @@
+/**
+ * Arcs driven by user actions and the universe's own cycle: injuries, trades
+ * and roster moves, role changes, promises and credibility, the hot seat,
+ * contract years, rumors and clubhouse life.
+ */
+import { INJURY_SEVERITIES, ROLES, type InjurySeverity, type Role } from "@/lib/domain/enums";
+import { INJURY_IMPORTANCE } from "@/lib/engine/events/actions";
+import type { ArcBook } from "./book";
+import { apNumber, num, pick, playerText, rngFor, str } from "./text";
+import type { ArcEvent } from "./types";
+
+const VOLATILE = new Set(["EGO_STAR", "COMPETITIVE_STAR", "YOUNG_AMBITIOUS", "EMOTIONAL"]);
+const HITTER_DEMOTION: Record<string, number> = { STARTER: 3, PLATOON: 2, BENCH: 1, DEPTH: 0, PROSPECT: 0 };
+const PITCHER_DEMOTION: Record<string, number> = { ACE: 5, ROTATION: 4, CLOSER: 4, SETUP: 3, MIDDLE_RELIEF: 2, LONG_RELIEF: 1, DEPTH: 0, PROSPECT: 0 };
+
+/** Event types that say something about how a player is performing. */
+const GOOD_PERFORMANCE = new Set(["MULTI_HR_GAME", "BIG_HITTING_GAME", "HR_BURST", "DOMINANT_START", "QS_STREAK", "ACE_FORM", "SCORELESS_STREAK", "SAVE_STREAK", "CLUTCH_RUN", "CARRYING_TEAM", "PLAYER_HOT", "POWER_PACE", "CYCLE", "GRAND_SLAM", "HITTING_STREAK", "SLUMP_BROKEN"]);
+const BAD_PERFORMANCE = new Set(["ROUGH_START", "POOR_START_STREAK", "PLAYER_SLUMP", "HITLESS_SLUMP", "CLOSER_STRUGGLES", "COSTLY_ERROR", "BLOWN_SAVE"]);
+
+/**
+ * Trade follow-up: every performance event for a player acquired in an open
+ * trade arc becomes a development there ("how is the deal working out?").
+ */
+export function tradeHook(book: ArcBook, e: ArcEvent) {
+  const good = GOOD_PERFORMANCE.has(e.type);
+  const bad = BAD_PERFORMANCE.has(e.type);
+  if (!good && !bad) return;
+  const ids = e.type === "BLOWN_SAVE" ? [String(e.facts.pitcherId ?? "")] : e.playerIds;
+  for (const arc of book.openArcs((a) => a.type === "TRADE")) {
+    const acquired = (arc.state.acquired as string[] | undefined) ?? [];
+    const pid = ids.find((id) => acquired.includes(id));
+    if (!pid) continue;
+    const p = playerText(book.ctx, pid);
+    const st = arc.state as { good?: number; bad?: number };
+    const goodN = (st.good ?? 0) + (good ? 1 : 0);
+    const badN = (st.bad ?? 0) + (bad ? 1 : 0);
+    const verdict = goodN >= badN + 2 ? "Paying off" : badN >= goodN + 2 ? "Not paying off yet" : "Mixed early returns";
+    book.develop(e, arc.arcKey, {
+      kind: "UPDATE",
+      title: good ? `${p.last} delivers` : `A rough one for ${p.last}`,
+      body: `${describePerformance(e, p.name)} ${good ? "Exactly what the trade was for." : "Not what the front office had in mind when it made the deal."}`,
+      direction: verdict,
+      state: { good: goodN, bad: badN },
+    });
+  }
+}
+
+function describePerformance(e: ArcEvent, name: string): string {
+  const f = e.facts as Record<string, unknown>;
+  switch (e.type) {
+    case "DOMINANT_START":
+      return `${name} dominated in a start${f.strikeouts != null ? ` with ${f.strikeouts} strikeouts` : ""}.`;
+    case "QS_STREAK":
+      return `${name} has strung together ${f.length} straight quality starts.`;
+    case "ACE_FORM":
+      return `${name} has been one of the best starters around since arriving.`;
+    case "ROUGH_START":
+      return `${name} was hit hard${f.earnedRuns != null ? ` (${f.earnedRuns} earned runs)` : ""}.`;
+    case "POOR_START_STREAK":
+      return `${name} has struggled in ${f.length} straight starts.`;
+    case "MULTI_HR_GAME":
+      return `${name} homered ${apNumber(Number(f.homeRuns))} times in one game.`;
+    case "HR_BURST":
+      return `${name} has ${f.homeRuns} home runs in ${f.windowGames} games.`;
+    case "BLOWN_SAVE":
+    case "CLOSER_STRUGGLES":
+      return `${name} let a late lead get away.`;
+    case "PLAYER_SLUMP":
+    case "HITLESS_SLUMP":
+      return `${name} is in a slump.`;
+    default:
+      return `${name} made an impact.`;
+  }
+}
+
+export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
+  const ctx = book.ctx;
+  const season = ctx.seasonId;
+  const f = e.facts as Record<string, unknown>;
+  const d = e.display;
+  const rng = rngFor(e, "action");
+  const T = ctx.team.short;
+  const pid = f.playerId as string | undefined;
+  const p = pid ? playerText(ctx, pid, d.player) : null;
+
+  switch (e.type) {
+    // ------------------------------------------------------------ injuries
+    case "INJURY_REPORTED": {
+      if (!p) return false;
+      const sev = String(f.severity) as InjurySeverity;
+      const info = ctx.players.get(p.id);
+      const star = info && (info.role === "ACE" || info.role === "CLOSER" || (info.overall ?? 0) >= 85);
+      const desc = str(d, "description", "an injury");
+      const ret = str(d, "expectedReturnDate");
+      const body = `${p.name} (${desc}) is ${sev === "DAY_TO_DAY" ? "day-to-day" : sev === "SEASON_ENDING" ? "out for the season" : `on the ${INJURY_SEVERITIES[sev] ?? "injured list"}`}${ret && sev !== "SEASON_ENDING" ? `, with a target return around ${ret}` : ""}.`;
+      for (const a of book.openArcs((x) => x.playerIds.includes(p.id) && x.type !== "INJURY")) {
+        book.develop(e, a.arcKey, { kind: "TURN", title: "Injury interrupts", body: `This story is on hold: ${body}` });
+      }
+      book.open(e, {
+        key: `injury:${season}:${f.injuryId}`,
+        type: "INJURY",
+        title: pick(rng, [`${p.name} Goes Down`, `Injury Watch: ${p.name}`, `${p.last} Injury Leaves a Hole`]),
+        description: body,
+        importance: Math.min(5, (INJURY_IMPORTANCE[sev] ?? 2) + (star ? 1 : 0)),
+        status: sev === "SEASON_ENDING" || sev === "IL_60" ? "ESCALATING" : "ACTIVE",
+        direction: sev === "SEASON_ENDING" ? "Out for the season" : "Recovering",
+        possible: sev === "SEASON_ENDING" ? ["Who fills the hole", "A trade for a replacement"] : ["A clean return on schedule", "A setback", "A replacement steps up"],
+        resolution: "Resolves when the player returns.",
+        playerIds: [p.id],
+        teamIds: [ctx.userTeamId],
+        dormantDays: null,
+        fadeDays: null,
+        devTitle: "Injured",
+        devBody: body,
+      });
+      return true;
+    }
+    case "INJURY_UPDATED": {
+      if (!p) return false;
+      const setback = Boolean(f.setback);
+      const sev = String(f.severity) as InjurySeverity;
+      return book.develop(e, `injury:${season}:${f.injuryId}`, {
+        kind: setback ? "ESCALATED" : "UPDATE",
+        title: setback ? "Setback" : "Injury update",
+        body: setback
+          ? `A setback for ${p.name}: now ${sev === "SEASON_ENDING" ? "out for the season" : `listed as ${INJURY_SEVERITIES[sev] ?? "injured"}`}.${str(d, "note") ? ` ${str(d, "note")}` : ""}`
+          : `Update on ${p.name}: ${INJURY_SEVERITIES[sev] ?? "still out"}.${str(d, "note") ? ` ${str(d, "note")}` : ""}`,
+        status: setback ? "ESCALATING" : undefined,
+        importance: setback ? Math.min(5, (book.get(`injury:${season}:${f.injuryId}`)?.importance ?? 2) + 1) : undefined,
+      });
+    }
+    case "INJURY_RETURN": {
+      if (!p) return false;
+      return book.resolve(e, `injury:${season}:${f.injuryId}`, {
+        title: "Back in action",
+        body: `${p.name} is back${num(f, "daysOut") ? ` after ${num(f, "daysOut")} days out` : ""}.`,
+        direction: "Returned",
+      });
+    }
+
+    // ------------------------------------------------- trades and moves
+    case "TRADE_MADE": {
+      const acquired = (f.acquired as string[]) ?? [];
+      const acquiredLabels = (f.acquiredLabels as string[]) ?? [];
+      const sentLabels = (f.sentLabels as string[]) ?? [];
+      const partner = str(d, "partner", "another club");
+      const deadline = Boolean(f.deadline);
+      const headliner = acquiredLabels[0] ?? "a new player";
+      const anyStarter = acquired.some((id) => ctx.players.get(id)?.position === "SP");
+      const body = `The ${T} acquired ${acquiredLabels.join(", ") || "new talent"} from the ${partner}${sentLabels.length ? ` for ${sentLabels.join(", ")}` : ""}.`;
+      book.open(e, {
+        key: `trade:${season}:${f.transactionId}`,
+        type: "TRADE",
+        title: deadline ? `The Deadline Bet: ${headliner}` : `The ${headliner} Trade`,
+        description: body,
+        importance: deadline && anyStarter ? 4 : 3,
+        status: "ACTIVE",
+        direction: "Too early to tell",
+        possible: [`${headliner} makes an immediate impact`, "The cost in prospects gets debated", "The trade defines the stretch run"],
+        resolution: "Judged at season's end by how the acquisition performed.",
+        state: { acquired, good: 0, bad: 0, deadline },
+        playerIds: acquired,
+        teamIds: [ctx.userTeamId, ...(f.counterpartyTeamId ? [String(f.counterpartyTeamId)] : [])],
+        dormantDays: null,
+        fadeDays: null,
+        devTitle: "Deal done",
+        devBody: body,
+      });
+      return true;
+    }
+    case "CALL_UP": {
+      if (!p || !p.isRookie) return false;
+      book.open(e, {
+        key: `rookie:${season}:${p.id}`,
+        type: "ROOKIE_RISE",
+        title: `Called Up: ${p.name}`,
+        description: `${p.name} has been called up to the big-league roster.`,
+        importance: 2,
+        status: "DEVELOPING",
+        direction: "Arrived",
+        possible: ["A big first impression", "Regular playing time", "A return trip to the minors"],
+        resolution: "Runs through the rookie season.",
+        playerIds: [p.id],
+        teamIds: [ctx.userTeamId],
+        dormantDays: 18,
+        fadeDays: null,
+        devTitle: "The call-up",
+        devBody: `${p.name} got the call to the majors. Now comes the hard part.`,
+      });
+      return true;
+    }
+    case "SENT_DOWN":
+    case "PLAYER_RELEASED":
+    case "RETIREMENT": {
+      if (!p) return false;
+      const why = e.type === "SENT_DOWN" ? "was sent down to the minors" : e.type === "PLAYER_RELEASED" ? "was released" : "announced a retirement";
+      let touched = false;
+      for (const a of book.openArcs((x) => x.playerIds.includes(p.id) && x.type !== "TRADE")) {
+        if (e.type === "SENT_DOWN" && a.type === "ROOKIE_RISE") {
+          touched = book.develop(e, a.arcKey, { kind: "TURN", title: "Back to the minors", body: `${p.name} ${why}. The rookie story isn't over, just paused.`, direction: "In the minors" }) || touched;
+        } else {
+          touched = book.resolve(e, a.arcKey, { title: e.type === "RETIREMENT" ? "Retirement" : "Roster move", body: `${p.name} ${why}, closing this chapter.`, direction: "Closed" }) || touched;
+        }
+      }
+      if (e.type === "RETIREMENT") {
+        book.open(e, {
+          key: `farewell:${season}:${p.id}`,
+          type: "FAREWELL",
+          title: `A Farewell to ${p.name}`,
+          description: `${p.name} announced a retirement.`,
+          importance: (ctx.players.get(p.id)?.overall ?? 0) >= 85 ? 4 : 3,
+          status: "ACTIVE",
+          direction: "Farewell",
+          possible: ["Tributes around the league", "A final milestone"],
+          resolution: "Closes at season's end.",
+          playerIds: [p.id],
+          teamIds: [ctx.userTeamId],
+          dormantDays: null,
+          fadeDays: null,
+          devTitle: "Retirement announced",
+          devBody: `${p.name} announced a retirement.${str(d, "note") ? ` ${str(d, "note")}` : ""}`,
+        });
+        touched = true;
+      }
+      return touched;
+    }
+    case "CONTRACT_EXTENDED": {
+      if (!p) return false;
+      const key = `contract:${season}:${p.id}`;
+      if (!book.isOpen(key)) return false;
+      return book.resolve(e, key, {
+        title: "Extension signed",
+        body: `${p.name} signed an extension${f.years ? ` (${f.years} year${Number(f.years) === 1 ? "" : "s"})` : ""}. The contract-year question is answered.`,
+        direction: "Extended",
+      });
+    }
+    case "ROLE_CHANGED": {
+      if (!p) return false;
+      const from = String(f.from) as Role;
+      const to = String(f.to) as Role;
+      const info = ctx.players.get(p.id);
+      const pitcher = p.isPitcher;
+      const scale = pitcher ? PITCHER_DEMOTION : HITTER_DEMOTION;
+      const demoted = (scale[from] ?? 0) > (scale[to] ?? 0);
+      let touched = false;
+      if (from === "CLOSER" && to !== "CLOSER") {
+        const moved = `${ctx.managerName} moved ${p.name} out of the closer role (now ${ROLES[to] ?? to}).`;
+        for (const a of book.openArcs((x) => x.type === "CLOSER" && x.playerIds.includes(p.id))) {
+          touched = book.resolve(e, a.arcKey, { title: "Removed from the closer role", body: `${moved} The ninth inning belongs to someone else now.`, direction: "Replaced" }) || touched;
+        }
+        for (const a of book.openArcs((x) => x.type === "BULLPEN")) {
+          touched = book.develop(e, a.arcKey, { kind: "DECISION", title: "A change at closer", body: moved, direction: "Decision made" }) || touched;
+        }
+      }
+      for (const key of [`role:${season}:${p.id}`]) {
+        if (!demoted && book.isOpen(key)) {
+          touched = book.resolve(e, key, { title: "Role restored", body: `${p.name} is back in a bigger role (${ROLES[to] ?? to}).`, direction: "Restored" }) || touched;
+        }
+      }
+      if (demoted && (scale[from] ?? 0) >= 3 && info && VOLATILE.has(info.personality)) {
+        book.open(e, {
+          key: `role:${season}:${p.id}`,
+          type: "ROLE_TENSION",
+          title: pick(rng, [`How Will ${p.last} Handle the New Role?`, `${p.name} and the Demotion`]),
+          description: `${p.name} moved from ${ROLES[from] ?? from} to ${ROLES[to] ?? to}.`,
+          importance: 3,
+          status: "ACTIVE",
+          direction: "Uneasy",
+          possible: ["A clubhouse conversation clears the air", "Frustration goes public", "A trade request"],
+          resolution: "Resolves if the role is restored or the two sides talk it through.",
+          playerIds: [p.id],
+          teamIds: [ctx.userTeamId],
+          dormantDays: 21,
+          fadeDays: 21,
+          devTitle: "Role change",
+          devBody: `${ctx.managerName} moved ${p.name} from ${ROLES[from] ?? from} to ${ROLES[to] ?? to}. For a player with ${p.last}'s competitive streak, that's not a small thing.`,
+        });
+        touched = true;
+      } else if (!demoted && (scale[to] ?? 0) > (scale[from] ?? 0)) {
+        for (const a of book.openArcs((x) => x.playerIds.includes(p.id) && (x.type === "ROOKIE_RISE" || x.type === "BREAKOUT"))) {
+          touched = book.develop(e, a.arcKey, { kind: "TURN", title: "A bigger role", body: `${p.name} has earned a promotion to ${ROLES[to] ?? to}.` }) || touched;
+        }
+      }
+      return touched;
+    }
+    case "CUSTOM_EVENT": {
+      const key = f.storylineKey as string | undefined;
+      if (!key || !book.isOpen(key)) return false;
+      return book.develop(e, key, { kind: "UPDATE", title: str(d, "title", "Update"), body: str(d, "description", str(d, "title")), importance: f.importance ? Number(f.importance) : undefined });
+    }
+    case "CONVERSATION_RESOLVED": {
+      if (!p) return false;
+      const outcome = String(f.outcome);
+      const key = (f.storylineKey as string | undefined) ?? `role:${season}:${p.id}`;
+      if (book.isOpen(key)) {
+        if (outcome === "POSITIVE" && key.startsWith("role:")) {
+          return book.resolve(e, key, { title: "Cleared the air", body: `${ctx.managerName} and ${p.name} talked it through, and it went well.`, direction: "Settled" });
+        }
+        return book.develop(e, key, {
+          kind: "DECISION",
+          title: outcome === "POSITIVE" ? "A good conversation" : outcome === "NEGATIVE" ? "A conversation that went badly" : "A conversation",
+          body: `${ctx.managerName} sat down with ${p.name}. ${outcome === "POSITIVE" ? "It helped." : outcome === "NEGATIVE" ? "It didn't help; if anything, things are tenser now." : "No clear resolution yet."}`,
+          status: outcome === "NEGATIVE" ? "ESCALATING" : undefined,
+        });
+      }
+      if (outcome === "NEGATIVE" && ctx.players.get(p.id) && VOLATILE.has(ctx.players.get(p.id)!.personality)) {
+        book.open(e, {
+          key: `clubhouse:${season}:${p.id}:${f.conversationId}`,
+          type: "CLUBHOUSE",
+          title: `Friction With ${p.name}`,
+          description: `A conversation between ${ctx.managerName} and ${p.name} went badly.`,
+          importance: 2,
+          status: "ACTIVE",
+          direction: "Tense",
+          possible: ["Another conversation smooths it over", "It spills into the press"],
+          resolution: "Resolves if the relationship recovers, or fades.",
+          playerIds: [p.id],
+          teamIds: [ctx.userTeamId],
+          dormantDays: 14,
+          fadeDays: 14,
+          devTitle: "A tense conversation",
+          devBody: `${ctx.managerName}'s talk with ${p.name} did not go the way either side would have liked.`,
+        });
+        return true;
+      }
+      return false;
+    }
+    case "PROMISE_MADE": {
+      const subject = p ? p.name : "the team";
+      book.open(e, {
+        key: `promise:${season}:${f.memoryId}`,
+        type: "PROMISE",
+        title: p ? `The Promise to ${p.name}` : `${ctx.managerName}'s Promise`,
+        description: str(d, "text", `${ctx.managerName} made a promise to ${subject}.`),
+        importance: 2,
+        status: "ACTIVE",
+        direction: "Pending",
+        possible: ["The promise is kept", "The promise is broken and remembered"],
+        resolution: "Resolves when the promise is kept or broken.",
+        playerIds: p ? [p.id] : [],
+        teamIds: [ctx.userTeamId],
+        dormantDays: null,
+        fadeDays: null,
+        devTitle: "Promise made",
+        devBody: str(d, "text", `${ctx.managerName} made a promise to ${subject}.`),
+      });
+      return true;
+    }
+    case "PROMISE_KEPT":
+    case "PROMISE_BROKEN": {
+      const key = `promise:${season}:${f.memoryId}`;
+      const kept = e.type === "PROMISE_KEPT";
+      return book.resolve(e, key, {
+        title: kept ? "Promise kept" : "Promise broken",
+        body: kept ? `${ctx.managerName} kept the promise. ${str(d, "note")}`.trim() : `The promise wasn't kept. ${str(d, "note")} It won't be forgotten soon.`.trim(),
+        direction: kept ? "Kept" : "Broken",
+        importance: kept ? undefined : 3,
+      });
+    }
+    case "STATEMENT_CONTRADICTED": {
+      const key = `credibility:${season}`;
+      const n = ((book.get(key)?.state as { count?: number } | undefined)?.count ?? 0) + 1;
+      const body = str(d, "text", `${ctx.managerName}'s actions contradicted an earlier public statement.`);
+      book.open(e, {
+        key,
+        type: "CREDIBILITY",
+        title: `${ctx.managerName}'s Word Under Scrutiny`,
+        description: body,
+        importance: Math.min(4, 1 + n),
+        status: n >= 2 ? "ESCALATING" : "ACTIVE",
+        direction: n >= 3 ? "Trust eroding" : "Questions raised",
+        possible: ["Reporters keep pressing", "Consistent follow-through rebuilds trust"],
+        resolution: "Fades with time and consistency.",
+        state: { count: n },
+        teamIds: [ctx.userTeamId],
+        dormantDays: 21,
+        fadeDays: 21,
+        devTitle: "Said one thing, did another",
+        devBody: body,
+      });
+      return true;
+    }
+
+    // ------------------------------------------------------ system cycle
+    case "HOT_SEAT": {
+      const level = num(f, "level");
+      const key = `hotseat:${season}`;
+      const body =
+        level >= 3
+          ? `Owner confidence in ${ctx.managerName} has fallen to a dangerous level. Every series now feels like a referendum.`
+          : level === 2
+            ? `The front office's patience with ${ctx.managerName} is wearing thin.`
+            : `There are early rumblings about ${ctx.managerName}'s job security.`;
+      book.open(e, {
+        key,
+        type: "HOT_SEAT",
+        title: level >= 3 ? `${ctx.managerName}'s Job Is on the Line` : `${ctx.managerName} on the Hot Seat`,
+        description: body,
+        importance: 2 + level,
+        status: level >= 2 ? "ESCALATING" : "ACTIVE",
+        direction: level >= 3 ? "Critical" : level === 2 ? "Heating up" : "Simmering",
+        possible: ["A winning stretch cools it off", "An owner meeting", "More losing turns up the heat"],
+        resolution: "Resolves when the owner's confidence recovers.",
+        teamIds: [ctx.userTeamId],
+        dormantDays: null,
+        fadeDays: null,
+        devTitle: level >= 3 ? "Critical" : level === 2 ? "Heating up" : "Rumblings",
+        devBody: body,
+      });
+      return true;
+    }
+    case "HOT_SEAT_EASED":
+      return book.resolve(e, `hotseat:${season}`, { title: "Pressure eases", body: `The owner's confidence in ${ctx.managerName} has recovered. The hot-seat talk has cooled.`, direction: "Safe for now" });
+    case "CONTRACT_YEAR": {
+      if (!p) return false;
+      const trend = String(f.trend);
+      const body = `${p.name} is in the final year of a contract${trend === "UP" ? ", and playing like someone who knows it" : trend === "DOWN" ? ", and the timing of a down stretch couldn't be worse" : ""}.`;
+      book.open(e, {
+        key: `contract:${season}:${p.id}`,
+        type: "CONTRACT_YEAR",
+        title: `${p.name}: Playing for a Contract`,
+        description: body,
+        importance: 2,
+        status: "ACTIVE",
+        direction: trend === "UP" ? "Raising the price" : trend === "DOWN" ? "Price dropping" : "Open question",
+        possible: ["An extension before free agency", "A deadline trade", "Free agency in the winter"],
+        resolution: "Resolves with an extension, a trade or the offseason.",
+        playerIds: [p.id],
+        teamIds: [ctx.userTeamId],
+        dormantDays: 30,
+        fadeDays: null,
+        devTitle: "Contract year",
+        devBody: body,
+      });
+      return true;
+    }
+    case "RANDOM_EVENT": {
+      if (num(f, "importance") < 2) return false;
+      book.open(e, {
+        key: `life:${season}:${e.dedupeKey}`,
+        type: "HUMAN_INTEREST",
+        title: str(d, "title", "Around the Clubhouse"),
+        description: str(d, "text"),
+        importance: 1,
+        status: "DEVELOPING",
+        direction: "Around the clubhouse",
+        possible: [],
+        resolution: "A short-lived story.",
+        playerIds: e.playerIds,
+        teamIds: [ctx.userTeamId],
+        dormantDays: 5,
+        fadeDays: 5,
+        devTitle: str(d, "title", "Clubhouse note"),
+        devBody: str(d, "text"),
+      });
+      return true;
+    }
+    case "RUMOR_STARTED": {
+      if (!p || f.direction !== "SHOPPING" || num(f, "credibility") < 50) return false;
+      book.open(e, {
+        key: `rumor:${season}:${f.rumorId}`,
+        type: "TRADE_RUMORS",
+        title: `Trade Winds Around ${p.name}`,
+        description: `Rumors have ${p.name} on the trade market. They are rumors: nothing has been agreed.`,
+        importance: 2,
+        status: "DEVELOPING",
+        direction: "Speculation",
+        possible: ["The rumors heat up", "The rumors die down", "A trade actually happens"],
+        resolution: "Resolves when the rumor dies or a deal is made.",
+        playerIds: [p.id],
+        teamIds: [ctx.userTeamId],
+        dormantDays: 14,
+        fadeDays: 10,
+        devTitle: "Rumor surfaces",
+        devBody: `${str(d, "outlet", "A reporter")} reported interest in ${p.name}. It's a rumor, not a done deal.`,
+      });
+      return true;
+    }
+    case "RUMOR_UPDATED":
+    case "RUMOR_RESOLVED": {
+      const key = `rumor:${season}:${f.rumorId}`;
+      if (!book.isOpen(key)) return false;
+      if (e.type === "RUMOR_RESOLVED") return book.resolve(e, key, { title: str(d, "statusLabel", "Rumor resolved"), body: str(d, "text", "The rumor has run its course."), direction: str(d, "statusLabel", "Resolved") });
+      return book.develop(e, key, { kind: f.status === "HEATING_UP" ? "ESCALATED" : "UPDATE", title: str(d, "statusLabel", "Rumor update"), body: str(d, "text", "There's movement on the rumor."), status: f.status === "HEATING_UP" ? "ESCALATING" : "ACTIVE" });
+    }
+    case "TRADE_DEADLINE_PASSED": {
+      let touched = false;
+      for (const a of book.openArcs((x) => x.type === "TRADE_RUMORS")) {
+        touched = book.resolve(e, a.arcKey, { title: "Deadline passes", body: "The deadline came and went. No deal.", direction: "Stayed put" }) || touched;
+      }
+      return touched;
+    }
+  }
+  return false;
+}

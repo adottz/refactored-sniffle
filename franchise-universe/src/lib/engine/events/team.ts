@@ -134,9 +134,10 @@ export function detectTeamEvents(input: DetectionInput): DetectedEvent[] {
       }
     }
 
-    // Streak ended (streaks of 5+).
+    // Streak ended: any streak long enough to have been reported.
     const prevStreak = i > 0 ? timeline[i - 1] : prior.streak;
-    if (Math.sign(prevStreak) !== 0 && Math.sign(prevStreak) !== Math.sign(s) && Math.abs(prevStreak) >= 5) {
+    const minReported = prevStreak > 0 ? (winTh[0] ?? 3) : (loseTh[0] ?? 3);
+    if (Math.sign(prevStreak) !== 0 && Math.sign(prevStreak) !== Math.sign(s) && Math.abs(prevStreak) >= minReported) {
       const prevStart = i > 0 ? streakStartIndex(timeline, i - 1) : -1;
       const prevKey = prevStart >= 0 ? reg[prevStart].id : "prior";
       const wasWin = prevStreak > 0;
@@ -145,7 +146,7 @@ export function detectTeamEvents(input: DetectionInput): DetectedEvent[] {
         dedupeKey: `${wasWin ? "wse" : "lse"}:${season}:${prevKey}`,
         date: g.date,
         gameId: g.id,
-        significance: Math.min(75, 25 + Math.abs(prevStreak) * 4),
+        significance: Math.abs(prevStreak) >= 5 ? Math.min(75, 25 + Math.abs(prevStreak) * 4) : 12,
         dataBasis: "DERIVED",
         facts: { length: Math.abs(prevStreak), startKey: prevKey, endedGameId: g.id, wins: records[i].wins, losses: records[i].losses },
         display: { team: userTeam, opponent: opp, record: recordText(i), score: finalScore(g).text },

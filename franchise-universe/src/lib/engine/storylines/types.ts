@@ -1,0 +1,106 @@
+/**
+ * Storyline (arc) engine types.
+ *
+ * Arcs are a pure function of the ordered event history: every pipeline run
+ * replays all active events of the season and the result is diffed against
+ * what's stored. That makes arcs consistent by construction (a corrected game
+ * can't leave a contradictory development behind) and keeps user choices
+ * (pin, follow, dismiss, resolve) because arc keys are stable.
+ */
+import type { Designation } from "@/lib/domain/enums";
+import type { Facts, PlayerInfo, TeamInfo } from "@/lib/engine/events/types";
+
+export interface ArcEvent {
+  id: string;
+  type: string;
+  dedupeKey: string;
+  factsHash: string;
+  date: string;
+  gameId: string | null;
+  significance: number;
+  facts: Facts;
+  display: Record<string, unknown>;
+  playerIds: string[];
+  teamIds: string[];
+  /** DETECTED | ACTION | SYSTEM */
+  origin: string;
+  /** Tie-breaker within a date (creation time in ms). */
+  order: number;
+}
+
+export interface TeamName {
+  id: string;
+  name: string;
+  short: string;
+  abbr: string;
+  city: string;
+}
+
+export interface ArcContext {
+  seasonId: string;
+  seasonYear: number;
+  seasonLength: number;
+  userTeamId: string;
+  team: TeamName;
+  managerName: string;
+  designation: Designation;
+  players: Map<string, PlayerInfo>;
+  teams: Map<string, TeamInfo>;
+  /** The universe clock: dormancy is evaluated up to this date. */
+  asOfDate: string;
+  /** Set when the season is over: open arcs are closed out on this date. */
+  seasonEndDate: string | null;
+  /** Final regular-season record, when the season is over. */
+  finalRecord?: { wins: number; losses: number } | null;
+  /** Arcs the user resolved by hand, with the date. */
+  overrides: Map<string, { status: string; date: string }>;
+  /** Position of each game in the season, for ordering events within a day. */
+  gameOrder: Map<string, number>;
+}
+
+export type DevKind = "OPENED" | "UPDATE" | "ESCALATED" | "TURN" | "RESOLVED" | "DORMANT" | "USER_NOTE" | "CORRECTION" | "DECISION";
+
+export interface DevRecord {
+  dedupeKey: string;
+  eventId: string | null;
+  date: string;
+  kind: DevKind;
+  title: string;
+  body: string;
+  statusAfter: string;
+  importanceAfter: number;
+  directionAfter: string;
+}
+
+export interface ArcRecord {
+  arcKey: string;
+  type: string;
+  title: string;
+  description: string;
+  importance: number;
+  status: string;
+  direction: string;
+  possibleDevelopments: string[];
+  resolutionConditions: string;
+  createdDate: string;
+  lastDevelopmentDate: string;
+  resolvedDate: string | null;
+  state: Record<string, unknown>;
+  playerIds: string[];
+  teamIds: string[];
+  developments: DevRecord[];
+  /** Days without a development before the arc goes dormant (null: never). */
+  dormantDays: number | null;
+  /** Days dormant before the arc is closed as faded (null: stays dormant). */
+  fadeDays: number | null;
+  /** Season-scoped arcs are closed when the season ends. */
+  seasonScoped: boolean;
+}
+
+export interface ReplayResult {
+  arcs: ArcRecord[];
+  /** Event id -> arc keys it touched (opened or developed). */
+  eventArcs: Map<string, string[]>;
+}
+
+export const OPEN_STATUSES = new Set(["DEVELOPING", "ACTIVE", "ESCALATING", "DORMANT"]);

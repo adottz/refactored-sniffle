@@ -41,6 +41,11 @@ model Franchise {
   // Optional history the user can supply (never invented).
   lastChampionshipYear Int?
   lastPlayoffYear      Int?
+  // Set when the storyline engine failed after a data change; the next request
+  // re-runs it (the engine is idempotent). The error is shown in Settings.
+  engineDirty         Boolean  @default(false)
+  engineError         String?
+  engineRunAt         DateTime?
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
@@ -633,6 +638,9 @@ model Storyline {
   followed             Boolean  @default(false)
   dismissed            Boolean  @default(false)
   isCustom             Boolean  @default(false)
+  // RESOLVED when the user closed the arc by hand; replays keep it closed.
+  userOverride         String?
+  userOverrideDate     String?
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 

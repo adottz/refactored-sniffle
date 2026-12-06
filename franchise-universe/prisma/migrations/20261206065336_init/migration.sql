@@ -11,6 +11,9 @@ CREATE TABLE "Franchise" (
     "currentDate" TEXT NOT NULL,
     "lastChampionshipYear" INTEGER,
     "lastPlayoffYear" INTEGER,
+    "engineDirty" BOOLEAN NOT NULL DEFAULT false,
+    "engineError" TEXT,
+    "engineRunAt" DATETIME,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL
 );
@@ -425,6 +428,8 @@ CREATE TABLE "Storyline" (
     "followed" BOOLEAN NOT NULL DEFAULT false,
     "dismissed" BOOLEAN NOT NULL DEFAULT false,
     "isCustom" BOOLEAN NOT NULL DEFAULT false,
+    "userOverride" TEXT,
+    "userOverrideDate" TEXT,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL,
     CONSTRAINT "Storyline_franchiseId_fkey" FOREIGN KEY ("franchiseId") REFERENCES "Franchise" ("id") ON DELETE CASCADE ON UPDATE CASCADE
