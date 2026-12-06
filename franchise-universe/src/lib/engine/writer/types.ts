@@ -64,8 +64,6 @@ export interface WriterWorld {
   recentAuthors: string[];
   mediaIntensity: number;
   standingsAsOf?: (date: string) => StandingRow[] | null;
-  /** Next scheduled game after a date, if a schedule was entered. */
-  nextGameAfter?: (date: string) => { date: string; opponentId: string; isHome: boolean } | null;
 }
 
 export interface ArticleDraft {

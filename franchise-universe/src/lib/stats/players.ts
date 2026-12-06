@@ -313,7 +313,7 @@ export interface CareerBaseline {
 
 /**
  * Starts made by a pitcher among the given games, in order, plus whether every
- * game in the range has a recorded starter (so no start of his is missing).
+ * game in the range has a recorded starter (so none of that pitcher's starts is missing).
  */
 export function pitcherStarts(games: readonly GameRecord[], pitcherId: string) {
   const ordered = sortGames(games);

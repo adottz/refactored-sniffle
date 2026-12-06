@@ -7,6 +7,7 @@ import type { GameRecord, PlayerLine } from "@/lib/stats/types";
 import { isWin, margin } from "@/lib/stats/types";
 import { weekday } from "@/lib/util/dates";
 import { apNumber, ordinal } from "@/lib/util/format";
+import { canonicalJson, stableHash } from "@/lib/util/rng";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts, sentence } from "./compose";
 import { battingLine, decisionText, divisionContext, oppShort, pitchingLine, pLast, pName, recordText, streakPhrase } from "./phrases";
@@ -49,7 +50,6 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
   const facts: Record<string, unknown> = { gameId: g.id, date: g.date, opponent: O, runsFor: g.runsFor, runsAgainst: g.runsAgainst, isHome: g.isHome, innings: g.innings, record: rec ? recordText(rec) : null, streak };
 
   // ------------------------------------------------------------- headline
-  const sid = (n: number) => (n === 1 ? "" : String(n));
   let headline: string;
   if (post && g.postseasonRound) {
     const round = POSTSEASON_ROUNDS[g.postseasonRound as PostseasonRound];
@@ -96,7 +96,6 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
   } else {
     headline = c.choose("hl.loss", [["a", `${O} Beat ${T}, ${score}`], ["b", `${T} Fall to ${O}, ${score}`], ["c", `${O} Hand ${T} ${score} Loss`]]);
   }
-  void sid;
 
   // ---------------------------------------------------------- subheadline
   const subParts: string[] = [];
@@ -212,11 +211,6 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
     ctxBits.push(div.text);
     if (div.note) basisNotes.push(div.note);
   }
-  const next = w.nextGameAfter?.(g.date);
-  if (next) {
-    const nd = DAYS[weekday(next.date)];
-    ctxBits.push(next.isHome ? `Next up: the ${oppShort(w, next.opponentId)} visit on ${nd}.` : `Next up: at the ${oppShort(w, next.opponentId)} on ${nd}.`);
-  }
   const context = sentence(...ctxBits);
 
   // ------------------------------------------------------------ storyline
@@ -234,7 +228,7 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
   const body = paragraphs(lede, performers, flowText, notes, context, storyline);
   const notable = Math.max(0, ...events.map((e) => e.significance));
   return {
-    dedupeKey: `recap:${g.id}:r${g.runsFor}-${g.runsAgainst}`,
+    dedupeKey: `recap:${g.id}#${recapHash(g, rec ?? null, div?.text ?? null)}`,
     date: g.date,
     type: "RECAP",
     headline,
@@ -253,4 +247,21 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
     basisNotes,
     facts: { ...facts, lines: lines.map((l) => ({ ...l, name: pName(w, l.playerId) })), summary: g.summary },
   };
+}
+
+/**
+ * Hash of everything a recap is written from. A recap is rewritten (and the
+ * old one retracted with a correction note) only when one of these changes.
+ */
+export function recapHash(g: GameRecord, record: { wins: number; losses: number; streak: number } | null, division: string | null): string {
+  const { createdAt: _created, ...rest } = g;
+  void _created;
+  return stableHash(canonicalJson({ game: rest, record, division })).slice(0, 10);
+}
+
+/** The dedupe key the recap of a game would have now (to spot stale recaps). */
+export function expectedRecapKey(w: WriterWorld, g: GameRecord): string {
+  const rec = w.recordAfter.get(g.id) ?? null;
+  const div = g.gameType !== "POSTSEASON" ? divisionContext(w, g.date) : null;
+  return `recap:${g.id}#${recapHash(g, rec, div?.text ?? null)}`;
 }

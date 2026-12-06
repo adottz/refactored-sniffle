@@ -26,10 +26,10 @@ export const MANAGER_PERSONALITIES = labels({
 export type ManagerPersonality = keyof typeof MANAGER_PERSONALITIES;
 
 export const MANAGER_PERSONALITY_BLURBS: Record<ManagerPersonality, string> = {
-  PLAYERS_MANAGER: "Protects his players in public. The clubhouse trusts him more readily; the media expects him to deflect.",
-  OLD_SCHOOL: "Values grit and accountability. Veterans respond to him; reporters love the quotes.",
-  ANALYTICAL: "Leans on data. The front office likes him; old-school writers are skeptical.",
-  FIERY: "Wears his emotions openly. Fans love the passion, but every outburst becomes a headline.",
+  PLAYERS_MANAGER: "Protects the players in public. The clubhouse extends trust more readily; the media expects deflection.",
+  OLD_SCHOOL: "Values grit and accountability. Veterans respond to it; reporters love the quotes.",
+  ANALYTICAL: "Leans on data. The front office approves; old-school writers are skeptical.",
+  FIERY: "Wears emotions openly. Fans love the passion, but every outburst becomes a headline.",
   STOIC: "Gives the press very little. Few controversies, few memorable soundbites.",
   MOTIVATOR: "Sells belief. Great when it works; a long skid makes the speeches sound hollow.",
 };
@@ -135,7 +135,7 @@ export const ROLES = labels({
   ACE: "Ace",
   ROTATION: "Rotation starter",
   CLOSER: "Closer",
-  SETUP: "Setup man",
+  SETUP: "Setup reliever",
   MIDDLE_RELIEF: "Middle relief",
   LONG_RELIEF: "Long relief / swingman",
   PROSPECT: "Prospect",
@@ -186,13 +186,13 @@ export type Personality = keyof typeof PERSONALITIES;
 
 export const PERSONALITY_BLURBS: Record<Personality, string> = {
   TEAM_LEADER: "Sets the tone in the clubhouse. Responds to honesty; resents being undermined in public.",
-  QUIET_PRO: "Does his job and rarely complains. Takes a lot to rattle him, and a lot to win back.",
-  COMPETITIVE_STAR: "Wants the ball in big moments. Frustrated by losing more than by anything said about him.",
+  QUIET_PRO: "Does the job and rarely complains. Takes a lot to rattle, and a lot to win back.",
+  COMPETITIVE_STAR: "Wants the ball in big moments. Frustrated by losing more than by anything said in the papers.",
   VETERAN_MENTOR: "Looks after the young players. Values respect and a clear explanation.",
   YOUNG_AMBITIOUS: "Hungry for opportunity. Thrives when challenged, sulks when overlooked.",
   EGO_STAR: "Cares about status and role. Promises land well, criticism lands badly.",
   MEDIA_DARLING: "Loves the spotlight and talks to reporters. Can say too much.",
-  RESERVED: "Keeps to himself. Public praise embarrasses him; private support matters.",
+  RESERVED: "Keeps to self. Public praise is embarrassing; private support matters.",
   EMOTIONAL: "Plays on the edge. Big swings in mood with results.",
   CLUBHOUSE_CLOWN: "Keeps things loose. Helps chemistry, sometimes misreads the room.",
 };

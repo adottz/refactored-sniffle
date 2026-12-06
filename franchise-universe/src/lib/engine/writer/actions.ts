@@ -1,0 +1,666 @@
+/**
+ * Coverage of things the user did or the universe's calendar produced:
+ * injuries, trades and roster moves, role changes, rumors (always labeled as
+ * rumors), the hot seat, contract years, clubhouse life and Opening Day.
+ * Names, dates and numbers come only from what was entered.
+ */
+import { INJURY_SEVERITIES, OWNER_EXPECTATIONS, ROLES, ROLE_RANK, type InjurySeverity, type Role } from "@/lib/domain/enums";
+import { formatLong } from "@/lib/util/dates";
+import { apNumber } from "@/lib/util/format";
+import { chooseAuthor } from "./authors";
+import { Composer, paragraphs, recentParts } from "./compose";
+import { joinList, oppFull, oppShort, pDescribed, pLast, pName } from "./phrases";
+import type { ArcEvent, ArticleDraft, JournalistInfo, WriterWorld } from "./types";
+import { angleLine, signOff, type Mood } from "./voice";
+
+interface Piece {
+  type: string;
+  headline: string;
+  sub?: string | null;
+  paras: Array<string | null | undefined | false>;
+  players?: string[];
+  breaking?: boolean;
+  importance: number;
+  mood?: Mood;
+  subject?: string | null;
+  notes?: string[];
+  /** Prefer a particular outlet or personality for the byline. */
+  prefer?: { personalities?: string[]; outlets?: string[] };
+  /** Byline fixed by the event (e.g. the reporter a rumor came from). */
+  authorId?: string | null;
+  /** Distinguishes several pieces about one event. */
+  variant?: string;
+}
+
+type Builder = (w: WriterWorld, e: ArcEvent, c: Composer) => Piece[];
+
+function f(e: ArcEvent, k: string): unknown {
+  return e.facts[k];
+}
+function n(e: ArcEvent, k: string): number | null {
+  const v = e.facts[k];
+  return typeof v === "number" ? v : null;
+}
+function s(e: ArcEvent, k: string): string | null {
+  const v = e.facts[k];
+  return typeof v === "string" ? v : null;
+}
+function d(e: ArcEvent, k: string): string | null {
+  const v = e.display[k];
+  return typeof v === "string" && v.trim() ? v.trim() : null;
+}
+function list(e: ArcEvent, k: string): string[] {
+  const v = e.facts[k];
+  return Array.isArray(v) ? (v as unknown[]).map(String) : [];
+}
+function pid(e: ArcEvent): string | null {
+  return s(e, "playerId") ?? e.playerIds[0] ?? null;
+}
+
+function isStar(w: WriterWorld, id: string): boolean {
+  const p = w.players.get(id);
+  if (!p) return false;
+  return p.role === "ACE" || p.role === "CLOSER" || (p.overall ?? 0) >= 85 || (p.role === "STARTER" && (p.overall ?? 0) >= 80);
+}
+
+/** Healthy players on the user's roster at the same position (for "who steps in"). */
+function depthAt(w: WriterWorld, id: string): string[] {
+  const p = w.players.get(id);
+  if (!p) return [];
+  return Array.from(w.players.values())
+    .filter((o) => o.id !== id && o.teamId === w.userTeam.id && o.rosterStatus === "ACTIVE" && o.position === p.position)
+    .sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0))
+    .slice(0, 2)
+    .map((o) => o.name);
+}
+
+const SEVERITY_TEXT: Record<string, string> = {
+  DAY_TO_DAY: "is day-to-day",
+  IL_10: "has been placed on the 10-day injured list",
+  IL_15: "has been placed on the 15-day injured list",
+  IL_60: "has been placed on the 60-day injured list",
+  SEASON_ENDING: "will miss the rest of the season",
+};
+
+// ------------------------------------------------------------------ injuries
+
+const injuryReported: Builder = (w, e, c) => {
+  const p = pid(e);
+  if (!p) return [];
+  const sev = (s(e, "severity") ?? "IL_10") as InjurySeverity;
+  const star = isStar(w, p);
+  if (sev === "DAY_TO_DAY" && !star) return [];
+  const desc = d(e, "description");
+  const ret = d(e, "expectedReturnDate");
+  const L = pLast(w, p);
+  const T = w.team.short;
+  const headline =
+    sev === "SEASON_ENDING"
+      ? c.choose("inj.out", [["a", `${L} Out for the Season`], ["b", `Devastating Blow: ${L} Done for the Year`]])
+      : c.choose("inj.hl", [["a", `${L} Heads to the Injured List`], ["b", `Injury Sidelines ${L}`], star ? ["c", `Big Loss: ${T} Without ${L}`] : null]);
+  const lede = `${pDescribed(w, p)} ${SEVERITY_TEXT[sev] ?? "is injured"}${desc ? ` (${desc})` : ""}.`;
+  const timeline = sev !== "SEASON_ENDING" && ret ? `The target return date is around ${formatLong(ret)}.` : null;
+  const depth = depthAt(w, p);
+  const next = depth.length ? `With ${L} out, ${joinList(depth)} ${depth.length === 1 ? "is the most likely option" : "are the most likely options"} at the position.` : null;
+  return [
+    {
+      type: sev === "SEASON_ENDING" || star ? "BREAKING" : "INJURY",
+      headline,
+      paras: [lede, timeline, next],
+      players: [p],
+      breaking: sev === "SEASON_ENDING" || (star && sev !== "DAY_TO_DAY"),
+      importance: sev === "SEASON_ENDING" ? 4 : star ? 3 : 2,
+      mood: -1,
+    },
+  ];
+};
+
+const injuryUpdated: Builder = (w, e, c) => {
+  const p = pid(e);
+  if (!p || f(e, "setback") !== true) return [];
+  const sev = (s(e, "severity") ?? "IL_15") as InjurySeverity;
+  const note = d(e, "note");
+  return [
+    {
+      type: "INJURY",
+      headline: c.choose("inj.setback", [["a", `Setback for ${pLast(w, p)}`], ["b", `${pLast(w, p)}'s Recovery Hits a Snag`]]),
+      paras: [`${pDescribed(w, p)} has suffered a setback and is now ${sev === "SEASON_ENDING" ? "out for the season" : `listed as ${INJURY_SEVERITIES[sev] ?? "injured"}`}.${note ? ` ${note}` : ""}`],
+      players: [p],
+      importance: sev === "SEASON_ENDING" ? 4 : 3,
+      mood: -1,
+    },
+  ];
+};
+
+const injuryReturn: Builder = (w, e, c) => {
+  const p = pid(e);
+  const days = n(e, "daysOut");
+  if (!p || (days != null && days < 10 && !isStar(w, p))) return [];
+  return [
+    {
+      type: "INJURY",
+      headline: c.choose("inj.back", [["a", `${pLast(w, p)} Is Back`], ["b", `Reinforcements: ${pLast(w, p)} Returns`]]),
+      paras: [`${pDescribed(w, p)} has returned from the injured list${days ? ` after ${apNumber(days)} days out` : ""}.`],
+      players: [p],
+      importance: isStar(w, p) ? 3 : 2,
+      mood: 1,
+      subject: pLast(w, p),
+    },
+  ];
+};
+
+// ------------------------------------------------------------------ trades
+
+function tradeGrade(w: WriterWorld, e: ArcEvent): { grade: string; reason: string } {
+  const acquired = list(e, "acquired");
+  const sent = list(e, "sent");
+  const ovr = (ids: string[]) => ids.map((id) => w.players.get(id)?.overall).filter((x): x is number => typeof x === "number");
+  const a = ovr(acquired);
+  const b = ovr(sent);
+  const sentLabels = list(e, "sentLabels");
+  const sentProspects = n(e, "sentProspects") ?? 0;
+  const buying = w.designation === "CONTENDER" || w.designation === "WIN_NOW";
+  if (!a.length) return { grade: "Incomplete", reason: "There isn't enough known about the incoming talent to grade it yet." };
+  const best = Math.max(...a);
+  const bestSent = b.length ? Math.max(...b) : 0;
+  let score = (best - (bestSent || 70)) / 4 + (buying ? 1 : -0.5) - sentProspects * (buying ? 0.4 : -0.3);
+  if (f(e, "deadline") === true && buying) score += 0.5;
+  const grade = score >= 3 ? "A" : score >= 2 ? "A-" : score >= 1 ? "B+" : score >= 0 ? "B" : score >= -1 ? "C+" : score >= -2 ? "C" : "D";
+  const reason = buying
+    ? `For a club built to ${w.designation === "WIN_NOW" ? "win now" : "contend"}, adding a ${best}-rated player${sentLabels.length ? ` at the cost of ${joinList(sentLabels)}` : ""} ${score >= 1 ? "makes sense" : "is a debatable price"}.`
+    : `For a club in ${w.designation === "REBUILD" ? "a rebuild" : "development mode"}, the question is whether this deal helps the long game.`;
+  return { grade, reason };
+}
+
+const tradeMade: Builder = (w, e, c) => {
+  const acquired = list(e, "acquired");
+  const acquiredLabels = list(e, "acquiredLabels");
+  const sentLabels = list(e, "sentLabels");
+  const partnerId = s(e, "counterpartyTeamId");
+  const partner = partnerId ? oppFull(w, partnerId) : (d(e, "partner") ?? "another club");
+  const partnerShort = partnerId ? oppShort(w, partnerId) : (d(e, "partner") ?? "another club");
+  const T = w.team.short;
+  const headliner = acquiredLabels[0] ?? "New Talent";
+  const deadline = f(e, "deadline") === true;
+  const breaking: Piece = {
+    type: "BREAKING",
+    variant: "news",
+    headline: c.choose("tr.hl", [
+      ["a", `TRADE: ${T} Acquire ${headliner} From the ${partnerShort}`],
+      ["b", `${T} Land ${headliner} in Trade With the ${partnerShort}`],
+      deadline ? ["c", `Deadline Deal: ${T} Get ${headliner}`] : null,
+    ]),
+    paras: [
+      `The ${T} have acquired ${joinList(acquiredLabels) || "new talent"} from the ${partner}${sentLabels.length ? ` in exchange for ${joinList(sentLabels)}` : ""}.`,
+      acquired.length && w.players.get(acquired[0])?.role ? `${pName(w, acquired[0])} projects as ${ROLES[w.players.get(acquired[0])!.role as Role]?.toLowerCase() ?? "a contributor"}.` : null,
+      deadline ? "The move came ahead of the trade deadline." : null,
+      d(e, "notes"),
+    ],
+    players: acquired,
+    breaking: true,
+    importance: deadline ? 4 : 3,
+    prefer: { outlets: ["WIRE", "LEDGER"] },
+  };
+  const g = tradeGrade(w, e);
+  const reaction: Piece = {
+    type: "OPINION",
+    variant: "grade",
+    headline: c.choose("tr.grade", [["a", `Grading the ${headliner} Trade: ${g.grade}`], ["b", `Instant Reaction: The ${T}' Deal With the ${partnerShort} Gets a ${g.grade}`]]),
+    paras: [g.reason, g.grade === "Incomplete" ? null : "Of course, trades are judged in October, not on the day they're made."],
+    players: acquired,
+    importance: 2,
+    mood: g.grade.startsWith("A") || g.grade.startsWith("B") ? 1 : -1,
+    prefer: { outlets: ["SIXTY", "COURIER", "FULLCOUNT"] },
+  };
+  return [breaking, reaction];
+};
+
+const signing: Builder = (w, e, c) => {
+  const p = pid(e);
+  if (!p) return [];
+  const years = n(e, "years");
+  const salary = n(e, "salary");
+  const money = salary ? ` worth $${(salary / 1000).toFixed(salary % 1000 === 0 ? 0 : 1)} million per year` : "";
+  const ext = e.type === "CONTRACT_EXTENDED";
+  return [
+    {
+      type: "CONTRACT",
+      headline: ext ? c.choose("ct.ext", [["a", `${pLast(w, p)} Signs Extension With the ${w.team.short}`], ["b", `${pLast(w, p)} Is Staying Put`]]) : c.choose("ct.sign", [["a", `${w.team.short} Sign ${pName(w, p)}`], ["b", `New Arrival: ${pLast(w, p)} Joins the ${w.team.short}`]]),
+      paras: [`${pDescribed(w, p)} ${ext ? "signed a contract extension" : "signed with the club"}${years ? ` (${apNumber(years)} year${years === 1 ? "" : "s"}${money})` : money ? ` (${money.trim()})` : ""}.`, d(e, "note")],
+      players: [p],
+      importance: isStar(w, p) ? 3 : 2,
+      mood: 1,
+      subject: pLast(w, p),
+    },
+  ];
+};
+
+const rosterMove: Builder = (w, e, c) => {
+  const p = pid(e);
+  if (!p) return [];
+  const L = pLast(w, p);
+  const note = d(e, "note");
+  const info = w.players.get(p);
+  switch (e.type) {
+    case "CALL_UP":
+      return [
+        {
+          type: "FEATURE",
+          headline: c.choose("mv.up", [["a", `${info?.isProspect || info?.isRookie ? "Prospect" : "Called Up"}: ${pName(w, p)} Gets the Call`], ["b", `${L} Promoted to the Big Leagues`]]),
+          paras: [`${pDescribed(w, p)} has been called up to the major league roster.`, note, info?.isRookie ? "For a young player, this is the moment everything has been building toward." : null],
+          players: [p],
+          importance: info?.isProspect ? 3 : 2,
+          mood: 1,
+          subject: L,
+        },
+      ];
+    case "SENT_DOWN":
+      return [
+        {
+          type: "BREAKING",
+          headline: c.choose("mv.down", [["a", `${L} Optioned to the Minors`], ["b", `${w.team.short} Send ${L} Down`]]),
+          paras: [`${pDescribed(w, p)} has been sent down to the minor leagues.`, note],
+          players: [p],
+          importance: isStar(w, p) ? 3 : 1,
+          mood: 0,
+        },
+      ];
+    case "PLAYER_RELEASED":
+      return [
+        {
+          type: "BREAKING",
+          headline: c.choose("mv.rel", [["a", `${w.team.short} Release ${pName(w, p)}`], ["b", `${L} Released`]]),
+          paras: [`The ${w.team.short} have released ${pDescribed(w, p)}.`, note],
+          players: [p],
+          importance: isStar(w, p) ? 3 : 1,
+          mood: 0,
+        },
+      ];
+    case "RETIREMENT":
+      return [
+        {
+          type: "FEATURE",
+          headline: c.choose("mv.ret", [["a", `${pName(w, p)} Announces Retirement`], ["b", `A Farewell to ${pName(w, p)}`]]),
+          paras: [`${pDescribed(w, p)} has announced a retirement.`, note, c.choose("mv.ret.c", [["a", "Careers end; the memories stay."], ["b", "There will be time for tributes. For now, a thank-you is in order."]])],
+          players: [p],
+          importance: isStar(w, p) ? 4 : 3,
+          mood: 0,
+          prefer: { personalities: ["STORYTELLER"] },
+        },
+      ];
+    default:
+      return [];
+  }
+};
+
+const roleChanged: Builder = (w, e, c) => {
+  const p = pid(e);
+  if (!p) return [];
+  const from = (s(e, "from") ?? "") as Role;
+  const to = (s(e, "to") ?? "") as Role;
+  const fromRank = ROLE_RANK[from] ?? 0;
+  const toRank = ROLE_RANK[to] ?? 0;
+  const closer = from === "CLOSER" || to === "CLOSER";
+  const ace = from === "ACE" || to === "ACE";
+  if (!closer && !ace && Math.abs(fromRank - toRank) < 2) return [];
+  const L = pLast(w, p);
+  const up = toRank > fromRank;
+  const headline =
+    to === "CLOSER"
+      ? c.choose("role.closer.in", [["a", `${L} Takes Over as Closer`], ["b", `The Ninth Belongs to ${L} Now`]])
+      : from === "CLOSER"
+        ? c.choose("role.closer.out", [["a", `${w.managerName} Removes ${L} From the Closer Role`], ["b", `Change in the Ninth: ${L} Out as Closer`]])
+        : up
+          ? c.choose("role.up", [["a", `${L} Earns a Bigger Role`], ["b", `Promotion: ${L} Moves Up to ${ROLES[to] ?? to}`]])
+          : c.choose("role.down", [["a", `${L} Loses Role as ${w.managerName} Makes a Change`], ["b", `${L} Moves to ${ROLES[to] ?? to}`]]);
+  return [
+    {
+      type: "ANALYSIS",
+      headline,
+      paras: [`${w.managerName} has moved ${pName(w, p)} from ${ROLES[from]?.toLowerCase() ?? from} to ${ROLES[to]?.toLowerCase() ?? to}.`],
+      players: [p],
+      importance: closer || ace ? 3 : 2,
+      mood: up ? 1 : -1,
+      subject: L,
+    },
+  ];
+};
+
+const customEvent: Builder = (w, e) => {
+  const importance = n(e, "importance") ?? 2;
+  if (importance < 3) return [];
+  const title = d(e, "title");
+  if (!title) return [];
+  return [
+    {
+      type: "FEATURE",
+      headline: title,
+      paras: [d(e, "description") ?? title],
+      players: e.playerIds,
+      importance: Math.min(5, importance),
+      mood: 0,
+      notes: ["Event entered by you"],
+    },
+  ];
+};
+
+const clinchMarked: Builder = (w, e) => {
+  const title = d(e, "title") ?? "Clinched";
+  return [
+    {
+      type: "BREAKING",
+      headline: `${w.team.short}: ${title}`,
+      paras: [d(e, "description") ?? `The ${w.team.short} have ${title.toLowerCase()}.`, "Recorded from your save."],
+      importance: 4,
+      breaking: true,
+      notes: ["Entered by you"],
+    },
+  ];
+};
+
+// ------------------------------------------------------------------ rumors
+
+const rumor: Builder = (w, e, c) => {
+  const subject = d(e, "subject") ?? (pid(e) ? pName(w, pid(e)!) : "a player");
+  const outlet = d(e, "outlet") ?? "The Dugout Wire";
+  const linked = Array.isArray(e.display.linkedTeams) ? (e.display.linkedTeams as string[]) : [];
+  const shopping = s(e, "direction") === "SHOPPING";
+  const cred = n(e, "credibility") ?? 50;
+  const authorId = typeof e.display.journalistId === "string" ? e.display.journalistId : null;
+  const disclaimer = "This is a rumor. Nothing has been agreed, and rumors in this universe are fiction until a trade is actually entered.";
+  if (e.type === "RUMOR_STARTED") {
+    const motivation = d(e, "motivation");
+    return [
+      {
+        type: "RUMOR",
+        headline: shopping
+          ? c.choose("rum.shop", [["a", `Rumor: ${subject} on the Trade Block?`], ["b", `League Buzz: Teams Asking About ${subject}`]])
+          : c.choose("rum.target", [["a", `Rumor: ${w.team.short} Linked to ${subject}`], ["b", `Are the ${w.team.short} Eyeing ${subject}?`]]),
+        paras: [
+          shopping
+            ? `${linked.length ? `${joinList(linked)} ${linked.length === 1 ? "has" : "have"} reportedly checked in` : "Several clubs have reportedly checked in"} on ${subject}, according to ${outlet}.`
+            : `The ${w.team.short} have been linked to ${subject}${linked.length ? ` of the ${joinList(linked)}` : ""}, according to ${outlet}.`,
+          motivation,
+          cred >= 70 ? "The source has a solid track record." : cred <= 40 ? "Treat this one with plenty of salt." : null,
+          disclaimer,
+        ],
+        players: e.playerIds,
+        importance: cred >= 70 ? 3 : 2,
+        notes: ["Rumor: not a confirmed move"],
+        authorId,
+        prefer: { outlets: ["WIRE"] },
+      },
+    ];
+  }
+  const status = s(e, "status");
+  if (e.type === "RUMOR_UPDATED" && status !== "HEATING_UP") return [];
+  // A rumor that ended in an actual trade is covered by the trade itself.
+  if (e.type === "RUMOR_RESOLVED" && status === "TRADED") return [];
+  const text =
+    d(e, "text") ??
+    (e.type === "RUMOR_RESOLVED"
+      ? status === "FALSE"
+        ? `The talk around ${subject} turned out to be nothing.`
+        : `The rumors around ${subject} have run their course without a deal.`
+      : `There's more talk around ${subject}, according to ${outlet}.`);
+  return [
+    {
+      type: "RUMOR",
+      headline:
+        e.type === "RUMOR_RESOLVED"
+          ? c.choose("rum.done", [["a", `${subject} Rumors Go Quiet`], ["b", `Nothing Doing: ${subject} Talk Fades`]])
+          : c.choose("rum.hot", [["a", `${subject} Talks Heating Up`], ["b", `Rumor Mill: Momentum Builds Around ${subject}`]]),
+      paras: [text, e.type === "RUMOR_RESOLVED" ? null : disclaimer],
+      players: e.playerIds,
+      importance: 2,
+      notes: ["Rumor: not a confirmed move"],
+      authorId,
+      prefer: { outlets: ["WIRE"] },
+    },
+  ];
+};
+
+// ------------------------------------------------------------------ pressure, contracts, life
+
+const hotSeat: Builder = (w, e, c) => {
+  const M = w.managerName;
+  if (e.type === "HOT_SEAT_EASED") {
+    return [{ type: "ANALYSIS", headline: c.choose("hs.eased", [["a", `The Heat Is Off ${M}, for Now`], ["b", `${M}'s Seat Cools`]]), paras: [`The pressure on ${M} has eased as the ${w.team.short} have steadied.`], importance: 2, mood: 1 }];
+  }
+  const level = n(e, "level") ?? 1;
+  const record = e.facts.wins != null && e.facts.losses != null ? `${e.facts.wins}-${e.facts.losses}` : null;
+  return [
+    {
+      type: "OPINION",
+      headline:
+        level >= 3
+          ? c.choose("hs.3", [["a", `Is ${M}'s Job in Danger?`], ["b", `Decision Time Is Coming for ${M}`]])
+          : level === 2
+            ? c.choose("hs.2", [["a", `${M} Is Feeling the Heat`], ["b", `How Long Will Patience Last With ${M}?`]])
+            : c.choose("hs.1", [["a", `Early Rumblings About ${M}`]]),
+      paras: [
+        e.facts.belowExpectation === true
+          ? `${record ? `At ${record}, ` : ""}the ${w.team.short} are falling short of what ownership expected${w.designation === "REBUILD" || w.designation === "DEVELOPING" ? "" : ` from a club built to ${w.designation === "WIN_NOW" ? "win now" : "contend"}`}.`
+          : `The record${record ? ` (${record})` : ""} isn't the whole story: ownership's confidence in ${M} has slipped all the same.`,
+        level >= 3 ? `Questions about ${M}'s future aren't going away.` : null,
+      ],
+      importance: 2 + Math.min(2, level),
+      mood: -1,
+      prefer: { personalities: ["PROVOCATEUR", "SKEPTIC", "OLD_SCHOOL"] },
+    },
+  ];
+};
+
+const contractYear: Builder = (w, e, c) => {
+  const p = pid(e);
+  if (!p) return [];
+  const trend = s(e, "trend");
+  return [
+    {
+      type: "CONTRACT",
+      headline: c.choose("cy.hl", [["a", `${pLast(w, p)} Is Playing for a Contract`], ["b", `Walk Year: What's Next for ${pLast(w, p)}?`]]),
+      paras: [
+        `${pDescribed(w, p)} is in the final year of a contract.`,
+        trend === "UP" ? "The timing of a strong stretch couldn't be better." : trend === "DOWN" ? "The timing of a down stretch couldn't be worse." : null,
+        "An extension, a trade or free agency: something has to give.",
+      ],
+      players: [p],
+      importance: isStar(w, p) ? 3 : 2,
+      mood: 0,
+      prefer: { outlets: ["WIRE", "COURIER"] },
+    },
+  ];
+};
+
+const randomEvent: Builder = (w, e) => {
+  const title = d(e, "title");
+  const text = d(e, "text");
+  if (!title || !text) return [];
+  const importance = n(e, "importance") ?? 1;
+  return [
+    {
+      type: "FEATURE",
+      headline: title,
+      paras: [text],
+      players: e.playerIds,
+      importance: Math.max(1, Math.min(3, importance)),
+      mood: 0,
+      prefer: { personalities: ["STORYTELLER"], outlets: ["HOUR", "COURIER"] },
+    },
+  ];
+};
+
+const promiseBroken: Builder = (w, e, c) => {
+  const text = d(e, "text");
+  const quote = d(e, "quote");
+  return [
+    {
+      type: "OPINION",
+      headline: c.choose("pb.hl", [["a", `${w.managerName}'s Broken Promise`], ["b", `A Promise Not Kept`]]),
+      paras: [text ?? `${w.managerName} made a promise that wasn't kept.`, quote ? `The original words: "${quote}"` : null, "In a clubhouse, people remember."],
+      players: e.playerIds,
+      importance: 3,
+      mood: -1,
+      prefer: { personalities: ["SKEPTIC", "PROVOCATEUR", "OLD_SCHOOL"] },
+    },
+  ];
+};
+
+const contradicted: Builder = (w, e, c) => {
+  const quote = d(e, "quote");
+  const action = d(e, "action") ?? d(e, "text");
+  return [
+    {
+      type: "OPINION",
+      headline: c.choose("sc.hl", [["a", `${w.managerName} Said One Thing. Then Did Another.`], ["b", `What Happened to ${w.managerName}'s Word?`]]),
+      paras: [
+        quote ? `On ${d(e, "quoteDate") ? formatLong(d(e, "quoteDate")!) : "an earlier date"}, ${w.managerName} told reporters: "${quote}"` : null,
+        action,
+        "Reporters will ask about the gap between the two.",
+      ],
+      players: e.playerIds,
+      importance: 3,
+      mood: -1,
+      prefer: { personalities: ["SKEPTIC", "PROVOCATEUR"] },
+    },
+  ];
+};
+
+const deadlinePassed: Builder = (w, e, c) => {
+  const trades = n(e, "trades") ?? 0;
+  const acquired = Array.isArray(e.display.acquiredLabels) ? (e.display.acquiredLabels as string[]) : [];
+  return [
+    {
+      type: "ANALYSIS",
+      headline: trades ? c.choose("dl.hl.busy", [["a", `Deadline Wrap: The ${w.team.short} Made Their Moves`], ["b", `The Deadline Has Passed. Here's Where the ${w.team.short} Stand.`]]) : c.choose("dl.hl.quiet", [["a", `A Quiet Deadline for the ${w.team.short}`], ["b", `The ${w.team.short} Stand Pat at the Deadline`]]),
+      paras: [
+        trades ? `The ${w.team.short} made ${apNumber(trades)} trade${trades === 1 ? "" : "s"} this season before the deadline${acquired.length ? `, adding ${joinList(acquired)}` : ""}.` : `The trade deadline came and went without a deal for the ${w.team.short}.`,
+        "From here, the roster is largely what it is.",
+      ],
+      importance: 2,
+      mood: 0,
+    },
+  ];
+};
+
+const seasonOpened: Builder = (w, e, c) => {
+  const year = w.seasonYear;
+  const T = w.team.short;
+  const priorW = n(e, "lastWins");
+  const priorL = n(e, "lastLosses");
+  const owner = s(e, "ownerExpectation");
+  const leaders = Array.from(w.players.values())
+    .filter((p) => p.teamId === w.userTeam.id && p.rosterStatus === "ACTIVE" && (p.role === "ACE" || p.role === "CLOSER" || p.role === "STARTER"))
+    .sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0))
+    .slice(0, 3);
+  const rookies = Array.from(w.players.values()).filter((p) => p.teamId === w.userTeam.id && p.isRookie && p.rosterStatus === "ACTIVE");
+  return [
+    {
+      type: "PREVIEW",
+      headline: c.choose("op.hl", [["a", `${year} ${T} Preview: ${designationHeadline(w)}`], ["b", `Opening Day: What to Expect From the ${year} ${T}`]]),
+      paras: [
+        `A new season begins for the ${T}, with ${w.managerName} in the dugout.`,
+        priorW != null && priorL != null ? `Last season ended at ${priorW}-${priorL}.` : null,
+        owner ? `Ownership's expectation: ${OWNER_EXPECTATIONS[owner as keyof typeof OWNER_EXPECTATIONS]?.toLowerCase() ?? owner}.` : null,
+        leaders.length ? `The club will lean on ${joinList(leaders.map((p) => p.name))}.` : null,
+        rookies.length ? `Rookies to watch: ${joinList(rookies.slice(0, 3).map((p) => p.name))}.` : null,
+      ],
+      importance: 3,
+      mood: w.designation === "REBUILD" ? 0 : 1,
+      prefer: { outlets: ["COURIER", "SIXTY"] },
+    },
+  ];
+};
+
+function designationHeadline(w: WriterWorld): string {
+  switch (w.designation) {
+    case "REBUILD":
+      return "Patience Required";
+    case "DEVELOPING":
+      return "Time to Take a Step";
+    case "CONTENDER":
+      return "Expectations Are Real";
+    default:
+      return "Win Now";
+  }
+}
+
+const BUILDERS: Record<string, Builder> = {
+  INJURY_REPORTED: injuryReported,
+  INJURY_UPDATED: injuryUpdated,
+  INJURY_RETURN: injuryReturn,
+  TRADE_MADE: tradeMade,
+  PLAYER_SIGNED: signing,
+  CONTRACT_EXTENDED: signing,
+  CALL_UP: rosterMove,
+  SENT_DOWN: rosterMove,
+  PLAYER_RELEASED: rosterMove,
+  RETIREMENT: rosterMove,
+  ROLE_CHANGED: roleChanged,
+  CUSTOM_EVENT: customEvent,
+  CLINCH_MARKED: clinchMarked,
+  RUMOR_STARTED: rumor,
+  RUMOR_UPDATED: rumor,
+  RUMOR_RESOLVED: rumor,
+  HOT_SEAT: hotSeat,
+  HOT_SEAT_EASED: hotSeat,
+  CONTRACT_YEAR: contractYear,
+  RANDOM_EVENT: randomEvent,
+  PROMISE_BROKEN: promiseBroken,
+  STATEMENT_CONTRADICTED: contradicted,
+  TRADE_DEADLINE_PASSED: deadlinePassed,
+  SEASON_OPENED: seasonOpened,
+};
+
+export function hasActionCoverage(type: string): boolean {
+  return type in BUILDERS;
+}
+
+/** Articles for an action or system event (zero, one or several). */
+export function writeActionArticles(w: WriterWorld, e: ArcEvent): ArticleDraft[] {
+  const build = BUILDERS[e.type];
+  if (!build) return [];
+  const c = new Composer(["action", w.seed, e.dedupeKey, e.factsHash], recentParts(w.recentTemplateKeys));
+  const pieces = build(w, e, c);
+  const out: ArticleDraft[] = [];
+  const recentAuthors = [...w.recentAuthors];
+  for (const piece of pieces) {
+    let author: JournalistInfo | null = null;
+    let outletId: string | null = null;
+    if (piece.authorId) {
+      author = w.journalists.find((j) => j.id === piece.authorId) ?? null;
+      outletId = author?.outletId ?? null;
+    }
+    if (!author) {
+      const pickd = chooseAuthor({ ...w, recentAuthors }, piece.type, c.rng, piece.prefer);
+      author = pickd.author;
+      outletId = pickd.outlet?.id ?? null;
+    }
+    if (author) recentAuthors.unshift(author.id);
+    const angle = piece.mood && piece.type !== "BREAKING" && piece.type !== "RUMOR" ? angleLine(c, author, piece.mood, { team: w.team.short, manager: w.managerName, subject: piece.subject ?? null }) : null;
+    const kicker = piece.type === "OPINION" || piece.type === "FEATURE" ? signOff(c, author) : null;
+    const arcKey = (w.eventArcs.get(e.id) ?? [])[0] ?? null;
+    out.push({
+      dedupeKey: `action:${e.dedupeKey}:${e.factsHash}${piece.variant ? `:${piece.variant}` : ""}`,
+      date: e.date,
+      type: piece.type,
+      headline: piece.headline.replace(/\s+/g, " ").trim(),
+      subheadline: piece.sub ?? null,
+      body: paragraphs(...piece.paras, angle, kicker),
+      isBreaking: Boolean(piece.breaking),
+      importance: piece.importance,
+      outletId,
+      authorId: author?.id ?? null,
+      eventId: e.id,
+      storylineKey: arcKey,
+      gameId: e.gameId,
+      templateKey: c.templateKey(`action.${e.type}${piece.variant ? `.${piece.variant}` : ""}`),
+      playerIds: Array.from(new Set(piece.players ?? e.playerIds)),
+      contentBasis: "NARRATIVE",
+      basisNotes: piece.notes ?? [],
+      facts: { eventType: e.type, date: e.date, ...e.facts, display: e.display },
+    });
+  }
+  return out;
+}
+

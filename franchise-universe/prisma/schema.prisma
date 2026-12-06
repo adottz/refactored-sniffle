@@ -415,6 +415,8 @@ model Game {
   summary          String?
   notes            String?
   revision         Int     @default(1)
+  // Revision whose coverage (recap, reactions) the engine has decided.
+  coveredRevision  Int     @default(0)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -595,6 +597,9 @@ model NarrativeEvent {
   // such as a trade or role change) | SYSTEM (calendar, weekly cycle, random events)
   origin             String   @default("DETECTED")
   retroactive        Boolean  @default(false)
+  // Set once the content planner has considered the event (written or skipped),
+  // so a retried engine run never covers the same news twice.
+  covered            Boolean  @default(false)
   // ACTIVE | INVALIDATED
   status             String   @default("ACTIVE")
   invalidatedAt      DateTime?

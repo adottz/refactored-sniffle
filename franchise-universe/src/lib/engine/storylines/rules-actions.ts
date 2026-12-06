@@ -53,7 +53,7 @@ function describePerformance(e: ArcEvent, name: string): string {
     case "QS_STREAK":
       return `${name} has strung together ${f.length} straight quality starts.`;
     case "ACE_FORM":
-      return `${name} has been one of the best starters around since arriving.`;
+      return `${name} has been pitching like an ace${f.era != null ? ` (a ${Number(f.era).toFixed(2)} ERA over ${f.starts} starts this season)` : ""}.`;
     case "ROUGH_START":
       return `${name} was hit hard${f.earnedRuns != null ? ` (${f.earnedRuns} earned runs)` : ""}.`;
     case "POOR_START_STREAK":

@@ -411,8 +411,8 @@ export function detectPlayerEvents(input: DetectionInput): DetectedEvent[] {
       for (const i of startIdx) {
         const g = reg[i];
         const l = lines[i];
-        // Every game since his previous start must have a known starter, so no
-        // start of his can be missing from the record.
+        // Every game since the previous start must have a known starter, so no
+        // start by this pitcher can be missing from the record.
         let covered = true;
         for (let k = prevStart + 1; k < i; k++) if (!reg[k].starterId) covered = false;
         if (prevStart < 0) covered = true;
@@ -568,7 +568,7 @@ export function detectPlayerEvents(input: DetectionInput): DetectedEvent[] {
     const entering = input.careerEntering.get(pid) ?? {};
     const careerLower = input.careerLowerBound?.has(pid) ?? false;
     const approachDone = new Set<string>();
-    // A player already within range of a milestone before his first logged
+    // A player already within range of a milestone before the first logged
     // line is reported at the season's first logged game.
     for (let i = 0; i < reg.length; i++) {
       const g = reg[i];
