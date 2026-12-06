@@ -1,0 +1,1226 @@
+// Franchise Universe database schema.
+//
+// Every franchise save is its own universe: all rows hang off a Franchise and
+// are removed with it. String columns that hold a fixed set of values list the
+// allowed values in a comment; the TypeScript unions in src/lib/domain/enums.ts
+// are the source of truth and inputs are validated with Zod before writing.
+//
+// Dates inside the universe (game dates, article dates, the universe clock) are
+// stored as "YYYY-MM-DD" strings so calendar days never shift with time zones.
+// createdAt/updatedAt are real-world timestamps.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ---------------------------------------------------------------------------
+// Universe, season, settings
+// ---------------------------------------------------------------------------
+
+model Franchise {
+  id                  String   @id @default(cuid())
+  saveName            String
+  managerName         String
+  // PLAYERS_MANAGER | OLD_SCHOOL | ANALYTICAL | FIERY | STOIC | MOTIVATOR
+  managerPersonality  String
+  // REBUILD | DEVELOPING | CONTENDER | WIN_NOW
+  designation         String
+  // PATIENT | WINNING_RECORD | PLAYOFFS | DIVISION_TITLE | CHAMPIONSHIP
+  ownerExpectation    String
+  // RELAXED | STANDARD | DEMANDING | RUTHLESS
+  narrativeDifficulty String
+  // Seed for every seeded random choice in this universe.
+  seed                String
+  // The universe clock (YYYY-MM-DD).
+  currentDate         String
+  // Optional history the user can supply (never invented).
+  lastChampionshipYear Int?
+  lastPlayoffYear      Int?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  settings        FranchiseSettings?
+  frontOffice     FrontOffice?
+  seasons         Season[]
+  teams           Team[]
+  players         Player[]
+  games           Game[]
+  scheduledGames  ScheduledGame[]
+  events          NarrativeEvent[]
+  storylines      Storyline[]
+  articles        Article[]
+  outlets         MediaOutlet[]
+  journalists     Journalist[]
+  pressConfs      PressConference[]
+  statements      ManagerStatement[]
+  conversations   Conversation[]
+  relationships   Relationship[]
+  metricChanges   MetricChange[]
+  socialAccounts  SocialAccount[]
+  socialPosts     SocialPost[]
+  transactions    Transaction[]
+  rumors          TradeRumor[]
+  injuries        Injury[]
+  standings       LeagueStanding[]
+  leagueGames     LeagueGame[]
+  accolades       Accolade[]
+  records         FranchiseRecord[]
+  memory          MemoryFact[]
+  calendarEvents  CalendarEvent[]
+  meetings        OwnerMeeting[]
+  dayLogs         DayLog[]
+  aiGenerations   AiGeneration[]
+  seasonSummaries SeasonSummary[]
+  storylineDevelopments StorylineDevelopment[]
+}
+
+model FranchiseSettings {
+  id                       String  @id @default(cuid())
+  franchiseId              String  @unique
+  franchise                Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  // 0-100 sliders.
+  storylineFrequency       Int     @default(50)
+  mediaIntensity           Int     @default(50)
+  fanIntensity             Int     @default(50)
+  personalityIntensity     Int     @default(50)
+  randomEventFrequency     Int     @default(30)
+  injuryStoryFrequency     Int     @default(50)
+  tradeRumorFrequency      Int     @default(50)
+  pressConferenceFrequency Int     @default(50)
+  // 0 = pure entertainment, 100 = strict realism.
+  realism                  Int     @default(60)
+  // NOTABLE (only notable performances are logged) | COMPLETE (every player line, every game)
+  statTracking             String  @default("NOTABLE")
+  // OFF | SIMULATED
+  backgroundLeague         String  @default("OFF")
+  // AUTO (use the configured provider when there is one) | OFF
+  aiMode                   String  @default("AUTO")
+  aiArticles               Boolean @default(true)
+  aiPress                  Boolean @default(true)
+  aiSocial                 Boolean @default(true)
+  aiConversations          Boolean @default(true)
+  // Small JSON arrays/objects of thresholds (configurable in Settings).
+  winStreakThresholds      String  @default("[3,5,7,10,15]")
+  loseStreakThresholds     String  @default("[3,5,7,10]")
+  hittingStreakThresholds  String  @default("[10,15,20,25,30]")
+  milestoneThresholds      String  @default("{}")
+  blowoutMargin            Int     @default(8)
+  comebackThreshold        Int     @default(4)
+  pressExpiryDays          Int     @default(2)
+  updatedAt                DateTime @updatedAt
+}
+
+model FrontOffice {
+  id                    String  @id @default(cuid())
+  franchiseId           String  @unique
+  franchise             Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  ownerName             String
+  // PATIENT | DEMANDING | MEDDLING | FRUGAL | WIN_AT_ALL_COSTS
+  ownerStyle            String
+  gmName                String
+  // LOW | MEDIUM | HIGH
+  budgetLevel           String  @default("MEDIUM")
+  payrollNote           String?
+  // Starting points for the organization metrics (0-100).
+  baseOwnerConfidence   Int     @default(60)
+  baseFanSentiment      Int     @default(55)
+  baseManagerReputation Int     @default(50)
+  baseMediaRelations    Int     @default(50)
+  updatedAt             DateTime @updatedAt
+}
+
+model Season {
+  id               String  @id @default(cuid())
+  franchiseId      String
+  franchise        Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  year             Int
+  // ACTIVE | COMPLETED
+  status           String  @default("ACTIVE")
+  // PRESEASON | REGULAR_SEASON | POSTSEASON | OFFSEASON
+  phase            String  @default("PRESEASON")
+  seasonLength     Int     @default(162)
+  startDate        String
+  tradeDeadline    String
+  regularSeasonEnd String
+  // Record entering tracking when the user starts mid-season (user-entered).
+  priorWins        Int     @default(0)
+  priorLosses      Int     @default(0)
+  // Signed streak entering tracking: +3 = won three straight, -2 = lost two.
+  priorStreak      Int     @default(0)
+  priorRunsFor     Int?
+  priorRunsAgainst Int?
+  // Designation the season started with (REBUILD | DEVELOPING | CONTENDER | WIN_NOW).
+  expectation      String
+  // MISSED | WILD_CARD | DIVISION_SERIES | LCS | WORLD_SERIES | CHAMPION (user-entered or from postseason games)
+  postseasonResult String?
+  finalWins        Int?
+  finalLosses      Int?
+  completedDate    String?
+  // Last day the simulated background league has been played through.
+  simulatedThrough String?
+  createdAt        DateTime @default(now())
+
+  games           Game[]
+  scheduledGames  ScheduledGame[]
+  playerBaselines PlayerSeasonBaseline[]
+  standings       LeagueStanding[]
+  leagueGames     LeagueGame[]
+  summary         SeasonSummary?
+
+  @@unique([franchiseId, year])
+}
+
+model SeasonSummary {
+  id                  String  @id @default(cuid())
+  franchiseId         String
+  franchise           Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId            String  @unique
+  season              Season  @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  wins                Int
+  losses              Int
+  runsFor             Int?
+  runsAgainst         Int?
+  homeRecord          String?
+  awayRecord          String?
+  longestWinStreak    Int     @default(0)
+  longestLosingStreak Int     @default(0)
+  postseasonResult    String?
+  // JSON document with the lists that make up the retrospective (best games,
+  // award notes, storylines, surprises). Written once at season end.
+  details             String
+  reviewArticleId     String?
+  createdAt           DateTime @default(now())
+}
+
+model DayLog {
+  id          String   @id @default(cuid())
+  franchiseId String
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  date        String
+  quiet       Boolean  @default(true)
+  summary     String?
+  processedAt DateTime @default(now())
+
+  @@unique([franchiseId, date])
+}
+
+// ---------------------------------------------------------------------------
+// Teams, players, roster
+// ---------------------------------------------------------------------------
+
+model Team {
+  id               String  @id @default(cuid())
+  franchiseId      String
+  franchise        Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  // Stable key: the MLB abbreviation for real teams, "CUSTOM" for a fictional club.
+  key              String
+  city             String
+  name             String
+  abbr             String
+  // AL | NL
+  league           String
+  // EAST | CENTRAL | WEST
+  division         String
+  isUser           Boolean @default(false)
+  isFictional      Boolean @default(false)
+  // Rivalry heat with the user's team, 0-100. Persists across seasons.
+  rivalryIntensity Int     @default(0)
+  // Hidden strength used only by the simulated background league.
+  simStrength      Float   @default(0.5)
+  primaryColor     String?
+
+  players          Player[]
+  homeLeagueGames  LeagueGame[] @relation("LeagueHome")
+  awayLeagueGames  LeagueGame[] @relation("LeagueAway")
+  gamesAgainst     Game[]
+  scheduledAgainst ScheduledGame[]
+  standings        LeagueStanding[]
+  transactions     Transaction[]
+  storylines       StorylineTeam[]
+
+  @@unique([franchiseId, key])
+}
+
+model Player {
+  id                  String  @id @default(cuid())
+  franchiseId         String
+  franchise           Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  teamId              String?
+  team                Team?   @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  firstName           String
+  lastName            String
+  nickname            String?
+  jerseyNumber        Int?
+  // SP | RP | C | 1B | 2B | 3B | SS | LF | CF | RF | DH | IF | OF | UT
+  position            String
+  secondaryPositions  String?
+  // R | L | S
+  bats                String  @default("R")
+  // R | L
+  throws              String  @default("R")
+  age                 Int?
+  // Season year in which `age` was true; age advances with the universe.
+  ageAsOfYear         Int?
+  overall             Int?
+  potential           String?
+  // See ROLES in src/lib/domain/enums.ts (e.g. STARTER, BENCH, ACE, ROTATION, CLOSER).
+  role                String
+  // ACTIVE | INJURED | MINORS | FREE_AGENT | RETIRED
+  rosterStatus        String  @default("ACTIVE")
+  // See PERSONALITIES in src/lib/domain/enums.ts.
+  personality         String
+  leadership          Int     @default(50)
+  background          String?
+  isRookie            Boolean @default(false)
+  isProspect          Boolean @default(false)
+  debutYear           Int?
+  // Contract (optional, thousands of dollars per year).
+  salary              Int?
+  contractYears       Int?
+  contractExpiresAfter Int?
+  contractNotes       String?
+  // Starting relationship values (0-100); narrative changes are logged in MetricChange.
+  baseMorale          Int     @default(60)
+  baseTrust           Int     @default(55)
+  baseConfidence      Int     @default(60)
+  baseFanApproval     Int     @default(50)
+  // Career totals before this universe began (optional; enables milestone stories).
+  careerBaselineYear  Int?
+  careerGames         Int?
+  careerHits          Int?
+  careerHomeRuns      Int?
+  careerRbi           Int?
+  careerStolenBases   Int?
+  careerWins          Int?
+  careerSaves         Int?
+  careerStrikeoutsPitched Int?
+  notes               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  gameStats           PlayerGameStat[]
+  seasonBaselines     PlayerSeasonBaseline[]
+  playerOfGame        Game[]  @relation("PlayerOfGame")
+  startedGames        Game[]  @relation("GameStarter")
+  blownSaves          Game[]  @relation("BlownSaveBy")
+  injuries            Injury[]
+  storylines          StorylinePlayer[]
+  articles            ArticlePlayer[]
+  conversations       Conversation[] @relation("ConversationPlayer")
+  conversationsAbout  Conversation[] @relation("ConversationSubject")
+  relationshipsA      Relationship[] @relation("RelA")
+  relationshipsB      Relationship[] @relation("RelB")
+  metricChanges       MetricChange[] @relation("MetricPlayer")
+  metricChangesOther  MetricChange[] @relation("MetricOtherPlayer")
+  accolades           Accolade[]
+  socialAccount       SocialAccount?
+  socialMentions      SocialPost[]
+  transactionAssets   TransactionAsset[]
+  rumors              TradeRumor[]
+  pressQuestions      PressQuestion[]
+  statements          ManagerStatement[]
+  records             FranchiseRecord[]
+
+  @@index([franchiseId, teamId])
+}
+
+// Season-to-date stats entered by hand: for players when tracking starts
+// mid-season, and for notable players on other teams (awards races).
+model PlayerSeasonBaseline {
+  id               String @id @default(cuid())
+  playerId         String
+  player           Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  seasonId         String
+  season           Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  asOfDate         String
+  games            Int?
+  atBats           Int?
+  hits             Int?
+  doubles          Int?
+  triples          Int?
+  homeRuns         Int?
+  rbi              Int?
+  runs             Int?
+  walks            Int?
+  strikeouts       Int?
+  stolenBases      Int?
+  gamesStarted     Int?
+  outsPitched      Int?
+  earnedRuns       Int?
+  hitsAllowed      Int?
+  walksAllowed     Int?
+  strikeoutsPitched Int?
+  wins             Int?
+  losses           Int?
+  saves            Int?
+
+  @@unique([playerId, seasonId])
+}
+
+// ---------------------------------------------------------------------------
+// Games
+// ---------------------------------------------------------------------------
+
+model Game {
+  id               String  @id @default(cuid())
+  franchiseId      String
+  franchise        Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId         String
+  season           Season  @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  date             String
+  // Order on the same day (doubleheaders).
+  seq              Int     @default(1)
+  opponentId       String
+  opponent         Team    @relation(fields: [opponentId], references: [id], onDelete: Restrict)
+  isHome           Boolean
+  runsFor          Int
+  runsAgainst      Int
+  innings          Int     @default(9)
+  // REGULAR | POSTSEASON
+  gameType         String  @default("REGULAR")
+  // WILD_CARD | DIVISION_SERIES | LCS | WORLD_SERIES
+  postseasonRound  String?
+  seriesGameNumber Int?
+  seriesLength     Int?
+  isWalkOff        Boolean @default(false)
+  // Largest deficit overcome in a win.
+  comebackDeficit  Int?
+  // Largest lead lost in a loss.
+  blownLeadSize    Int?
+  blownSave        Boolean @default(false)
+  blownSaveById    String?
+  blownSaveBy      Player? @relation("BlownSaveBy", fields: [blownSaveById], references: [id], onDelete: SetNull)
+  hits             Int?
+  errors           Int?
+  opponentHits     Int?
+  noHitter         Boolean @default(false)
+  perfectGame      Boolean @default(false)
+  noHitterAgainst  Boolean @default(false)
+  playerOfGameId   String?
+  playerOfGame     Player? @relation("PlayerOfGame", fields: [playerOfGameId], references: [id], onDelete: SetNull)
+  starterId        String?
+  starter          Player? @relation("GameStarter", fields: [starterId], references: [id], onDelete: SetNull)
+  // JSON array of moment tags (see MOMENTS in enums.ts).
+  moments          String  @default("[]")
+  summary          String?
+  notes            String?
+  revision         Int     @default(1)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  stats            PlayerGameStat[]
+  scheduledGame    ScheduledGame?
+  injuries         Injury[]
+
+  @@index([franchiseId, seasonId, date])
+}
+
+model PlayerGameStat {
+  id               String  @id @default(cuid())
+  gameId           String
+  game             Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  playerId         String
+  player           Player  @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  atBats           Int?
+  hits             Int?
+  doubles          Int?
+  triples          Int?
+  homeRuns         Int?
+  rbi              Int?
+  runs             Int?
+  walks            Int?
+  strikeouts       Int?
+  stolenBases      Int?
+  pitchingStart    Boolean @default(false)
+  outsPitched      Int?
+  hitsAllowed      Int?
+  runsAllowed      Int?
+  earnedRuns       Int?
+  walksAllowed     Int?
+  strikeoutsPitched Int?
+  homeRunsAllowed  Int?
+  pitchCount       Int?
+  // W | L | S | H | BS
+  decision         String?
+  errors           Int?
+  // JSON array of user tags (see PLAYER_TAGS in enums.ts).
+  tags             String  @default("[]")
+  note             String?
+
+  @@unique([gameId, playerId])
+  @@index([playerId])
+}
+
+model ScheduledGame {
+  id               String  @id @default(cuid())
+  franchiseId      String
+  franchise        Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId         String
+  season           Season  @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  date             String
+  seq              Int     @default(1)
+  opponentId       String
+  opponent         Team    @relation(fields: [opponentId], references: [id], onDelete: Cascade)
+  isHome           Boolean
+  gameType         String  @default("REGULAR")
+  postseasonRound  String?
+  seriesGameNumber Int?
+  seriesLength     Int?
+  // SCHEDULED | PLAYED | CANCELLED
+  status           String  @default("SCHEDULED")
+  gameId           String? @unique
+  game             Game?   @relation(fields: [gameId], references: [id], onDelete: SetNull)
+
+  @@index([franchiseId, seasonId, date])
+}
+
+// ---------------------------------------------------------------------------
+// League
+// ---------------------------------------------------------------------------
+
+model LeagueStanding {
+  id          String @id @default(cuid())
+  franchiseId String
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId    String
+  season      Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  teamId      String
+  team        Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  date        String
+  wins        Int
+  losses      Int
+  // USER | IMPORT
+  source      String @default("USER")
+  createdAt   DateTime @default(now())
+
+  @@unique([seasonId, teamId, date])
+}
+
+model LeagueGame {
+  id          String @id @default(cuid())
+  franchiseId String
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId    String
+  season      Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  date        String
+  homeTeamId  String
+  homeTeam    Team   @relation("LeagueHome", fields: [homeTeamId], references: [id], onDelete: Cascade)
+  awayTeamId  String
+  awayTeam    Team   @relation("LeagueAway", fields: [awayTeamId], references: [id], onDelete: Cascade)
+  homeRuns    Int
+  awayRuns    Int
+  // USER | IMPORT | SIMULATED
+  source      String
+
+  @@index([seasonId, date])
+}
+
+model Accolade {
+  id           String  @id @default(cuid())
+  franchiseId  String
+  franchise    Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  year         Int?
+  playerId     String?
+  player       Player? @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  // When the honor belongs to the manager.
+  isManager    Boolean @default(false)
+  externalName String?
+  teamId       String?
+  // MVP | CY_YOUNG | ROOKIE_OF_THE_YEAR | GOLD_GLOVE | SILVER_SLUGGER | ALL_STAR |
+  // COMEBACK_PLAYER | MANAGER_OF_THE_YEAR | WORLD_SERIES_MVP | LCS_MVP | RELIEVER_OF_THE_YEAR |
+  // HALL_OF_FAME | OTHER
+  type         String
+  // WON | FINALIST | SELECTED
+  result       String  @default("WON")
+  // USER_ENTERED (from the game or the user's history)
+  source       String  @default("USER_ENTERED")
+  note         String?
+  createdAt    DateTime @default(now())
+
+  @@index([franchiseId, year])
+}
+
+model FranchiseRecord {
+  id          String  @id @default(cuid())
+  franchiseId String
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  // See RECORD_CATEGORIES in enums.ts.
+  category    String
+  value       Float
+  holderName  String?
+  playerId    String?
+  player      Player? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  year        Int?
+  // USER_ENTERED (real-world history supplied by the user) | UNIVERSE (set inside this universe)
+  source      String
+  note        String?
+  createdAt   DateTime @default(now())
+
+  @@index([franchiseId, category])
+}
+
+// ---------------------------------------------------------------------------
+// Narrative engine
+// ---------------------------------------------------------------------------
+
+// A deterministic, detected event. The dedupe key identifies the event; the
+// facts hash identifies the exact facts it was written from. Re-running the
+// detectors never creates a second row for the same key and facts.
+model NarrativeEvent {
+  id                 String   @id @default(cuid())
+  franchiseId        String
+  franchise          Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId           String?
+  gameId             String?
+  type               String
+  dedupeKey          String
+  factsHash          String
+  date               String
+  significance       Int
+  // JSON facts the event was built from.
+  payload            String
+  // VERIFIED (user-entered) | DERIVED (calculated from logged games) | SIMULATED
+  dataBasis          String
+  // DETECTED (re-derived from games on every change) | ACTION (created by a user action
+  // such as a trade or role change) | SYSTEM (calendar, weekly cycle, random events)
+  origin             String   @default("DETECTED")
+  retroactive        Boolean  @default(false)
+  // ACTIVE | INVALIDATED
+  status             String   @default("ACTIVE")
+  invalidatedAt      DateTime?
+  invalidationReason String?
+  createdAt          DateTime @default(now())
+
+  articles           Article[]
+  developments       StorylineDevelopment[]
+  metricChanges      MetricChange[]
+  socialPosts        SocialPost[]
+
+  @@unique([franchiseId, dedupeKey, factsHash])
+  @@index([franchiseId, status, date])
+}
+
+model Storyline {
+  id                   String   @id @default(cuid())
+  franchiseId          String
+  franchise            Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId             String?
+  // Identifies the arc (e.g. "momentum:<season>:<startGame>"), unique per universe.
+  arcKey               String
+  // See ARC_TYPES in src/lib/engine/storylines/arcs.ts; CUSTOM for user-created.
+  type                 String
+  title                String
+  description          String
+  // 1 (minor) - 5 (franchise-defining)
+  importance           Int      @default(2)
+  // DEVELOPING | ACTIVE | ESCALATING | RESOLVED | DORMANT | ARCHIVED
+  status               String   @default("DEVELOPING")
+  direction            String
+  // JSON array of strings.
+  possibleDevelopments String   @default("[]")
+  resolutionConditions String
+  createdDate          String
+  lastDevelopmentDate  String
+  resolvedDate         String?
+  // Arc-specific state as small JSON (peak streak, linked player ids...).
+  state                String   @default("{}")
+  pinned               Boolean  @default(false)
+  followed             Boolean  @default(false)
+  dismissed            Boolean  @default(false)
+  isCustom             Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  developments         StorylineDevelopment[]
+  players              StorylinePlayer[]
+  teams                StorylineTeam[]
+  articles             Article[]
+
+  @@unique([franchiseId, arcKey])
+  @@index([franchiseId, status])
+}
+
+model StorylineDevelopment {
+  id              String   @id @default(cuid())
+  franchiseId     String
+  franchise       Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  storylineId     String
+  storyline       Storyline @relation(fields: [storylineId], references: [id], onDelete: Cascade)
+  eventId         String?
+  event           NarrativeEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  date            String
+  // OPENED | UPDATE | ESCALATED | TURN | RESOLVED | DORMANT | USER_NOTE | CORRECTION | DECISION
+  kind            String
+  title           String
+  body            String
+  statusAfter     String
+  importanceAfter Int
+  directionAfter  String
+  invalidated     Boolean  @default(false)
+  dedupeKey       String
+  createdAt       DateTime @default(now())
+
+  @@unique([franchiseId, dedupeKey])
+  @@index([storylineId, date])
+}
+
+model StorylinePlayer {
+  storylineId String
+  storyline   Storyline @relation(fields: [storylineId], references: [id], onDelete: Cascade)
+  playerId    String
+  player      Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([storylineId, playerId])
+}
+
+model StorylineTeam {
+  storylineId String
+  storyline   Storyline @relation(fields: [storylineId], references: [id], onDelete: Cascade)
+  teamId      String
+  team        Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([storylineId, teamId])
+}
+
+// Facts the universe remembers: statements, promises, stances, directives,
+// resolutions. Used to keep continuity and to catch contradictions.
+model MemoryFact {
+  id          String   @id @default(cuid())
+  franchiseId String
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  date        String
+  // STATEMENT | PROMISE | STANCE | DIRECTIVE | RESOLUTION | FACT
+  kind        String
+  // Machine-readable claim, e.g. ROLE_ASSURANCE, MORE_PLAYING_TIME, SATISFIED_WITH_ROLE, BUY_AT_DEADLINE.
+  claim       String
+  subjectPlayerId String?
+  text        String
+  importance  Int      @default(2)
+  dueDate     String?
+  // OPEN | KEPT | BROKEN | SUPERSEDED | EXPIRED
+  status      String   @default("OPEN")
+  resolvedDate String?
+  sourceType  String
+  sourceId    String?
+  dedupeKey   String
+  createdAt   DateTime @default(now())
+
+  @@unique([franchiseId, dedupeKey])
+  @@index([franchiseId, kind, status])
+}
+
+// ---------------------------------------------------------------------------
+// Media
+// ---------------------------------------------------------------------------
+
+model MediaOutlet {
+  id          String  @id @default(cuid())
+  franchiseId String
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  key         String
+  name        String
+  // NATIONAL | LOCAL
+  scope       String
+  // STATS | HOT_TAKES | INTERVIEWS | RUMORS | NEWS | FRONT_OFFICE
+  focus       String
+  tagline     String
+  description String
+  credibility Int     @default(70)
+  accent      String
+
+  journalists Journalist[]
+  articles    Article[]
+
+  @@unique([franchiseId, key])
+}
+
+model Journalist {
+  id                String  @id @default(cuid())
+  franchiseId       String
+  franchise         Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  outletId          String
+  outlet            MediaOutlet @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  name              String
+  // BEAT_WRITER | COLUMNIST | ANALYST | INSIDER | NATIONAL_REPORTER | BROADCASTER
+  role              String
+  // SKEPTIC | OPTIMIST | CONTRARIAN | STAT_HEAD | OLD_SCHOOL | INSIDER | STORYTELLER | PROVOCATEUR
+  personality       String
+  bio               String
+  // -100 (hostile) to 100 (friendly) starting stance toward the user's team.
+  baseStance        Int     @default(0)
+  baseRelationship  Int     @default(50)
+  credibility       Int     @default(70)
+  // JSON array of signature phrases used by the deterministic writer.
+  voice             String  @default("[]")
+  active            Boolean @default(true)
+
+  articles          Article[]
+  questions         PressQuestion[]
+  socialAccount     SocialAccount?
+  rumors            TradeRumor[]
+}
+
+model Article {
+  id             String   @id @default(cuid())
+  franchiseId    String
+  franchise      Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId       String?
+  outletId       String?
+  outlet         MediaOutlet? @relation(fields: [outletId], references: [id], onDelete: SetNull)
+  authorId       String?
+  author         Journalist?  @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  date           String
+  // See ARTICLE_TYPES in enums.ts.
+  type           String
+  headline       String
+  subheadline    String?
+  // Paragraphs separated by blank lines.
+  body           String
+  isBreaking     Boolean  @default(false)
+  importance     Int      @default(2)
+  eventId        String?
+  event          NarrativeEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  storylineId    String?
+  storyline      Storyline? @relation(fields: [storylineId], references: [id], onDelete: SetNull)
+  gameId         String?
+  // Article this one revisits (e.g. a columnist returning to an earlier take).
+  revisitsId     String?
+  // NARRATIVE (fiction written about real logged facts) | SIMULATED (background league)
+  contentBasis   String   @default("NARRATIVE")
+  // Which template family or model wrote it.
+  generator      String   @default("deterministic")
+  templateKey    String?
+  // NONE | PENDING | DONE | FAILED
+  aiStatus       String   @default("NONE")
+  retracted      Boolean  @default(false)
+  correctionNote String?
+  read           Boolean  @default(false)
+  dedupeKey      String
+  createdAt      DateTime @default(now())
+
+  players        ArticlePlayer[]
+
+  @@unique([franchiseId, dedupeKey])
+  @@index([franchiseId, retracted, date])
+}
+
+model ArticlePlayer {
+  articleId String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  playerId  String
+  player    Player  @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, playerId])
+}
+
+model PressConference {
+  id          String   @id @default(cuid())
+  franchiseId String
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId    String?
+  date        String
+  // POSTGAME | PREGAME | TRADE | SEASON_START | SEASON_END | POSTSEASON | SPECIAL
+  kind        String
+  title       String
+  context     String
+  // PENDING | COMPLETED | SKIPPED | EXPIRED
+  status      String   @default("PENDING")
+  expiresOn   String
+  completedDate String?
+  // Comma-separated event dedupe keys that prompted it.
+  triggerKeys String   @default("")
+  dedupeKey   String
+  createdAt   DateTime @default(now())
+
+  questions   PressQuestion[]
+
+  @@unique([franchiseId, dedupeKey])
+  @@index([franchiseId, status])
+}
+
+model PressQuestion {
+  id               String   @id @default(cuid())
+  pressId          String
+  press            PressConference @relation(fields: [pressId], references: [id], onDelete: Cascade)
+  journalistId     String?
+  journalist       Journalist? @relation(fields: [journalistId], references: [id], onDelete: SetNull)
+  order            Int
+  // See QUESTION_TOPICS in src/lib/engine/press/questions.ts.
+  topic            String
+  question         String
+  subjectPlayerId  String?
+  subjectPlayer    Player?  @relation(fields: [subjectPlayerId], references: [id], onDelete: SetNull)
+  storylineId      String?
+  eventKey         String?
+  // Statement this question challenges (contradiction follow-up).
+  challengesStatementId String?
+  // JSON array of {id, tone, text}.
+  options          String
+  answeredOptionId String?
+  answerText       String?
+  answerTone       String?
+  isFreeText       Boolean  @default(false)
+  // JSON interpretation of the answer (tone, claims, mentions).
+  interpretation   String?
+  // JSON list of applied consequences, shown to the user.
+  consequences     String?
+  answeredDate     String?
+}
+
+model ManagerStatement {
+  id               String   @id @default(cuid())
+  franchiseId      String
+  franchise        Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  date             String
+  questionId       String?
+  topic            String
+  question         String
+  text             String
+  tone             String
+  subjectPlayerId  String?
+  subjectPlayer    Player?  @relation(fields: [subjectPlayerId], references: [id], onDelete: SetNull)
+  // JSON array of claims made (role assurances, guarantees, blame, praise).
+  claims           String   @default("[]")
+  // Set when a journalist later challenged this statement.
+  challengedDate   String?
+  createdAt        DateTime @default(now())
+
+  @@index([franchiseId, date])
+}
+
+// ---------------------------------------------------------------------------
+// Clubhouse
+// ---------------------------------------------------------------------------
+
+model Conversation {
+  id              String   @id @default(cuid())
+  franchiseId     String
+  franchise       Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  date            String
+  playerId        String
+  player          Player   @relation("ConversationPlayer", fields: [playerId], references: [id], onDelete: Cascade)
+  // Teammate the conversation is about, when there is one.
+  subjectPlayerId String?
+  subjectPlayer   Player?  @relation("ConversationSubject", fields: [subjectPlayerId], references: [id], onDelete: SetNull)
+  // See CONVERSATION_TYPES in src/lib/engine/clubhouse/conversations.ts.
+  type            String
+  title           String
+  opening         String
+  context         String
+  // JSON array of {id, approach, text}.
+  options         String
+  // PENDING | RESOLVED | EXPIRED
+  status          String   @default("PENDING")
+  expiresOn       String
+  chosenOptionId  String?
+  replyText       String?
+  playerResponse  String?
+  // JSON list of applied consequences.
+  consequences    String?
+  storylineKey    String?
+  resolvedDate    String?
+  dedupeKey       String
+  createdAt       DateTime @default(now())
+
+  @@unique([franchiseId, dedupeKey])
+  @@index([franchiseId, status])
+}
+
+model Relationship {
+  id          String @id @default(cuid())
+  franchiseId String
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  playerAId   String
+  playerA     Player @relation("RelA", fields: [playerAId], references: [id], onDelete: Cascade)
+  playerBId   String
+  playerB     Player @relation("RelB", fields: [playerBId], references: [id], onDelete: Cascade)
+  // NEUTRAL | FRIENDS | MENTOR | RIVALS | TENSION
+  kind        String @default("NEUTRAL")
+  // -100..100 starting value; changes are logged in MetricChange (metric RELATIONSHIP).
+  baseValue   Int    @default(0)
+  note        String?
+
+  @@unique([franchiseId, playerAId, playerBId])
+}
+
+// Every narrative-driven change to a metric, with its reason. Current values
+// are computed from performance plus these changes (with decay), so a change
+// never happens without a recorded cause and corrections stay consistent.
+model MetricChange {
+  id            String   @id @default(cuid())
+  franchiseId   String
+  franchise     Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  date          String
+  // FAN_SENTIMENT | OWNER_CONFIDENCE | MANAGER_REPUTATION | MEDIA_RELATIONS | PUBLIC_PRESSURE |
+  // PLAYER_MORALE | PLAYER_TRUST | PLAYER_CONFIDENCE | PLAYER_FAN_APPROVAL | RELATIONSHIP | RIVALRY
+  metric        String
+  playerId      String?
+  player        Player?  @relation("MetricPlayer", fields: [playerId], references: [id], onDelete: Cascade)
+  otherPlayerId String?
+  otherPlayer   Player?  @relation("MetricOtherPlayer", fields: [otherPlayerId], references: [id], onDelete: Cascade)
+  teamId        String?
+  delta         Float
+  reason        String
+  // PRESS | CONVERSATION | MEETING | EVENT | DECISION | USER_ADJUST | PROMISE | TRADE | INJURY | SOCIAL
+  source        String
+  sourceId      String?
+  eventId       String?
+  event         NarrativeEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  // Days for the change to fade by half; null = permanent.
+  halfLifeDays  Int?
+  voided        Boolean  @default(false)
+  voidReason    String?
+  dedupeKey     String?
+  createdAt     DateTime @default(now())
+
+  @@unique([franchiseId, dedupeKey])
+  @@index([franchiseId, metric, date])
+  @@index([playerId])
+}
+
+model OwnerMeeting {
+  id              String   @id @default(cuid())
+  franchiseId     String
+  franchise       Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId        String?
+  date            String
+  // OWNER | GM
+  participant     String
+  // See MEETING_TYPES in src/lib/engine/frontoffice/meetings.ts.
+  type            String
+  title           String
+  prompt          String
+  context         String
+  // JSON array of {id, approach, text}.
+  options         String
+  // PENDING | COMPLETED | EXPIRED
+  status          String   @default("PENDING")
+  expiresOn       String
+  chosenOptionId  String?
+  replyText       String?
+  response        String?
+  consequences    String?
+  resolvedDate    String?
+  dedupeKey       String
+  createdAt       DateTime @default(now())
+
+  @@unique([franchiseId, dedupeKey])
+}
+
+// ---------------------------------------------------------------------------
+// Social
+// ---------------------------------------------------------------------------
+
+model SocialAccount {
+  id           String  @id @default(cuid())
+  franchiseId  String
+  franchise    Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  handle       String
+  displayName  String
+  // DIEHARD | CASUAL | ANGRY | OPTIMIST | PESSIMIST | ANALYST | RIVAL | OVERREACTOR | HISTORIAN |
+  // JOURNALIST | PLAYER | TEAM
+  archetype    String
+  bio          String
+  followers    Int
+  verified     Boolean @default(false)
+  rivalTeamId  String?
+  journalistId String? @unique
+  journalist   Journalist? @relation(fields: [journalistId], references: [id], onDelete: SetNull)
+  playerId     String? @unique
+  player       Player? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  avatarHue    Int     @default(210)
+  // 0-100: how much weight the community gives this account.
+  reputation   Int     @default(50)
+
+  posts        SocialPost[]
+
+  @@unique([franchiseId, handle])
+}
+
+model SocialPost {
+  id          String   @id @default(cuid())
+  franchiseId String
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  accountId   String
+  account     SocialAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  date        String
+  // Order within the day for display.
+  minute      Int      @default(0)
+  body        String
+  parentId    String?
+  parent      SocialPost?  @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies     SocialPost[] @relation("Replies")
+  eventId     String?
+  event       NarrativeEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  subjectPlayerId String?
+  subjectPlayer   Player? @relation(fields: [subjectPlayerId], references: [id], onDelete: SetNull)
+  // -1.0 (furious) .. 1.0 (ecstatic)
+  sentiment   Float
+  likes       Int
+  reposts     Int
+  hidden      Boolean  @default(false)
+  generator   String   @default("deterministic")
+  dedupeKey   String
+  createdAt   DateTime @default(now())
+
+  hashtags    PostHashtag[]
+
+  @@unique([franchiseId, dedupeKey])
+  @@index([franchiseId, hidden, date])
+}
+
+model PostHashtag {
+  postId String
+  post   SocialPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    String
+
+  @@id([postId, tag])
+  @@index([tag])
+}
+
+// ---------------------------------------------------------------------------
+// Front office
+// ---------------------------------------------------------------------------
+
+model Transaction {
+  id              String  @id @default(cuid())
+  franchiseId     String
+  franchise       Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId        String?
+  date            String
+  // TRADE | SIGNING | EXTENSION | RELEASE | CALL_UP | OPTION | RETIREMENT
+  type            String
+  counterpartyTeamId String?
+  counterpartyTeam   Team?  @relation(fields: [counterpartyTeamId], references: [id], onDelete: SetNull)
+  summary         String
+  notes           String?
+  // Contract details for signings and extensions (thousands per year).
+  contractYears   Int?
+  contractSalary  Int?
+  createdAt       DateTime @default(now())
+
+  assets          TransactionAsset[]
+  resolvedRumors  TradeRumor[]
+}
+
+model TransactionAsset {
+  id            String  @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  // ACQUIRED | SENT
+  direction     String
+  playerId      String?
+  player        Player? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  // Name as entered (kept even if the player row is later removed).
+  label         String
+  isProspect    Boolean @default(false)
+}
+
+// In-universe rumors. Always fiction; never a confirmed transaction.
+model TradeRumor {
+  id              String  @id @default(cuid())
+  franchiseId     String
+  franchise       Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId        String?
+  date            String
+  playerId        String?
+  player          Player? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  // Description when the subject is not on the roster ("a veteran left-handed reliever").
+  subjectLabel    String
+  // SHOPPING (our player could be moved) | TARGET (we are linked to a target)
+  direction       String
+  // JSON array of team ids linked to the rumor.
+  linkedTeamIds   String  @default("[]")
+  credibility     Int
+  sourceJournalistId String?
+  sourceJournalist   Journalist? @relation(fields: [sourceJournalistId], references: [id], onDelete: SetNull)
+  motivation      String
+  // RUMOR | HEATING_UP | COOLING | DEAD | COMPLETED | STAYED
+  status          String  @default("RUMOR")
+  // JSON array of {date, text, status}.
+  updates         String  @default("[]")
+  resolvedDate    String?
+  resolvedTransactionId String?
+  resolvedTransaction   Transaction? @relation(fields: [resolvedTransactionId], references: [id], onDelete: SetNull)
+  dedupeKey       String
+  createdAt       DateTime @default(now())
+
+  @@unique([franchiseId, dedupeKey])
+}
+
+model Injury {
+  id                 String  @id @default(cuid())
+  franchiseId        String
+  franchise          Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  playerId           String
+  player             Player  @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  seasonId           String?
+  gameId             String?
+  game               Game?   @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  date               String
+  description        String
+  // DAY_TO_DAY | IL_10 | IL_15 | IL_60 | SEASON_ENDING
+  severity           String
+  expectedDays       Int?
+  expectedReturnDate String?
+  actualReturnDate   String?
+  // ACTIVE | RETURNED
+  status             String  @default("ACTIVE")
+  notes              String?
+  createdAt          DateTime @default(now())
+
+  @@index([franchiseId, status])
+}
+
+model CalendarEvent {
+  id          String  @id @default(cuid())
+  franchiseId String
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  seasonId    String?
+  date        String
+  // CUSTOM | CLINCHED_PLAYOFFS | CLINCHED_DIVISION | CLINCHED_BYE | ELIMINATED | ALL_STAR_BREAK | NOTE
+  type        String
+  title       String
+  description String?
+  // USER | SYSTEM
+  source      String  @default("USER")
+  createdAt   DateTime @default(now())
+
+  @@index([franchiseId, date])
+}
+
+// ---------------------------------------------------------------------------
+// AI generation log and cache
+// ---------------------------------------------------------------------------
+
+model AiGeneration {
+  id          String   @id @default(cuid())
+  franchiseId String
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  // ARTICLE | SOCIAL | PRESS_INTERPRET | PRESS_REACTION | CONVERSATION | SUMMARY_EXTRACT | TEST
+  purpose     String
+  targetId    String?
+  // PENDING | RUNNING | DONE | FAILED | SKIPPED
+  status      String   @default("PENDING")
+  attempts    Int      @default(0)
+  provider    String?
+  model       String?
+  inputHash   String
+  // JSON prompt context (kept for debugging and for retries).
+  input       String
+  // JSON validated output.
+  output      String?
+  error       String?
+  inputTokens  Int?
+  outputTokens Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([franchiseId, status])
+  @@index([inputHash])
+}
