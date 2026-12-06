@@ -7,6 +7,7 @@
  */
 import { markHeadline } from "@/lib/domain/calendar";
 import type { ArcEvent } from "@/lib/engine/storylines/types";
+import { pressAnswers, rankPressAnswers } from "@/lib/engine/press/display";
 import type { ArticleDraft, WriterWorld } from "@/lib/engine/writer/types";
 import { MILESTONE_STAT_LABEL, type MilestoneStat } from "@/lib/stats/players";
 import { isWin, margin, regularSeason, sortGames, type GameRecord } from "@/lib/stats/types";
@@ -187,6 +188,7 @@ export function eventSituation(w: WriterWorld, e: ArcEvent): Situation | null {
   let kind: SituationKind | null = null;
   let mood = 0;
   let what = "";
+  let quote: string | null = null;
   switch (e.type) {
     case "WIN_STREAK":
       kind = "STREAK";
@@ -260,6 +262,20 @@ export function eventSituation(w: WriterWorld, e: ArcEvent): Situation | null {
       mood = 2;
       what = `The ${T} won the World Series`;
       break;
+    case "PRESS_CONFERENCE": {
+      const lead = rankPressAnswers(pressAnswers(e))[0];
+      if (!lead) return null;
+      kind = "PRESS";
+      mood = PRESS_MOOD[lead.tone] ?? 0;
+      what = `${w.managerName} spoke to reporters`;
+      quote = lead.answer;
+      break;
+    }
+    case "PRESS_SKIPPED":
+      kind = "PRESS";
+      mood = -0.5;
+      what = `${w.managerName} skipped the press conference`;
+      break;
     default:
       if (PLAYER_UP.has(e.type) && name) {
         kind = "PLAYER_UP";
@@ -288,9 +304,13 @@ export function eventSituation(w: WriterWorld, e: ArcEvent): Situation | null {
     opponentId: typeof f.opponentId === "string" ? f.opponentId : null,
     opponent: typeof f.opponentId === "string" ? oppShort(w, f.opponentId) : null,
     record: null,
+    quote,
     significance: e.significance,
   };
 }
+
+/** How a press answer's tone lands with fans, before each account's own read. */
+const PRESS_MOOD: Record<string, number> = { GUARANTEE: 1, CONFIDENT: 0.5, ACCOUNTABLE: 0.5, PRAISE: 0.5, EMOTIONAL: 0.5, HUMOROUS: 0.5, HONEST: 0.3, CALM: 0, DEFIANT: 0, CRITICAL: -0.5, DEFLECT: -0.5, EVASIVE: -0.7 };
 
 /** The author's teaser for an article. */
 export function articleSituation(a: Pick<ArticleDraft, "dedupeKey" | "date" | "headline" | "authorId" | "eventId" | "importance">): Situation {

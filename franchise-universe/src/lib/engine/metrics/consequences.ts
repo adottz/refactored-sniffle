@@ -46,7 +46,57 @@ function name(w: ConsequenceWorld, id: string | null): string {
   return (id && w.players.get(id)?.name) || "a player";
 }
 
+/**
+ * Events whose consequences were decided when they happened (a press answer,
+ * a conversation, a meeting, a random event) and stored on the event as
+ * display.effects. They're applied as stored, so the numbers the user saw at
+ * the time are the numbers that count.
+ */
+export const STORED_EFFECT_TYPES = new Set(["PRESS_CONFERENCE", "PRESS_SKIPPED", "CONVERSATION_RESOLVED", "MEETING_HELD", "RANDOM_EVENT", "PROMISE_MADE"]);
+
+const EFFECT_METRICS = new Set([
+  "OWNER_CONFIDENCE",
+  "FAN_SENTIMENT",
+  "MANAGER_REPUTATION",
+  "MEDIA_RELATIONS",
+  "PUBLIC_PRESSURE",
+  "CLUBHOUSE_CHEMISTRY",
+  "PLAYER_MORALE",
+  "PLAYER_TRUST",
+  "PLAYER_CONFIDENCE",
+  "PLAYER_FAN_APPROVAL",
+  "RELATIONSHIP",
+]);
+
+/** Reads stored effects, dropping anything malformed (a stored effect is data, never trusted blindly). */
+export function storedEffects(display: Record<string, unknown>): MetricChangeDraft[] {
+  const raw = display.effects;
+  if (!Array.isArray(raw)) return [];
+  const out: MetricChangeDraft[] = [];
+  const slots = new Set<string>();
+  for (const r of raw.slice(0, 24)) {
+    if (!r || typeof r !== "object") continue;
+    const x = r as Record<string, unknown>;
+    const slot = typeof x.slot === "string" && x.slot.length <= 80 ? x.slot : null;
+    const metric = typeof x.metric === "string" && EFFECT_METRICS.has(x.metric) ? x.metric : null;
+    const delta = typeof x.delta === "number" && Number.isFinite(x.delta) ? Math.max(-30, Math.min(30, x.delta)) : null;
+    const reason = typeof x.reason === "string" && x.reason.trim() ? x.reason.slice(0, 200) : null;
+    if (!slot || !metric || delta == null || !reason || slots.has(slot)) continue;
+    const half = x.halfLifeDays == null ? null : typeof x.halfLifeDays === "number" && x.halfLifeDays > 0 ? Math.round(Math.min(x.halfLifeDays, 365)) : undefined;
+    if (half === undefined) continue;
+    const playerId = typeof x.playerId === "string" ? x.playerId : null;
+    const otherPlayerId = typeof x.otherPlayerId === "string" ? x.otherPlayerId : null;
+    if (metric.startsWith("PLAYER_") && !playerId) continue;
+    if (metric === "RELATIONSHIP" && (!playerId || !otherPlayerId)) continue;
+    if (!metric.startsWith("PLAYER_") && metric !== "RELATIONSHIP" && (playerId || otherPlayerId)) continue;
+    slots.add(slot);
+    out.push({ slot, metric, delta: Math.round(delta * 10) / 10, reason, halfLifeDays: half, playerId, otherPlayerId, teamId: null });
+  }
+  return out;
+}
+
 export function eventConsequences(e: ConsequenceEvent, w: ConsequenceWorld): MetricChangeDraft[] {
+  if (STORED_EFFECT_TYPES.has(e.type)) return storedEffects(e.display);
   const out: MetricChangeDraft[] = [];
   const pid = typeof e.facts.playerId === "string" ? e.facts.playerId : (e.playerIds[0] ?? null);
   const add = (slot: string, metric: string, delta: number, reason: string, halfLifeDays: number | null, playerId: string | null = null, otherPlayerId: string | null = null) => {

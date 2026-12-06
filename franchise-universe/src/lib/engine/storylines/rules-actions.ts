@@ -7,6 +7,8 @@ import { ROLES, severityPhrase, type InjurySeverity, type Role } from "@/lib/dom
 import { INJURY_IMPORTANCE } from "@/lib/engine/events/actions";
 import { formatMonthDay, isIsoDate } from "@/lib/util/dates";
 import { joinNames } from "@/lib/util/format";
+import { verbatim } from "@/lib/util/grammar";
+import { pressAnswers } from "@/lib/engine/press/display";
 import type { ArcBook } from "./book";
 import { apNumber, num, pick, playerText, rngFor, str, userText } from "./text";
 import type { ArcEvent } from "./types";
@@ -492,6 +494,8 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
       if (e.type === "RUMOR_RESOLVED") return book.resolve(e, key, { title: str(d, "statusLabel", "Rumor resolved"), body: str(d, "text", "The rumor has run its course."), direction: str(d, "statusLabel", "Resolved") });
       return book.develop(e, key, { kind: f.status === "HEATING_UP" ? "ESCALATED" : "UPDATE", title: str(d, "statusLabel", "Rumor update"), body: str(d, "text", "There's movement on the rumor."), status: f.status === "HEATING_UP" ? "ESCALATING" : "ACTIVE" });
     }
+    case "PRESS_CONFERENCE":
+      return pressDevelopments(book, e);
     case "TRADE_DEADLINE_PASSED": {
       let touched = false;
       for (const a of book.openArcs((x) => x.type === "TRADE_RUMORS")) {
@@ -501,4 +505,49 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
     }
   }
   return false;
+}
+
+const PRESS_CLAIM_DEV: Record<string, { title: string; escalate?: boolean; intro: (name: string) => string }> = {
+  PUBLIC_CRITICISM: { title: "Called out in public", escalate: true, intro: (n) => `Asked about ${n}, the manager didn't hold back:` },
+  PUBLIC_PRAISE: { title: "Public backing", intro: (n) => `The manager went out of the way to praise ${n}:` },
+  ROLE_ASSURANCE: { title: "A vote of confidence", intro: (n) => `The manager publicly backed ${n}:` },
+  MORE_PLAYING_TIME: { title: "More chances promised", intro: (n) => `The manager said publicly that ${n} will get more chances:` },
+  NO_TRADE: { title: "\"Not going anywhere\"", intro: (n) => `The manager shut down the talk around ${n}:` },
+  DISMISS_RUMOR: { title: "Rumors dismissed", intro: (n) => `The manager dismissed the reports about ${n}:` },
+  CONFIRM_INTEREST: { title: "No denial", escalate: true, intro: (n) => `Asked about ${n}, the manager didn't deny the interest:` },
+  INJURY_OPTIMISM: { title: "An encouraging word", intro: (n) => `The manager sounded upbeat about ${n}:` },
+};
+
+/**
+ * A press answer about a player becomes a development in that player's open
+ * storyline (the one the question came from, else the most important open
+ * one), quoting the answer exactly. One development per storyline.
+ */
+function pressDevelopments(book: ArcBook, e: ArcEvent): boolean {
+  const touchedArcs = new Set<string>();
+  let touched = false;
+  for (const a of pressAnswers(e)) {
+    const pid = a.subjectPlayerId;
+    if (!pid || !a.answer) continue;
+    const named = a.storylineKey && book.isOpen(a.storylineKey) ? book.get(a.storylineKey) : undefined;
+    const arc =
+      named && named.playerIds.includes(pid) && !touchedArcs.has(named.arcKey)
+        ? named
+        : book.openArcs((x) => x.playerIds.includes(pid) && !touchedArcs.has(x.arcKey) && x.type !== "PROMISE").sort((x, y) => y.importance - x.importance)[0];
+    if (!arc) continue;
+    const p = playerText(book.ctx, pid);
+    const claim = a.claims.find((c) => PRESS_CLAIM_DEV[c.claim] && (c.playerId == null || c.playerId === pid))?.claim;
+    const spec = claim ? PRESS_CLAIM_DEV[claim] : null;
+    const did = book.develop(e, arc.arcKey, {
+      kind: "UPDATE",
+      title: spec?.title ?? "Asked at the podium",
+      body: `${spec ? spec.intro(p.name) : `Asked about ${p.name}, the manager said:`} "${verbatim(a.answer)}"`,
+      status: spec?.escalate ? "ESCALATING" : undefined,
+    });
+    if (did) {
+      touchedArcs.add(arc.arcKey);
+      touched = true;
+    }
+  }
+  return touched;
 }

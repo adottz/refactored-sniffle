@@ -527,3 +527,14 @@ export type MilestoneInput = z.input<typeof MilestoneInputSchema>;
 /** Restarting the active season: the clock goes back to this date (default: where tracking began). */
 export const RestartSeasonSchema = z.object({ date: isoDate.nullable().optional(), confirm: z.literal("RESTART") });
 export type RestartSeasonInput = z.input<typeof RestartSeasonSchema>;
+
+/**
+ * A press answer: one of the prepared answers, or the manager's own words.
+ * Own words are stored and quoted exactly as typed (only the surrounding
+ * whitespace is trimmed).
+ */
+export const PressAnswerSchema = z.union([
+  z.object({ optionId: z.string().min(1).max(4) }),
+  z.object({ text: z.string().trim().min(2, "Type an answer, or pick one of the prepared answers.").max(1200, "Keep it under 1,200 characters.") }),
+]);
+export type PressAnswerInput = z.input<typeof PressAnswerSchema>;

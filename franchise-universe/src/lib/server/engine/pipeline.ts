@@ -19,7 +19,6 @@
  * Running it twice in a row changes nothing the second time.
  */
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
-import { OWNER_EXPECTATIONS, type NarrativeDifficulty, type OwnerExpectation } from "@/lib/domain/enums";
 import { detectAll } from "@/lib/engine/events";
 import { reconcileEvents } from "@/lib/engine/events/reconcile";
 import { DERIVED_SYSTEM_TYPES, detectSystemEvents } from "@/lib/engine/events/system";
@@ -39,6 +38,7 @@ import type { ArticleDraft, WriterWorld } from "@/lib/engine/writer/types";
 import { isWin, regularSeason, sortGames, type GameRecord } from "@/lib/stats/types";
 import { addDays, diffDays, maxDate } from "@/lib/util/dates";
 import { parseJson } from "@/lib/util/format";
+import { buildOrgInput, hotSeatDates, loadMetricChanges } from "../metrics/read";
 import { loadSeasonSnapshot, type SeasonSnapshot } from "../snapshot";
 import { decodePayload, encodePayload, invalidateEvent, reactivateEvent, restoreArticles, retractArticles, toArcEvent } from "./events";
 import { polishText, stripVerbatim } from "@/lib/util/grammar";
@@ -116,15 +116,9 @@ function seasonAsOf(snap: SeasonSnapshot): string {
   return last ? maxDate(franchise.currentDate, last) : franchise.currentDate;
 }
 
-async function loadChanges(tx: Tx, franchiseId: string): Promise<MetricChangeLite[]> {
-  const rows = await tx.metricChange.findMany({ where: { franchiseId, voided: false } });
-  return rows.map((c) => ({ id: c.id, date: c.date, metric: c.metric, playerId: c.playerId, otherPlayerId: c.otherPlayerId, teamId: c.teamId, delta: c.delta, halfLifeDays: c.halfLifeDays, voided: c.voided, reason: c.reason, source: c.source }));
-}
-
 async function runInTransaction(tx: Tx, franchiseId: string, opts: { seasonId?: string }): Promise<EngineSummary> {
   const snap = await loadSeasonSnapshot(tx, franchiseId, opts.seasonId);
   const { franchise, settings, season, userTeam, games, input } = snap;
-  const fo = franchise.frontOffice;
   const asOf = seasonAsOf(snap);
   const completed = season.status === "COMPLETED";
   const summary: EngineSummary = {
@@ -148,31 +142,11 @@ async function runInTransaction(tx: Tx, franchiseId: string, opts: { seasonId?: 
   summary.metricChanges += await applyConsequences(tx, franchiseId, storedNarrative, consequences);
 
   // ------------------------------------------------------------- metrics in
-  const orgInput: OrgInput = {
-    games,
-    prior: snap.prior,
-    designation: input.designation,
-    ownerExpectation: (franchise.ownerExpectation in OWNER_EXPECTATIONS ? franchise.ownerExpectation : "WINNING_RECORD") as OwnerExpectation,
-    ownerStyle: fo?.ownerStyle ?? "PATIENT",
-    difficulty: franchise.narrativeDifficulty as NarrativeDifficulty,
-    base: {
-      ownerConfidence: fo?.baseOwnerConfidence ?? 60,
-      fanSentiment: fo?.baseFanSentiment ?? 55,
-      managerReputation: fo?.baseManagerReputation ?? 50,
-      mediaRelations: fo?.baseMediaRelations ?? 50,
-    },
-    changes: await loadChanges(tx, franchiseId),
-  };
+  const orgInput: OrgInput = buildOrgInput(snap, await loadMetricChanges(tx, franchiseId));
 
   // ------------------------------------------------------------- detection
   const detected = detectAll(input);
-  const hotSeatDates = Array.from(
-    new Set([
-      ...games.filter((g) => g.date <= asOf).map((g) => g.date),
-      ...orgInput.changes.filter((c) => c.metric === "OWNER_CONFIDENCE" && !c.playerId && c.date >= season.startDate && c.date <= asOf).map((c) => c.date),
-    ]),
-  ).sort();
-  const hotSeat = hotSeatTimeline(orgInput, hotSeatDates);
+  const hotSeat = hotSeatTimeline(orgInput, hotSeatDates(snap, orgInput.changes, asOf));
 
   const transactions = await tx.transaction.findMany({ where: { franchiseId, seasonId: season.id }, include: { assets: true }, orderBy: { date: "asc" } });
   const lastSeasonRow = await tx.season.findFirst({ where: { franchiseId, year: season.year - 1 } });
@@ -478,7 +452,7 @@ async function runInTransaction(tx: Tx, franchiseId: string, opts: { seasonId?: 
     freshEvents,
     newArticles: newArticles.map((a) => a.draft),
     eventIds: new Set(eventById.keys()),
-    orgInput: { ...orgInput, changes: await loadChanges(tx, franchiseId) },
+    orgInput: { ...orgInput, changes: await loadMetricChanges(tx, franchiseId) },
     asOf,
   });
 

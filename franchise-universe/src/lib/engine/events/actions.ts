@@ -23,7 +23,8 @@ export const ACTION_EVENT_TYPES = {
   CONVERSATION_RESOLVED: "Clubhouse conversation",
   MEETING_HELD: "Front office meeting",
   PROMISE_MADE: "Promise made",
-  PRESS_STATEMENT: "Press conference statement",
+  PRESS_CONFERENCE: "Press conference",
+  PRESS_SKIPPED: "Press conference skipped",
 } as const;
 
 export const SYSTEM_EVENT_TYPES = {

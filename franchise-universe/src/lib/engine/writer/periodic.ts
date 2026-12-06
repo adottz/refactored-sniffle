@@ -1,7 +1,7 @@
 /**
  * Recurring coverage: the weekly report, power rankings (only when every
- * club's record is known, with the source labeled), press conference
- * coverage (the manager is quoted only verbatim), and the season retrospective.
+ * club's record is known, with the source labeled) and the season
+ * retrospective. Press conferences are covered from their event (actions.ts).
  *
  * Periodic pieces are derived from data that can change when a game is
  * corrected, so their dedupe key carries a hash of the facts after a "#".
@@ -17,7 +17,7 @@ import { canonicalJson, stableHash } from "@/lib/util/rng";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts, sentence } from "./compose";
 import { divisionContext, joinList, oppShort, pName, quoted, recordText, streakPhrase } from "./phrases";
-import type { ArcEvent, ArticleDraft, StatementInfo, WriterWorld } from "./types";
+import type { ArcEvent, ArticleDraft, WriterWorld } from "./types";
 import { signOff } from "./voice";
 
 function hashOf(value: unknown): string {
@@ -312,159 +312,6 @@ export function writePowerRankings(w: WriterWorld, input: RankingsInput): Articl
     basisNotes: notes,
     facts: { ...facts, myRank, prevRank },
   };
-}
-
-// ------------------------------------------------------------------ press coverage
-
-export interface PressAnswer {
-  questionId: string;
-  journalistId: string | null;
-  topic: string;
-  question: string;
-  /** Verbatim answer text as given by the user (or the prewritten option chosen). */
-  answer: string;
-  tone: string;
-  subjectPlayerId: string | null;
-  challenge: StatementInfo | null;
-}
-
-export interface PressInput {
-  pressId: string;
-  date: string;
-  kind: string;
-  title: string;
-  answers: PressAnswer[];
-  skipped: boolean;
-}
-
-const TONE_RANK: Record<string, number> = { DEFIANT: 6, CONFRONTATIONAL: 6, GUARANTEE: 6, EMOTIONAL: 5, CRITICAL: 5, CONFIDENT: 4, ACCOUNTABLE: 3, HUMOROUS: 3, PRAISE: 3, HONEST: 2, DEFLECT: 2, CALM: 1, EVASIVE: 2 };
-
-export function writePressCoverage(w: WriterWorld, input: PressInput): ArticleDraft | null {
-  const c = new Composer(["press", w.seed, input.pressId], recentParts(w.recentTemplateKeys));
-  const { outlet, author } = chooseAuthor(w, "PRESS", c.rng);
-  const M = w.managerName;
-  const T = w.team.short;
-  if (input.skipped || !input.answers.length) {
-    return {
-      dedupeKey: `press:${input.pressId}:skipped`,
-      date: input.date,
-      type: "PRESS",
-      headline: c.choose("press.skip", [["a", `${M} Skips the Podium`], ["b", `No Comment: ${M} Doesn't Meet With Reporters`]]),
-      subheadline: input.title,
-      body: paragraphs(`${M} did not take questions from reporters (${input.title.toLowerCase()}).`, "Reporters noticed. They usually do."),
-      isBreaking: false,
-      importance: 1,
-      outletId: outlet?.id ?? null,
-      authorId: author?.id ?? null,
-      eventId: null,
-      storylineKey: null,
-      gameId: null,
-      templateKey: c.templateKey("press.skip"),
-      playerIds: [],
-      contentBasis: "NARRATIVE",
-      basisNotes: [],
-      facts: { pressId: input.pressId, skipped: true },
-    };
-  }
-  const ranked = input.answers.slice().sort((a, b) => (TONE_RANK[b.tone] ?? 1) - (TONE_RANK[a.tone] ?? 1) || (b.challenge ? 1 : 0) - (a.challenge ? 1 : 0));
-  const lead = ranked[0];
-  const firstSentence = (text: string) => {
-    const m = text.match(/^(.{20,160}?[.!?])(\s|$)/);
-    return (m ? m[1] : text.slice(0, 160)).trim();
-  };
-  const leadQuote = firstSentence(lead.answer);
-  const headline = c.choose(`press.hl.${lead.tone}`, [
-    ["a", `${M}: "${leadQuote.length <= 70 ? leadQuote.replace(/[.]$/, "") : leadQuote.slice(0, 67).replace(/\s+\S*$/, "") + "..."}"`],
-    ["b", `${M} Addresses ${topicLabel(lead.topic, w, lead.subjectPlayerId)}`],
-  ]);
-  const paras: string[] = [];
-  paras.push(`${M} met with reporters${input.kind === "POSTGAME" ? " after the game" : ""} and was asked ${topicPhrase(lead.topic, w, lead.subjectPlayerId)}.`);
-  paras.push(`"${lead.answer.trim()}"`);
-  for (const a of ranked.slice(1, 4)) {
-    const q = a.challenge
-      ? `Pressed on an earlier statement ("${a.challenge.text.trim()}", ${formatShort(a.challenge.date)}), ${M} said:`
-      : `Asked ${topicPhrase(a.topic, w, a.subjectPlayerId)}, ${M} said:`;
-    paras.push(`${q} "${a.answer.trim()}"`);
-  }
-  const tones = new Set(input.answers.map((a) => a.tone));
-  const read =
-    tones.has("DEFIANT") || tones.has("CONFRONTATIONAL")
-      ? c.choose("press.read.defiant", [["a", `It was a combative session. ${M} wasn't in the mood to concede much.`], ["b", "The tone in the room was tense."]])
-      : tones.has("ACCOUNTABLE")
-        ? c.choose("press.read.acc", [["a", `${M} took responsibility, which plays well in a room like that.`], ["b", "Accountability was the theme."]])
-        : tones.has("DEFLECT") || tones.has("EVASIVE")
-          ? c.choose("press.read.deflect", [["a", `${M} gave reporters little to work with.`], ["b", "Plenty of questions; not many answers."]])
-          : tones.has("HUMOROUS")
-            ? c.choose("press.read.fun", [["a", `${M} kept it light.`]])
-            : null;
-  if (read) paras.push(read);
-  const kicker = signOff(c, author, { mood: 0 });
-  return {
-    dedupeKey: `press:${input.pressId}`,
-    date: input.date,
-    type: "PRESS",
-    headline,
-    subheadline: input.title,
-    body: paragraphs(...paras, kicker),
-    isBreaking: false,
-    importance: lead.tone === "GUARANTEE" || lead.challenge ? 3 : 2,
-    outletId: outlet?.id ?? null,
-    authorId: author?.id ?? null,
-    eventId: null,
-    storylineKey: null,
-    gameId: null,
-    templateKey: c.templateKey("press"),
-    playerIds: Array.from(new Set(input.answers.map((a) => a.subjectPlayerId).filter((x): x is string => Boolean(x)))),
-    contentBasis: "NARRATIVE",
-    basisNotes: ["Quotes are your own words from the press conference"],
-    facts: { pressId: input.pressId, answers: input.answers.map((a) => ({ topic: a.topic, question: a.question, answer: a.answer, tone: a.tone })) },
-  };
-}
-
-function topicPhrase(topic: string, w: WriterWorld, subject: string | null): string {
-  const who = subject ? pName(w, subject) : null;
-  switch (topic) {
-    case "STREAK":
-      return "about the streak";
-    case "SLUMP":
-      return who ? `about ${who}'s slump` : "about the team's struggles";
-    case "PLAYER":
-    case "PLAYER_PERFORMANCE":
-      return who ? `about ${who}` : "about a player";
-    case "LINEUP":
-    case "ROLE":
-      return who ? `about ${who}'s role` : "about lineup decisions";
-    case "TRADE":
-    case "DEADLINE":
-      return "about the trade market";
-    case "INJURY":
-      return who ? `about ${who}'s injury` : "about injuries";
-    case "RIVALRY":
-      return "about the rivalry";
-    case "EXPECTATIONS":
-      return "about expectations";
-    case "JOB_SECURITY":
-      return "about job security";
-    case "BULLPEN":
-      return "about the bullpen";
-    case "RACE":
-      return "about the race";
-    case "CONTRADICTION":
-      return "about something said earlier";
-    case "GAME":
-      return "about the game";
-    default:
-      return "about the club";
-  }
-}
-
-function topicLabel(topic: string, w: WriterWorld, subject: string | null): string {
-  const phrase = topicPhrase(topic, w, subject).replace(/^about /, "");
-  return phrase
-    .split(" ")
-    .map((x) => (["the", "a", "of", "about"].includes(x) ? x : x[0].toUpperCase() + x.slice(1)))
-    .join(" ")
-    .replace(/^./, (x) => x.toUpperCase());
 }
 
 // ------------------------------------------------------------------ season review

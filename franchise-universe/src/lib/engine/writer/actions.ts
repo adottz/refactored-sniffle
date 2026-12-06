@@ -12,6 +12,7 @@ import { polishText, verbatim } from "@/lib/util/grammar";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts } from "./compose";
 import { joinList, oppFull, oppShort, pDescribed, pLast, pName } from "./phrases";
+import { pressAnswers, rankPressAnswers } from "@/lib/engine/press/display";
 import type { ArcEvent, ArticleDraft, JournalistInfo, WriterWorld } from "./types";
 import { actionAngleLine, signOff, type ActionAngle, type Mood } from "./voice";
 
@@ -631,6 +632,141 @@ function designationHeadline(w: WriterWorld): string {
   }
 }
 
+// ------------------------------------------------------------------ press
+
+const LOUD_TONES = new Set(["GUARANTEE", "DEFIANT", "CRITICAL", "EMOTIONAL"]);
+const LOUD_CLAIMS = new Set(["PUBLIC_CRITICISM", "BLAME_PLAYERS", "GUARANTEE_WIN", "GUARANTEE_PLAYOFFS", "SELL_AT_DEADLINE", "CONFIRM_INTEREST", "NO_TRADE", "CHANGES_COMING"]);
+
+export function pressTopicPhrase(topic: string, w: WriterWorld, subject: string | null): string {
+  const who = subject && w.players.has(subject) ? pName(w, subject) : null;
+  switch (topic) {
+    case "GAME":
+      return "about the game";
+    case "STREAK":
+      return "about the streak";
+    case "PLAYER_PERFORMANCE":
+      return who ? `about ${who}'s hot stretch` : "about a player on a roll";
+    case "SLUMP":
+      return who ? `about ${who}'s struggles` : "about the club's struggles";
+    case "BULLPEN":
+      return who ? `about ${who} and the bullpen` : "about the bullpen";
+    case "INJURY":
+      return who ? `about ${who}'s injury` : "about injuries";
+    case "TRADE":
+      return "about the trade";
+    case "RUMOR":
+      return who ? `about the trade talk around ${who}` : "about trade rumors";
+    case "DEADLINE":
+      return "about the trade deadline";
+    case "ROLE":
+      return who ? `about ${who}'s role` : "about lineup decisions";
+    case "ROOKIE":
+      return who ? `about ${who}` : "about the young players";
+    case "JOB_SECURITY":
+      return "about job security";
+    case "EXPECTATIONS":
+      return "about expectations";
+    case "RIVALRY":
+      return "about the rivalry";
+    case "CONTRADICTION":
+      return "about something said earlier";
+    case "RACE":
+      return "about the race";
+    case "SEASON_OUTLOOK":
+      return "about the season ahead";
+    case "SEASON_REVIEW":
+      return "about the season";
+    case "MILESTONE":
+      return who ? `about ${who}'s milestone` : "about a milestone";
+    default:
+      return "about the club";
+  }
+}
+
+function pressTopicTitle(topic: string, w: WriterWorld, subject: string | null): string {
+  const phrase = pressTopicPhrase(topic, w, subject).replace(/^about /, "");
+  // Title case for the generated words only (names keep their own spelling);
+  // the phrase follows a verb, so small words stay lowercase ("Addresses the Streak").
+  return phrase
+    .split(" ")
+    .map((x) => (["the", "a", "of", "and", "around", "on"].includes(x) ? x : x.charAt(0).toUpperCase() + x.slice(1)))
+    .join(" ");
+}
+
+/** The first full sentence of an answer, if it's short enough for a headline (never cut mid-sentence). */
+function headlineQuote(answer: string): string | null {
+  const m = answer.match(/^(.{8,90}?[.!?])(\s|$)/);
+  const first = (m ? m[1] : answer).trim();
+  if (first.length > 70) return null;
+  return first.replace(/\.$/, "");
+}
+
+const pressConference: Builder = (w, e, c) => {
+  const M = w.managerName;
+  const title = d(e, "title") ?? "Press conference";
+  if (e.type === "PRESS_SKIPPED") {
+    const challenged = e.display.challenged === true;
+    if (w.mediaIntensity < 30 && !challenged) return [];
+    return [
+      {
+        type: "PRESS",
+        headline: c.choose("press.skip", [["a", `${M} Skips the Podium`], ["b", `No Comment: ${M} Doesn't Meet With Reporters`]]),
+        sub: title,
+        paras: [
+          `${M} did not take questions from reporters (${title.charAt(0).toLowerCase()}${title.slice(1)}).`,
+          challenged ? "Reporters had planned to ask about an earlier statement. Those questions will keep." : "Reporters noticed. They usually do.",
+        ],
+        importance: challenged ? 2 : 1,
+        noKicker: true,
+      },
+    ];
+  }
+  const answers = pressAnswers(e);
+  if (!answers.length) return [];
+  const claims = answers.flatMap((a) => a.claims.map((x) => x.claim));
+  const ranked = rankPressAnswers(answers);
+  const lead = ranked[0];
+  const newsworthy = w.mediaIntensity >= 40 || answers.some((a) => LOUD_TONES.has(a.tone) || a.challenge) || claims.some((x) => LOUD_CLAIMS.has(x));
+  if (!newsworthy) return [];
+  const quote = headlineQuote(lead.answer);
+  const headline = c.choose(`press.hl.${lead.tone}`, [quote ? ["a", `${M}: "${verbatim(quote)}"`] : null, ["b", `${M} Addresses ${pressTopicTitle(lead.topic, w, lead.subjectPlayerId)}`]]);
+  const paras: string[] = [];
+  const postgame = s(e, "kind") === "POSTGAME" || s(e, "kind") === "POSTSEASON";
+  paras.push(
+    lead.challenge
+      ? `${M} met with reporters${postgame ? " after the game" : ""} and was pressed on an earlier statement ("${verbatim(lead.challenge.text)}", ${formatLong(lead.challenge.date)}).`
+      : `${M} met with reporters${postgame ? " after the game" : ""} and was asked ${pressTopicPhrase(lead.topic, w, lead.subjectPlayerId)}.`,
+  );
+  paras.push(`"${verbatim(lead.answer)}"`);
+  for (const a of ranked.slice(1, 4)) {
+    const intro = a.challenge ? `Pressed on an earlier statement ("${verbatim(a.challenge.text)}", ${formatLong(a.challenge.date)}), ${M} said:` : `Asked ${pressTopicPhrase(a.topic, w, a.subjectPlayerId)}, ${M} said:`;
+    paras.push(`${intro} "${verbatim(a.answer)}"`);
+  }
+  const tones = new Set(answers.map((a) => a.tone));
+  const read = tones.has("DEFIANT")
+    ? c.choose("press.read.defiant", [["a", `It was a combative session. ${M} wasn't in the mood to concede much.`], ["b", "The tone in the room was tense."]])
+    : tones.has("ACCOUNTABLE")
+      ? c.choose("press.read.acc", [["a", `${M} took responsibility, which plays well in a room like that.`], ["b", "Accountability was the theme."]])
+      : tones.has("DEFLECT") || tones.has("EVASIVE")
+        ? c.choose("press.read.deflect", [["a", `${M} gave reporters little to work with.`], ["b", "Plenty of questions; not many answers."]])
+        : tones.has("HUMOROUS")
+          ? c.choose("press.read.fun", [["a", `${M} kept it light.`], ["b", "There were a few laughs in the room."]])
+          : null;
+  if (read) paras.push(read);
+  return [
+    {
+      type: "PRESS",
+      headline,
+      sub: title,
+      paras,
+      players: Array.from(new Set(answers.map((a) => a.subjectPlayerId).filter((x): x is string => Boolean(x && w.players.has(x))))),
+      importance: lead.tone === "GUARANTEE" || answers.some((a) => a.challenge) ? 3 : 2,
+      notes: ["Quotes are your own words from the press conference"],
+      noKicker: true,
+    },
+  ];
+};
+
 const BUILDERS: Record<string, Builder> = {
   INJURY_REPORTED: injuryReported,
   INJURY_UPDATED: injuryUpdated,
@@ -656,6 +792,8 @@ const BUILDERS: Record<string, Builder> = {
   STATEMENT_CONTRADICTED: contradicted,
   TRADE_DEADLINE_PASSED: deadlinePassed,
   SEASON_OPENED: seasonOpened,
+  PRESS_CONFERENCE: pressConference,
+  PRESS_SKIPPED: pressConference,
 };
 
 export function hasActionCoverage(type: string): boolean {
