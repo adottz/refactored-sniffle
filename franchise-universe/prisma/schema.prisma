@@ -824,7 +824,7 @@ model Article {
   // Which template family or model wrote it.
   generator      String   @default("deterministic")
   templateKey    String?
-  // NONE | PENDING | DONE | FAILED
+  // NONE | PENDING | DONE | FAILED | REVERTED (the user put the original text back)
   aiStatus       String   @default("NONE")
   retracted      Boolean  @default(false)
   correctionNote String?

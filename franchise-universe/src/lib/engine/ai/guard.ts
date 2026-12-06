@@ -5,9 +5,13 @@
  *  - a number that appears nowhere in the source facts or the draft;
  *  - a capitalized name or word that isn't in the draft, the facts or the
  *    universe's known names (catches invented people, places and teams);
+ *  - a first name and a last name put together that belong to two different
+ *    people (each word is known, the person isn't);
  *  - a quotation that isn't verbatim from the source (catches invented quotes);
  *  - attribution verbs ("said", "told") the draft never used (catches
  *    paraphrased quotes);
+ *  - gendered pronouns the draft never used (nobody's pronouns are known,
+ *    so the universe refers to people by name, role or "they");
  *  - a length far outside the draft's.
  */
 
@@ -67,6 +71,12 @@ const STARTERS = new Set(
 );
 
 const ATTRIBUTION = /\b(said|says|told|tells|added|adds|explained|explains|admitted|admits|insisted|insists|according to|stated|states|remarked)\b/i;
+const GENDERED = /\b(he|she|him|his|her|hers|himself|herself)\b/i;
+
+/** The text outside quotation marks (quoted words are checked separately, as quotes). */
+function outsideQuotes(text: string): string {
+  return text.replace(/["“][^"”]*["”]/g, " ");
+}
 
 function collectStrings(value: unknown, out: string[]) {
   if (value == null) return;
@@ -119,6 +129,44 @@ function allowedWords(src: GuardSource): Set<string> {
   return set;
 }
 
+/**
+ * "First Last" pairs that name nobody: the first word is someone's first name,
+ * the second is someone's last name, but no known name, draft or fact has the
+ * two together (a rewrite that mixed up two real people).
+ */
+function mixedUpNames(output: string, src: GuardSource): string[] {
+  const firsts = new Set<string>();
+  const lasts = new Set<string>();
+  const pairs = new Set<string>();
+  const addPairs = (text: string) => {
+    const ws = words(text).map((w) => w.toLowerCase().replace(/'s$/, ""));
+    for (let i = 0; i + 1 < ws.length; i++) pairs.add(`${ws[i]} ${ws[i + 1]}`);
+  };
+  // Ordinary words that start or end a name ("The Fenway Ledger", "Big Mike")
+  // don't count: "The Sox" is not two people mixed up.
+  const ordinary = (w: string) => STARTERS.has(w) || COMMON_PROPER.has(w);
+  for (const name of src.knownNames) {
+    const ws = words(name).map((w) => w.toLowerCase());
+    if (ws.length >= 2) {
+      if (!ordinary(ws[0])) firsts.add(ws[0]);
+      if (!ordinary(ws[ws.length - 1])) lasts.add(ws[ws.length - 1]);
+    }
+    addPairs(name);
+  }
+  const strings: string[] = [src.draft, ...(src.quotable ?? [])];
+  collectStrings(src.facts, strings);
+  for (const t of strings) addPairs(t);
+  const out = new Set<string>();
+  // Overlapping pairs of capitalized words on the same line ("Sox Leah Brennan"
+  // checks "Sox Leah" and "Leah Brennan").
+  for (const m of output.matchAll(/\b([A-Z][A-Za-z']*)[ \u00A0]+(?=([A-Z][A-Za-z']*)\b)/g)) {
+    const a = m[1].toLowerCase();
+    const b = m[2].toLowerCase().replace(/'s$/, "");
+    if (firsts.has(a) && lasts.has(b) && !pairs.has(`${a} ${b}`)) out.add(`${m[1]} ${m[2].replace(/'s$/, "")}`);
+  }
+  return Array.from(out);
+}
+
 /** Capitalized words that aren't at the start of a sentence, quote or line. */
 export function properWords(text: string): string[] {
   const out: string[] = [];
@@ -161,12 +209,15 @@ export function guardText(output: string, src: GuardSource): GuardResult {
     if (!known.has(w.toLowerCase()) && !STARTERS.has(w.toLowerCase())) unknown.add(w);
   }
   if (unknown.size) problems.push(`names or places not in the facts: ${Array.from(unknown).slice(0, 5).join(", ")}`);
+  const mixed = mixedUpNames(output, src);
+  if (mixed.length) problems.push(`names that match nobody (two people mixed up?): ${mixed.slice(0, 3).join(", ")}`);
   const sources = [src.draft, ...(src.quotable ?? [])].map(normalize);
   for (const q of quotesIn(output)) {
     const nq = normalize(q).replace(/[.,!?]+$/, "");
     if (!sources.some((s) => s.includes(nq))) problems.push(`quotation not in the source: "${q.slice(0, 60)}"`);
   }
   if (ATTRIBUTION.test(output) && !ATTRIBUTION.test(src.draft)) problems.push("attributes words to someone (said/told) that the draft didn't");
+  if (GENDERED.test(outsideQuotes(output)) && !GENDERED.test(outsideQuotes(src.draft))) problems.push("uses gendered pronouns (people are referred to by name, role or 'they')");
   return { ok: problems.length === 0, problems };
 }
 

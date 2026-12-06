@@ -488,7 +488,7 @@ async function runInTransaction(tx: Tx, franchiseId: string, opts: { seasonId?: 
     if (g.coveredRevision !== g.revision) await tx.game.update({ where: { id: g.id }, data: { coveredRevision: g.revision } });
   }
 
-  summary.aiCandidates = newArticles.filter((a) => a.draft.importance >= 2).map((a) => a.id);
+  summary.aiCandidates = Array.from(new Set([...newArticles.filter((a) => a.draft.importance >= 2).map((a) => a.id), ...writer.rewriteAgain]));
   return summary;
 }
 
@@ -749,6 +749,9 @@ function familyIndex(articles: StoredArticle[]): Map<string, StoredArticle[]> {
 }
 
 class ArticleWriter {
+  /** Articles whose AI rewrite an in-place update replaced: they go back in the AI queue. */
+  readonly rewriteAgain: string[] = [];
+
   constructor(
     private readonly tx: Tx,
     readonly franchiseId: string,
@@ -799,6 +802,8 @@ class ArticleWriter {
    * Any AI rewrite of the old text no longer applies.
    */
   async refresh(id: string, d: ArticleDraft): Promise<void> {
+    const before = await this.tx.article.findUnique({ where: { id }, select: { generator: true } });
+    if (before?.generator.startsWith("ai:")) this.rewriteAgain.push(id);
     await this.tx.article.update({
       where: { id },
       data: {

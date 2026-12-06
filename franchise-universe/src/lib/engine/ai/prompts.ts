@@ -39,6 +39,7 @@ export function articleSystemPrompt(): string {
     "You rewrite short sports articles for a fictional baseball media outlet so they read like a real journalist wrote them.",
     UNIVERSE_RULES,
     "Keep the meaning and every fact of the draft. Keep roughly the same length (within about 30 percent). Keep paragraphs separated by a blank line. Write in the journalist's voice and personality. Keep the article type (recap, opinion, analysis, feature...) recognizable.",
+    "Write the headline and subheadline in sentence case, like the draft: capitalize only the first word and proper names. Refer to people by the names the draft uses; never combine one person's first name with another person's last name.",
     "Return JSON with headline, subheadline (or null) and body.",
   ].join("\n\n");
 }

@@ -59,6 +59,23 @@ describe("the AI fact guard", () => {
     expect(properWords("The win was big.")).toEqual([]);
   });
 
+  it("rejects a name made from two different people", () => {
+    const people = { ...src, knownNames: [...src.knownNames, "Leah Kowalczyk", "Priya Brennan", "Boston Red Sox", "Tampa Bay Rays", "The Fenway Ledger"] };
+    const mixed = guardText("Leah Brennan homered twice as the Red Sox beat the Yankees 5-3.", people);
+    expect(mixed.ok).toBe(false);
+    expect(mixed.problems.join(" ")).toMatch(/match nobody.*Leah Brennan/);
+    // Also caught right after a team name, and with a possessive.
+    expect(guardText("The Red Sox Leah Brennan show rolled on, 5-3.", people).problems.join(" ")).toMatch(/Leah Brennan/);
+    expect(guardText("Leah Brennan's homers decided it, 5-3.", people).problems.join(" ")).toMatch(/Leah Brennan/);
+    // Real people, team names and a first name on its own pass.
+    const fine = guardText("Leah Kowalczyk and Priya Brennan homered as the Boston Red Sox beat the Yankees 5-3. Leah was the story.", people);
+    expect(fine.problems).toEqual([]);
+    expect(guardText("The Sox beat the Yankees 5-3, and The Ledger was there.", people).problems).toEqual([]);
+    // Words on different lines or across a sentence break aren't a pair.
+    expect(guardText("Red Sox win, 5-3, behind Leah.\nBrennan homered twice.", people).problems).toEqual([]);
+    expect(guardText("It was Leah. Brennan homered twice in the 5-3 win.", people).problems).toEqual([]);
+  });
+
   it("rejects rewrites far longer or shorter than the draft", () => {
     const r = guardArticle({ headline: "Red Sox win", subheadline: null, body: "Red Sox. ".repeat(200) }, src);
     expect(r.ok).toBe(false);
