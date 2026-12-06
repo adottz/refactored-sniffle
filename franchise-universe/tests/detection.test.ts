@@ -155,6 +155,16 @@ describe("player events", () => {
     expect(ofType(events, "HITTING_STREAK_ENDED")[0].facts.length).toBe(15);
   });
 
+  it("a streak that made news always gets an ending, so its storyline closes", () => {
+    const games = results("W".repeat(14));
+    games.forEach((g, i) => (g.lines = [line("p1", i === 12 ? { atBats: 4, hits: 0 } : { atBats: 4, hits: 1 })]));
+    const input = makeInput(games);
+    input.settings = { ...input.settings, statTracking: "COMPLETE" };
+    const events = detectAll(input);
+    expect(ofType(events, "HITTING_STREAK").map((e) => e.facts.length)).toEqual([10]);
+    expect(ofType(events, "HITTING_STREAK_ENDED").map((e) => e.facts.length)).toEqual([12]);
+  });
+
   it("career milestones need a known career total", () => {
     const games = results("WWW");
     games[1].lines = [line("vet", { homeRuns: 2, hits: 2 })];

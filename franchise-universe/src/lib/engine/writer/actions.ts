@@ -4,7 +4,8 @@
  * rumors), the hot seat, contract years, clubhouse life and Opening Day.
  * Names, dates and numbers come only from what was entered.
  */
-import { INJURY_SEVERITIES, OWNER_EXPECTATIONS, ROLES, ROLE_RANK, type InjurySeverity, type Role } from "@/lib/domain/enums";
+import { markHeadline } from "@/lib/domain/calendar";
+import { OWNER_EXPECTATIONS, ROLES, ROLE_RANK, severityPhrase, type InjurySeverity, type Role } from "@/lib/domain/enums";
 import { formatLong } from "@/lib/util/dates";
 import { apNumber } from "@/lib/util/format";
 import { polishText, verbatim } from "@/lib/util/grammar";
@@ -33,6 +34,8 @@ interface Piece {
   authorId?: string | null;
   /** Distinguishes several pieces about one event. */
   variant?: string;
+  /** No outlet sign-off (the piece is the user's own words). */
+  noKicker?: boolean;
 }
 
 type Builder = (w: WriterWorld, e: ArcEvent, c: Composer) => Piece[];
@@ -56,6 +59,11 @@ function d(e: ArcEvent, k: string): string | null {
 function u(e: ArcEvent, k: string): string | null {
   const v = d(e, k);
   return v ? verbatim(v) : null;
+}
+/** The user's note on a move, attributed to the club (it's their words, not the outlet's). */
+function clubNote(e: ArcEvent, k: string): string | null {
+  const v = u(e, k);
+  return v ? `Club note: ${v}` : null;
 }
 function list(e: ArcEvent, k: string): string[] {
   const v = e.facts[k];
@@ -132,7 +140,7 @@ const injuryUpdated: Builder = (w, e, c) => {
     {
       type: "INJURY",
       headline: c.choose("inj.setback", [["a", `Setback for ${pLast(w, p)}`], ["b", `${pLast(w, p)}'s Recovery Hits a Snag`]]),
-      paras: [`${pDescribed(w, p)} has suffered a setback and is now ${sev === "SEASON_ENDING" ? "out for the season" : `listed as ${INJURY_SEVERITIES[sev] ?? "injured"}`}.${note ? ` ${note}` : ""}`],
+      paras: [`${pDescribed(w, p)} has suffered a setback and is now ${severityPhrase(sev)}.`, note ? `Club note: ${note}` : null],
       players: [p],
       importance: sev === "SEASON_ENDING" ? 4 : 3,
       mood: -1,
@@ -158,6 +166,21 @@ const injuryReturn: Builder = (w, e, c) => {
 };
 
 // ------------------------------------------------------------------ trades
+
+/** A role as it reads after "projects as". */
+const ROLE_NOUN: Record<Role, string> = {
+  STARTER: "an everyday starter",
+  PLATOON: "a platoon player",
+  BENCH: "a bench player",
+  ACE: "the staff ace",
+  ROTATION: "a rotation starter",
+  CLOSER: "the closer",
+  SETUP: "a setup reliever",
+  MIDDLE_RELIEF: "a middle reliever",
+  LONG_RELIEF: "a long reliever",
+  PROSPECT: "a prospect",
+  DEPTH: "organizational depth",
+};
 
 function tradeGrade(w: WriterWorld, e: ArcEvent): { grade: string; reason: string } {
   const acquired = list(e, "acquired");
@@ -200,9 +223,9 @@ const tradeMade: Builder = (w, e, c) => {
     ]),
     paras: [
       `The ${T} have acquired ${joinList(acquiredLabels) || "new talent"} from the ${partner}${sentLabels.length ? ` in exchange for ${joinList(sentLabels)}` : ""}.`,
-      acquired.length && w.players.get(acquired[0])?.role ? `${pName(w, acquired[0])} projects as ${ROLES[w.players.get(acquired[0])!.role as Role]?.toLowerCase() ?? "a contributor"}.` : null,
+      acquired.length && w.players.get(acquired[0])?.role ? `${pName(w, acquired[0])} projects as ${ROLE_NOUN[w.players.get(acquired[0])!.role as Role] ?? "a contributor"}.` : null,
       deadline ? "The move came ahead of the trade deadline." : null,
-      u(e, "notes"),
+      clubNote(e, "notes"),
     ],
     players: acquired,
     breaking: true,
@@ -236,7 +259,7 @@ const signing: Builder = (w, e, c) => {
     {
       type: "CONTRACT",
       headline: ext ? c.choose("ct.ext", [["a", `${pLast(w, p)} Signs Extension With the ${w.team.short}`], ["b", `${pLast(w, p)} Is Staying Put`]]) : c.choose("ct.sign", [["a", `${w.team.short} Sign ${pName(w, p)}`], ["b", `New Arrival: ${pLast(w, p)} Joins the ${w.team.short}`]]),
-      paras: [`${pDescribed(w, p)} ${ext ? "signed a contract extension" : "signed with the club"}${years ? ` (${apNumber(years)} year${years === 1 ? "" : "s"}${money})` : money ? ` (${money.trim()})` : ""}.`, u(e, "note")],
+      paras: [`${pDescribed(w, p)} ${ext ? "signed a contract extension" : "signed with the club"}${years ? ` (${apNumber(years)} year${years === 1 ? "" : "s"}${money})` : money ? ` (${money.trim()})` : ""}.`, clubNote(e, "note")],
       players: [p],
       importance: isStar(w, p) ? 3 : 2,
       mood: 1,
@@ -249,7 +272,7 @@ const rosterMove: Builder = (w, e, c) => {
   const p = pid(e);
   if (!p) return [];
   const L = pLast(w, p);
-  const note = u(e, "note");
+  const note = clubNote(e, "note");
   const info = w.players.get(p);
   switch (e.type) {
     case "CALL_UP":
@@ -351,18 +374,23 @@ const customEvent: Builder = (w, e) => {
       players: e.playerIds,
       importance: Math.min(5, importance),
       mood: 0,
+      noKicker: true,
       notes: ["Event entered by you"],
     },
   ];
 };
 
 const clinchMarked: Builder = (w, e) => {
-  const title = u(e, "title") ?? "Clinched";
+  const kind = s(e, "kind");
+  const title = d(e, "title");
+  const preset = markHeadline(kind, w.team.short, null);
+  const headline = markHeadline(kind, w.team.short, title) ?? `${w.team.short} Clinch`;
   return [
     {
       type: "BREAKING",
-      headline: `${w.team.short}: ${title}`,
-      paras: [u(e, "description") ?? `The ${w.team.short} have ${title.toLowerCase()}.`, "Recorded from your save."],
+      // The user's own title is kept word for word; the preset one is ours.
+      headline: preset && headline === preset ? headline : (u(e, "title") ?? headline),
+      paras: [u(e, "description") ?? `The ${w.team.short} have clinched.`, "The focus now turns to October."],
       importance: 4,
       breaking: true,
       notes: ["Entered by you"],
@@ -656,7 +684,7 @@ export function writeActionArticles(w: WriterWorld, e: ArcEvent): ArticleDraft[]
     }
     if (author) recentAuthors.unshift(author.id);
     const angle = piece.angle && piece.type !== "BREAKING" && piece.type !== "RUMOR" ? actionAngleLine(c, author, piece.angle, { team: w.team.short, manager: w.managerName, subject: piece.subject ?? null }) : null;
-    const kicker = piece.type === "OPINION" || piece.type === "FEATURE" ? signOff(c, author, { mood: piece.mood ?? 0, big: (piece.importance ?? 2) >= 4 }) : null;
+    const kicker = !piece.noKicker && (piece.type === "OPINION" || piece.type === "FEATURE") ? signOff(c, author, { mood: piece.mood ?? 0, big: (piece.importance ?? 2) >= 4 }) : null;
     const arcKey = (w.eventArcs.get(e.id) ?? [])[0] ?? null;
     out.push({
       dedupeKey: `action:${e.dedupeKey}:${e.factsHash}${piece.variant ? `:${piece.variant}` : ""}`,

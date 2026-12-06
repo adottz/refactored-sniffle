@@ -9,18 +9,8 @@ import type { ArcRecord } from "@/lib/engine/storylines/types";
 import { formatLong, formatShort } from "@/lib/util/dates";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts } from "./compose";
-import { joinList } from "./phrases";
 import type { ArticleDraft, WriterWorld } from "./types";
 import { signOff } from "./voice";
-
-/** Words that start a "what to watch" item and are safe to lowercase mid-sentence. */
-const COMMON_STARTS = new Set(["a", "an", "the", "another", "more", "it", "regular", "free", "consistent", "frustration", "reporters", "tributes", "lower-leverage", "award-race", "who", "what", "one", "two", "three"]);
-
-/** Lowercases the first letter only when the item starts with a common word, never a name. */
-export function lowerFirst(text: string): string {
-  const first = text.split(/\s+/)[0] ?? "";
-  return COMMON_STARTS.has(first.toLowerCase()) ? text[0].toLowerCase() + text.slice(1) : text;
-}
 
 export function writeArcSpotlight(w: WriterWorld, arc: ArcRecord, date: string): ArticleDraft | null {
   const devs = arc.developments.filter((d) => d.date <= date);
@@ -29,21 +19,26 @@ export function writeArcSpotlight(w: WriterWorld, arc: ArcRecord, date: string):
   const type = arc.type === "HOT_SEAT" || arc.type === "CREDIBILITY" || arc.type === "SKID" ? "OPINION" : "FEATURE";
   const { outlet, author } = chooseAuthor(w, type, c.rng, { personalities: ["STORYTELLER", "SKEPTIC", "OLD_SCHOOL"] });
   const status = STORYLINE_STATUSES[arc.status as StorylineStatus] ?? arc.status;
+  // A title that already has a colon gets a dash, never a second colon.
+  const sep = arc.title.includes(":") ? " —" : ":";
   const headline = c.choose("spot.hl", [
-    ["a", `Storyline Spotlight: ${arc.title}`],
-    ["b", `${arc.title}: How We Got Here`],
-    arc.status === "ESCALATING" ? ["c", `${arc.title}: The Story Is Getting Bigger`] : null,
+    ["a", `Storyline Spotlight${sep} ${arc.title}`],
+    ["b", `${arc.title}${sep} How We Got Here`],
+    arc.status === "ESCALATING" ? ["c", `${arc.title}${sep} The Story Is Getting Bigger`] : null,
   ]);
   const opening = devs[0];
-  const recent = devs.slice(-3).filter((d) => d !== opening);
+  // What the description already says isn't repeated in the timeline.
+  const recent = devs.slice(-3).filter((d) => d !== opening && d.body.trim() !== arc.description.trim());
   const timeline = recent.map((d) => `${formatShort(d.date)}: ${d.body}`);
   const watch = arc.possibleDevelopments.slice(0, 3);
+  // The opening often is the description: say it once.
+  const sameStart = opening.body.trim() === arc.description.trim();
   const body = paragraphs(
     arc.description,
-    `It started on ${formatLong(opening.date)}. ${opening.body}`,
+    sameStart ? `It started on ${formatLong(opening.date)}.` : `It started on ${formatLong(opening.date)}. ${opening.body}`,
     timeline.length ? `Since then:\n${timeline.join("\n")}` : null,
     `Where it stands: ${status.toLowerCase()}, ${(IMPORTANCE_LABELS[arc.importance] ?? "notable").toLowerCase()} importance. Direction: ${arc.direction.toLowerCase()}.`,
-    watch.length ? `What to watch: ${joinList(watch.map((x) => lowerFirst(x.replace(/\.$/, ""))))}.` : null,
+    watch.length ? `What to watch:\n${watch.map((x) => `• ${x.replace(/\.$/, "")}`).join("\n")}` : null,
     signOff(c, author, { mood: 0 }),
   );
   return {

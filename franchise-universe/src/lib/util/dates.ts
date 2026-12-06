@@ -77,6 +77,12 @@ export function formatDay(iso: string): string {
   return `${WEEKDAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 }
 
+/** "June 4" */
+export function formatMonthDay(iso: string): string {
+  const d = toUtcDate(iso);
+  return `${MONTHS_LONG[d.getUTCMonth()]} ${d.getUTCDate()}`;
+}
+
 /** "Tuesday, June 4, 2026" */
 export function formatLong(iso: string): string {
   const d = toUtcDate(iso);

@@ -5,7 +5,7 @@
  */
 import { divisionName } from "@/lib/mlb/teams";
 import type { PlayerLine } from "@/lib/stats/types";
-import { apNumber, formatGamesBack, formatStreak, ordinal } from "@/lib/util/format";
+import { apNumber, formatGamesBack, formatStreak, inningsText, ordinal } from "@/lib/util/format";
 import type { StandingRow } from "@/lib/engine/events/types";
 import type { ArcRecord } from "@/lib/engine/storylines/types";
 import type { ArcEvent, WriterWorld } from "./types";
@@ -67,12 +67,7 @@ export function pDescribed(w: WriterWorld, id: string): string {
   return `${p.isRookie ? "rookie " : ""}${pos} ${p.name}`;
 }
 
-export function inningsText(outs: number): string {
-  const whole = Math.floor(outs / 3);
-  const rem = outs % 3;
-  if (rem === 0) return `${apNumber(whole)} inning${whole === 1 ? "" : "s"}`;
-  return `${whole} ${rem}/3 innings`;
-}
+export { inningsText };
 
 /** "went 3-for-4 with two home runs and four RBI" from entered fields only. */
 export function battingLine(line: PlayerLine): string | null {
@@ -91,24 +86,36 @@ export function battingLine(line: PlayerLine): string | null {
   return extras.length ? `${bits[0]} with ${joinList(extras)}` : bits[0];
 }
 
-/** "allowed two runs over six innings with eight strikeouts" from entered fields only. */
+/**
+ * "allowed one earned run on seven hits over 7 1/3 innings, striking out
+ * eight", from entered fields only.
+ */
 export function pitchingLine(line: PlayerLine): string | null {
-  const parts: string[] = [];
   const runs = line.earnedRuns ?? line.runsAllowed;
   const runWord = line.earnedRuns != null ? "earned run" : "run";
-  if (line.outsPitched != null) {
-    if (runs != null) parts.push(`allowed ${runs === 0 ? "no" : apNumber(runs)} ${runWord}${runs === 1 ? "" : "s"} over ${inningsText(line.outsPitched)}`);
-    else parts.push(`worked ${inningsText(line.outsPitched)}`);
-  } else if (runs != null) {
-    parts.push(`allowed ${runs === 0 ? "no" : apNumber(runs)} ${runWord}${runs === 1 ? "" : "s"}`);
-  }
+  const h = line.hitsAllowed;
   const k = line.strikeoutsPitched;
-  const extra: string[] = [];
-  if (k != null && k > 0) extra.push(`${apNumber(k)} strikeout${k === 1 ? "" : "s"}`);
-  if (line.hitsAllowed != null) extra.push(`${line.hitsAllowed === 0 ? "no" : apNumber(line.hitsAllowed)} hit${line.hitsAllowed === 1 ? "" : "s"}`);
-  if (!parts.length && !extra.length) return null;
-  if (!parts.length) return `finished with ${joinList(extra)}`;
-  return extra.length ? `${parts[0]}, with ${joinList(extra)}` : parts[0];
+  const ip = line.outsPitched != null ? ` over ${inningsText(line.outsPitched)}` : "";
+  const runsText = runs != null ? `${runs === 0 ? "no" : apNumber(runs)} ${runWord}${runs === 1 ? "" : "s"}` : null;
+  const hitsText = h != null ? `${h === 0 ? "no" : apNumber(h)} hit${h === 1 ? "" : "s"}` : null;
+  let main: string | null = null;
+  if (runsText) {
+    if (h === 0) main = `allowed no hits and ${runsText}${ip}`;
+    else main = `allowed ${runsText}${hitsText ? ` on ${hitsText}` : ""}${ip}`;
+  } else if (line.outsPitched != null) {
+    main = `worked ${inningsText(line.outsPitched)}${hitsText ? `, allowing ${hitsText}` : ""}`;
+  } else if (hitsText) {
+    main = `allowed ${hitsText}`;
+  }
+  const strikeouts = k != null && k > 0 ? apNumber(k) : null;
+  if (main) return strikeouts ? `${main}, striking out ${strikeouts}` : main;
+  return strikeouts ? `struck out ${strikeouts}` : null;
+}
+
+/** Adds the decision to a pitching line: "..., striking out eight, and earned the win." */
+export function withDecision(line: string, decision: string | null): string {
+  if (!decision) return line;
+  return line.includes(",") ? `${line}, and ${decision}` : `${line} and ${decision}`;
 }
 
 export function decisionText(line: PlayerLine): string | null {

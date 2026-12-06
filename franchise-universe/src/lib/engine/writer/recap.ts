@@ -11,7 +11,7 @@ import { verbatim } from "@/lib/util/grammar";
 import { canonicalJson, stableHash } from "@/lib/util/rng";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts, sentence } from "./compose";
-import { battingLine, decisionText, divisionContext, oppShort, pitchingLine, pLast, pName, quoted, quotedEnd, recordText, storylineRef, streakPhrase } from "./phrases";
+import { battingLine, decisionText, divisionContext, oppShort, pitchingLine, pLast, pName, quoted, quotedEnd, recordText, storylineRef, streakPhrase, withDecision } from "./phrases";
 import type { ArcEvent, ArticleDraft, WriterWorld } from "./types";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -174,7 +174,7 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
     const dec = decisionText(starterLine);
     if (pl) {
       featured.add(starterLine.playerId);
-      perf.push(`${win ? "On the mound, " : ""}${pName(w, starterLine.playerId)} ${pl}${dec ? ` and ${dec}` : ""}.`);
+      perf.push(`${win ? "On the mound, " : ""}${pName(w, starterLine.playerId)} ${withDecision(pl, dec)}.`);
     }
   } else if (g.starterId && !featured.has(g.starterId)) {
     perf.push(`${pName(w, g.starterId)} got the start.`);
@@ -182,7 +182,7 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
   if (saver && saver.playerId !== starterLine?.playerId) {
     featured.add(saver.playerId);
     const pl = pitchingLine(saver);
-    perf.push(`${pName(w, saver.playerId)} ${pl ? `${pl} and ` : ""}earned the save.`);
+    perf.push(`${pName(w, saver.playerId)} ${pl ? withDecision(pl, "earned the save") : "earned the save"}.`);
   }
   if (g.blownSave && g.blownSaveById) perf.push(`${pName(w, g.blownSaveById)} was charged with a blown save.`);
   const errorGuys = lines.filter((l) => l.tags.includes("COSTLY_ERROR")).map((l) => pName(w, l.playerId));

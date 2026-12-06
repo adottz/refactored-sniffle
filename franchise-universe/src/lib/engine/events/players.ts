@@ -168,7 +168,8 @@ export function detectPlayerEvents(input: DetectionInput): DetectedEvent[] {
         const k = line.strikeoutsPitched ?? 0;
         const coveredByNoHitter = (g.noHitter || g.perfectGame) && g.starterId === pid;
         const cgShutout = outs >= 27 && g.runsAgainst === 0;
-        const dominant = !coveredByNoHitter && (k >= 10 || (outs >= 24 && er != null && er <= 1) || cgShutout || line.tags.includes("DOMINANT"));
+        // Ten strikeouts are dominant only without much damage (when earned runs are known).
+        const dominant = !coveredByNoHitter && ((k >= 10 && (er == null || er <= 2)) || (outs >= 24 && er != null && er <= 1) || cgShutout || line.tags.includes("DOMINANT"));
         if (dominant) {
           events.push({
             ...base,
@@ -314,6 +315,7 @@ export function detectPlayerEvents(input: DetectionInput): DetectedEvent[] {
     // ---- hitting streak and hitless slump (complete tracking only) ----
     if (complete) {
       const thresholds = input.settings.hittingStreakThresholds;
+      const firstStreakTier = thresholds.length ? Math.min(...thresholds) : 10;
       let streak = 0;
       let streakStart = -1;
       let sawBreak = false;
@@ -346,7 +348,9 @@ export function detectPlayerEvents(input: DetectionInput): DetectedEvent[] {
             });
           }
         } else if (ab != null && ab > 0) {
-          if (streak >= 15) {
+          // Any streak that made news gets an ending (it closes the storyline;
+          // the writer decides whether the end is a story of its own).
+          if (streak >= firstStreakTier) {
             events.push({
               ...pBase(g),
               type: "HITTING_STREAK_ENDED",

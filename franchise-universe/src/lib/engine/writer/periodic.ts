@@ -33,6 +33,13 @@ function linesDigest(g: GameRecord): Array<Array<string | number | null>> {
 
 // ------------------------------------------------------------------ weekly
 
+
+/** "outscoring opponents 30-19", "outscored by opponents 22-16", "with runs even at 13-13". */
+function runsPhrase(rf: number, ra: number): string {
+  if (rf === ra) return `with runs even at ${rf}-${ra}`;
+  return rf > ra ? `outscoring opponents ${rf}-${ra}` : `outscored by opponents ${ra}-${rf}`;
+}
+
 export interface WeeklyInput {
   weekStart: string;
   weekEnd: string;
@@ -135,7 +142,10 @@ export function writeWeekly(w: WriterWorld, input: WeeklyInput): ArticleDraft | 
   const ra = games.reduce((a, g) => a + g.runsAgainst, 0);
   const last = reg[reg.length - 1];
   const rec = last ? w.recordAfter.get(last.id) : undefined;
-  const range = `${formatShort(input.weekStart)} to ${formatShort(input.weekEnd)}`;
+  // The first week of tracking starts with its first game, not the Monday before Opening Day.
+  const earlier = Array.from(w.games.values()).some((g) => g.date < input.weekStart);
+  const start = earlier || !games.length ? input.weekStart : games[0].date;
+  const range = `${formatShort(start)} to ${formatShort(input.weekEnd)}`;
   // The first week of tracking: the week's record is the season's record.
   const sameAsSeason = Boolean(rec && rec.wins === wins && rec.losses === losses);
   const headline =
@@ -146,7 +156,7 @@ export function writeWeekly(w: WriterWorld, input: WeeklyInput): ArticleDraft | 
         : c.choose("wk.hl", [["a", `Week in Review: ${T} Go ${wins}-${losses}`], ["b", `The ${T}' Week: ${wins}-${losses}${rec && !sameAsSeason ? `, Now ${recordText(rec)}` : ""}`], ["c", `${wins > losses ? "A Winning Week" : wins < losses ? "A Losing Week" : "A Split Week"} for the ${T}`]]);
   const sp = rec ? streakPhrase(rec.streak) : null;
   const standing = rec ? (sameAsSeason ? (sp ? ` They're ${sp}.` : "") : ` They're ${recordText(rec)}${sp ? `, ${sp}` : ""}.`) : "";
-  const lede = `The ${T} went ${wins}-${losses} from ${range}, ${rf >= ra ? "outscoring" : "outscored by"} opponents ${Math.max(rf, ra)}-${Math.min(rf, ra)}.${standing}`;
+  const lede = `The ${T} went ${wins}-${losses} from ${range}, ${runsPhrase(rf, ra)}.${standing}`;
   const results = `Results: ${games
     .map((g) => `${formatDay(g.date).split(",")[0]} ${g.isHome ? "vs." : "at"} ${oppShort(w, g.opponentId)}, ${isWin(g) ? "W" : "L"} ${Math.max(g.runsFor, g.runsAgainst)}-${Math.min(g.runsFor, g.runsAgainst)}${g.innings > 9 ? ` (${g.innings})` : ""}`)
     .join("; ")}.`;
@@ -604,8 +614,8 @@ export function writeCatchUp(w: WriterWorld, gamesIn: GameRecord[], events: ArcE
     .filter((x): x is string => Boolean(x));
   const standouts = weeklyStandouts(w, games);
   const body = paragraphs(
-    `Over ${apNumber(games.length)} games from ${range}, the ${T} went ${wins}-${losses}, ${rf >= ra ? "outscoring" : "outscored by"} opponents ${Math.max(rf, ra)}-${Math.min(rf, ra)}.${rec ? ` They're ${recordText(rec)}${streakPhrase(rec.streak) ? `, ${streakPhrase(rec.streak)}` : ""}.` : ""}`,
-    notable.length ? `The highlights: ${notable.join(" ")}` : null,
+    `Over ${apNumber(games.length)} games from ${range}, the ${T} went ${wins}-${losses}, ${runsPhrase(rf, ra)}.${rec ? ` They're ${recordText(rec)}${streakPhrase(rec.streak) ? `, ${streakPhrase(rec.streak)}` : ""}.` : ""}`,
+    notable.length ? `Notable: ${notable.join(" ")}` : null,
     standouts.length ? `${w.statTracking === "NOTABLE" ? "Among the logged performances, the standouts" : "The standouts"}: ${joinList(standouts)}.` : null,
     divisionContext(w, last.date)?.text ?? null,
   );

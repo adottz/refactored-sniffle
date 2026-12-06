@@ -425,6 +425,19 @@ export const INJURY_DEFAULT_DAYS: Record<InjurySeverity, number> = {
   SEASON_ENDING: 180,
 };
 
+/** How a severity reads in a sentence: "is on the 15-day injured list", "is day-to-day". */
+const INJURY_PHRASES: Record<InjurySeverity, string> = {
+  DAY_TO_DAY: "day-to-day",
+  IL_10: "on the 10-day injured list",
+  IL_15: "on the 15-day injured list",
+  IL_60: "on the 60-day injured list",
+  SEASON_ENDING: "out for the season",
+};
+
+export function severityPhrase(sev: string): string {
+  return INJURY_PHRASES[sev as InjurySeverity] ?? "on the injured list";
+}
+
 export const TRANSACTION_TYPES = labels({
   TRADE: "Trade",
   SIGNING: "Free-agent signing",

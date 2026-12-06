@@ -129,7 +129,7 @@ export async function updateInjury(client: PrismaClient, franchiseId: string, in
           date,
           significance: u.setback || worse ? 50 : 25,
           facts: { injuryId, playerId: before.playerId, severity, setback: u.setback || worse },
-          display: { note: u.note ?? null, expectedReturnDate, player: await playerDisplay(tx, before.playerId) },
+          display: { note: u.note ?? null, description: after.description, expectedReturnDate, player: await playerDisplay(tx, before.playerId) },
           playerIds: [before.playerId],
           teamIds: [ctx.userTeam.id],
         });
@@ -158,7 +158,7 @@ export async function markReturned(client: PrismaClient, franchiseId: string, in
         date,
         significance: 35,
         facts: { injuryId, playerId: i.playerId, daysOut: diffDays(i.date, date) },
-        display: { player: await playerDisplay(tx, i.playerId) },
+        display: { description: i.description, player: await playerDisplay(tx, i.playerId) },
         playerIds: [i.playerId],
         teamIds: [ctx.userTeam.id],
         retroactive: isRetroactive(ctx, date),

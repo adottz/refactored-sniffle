@@ -3,7 +3,7 @@
  * steering away from variants used in recent articles so coverage doesn't
  * repeat itself. Every choice is recorded in the article's template key.
  */
-import { fixArticles, polishText } from "@/lib/util/grammar";
+import { fixArticles, polishProse } from "@/lib/util/grammar";
 import { createRng, type Rng } from "@/lib/util/rng";
 
 export type Variant = readonly [id: string, text: string];
@@ -69,7 +69,7 @@ export function paragraphs(...items: Array<string | null | undefined | false>): 
   return items
     .map((p) => (p ? p.trim() : ""))
     .filter(Boolean)
-    .map(polishText)
+    .map(polishProse)
     .join("\n\n");
 }
 

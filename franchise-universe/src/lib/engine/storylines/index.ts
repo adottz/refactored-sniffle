@@ -3,7 +3,7 @@
  */
 import { DESIGNATION_EXPECTED_PCT } from "@/lib/domain/enums";
 import { formatPct } from "@/lib/util/format";
-import { polishText, stripVerbatim } from "@/lib/util/grammar";
+import { polishProse, polishText, stripVerbatim } from "@/lib/util/grammar";
 import { ArcBook } from "./book";
 import { applyActionEvent, tradeHook } from "./rules-actions";
 import { applyPlayerEvent } from "./rules-player";
@@ -86,11 +86,11 @@ function polish(arc: ArcRecord): ArcRecord {
   return {
     ...arc,
     title: polishText(arc.title),
-    description: polishText(arc.description),
+    description: polishProse(arc.description),
     possibleDevelopments: arc.possibleDevelopments.map(polishText),
-    resolutionConditions: polishText(arc.resolutionConditions),
+    resolutionConditions: polishProse(arc.resolutionConditions),
     developments: arc.developments.map((d) =>
-      d.kind === "USER_NOTE" ? { ...d, title: stripVerbatim(d.title), body: stripVerbatim(d.body) } : { ...d, title: polishText(d.title), body: polishText(d.body) },
+      d.kind === "USER_NOTE" ? { ...d, title: stripVerbatim(d.title), body: stripVerbatim(d.body) } : { ...d, title: polishText(d.title), body: polishProse(d.body) },
     ),
   };
 }

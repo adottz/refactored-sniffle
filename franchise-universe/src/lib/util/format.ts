@@ -69,6 +69,14 @@ export function apNumber(n: number): string {
   return n >= 0 && n < 10 ? NUMBER_WORDS[n] : String(n);
 }
 
+/** "seven innings", "6 2/3 innings" (from outs recorded). */
+export function inningsText(outs: number): string {
+  const whole = Math.floor(outs / 3);
+  const rem = outs % 3;
+  if (rem === 0) return `${apNumber(whole)} inning${whole === 1 ? "" : "s"}`;
+  return `${whole} ${rem}/3 innings`;
+}
+
 export function numberWord(n: number): string {
   return n >= 0 && n <= 20 ? NUMBER_WORDS[n] : String(n);
 }
@@ -100,10 +108,11 @@ export function formatGamesBack(gb: number): string {
   return Number.isInteger(gb) ? String(gb) : gb.toFixed(1);
 }
 
+/** "A, B and C" (news style: no serial comma, like the coverage). */
 export function joinNames(names: string[]): string {
   if (names.length <= 1) return names[0] ?? "";
   if (names.length === 2) return `${names[0]} and ${names[1]}`;
-  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 export function parseJson<T>(value: string | null | undefined, fallback: T): T {

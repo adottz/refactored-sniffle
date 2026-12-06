@@ -5,6 +5,7 @@
  * twice, and a game's key carries a hash of its result so a corrected game
  * gets fresh reactions (the old ones are hidden).
  */
+import { markHeadline } from "@/lib/domain/calendar";
 import type { ArcEvent } from "@/lib/engine/storylines/types";
 import type { ArticleDraft, WriterWorld } from "@/lib/engine/writer/types";
 import { MILESTONE_STAT_LABEL, type MilestoneStat } from "@/lib/stats/players";
@@ -241,7 +242,12 @@ export function eventSituation(w: WriterWorld, e: ArcEvent): Situation | null {
     case "POSTSEASON_APPEARANCE":
       kind = "CLINCH";
       mood = 2;
-      what = typeof e.display.title === "string" ? `${T}: ${e.display.title}` : e.type === "DIVISION_CLINCHED" ? `The ${T} clinched the division` : `The ${T} are in the postseason`;
+      what =
+        e.type === "CLINCH_MARKED"
+          ? (markHeadline(typeof e.facts.kind === "string" ? e.facts.kind : null, T, typeof e.display.title === "string" ? e.display.title : null) ?? `The ${T} clinched`)
+          : e.type === "DIVISION_CLINCHED"
+            ? `The ${T} clinched the division`
+            : `The ${T} are in the postseason`;
       break;
     case "ELIMINATED":
     case "DIVISION_ELIMINATED":

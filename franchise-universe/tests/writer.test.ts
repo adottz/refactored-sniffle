@@ -5,8 +5,9 @@ import { writeRecap, expectedRecapKey } from "@/lib/engine/writer/recap";
 import { writeFeature, hasFeature } from "@/lib/engine/writer/features";
 import { writeActionArticles, hasActionCoverage } from "@/lib/engine/writer/actions";
 import { planArticles, featureThreshold, dailyFeatureCap, type PlanInput } from "@/lib/engine/writer/plan";
-import { writeArcSpotlight, lowerFirst } from "@/lib/engine/writer/spotlight";
+import { writeArcSpotlight } from "@/lib/engine/writer/spotlight";
 import { writeCatchUp } from "@/lib/engine/writer/periodic";
+import { pitchingLine, withDecision } from "@/lib/engine/writer/phrases";
 import type { ArticleDraft } from "@/lib/engine/writer/types";
 import { line, results, game } from "./helpers/factories";
 import { makeInput, player } from "./helpers/detection";
@@ -167,12 +168,6 @@ describe("features and actions", () => {
 });
 
 describe("spotlights", () => {
-  it("keep names capitalized in the watch list", () => {
-    expect(lowerFirst("The Red Sox retake the lead")).toBe("the Red Sox retake the lead");
-    expect(lowerFirst("Hale reaches 500")).toBe("Hale reaches 500");
-    expect(lowerFirst("A setback")).toBe("a setback");
-  });
-
   it("are written from the arc's own developments", () => {
     const { w, arcs } = richSeason();
     const arc = arcs.find((a) => a.developments.length >= 2)!;
@@ -180,6 +175,13 @@ describe("spotlights", () => {
     expect(s.storylineKey).toBe(arc.arcKey);
     expect(s.body).toContain(arc.developments[0].body);
     expect(textOf(s)).not.toMatch(GENDERED);
+    // Said once, even when the opening development repeats the description.
+    const same = { ...arc, description: arc.developments[0].body };
+    const once = writeArcSpotlight(w, same, arc.lastDevelopmentDate)!;
+    expect(once.body.split(arc.developments[0].body).length - 1).toBe(1);
+    // The watch list is a list, names and all kept as written.
+    for (const item of arc.possibleDevelopments.slice(0, 3)) expect(s.body).toContain(`• ${item.replace(/\.$/, "")}`);
+    expect(s.headline).not.toMatch(/:.*:/);
   });
 });
 
@@ -267,6 +269,19 @@ describe("catch-up digest", () => {
     expect(a).toBeTruthy();
     expect(textOf(a)).toMatch(/5-2/);
     expect(textOf(a)).not.toMatch(GENDERED);
+  });
+});
+
+describe("pitching lines", () => {
+  it("read as one sentence with the decision", () => {
+    const full = pitchingLine(line("sp", { outsPitched: 22, earnedRuns: 1, hitsAllowed: 7, strikeoutsPitched: 8 }))!;
+    expect(full).toBe("allowed one earned run on seven hits over 7 1/3 innings, striking out eight");
+    expect(withDecision(full, "earned the win")).toBe("allowed one earned run on seven hits over 7 1/3 innings, striking out eight, and earned the win");
+    expect(pitchingLine(line("sp", { outsPitched: 27, earnedRuns: 0, hitsAllowed: 0, strikeoutsPitched: 11 }))).toBe("allowed no hits and no earned runs over nine innings, striking out 11");
+    expect(pitchingLine(line("rp", { outsPitched: 3 }))).toBe("worked one inning");
+    expect(withDecision(pitchingLine(line("rp", { outsPitched: 3 }))!, "earned the save")).toBe("worked one inning and earned the save");
+    expect(pitchingLine(line("rp", { strikeoutsPitched: 2 }))).toBe("struck out two");
+    expect(pitchingLine(line("rp", {}))).toBeNull();
   });
 });
 

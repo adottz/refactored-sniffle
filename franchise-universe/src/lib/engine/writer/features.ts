@@ -721,7 +721,7 @@ const series: Builder = (x) => {
     case "RIVALRY_SERIES": {
       const res = str(e, "result");
       const head = res === "WON" ? c.choose("sr.riv.w", [["a", `${T} Take the Series From the Rival ${opp}`]]) : res === "LOST" ? c.choose("sr.riv.l", [["a", `Rival ${opp} Take the Series From the ${T}`]]) : c.choose("sr.riv.s", [["a", `${T} and ${opp} Split a Heated Series`]]);
-      return { headline: head, paras: [`The ${T} ${res === "WON" ? "won" : res === "LOST" ? "lost" : "split"} their series with the rival ${opp}, ${wns}-${ls}.`, runs, "These games always mean a little more."], mood: res === "WON" ? 1 : res === "LOST" ? -1 : 0, importance: 3 };
+      return { headline: head, paras: [`The ${T} ${res === "WON" ? "won" : res === "LOST" ? "lost" : "split"} their series with the rival ${opp}, ${res === "LOST" ? `${ls}-${wns}` : `${wns}-${ls}`}.`, runs, "These games always mean a little more."], mood: res === "WON" ? 1 : res === "LOST" ? -1 : 0, importance: 3 };
     }
     case "SERIES_WIN_VS_CONTENDER":
       return { headline: c.choose("sr.vsgood", [["a", `${T} Pass a Test, Taking the Series From the ${opp}`], ["b", `Statement Series: ${T} Beat the ${opp}`]]), paras: [`The ${T} took ${wns} of ${wns + ls} from the ${opp}${oppRec ? `, who entered the series at ${oppRec}` : ""}.`, runs], mood: 1, importance: 3, notes };

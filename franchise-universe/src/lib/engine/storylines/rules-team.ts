@@ -281,7 +281,9 @@ export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
         body = `The ${O} swept the ${T}, ${apNumber(num(f, "losses"))} games to none, and they'll hear about it until the next meeting. ${ahead}`;
       } else {
         title = f.result === "WON" ? `Series win over the ${O}` : f.result === "LOST" ? `Series loss to the ${O}` : `Split with the ${O}`;
-        body = `${f.result === "WON" ? `The ${T} took the series` : f.result === "LOST" ? `The ${O} took the series` : "The teams split the series"}, ${num(f, "wins")}-${num(f, "losses")}. ${ahead}`;
+        // The winner's games come first: "The Yankees took the series, 2-1."
+        const score = f.result === "LOST" ? `${num(f, "losses")}-${num(f, "wins")}` : `${num(f, "wins")}-${num(f, "losses")}`;
+        body = `${f.result === "WON" ? `The ${T} took the series` : f.result === "LOST" ? `The ${O} took the series` : "The teams split the series"}, ${score}. ${ahead}`;
       }
       const opened = book.open(e, {
         key,
@@ -574,7 +576,8 @@ function applySeasonShape(book: ArcBook, e: ArcEvent): boolean {
         direction: "Winning record",
         kind: prevMode === "UNDER" ? "TURN" : "UPDATE",
         devTitle: `Above .500 at ${record}`,
-        body: `${record}. For the first time in a while, the ${T} have a winning record.`,
+        // Detected only after the club had been at least three games under .500.
+        body: `At ${record}, the ${T} have a winning record again after a stretch below .500.`,
         importance: 3,
         status: "ACTIVE",
       };
@@ -664,7 +667,7 @@ function applySeasonShape(book: ArcBook, e: ArcEvent): boolean {
       key,
       type: "SEASON_EXPECTATIONS",
       title: s.title,
-      description: `${s.devTitle}. ${s.body}`,
+      description: s.body,
       importance: s.importance,
       status: s.status,
       direction: s.direction,
@@ -687,7 +690,7 @@ function applySeasonShape(book: ArcBook, e: ArcEvent): boolean {
     importance: s.importance,
     direction: s.direction,
     arcTitle: s.title,
-    description: `${s.devTitle}. ${s.body}`,
+    description: s.body,
     possible,
     state: { mode: s.mode },
   });

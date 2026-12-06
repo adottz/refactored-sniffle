@@ -38,6 +38,16 @@ describe("momentum and skids", () => {
   });
 });
 
+describe("rivalries", () => {
+  it("a lost series gives the winner's games first", () => {
+    const input = makeInput(results("WLL"));
+    const extra = [actionEvent({ type: "RIVALRY_SERIES", date: input.games[2].date, dedupeKey: "series:nyy:1", facts: { opponentId: "NYY", result: "LOST", wins: 1, losses: 2 }, teamIds: ["BOS", "NYY"], origin: "DETECTED" })];
+    const { arcs } = run(input, {}, extra);
+    const rivalry = byType(arcs, "RIVALRY")[0];
+    expect(rivalry.developments[0].body).toMatch(/^The NYY took the series, 2-1\. The NYY lead the season series 2-1\.$/);
+  });
+});
+
 describe("the season against expectations", () => {
   it("a 12-17 contender's seven-game run turns the arc around", () => {
     const input = makeInput(results("WWWWWWW"), { prior: { wins: 12, losses: 17, streak: -1, runsFor: null, runsAgainst: null } });

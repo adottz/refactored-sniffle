@@ -610,7 +610,10 @@ describe("storyline controls", () => {
     expect(e.dedupeKey).toBe(`calendar:${clinch.calendarEventId}`);
     const display = (JSON.parse(e.payload) as { display: Record<string, string> }).display;
     expect(display).toEqual({ title: "Clinched the Division", description: "The Red Sox have clinched the division." });
-    expect(await db.article.count({ where: { eventId: e.id, retracted: false } })).toBeGreaterThan(0);
+    const story = await db.article.findFirstOrThrow({ where: { eventId: e.id, retracted: false } });
+    expect(story.headline).toBe("Red Sox Clinch the Division");
+    // Entered by the user: nothing suggests a connection to the game's save.
+    expect(story.body).not.toMatch(/save/i);
     expect(await db.narrativeEvent.count({ where: { franchiseId: u.franchiseId, dedupeKey: { startsWith: "calendar:" } } })).toBe(1);
 
     await deleteCalendarMark(db, u.franchiseId, clinch.calendarEventId);

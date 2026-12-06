@@ -100,3 +100,29 @@ export function fixArticles(text: string): string {
     return `${pre}${fixed}${space}${next}`;
   });
 }
+
+/** Words ending in a period that don't end a sentence ("vs. the Rays", "St. Louis"). */
+const ABBREVIATIONS = /(?:^|[^\p{L}])(?:vs|St|Mt|Mr|Mrs|Ms|Dr|Jr|Sr|No|e\.g|i\.e)\.$/u;
+
+/**
+ * Capitalizes the first letter of each sentence in generated prose ("ace Owen
+ * Delgado has..." becomes "Ace Owen Delgado has..."): at the start of the
+ * text, after a line break, and after a sentence-ending mark. The user's own
+ * words and quoted speech are left exactly as written.
+ */
+export function capitalizeSentences(text: string): string {
+  if (!text || !/\p{Ll}/u.test(text)) return text;
+  const guard = protectedRanges(text);
+  const inGuard = (at: number) => guard.some(([s, e]) => at >= s && at <= e);
+  return text.replace(/(^|\n[ \t]*(?:[•\-*][ \t]+)?|[.!?]["”’)]?[ \t]+)(\p{Ll})/gu, (all: string, pre: string, letter: string, offset: number) => {
+    const at = offset + pre.length;
+    if (inGuard(at)) return all;
+    if (/^[.]/.test(pre) && ABBREVIATIONS.test(text.slice(0, offset + 1))) return all;
+    return `${pre}${letter.toUpperCase()}`;
+  });
+}
+
+/** Finishes a paragraph of generated prose: articles, sentence capitals, then the verbatim marks come off. */
+export function polishProse(text: string): string {
+  return stripVerbatim(capitalizeSentences(fixArticles(text)));
+}

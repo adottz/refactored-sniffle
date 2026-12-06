@@ -3,8 +3,10 @@
  * and roster moves, role changes, promises and credibility, the hot seat,
  * contract years, rumors and clubhouse life.
  */
-import { INJURY_SEVERITIES, ROLES, type InjurySeverity, type Role } from "@/lib/domain/enums";
+import { ROLES, severityPhrase, type InjurySeverity, type Role } from "@/lib/domain/enums";
 import { INJURY_IMPORTANCE } from "@/lib/engine/events/actions";
+import { formatMonthDay, isIsoDate } from "@/lib/util/dates";
+import { joinNames } from "@/lib/util/format";
 import type { ArcBook } from "./book";
 import { apNumber, num, pick, playerText, rngFor, str, userText } from "./text";
 import type { ArcEvent } from "./types";
@@ -92,7 +94,7 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
       const star = info && (info.role === "ACE" || info.role === "CLOSER" || (info.overall ?? 0) >= 85);
       const desc = userText(d, "description", "an injury");
       const ret = str(d, "expectedReturnDate");
-      const body = `${p.name} (${desc}) is ${sev === "DAY_TO_DAY" ? "day-to-day" : sev === "SEASON_ENDING" ? "out for the season" : `on the ${INJURY_SEVERITIES[sev] ?? "injured list"}`}${ret && sev !== "SEASON_ENDING" ? `, with a target return around ${ret}` : ""}.`;
+      const body = `${p.name} (${desc}) is ${severityPhrase(sev)}${isIsoDate(ret) && sev !== "SEASON_ENDING" ? `, with a target return around ${formatMonthDay(ret)}` : ""}.`;
       for (const a of book.openArcs((x) => x.playerIds.includes(p.id) && x.type !== "INJURY")) {
         book.develop(e, a.arcKey, { kind: "TURN", title: "Injury interrupts", body: `This story is on hold: ${body}` });
       }
@@ -119,19 +121,25 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
       if (!p) return false;
       const setback = Boolean(f.setback);
       const sev = String(f.severity) as InjurySeverity;
+      const desc = userText(d, "description");
+      const ret = str(d, "expectedReturnDate");
       return book.develop(e, `injury:${season}:${f.injuryId}`, {
+        // The arc's summary follows the latest status.
+        description: `${p.name}${desc ? ` (${desc})` : ""} is ${severityPhrase(sev)}${setback ? " after a setback" : ""}${isIsoDate(ret) && sev !== "SEASON_ENDING" ? `, with a target return around ${formatMonthDay(ret)}` : ""}.`,
         kind: setback ? "ESCALATED" : "UPDATE",
         title: setback ? "Setback" : "Injury update",
         body: setback
-          ? `A setback for ${p.name}: now ${sev === "SEASON_ENDING" ? "out for the season" : `listed as ${INJURY_SEVERITIES[sev] ?? "injured"}`}.${userText(d, "note") ? ` ${userText(d, "note")}` : ""}`
-          : `Update on ${p.name}: ${INJURY_SEVERITIES[sev] ?? "still out"}.${userText(d, "note") ? ` ${userText(d, "note")}` : ""}`,
+          ? `A setback for ${p.name}, who is now ${severityPhrase(sev)}.${userText(d, "note") ? ` ${userText(d, "note")}` : ""}`
+          : `An update on ${p.name}, who is ${severityPhrase(sev)}.${userText(d, "note") ? ` ${userText(d, "note")}` : ""}`,
         status: setback ? "ESCALATING" : undefined,
         importance: setback ? Math.min(5, (book.get(`injury:${season}:${f.injuryId}`)?.importance ?? 2) + 1) : undefined,
       });
     }
     case "INJURY_RETURN": {
       if (!p) return false;
+      const desc = userText(d, "description");
       return book.resolve(e, `injury:${season}:${f.injuryId}`, {
+        description: `${p.name} is back${num(f, "daysOut") ? ` after ${num(f, "daysOut")} days out` : ""}${desc ? ` (${desc})` : ""}.`,
         title: "Back in action",
         body: `${p.name} is back${num(f, "daysOut") ? ` after ${num(f, "daysOut")} days out` : ""}.`,
         direction: "Returned",
@@ -147,7 +155,7 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
       const deadline = Boolean(f.deadline);
       const headliner = acquiredLabels[0] ?? "a new player";
       const anyStarter = acquired.some((id) => ctx.players.get(id)?.position === "SP");
-      const body = `The ${T} acquired ${acquiredLabels.join(", ") || "new talent"} from the ${partner}${sentLabels.length ? ` for ${sentLabels.join(", ")}` : ""}.`;
+      const body = `The ${T} acquired ${joinNames(acquiredLabels) || "new talent"} from the ${partner}${sentLabels.length ? ` for ${joinNames(sentLabels)}` : ""}.`;
       book.open(e, {
         key: `trade:${season}:${f.transactionId}`,
         type: "TRADE",

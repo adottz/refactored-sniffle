@@ -6,6 +6,7 @@
  */
 import type { MilestoneStat } from "@/lib/stats/players";
 import { diffDays } from "@/lib/util/dates";
+import { inningsText } from "@/lib/util/format";
 import type { ArcBook } from "./book";
 import { apNumber, capitalize, num, opponentName, pick, playerText, rngFor, statPhrase, str, type PlayerText } from "./text";
 import type { ArcEvent, ArcRecord } from "./types";
@@ -214,6 +215,7 @@ export function applyPlayerEvent(book: ArcBook, e: ArcEvent): boolean {
     case "HITTING_STREAK_ENDED": {
       if (!p) return false;
       return book.resolve(e, `hitstreak:${season}:${p.id}:${f.startGameId}`, {
+        description: `${p.name}'s hitting streak ended at ${num(f, "length")} games.`,
         title: `Streak ends at ${num(f, "length")}`,
         body: `${p.name}'s hitting streak ended at ${num(f, "length")} games against the ${opponentName(d)}.`,
         direction: "Over",
@@ -315,9 +317,9 @@ export function applyPlayerEvent(book: ArcBook, e: ArcEvent): boolean {
         book.memo.set(memoKey, [...prev, e.date]);
         opens = recent.length >= 1;
         const parts = [
-          d.outs != null ? `${Math.floor(Number(d.outs) / 3)}${Number(d.outs) % 3 ? `.${Number(d.outs) % 3}` : ""} innings` : null,
-          d.earnedRuns != null ? `${d.earnedRuns} earned run${Number(d.earnedRuns) === 1 ? "" : "s"}` : null,
-          d.strikeouts != null ? `${d.strikeouts} strikeouts` : null,
+          d.outs != null ? inningsText(Number(d.outs)) : null,
+          d.earnedRuns != null ? `${apNumber(Number(d.earnedRuns))} earned run${Number(d.earnedRuns) === 1 ? "" : "s"}` : null,
+          d.strikeouts != null ? `${apNumber(Number(d.strikeouts))} strikeout${Number(d.strikeouts) === 1 ? "" : "s"}` : null,
         ].filter(Boolean);
         devTitle = "Dominant start";
         body = `${pp.name} dominated the ${opponentName(d)}${parts.length ? `: ${parts.join(", ")}` : ""}.`;
@@ -361,7 +363,7 @@ export function applyPlayerEvent(book: ArcBook, e: ArcEvent): boolean {
       if (!p) return false;
       const ace = book.isOpen(`ace:${season}:${p.id}`) ? `ace:${season}:${p.id}` : null;
       const slump = openPlayerArcs(book, p.id, ["PITCHING_SLUMP"])[0];
-      const body = `The ${opponentName(d)} got to ${p.name}${d.earnedRuns != null ? ` for ${d.earnedRuns} earned runs` : ""}${d.outs != null ? ` in ${Math.floor(Number(d.outs) / 3)} innings` : ""}.`;
+      const body = `The ${opponentName(d)} got to ${p.name}${d.earnedRuns != null ? ` for ${apNumber(Number(d.earnedRuns))} earned run${Number(d.earnedRuns) === 1 ? "" : "s"}` : ""}${d.outs != null ? ` in ${inningsText(Number(d.outs))}` : ""}.`;
       if (ace) book.develop(e, ace, { kind: "TURN", title: "A rare stumble", body: `${body} One start doesn't erase a run like this, but it's a blemish.` });
       if (slump) book.develop(e, slump.arcKey, { kind: "ESCALATED", title: "Another rough one", body, status: "ESCALATING" });
       return Boolean(ace || slump);

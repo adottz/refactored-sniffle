@@ -11,6 +11,7 @@
  */
 import { newId as createId } from "@/lib/util/rng";
 import type { PrismaClient, Storyline } from "@/generated/prisma/client";
+import { CALENDAR_MARK_TEXT } from "@/lib/domain/calendar";
 import { OPEN_STORYLINE_STATUSES } from "@/lib/domain/enums";
 import {
   CalendarMarkSchema,
@@ -269,12 +270,6 @@ export async function deleteCustomEvent(client: PrismaClient, franchiseId: strin
   });
 }
 
-const MARK_TEXT: Record<string, { title: string; text: (team: string) => string }> = {
-  CLINCHED_PLAYOFFS: { title: "Clinched a Playoff Spot", text: (t) => `The ${t} have clinched a playoff spot.` },
-  CLINCHED_DIVISION: { title: "Clinched the Division", text: (t) => `The ${t} have clinched the division.` },
-  CLINCHED_BYE: { title: "Clinched a First-Round Bye", text: (t) => `The ${t} have clinched a first-round bye.` },
-  ELIMINATED: { title: "Eliminated From Contention", text: (t) => `The ${t} have been eliminated from postseason contention.` },
-};
 
 /** Clinches, elimination, the All-Star break or a note on the calendar, as entered from the game. */
 export async function addCalendarMark(client: PrismaClient, franchiseId: string, raw: CalendarMarkInput): Promise<{ calendarEventId: string }> {
@@ -284,7 +279,7 @@ export async function addCalendarMark(client: PrismaClient, franchiseId: string,
   return client.$transaction(async (tx) => {
     const ctx = await actionContext(tx, franchiseId);
     const date = await actionDate(tx, ctx, m.date);
-    const preset = MARK_TEXT[m.type];
+    const preset = CALENDAR_MARK_TEXT[m.type];
     const title = m.title ?? preset?.title ?? (m.type === "ALL_STAR_BREAK" ? "All-Star Break" : null);
     if (!title) throw new ActionError("Give the note a title.");
     const row = await tx.calendarEvent.create({ data: { franchiseId, seasonId: ctx.season.id, date, type: m.type, title, description: m.description ?? null, source: "USER" } });
