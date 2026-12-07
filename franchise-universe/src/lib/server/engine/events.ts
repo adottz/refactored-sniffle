@@ -4,8 +4,10 @@
  */
 import type { NarrativeEvent } from "@/generated/prisma/client";
 import { factsHash, type Facts } from "@/lib/engine/events/types";
+import { STORED_EFFECT_TYPES } from "@/lib/engine/metrics/consequences";
 import type { ArcEvent } from "@/lib/engine/storylines/types";
 import { parseJson } from "@/lib/util/format";
+import { canonicalJson, stableHash } from "@/lib/util/rng";
 import type { DbClient } from "../db-types";
 
 export interface EventPayload {
@@ -65,12 +67,24 @@ export interface ActionEventInput {
 }
 
 /**
+ * An event's identity. For events that carry their own effects (a press
+ * answer, a conversation, a meeting), the effects are part of it: the same
+ * words answered again under different circumstances (another day's mood,
+ * a changed setting) are a new event, not the old one brought back with the
+ * old numbers.
+ */
+function identityHash(input: ActionEventInput): string {
+  const effects = input.display?.effects;
+  return STORED_EFFECT_TYPES.has(input.type) && Array.isArray(effects) && effects.length ? stableHash(canonicalJson({ ...input.facts, storedEffects: effects })) : factsHash(input.facts);
+}
+
+/**
  * Records an event created by a user action or the calendar. Idempotent: the
  * same key and facts never create a second row, and an earlier version with
  * different facts is invalidated (its coverage is retracted by the engine).
  */
 export async function recordActionEvent(db: DbClient, input: ActionEventInput): Promise<NarrativeEvent> {
-  const hash = factsHash(input.facts);
+  const hash = identityHash(input);
   const existing = await db.narrativeEvent.findMany({ where: { franchiseId: input.franchiseId, dedupeKey: input.dedupeKey } });
   const same = existing.find((e) => e.factsHash === hash);
   for (const e of existing) {

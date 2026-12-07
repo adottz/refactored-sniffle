@@ -34,6 +34,8 @@ export const MEMORY_CLAIMS = {
   BLAME_UMPIRES: "Blamed the umpires",
   CONFIRM_INTEREST: "Confirmed trade interest",
   INJURY_OPTIMISM: "Optimistic about an injury",
+  WINNING_RECORD: "A winning record by a date",
+  EXTEND_PLAYER: "Extend a player's contract",
   OTHER: "Other",
 } as const;
 export type MemoryClaim = keyof typeof MEMORY_CLAIMS;
@@ -52,6 +54,8 @@ export interface MemoryInput {
   sourceType: string;
   userResolution: string | null;
   userResolvedDate: string | null;
+  /** When it was said (ms), to tell a move made later the same day from one made earlier. */
+  at?: number;
 }
 
 export interface RoleChangeFact {
@@ -63,11 +67,13 @@ export interface RoleChangeFact {
 
 export interface MoveFact {
   date: string;
-  /** TRADE_AWAY | TRADE_IN | SENT_DOWN | RELEASED | CALL_UP */
+  /** TRADE_AWAY | TRADE_IN | SENT_DOWN | RELEASED | CALL_UP | EXTENDED */
   kind: string;
   playerId: string | null;
   /** For trades: the transaction, so one trade counts once. */
   transactionId?: string | null;
+  /** When it was logged (ms), for moves on the same day as a commitment. */
+  at?: number;
 }
 
 export interface MemoryWorld {
@@ -84,6 +90,8 @@ export interface MemoryWorld {
   /** Set when the season is complete: MISSED, WILD_CARD, ... CHAMPION. */
   postseasonResult: string | null;
   seasonCompletedDate: string | null;
+  /** Record entering tracking (a winning record counts every game of the season). */
+  prior: { wins: number; losses: number };
 }
 
 export interface MemoryVerdict {
@@ -142,6 +150,87 @@ function appearanceShare(w: MemoryWorld, playerId: string, start: string, end: s
   return { share: played / games.length, games: games.length };
 }
 
+/** Who a promise was made to: reporters (public), the front office, or a player. */
+export function audienceOf(m: Pick<MemoryInput, "sourceType">): "PUBLIC" | "FRONT_OFFICE" | "PLAYER" {
+  return m.sourceType === "PRESS" ? "PUBLIC" : m.sourceType === "MEETING" ? "FRONT_OFFICE" : "PLAYER";
+}
+
+/** A move logged after the commitment: a later day, or later the same day. */
+function after(move: MoveFact, m: MemoryInput): boolean {
+  if (move.date !== m.date) return move.date > m.date;
+  return move.at != null && m.at != null && move.at > m.at;
+}
+
+/** Record through a date: the record entering tracking plus logged regular-season games. */
+function recordThrough(w: MemoryWorld, date: string): { wins: number; losses: number } {
+  const reg = regularSeason(w.games).filter((g) => g.date <= date);
+  return { wins: w.prior.wins + reg.filter(isWin).length, losses: w.prior.losses + reg.filter((g) => !isWin(g)).length };
+}
+
+/**
+ * Commitments made to the owner or the general manager. Deadline plans are
+ * judged on logged trades, a winning record on the logged record at the due
+ * date, the playoffs on the season's result and an extension on a logged
+ * extension. What the data can't settle expires for you to mark.
+ */
+function frontOfficeVerdict(m: MemoryInput, w: MemoryWorld): MemoryVerdict {
+  const open: MemoryVerdict = { id: m.id, status: "OPEN", resolvedDate: null, note: null };
+  const verdict = (status: string, date: string, note: string): MemoryVerdict => ({ id: m.id, status, resolvedDate: date, note });
+  const deadline = w.tradeDeadline;
+  const name = (id: string | null) => (id && w.playerNames.get(id)) || "a player";
+  const trades = (kinds: string[]) =>
+    w.moves
+      .filter((x) => kinds.includes(x.kind) && after(x, m) && x.date <= deadline && x.date <= w.asOfDate)
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at ?? 0) - (b.at ?? 0)));
+  switch (m.claim) {
+    case "BUY_AT_DEADLINE":
+    case "SELL_AT_DEADLINE":
+    case "STAND_PAT": {
+      if (m.date > deadline) return verdict("EXPIRED", m.date, "Made after the trade deadline, so the logged trades can't settle it. Mark it kept or broken yourself.");
+      const passed = w.asOfDate > deadline;
+      const dayAfter = addDays(deadline, 1);
+      if (m.claim === "STAND_PAT") {
+        const t = trades(["TRADE_IN", "TRADE_AWAY"])[0];
+        if (t) return verdict("BROKEN", t.date, `On ${formatLong(t.date)}, the club made a trade.`);
+        return passed ? verdict("KEPT", dayAfter, "The deadline passed without a trade.") : open;
+      }
+      const buy = m.claim === "BUY_AT_DEADLINE";
+      const t = trades([buy ? "TRADE_IN" : "TRADE_AWAY"])[0];
+      if (t) return verdict("KEPT", t.date, buy ? `On ${formatLong(t.date)}, the club traded for ${name(t.playerId)}.` : `On ${formatLong(t.date)}, the club traded away ${name(t.playerId)}.`);
+      return passed ? verdict("BROKEN", dayAfter, buy ? "The deadline passed without a trade that added a player." : "The deadline passed without a trade that moved a player out.") : open;
+    }
+    case "WINNING_RECORD": {
+      const due = m.dueDate;
+      // Judged the day after, once that day's game has had its chance to be logged.
+      if (!due || w.asOfDate <= due) return open;
+      const r = recordThrough(w, due);
+      const note = `On ${formatLong(due)}, the logged record was ${r.wins}-${r.losses}.`;
+      return verdict(r.wins > r.losses ? "KEPT" : "BROKEN", due, note);
+    }
+    case "GUARANTEE_PLAYOFFS": {
+      if (!w.postseasonResult || !w.seasonCompletedDate) return open;
+      return w.postseasonResult === "MISSED" ? verdict("BROKEN", w.seasonCompletedDate, "The season ended without a playoff berth.") : verdict("KEPT", w.seasonCompletedDate, "The club reached the postseason.");
+    }
+    case "EXTEND_PLAYER": {
+      const pid = m.subjectPlayerId;
+      if (!pid) return open;
+      const due = m.dueDate ?? w.asOfDate;
+      const end = w.asOfDate < due ? w.asOfDate : due;
+      const hits = w.moves
+        .filter((x) => x.playerId === pid && (x.kind === "EXTENDED" || x.kind === "TRADE_AWAY" || x.kind === "RELEASED") && after(x, m) && x.date <= end)
+        .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at ?? 0) - (b.at ?? 0)));
+      const first = hits[0];
+      if (first?.kind === "EXTENDED") return verdict("KEPT", first.date, `${name(pid)} signed an extension on ${formatLong(first.date)}.`);
+      if (first) return verdict("BROKEN", first.date, `${name(pid)} was ${first.kind === "TRADE_AWAY" ? "traded" : "released"} on ${formatLong(first.date)}.`);
+      return w.asOfDate > due ? verdict("EXPIRED", due, `No extension was logged by ${formatLong(due)}. If one was agreed, mark it kept.`) : open;
+    }
+    default: {
+      const due = m.dueDate;
+      return due && w.asOfDate > due ? verdict("EXPIRED", due, "The due date passed. Mark it kept or broken yourself; the logged data can't settle it.") : open;
+    }
+  }
+}
+
 export function evaluateMemory(facts: readonly MemoryInput[], w: MemoryWorld): MemoryResult {
   const events: DetectedEvent[] = [];
   const verdicts: MemoryVerdict[] = [];
@@ -155,7 +244,7 @@ export function evaluateMemory(facts: readonly MemoryInput[], w: MemoryWorld): M
     gameId: null,
     significance: kept ? 35 : 55,
     dataBasis: by === "USER" ? "VERIFIED" : "DERIVED",
-    facts: { memoryId: m.id, playerId: m.subjectPlayerId, claim: m.claim, public: m.sourceType === "PRESS", by },
+    facts: { memoryId: m.id, playerId: m.subjectPlayerId, claim: m.claim, public: m.sourceType === "PRESS", audience: audienceOf(m), by },
     // A promise made behind closed doors is kept or broken behind them too.
     display: { text: m.text, quote: m.sourceType === "PRESS" ? m.text : null, quoteDate: m.date, note, player: m.subjectPlayerId ? { id: m.subjectPlayerId, name: w.playerNames.get(m.subjectPlayerId) ?? null } : null, ...(m.sourceType === "PRESS" ? {} : { private: true }) },
     playerIds: m.subjectPlayerId ? [m.subjectPlayerId] : [],
@@ -188,6 +277,13 @@ export function evaluateMemory(facts: readonly MemoryInput[], w: MemoryWorld): M
         const kept = m.userResolution === "KEPT";
         events.push(promiseEvent(m, kept, date, "Marked by you.", "USER"));
         verdicts.push({ id: m.id, status: m.userResolution, resolvedDate: date, note: "Marked by you." });
+        continue;
+      }
+      if (m.sourceType === "MEETING") {
+        // A commitment to the front office: judged on trades, extensions and the record.
+        const v = frontOfficeVerdict(m, w);
+        if (v.status === "KEPT" || v.status === "BROKEN") events.push(promiseEvent(m, v.status === "KEPT", v.resolvedDate!, v.note!, "AUTO"));
+        verdicts.push(v);
         continue;
       }
       const pid = m.subjectPlayerId;

@@ -191,6 +191,8 @@ function situations(w: InteractionWorld): Situation[] {
 
   // A promise the engine found broken (or the user marked broken).
   for (const e of recentEvents(w, 5, new Set(["PROMISE_BROKEN"]))) {
+    // A commitment to the front office (extending a player, say) was never made to the player.
+    if (e.facts.audience === "FRONT_OFFICE") continue;
     const p = pidOf(e);
     if (!inClubhouse(w, p)) continue;
     const words = typeof e.display.text === "string" ? e.display.text : "";

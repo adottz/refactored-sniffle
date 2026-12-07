@@ -104,15 +104,26 @@ export function eventConsequences(e: ConsequenceEvent, w: ConsequenceWorld): Met
     out.push({ slot, metric, delta: Math.round(delta * 10) / 10, reason, halfLifeDays, playerId, otherPlayerId, teamId: null });
   };
   const s = sensitivity(w, pid);
+  // A commitment to the owner or the GM is between the manager and the front office.
+  const toFrontOffice = e.facts.audience === "FRONT_OFFICE";
   switch (e.type) {
     case "PROMISE_KEPT":
+      if (toFrontOffice) {
+        add("owner", "OWNER_CONFIDENCE", 5, "Kept a commitment to the front office.", 60);
+        break;
+      }
       if (pid) {
         add("trust", "PLAYER_TRUST", 10 * s, `You kept your promise to ${name(w, pid)}.`, 90, pid);
         add("morale", "PLAYER_MORALE", 5 * s, `Promise kept.`, 21, pid);
       }
-      add("rep", "MANAGER_REPUTATION", 2, "Kept a promise.", 60);
+      // Reputation is what people outside the room think: only a public promise counts.
+      if (e.facts.public === true) add("rep", "MANAGER_REPUTATION", 2, "Kept a public promise.", 60);
       break;
     case "PROMISE_BROKEN":
+      if (toFrontOffice) {
+        add("owner", "OWNER_CONFIDENCE", -8, "Broke a commitment to the front office.", 90);
+        break;
+      }
       if (pid) {
         add("trust", "PLAYER_TRUST", -18 * s, `You broke a promise to ${name(w, pid)}.`, 120, pid);
         add("morale", "PLAYER_MORALE", -8 * s, "Promise broken.", 30, pid);

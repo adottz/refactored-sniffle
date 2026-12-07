@@ -177,17 +177,19 @@ async function runInTransaction(tx: Tx, franchiseId: string, opts: { seasonId?: 
     if (e.origin !== "ACTION") continue;
     const f = e.facts as Record<string, unknown>;
     const pid = typeof f.playerId === "string" ? f.playerId : null;
+    const at = e.order;
     if (e.type === "ROLE_CHANGED" && pid) roleChanges.push({ date: e.date, playerId: pid, from: String(f.from), to: String(f.to) });
-    if (e.type === "SENT_DOWN") moves.push({ date: e.date, kind: "SENT_DOWN", playerId: pid });
-    if (e.type === "PLAYER_RELEASED") moves.push({ date: e.date, kind: "RELEASED", playerId: pid });
-    if (e.type === "CALL_UP") moves.push({ date: e.date, kind: "CALL_UP", playerId: pid });
+    if (e.type === "SENT_DOWN") moves.push({ date: e.date, kind: "SENT_DOWN", playerId: pid, at });
+    if (e.type === "PLAYER_RELEASED") moves.push({ date: e.date, kind: "RELEASED", playerId: pid, at });
+    if (e.type === "CALL_UP") moves.push({ date: e.date, kind: "CALL_UP", playerId: pid, at });
+    if (e.type === "CONTRACT_EXTENDED" && pid) moves.push({ date: e.date, kind: "EXTENDED", playerId: pid, at });
     if (e.type === "TRADE_MADE") {
       const tid = typeof f.transactionId === "string" ? f.transactionId : null;
       const sent = Array.isArray(f.sent) ? (f.sent as string[]) : [];
       const acquired = Array.isArray(f.acquired) ? (f.acquired as string[]) : [];
-      for (const id of sent) moves.push({ date: e.date, kind: "TRADE_AWAY", playerId: id, transactionId: tid });
-      for (const id of acquired) moves.push({ date: e.date, kind: "TRADE_IN", playerId: id, transactionId: tid });
-      if (!sent.length && !acquired.length) moves.push({ date: e.date, kind: "TRADE_IN", playerId: null, transactionId: tid });
+      for (const id of sent) moves.push({ date: e.date, kind: "TRADE_AWAY", playerId: id, transactionId: tid, at });
+      for (const id of acquired) moves.push({ date: e.date, kind: "TRADE_IN", playerId: id, transactionId: tid, at });
+      if (!sent.length && !acquired.length) moves.push({ date: e.date, kind: "TRADE_IN", playerId: null, transactionId: tid, at });
     }
   }
   const memoryRows = await tx.memoryFact.findMany({
@@ -201,7 +203,7 @@ async function runInTransaction(tx: Tx, franchiseId: string, opts: { seasonId?: 
     },
   });
   const memory = evaluateMemory(
-    memoryRows.map((m) => ({ id: m.id, date: m.date, kind: m.kind, claim: m.claim, subjectPlayerId: m.subjectPlayerId, text: m.text, dueDate: m.dueDate, sourceType: m.sourceType, userResolution: m.userResolution, userResolvedDate: m.userResolvedDate })),
+    memoryRows.map((m) => ({ id: m.id, date: m.date, kind: m.kind, claim: m.claim, subjectPlayerId: m.subjectPlayerId, text: m.text, dueDate: m.dueDate, sourceType: m.sourceType, userResolution: m.userResolution, userResolvedDate: m.userResolvedDate, at: m.createdAt.getTime() })),
     {
       seasonId: season.id,
       asOfDate: asOf,
@@ -215,6 +217,7 @@ async function runInTransaction(tx: Tx, franchiseId: string, opts: { seasonId?: 
       managerName: franchise.managerName,
       postseasonResult: completed ? season.postseasonResult : null,
       seasonCompletedDate: completed ? season.completedDate : null,
+      prior: { wins: season.priorWins, losses: season.priorLosses },
     },
   );
   const memoryById = new Map(memoryRows.map((m) => [m.id, m]));

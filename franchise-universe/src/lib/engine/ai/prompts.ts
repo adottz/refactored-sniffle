@@ -154,6 +154,52 @@ export function conversationPrompt(input: {
   return JSON.stringify({ task: "Classify the manager's reply and write the player's response three ways.", ...input }, null, 2);
 }
 
+// ------------------------------------------------------------------ front office meetings
+
+export const MEETING_APPROACH_KEYS = ["ACCOUNTABLE", "CONFIDENT", "HONEST", "DEFLECT", "DEFIANT", "ASK_HELP", "ASK_PATIENCE", "HUMBLE", "DEFER"] as const;
+export const MEETING_DECISION_KEYS = ["BUY", "SELL", "STAND_PAT", "LISTEN", "ADD", "HOLD", "CUT", "EXTEND", "WAIT", "SHOP", "LET_WALK", "COMPETE", "STAY", "RETOOL", "REBUILD"] as const;
+
+export const MeetingReplySchema = z.object({
+  approach: z.enum(MEETING_APPROACH_KEYS),
+  /** The decision the manager made, from the choices listed for this meeting; null when the meeting decides nothing or the reply doesn't decide. */
+  decision: z.enum(MEETING_DECISION_KEYS).nullable(),
+  /** True when the manager committed to something concrete (a deadline plan, a record by a date, the playoffs, an extension). */
+  commitment: z.boolean(),
+  /** The commitment in the manager's exact words, copied from the reply, or null. */
+  commitmentText: z.string().max(300).nullable(),
+  /**
+   * The owner's or the general manager's answer for each way the meeting can
+   * land (the app decides which one happened): one to three sentences each,
+   * in character, no new facts.
+   */
+  responses: z.object({
+    positive: z.string().min(2).max(400),
+    neutral: z.string().min(2).max(400),
+    negative: z.string().min(2).max(400),
+  }),
+});
+export type MeetingReply = z.infer<typeof MeetingReplySchema>;
+
+export function meetingSystemPrompt(): string {
+  return [
+    "You play the owner or the general manager of a baseball club in a fictional universe, in a private meeting with the club's manager.",
+    UNIVERSE_RULES,
+    "First classify the manager's approach. If the input lists decisions for this meeting, pick the one the manager's reply makes, or null if it makes none; if no decisions are listed, use null. Note whether the manager committed to something concrete; if so, copy the commitment word for word from the reply into commitmentText. Then write the speaker's short answer three ways: if the meeting went well, if it was so-so, and if it went badly. The app decides which happened. Each answer may express the speaker's feelings, expectations and intentions (the speaker's style is given) but must not state facts (results, stats, injuries, trades, signings, money amounts, names) beyond the input, must not announce any transaction, and must not quote anyone.",
+  ].join("\n\n");
+}
+
+export function meetingPrompt(input: {
+  speaker: { role: "owner" | "general manager"; name: string; style: string | null };
+  topic: string;
+  context: string;
+  opening: string;
+  managerName: string;
+  decisions: Array<{ value: string; label: string }> | null;
+  reply: string;
+}): string {
+  return JSON.stringify({ task: "Classify the manager's reply and write the speaker's answer three ways.", ...input }, null, 2);
+}
+
 // ------------------------------------------------------------------ game summary extraction
 
 export const SummaryExtractionSchema = z.object({

@@ -110,6 +110,7 @@ export const SettingsInputSchema = z.object({
   aiPress: z.boolean().optional(),
   aiSocial: z.boolean().optional(),
   aiConversations: z.boolean().optional(),
+  aiMeetings: z.boolean().optional(),
   blowoutMargin: int(4, 15).optional(),
   comebackThreshold: int(2, 10).optional(),
   pressExpiryDays: int(1, 14).optional(),
@@ -556,6 +557,23 @@ export const ConversationStartSchema = z.object({
   subjectPlayerId: z.string().min(1).nullable().optional(),
 });
 export type ConversationStartInput = z.input<typeof ConversationStartSchema>;
+
+/**
+ * A reply in a front office meeting: one of the prepared replies, or the
+ * manager's own words (kept verbatim; only surrounding whitespace is trimmed).
+ */
+export const MeetingReplyInputSchema = z.union([
+  z.object({ optionId: z.string().min(1).max(4) }),
+  z.object({ text: z.string().trim().min(2, "Type a reply, or pick one of the prepared replies.").max(800, "Keep it under 800 characters.") }),
+]);
+export type MeetingReplyInput = z.input<typeof MeetingReplyInputSchema>;
+
+/** Asking for a meeting with the owner (the state of the team, payroll) or the GM (the deadline, an extension, the club's direction). */
+export const MeetingStartSchema = z.object({
+  type: z.enum(["STATE_OF_TEAM", "BUDGET", "DEADLINE_PLAN", "EXTENSION", "DIRECTION"], { message: "Pick what the meeting is about." }),
+  subjectPlayerId: z.string().min(1).nullable().optional(),
+});
+export type MeetingStartInput = z.input<typeof MeetingStartSchema>;
 
 /** Settling a promise by hand (the logged data can't always judge it). Null clears your verdict. */
 export const PromiseSettleSchema = z.object({

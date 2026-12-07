@@ -363,14 +363,22 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
       return touched;
     }
     case "PROMISE_MADE": {
-      const subject = p ? p.name : "the team";
+      // A commitment made in a front office meeting is to the owner or the GM, even when it's about a player.
+      const to = f.meetingId ? str(d, "to") : "";
+      const subject = to || (p ? p.name : "the team");
       // The promise in the manager's own words (typed or chosen), kept verbatim.
       const words = userText(d, "text");
-      const said = words ? `${ctx.managerName} promised ${subject}: "${words}"` : `${ctx.managerName} made a promise to ${subject}.`;
+      const said = to
+        ? words
+          ? `${ctx.managerName} committed to ${to}: "${words}"`
+          : `${ctx.managerName} made a commitment to ${to}.`
+        : words
+          ? `${ctx.managerName} promised ${subject}: "${words}"`
+          : `${ctx.managerName} made a promise to ${subject}.`;
       book.open(e, {
         key: `promise:${season}:${f.memoryId}`,
         type: "PROMISE",
-        title: p ? `The Promise to ${p.name}` : `${ctx.managerName}'s Promise`,
+        title: to ? `A Commitment to ${to}` : p ? `The Promise to ${p.name}` : `${ctx.managerName}'s Promise`,
         description: said,
         importance: f.claim === "NO_TRADE" ? 3 : 2,
         status: "ACTIVE",
@@ -388,13 +396,73 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
       });
       return true;
     }
+    case "MEETING_HELD": {
+      // Meetings are private. On a public storyline (the hot seat, a contract
+      // year) they leave a note only the user sees; how the owner feels about
+      // the manager is a private storyline of its own.
+      const outcome = String(f.outcome);
+      const owner = f.participant === "OWNER";
+      const who = str(d, "participantName", owner ? "the owner" : "the general manager");
+      const topic = str(d, "topic");
+      const plan = str(d, "decisionPhrase");
+      const went = outcome === "POSITIVE" ? "It went well." : outcome === "NEGATIVE" ? "It went badly." : "Nothing was settled.";
+      const body = `${ctx.managerName} met with ${who}${topic ? ` about ${topic}` : ""}.${plan ? ` The plan: ${plan}.` : ""} ${went}`;
+      let touched = false;
+      const hot = `hotseat:${season}`;
+      if (owner && book.isOpen(hot)) touched = book.develop(e, hot, { kind: "DECISION", title: `A meeting with ${who}`, body }) || touched;
+      if (f.type === "EXTENSION" && p) {
+        const key = `contract:${season}:${p.id}`;
+        if (book.isOpen(key)) touched = book.develop(e, key, { kind: "DECISION", title: "Talked it over with the front office", body }) || touched;
+      }
+      if (!owner) return touched;
+      const tension = book.openArcs((a) => a.type === "FRONT_OFFICE" && a.state.private === true);
+      if (outcome === "POSITIVE") {
+        for (const a of tension) touched = book.resolve(e, a.arcKey, { title: "Back on the same page", body: `${ctx.managerName} and ${who} met${topic ? ` about ${topic}` : ""}, and it went well.`, direction: "Settled" }) || touched;
+      } else if (outcome === "NEGATIVE") {
+        if (tension.length) {
+          for (const a of tension) {
+            touched =
+              book.develop(e, a.arcKey, {
+                kind: "ESCALATED",
+                title: "Another tense meeting",
+                body: `${ctx.managerName} met with ${who}${topic ? ` about ${topic}` : ""}, and it went badly again.`,
+                status: "ESCALATING",
+                importance: Math.min(4, a.importance + 1),
+                direction: "Getting worse",
+              }) || touched;
+          }
+        } else {
+          book.open(e, {
+            key: `frontoffice:${season}:owner:${f.meetingId}`,
+            type: "FRONT_OFFICE",
+            title: "Tension in the Owner's Box",
+            description: `A private meeting between ${ctx.managerName} and ${who}${topic ? ` about ${topic}` : ""} went badly.`,
+            importance: 2,
+            status: "ACTIVE",
+            direction: "Tense",
+            possible: ["A better meeting clears the air", "Winning changes the mood", "The tension follows the manager into the hot seat"],
+            resolution: "Resolves if a later meeting with the owner goes well, or fades.",
+            // Nobody outside the room knows about it.
+            state: { private: true },
+            teamIds: [ctx.userTeamId],
+            dormantDays: 21,
+            fadeDays: 21,
+            devTitle: "A tense meeting",
+            devBody: body,
+          });
+          touched = true;
+        }
+      }
+      return touched;
+    }
     case "PROMISE_KEPT":
     case "PROMISE_BROKEN": {
       const key = `promise:${season}:${f.memoryId}`;
       const kept = e.type === "PROMISE_KEPT";
+      const word = f.audience === "FRONT_OFFICE" ? "commitment" : "promise";
       return book.resolve(e, key, {
-        title: kept ? "Promise kept" : "Promise broken",
-        body: kept ? `${ctx.managerName} kept the promise. ${userText(d, "note")}`.trim() : `The promise wasn't kept. ${userText(d, "note")} It won't be forgotten soon.`.trim(),
+        title: kept ? `${word === "promise" ? "Promise" : "Commitment"} kept` : `${word === "promise" ? "Promise" : "Commitment"} broken`,
+        body: kept ? `${ctx.managerName} kept the ${word}. ${userText(d, "note")}`.trim() : `The ${word} wasn't kept. ${userText(d, "note")} It won't be forgotten soon.`.trim(),
         direction: kept ? "Kept" : "Broken",
         importance: kept ? undefined : 3,
       });

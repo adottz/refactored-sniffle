@@ -296,3 +296,98 @@ describe("private matters", () => {
     expect(publicArcView(arc)).toBeNull();
   });
 });
+
+describe("front office meetings", () => {
+  const players = new Map([["p1", player("p1", { name: "Eli Stone", role: "STARTER", contractExpiresAfter: 2026 })]]);
+  const hotSeat = actionEvent({ type: "HOT_SEAT", date: "2026-04-02", dedupeKey: "hotseat:2", facts: { level: 2 }, origin: "SYSTEM" });
+  const meeting = (n: number, date: string, fields: { participant: string; type: string; outcome: string; playerId?: string; topic: string; who: string; plan?: string }) =>
+    actionEvent({
+      type: "MEETING_HELD",
+      date,
+      dedupeKey: `meeting:m${n}`,
+      facts: { meetingId: `m${n}`, participant: fields.participant, type: fields.type, outcome: fields.outcome, playerId: fields.playerId ?? null },
+      display: { title: "A meeting", topic: fields.topic, participantName: fields.who, decisionPhrase: fields.plan ?? null, private: true, effects: [] },
+      playerIds: fields.playerId ? [fields.playerId] : [],
+      order: 100 + n,
+    });
+  const owner = (n: number, date: string, outcome: string, type = "HOT_SEAT", topic = "the manager's job") => meeting(n, date, { participant: "OWNER", type, outcome, topic, who: "Pat Rivera" });
+
+  it("a meeting with the owner leaves a private note on the public hot-seat storyline and changes nothing the press can see", () => {
+    const input = makeInput(results("WW"), { players });
+    const before = run(input, { asOfDate: "2026-04-03" }, [hotSeat]).arcs.find((a) => a.arcKey === "hotseat:s2026")!;
+    const { arcs } = run(input, { asOfDate: "2026-04-03" }, [hotSeat, owner(1, "2026-04-03", "NEUTRAL")]);
+    const seat = arcs.find((a) => a.arcKey === "hotseat:s2026")!;
+    expect([seat.status, seat.importance, seat.direction, seat.title]).toEqual([before.status, before.importance, before.direction, before.title]);
+    expect(seat.developments.at(-1)).toMatchObject({ private: true, kind: "DECISION", title: "A meeting with Pat Rivera", body: "Sam Ortiz met with Pat Rivera about the manager's job. Nothing was settled." });
+    expect(publicArcView(seat)!.developments).toEqual(before.developments);
+    // A so-so meeting doesn't start anything of its own.
+    expect(byType(arcs, "FRONT_OFFICE")).toHaveLength(0);
+  });
+
+  it("a meeting with the owner that goes badly starts a private storyline; another escalates it, and a good one settles it", () => {
+    const input = makeInput(results("WW"), { players });
+    const bad = run(input, { asOfDate: "2026-04-04" }, [hotSeat, owner(1, "2026-04-03", "NEGATIVE")]);
+    const tension = byType(bad.arcs, "FRONT_OFFICE")[0];
+    expect(tension).toMatchObject({ arcKey: "frontoffice:s2026:owner:m1", title: "Tension in the Owner's Box", status: "ACTIVE", importance: 2 });
+    expect(tension.description).toBe("A private meeting between Sam Ortiz and Pat Rivera about the manager's job went badly.");
+    expect(tension.state.private).toBe(true);
+    expect(publicArcView(tension)).toBeNull();
+    expect(bad.eventArcs.get("meeting:m1")?.sort()).toEqual(["frontoffice:s2026:owner:m1", "hotseat:s2026"]);
+
+    const worse = run(input, { asOfDate: "2026-04-06" }, [hotSeat, owner(1, "2026-04-03", "NEGATIVE"), owner(2, "2026-04-05", "NEGATIVE", "STATE_OF_TEAM", "the state of the team")]);
+    const t2 = byType(worse.arcs, "FRONT_OFFICE");
+    expect(t2).toHaveLength(1);
+    expect(t2[0]).toMatchObject({ status: "ESCALATING", importance: 3, direction: "Getting worse" });
+    expect(t2[0].developments.at(-1)!.body).toBe("Sam Ortiz met with Pat Rivera about the state of the team, and it went badly again.");
+
+    const better = run(input, { asOfDate: "2026-04-08" }, [hotSeat, owner(1, "2026-04-03", "NEGATIVE"), owner(2, "2026-04-07", "POSITIVE", "STATE_OF_TEAM", "the state of the team")]);
+    const t3 = byType(better.arcs, "FRONT_OFFICE")[0];
+    expect(t3.status).toBe("RESOLVED");
+    expect(t3.developments.at(-1)!.body).toBe("Sam Ortiz and Pat Rivera met about the state of the team, and it went well.");
+    // The public hot-seat storyline is still open: a good meeting isn't a winning streak.
+    expect(better.arcs.find((a) => a.arcKey === "hotseat:s2026")!.status).not.toBe("RESOLVED");
+  });
+
+  it("a talk with the GM about a contract year leaves the plan on that storyline; the GM's doubts aren't the owner's", () => {
+    const input = makeInput(results("WW"), { players });
+    const contract = actionEvent({ type: "CONTRACT_YEAR", date: "2026-04-02", dedupeKey: "contractyear:s2026:p1", facts: { playerId: "p1", trend: "UP" }, playerIds: ["p1"], origin: "SYSTEM" });
+    const gm = meeting(3, "2026-04-03", { participant: "GM", type: "EXTENSION", outcome: "NEGATIVE", playerId: "p1", topic: "Eli Stone's contract", who: "Dana Cole", plan: "extend Stone" });
+    const { arcs } = run(input, { asOfDate: "2026-04-03" }, [contract, gm]);
+    const arc = arcs.find((a) => a.arcKey === "contract:s2026:p1")!;
+    expect(arc.developments.at(-1)).toMatchObject({ private: true, kind: "DECISION", title: "Talked it over with the front office", body: "Sam Ortiz met with Dana Cole about Eli Stone's contract. The plan: extend Stone. It went badly." });
+    expect(publicArcView(arc)!.developments.some((d) => d.private)).toBe(false);
+    expect(byType(arcs, "FRONT_OFFICE")).toHaveLength(0);
+  });
+
+  it("a commitment to the front office is a private storyline addressed to the owner or the GM, settled as a commitment", () => {
+    const input = makeInput(results("WW"), { players });
+    const made = actionEvent({
+      type: "PROMISE_MADE",
+      date: "2026-04-03",
+      dedupeKey: "promise:meeting:m3",
+      facts: { memoryId: "mem1", playerId: "p1", claim: "EXTEND_PLAYER", meetingId: "m3", dueDate: "2026-09-27", public: false, to: "GM" },
+      display: { text: "Get it done. We want Stone here long-term.", to: "Dana Cole", private: true, effects: [] },
+      playerIds: ["p1"],
+      order: 200,
+    });
+    const open = run(input, { asOfDate: "2026-04-03" }, [made]);
+    const arc = byType(open.arcs, "PROMISE")[0];
+    expect(arc.title).toBe("A Commitment to Dana Cole");
+    expect(arc.description).toBe('Sam Ortiz committed to Dana Cole: "Get it done. We want Stone here long-term."');
+    expect(arc.playerIds).toEqual(["p1"]);
+    expect(publicArcView(arc)).toBeNull();
+    const kept = actionEvent({
+      type: "PROMISE_KEPT",
+      date: "2026-05-01",
+      dedupeKey: "promise:mem1:kept",
+      facts: { memoryId: "mem1", playerId: "p1", claim: "EXTEND_PLAYER", public: false, audience: "FRONT_OFFICE", by: "AUTO" },
+      display: { text: "Get it done. We want Stone here long-term.", note: "Eli Stone signed an extension on May 1, 2026.", private: true },
+      playerIds: ["p1"],
+      origin: "SYSTEM",
+      order: 201,
+    });
+    const done = byType(run(input, { asOfDate: "2026-05-01" }, [made, kept]).arcs, "PROMISE")[0];
+    expect(done.status).toBe("RESOLVED");
+    expect(done.developments.at(-1)).toMatchObject({ title: "Commitment kept", body: "Sam Ortiz kept the commitment. Eli Stone signed an extension on May 1, 2026." });
+  });
+});

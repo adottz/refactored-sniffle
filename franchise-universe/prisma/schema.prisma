@@ -109,6 +109,7 @@ model FranchiseSettings {
   aiPress                  Boolean @default(true)
   aiSocial                 Boolean @default(true)
   aiConversations          Boolean @default(true)
+  aiMeetings               Boolean @default(true)
   // Small JSON arrays/objects of thresholds (configurable in Settings).
   winStreakThresholds      String  @default("[3,5,7,10,15]")
   loseStreakThresholds     String  @default("[3,5,7,10]")
@@ -321,6 +322,7 @@ model Player {
   articles            ArticlePlayer[]
   conversations       Conversation[] @relation("ConversationPlayer")
   conversationsAbout  Conversation[] @relation("ConversationSubject")
+  meetingsAbout       OwnerMeeting[] @relation("MeetingSubject")
   relationshipsA      Relationship[] @relation("RelA")
   relationshipsB      Relationship[] @relation("RelB")
   metricChanges       MetricChange[] @relation("MetricPlayer")
@@ -1041,23 +1043,38 @@ model OwnerMeeting {
   participant     String
   // See MEETING_TYPES in src/lib/engine/frontoffice/meetings.ts.
   type            String
+  // SPEND | CUT | ASK (budget), PUSH | RETOOL | ASK (direction); null otherwise.
+  variant         String?
+  // The player a meeting is about (a contract extension).
+  subjectPlayerId String?
+  subjectPlayer   Player?  @relation("MeetingSubject", fields: [subjectPlayerId], references: [id], onDelete: SetNull)
   title           String
+  // What the owner or the general manager says to open (fiction).
   prompt          String
+  // The facts behind it, in plain words.
   context         String
-  // JSON array of {id, approach, text}.
+  // JSON array of {id, approach, text, decision, commitment}.
   options         String
-  // PENDING | COMPLETED | EXPIRED
+  // PENDING | COMPLETED | EXPIRED (nobody answered) | WITHDRAWN (what it was about was corrected or no longer applies)
   status          String   @default("PENDING")
   expiresOn       String
   chosenOptionId  String?
   replyText       String?
+  // The owner's or the GM's answer (fiction).
   response        String?
+  // JSON: what the meeting left behind (outcome, approach, decision, effects,
+  // commitment) and, when withdrawn, why.
   consequences    String?
+  // The event the meeting reacts to (its dedupe key), when there is one.
+  sourceKey       String?
+  // FRONT_OFFICE (the owner or the GM called it) | MANAGER (you asked for it)
+  startedBy       String   @default("FRONT_OFFICE")
   resolvedDate    String?
   dedupeKey       String
   createdAt       DateTime @default(now())
 
   @@unique([franchiseId, dedupeKey])
+  @@index([franchiseId, status])
 }
 
 // ---------------------------------------------------------------------------
