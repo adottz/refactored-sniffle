@@ -27,6 +27,14 @@ export function polishText(text: string): string {
   return stripVerbatim(fixArticles(text));
 }
 
+/**
+ * A club's possessive: "the Red Sox' season", "the Yankees' streak", but "the
+ * Thunder's streak" for a custom club whose name isn't a plural in s.
+ */
+export function teamPossessive(name: string): string {
+  return /(?:s|Sox)$/i.test(name.trim()) ? `${name}'` : `${name}'s`;
+}
+
 /** "a" or "an" for the word or number that follows, or null when unsure. */
 export function articleFor(token: string): "a" | "an" | null {
   const t = token.replace(/^["“‘'(]+/, "");

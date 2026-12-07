@@ -74,7 +74,9 @@ export type SituationKind =
   | "CHAMPION"
   | "PRESS"
   | "ARTICLE"
-  | "TEAM_TREND";
+  | "TEAM_TREND"
+  /** Clubhouse life and the universe's unexpected events (fiction). */
+  | "CLUBHOUSE";
 
 export interface Situation {
   key: string;
@@ -567,6 +569,17 @@ const BY_KIND: Partial<Record<SituationKind, Partial<Record<string, KindLines>>>
     HISTORIAN: { up: [() => `Stretches like this make seasons.`, () => `Good stretches make good stories later.`], down: [() => `Every season has a valley. This is ours.`, () => `Valleys come before peaks. Usually.`] },
     RIVAL: { up: [() => `Enjoy it while it lasts.`, () => `Peaking too early.`], down: [() => `Love to see it.`, () => `Music to my ears.`] },
   },
+  CLUBHOUSE: {
+    DIEHARD: { up: [() => `Love this team. Love this clubhouse.`, (s) => (s.player ? `${s.player} gets it. That's what this team is about.` : `That's what this team is about.`)], down: [() => `Keep it in the clubhouse. Win games.`, () => `Every team has drama. Stick together.`] },
+    CASUAL: { up: [() => `this team seems like a fun group`, () => `ok this is wholesome`], down: [() => `uh oh, clubhouse drama?`, () => `wait what is going on over there`] },
+    ANGRY: { up: [() => `Nice story. Now win some games.`, () => `Feel-good stuff is great. Wins are better.`], down: [() => `This is what happens when nobody's held accountable.`, () => `A mess. Top to bottom.`] },
+    OPTIMIST: { up: [() => `Good people, good team. It shows.`, () => `This is the kind of stuff that wins in September.`], down: [() => `Teams that clear the air come out stronger. Watch.`, () => `Growing pains. They'll sort it out.`] },
+    PESSIMIST: { up: [() => `Cute. Let's see how it looks after a losing week.`, () => `Wake me up when it shows up in the standings.`], down: [() => `Here we go. It always unravels like this.`, () => `This is how seasons fall apart.`] },
+    ANALYST: { up: [() => `Chemistry is hard to measure. Doesn't mean it isn't real.`, () => `Nice to see. The results will say how much it matters.`], down: [() => `Clubhouse noise rarely moves the numbers. Rarely.`, () => `Hard to quantify, easy to overreact to.`] },
+    OVERREACTOR: { up: [() => `BEST CLUBHOUSE IN SPORTS. NOT CLOSE.`, () => `Ride or die with this group. Forever.`], down: [() => `IT'S OVER. THE CLUBHOUSE IS FINISHED.`, () => `BLOW. IT. UP.`] },
+    HISTORIAN: { up: [() => `The great teams usually had rooms like this one.`, () => `Stories like this end up in the season retrospective.`], down: [() => `Clubhouses have survived worse. Some didn't.`, () => `Every franchise has a chapter like this. How it ends matters.`] },
+    RIVAL: { up: [() => `Wholesome. Still not scared.`, () => `Nice. Anyway.`], down: [() => `Trouble in paradise? Love to see it.`, () => `Getting the popcorn ready.`] },
+  },
   PRESS: {
     DIEHARD: [() => `Always good to hear from the skipper.`, () => `Trust the skipper.`, () => `Love having that voice in the dugout.`],
     CASUAL: [() => `did anyone watch the presser?`, () => `didn't watch the presser, anything good?`],
@@ -587,7 +600,7 @@ function kindLines(kind: SituationKind, archetype: string, mood: number): Line[]
 }
 
 /** Situations whose posts can draw a reply (not somber or one-sided news). */
-const REPLY_KINDS = new Set<SituationKind>(["GAME", "STREAK", "SKID", "PLAYER_UP", "PLAYER_DOWN", "TEAM_TREND", "HOT_SEAT", "TRADE", "RUMOR"]);
+const REPLY_KINDS = new Set<SituationKind>(["GAME", "STREAK", "SKID", "PLAYER_UP", "PLAYER_DOWN", "TEAM_TREND", "HOT_SEAT", "TRADE", "RUMOR", "CLUBHOUSE"]);
 
 const REPLY_TO_HAPPY: Record<string, Line[]> = {
   PESSIMIST: [() => "Talk to me in a month.", () => "We'll see.", () => "Not getting my hopes up.", () => "I've been burned before.", () => "Call me when it lasts.", () => "Fun while it lasts, I guess."],

@@ -5,6 +5,7 @@
  */
 import { DESIGNATIONS } from "@/lib/domain/enums";
 import { POSTSEASON_ROUND_ORDER, POSTSEASON_ROUNDS, type PostseasonRound } from "@/lib/domain/enums";
+import { teamPossessive } from "@/lib/util/grammar";
 import type { ArcBook } from "./book";
 import { apNumber, num, opponentName, pick, rngFor, str, straight } from "./text";
 import type { ArcEvent } from "./types";
@@ -90,7 +91,7 @@ export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
       const again = book.all().some((a) => a.type === "MOMENTUM" && a.arcKey !== key);
       const title =
         n >= 15
-          ? `${apNumber(n)} and Counting: The ${T}' Historic Run`
+          ? `${apNumber(n)} and Counting: The ${teamPossessive(T)} Historic Run`
           : n >= 10
             ? again ? `Another Double-Digit Run for the ${T}` : `The ${T} Can't Stop Winning`
             : n >= 7
@@ -151,7 +152,7 @@ export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
       return book.resolve(e, key, {
         title: `Streak ends at ${n}`,
         body: pick(rng, [
-          `The run is over. A ${str(d, "score")} loss to the ${opponentName(d)} snapped the ${T}' ${n}-game winning streak. They're ${str(d, "record")}.`,
+          `The run is over. A ${str(d, "score")} loss to the ${opponentName(d)} snapped the ${teamPossessive(T)} ${n}-game winning streak. They're ${str(d, "record")}.`,
           `All streaks end, and this one stopped at ${n}: the ${opponentName(d)} won ${str(d, "score")}. The ${T} are ${str(d, "record")}.`,
         ]),
         direction: "Over",
@@ -172,7 +173,7 @@ export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
       const body = pick(rng, [
         `A ${str(d, "score")} loss to the ${opponentName(d)} made it ${straight(n)} defeats. The ${T} are ${record}.`,
         `Loss number ${n} in a row came against the ${opponentName(d)}, ${str(d, "score")}. Record: ${record}.`,
-        `The ${opponentName(d)} won ${str(d, "score")}, and the ${T}' skid is now ${n} games deep at ${record}.`,
+        `The ${opponentName(d)} won ${str(d, "score")}, and the ${teamPossessive(T)} skid is now ${n} games deep at ${record}.`,
       ]);
       const possible = ["A win stops the bleeding", n >= 5 ? "Lineup or roster changes" : "The skid reaches five", n >= 7 ? "Questions about the manager's job" : "A players-only meeting"];
       if (!book.get(key)) {
@@ -215,7 +216,7 @@ export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
       return book.resolve(e, key, {
         title: `Skid snapped at ${n}`,
         body: pick(rng, [
-          `Finally. A ${str(d, "score")} win over the ${opponentName(d)} ended the ${T}' ${n}-game losing streak. They're ${str(d, "record")}.`,
+          `Finally. A ${str(d, "score")} win over the ${opponentName(d)} ended the ${teamPossessive(T)} ${n}-game losing streak. They're ${str(d, "record")}.`,
           `The ${T} stopped the slide at ${n} with a ${str(d, "score")} win against the ${opponentName(d)}, improving to ${str(d, "record")}.`,
         ]),
         direction: "Over",
@@ -348,7 +349,7 @@ export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
       book.open(e, {
         key,
         type: "OFFENSE",
-        title: `The ${T}' Bats Go Quiet`,
+        title: `The ${teamPossessive(T)} Bats Go Quiet`,
         description: `The offense has scored ${num(f, "runs")} runs over its last ${num(f, "games")} games.`,
         importance: 2,
         status: "ACTIVE",
@@ -412,7 +413,7 @@ export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
       book.open(e, {
         key: `october:${season}`,
         type: "POSTSEASON_RUN",
-        title: `October: The ${T}' Postseason Run`,
+        title: `October: The ${teamPossessive(T)} Postseason Run`,
         description: `The ${T} are in the postseason after a ${str(d, "record")} regular season.`,
         importance: 4,
         status: "ACTIVE",
@@ -464,16 +465,16 @@ export function applyTeamEvent(book: ArcBook, e: ArcEvent): boolean {
       const key = `october:${season}`;
       const body = `The ${T} are champions. They beat the ${opponentName(d)} ${str(d, "seriesRecord")} in the World Series to finish a season that began with a ${str(d, "record")} regular season.`;
       if (!book.isOpen(key)) return false;
-      return book.resolve(e, key, { title: "Champions", body, importance: 5, direction: "Champions", arcTitle: `Champions: The ${T}' Title Run`, description: `The ${T} won the World Series.` });
+      return book.resolve(e, key, { title: "Champions", body, importance: 5, direction: "Champions", arcTitle: `Champions: The ${teamPossessive(T)} Title Run`, description: `The ${T} won the World Series.` });
     }
     case "ELIMINATED": {
       const big = Boolean(f.bigRegularSeason);
       return book.resolve(e, `october:${season}`, {
         title: `Out in the ${str(d, "roundLabel")}`,
-        body: `The ${opponentName(d)} ended the ${T}' season, ${str(d, "seriesRecord")} in the ${str(d, "roundLabel")}.${big ? ` After a ${str(d, "record")} regular season, this one will sting for a long time.` : ""}`,
+        body: `The ${opponentName(d)} ended the ${teamPossessive(T)} season, ${str(d, "seriesRecord")} in the ${str(d, "roundLabel")}.${big ? ` After a ${str(d, "record")} regular season, this one will sting for a long time.` : ""}`,
         direction: "Eliminated",
         importance: big ? 5 : 4,
-        description: `The ${T}' postseason ended in the ${str(d, "roundLabel")}.`,
+        description: `The ${teamPossessive(T)} postseason ended in the ${str(d, "roundLabel")}.`,
       });
     }
   }
@@ -633,7 +634,7 @@ function applySeasonShape(book: ArcBook, e: ArcEvent): boolean {
     case "WIN_MILESTONE":
       s = {
         mode: prevMode ?? "OVER",
-        title: prev?.title ?? `The ${T}' Season`,
+        title: prev?.title ?? `The ${teamPossessive(T)} Season`,
         direction: prev?.direction ?? "Winning",
         kind: "UPDATE",
         devTitle: `Win No. ${num(f, "wins")}`,

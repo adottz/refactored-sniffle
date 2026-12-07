@@ -49,6 +49,8 @@ export interface RumorLite {
   playerId: string | null;
   subjectLabel: string;
   direction: string;
+  /** What a TARGET rumor says the club wants (see RUMOR_NEEDS); null for SHOPPING rumors. */
+  need: string | null;
   credibility: number;
   status: string;
   date: string;

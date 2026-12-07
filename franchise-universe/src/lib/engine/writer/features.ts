@@ -6,6 +6,7 @@
 import { MILESTONE_STAT_LABEL, type MilestoneStat } from "@/lib/stats/players";
 import { STANDINGS_SOURCE_LABEL } from "@/lib/engine/league/standings";
 import { formatLong } from "@/lib/util/dates";
+import { teamPossessive } from "@/lib/util/grammar";
 import { canonicalJson, stableHash } from "@/lib/util/rng";
 import { apNumber, formatGamesBack, ordinal } from "@/lib/util/format";
 import { chooseAuthor } from "./authors";
@@ -118,7 +119,7 @@ const winStreak: Builder = (x) => {
     ? c.choose("ws.hl.record", [["a", `History: ${T} Set Franchise Record With ${ordinal(n)} Straight Win`], ["b", `${n} Straight: The Longest Winning Streak in ${T} History`]])
     : c.choose("ws.hl", [
         ["a", `${n} Straight: The ${T} Are Rolling`],
-        ["b", `Inside the ${T}' ${n}-Game Winning Streak`],
+        ["b", `Inside the ${teamPossessive(T)} ${n}-Game Winning Streak`],
         ["c", `${T} Streak Reaches ${n}. How Real Is It?`],
         n >= 10 ? ["d", `Double Digits: ${T} Win ${ordinal(n)} Straight`] : null,
       ]);
@@ -176,10 +177,10 @@ const streakEnded: Builder = (x) => {
   const score = scoreOf(x);
   const rec = recordAt(x);
   const headline = won
-    ? c.choose("wse.hl", [["a", `${T}' ${n}-Game Winning Streak Ends${opp ? ` Against the ${opp}` : ""}`], ["b", `All Good Things: ${T} Streak Stops at ${n}`]])
+    ? c.choose("wse.hl", [["a", `${teamPossessive(T)} ${n}-Game Winning Streak Ends${opp ? ` Against the ${opp}` : ""}`], ["b", `All Good Things: ${T} Streak Stops at ${n}`]])
     : c.choose("lse.hl", [["a", `Skid Over: ${T} Snap ${n}-Game Losing Streak`], ["b", `Finally: ${T} Win and End ${n}-Game Slide`]]);
   const lede = won
-    ? `The ${T}' winning streak is over at ${apNumber(n)}${opp && score ? `, ended by a ${score} loss to the ${opp}` : ""}.${rec ? ` They're ${rec}.` : ""}`
+    ? `The ${teamPossessive(T)} winning streak is over at ${apNumber(n)}${opp && score ? `, ended by a ${score} loss to the ${opp}` : ""}.${rec ? ` They're ${rec}.` : ""}`
     : `The ${T} are winners again. A ${score ?? ""} win${opp ? ` over the ${opp}` : ""} ended a ${apNumber(n)}-game losing streak.${rec ? ` They're ${rec}.` : ""}`.replace("A  win", "A win");
   const turn = won
     ? c.choose("wse.turn", [["a", "What matters now is the response."], ["b", "A streak that long leaves a mark either way; the next few games will say which."]])
@@ -198,7 +199,7 @@ const noHitter: Builder = (x) => {
   const g = e.gameId ? w.games.get(e.gameId) : undefined;
   const line = g?.lines.find((l) => l.playerId === sp);
   const pl = line ? pitchingLine(line) : null;
-  const who = sp ? pName(w, sp) : `The ${T}' pitching staff`;
+  const who = sp ? pName(w, sp) : `The ${teamPossessive(T)} pitching staff`;
   const headline = perfect
     ? c.choose("nh.hl.p", [["a", `Perfect: ${sp ? pLast(w, sp) : T} Retires Every ${opp ?? "Opposing"} Batter`], ["b", `${sp ? pLast(w, sp) : T} Throws a Perfect Game`]])
     : c.choose("nh.hl", [["a", `No-Hitter: ${sp ? pLast(w, sp) : T} Silences the ${opp ?? "Opposition"}`], ["b", `${sp ? pLast(w, sp) : T} Throws a No-Hitter${score ? ` in ${score} Win` : ""}`]]);
@@ -312,7 +313,7 @@ const gameMoment: Builder = (x) => {
   if (m === "BENCHES_CLEARED") {
     return {
       headline: c.choose("gm.bc", [["a", `Benches Clear as Tempers Flare Between ${T} and ${opp ?? "Opponents"}`], ["b", `Bad Blood: ${T}, ${opp ?? "Opponents"} Benches Empty`]]),
-      paras: [`Tempers boiled over and the benches cleared during the ${T}' game against the ${opp ?? "opposition"}.`, "Whether it lingers depends on the next meeting."],
+      paras: [`Tempers boiled over and the benches cleared during the ${teamPossessive(T)} game against the ${opp ?? "opposition"}.`, "Whether it lingers depends on the next meeting."],
       importance: 3,
       mood: 0,
     };
@@ -320,7 +321,7 @@ const gameMoment: Builder = (x) => {
   if (m === "MANAGER_EJECTED") {
     return {
       headline: c.choose("gm.me", [["a", `${w.managerName} Ejected Against the ${opp ?? "Opposition"}`], ["b", `${w.managerName} Gets the Thumb`]]),
-      paras: [`${w.managerName} was ejected during the ${T}' game against the ${opp ?? "opposition"}.`, "Some will call it a spark. Others will call it a distraction."],
+      paras: [`${w.managerName} was ejected during the ${teamPossessive(T)} game against the ${opp ?? "opposition"}.`, "Some will call it a spark. Others will call it a distraction."],
       importance: 2,
       mood: 0,
     };
@@ -566,7 +567,7 @@ const teamTrend: Builder = (x) => {
       importance = 3;
       break;
     case "COLLAPSE":
-      headline = c.choose("tt.collapse", [["a", `The ${T} Are Coming Apart`], ["b", `From Contender to Crisis: The ${T}' Slide`]]);
+      headline = c.choose("tt.collapse", [["a", `The ${T} Are Coming Apart`], ["b", `From Contender to Crisis: The ${teamPossessive(T)} Slide`]]);
       fact = `The ${T} have won just ${apNumber(num(e, "last15Wins") ?? 0)} of their last 15 games and have fallen to ${rec}${typeof d.peak === "string" ? ` after peaking at ${d.peak}` : ""}.`;
       mood = -1;
       importance = 4;
@@ -621,24 +622,24 @@ const teamTrend: Builder = (x) => {
       break;
     }
     case "OFFENSE_SLUMP":
-      headline = c.choose("tt.offslump", [["a", `Where Did the ${T}' Offense Go?`], ["b", `The ${T} Can't Score`]]);
+      headline = c.choose("tt.offslump", [["a", `Where Did the ${teamPossessive(T)} Offense Go?`], ["b", `The ${T} Can't Score`]]);
       fact = `The ${T} have scored ${num(e, "runs")} runs over their last ${apNumber(num(e, "games") ?? 0)} games.`;
       mood = -1;
       importance = 3;
       break;
     case "OFFENSE_SURGE":
-      headline = c.choose("tt.offsurge", [["a", `The ${T}' Bats Are Booming`], ["b", `Runs in Bunches: The ${T}' Offense Is Rolling`]]);
+      headline = c.choose("tt.offsurge", [["a", `The ${teamPossessive(T)} Bats Are Booming`], ["b", `Runs in Bunches: The ${teamPossessive(T)} Offense Is Rolling`]]);
       fact = `The ${T} have scored ${num(e, "runs")} runs over their last ${apNumber(num(e, "games") ?? 0)} games.`;
       mood = 1;
       break;
     case "PITCHING_DOMINANCE":
-      headline = c.choose("tt.pitch", [["a", `The ${T}' Pitching Staff Is Dominating`], ["b", `Runs Are Hard to Come By Against the ${T}`]]);
+      headline = c.choose("tt.pitch", [["a", `The ${teamPossessive(T)} Pitching Staff Is Dominating`], ["b", `Runs Are Hard to Come By Against the ${T}`]]);
       fact = `The ${T} have allowed ${num(e, "runsAllowed")} runs over their last ${apNumber(num(e, "games") ?? 0)} games.`;
       mood = 1;
       break;
     case "BULLPEN_TROUBLE": {
       const ids = Array.isArray(e.facts.pitcherIds) ? (e.facts.pitcherIds as string[]) : [];
-      headline = c.choose("tt.pen", [["a", `The ${T}' Bullpen Is a Problem`], ["b", `Late-Inning Trouble Keeps Haunting the ${T}`]]);
+      headline = c.choose("tt.pen", [["a", `The ${teamPossessive(T)} Bullpen Is a Problem`], ["b", `Late-Inning Trouble Keeps Haunting the ${T}`]]);
       fact = `The bullpen has given away ${apNumber(num(e, "blown") ?? 0)} late leads in the last ${apNumber(num(e, "games") ?? 0)} games${ids.length ? `, with ${ids.map((id) => pName(w, id)).join(" and ")} among those charged` : ""}.`;
       mood = -1;
       importance = 3;
@@ -666,7 +667,7 @@ const teamTrend: Builder = (x) => {
     case "RUN_DIFF_UNLUCKY": {
       const diff = num(e, "runDiff") ?? 0;
       const lucky = e.type === "RUN_DIFF_LUCKY";
-      headline = lucky ? c.choose("tt.lucky", [["a", `Are the ${T} Getting Lucky?`], ["b", `The ${T}' Record Is Outrunning Their Run Differential`]]) : c.choose("tt.unlucky", [["a", `The ${T} Deserve Better Than ${rec}`], ["b", `Run Differential Says the ${T} Are Better Than Their Record`]]);
+      headline = lucky ? c.choose("tt.lucky", [["a", `Are the ${T} Getting Lucky?`], ["b", `The ${teamPossessive(T)} Record Is Outrunning Their Run Differential`]]) : c.choose("tt.unlucky", [["a", `The ${T} Deserve Better Than ${rec}`], ["b", `Run Differential Says the ${T} Are Better Than Their Record`]]);
       fact = `The ${T} are ${rec} with a run differential of ${diff > 0 ? "+" : ""}${diff}.`;
       mood = lucky ? -1 : 1;
       break;
@@ -790,7 +791,7 @@ const october: Builder = (x) => {
     case "POSTSEASON_SERIES_WON":
       return { headline: c.choose("oct.won", [["a", `${T} Advance, Beating the ${opp ?? "Opposition"} in the ${round}`], ["b", `On to the Next Round: ${T} Win the ${round}`]]), paras: [`The ${T} beat the ${opp ?? "opposition"} ${wns}-${ls} to win the ${round}.`, back >= 2 ? `They did it after trailing in the series by ${apNumber(back)} games.` : null], mood: 1, importance: 4, breaking: true };
     case "ELIMINATED":
-      return { headline: c.choose("oct.out", [["a", `Season Over: ${T} Eliminated by the ${opp ?? "Opposition"}`], ["b", `The ${opp ?? "Opposition"} End the ${T}' Season`]]), paras: [`The ${T} were eliminated by the ${opp ?? "opposition"} in the ${round}, ${ls}-${wns}.`, bool(e, "bigRegularSeason") ? "It's a bitter end to a big regular season." : null], mood: -1, importance: 4 };
+      return { headline: c.choose("oct.out", [["a", `Season Over: ${T} Eliminated by the ${opp ?? "Opposition"}`], ["b", `The ${opp ?? "Opposition"} End the ${teamPossessive(T)} Season`]]), paras: [`The ${T} were eliminated by the ${opp ?? "opposition"} in the ${round}, ${ls}-${wns}.`, bool(e, "bigRegularSeason") ? "It's a bitter end to a big regular season." : null], mood: -1, importance: 4 };
     case "CHAMPIONSHIP":
       return { headline: c.choose("oct.champ", [["a", `WORLD CHAMPIONS: The ${T} Win the World Series`], ["b", `Champions: ${T} Win It All`]]), paras: [`The ${T} are World Series champions, beating the ${opp ?? "opposition"} ${wns}-${ls}.`, back >= 2 ? `They came back from ${apNumber(back)} games down in the series to do it.` : null, "This one belongs to everyone who waited for it."], mood: 1, importance: 5, breaking: true };
     default:

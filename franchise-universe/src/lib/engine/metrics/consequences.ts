@@ -205,7 +205,7 @@ export function eventConsequences(e: ConsequenceEvent, w: ConsequenceWorld): Met
       if (pid && e.facts.direction === "SHOPPING") add("morale", "PLAYER_MORALE", -4 * s, "Trade rumors are distracting.", 14, pid);
       break;
     case "RUMOR_RESOLVED":
-      if (pid && e.facts.status === "STAYED") add("morale", "PLAYER_MORALE", 3, "The rumors died down.", 14, pid);
+      if (pid && (e.facts.status === "STAYED" || e.facts.status === "FADED" || e.facts.status === "FALSE")) add("morale", "PLAYER_MORALE", 3, "The rumors died down.", 14, pid);
       break;
     case "CLINCH_MARKED":
       add("fans", "FAN_SENTIMENT", 8, String(e.display.title ?? "Clinched"), 45);

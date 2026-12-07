@@ -106,6 +106,7 @@ export async function buildInteractionWorld(db: DbClient, franchiseId: string, o
       playerId: r.playerId,
       subjectLabel: r.subjectLabel,
       direction: r.direction,
+      need: r.need,
       credibility: r.credibility,
       status: r.status,
       date: r.date,

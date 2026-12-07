@@ -176,10 +176,22 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
         devTitle: "Deal done",
         devBody: body,
       });
+      // The stories of players who left in the deal end with it (a trade request is granted).
+      const sent = (f.sent as string[] | undefined) ?? [];
+      sent.forEach((id, i) => {
+        const who = playerText(ctx, id, { name: sentLabels[i] }).name;
+        for (const a of book.openArcs((x) => x.playerIds.includes(id) && x.type !== "TRADE")) {
+          book.resolve(e, a.arcKey, a.type === "TRADE_REQUEST" ? { title: "Request granted", body: `${who} got the trade: dealt to the ${partner}.`, direction: "Traded" } : { title: "Traded", body: `${who} was traded to the ${partner}, closing this chapter.`, direction: "Traded" });
+        }
+      });
       return true;
     }
     case "CALL_UP": {
-      if (!p || !p.isRookie) return false;
+      if (!p) return false;
+      // A prospect who wanted a chance got one.
+      const push = `prospect:${season}:${p.id}`;
+      const answered = book.isOpen(push) && book.resolve(e, push, { title: "Got the call", body: `${p.name} wanted a chance, and now has one: called up to the majors.`, direction: "Called up" });
+      if (!p.isRookie) return answered;
       book.open(e, {
         key: `rookie:${season}:${p.id}`,
         type: "ROOKIE_RISE",
@@ -262,10 +274,14 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
           touched = book.develop(e, a.arcKey, { kind: "DECISION", title: "A change at closer", body: moved, direction: "Decision made" }) || touched;
         }
       }
-      for (const key of [`role:${season}:${p.id}`]) {
-        if (!demoted && book.isOpen(key)) {
-          touched = book.resolve(e, key, { title: "Role restored", body: `${p.name} is back in a bigger role (${ROLES[to] ?? to}).`, direction: "Restored" }) || touched;
-        }
+      if (!demoted && (scale[to] ?? 0) > (scale[from] ?? 0)) {
+        const bigger = ROLES[to] ?? to;
+        const settle: Array<[string, { title: string; body: string; direction: string }]> = [
+          [`role:${season}:${p.id}`, { title: "Role restored", body: `${p.name} is back in a bigger role (${bigger}).`, direction: "Restored" }],
+          [`traderequest:${season}:${p.id}`, { title: "A bigger role", body: `${p.name} has a bigger role now (${bigger}), and the trade request has gone quiet.`, direction: "Settled" }],
+          [`prospect:${season}:${p.id}`, { title: "The chance came", body: `${p.name} wanted a chance and got a bigger role (${bigger}).`, direction: "Got the chance" }],
+        ];
+        for (const [key, spec] of settle) if (book.isOpen(key)) touched = book.resolve(e, key, spec) || touched;
       }
       if (demoted && (scale[from] ?? 0) >= 3 && info && VOLATILE.has(info.personality)) {
         book.open(e, {
@@ -544,27 +560,8 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
       });
       return true;
     }
-    case "RANDOM_EVENT": {
-      if (num(f, "importance") < 2) return false;
-      book.open(e, {
-        key: `life:${season}:${e.dedupeKey}`,
-        type: "HUMAN_INTEREST",
-        title: userText(d, "title", "Around the Clubhouse"),
-        description: str(d, "text"),
-        importance: 1,
-        status: "DEVELOPING",
-        direction: "Around the clubhouse",
-        possible: [],
-        resolution: "A short-lived story.",
-        playerIds: e.playerIds,
-        teamIds: [ctx.userTeamId],
-        dormantDays: 5,
-        fadeDays: 5,
-        devTitle: userText(d, "title", "Clubhouse note"),
-        devBody: str(d, "text"),
-      });
-      return true;
-    }
+    case "RANDOM_EVENT":
+      return randomEventArc(book, e);
     case "RUMOR_STARTED": {
       if (!p || f.direction !== "SHOPPING" || num(f, "credibility") < 50) return false;
       book.open(e, {
@@ -604,6 +601,168 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
     }
   }
   return false;
+}
+
+/** Arcs for the universe's unexpected events (see engine/daily/random-events.ts). */
+function randomEventArc(book: ArcBook, e: ArcEvent): boolean {
+  const ctx = book.ctx;
+  const season = ctx.seasonId;
+  const f = e.facts as Record<string, unknown>;
+  const d = e.display;
+  const pid = typeof f.playerId === "string" ? f.playerId : null;
+  const otherId = typeof f.otherPlayerId === "string" ? f.otherPlayerId : null;
+  const p = pid ? playerText(ctx, pid, d.player) : null;
+  const title = userText(d, "title", "Around the Clubhouse");
+  const text = str(d, "text");
+  const team = [ctx.userTeamId];
+  switch (f.kind) {
+    case "TRADE_REQUEST":
+      if (!p) return false;
+      return Boolean(
+        book.open(e, {
+          key: `traderequest:${season}:${p.id}`,
+          type: "TRADE_REQUEST",
+          title: `${p.name} Wants Out`,
+          description: `${p.name} has asked the front office for a trade.`,
+          importance: 3,
+          status: "ESCALATING",
+          direction: "Waiting on the front office",
+          possible: ["A trade", "A bigger role settles it", "A long, awkward stay"],
+          resolution: "Resolves if the player is traded or released, gets a bigger role, or the request fades.",
+          playerIds: [p.id],
+          teamIds: team,
+          dormantDays: 21,
+          fadeDays: 21,
+          devTitle: "Trade request",
+          devBody: text,
+        }),
+      );
+    case "RETIREMENT_THOUGHTS":
+      if (!p) return false;
+      return Boolean(
+        book.open(e, {
+          key: `retirewatch:${season}:${p.id}`,
+          type: "RETIREMENT_WATCH",
+          title: `Is This ${p.name}'s Last Season?`,
+          description: `${p.name} hasn't decided whether to keep playing.`,
+          importance: 2,
+          status: "ACTIVE",
+          direction: "Undecided",
+          possible: ["A farewell", "One more season"],
+          resolution: "Resolves if a retirement is recorded; otherwise open through the season.",
+          playerIds: [p.id],
+          teamIds: team,
+          dormantDays: 30,
+          fadeDays: null,
+          devTitle: "Weighing retirement",
+          devBody: text,
+        }),
+      );
+    case "PROSPECT_PUSH":
+      if (!p) return false;
+      return Boolean(
+        book.open(e, {
+          key: `prospect:${season}:${p.id}`,
+          type: "PROSPECT_PUSH",
+          title: `Is ${p.name} Ready?`,
+          description: `${p.name} wants a chance.`,
+          importance: 2,
+          status: "DEVELOPING",
+          direction: "Knocking on the door",
+          possible: ["A call-up or a bigger role", "More time to develop"],
+          resolution: "Resolves with a call-up or a bigger role, or fades.",
+          playerIds: [p.id],
+          teamIds: team,
+          dormantDays: 21,
+          fadeDays: 21,
+          devTitle: "Wants a chance",
+          devBody: text,
+        }),
+      );
+    case "MANAGER_INTEREST":
+      return Boolean(
+        book.open(e, {
+          key: `mgrinterest:${season}`,
+          type: "MANAGER_INTEREST",
+          title: `Rumor: ${ctx.managerName} in Demand`,
+          description: `Another organization has reportedly asked about ${ctx.managerName}. It's a rumor.`,
+          importance: 2,
+          status: "ACTIVE",
+          direction: "Rumor",
+          possible: ["The talk fades", "More clubs come calling"],
+          resolution: "A rumor: fades unless it comes up again.",
+          teamIds: team,
+          dormantDays: 21,
+          fadeDays: 21,
+          devTitle: "Other clubs asking",
+          devBody: text,
+        }),
+      );
+    case "CLUBHOUSE_CRITICISM":
+      if (!p) return false;
+      return Boolean(
+        book.open(e, {
+          key: `speakout:${season}:${e.dedupeKey}`,
+          type: "CLUBHOUSE",
+          title,
+          description: text,
+          importance: 2,
+          status: "ACTIVE",
+          direction: "Tense",
+          possible: ["Winning quiets it", "More voices join in"],
+          resolution: "Fades as the club moves on.",
+          playerIds: [p.id],
+          teamIds: team,
+          dormantDays: 14,
+          fadeDays: 14,
+          devTitle: "Speaking out",
+          devBody: text,
+        }),
+      );
+    case "DUGOUT_SPAT":
+      if (!p || !otherId) return false;
+      return Boolean(
+        book.open(e, {
+          key: `spat:${season}:${[p.id, otherId].sort().join(":")}`,
+          type: "CLUBHOUSE",
+          title,
+          description: text,
+          importance: 2,
+          status: "ACTIVE",
+          direction: "Tense",
+          possible: ["A conversation clears the air", "It happens again"],
+          resolution: "Fades if nothing more comes of it.",
+          playerIds: [p.id, otherId],
+          teamIds: team,
+          dormantDays: 14,
+          fadeDays: 14,
+          devTitle: "Words in the clubhouse",
+          devBody: text,
+        }),
+      );
+    default:
+      // Smaller moments become a short-lived human-interest story when they're notable.
+      if (num(f, "importance") < 2) return false;
+      return Boolean(
+        book.open(e, {
+          key: `life:${season}:${e.dedupeKey}`,
+          type: "HUMAN_INTEREST",
+          title,
+          description: text,
+          importance: 1,
+          status: "DEVELOPING",
+          direction: "Around the clubhouse",
+          possible: [],
+          resolution: "A short-lived story.",
+          playerIds: e.playerIds,
+          teamIds: team,
+          dormantDays: 5,
+          fadeDays: 5,
+          devTitle: userText(d, "title", "Clubhouse note"),
+          devBody: text,
+        }),
+      );
+  }
 }
 
 const PRESS_CLAIM_DEV: Record<string, { title: string; escalate?: boolean; intro: (name: string) => string }> = {

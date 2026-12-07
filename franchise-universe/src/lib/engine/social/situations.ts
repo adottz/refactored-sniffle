@@ -11,6 +11,7 @@ import { pressAnswers, rankPressAnswers } from "@/lib/engine/press/display";
 import type { ArticleDraft, WriterWorld } from "@/lib/engine/writer/types";
 import { MILESTONE_STAT_LABEL, type MilestoneStat } from "@/lib/stats/players";
 import { isWin, margin, regularSeason, sortGames, type GameRecord } from "@/lib/stats/types";
+import { teamPossessive } from "@/lib/util/grammar";
 import { canonicalJson, stableHash } from "@/lib/util/rng";
 import type { Situation, SituationKind } from "./posts";
 
@@ -257,7 +258,7 @@ export function eventSituation(w: WriterWorld, e: ArcEvent): Situation | null {
     case "DIVISION_ELIMINATED":
       kind = "ELIMINATED";
       mood = -2;
-      what = e.type === "ELIMINATED" ? `The ${T}' season is over` : `The ${T} are out of the division race`;
+      what = e.type === "ELIMINATED" ? `The ${teamPossessive(T)} season is over` : `The ${T} are out of the division race`;
       break;
     case "CHAMPIONSHIP":
       kind = "CHAMPION";
@@ -278,6 +279,17 @@ export function eventSituation(w: WriterWorld, e: ArcEvent): Situation | null {
       mood = -0.5;
       what = `${w.managerName} skipped the press conference`;
       break;
+    case "RANDOM_EVENT": {
+      const title = typeof e.display.title === "string" ? e.display.title : null;
+      const clubMood = CLUBHOUSE_EVENT_MOOD[String(f.kind)];
+      // Fans react to clubhouse life; a veteran's retirement thoughts, a prospect's push and talk
+      // about the manager get their coverage and storylines, not clubhouse chatter.
+      if (!title || clubMood == null) return null;
+      kind = "CLUBHOUSE";
+      mood = clubMood;
+      what = title;
+      break;
+    }
     default:
       if (PLAYER_UP.has(e.type) && name) {
         kind = "PLAYER_UP";
@@ -290,7 +302,7 @@ export function eventSituation(w: WriterWorld, e: ArcEvent): Situation | null {
       } else if (TEAM_TREND.has(e.type)) {
         kind = "TEAM_TREND";
         mood = BAD_TREND.has(e.type) ? -1 : 1;
-        what = `The ${T}' ${BAD_TREND.has(e.type) ? "slide" : "run"} continues`;
+        what = `The ${teamPossessive(T)} ${BAD_TREND.has(e.type) ? "slide" : "run"} continues`;
       }
   }
   if (!kind) return null;
@@ -310,6 +322,19 @@ export function eventSituation(w: WriterWorld, e: ArcEvent): Situation | null {
     significance: e.significance,
   };
 }
+
+/** How the universe's clubhouse events land with fans (the kinds fans chatter about). */
+const CLUBHOUSE_EVENT_MOOD: Record<string, number> = {
+  TRADE_REQUEST: -1.5,
+  CLUBHOUSE_PRAISE: 1,
+  CLUBHOUSE_CRITICISM: -1,
+  TEAM_DINNER: 0.5,
+  CELEBRATION: 1,
+  COMMUNITY: 1,
+  MENTORSHIP: 1,
+  DUGOUT_SPAT: -1,
+  VIRAL_MOMENT: 1,
+};
 
 /** How a press answer's tone lands with fans, before each account's own read. */
 const PRESS_MOOD: Record<string, number> = { GUARANTEE: 1, CONFIDENT: 0.5, ACCOUNTABLE: 0.5, PRAISE: 0.5, EMOTIONAL: 0.5, HUMOROUS: 0.5, HONEST: 0.3, CALM: 0, DEFIANT: 0, CRITICAL: -0.5, DEFLECT: -0.5, EVASIVE: -0.7 };

@@ -7,7 +7,7 @@ import type { GameRecord, PlayerLine } from "@/lib/stats/types";
 import { isWin, margin } from "@/lib/stats/types";
 import { weekday } from "@/lib/util/dates";
 import { apNumber, ordinal } from "@/lib/util/format";
-import { verbatim } from "@/lib/util/grammar";
+import { teamPossessive, verbatim } from "@/lib/util/grammar";
 import { canonicalJson, stableHash } from "@/lib/util/rng";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts, sentence } from "./compose";
@@ -152,7 +152,7 @@ export function writeRecap(w: WriterWorld, g: GameRecord, events: ArcEvent[]): A
     lede = c.choose("lede.loss", [
       ["a", `The ${O} beat the ${T} ${score} ${venue} on ${day}${dropClause}.`],
       ["b", `The ${T} dropped a ${score} decision to the ${O} ${venue} on ${day}${recClause}.`],
-      ["c", `It wasn't the ${T}' night. The ${O} won ${score} ${venue} on ${day}${recText ? `, and the ${T} fell to ${recText}` : ""}.`],
+      ["c", `It wasn't the ${teamPossessive(T)} night. The ${O} won ${score} ${venue} on ${day}${recText ? `, and the ${T} fell to ${recText}` : ""}.`],
     ]);
   }
 

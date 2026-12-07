@@ -21,6 +21,7 @@ import {
   type SigningInput,
   type TradeInput,
 } from "@/lib/domain/inputs";
+import { fillsNeed } from "@/lib/engine/daily/rumors";
 import { teamDisplayName } from "@/lib/mlb/teams";
 import { diffDays } from "@/lib/util/dates";
 import { joinNames, parseJson } from "@/lib/util/format";
@@ -385,11 +386,30 @@ export async function recordTrade(client: PrismaClient, franchiseId: string, raw
 
       // Rumors about these players end here: the deal is the news.
       const involved = [...arriving.map((a) => a.player.id), ...sentPlayers.map((p) => p.id)];
-      const rumors = await tx.tradeRumor.findMany({ where: { franchiseId, playerId: { in: involved }, status: { in: ["RUMOR", "HEATING_UP", "COOLING"] } } });
-      for (const r of rumors) {
+      const open = ["RUMOR", "HEATING_UP", "COOLING"];
+      const rumors = await tx.tradeRumor.findMany({ where: { franchiseId, playerId: { in: involved }, status: { in: open } } });
+      // A rumor that the club wanted a kind of player ends when a player like that arrives:
+      // it came true with a club it named (or when it named none), otherwise the need was filled elsewhere.
+      const wanted = await tx.tradeRumor.findMany({ where: { franchiseId, direction: "TARGET", playerId: null, status: { in: open }, date: { lte: date } } });
+      const settled = [
+        ...rumors.map((r) => ({ r, traded: true })),
+        ...wanted
+          .filter((r) => arriving.some((a) => fillsNeed(r.need, a.player.position)))
+          .map((r) => {
+            const linked = parseJson<string[]>(r.linkedTeamIds, []);
+            return { r, traded: !linked.length || linked.includes(partner.id) };
+          }),
+      ];
+      for (const { r, traded } of settled) {
+        const text = traded ? "The rumor ended in a trade." : `The ${ctx.userTeam.name} filled the need in a deal with the ${partner.name} instead.`;
         await tx.tradeRumor.update({
           where: { id: r.id },
-          data: { status: "COMPLETED", resolvedDate: date, resolvedTransactionId: t.id, updates: JSON.stringify([...parseJson<unknown[]>(r.updates, []), { date, text: "A trade was completed.", status: "COMPLETED" }]) },
+          data: {
+            status: traded ? "COMPLETED" : "DEAD",
+            resolvedDate: date,
+            resolvedTransactionId: t.id,
+            updates: JSON.stringify([...parseJson<unknown[]>(r.updates, []), { date, text: traded ? "A trade was completed." : text, status: traded ? "COMPLETED" : "DEAD", transactionId: t.id }]),
+          },
         });
         await recordActionEvent(tx, {
           franchiseId,
@@ -398,8 +418,8 @@ export async function recordTrade(client: PrismaClient, franchiseId: string, raw
           dedupeKey: `rumor:${r.id}:resolved`,
           date,
           significance: 20,
-          facts: { rumorId: r.id, playerId: r.playerId, status: "TRADED", transactionId: t.id },
-          display: { subject: r.subjectLabel, statusLabel: "Traded", text: "The rumor ended in a trade." },
+          facts: { rumorId: r.id, playerId: r.playerId, direction: r.direction, status: traded ? "TRADED" : "FILLED", transactionId: t.id },
+          display: { subject: r.subjectLabel, statusLabel: traded ? "Traded" : "Need filled elsewhere", text },
           playerIds: r.playerId ? [r.playerId] : [],
           teamIds: [ctx.userTeam.id],
           origin: "SYSTEM",
@@ -494,8 +514,9 @@ export async function undoTransactionInTx(tx: DbClient, franchiseId: string, t: 
   // Rumors this deal ended go back to being rumors.
   const rumors = await tx.tradeRumor.findMany({ where: { franchiseId, resolvedTransactionId: t.id } });
   for (const r of rumors) {
-    const updates = parseJson<Array<{ status?: string }>>(r.updates, []).filter((u) => u.status !== "COMPLETED");
-    const lastStatus = [...updates].reverse().find((u) => u.status && u.status !== "COMPLETED")?.status ?? "RUMOR";
+    // Drop what the trade wrote (tagged with it; older entries were the only COMPLETED one).
+    const updates = parseJson<Array<{ status?: string; transactionId?: string }>>(r.updates, []).filter((u) => u.status !== "COMPLETED" && u.transactionId !== t.id);
+    const lastStatus = [...updates].reverse().find((u) => u.status === "RUMOR" || u.status === "HEATING_UP" || u.status === "COOLING")?.status ?? "RUMOR";
     await tx.tradeRumor.update({ where: { id: r.id }, data: { status: lastStatus, resolvedDate: null, resolvedTransactionId: null, updates: JSON.stringify(updates) } });
     await withdrawActionEvents(tx, franchiseId, `rumor:${r.id}:resolved`, "The trade it ended in was deleted.");
   }

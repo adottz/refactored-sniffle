@@ -8,7 +8,7 @@ import { markHeadline } from "@/lib/domain/calendar";
 import { OWNER_EXPECTATIONS, ROLES, ROLE_RANK, severityPhrase, type InjurySeverity, type Role } from "@/lib/domain/enums";
 import { formatLong } from "@/lib/util/dates";
 import { apNumber } from "@/lib/util/format";
-import { polishText, verbatim } from "@/lib/util/grammar";
+import { polishText, teamPossessive, verbatim } from "@/lib/util/grammar";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts } from "./compose";
 import { joinList, oppFull, oppShort, pDescribed, pLast, pName } from "./phrases";
@@ -238,7 +238,7 @@ const tradeMade: Builder = (w, e, c) => {
   const reaction: Piece = {
     type: "OPINION",
     variant: "grade",
-    headline: c.choose("tr.grade", [["a", `Grading the ${headliner} Trade: ${g.grade}`], ["b", `Instant Reaction: The ${T}' Deal With the ${partnerShort} Gets a ${g.grade}`]]),
+    headline: c.choose("tr.grade", [["a", `Grading the ${headliner} Trade: ${g.grade}`], ["b", `Instant Reaction: The ${teamPossessive(T)} Deal With the ${partnerShort} Gets a ${g.grade}`]]),
     paras: [g.reason, g.grade === "Incomplete" ? null : "Of course, trades are judged in October, not on the day they're made."],
     players: acquired,
     importance: 2,
@@ -402,11 +402,31 @@ const clinchMarked: Builder = (w, e) => {
 
 // ------------------------------------------------------------------ rumors
 
+/** Words a headline keeps lowercase. */
+const HEADLINE_SMALL = new Set(["a", "an", "and", "for", "in", "of", "on", "the", "to"]);
+
+/** The app's own description of a kind of player, set for a headline: "a front-line starter" -> "a Front-Line Starter". */
+function headlineWords(text: string): string {
+  return text
+    .split(" ")
+    .map((word) =>
+      word
+        .split("-")
+        .map((part) => (HEADLINE_SMALL.has(part) ? part : part.charAt(0).toUpperCase() + part.slice(1)))
+        .join("-"),
+    )
+    .join(" ");
+}
+
 const rumor: Builder = (w, e, c) => {
-  const subject = u(e, "subject") ?? (pid(e) ? pName(w, pid(e)!) : "a player");
+  const T = w.team.short;
+  // TARGET: the club wants a kind of player (in the app's own words). Otherwise clubs are asking about one
+  // of yours (a player's name, kept as it is), which is also how rumors stored without a direction read.
+  const shopping = s(e, "direction") !== "TARGET";
+  const subject = shopping ? (u(e, "subject") ?? (pid(e) ? pName(w, pid(e)!) : "a player")) : (d(e, "subject") ?? "help");
+  const head = shopping ? subject : headlineWords(subject);
   const outlet = u(e, "outlet") ?? "The Dugout Wire";
   const linked = Array.isArray(e.display.linkedTeams) ? (e.display.linkedTeams as string[]) : [];
-  const shopping = s(e, "direction") === "SHOPPING";
   const cred = n(e, "credibility") ?? 50;
   const authorId = typeof e.display.journalistId === "string" ? e.display.journalistId : null;
   const disclaimer = "This is a rumor. Nothing has been agreed, and rumors in this universe are fiction until a trade is actually entered.";
@@ -417,11 +437,11 @@ const rumor: Builder = (w, e, c) => {
         type: "RUMOR",
         headline: shopping
           ? c.choose("rum.shop", [["a", `Rumor: ${subject} on the Trade Block?`], ["b", `League Buzz: Teams Asking About ${subject}`]])
-          : c.choose("rum.target", [["a", `Rumor: ${w.team.short} Linked to ${subject}`], ["b", `Are the ${w.team.short} Eyeing ${subject}?`]]),
+          : c.choose("rum.target", [["a", `Rumor: ${T} Looking for ${head}`], ["b", `Are the ${T} in the Market for ${head}?`]]),
         paras: [
           shopping
-            ? `${linked.length ? `${joinList(linked)} ${linked.length === 1 ? "has" : "have"} reportedly checked in` : "Several clubs have reportedly checked in"} on ${subject}, according to ${outlet}.`
-            : `The ${w.team.short} have been linked to ${subject}${linked.length ? ` of the ${joinList(linked)}` : ""}, according to ${outlet}.`,
+            ? `${linked.length ? `The ${joinList(linked)} have reportedly checked in` : "Several clubs have reportedly checked in"} on ${subject}, according to ${outlet}.`
+            : `The ${T} are looking for ${subject}, according to ${outlet}${linked.length ? `, and have reportedly talked with the ${joinList(linked)}` : ""}.`,
           motivation,
           cred >= 70 ? "The source has a solid track record." : cred <= 40 ? "Treat this one with plenty of salt." : null,
           disclaimer,
@@ -436,8 +456,9 @@ const rumor: Builder = (w, e, c) => {
   }
   const status = s(e, "status");
   if (e.type === "RUMOR_UPDATED" && status !== "HEATING_UP") return [];
-  // A rumor that ended in an actual trade is covered by the trade itself.
-  if (e.type === "RUMOR_RESOLVED" && status === "TRADED") return [];
+  // A rumor that ended in an actual trade is covered by the trade itself; talk about a
+  // player the club wanted that went nowhere isn't a story.
+  if (e.type === "RUMOR_RESOLVED" && (status === "TRADED" || !shopping)) return [];
   const text =
     u(e, "text") ??
     (e.type === "RUMOR_RESOLVED"
@@ -451,7 +472,9 @@ const rumor: Builder = (w, e, c) => {
       headline:
         e.type === "RUMOR_RESOLVED"
           ? c.choose("rum.done", [["a", `${subject} Rumors Go Quiet`], ["b", `Nothing Doing: ${subject} Talk Fades`]])
-          : c.choose("rum.hot", [["a", `${subject} Talks Heating Up`], ["b", `Rumor Mill: Momentum Builds Around ${subject}`]]),
+          : shopping
+            ? c.choose("rum.hot", [["a", `${subject} Talks Heating Up`], ["b", `Rumor Mill: Momentum Builds Around ${subject}`]])
+            : c.choose("rum.hunt", [["a", `Rumor Mill: The ${teamPossessive(T)} Search for ${head} Heats Up`], ["b", `Talks Pick Up as the ${T} Look for ${head}`]]),
       paras: [text, e.type === "RUMOR_RESOLVED" ? null : disclaimer],
       players: e.playerIds,
       importance: 2,
@@ -515,22 +538,48 @@ const contractYear: Builder = (w, e, c) => {
   ];
 };
 
+/** On every story about one of the universe's unexpected events. */
+const RANDOM_EVENT_NOTE = "Fiction in your universe: generated by the app, not something from your game";
+
 const randomEvent: Builder = (w, e) => {
   const title = u(e, "title");
   const text = u(e, "text");
   if (!title || !text) return [];
-  const importance = n(e, "importance") ?? 1;
-  return [
-    {
-      type: "FEATURE",
-      headline: title,
-      paras: [text],
-      players: e.playerIds,
-      importance: Math.max(1, Math.min(3, importance)),
-      mood: 0,
-      prefer: { personalities: ["STORYTELLER"], outlets: ["HOUR", "COURIER"] },
-    },
-  ];
+  const kind = s(e, "kind");
+  const importance = Math.max(1, Math.min(3, n(e, "importance") ?? 1));
+  // Small clubhouse moments get an item only when the media is paying close attention.
+  if (importance <= 1 && w.mediaIntensity < 40) return [];
+  switch (kind) {
+    case "MANAGER_INTEREST":
+      return [
+        {
+          type: "RUMOR",
+          headline: title,
+          paras: [text, "Like every rumor in this universe, this one is fiction."],
+          importance: 3,
+          notes: ["Rumor: not confirmed", RANDOM_EVENT_NOTE],
+          prefer: { outlets: ["WIRE"] },
+        },
+      ];
+    case "TRADE_REQUEST":
+      return [{ type: "BREAKING", headline: title, paras: [text], players: e.playerIds, breaking: true, importance: 3, mood: -1, notes: [RANDOM_EVENT_NOTE], prefer: { outlets: ["COURIER", "WIRE"] } }];
+    case "CLUBHOUSE_PRAISE":
+    case "CLUBHOUSE_CRITICISM":
+      return [{ type: "INTERVIEW", headline: title, paras: [text], players: e.playerIds, importance, mood: kind === "CLUBHOUSE_PRAISE" ? 1 : -1, notes: [RANDOM_EVENT_NOTE], prefer: { outlets: ["COURIER", "HOUR"] } }];
+    default:
+      return [
+        {
+          type: "FEATURE",
+          headline: title,
+          paras: [text],
+          players: e.playerIds,
+          importance,
+          mood: 0,
+          notes: [RANDOM_EVENT_NOTE],
+          prefer: { personalities: ["STORYTELLER"], outlets: ["HOUR", "COURIER"] },
+        },
+      ];
+  }
 };
 
 const promiseBroken: Builder = (w, e, c) => {

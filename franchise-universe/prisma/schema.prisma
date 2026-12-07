@@ -1208,6 +1208,8 @@ model TradeRumor {
   subjectLabel    String
   // SHOPPING (our player could be moved) | TARGET (we are linked to a target)
   direction       String
+  // What a TARGET rumor says the club wants: SP | RP | C | IF | OF | BAT (see RUMOR_NEEDS).
+  need            String?
   // JSON array of team ids linked to the rumor.
   linkedTeamIds   String  @default("[]")
   credibility     Int

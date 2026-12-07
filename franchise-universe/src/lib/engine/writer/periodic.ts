@@ -14,6 +14,7 @@ import { isPrivateArc } from "@/lib/engine/storylines/types";
 import { isWin, sortGames, type GameRecord } from "@/lib/stats/types";
 import { addDays, formatDay, formatShort } from "@/lib/util/dates";
 import { apNumber, formatPct } from "@/lib/util/format";
+import { teamPossessive } from "@/lib/util/grammar";
 import { canonicalJson, stableHash } from "@/lib/util/rng";
 import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts, sentence } from "./compose";
@@ -156,7 +157,7 @@ export function writeWeekly(w: WriterWorld, input: WeeklyInput): ArticleDraft | 
       ? c.choose("wk.perfect", [["a", `Perfect Week: ${T} Go ${wins}-0`], ["b", `Week in Review: ${T} Win All ${wins < 10 ? apNumber(wins).replace(/^./, (ch) => ch.toUpperCase()) : wins}`]])
       : losses === games.length && games.length >= 3
         ? c.choose("wk.winless", [["a", `Winless Week: ${T} Go 0-${losses}`], ["b", `Week in Review: A Week to Forget for the ${T}`]])
-        : c.choose("wk.hl", [["a", `Week in Review: ${T} Go ${wins}-${losses}`], ["b", `The ${T}' Week: ${wins}-${losses}${rec && !sameAsSeason ? `, Now ${recordText(rec)}` : ""}`], ["c", `${wins > losses ? "A Winning Week" : wins < losses ? "A Losing Week" : "A Split Week"} for the ${T}`]]);
+        : c.choose("wk.hl", [["a", `Week in Review: ${T} Go ${wins}-${losses}`], ["b", `The ${teamPossessive(T)} Week: ${wins}-${losses}${rec && !sameAsSeason ? `, Now ${recordText(rec)}` : ""}`], ["c", `${wins > losses ? "A Winning Week" : wins < losses ? "A Losing Week" : "A Split Week"} for the ${T}`]]);
   const sp = rec ? streakPhrase(rec.streak) : null;
   const standing = rec ? (sameAsSeason ? (sp ? ` They're ${sp}.` : "") : ` They're ${recordText(rec)}${sp ? `, ${sp}` : ""}.`) : "";
   const lede = `The ${T} went ${wins}-${losses} from ${range}, ${runsPhrase(rf, ra)}.${standing}`;
@@ -356,7 +357,7 @@ export function writeSeasonReview(w: WriterWorld, s: SeasonReviewInput): Article
   const champ = s.postseasonResult === "CHAMPION";
   const headline = champ
     ? c.choose("rev.champ", [["a", `${w.seasonYear} in Review: The ${T} Are Champions`], ["b", `A Season for the Ages: The ${w.seasonYear} ${T}`]])
-    : c.choose("rev.hl", [["a", `${w.seasonYear} in Review: The ${T}' ${s.wins}-${s.losses} Season`], ["b", `Looking Back at the ${w.seasonYear} ${T}`], beat ? ["c", `${w.seasonYear}: The Year the ${T} Exceeded Expectations`] : null, missed ? ["d", `${w.seasonYear}: A Season That Fell Short for the ${T}`] : null]);
+    : c.choose("rev.hl", [["a", `${w.seasonYear} in Review: The ${teamPossessive(T)} ${s.wins}-${s.losses} Season`], ["b", `Looking Back at the ${w.seasonYear} ${T}`], beat ? ["c", `${w.seasonYear}: The Year the ${T} Exceeded Expectations`] : null, missed ? ["d", `${w.seasonYear}: A Season That Fell Short for the ${T}`] : null]);
   const paras: Array<string | null> = [];
   paras.push(`The ${w.seasonYear} ${T} finished ${s.wins}-${s.losses}${s.runsFor != null && s.runsAgainst != null ? `, scoring ${s.runsFor} runs and allowing ${s.runsAgainst}` : ""}.${post ? ` Postseason: ${post.toLowerCase()}.` : ""}`);
   paras.push(beat ? `Measured against expectations, it was a success: the club played above the level expected of a ${designationNoun(w)}.` : missed ? `Measured against expectations, it fell short of what was expected of a ${designationNoun(w)}.` : `Measured against expectations, the season landed about where it was supposed to.`);
@@ -454,7 +455,7 @@ export function writeCatchUp(w: WriterWorld, gamesIn: GameRecord[], events: ArcE
   const rec = lastRegular ? w.recordAfter.get(lastRegular.id) : undefined;
   const range = first.date === last.date ? formatShort(first.date) : `${formatShort(first.date)} to ${formatShort(last.date)}`;
   const headline = c.choose("cu.hl", [
-    ["a", `Catching Up: The ${T}' ${games.length} Games From ${range}`],
+    ["a", `Catching Up: The ${teamPossessive(T)} ${games.length} Games From ${range}`],
     ["b", `${games.length} Games in Review: ${T} Go ${wins}-${losses}`],
   ]);
   const notable = events
