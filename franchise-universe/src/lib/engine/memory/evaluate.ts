@@ -156,7 +156,8 @@ export function evaluateMemory(facts: readonly MemoryInput[], w: MemoryWorld): M
     significance: kept ? 35 : 55,
     dataBasis: by === "USER" ? "VERIFIED" : "DERIVED",
     facts: { memoryId: m.id, playerId: m.subjectPlayerId, claim: m.claim, public: m.sourceType === "PRESS", by },
-    display: { text: m.text, quote: m.sourceType === "PRESS" ? m.text : null, note, player: m.subjectPlayerId ? { id: m.subjectPlayerId, name: w.playerNames.get(m.subjectPlayerId) ?? null } : null },
+    // A promise made behind closed doors is kept or broken behind them too.
+    display: { text: m.text, quote: m.sourceType === "PRESS" ? m.text : null, quoteDate: m.date, note, player: m.subjectPlayerId ? { id: m.subjectPlayerId, name: w.playerNames.get(m.subjectPlayerId) ?? null } : null, ...(m.sourceType === "PRESS" ? {} : { private: true }) },
     playerIds: m.subjectPlayerId ? [m.subjectPlayerId] : [],
     teamIds: team,
   });

@@ -151,7 +151,8 @@ function recent(w: InteractionWorld, days: number): ArcEvent[] {
 }
 
 function arcFor(w: InteractionWorld, playerId: string | null, types?: string[]): string | null {
-  const arc = w.arcs.filter((a) => (!playerId || a.playerIds.includes(playerId)) && (!types || types.includes(a.type))).sort((a, b) => b.importance - a.importance)[0];
+  // Private storylines (a promise made in the clubhouse) are nothing reporters know about.
+  const arc = w.arcs.filter((a) => !a.private && (!playerId || a.playerIds.includes(playerId)) && (!types || types.includes(a.type))).sort((a, b) => b.importance - a.importance)[0];
   return arc?.arcKey ?? null;
 }
 

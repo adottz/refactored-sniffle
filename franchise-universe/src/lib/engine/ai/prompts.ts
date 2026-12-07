@@ -119,11 +119,19 @@ export const CONVERSATION_APPROACHES = ["SUPPORTIVE", "HONEST", "FIRM", "PROMISE
 
 export const ConversationReplySchema = z.object({
   approach: z.enum(CONVERSATION_APPROACHES),
-  /** True when the manager promised something concrete (playing time, a role...). */
+  /** True when the manager promised something concrete (playing time, a role, staying put...). */
   promise: z.boolean(),
-  promiseText: z.string().max(160).nullable(),
-  /** The player's reply, one to three sentences, in character, with no new facts. */
-  playerResponse: z.string().min(5).max(500),
+  /** The promise in the manager's exact words, copied from the reply, or null. */
+  promiseText: z.string().max(300).nullable(),
+  /**
+   * The player's reply for each way the talk can land (the app decides which
+   * one happened): one to three sentences each, in character, no new facts.
+   */
+  responses: z.object({
+    positive: z.string().min(2).max(400),
+    neutral: z.string().min(2).max(400),
+    negative: z.string().min(2).max(400),
+  }),
 });
 export type ConversationReply = z.infer<typeof ConversationReplySchema>;
 
@@ -131,7 +139,7 @@ export function conversationSystemPrompt(): string {
   return [
     "You play a baseball player in a fictional universe responding to the manager in a private clubhouse conversation.",
     UNIVERSE_RULES,
-    "Classify the manager's approach, note whether the manager made a concrete promise, then write the player's short reply in character (personality given). The reply may express feelings and intentions but must not state facts (stats, injuries, events) beyond the context given.",
+    "First classify the manager's approach and note whether the manager made a concrete promise; if so, copy the promise word for word from the reply into promiseText. Then write the player's short reply three ways: if the talk went well, if it was so-so, and if it went badly. The app decides which happened from the approach, the player's personality and trust. Each reply may express feelings and intentions in the player's voice (personality given) but must not state facts (stats, injuries, events, names) beyond the context given, and must not quote anyone.",
   ].join("\n\n");
 }
 
@@ -143,7 +151,7 @@ export function conversationPrompt(input: {
   managerName: string;
   reply: string;
 }): string {
-  return JSON.stringify({ task: "Classify the manager's reply and write the player's response.", ...input }, null, 2);
+  return JSON.stringify({ task: "Classify the manager's reply and write the player's response three ways.", ...input }, null, 2);
 }
 
 // ------------------------------------------------------------------ game summary extraction

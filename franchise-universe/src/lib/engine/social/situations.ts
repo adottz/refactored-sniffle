@@ -6,7 +6,7 @@
  * gets fresh reactions (the old ones are hidden).
  */
 import { markHeadline } from "@/lib/domain/calendar";
-import type { ArcEvent } from "@/lib/engine/storylines/types";
+import { isPrivateEvent, type ArcEvent } from "@/lib/engine/storylines/types";
 import { pressAnswers, rankPressAnswers } from "@/lib/engine/press/display";
 import type { ArticleDraft, WriterWorld } from "@/lib/engine/writer/types";
 import { MILESTONE_STAT_LABEL, type MilestoneStat } from "@/lib/stats/players";
@@ -181,6 +181,8 @@ const BAD_TREND = new Set(["COLLAPSE", "COLD_START", "UNDERPERFORMING", "DIVISIO
 
 /** The situation for a notable event, or null when reactions belong to the game itself. */
 export function eventSituation(w: WriterWorld, e: ArcEvent): Situation | null {
+  // Nobody outside the room knows about private events.
+  if (isPrivateEvent(e)) return null;
   const f = e.facts as Record<string, unknown>;
   const pid = typeof f.playerId === "string" ? f.playerId : (e.playerIds[0] ?? null);
   const name = pid ? (w.players.get(pid)?.name ?? null) : null;

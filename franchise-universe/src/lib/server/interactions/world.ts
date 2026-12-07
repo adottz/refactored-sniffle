@@ -6,6 +6,7 @@
  */
 import { DESIGNATIONS, type Designation } from "@/lib/domain/enums";
 import type { PlayerInfo } from "@/lib/engine/events/types";
+import { isPrivateArc } from "@/lib/engine/storylines/types";
 import type { ContradictionLite, InteractionWorld } from "@/lib/engine/interactions/world";
 import { isWin, regularSeason, sortGames } from "@/lib/stats/types";
 import { addDays } from "@/lib/util/dates";
@@ -98,7 +99,7 @@ export async function buildInteractionWorld(db: DbClient, franchiseId: string, o
     journalists: journalists.map((j) => ({ id: j.id, name: j.name, role: j.role, personality: j.personality, outletName: j.outlet.name, outletFocus: j.outlet.focus, credibility: j.credibility })),
     games,
     events: eventRows.map(toArcEvent),
-    arcs: storylines.map((s) => ({ arcKey: s.arcKey, type: s.type, title: s.userTitle ?? s.title, status: s.status, importance: s.importance, playerIds: s.players.map((p) => p.playerId) })),
+    arcs: storylines.map((s) => ({ arcKey: s.arcKey, type: s.type, title: s.userTitle ?? s.title, status: s.status, importance: s.importance, playerIds: s.players.map((p) => p.playerId), private: isPrivateArc({ state: parseJson<Record<string, unknown>>(s.state, {}) }) })),
     injuries: injuries.map((i) => ({ id: i.id, playerId: i.playerId, severity: i.severity, description: i.description, date: i.date, expectedReturnDate: i.expectedReturnDate })),
     rumors: rumors.map((r) => ({
       id: r.id,

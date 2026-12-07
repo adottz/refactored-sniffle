@@ -29,7 +29,7 @@ import { eventConsequences, type ConsequenceWorld } from "@/lib/engine/metrics/c
 import { buildSeasonReview } from "@/lib/engine/season/review";
 import { generatePosts, lineKey, type Situation, type SocialWorld } from "@/lib/engine/social/posts";
 import { articleSituation, eventSituation, gameSituation, gameSituationKey } from "@/lib/engine/social/situations";
-import { replayArcs, type ArcContext, type ArcEvent, type ArcRecord } from "@/lib/engine/storylines";
+import { isPrivateEvent, publicArcView, replayArcs, type ArcContext, type ArcEvent, type ArcRecord } from "@/lib/engine/storylines";
 import { writeFeature } from "@/lib/engine/writer/features";
 import { previousMonday, writeCatchUp, writePowerRankings, writeSeasonReview, writeWeekly, type RankingsInput, type WeeklyInput } from "@/lib/engine/writer/periodic";
 import { planArticles } from "@/lib/engine/writer/plan";
@@ -315,6 +315,9 @@ async function runInTransaction(tx: Tx, franchiseId: string, opts: { seasonId?: 
   const arcSync = await syncStorylines(tx, franchiseId, season.id, replay.arcs, storedArcs, new Set(snap.players.map((p) => p.id)), new Set(snap.teams.map((t) => t.id)), eventById, asOf);
   summary.storylines.changed = arcSync.changed.length;
   summary.storylines.archived = arcSync.archived;
+  // What reporters and fans can know: public storylines without the private
+  // notes, and no links from private events (conversations, private promises).
+  const seen = publicStorylines(replay, eventById);
 
   // Consequences of decisions derived in this run (promise verdicts, contradictions).
   summary.metricChanges += await applyConsequences(
@@ -325,7 +328,7 @@ async function runInTransaction(tx: Tx, franchiseId: string, opts: { seasonId?: 
   );
 
   // ------------------------------------------------------------- articles
-  const w = await buildWriterWorld(tx, snap, replay.arcs, replay.eventArcs, settings.mediaIntensity);
+  const w = await buildWriterWorld(tx, snap, seen.arcs, seen.eventArcs, settings.mediaIntensity);
   const eventsByGame = new Map<string, ArcEvent[]>();
   for (const e of events) if (e.gameId) eventsByGame.set(e.gameId, [...(eventsByGame.get(e.gameId) ?? []), e]);
   const storedArticles: StoredArticle[] = await tx.article.findMany({ where: { franchiseId }, select: { id: true, dedupeKey: true, coreKey: true, templateKey: true, retracted: true, read: true, date: true, seasonId: true } });
@@ -363,7 +366,7 @@ async function runInTransaction(tx: Tx, franchiseId: string, opts: { seasonId?: 
     freshEvents,
     correctionEvents,
     featuresOnDate,
-    changedArcKeys: arcSync.changed,
+    changedArcKeys: arcSync.changed.filter((k) => seen.keys.has(k)),
     existingKeys,
     weeklies,
     rankings,
@@ -394,7 +397,7 @@ async function runInTransaction(tx: Tx, franchiseId: string, opts: { seasonId?: 
       players: new Map(Array.from(input.players.values()).filter((p) => games.some((g) => g.lines.some((l) => l.playerId === p.id)) || snap.baselines.has(p.id)).map((p) => [p.id, p])),
       userTeamId: userTeam.id,
       baselines: snap.baselines,
-      arcs: replay.arcs,
+      arcs: seen.arcs,
       trades: transactions.filter((t) => t.type === "TRADE").map((t) => t.summary),
       awards: awards
         .filter((a) => a.result === "WON" || a.result === "SELECTED")
@@ -513,6 +516,20 @@ async function applyConsequences(tx: Tx, franchiseId: string, events: ArcEvent[]
 
 // ---------------------------------------------------------------------------
 // Writer world
+
+/** The storylines as the outside world knows them (see publicArcView). */
+function publicStorylines(replay: { arcs: ArcRecord[]; eventArcs: Map<string, string[]> }, eventById: Map<string, ArcEvent>) {
+  const arcs = replay.arcs.map(publicArcView).filter((a): a is ArcRecord => a !== null);
+  const keys = new Set(arcs.map((a) => a.arcKey));
+  const eventArcs = new Map<string, string[]>();
+  for (const [id, list] of replay.eventArcs) {
+    const e = eventById.get(id);
+    if (!e || isPrivateEvent(e)) continue;
+    const pub = list.filter((k) => keys.has(k));
+    if (pub.length) eventArcs.set(id, pub);
+  }
+  return { arcs, keys, eventArcs };
+}
 
 async function buildWriterWorld(tx: Tx, snap: SeasonSnapshot, arcs: ArcRecord[], eventArcs: Map<string, string[]>, mediaIntensity: number): Promise<WriterWorld> {
   const { franchise, season, userTeam, input } = snap;
@@ -636,6 +653,7 @@ async function syncStorylines(
         statusAfter: d.statusAfter,
         importanceAfter: d.importanceAfter,
         directionAfter: d.directionAfter,
+        private: d.private === true,
         invalidated: false,
       };
       const existing = devsByKey.get(d.dedupeKey);

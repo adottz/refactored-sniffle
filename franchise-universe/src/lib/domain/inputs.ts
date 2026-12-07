@@ -538,3 +538,27 @@ export const PressAnswerSchema = z.union([
   z.object({ text: z.string().trim().min(2, "Type an answer, or pick one of the prepared answers.").max(1200, "Keep it under 1,200 characters.") }),
 ]);
 export type PressAnswerInput = z.input<typeof PressAnswerSchema>;
+
+/**
+ * A reply in a clubhouse conversation: one of the prepared replies, or the
+ * manager's own words (kept verbatim; only surrounding whitespace is trimmed).
+ */
+export const ConversationReplyInputSchema = z.union([
+  z.object({ optionId: z.string().min(1).max(4) }),
+  z.object({ text: z.string().trim().min(2, "Type a reply, or pick one of the prepared replies.").max(800, "Keep it under 800 characters.") }),
+]);
+export type ConversationReplyInput = z.input<typeof ConversationReplyInputSchema>;
+
+/** Starting a conversation with a player (checking in, praise, playing time, a slump, a teammate conflict). */
+export const ConversationStartSchema = z.object({
+  type: z.enum(["CHECK_IN", "PRAISE", "PLAYING_TIME", "SLUMP", "TEAMMATE_CONFLICT"], { message: "Pick what the conversation is about." }),
+  playerId: z.string().min(1, "Pick a player."),
+  subjectPlayerId: z.string().min(1).nullable().optional(),
+});
+export type ConversationStartInput = z.input<typeof ConversationStartSchema>;
+
+/** Settling a promise by hand (the logged data can't always judge it). Null clears your verdict. */
+export const PromiseSettleSchema = z.object({
+  resolution: z.enum(["KEPT", "BROKEN"]).nullable(),
+});
+export type PromiseSettleInput = z.input<typeof PromiseSettleSchema>;

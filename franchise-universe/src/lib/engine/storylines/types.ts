@@ -76,6 +76,11 @@ export interface DevRecord {
   statusAfter: string;
   importanceAfter: number;
   directionAfter: string;
+  /**
+   * Came from something private (a clubhouse conversation, a promise made
+   * behind closed doors). Kept for the user; nothing published sees it.
+   */
+  private?: boolean;
 }
 
 export interface ArcRecord {
@@ -110,3 +115,34 @@ export interface ReplayResult {
 }
 
 export const OPEN_STATUSES = new Set(["DEVELOPING", "ACTIVE", "ESCALATING", "DORMANT"]);
+
+/**
+ * Storylines that grew out of something private (a promise made in a
+ * clubhouse conversation, friction after a talk that went badly). They are
+ * the user's to follow, but reporters and fans don't know about them, so
+ * nothing published mentions them.
+ */
+export function isPrivateArc(arc: { state?: Record<string, unknown> | null }): boolean {
+  return arc.state?.private === true;
+}
+
+/**
+ * Events only the user and the people in the room know about: clubhouse
+ * conversations, promises made in them and how those turned out.
+ */
+export function isPrivateEvent(e: { display: Record<string, unknown> }): boolean {
+  return e.display.private === true;
+}
+
+/**
+ * An arc as reporters and fans can see it: null for a private arc, and
+ * without the private notes for a public one. Private notes never change a
+ * public arc's status, importance or direction (the arc book makes sure of
+ * that), so only the timeline needs filtering.
+ */
+export function publicArcView(arc: ArcRecord): ArcRecord | null {
+  if (isPrivateArc(arc)) return null;
+  if (!arc.developments.some((d) => d.private)) return arc;
+  const developments = arc.developments.filter((d) => !d.private);
+  return { ...arc, developments, lastDevelopmentDate: developments[developments.length - 1]?.date ?? arc.createdDate };
+}

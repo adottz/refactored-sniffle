@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { detectAll } from "@/lib/engine/events";
 import { replayArcs, type ArcRecord } from "@/lib/engine/storylines";
-import { OPEN_STATUSES } from "@/lib/engine/storylines/types";
+import { ArcBook } from "@/lib/engine/storylines/book";
+import { OPEN_STATUSES, publicArcView } from "@/lib/engine/storylines/types";
 import { addDays } from "@/lib/util/dates";
 import { createRng } from "@/lib/util/rng";
 import { line, results, game } from "./helpers/factories";
@@ -204,5 +205,94 @@ describe("season end", () => {
     expect(arcs.filter((a) => OPEN_STATUSES.has(a.status))).toHaveLength(0);
     const exp = byType(arcs, "SEASON_EXPECTATIONS")[0];
     expect(exp.developments.at(-1)?.body).toContain("fell short of expectations");
+  });
+});
+
+describe("private matters", () => {
+  // A volatile starter demoted (public news), then two private talks about it.
+  const players = new Map([["p1", player("p1", { name: "Eli Stone", role: "BENCH", personality: "EGO_STAR" })]]);
+  const demoted = actionEvent({ type: "ROLE_CHANGED", date: "2026-04-02", dedupeKey: "role:p1:1", facts: { playerId: "p1", from: "STARTER", to: "BENCH" }, playerIds: ["p1"] });
+  const talk = (n: number, date: string, outcome: string) =>
+    actionEvent({
+      type: "CONVERSATION_RESOLVED",
+      date,
+      dedupeKey: `conversation:c${n}`,
+      facts: { conversationId: `c${n}`, playerId: "p1", type: "ROLE_FRUSTRATION", approach: "DISMISSIVE", outcome, storylineKey: "role:s2026:p1" },
+      display: { title: "A talk", topic: "the role change", private: true, effects: [] },
+      playerIds: ["p1"],
+      order: n,
+    });
+
+  it("a talk that goes badly leaves a private note on the public storyline and changes nothing the press can see", () => {
+    const input = makeInput(results("WW"), { players });
+    const before = run(input, { asOfDate: "2026-04-03" }, [demoted]).arcs.find((a) => a.arcKey === "role:s2026:p1")!;
+    const { arcs, eventArcs } = run(input, { asOfDate: "2026-04-03" }, [demoted, talk(1, "2026-04-03", "NEGATIVE")]);
+    const role = arcs.find((a) => a.arcKey === "role:s2026:p1")!;
+    expect([role.status, role.importance, role.direction, role.title]).toEqual([before.status, before.importance, before.direction, before.title]);
+    const note = role.developments.at(-1)!;
+    expect(note).toMatchObject({ private: true, kind: "DECISION", statusAfter: before.status, importanceAfter: before.importance });
+    expect(note.body).toBe("Sam Ortiz sat down with Eli Stone about the role change. It didn't help; if anything, things are tenser now.");
+    // The friction is a storyline of its own, and a private one.
+    const friction = byType(arcs, "CLUBHOUSE")[0];
+    expect(friction.state.private).toBe(true);
+    expect(friction.developments.every((d) => d.private)).toBe(true);
+    expect(eventArcs.get("conversation:c1")?.sort()).toEqual([friction.arcKey, "role:s2026:p1"].sort());
+    // As reporters see it: no friction storyline, and the demotion without the note.
+    expect(publicArcView(friction)).toBeNull();
+    expect(publicArcView(role)!.developments).toEqual(before.developments);
+    expect(publicArcView(role)!.lastDevelopmentDate).toBe(before.lastDevelopmentDate);
+  });
+
+  it("a later talk that goes well settles the private friction, but not the public storyline", () => {
+    const input = makeInput(results("WW"), { players });
+    const { arcs } = run(input, { asOfDate: "2026-04-06" }, [demoted, talk(1, "2026-04-03", "NEGATIVE"), talk(2, "2026-04-05", "POSITIVE")]);
+    const friction = byType(arcs, "CLUBHOUSE")[0];
+    expect(friction.status).toBe("RESOLVED");
+    expect(friction.developments.at(-1)!.body).toBe("Sam Ortiz and Eli Stone talked through the role change, and it went well.");
+    const role = arcs.find((a) => a.arcKey === "role:s2026:p1")!;
+    expect(role.status).toBe("ACTIVE");
+    expect(role.developments.filter((d) => d.private).map((d) => d.body.split(". ")[1])).toEqual(["It didn't help; if anything, things are tenser now.", "It helped."]);
+  });
+
+  it("a private note doesn't keep a public storyline awake: it goes quiet on the public clock", () => {
+    const input = makeInput(results("WW"), { players });
+    const quiet = run(input, { asOfDate: "2026-05-30" }, [demoted]).arcs.find((a) => a.arcKey === "role:s2026:p1")!;
+    const noted = run(input, { asOfDate: "2026-05-30" }, [demoted, talk(1, "2026-04-10", "NEUTRAL")]).arcs.find((a) => a.arcKey === "role:s2026:p1")!;
+    expect(publicArcView(noted)!.developments).toEqual(quiet.developments);
+    expect(noted.status).toBe(quiet.status);
+  });
+
+  it("the arc book itself won't let a private event escalate, resolve or retitle a public storyline", () => {
+    const book = new ArcBook(arcContext(makeInput(results("WW"), { players })));
+    const news = actionEvent({ type: "CUSTOM_EVENT", date: "2026-04-02", dedupeKey: "news:1", playerIds: ["p1"] });
+    book.open(news, { key: "k", type: "CUSTOM", title: "Public", description: "d", importance: 2, status: "ACTIVE", direction: "Open", possible: ["x"], resolution: "r", playerIds: ["p1"], devTitle: "Opened", devBody: "Opened." });
+    const secret = actionEvent({ type: "CUSTOM_EVENT", date: "2026-04-03", dedupeKey: "secret:1", display: { private: true }, playerIds: ["p2"] });
+    expect(book.develop(secret, "k", { kind: "ESCALATED", title: "t", body: "b", status: "ESCALATING", importance: 5, direction: "Worse", arcTitle: "Renamed", description: "new", state: { x: 1 }, addPlayerIds: ["p2"] })).toBe(true);
+    expect(book.resolve(secret, "k", { title: "t2", body: "b2", direction: "Done" })).toBe(false); // one note per event
+    const arc = book.get("k")!;
+    expect([arc.status, arc.importance, arc.direction, arc.title, arc.description, arc.playerIds, arc.state, arc.resolvedDate]).toEqual(["ACTIVE", 2, "Open", "Public", "d", ["p1"], {}, null]);
+    expect(arc.developments.at(-1)).toMatchObject({ kind: "UPDATE", private: true, statusAfter: "ACTIVE", importanceAfter: 2, directionAfter: "Open" });
+    // A resolution from a private event becomes a note too.
+    const secret2 = actionEvent({ type: "CUSTOM_EVENT", date: "2026-04-04", dedupeKey: "secret:2", display: { private: true } });
+    expect(book.resolve(secret2, "k", { title: "t3", body: "b3" })).toBe(true);
+    expect(book.get("k")!.status).toBe("ACTIVE");
+    expect(book.get("k")!.developments.at(-1)).toMatchObject({ kind: "UPDATE", private: true });
+  });
+
+  it("anything that grows out of a private event is private, whatever the rule asks for", () => {
+    const input = makeInput(results("WW"), { players });
+    const promise = actionEvent({
+      type: "PROMISE_MADE",
+      date: "2026-04-03",
+      dedupeKey: "promise:conv:c1",
+      // Even with the public flag set, a private event can't open a public storyline.
+      facts: { memoryId: "m1", playerId: "p1", claim: "NO_TRADE", conversationId: "c1", public: true },
+      display: { text: "You're not going anywhere.", private: true, effects: [] },
+      playerIds: ["p1"],
+    });
+    const { arcs } = run(input, { asOfDate: "2026-04-03" }, [promise]);
+    const arc = byType(arcs, "PROMISE")[0];
+    expect(arc.state.private).toBe(true);
+    expect(publicArcView(arc)).toBeNull();
   });
 });

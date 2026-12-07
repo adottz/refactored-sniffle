@@ -300,60 +300,91 @@ export function applyActionEvent(book: ArcBook, e: ArcEvent): boolean {
       return book.develop(e, key, { kind: "USER_NOTE", title: userText(d, "title", "Update"), body: userText(d, "description", userText(d, "title")), importance: f.importance ? Number(f.importance) : undefined });
     }
     case "CONVERSATION_RESOLVED": {
+      // Conversations are private. On a public storyline they leave a note
+      // only the user sees (the arc book keeps the arc as reporters know it);
+      // private friction from earlier talks is where they change things.
       if (!p) return false;
       const outcome = String(f.outcome);
-      const key = (f.storylineKey as string | undefined) ?? `role:${season}:${p.id}`;
-      if (book.isOpen(key)) {
-        if (outcome === "POSITIVE" && key.startsWith("role:")) {
-          return book.resolve(e, key, { title: "Cleared the air", body: `${ctx.managerName} and ${p.name} talked it through, and it went well.`, direction: "Settled" });
+      const topic = str(d, "topic");
+      const about = topic ? ` about ${topic}` : "";
+      const volatile = VOLATILE.has(ctx.players.get(p.id)?.personality ?? "");
+      let touched = false;
+      const key = f.storylineKey as string | undefined;
+      const friction = book.openArcs((a) => a.type === "CLUBHOUSE" && a.state.private === true && a.playerIds.includes(p.id));
+      if (key && book.isOpen(key) && !friction.some((a) => a.arcKey === key)) {
+        touched =
+          book.develop(e, key, {
+            kind: "DECISION",
+            title: outcome === "POSITIVE" ? "A good conversation" : outcome === "NEGATIVE" ? "A conversation that went badly" : "A conversation",
+            body: `${ctx.managerName} sat down with ${p.name}${about}. ${outcome === "POSITIVE" ? "It helped." : outcome === "NEGATIVE" ? "It didn't help; if anything, things are tenser now." : "No clear resolution yet."}`,
+          }) || touched;
+      }
+      if (outcome === "POSITIVE") {
+        // "Resolves if a later conversation goes well."
+        for (const a of friction) touched = book.resolve(e, a.arcKey, { title: "Cleared the air", body: `${ctx.managerName} and ${p.name} talked through ${topic || "it"}, and it went well.`, direction: "Settled" }) || touched;
+      } else if (outcome === "NEGATIVE" && volatile) {
+        if (friction.length) {
+          for (const a of friction) {
+            touched =
+              book.develop(e, a.arcKey, {
+                kind: "ESCALATED",
+                title: "Another tense conversation",
+                body: `${ctx.managerName} talked with ${p.name}${about}, and it went badly again.`,
+                status: "ESCALATING",
+                importance: Math.min(3, a.importance + 1),
+                direction: "Getting worse",
+              }) || touched;
+          }
+        } else {
+          book.open(e, {
+            key: `clubhouse:${season}:${p.id}:${f.conversationId}`,
+            type: "CLUBHOUSE",
+            title: `Friction With ${p.name}`,
+            description: `A private conversation between ${ctx.managerName} and ${p.name}${about} went badly.`,
+            importance: 2,
+            status: "ACTIVE",
+            direction: "Tense",
+            possible: ["Another conversation smooths it over", "The frustration shows on the field or in the clubhouse"],
+            resolution: "Resolves if a later conversation goes well, or fades.",
+            // Nobody outside the room knows about it.
+            state: { private: true },
+            playerIds: [p.id],
+            teamIds: [ctx.userTeamId],
+            dormantDays: 14,
+            fadeDays: 14,
+            devTitle: "A tense conversation",
+            devBody: `${ctx.managerName}'s talk with ${p.name}${about} did not go the way either side would have liked.`,
+          });
+          touched = true;
         }
-        return book.develop(e, key, {
-          kind: "DECISION",
-          title: outcome === "POSITIVE" ? "A good conversation" : outcome === "NEGATIVE" ? "A conversation that went badly" : "A conversation",
-          body: `${ctx.managerName} sat down with ${p.name}. ${outcome === "POSITIVE" ? "It helped." : outcome === "NEGATIVE" ? "It didn't help; if anything, things are tenser now." : "No clear resolution yet."}`,
-          status: outcome === "NEGATIVE" ? "ESCALATING" : undefined,
-        });
+      } else if (outcome === "NEGATIVE") {
+        for (const a of friction) touched = book.develop(e, a.arcKey, { kind: "UPDATE", title: "Still tense", body: `${ctx.managerName} talked with ${p.name}${about}. It didn't clear the air.` }) || touched;
       }
-      if (outcome === "NEGATIVE" && ctx.players.get(p.id) && VOLATILE.has(ctx.players.get(p.id)!.personality)) {
-        book.open(e, {
-          key: `clubhouse:${season}:${p.id}:${f.conversationId}`,
-          type: "CLUBHOUSE",
-          title: `Friction With ${p.name}`,
-          description: `A conversation between ${ctx.managerName} and ${p.name} went badly.`,
-          importance: 2,
-          status: "ACTIVE",
-          direction: "Tense",
-          possible: ["Another conversation smooths it over", "It spills into the press"],
-          resolution: "Resolves if the relationship recovers, or fades.",
-          playerIds: [p.id],
-          teamIds: [ctx.userTeamId],
-          dormantDays: 14,
-          fadeDays: 14,
-          devTitle: "A tense conversation",
-          devBody: `${ctx.managerName}'s talk with ${p.name} did not go the way either side would have liked.`,
-        });
-        return true;
-      }
-      return false;
+      return touched;
     }
     case "PROMISE_MADE": {
       const subject = p ? p.name : "the team";
+      // The promise in the manager's own words (typed or chosen), kept verbatim.
+      const words = userText(d, "text");
+      const said = words ? `${ctx.managerName} promised ${subject}: "${words}"` : `${ctx.managerName} made a promise to ${subject}.`;
       book.open(e, {
         key: `promise:${season}:${f.memoryId}`,
         type: "PROMISE",
         title: p ? `The Promise to ${p.name}` : `${ctx.managerName}'s Promise`,
-        description: str(d, "text", `${ctx.managerName} made a promise to ${subject}.`),
-        importance: 2,
+        description: said,
+        importance: f.claim === "NO_TRADE" ? 3 : 2,
         status: "ACTIVE",
         direction: "Pending",
         possible: ["The promise is kept", "The promise is broken and remembered"],
         resolution: "Resolves when the promise is kept or broken.",
+        // A promise made behind closed doors stays there.
+        state: f.public === true ? {} : { private: true },
         playerIds: p ? [p.id] : [],
         teamIds: [ctx.userTeamId],
         dormantDays: null,
         fadeDays: null,
         devTitle: "Promise made",
-        devBody: str(d, "text", `${ctx.managerName} made a promise to ${subject}.`),
+        devBody: said,
       });
       return true;
     }

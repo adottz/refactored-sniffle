@@ -5,7 +5,7 @@
  */
 import { addDays, diffDays } from "@/lib/util/dates";
 import { clamp } from "@/lib/util/format";
-import { OPEN_STATUSES, type ArcContext, type ArcEvent, type ArcRecord, type DevKind, type DevRecord } from "./types";
+import { OPEN_STATUSES, isPrivateArc, isPrivateEvent, type ArcContext, type ArcEvent, type ArcRecord, type DevKind, type DevRecord } from "./types";
 
 export interface OpenSpec {
   key: string;
@@ -88,9 +88,13 @@ export class ArcBook {
     return event ? `auto:${key}:${event.dedupeKey}:${event.factsHash}${suffix}` : `auto:${key}:${suffix}`;
   }
 
-  /** Opens an arc, or develops it if it already exists and is open. */
+  /**
+   * Opens an arc, or develops it if it already exists and is open. An arc
+   * born from a private event is private, whatever the rule asked for.
+   */
   open(event: ArcEvent, spec: OpenSpec): ArcRecord | null {
     if (this.blockedByOverride(spec.key, event.date)) return null;
+    const priv = isPrivateEvent(event);
     const existing = this.arcs.get(spec.key);
     if (existing) {
       // An arc key is opened once. A closed arc stays closed; an open one develops.
@@ -123,6 +127,7 @@ export class ArcBook {
       statusAfter: status,
       importanceAfter: importance,
       directionAfter: spec.direction,
+      ...(priv ? { private: true } : {}),
     };
     const arc: ArcRecord = {
       arcKey: spec.key,
@@ -137,7 +142,7 @@ export class ArcBook {
       createdDate: event.date,
       lastDevelopmentDate: event.date,
       resolvedDate: null,
-      state: spec.state ?? {},
+      state: priv ? { ...spec.state, private: true } : (spec.state ?? {}),
       playerIds: unique(spec.playerIds ?? []),
       teamIds: unique(spec.teamIds ?? []),
       developments: [dev],
@@ -155,6 +160,7 @@ export class ArcBook {
     const arc = this.arcs.get(key);
     if (!arc || !OPEN_STATUSES.has(arc.status)) return false;
     if (this.blockedByOverride(key, event.date)) return false;
+    if (isPrivateEvent(event) && !isPrivateArc(arc)) return this.privateNote(event, arc, spec);
     const wasDormant = arc.status === "DORMANT";
     const dedupeKey = this.devKey(key, event, spec.kind === "RESOLVED" ? ":resolved" : "");
     if (arc.developments.some((d) => d.dedupeKey === dedupeKey)) return false;
@@ -172,6 +178,7 @@ export class ArcBook {
       statusAfter: status,
       importanceAfter: importance,
       directionAfter: direction,
+      ...(isPrivateEvent(event) ? { private: true } : {}),
     });
     arc.status = status;
     arc.importance = importance;
@@ -191,6 +198,32 @@ export class ArcBook {
     this.lastActive.set(key, event.date);
     this.dormantSince.delete(key);
     this.link(event, key);
+    return true;
+  }
+
+  /**
+   * Something private touched a public arc: the user gets the note in the
+   * arc's timeline, but nothing reporters can see changes. The arc keeps its
+   * status, importance, direction, title, links and dormancy clock, and it
+   * can't be resolved or escalated this way.
+   */
+  private privateNote(event: ArcEvent, arc: ArcRecord, spec: DevSpec): boolean {
+    const dedupeKey = this.devKey(arc.arcKey, event, ":private");
+    if (arc.developments.some((d) => d.dedupeKey === dedupeKey)) return false;
+    arc.developments.push({
+      dedupeKey,
+      eventId: event.id,
+      date: event.date,
+      kind: spec.kind === "RESOLVED" || spec.kind === "ESCALATED" ? "UPDATE" : spec.kind,
+      title: spec.title,
+      body: spec.body,
+      statusAfter: arc.status,
+      importanceAfter: arc.importance,
+      directionAfter: arc.direction,
+      private: true,
+    });
+    if (event.date > arc.lastDevelopmentDate) arc.lastDevelopmentDate = event.date;
+    this.link(event, arc.arcKey);
     return true;
   }
 

@@ -31,6 +31,8 @@ export interface ArcLite {
   status: string;
   importance: number;
   playerIds: string[];
+  /** Grew out of something private (a clubhouse promise): reporters don't know about it. */
+  private: boolean;
 }
 
 export interface InjuryLite {

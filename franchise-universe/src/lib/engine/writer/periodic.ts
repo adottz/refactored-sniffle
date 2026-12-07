@@ -10,6 +10,7 @@
 import { POSTSEASON_RESULTS, STORYLINE_STATUSES, type PostseasonResult, type StorylineStatus } from "@/lib/domain/enums";
 import { STANDINGS_SOURCE_LABEL } from "@/lib/engine/league/standings";
 import type { StandingRow } from "@/lib/engine/events/types";
+import { isPrivateArc } from "@/lib/engine/storylines/types";
 import { isWin, sortGames, type GameRecord } from "@/lib/stats/types";
 import { addDays, formatDay, formatShort } from "@/lib/util/dates";
 import { apNumber, formatPct } from "@/lib/util/format";
@@ -106,6 +107,8 @@ const OPEN_ARC_STATUSES = ["DEVELOPING", "ACTIVE", "ESCALATING"];
 export function arcsOpenAt(w: WriterWorld, date: string, limit = 3): Array<{ arcKey: string; title: string; status: string; importance: number }> {
   const out: Array<{ arcKey: string; title: string; status: string; importance: number; last: string }> = [];
   for (const a of w.arcs.values()) {
+    // Private storylines (a promise made behind closed doors) aren't the press's to mention.
+    if (isPrivateArc(a)) continue;
     const devs = a.developments.filter((d) => d.date <= date);
     if (!devs.length) continue;
     // Developments are kept in the order they happened; the last one on or before the date holds the status then.
@@ -331,6 +334,7 @@ export interface SeasonReviewInput {
   bestGames: Array<{ gameId: string; why: string }>;
   topHitters: Array<{ playerId: string; line: string }>;
   topPitchers: Array<{ playerId: string; line: string }>;
+  /** Public storylines only: never pass private ones (see isPrivateArc). */
   arcs: Array<{ title: string; verdict: string; importance: number }>;
   trades: string[];
   awards: string[];

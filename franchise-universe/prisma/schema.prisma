@@ -681,6 +681,8 @@ model StorylineDevelopment {
   statusAfter     String
   importanceAfter Int
   directionAfter  String
+  // From something private (a clubhouse conversation): shown to the user, never published.
+  private         Boolean  @default(false)
   invalidated     Boolean  @default(false)
   dedupeKey       String
   createdAt       DateTime @default(now())
@@ -951,17 +953,24 @@ model Conversation {
   title           String
   opening         String
   context         String
-  // JSON array of {id, approach, text}.
+  // JSON array of {id, approach, text, promise}.
   options         String
-  // PENDING | RESOLVED | EXPIRED
+  // PENDING | RESOLVED | EXPIRED (nobody answered) | WITHDRAWN (what it was about was corrected or undone)
   status          String   @default("PENDING")
   expiresOn       String
   chosenOptionId  String?
   replyText       String?
   playerResponse  String?
-  // JSON list of applied consequences.
+  // JSON: what the conversation left behind (outcome, approach, effects,
+  // promise) and, when withdrawn, why.
   consequences    String?
   storylineKey    String?
+  // The event the conversation reacts to (its dedupe key). If that event is
+  // corrected away (an undone press conference, a fixed box score), a
+  // conversation still waiting is withdrawn.
+  sourceKey       String?
+  // PLAYER (the player asked) | MANAGER (you started it)
+  startedBy       String   @default("PLAYER")
   resolvedDate    String?
   dedupeKey       String
   createdAt       DateTime @default(now())

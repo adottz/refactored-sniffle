@@ -13,6 +13,7 @@ import { chooseAuthor } from "./authors";
 import { Composer, paragraphs, recentParts } from "./compose";
 import { joinList, oppFull, oppShort, pDescribed, pLast, pName } from "./phrases";
 import { pressAnswers, rankPressAnswers } from "@/lib/engine/press/display";
+import { isPrivateEvent } from "@/lib/engine/storylines/types";
 import type { ArcEvent, ArticleDraft, JournalistInfo, WriterWorld } from "./types";
 import { actionAngleLine, signOff, type ActionAngle, type Mood } from "./voice";
 
@@ -533,13 +534,20 @@ const randomEvent: Builder = (w, e) => {
 };
 
 const promiseBroken: Builder = (w, e, c) => {
-  const text = u(e, "text");
+  // A promise made in private (a clubhouse conversation) is nothing the press knows about.
+  if (e.facts.public !== true) return [];
   const quote = u(e, "quote");
+  const note = d(e, "note");
+  const madeOn = d(e, "quoteDate");
   return [
     {
       type: "OPINION",
       headline: c.choose("pb.hl", [["a", `${w.managerName}'s Broken Promise`], ["b", `A Promise Not Kept`]]),
-      paras: [text ?? `${w.managerName} made a promise that wasn't kept.`, quote ? `The original words: "${quote}"` : null, "In a clubhouse, people remember."],
+      paras: [
+        quote ? `${madeOn ? `On ${formatLong(madeOn)}, ` : ""}${w.managerName} made a public promise: "${quote}"` : `${w.managerName} made a public promise that wasn't kept.`,
+        note && note !== "Marked by you." ? note : null,
+        "In a clubhouse, people remember.",
+      ],
       players: e.playerIds,
       importance: 3,
       mood: -1,
@@ -803,7 +811,8 @@ export function hasActionCoverage(type: string): boolean {
 /** Articles for an action or system event (zero, one or several). */
 export function writeActionArticles(w: WriterWorld, e: ArcEvent): ArticleDraft[] {
   const build = BUILDERS[e.type];
-  if (!build) return [];
+  // Reporters don't know about private events (conversations, promises made in them).
+  if (!build || isPrivateEvent(e)) return [];
   const c = new Composer(["action", w.seed, e.dedupeKey, e.factsHash], recentParts(w.recentTemplateKeys));
   const pieces = build(w, e, c);
   const out: ArticleDraft[] = [];

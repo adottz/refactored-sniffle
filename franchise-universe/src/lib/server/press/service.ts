@@ -26,6 +26,7 @@ import { addDays } from "@/lib/util/dates";
 import { parseJson } from "@/lib/util/format";
 import { canonicalJson, stableHash } from "@/lib/util/rng";
 import { aiConfig, type AiConfig } from "../ai/config";
+import { withdrawConversationsFrom } from "../clubhouse/service";
 import { describeAiError, getProvider, type AiProvider } from "../ai/provider";
 import type { DbClient } from "../db-types";
 import { recordActionEvent, withdrawActionEvents } from "../engine/events";
@@ -549,6 +550,8 @@ export async function undoPressConference(client: PrismaClient, franchiseId: str
       where: { pressId: p.id },
       data: { answeredOptionId: null, answerText: null, answerTone: null, isFreeText: false, interpretation: null, consequences: null, answeredDate: null },
     });
+    // A player who came to talk about being called out had nothing to come about.
+    await withdrawConversationsFrom(tx, franchiseId, [`press:${p.id}`], "The press conference it was about was undone.");
     const status = today <= p.expiresOn ? "PENDING" : "EXPIRED";
     await tx.pressConference.update({ where: { id: p.id }, data: { status, completedDate: null } });
     await markDirty(tx, franchiseId);
