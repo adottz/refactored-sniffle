@@ -1,0 +1,642 @@
+// Simulated broadcasts built from the career: UCL Today (pre-match, half-time, post-match),
+// The Golazo Show cut-ins, TNT Sports / Prime Video for English clubs, Match of the Day,
+// Monday Night Football, ESPN FC, El Chiringuito. Every episode is labelled as a fictional
+// in-career broadcast. Panellists keep their public roles; they argue, predict, and get
+// reminded later of what they said.
+import { BANK, PERSONAL } from './voices.js';
+import { SIM, FACT, SIM_BROADCAST_NOTE, ILLUSTRATIVE_NOTE } from './labels.js';
+import { REG, person, program, canAppear, firstName } from './registry.js';
+import { result, compInfo, roleGroup, isTopOpponent, isCleanSheet } from './career.js';
+import { fill, pickLine, weekday, addDays, cap } from './util.js';
+import { stageOf } from './fame.js';
+import { addClaim, unrevisited, markRevisited } from './memory.js';
+import { minuteText, typePhrase } from './phrases.js';
+
+const say = (who, text, extra = {}) => ({ who, text, ...extra });
+const seg = (title, kind, lines, extra = {}) => ({ title, kind, lines: lines.filter(Boolean), ...extra });
+
+function episode(base) {
+  const prog = program(base.program);
+  return {
+    labels: [SIM],
+    note: SIM_BROADCAST_NOTE,
+    network: prog ? prog.network : null,
+    programName: prog ? prog.name : base.program,
+    sources: prog ? prog.sources : [],
+    ...base,
+    segments: base.segments.filter((s) => s && s.lines.length),
+  };
+}
+
+// Pick a line for a voice; vars include the person addressed ({p}) and desk first names.
+function L(ctx, voice, path, extra = {}) {
+  const parts = path.split('.');
+  let bank = BANK[voice];
+  for (const k of parts) bank = bank?.[k];
+  if (!Array.isArray(bank) || !bank.length) return null;
+  const t = pickLine(ctx.rng, bank, ctx.used, `${voice}.${path}`);
+  return fill(t, { ...ctx.v, ...ctx.deskNames, ...extra });
+}
+
+function personal(ctx, personId) {
+  const bank = PERSONAL[personId];
+  if (!bank || ctx.usedPersonal.has(personId)) return null;
+  ctx.usedPersonal.add(personId);
+  return fill(ctx.rng.pick(bank), ctx.v);
+}
+
+function quality(m) {
+  if (!m.played) return 'absent';
+  const res = result(m);
+  const g = m.goals.length;
+  const a = m.assists.length;
+  const r = m.rating ?? (g ? 7.6 : 6.6);
+  const group = roleGroup(m.position);
+  const gkStar = group === 'gk' && (m.saves || 0) >= 5 && res !== 'L';
+  if (res === 'L' && (g || a || r >= 7.6)) return 'lossGood';
+  if (g >= 2 || (g && a) || r >= 8.5 || gkStar) return 'big';
+  if (g || a || r >= 7.4 || (isCleanSheet(m) && group !== 'att')) return 'good';
+  if (r < 6.3) return 'poor';
+  return 'neutral';
+}
+
+function deskFor(progId, ci) {
+  if (progId === 'ucl-today') {
+    const d = { host: 'kate-scott', technician: 'thierry-henry', skeptic: 'jamie-carragher', enthusiast: 'micah-richards', reporter: 'nico-cantor' };
+    if (ci.knockout && canAppear('peter-schmeichel', 'broadcast')) d.keeper = 'peter-schmeichel';
+    for (const k of Object.keys(d)) if (!canAppear(d[k], k === 'reporter' ? 'interviewer' : 'broadcast')) delete d[k];
+    return d;
+  }
+  return {};
+}
+
+function deskNames(d) {
+  return { sk: firstName(d.skeptic), en: firstName(d.enthusiast), te: firstName(d.technician), kp: firstName(d.keeper || d.technician) };
+}
+
+const highlightGraphic = (m, ctx) => m.goals.map((g, i) => ({
+  kind: 'highlight', goalType: g.type, minute: g.min, assist: g.assist || '', seed: `${ctx.bundleId}:${i}`,
+  side: ['left', 'right', 'centre'][Math.floor(ctx.rng.next() * 3)], note: ILLUSTRATIVE_NOTE,
+}));
+
+function statsGraphic(ctx) {
+  const { m, v } = ctx;
+  const rows = [['Minutes', m.minutes]];
+  if (m.rating != null) rows.push(['Match rating', m.rating.toFixed(1)]);
+  rows.push(['Goals', m.goals.length], ['Assists', m.assists.length]);
+  if (m.shots != null) rows.push(['Shots', m.shots]);
+  if (m.saves != null) rows.push(['Saves', m.saves]);
+  return { kind: 'stats', title: `${v.surname} v ${v.opp}`, rows, foot: `Season: ${v.seasonLine.replace(' this season', '')}` };
+}
+
+function benchmarkGraphic(ctx, rec) {
+  const rows = REG.benchmarks.uclHatTricks.filter((b) => b.days != null || b.id === 'haaland').map((b) => ({
+    name: b.name, age: b.days != null ? `${b.years}y ${b.days}d` : `${b.years}`, detail: b.club ? `${b.club} v ${b.opponent}, ${b.date?.slice(0, 4) || ''}` : '', label: FACT, sources: b.sources,
+  }));
+  rows.push({ name: ctx.v.name, age: `${rec.facts.age.years}y ${rec.facts.age.days}d`, detail: `${ctx.v.club} v ${ctx.v.opp}`, label: SIM, you: true });
+  rows.sort((a, b) => parseAge(a.age) - parseAge(b.age));
+  return { kind: 'benchmark', title: 'Youngest Champions League hat-trick scorers', rows };
+}
+function parseAge(s) {
+  const m = /^(\d+)y?\s*(\d+)?/.exec(s);
+  return m ? Number(m[1]) * 365 + Number(m[2] || 182) : 99999;
+}
+
+// ---------- claims made on air ----------
+function claimText(type, v) {
+  switch (type) {
+    case 'goal-vs-top': return { said: `${v.surname} still had to do it against a top side`, own: `${v.he} had not done it against a top side yet` };
+    case 'consistency': return { said: `${v.surname} needed to do it in the league week in, week out`, own: `${v.he} had to prove it in the league` };
+    case 'ucl-level': return { said: `the next step for ${v.surname} was doing it again on a Champions League night`, own: 'the next Champions League night would tell us more' };
+    case 'score-next': return { said: `${v.surname} would score next time out`, own: `${v.he} would score next time` };
+    default: return { said: '', own: '' };
+  }
+}
+
+function makeClaim(ctx, by, type, extra = {}) {
+  const t = claimText(type, ctx.v);
+  return addClaim(ctx.mem, {
+    by, program: ctx.programId, matchId: ctx.m.id, date: ctx.m.date, target: extra.target || 'next',
+    said: extra.said || t.said, own: extra.own || t.own, test: { type, ...extra.test },
+  });
+}
+
+function revisitSegment(ctx, desk, resolvedNow) {
+  const ids = Object.values(desk);
+  const due = resolvedNow.filter((c) => ids.includes(c.by) && c.target !== 'this' && !c.revisited);
+  if (!due.length) return null;
+  const lines = [];
+  for (const c of due.slice(0, 2)) {
+    const voice = person(c.by)?.sim?.voice;
+    const p = firstName(c.by);
+    lines.push(say(desk.host, L(ctx, 'host', 'revisitIntro', { p, claim: c.said })));
+    if (voice === 'skeptic') lines.push(say(c.by, c.status === 'wrong' ? L(ctx, 'skeptic', 'concede', { claim: c.own }) : L(ctx, 'skeptic', 'doubleDown', { claim: c.own })));
+    else if (voice === 'technician' || voice === 'enthusiast') lines.push(say(c.by, L(ctx, voice, c.status === 'right' ? 'revisitRight' : 'revisitWrong')));
+    markRevisited(c, ctx.bundleId);
+  }
+  return seg('We said it on this show', 'revisit', lines, { claims: due.slice(0, 2).map((c) => ({ by: c.by, said: c.said, outcome: c.status, made: c.date })) });
+}
+
+function predictionsCheck(ctx, desk) {
+  const preds = ctx.mem.claims.filter((c) => c.target === 'this' && c.matchId === ctx.m.id && c.program === 'ucl-today' && c.status !== 'open');
+  if (!preds.length) return null;
+  const lines = [say(desk.host, L(ctx, 'host', 'predictionsCheck'))];
+  for (const c of preds) {
+    if (c.status === 'void') continue;
+    const name = firstName(c.by);
+    lines.push(say(desk.host, `${name} said ${c.said}. ${c.status === 'right' ? 'Correct.' : 'Not this time.'}`));
+    const voice = person(c.by)?.sim?.voice;
+    if (voice === 'enthusiast' || voice === 'technician') lines.push(say(c.by, L(ctx, voice, c.status === 'right' ? 'revisitRight' : 'revisitWrong')));
+    else if (voice === 'skeptic') lines.push(say(c.by, c.status === 'right' ? 'Told you.' : L(ctx, 'skeptic', 'praisePlain')));
+    markRevisited(c, ctx.bundleId);
+  }
+  return seg('Predictions check', 'predictions', lines, { claims: preds.map((c) => ({ by: c.by, said: c.said, outcome: c.status })) });
+}
+
+// ---------- UCL Today ----------
+export function ucltPre(ctx) {
+  const { m, ci, stage, stories } = ctx;
+  if (!ci.isUCL) return null;
+  const desk = deskFor('ucl-today', ci);
+  if (!desk.host) return null;
+  const c = { ...ctx, programId: 'ucl-today', deskNames: deskNames(desk) };
+  const big = stage >= 2 || stories.some((s) => ['hot-streak', 'breakout', 'transfer-saga', 'national-wave'].includes(s.type));
+  const segs = [];
+  segs.push(seg('Welcome', 'intro', [say(desk.host, L(c, 'host', big ? 'preOpen' : 'preOpenQuiet'))]));
+  if (big) {
+    const age = ctx.age?.years ?? 30;
+    const spot = [say(desk.host, L(c, 'host', age <= 21 && stage <= 3 ? 'youngTalentIntro' : 'spotlightIntro'))];
+    if (desk.technician) spot.push(say(desk.technician, L(c, 'technician', 'preview')));
+    if (desk.skeptic) spot.push(say(desk.skeptic, L(c, 'skeptic', 'preview')));
+    if (desk.enthusiast) spot.push(say(desk.enthusiast, L(c, 'enthusiast', 'preview')));
+    segs.push(seg(age <= 21 && stage <= 3 ? 'Breakout young talent' : 'Player spotlight', 'spotlight', spot, { graphic: { kind: 'stats', title: `${ctx.v.surname} this season`, rows: [['Games', ctx.v.seasonApps], ['Goals', ctx.v.seasonGoals], ['Assists', ctx.v.seasonAssists]], foot: `Last five: ${ctx.v.formLine}` } }));
+  } else if (desk.keeper) {
+    segs.push(seg('The big nights', 'preview', [say(desk.keeper, L(c, 'keeper', 'preview'))]));
+  }
+  // Predictions, recorded and checked after the match
+  if (big && m.played !== undefined) {
+    const lines = [];
+    const streak = stories.some((s) => s.type === 'hot-streak');
+    const predict = (who, chanceYes) => {
+      if (!who) return;
+      const yes = c.rng.chance(chanceYes);
+      const text = yes ? `${ctx.v.surname} scores tonight.` : `I think ${ctx.v.opp} keep ${ctx.v.him} quiet.`;
+      lines.push(say(desk.host, L(c, 'host', 'predictionsIntro', { p: firstName(who) })));
+      lines.push(say(who, text));
+      makeClaim(c, who, 'score-next', { target: 'this', said: yes ? `${ctx.v.surname} would score` : `${ctx.v.opp} would keep ${ctx.v.surname} quiet`, test: { negate: !yes } });
+    };
+    if (roleGroup(m.position) === 'att' || ctx.v.seasonGoals >= 3) {
+      predict(desk.enthusiast, 0.8);
+      predict(desk.skeptic, streak ? 0.5 : 0.3);
+      predict(desk.technician, 0.5);
+      segs.push(seg('Predictions', 'predictions', lines));
+    }
+  }
+  return episode({
+    id: `${ctx.bundleId}:uclt-pre`, program: 'ucl-today', kind: 'pre', title: `UCL Today: ${ctx.v.club} v ${ctx.v.opp} preview`,
+    date: m.date, phase: 'before', at: -60, cast: Object.values(desk), segments: segs,
+  });
+}
+
+export function ucltHalfTime(ctx) {
+  const { m, ci } = ctx;
+  if (!ci.isUCL || !m.played) return null;
+  const firstHalf = m.goals.filter((g) => g.min != null && g.min <= 45);
+  const firstHalfA = m.assists.filter((a) => a.min != null && a.min <= 45);
+  if (!firstHalf.length && !firstHalfA.length) return null;
+  const desk = deskFor('ucl-today', ci);
+  if (!desk.host) return null;
+  const c = { ...ctx, programId: 'ucl-today', deskNames: deskNames(desk) };
+  const htLine = firstHalf.length ? (firstHalf.length === 1 ? 'scored' : `scored ${firstHalf.length === 2 ? 'twice' : firstHalf.length + ' times'}`) : 'set one up';
+  const lines = [say(desk.host, L(c, 'host', 'htOpen', { htLine, htScore: ctx.v.htScore || `${ctx.v.club} are ahead`, htPhrase: ctx.v.htPhrase }))];
+  if (firstHalf.length && desk.technician) lines.push(say(desk.technician, L(c, 'technician', `att.${firstHalf[0].type}`) || L(c, 'technician', 'att.other')));
+  if (desk.enthusiast) lines.push(say(desk.enthusiast, L(c, 'enthusiast', 'good')));
+  return episode({
+    id: `${ctx.bundleId}:uclt-ht`, program: 'ucl-today', kind: 'halftime', title: 'UCL Today: half-time', date: m.date, phase: 'during', at: 48,
+    cast: [desk.host, desk.technician, desk.enthusiast].filter(Boolean), segments: [seg('Half-time', 'halftime', lines)],
+  });
+}
+
+export function ucltPost(ctx) {
+  const { m, ci, stage, stories, interviews, resolvedNow } = ctx;
+  if (!ci.isUCL) return null;
+  const desk = deskFor('ucl-today', ci);
+  if (!desk.host || !m.played) return null;
+  const q = quality(m);
+  const lead = stories[0];
+  const notable = q !== 'neutral' || stage >= 3 || (lead && lead.intensity >= 0.8);
+  if (!notable) return null;
+  const c = { ...ctx, programId: 'ucl-today', deskNames: deskNames(desk) };
+  const group = roleGroup(m.position);
+  const top = isTopOpponent(m);
+  const segs = [];
+  const openKey = { big: 'openBig', good: 'openGood', poor: 'openPoor', neutral: 'openNeutral', lossGood: 'openLossGood' }[q];
+  segs.push(seg('Top of the show', 'intro', [say(desk.host, L(c, 'host', openKey))], { graphic: statsGraphic(c) }));
+
+  // Reaction: who goes first depends on the night
+  const react = [];
+  if (q === 'big' || q === 'good' || q === 'lossGood') {
+    if (desk.enthusiast) {
+      react.push(say(desk.host, L(c, 'host', 'askEnthusiast', { p: firstName(desk.enthusiast) })));
+      react.push(say(desk.enthusiast, L(c, 'enthusiast', 'good')));
+      const pl = (ctx.age?.years ?? 30) <= 21 ? personal(c, desk.enthusiast) : null;
+      if (pl) react.push(say(desk.enthusiast, pl));
+    }
+    if (desk.skeptic) {
+      react.push(say(desk.host, L(c, 'host', 'askSkeptic', { p: firstName(desk.skeptic) })));
+      if (top && (m.goals.length || q === 'big')) react.push(say(desk.skeptic, L(c, 'skeptic', 'grudging')));
+      else if (q === 'big' || q === 'good') {
+        react.push(say(desk.skeptic, L(c, 'skeptic', 'doubt')));
+        if (!top && !ctx.mem.claims.some((x) => x.by === desk.skeptic && x.status === 'open' && x.test.type === 'goal-vs-top')) {
+          react.push(say(desk.skeptic, L(c, 'skeptic', 'doubtAgainstTop')));
+          makeClaim(c, desk.skeptic, 'goal-vs-top', { test: { polarity: 'doubt', window: 2 } });
+        }
+        if (desk.enthusiast && c.rng.chance(0.6)) {
+          react.push(say(desk.enthusiast, L(c, 'enthusiast', 'banter')));
+          react.push(say(desk.skeptic, L(c, 'skeptic', 'banterReply')));
+        }
+      } else react.push(say(desk.skeptic, L(c, 'skeptic', 'praisePlain')));
+    }
+  } else if (q === 'poor') {
+    if (desk.skeptic) {
+      react.push(say(desk.host, L(c, 'host', 'askSkeptic', { p: firstName(desk.skeptic) })));
+      react.push(say(desk.skeptic, group === 'def' ? L(c, 'skeptic', 'defLens.poor') : L(c, 'skeptic', 'poor')));
+    }
+    if (desk.enthusiast) {
+      react.push(say(desk.host, L(c, 'host', 'askEnthusiast', { p: firstName(desk.enthusiast) })));
+      react.push(say(desk.enthusiast, L(c, 'enthusiast', 'defend')));
+      makeClaim(c, desk.enthusiast, 'score-next', { said: `${ctx.v.surname} would bounce back next time out`, own: `${ctx.v.he} would bounce back`, test: { involved: true } });
+    }
+  } else {
+    if (desk.technician) react.push(say(desk.host, L(c, 'host', 'askTechnician', { p: firstName(desk.technician) })));
+  }
+  segs.push(seg('Reaction', 'reaction', react));
+
+  // Technical breakdown
+  const tech = [];
+  if (desk.technician) {
+    tech.push(say(desk.host, L(c, 'host', q === 'poor' ? 'askTechnicianPoor' : 'askTechnician', { p: firstName(desk.technician) })));
+    if (group === 'att' || m.goals.length) {
+      if (m.goals.length >= 3) tech.push(say(desk.technician, L(c, 'technician', 'att.hatTrick')));
+      for (const g of m.goals.slice(0, m.goals.length >= 3 ? 1 : 2)) tech.push(say(desk.technician, L(c, 'technician', `att.${g.type}`) || L(c, 'technician', 'att.other')));
+      if (m.assists.length) tech.push(say(desk.technician, L(c, 'technician', 'att.assist')));
+      if (!m.goals.length && !m.assists.length) tech.push(say(desk.technician, L(c, 'technician', q === 'poor' ? 'att.poor' : 'att.noGoalGood')));
+    } else {
+      tech.push(say(desk.technician, L(c, 'technician', `${group}.${q === 'poor' ? 'poor' : 'good'}`)));
+    }
+    if (group === 'def' && desk.skeptic && q !== 'poor') tech.push(say(desk.skeptic, L(c, 'skeptic', 'defLens.good')));
+  }
+  segs.push(seg(m.goals.length ? 'The goals' : 'The performance', 'analysis', tech, { graphics: highlightGraphic(m, c) }));
+
+  // Goalkeeper's view on big knockout nights
+  if (desk.keeper && (m.goals.length || group === 'gk')) {
+    const kl = [say(desk.host, L(c, 'host', 'askKeeper', { p: firstName(desk.keeper) }))];
+    if (group === 'gk') kl.push(say(desk.keeper, L(c, 'keeper', q === 'poor' ? 'gkPoor' : 'gkGood')));
+    else kl.push(say(desk.keeper, L(c, 'keeper', 'finish')));
+    kl.push(say(desk.keeper, L(c, 'keeper', 'mentality')));
+    const pk = personal(c, desk.keeper);
+    if (pk && c.rng.chance(0.5)) kl.push(say(desk.keeper, pk));
+    segs.push(seg("The goalkeeper's view", 'keeper', kl));
+  }
+
+  // The debate
+  const debateType = ['overhyped', 'elite-young', 'record-age', 'breakout', 'big-game', 'transfer-saga', 'drought', 'new-club', 'national-wave']
+    .find((t) => stories.some((s) => s.type === t));
+  if (debateType) {
+    const d = debate(c, desk, debateType, stories.find((s) => s.type === debateType));
+    if (d) {
+      segs.push(d);
+      ctx.flags.ucltDebate = debateType;
+    }
+  }
+
+  // On location, with the interview if CBS got one
+  const cbs = interviews.find((i) => i.outlet === 'cbs-sports');
+  if (desk.reporter) {
+    const loc = [say(desk.host, `Let us go down to ${firstName(desk.reporter)}.`)];
+    loc.push(say(desk.reporter, L(c, 'whiparound', result(m) === 'L' ? 'sceneLoss' : 'scene')));
+    if (cbs) {
+      loc.push(say(desk.reporter, L(c, 'whiparound', 'interviewLead')));
+      if (cbs.picked.length) {
+        for (const pk of cbs.picked) {
+          loc.push(say(desk.reporter, pk.q, { interview: true }));
+          loc.push(say('player', pk.a, { interview: true }));
+        }
+      } else loc.push(say('system', 'Your CBS interview is waiting for your answers in the Interviews tab.', { pending: cbs.id }));
+    }
+    segs.push(seg('On location', 'location', loc));
+    // Desk reacts to the player's words
+    if (cbs && cbs.mainTone && desk.skeptic) {
+      const react2 = [];
+      if (cbs.mainTone === 'fiery' || cbs.mainTone === 'confident') {
+        react2.push(say(desk.host, `${firstName(desk.skeptic)}, that sounded like it was aimed at somebody on this desk.`));
+        react2.push(say(desk.skeptic, result(m) === 'W' && (m.goals.length || q === 'big') ? 'Good. I like a player with a bit of edge. Now do it again.' : 'Confidence is great. Results are better.'));
+        if (desk.enthusiast) react2.push(say(desk.enthusiast, `I love it. Let ${ctx.v.him} talk.`));
+      } else if (cbs.mainTone === 'humble' || cbs.mainTone === 'honest' || cbs.mainTone === 'team') {
+        react2.push(say(desk.host, 'Very measured.'));
+        react2.push(say(desk.technician || desk.skeptic, 'That is the right attitude. The talking is done on the pitch.'));
+      }
+      if (react2.length) segs.push(seg('Reaction to the interview', 'reaction', react2));
+    }
+  }
+
+  const rv = revisitSegment(c, desk, resolvedNow);
+  if (rv) segs.push(rv);
+  const pc = predictionsCheck(c, desk);
+  if (pc) segs.push(pc);
+
+  // Forward-looking claims for the next show
+  if ((q === 'big' || stories.some((s) => s.type === 'elite-young')) && desk.technician && !ctx.mem.claims.some((x) => x.by === desk.technician && x.status === 'open')) {
+    makeClaim(c, desk.technician, 'ucl-level', { test: { polarity: 'praise' } });
+  }
+  segs.push(seg('Close', 'outro', [say(desk.host, L(c, 'host', 'close'))]));
+
+  return episode({
+    id: `${ctx.bundleId}:uclt-post`, program: 'ucl-today', kind: 'post', title: `UCL Today: ${ctx.v.club} ${ctx.v.score} ${ctx.v.opp}`,
+    date: m.date, phase: 'after', at: 30, rel: 'ft', cast: Object.values(desk), segments: segs,
+  });
+}
+
+function debate(c, desk, type, story) {
+  const lines = [];
+  const intro = BANK.host.debate[type];
+  if (!intro) return null;
+  lines.push(say(desk.host, fill(pickLine(c.rng, intro, c.used, `debate-${type}`), { ...c.v, ...c.deskNames })));
+  const T = (who, voice, path) => who && lines.push(say(who, L(c, voice, path)));
+  switch (type) {
+    case 'overhyped':
+      T(desk.skeptic, 'skeptic', 'overhypedYes');
+      T(desk.enthusiast, 'enthusiast', 'overhypedNo');
+      T(desk.technician, 'technician', 'overhypedTake');
+      if (desk.skeptic) makeClaim(c, desk.skeptic, 'consistency', { test: { polarity: 'doubt', window: 3 } });
+      break;
+    case 'elite-young':
+      T(desk.enthusiast, 'enthusiast', 'eliteYoungYes');
+      T(desk.skeptic, 'skeptic', 'eliteYoungWait');
+      T(desk.technician, 'technician', 'eliteYoungTake');
+      T(desk.technician, 'technician', 'comparisonCaution');
+      if (desk.skeptic && !c.mem.claims.some((x) => x.by === desk.skeptic && x.status === 'open' && x.test.type === 'consistency')) {
+        makeClaim(c, desk.skeptic, 'consistency', { test: { polarity: 'doubt', window: 3 } });
+      }
+      break;
+    case 'record-age':
+      lines.push(say(desk.host, c.v.recordLine, { fact: true }));
+      T(desk.technician, 'technician', 'comparisonCaution');
+      T(desk.enthusiast, 'enthusiast', 'good');
+      T(desk.skeptic, 'skeptic', 'eliteYoungWait');
+      return seg('Record watch', 'debate', lines, { graphic: benchmarkGraphic(c, story) });
+    case 'breakout':
+      T(desk.technician, 'technician', 'standard');
+      T(desk.enthusiast, 'enthusiast', 'breakout');
+      T(desk.skeptic, 'skeptic', 'doubt');
+      break;
+    case 'big-game':
+      T(desk.technician, 'technician', 'standard');
+      T(desk.skeptic, 'skeptic', 'grudging');
+      break;
+    case 'transfer-saga':
+      T(desk.keeper || desk.technician, desk.keeper ? 'keeper' : 'technician', desk.keeper ? 'mentality' : 'standard');
+      T(desk.skeptic, 'skeptic', 'doubt');
+      T(desk.enthusiast, 'enthusiast', 'good');
+      break;
+    case 'drought':
+      T(desk.skeptic, 'skeptic', 'poor');
+      T(desk.enthusiast, 'enthusiast', 'defend');
+      T(desk.technician, 'technician', 'att.poor');
+      break;
+    case 'new-club':
+      T(desk.technician, 'technician', 'standard');
+      T(desk.enthusiast, 'enthusiast', 'good');
+      break;
+    case 'national-wave':
+      T(desk.enthusiast, 'enthusiast', 'good');
+      T(desk.technician, 'technician', 'comparisonCaution');
+      break;
+    default:
+      break;
+  }
+  return seg('The debate', 'debate', lines, { motion: type });
+}
+
+// ---------- The Golazo Show: live whip-around cut-ins ----------
+export function golazoCutIns(ctx) {
+  const { m, ci } = ctx;
+  if (!ci.isUCL || !m.played) return null;
+  if (!canAppear('nico-cantor', 'broadcast')) return null;
+  const c = { ...ctx, programId: 'golazo-show', deskNames: {} };
+  const lines = [];
+  for (const g of m.goals.slice().sort((a, b) => (a.min ?? 99) - (b.min ?? 99))) {
+    lines.push(say('nico-cantor', L(c, 'whiparound', 'goalCall', { minuteText: minuteText(g.min) }), { at: g.min }));
+  }
+  for (const a of m.assists) lines.push(say('nico-cantor', L(c, 'whiparound', 'assistCall', { minuteText: minuteText(a.min) }), { at: a.min }));
+  if (!lines.length) return null;
+  return episode({
+    id: `${ctx.bundleId}:golazo`, program: 'golazo-show', kind: 'live', title: 'The Golazo Show: live whip-around', date: m.date,
+    phase: 'during', at: m.goals[0]?.min ?? m.assists[0]?.min ?? 45, cast: ['nico-cantor'], segments: [seg('Live cut-ins', 'live', lines)],
+  });
+}
+
+// ---------- TNT Sports / Prime Video (English clubs in the Champions League) ----------
+export function ukUclCoverage(ctx) {
+  const { m, ci, eco, interviews } = ctx;
+  if (!ci.isUCL || eco.league.country !== 'GB-ENG' || !m.played) return null;
+  const prime = m.broadcaster === 'amazon-prime';
+  const c = { ...ctx, programId: prime ? 'prime-ucl' : 'tnt-ucl', deskNames: {} };
+  const q = quality(m);
+  const segs = [];
+  const sf = interviews.find((i) => i.kind === 'superflash');
+  if (prime) {
+    const host = canAppear('gabby-logan', 'broadcast') ? 'gabby-logan' : null;
+    const p1 = canAppear('wayne-rooney', 'broadcast') ? 'wayne-rooney' : null;
+    const p2 = canAppear('daniel-sturridge', 'broadcast') ? 'daniel-sturridge' : null;
+    if (!host) return null;
+    const lines = [say(host, L(c, 'host', q === 'poor' ? 'openPoor' : q === 'neutral' ? 'openNeutral' : 'openGood'))];
+    if (p1) lines.push(say(p1, L(c, 'striker', q === 'poor' ? 'poor' : 'good')));
+    if (p2) lines.push(say(p2, L(c, 'enthusiast', q === 'poor' ? 'defend' : 'good')));
+    segs.push(seg('Studio', 'analysis', lines, { graphics: highlightGraphic(m, c) }));
+  } else {
+    const host = c.rng.pick(['laura-woods', 'reshmin-chowdhury', 'lynsey-hipgrave'].filter((p) => canAppear(p, 'broadcast')));
+    const pundit = canAppear('steven-gerrard', 'broadcast') ? 'steven-gerrard' : null;
+    if (!host) return null;
+    const lines = [say(host, L(c, 'host', q === 'poor' ? 'openPoor' : q === 'neutral' ? 'openNeutral' : 'openGood'))];
+    if (pundit) lines.push(say(pundit, L(c, 'analyst', q === 'poor' ? 'poor' : 'good')));
+    segs.push(seg('Studio', 'analysis', lines, { graphics: highlightGraphic(m, c) }));
+  }
+  if (sf) {
+    const lines = [];
+    if (sf.picked.length) {
+      for (const pk of sf.picked) {
+        lines.push(say(sf.interviewer || 'reporter', pk.q, { interview: true, label: sf.interviewerLabel }));
+        lines.push(say('player', pk.a, { interview: true }));
+      }
+    } else lines.push(say('system', 'Your pitch-side interview is waiting for your answers in the Interviews tab.', { pending: sf.id }));
+    segs.unshift(seg('Pitch-side', 'interview', lines));
+  }
+  return episode({
+    id: `${ctx.bundleId}:${prime ? 'prime' : 'tnt'}`, program: prime ? 'prime-ucl' : 'tnt-ucl', kind: 'post',
+    title: prime ? 'Champions League on Prime Video' : 'Champions League on TNT Sports', date: m.date, phase: 'after', at: 5, rel: 'ft',
+    cast: [], segments: segs,
+  });
+}
+
+// ---------- Match of the Day / Match of the Day 2 ----------
+export function motd(ctx) {
+  const { m, eco, stage } = ctx;
+  if (eco.league.id !== 'pl' || m.comp !== 'league' || !m.played) return null;
+  const wd = weekday(m.date);
+  if (wd !== 6 && wd !== 0) return null;
+  const q = quality(m);
+  if (q === 'neutral' && stage < 3) return null;
+  if (q === 'absent') return null;
+  const c = { ...ctx, programId: 'bbc-motd', deskNames: {} };
+  const host = c.rng.pick(['mark-chapman', 'kelly-cates', 'gabby-logan'].filter((p) => canAppear(p, 'broadcast')));
+  const pundits = c.rng.sample(['alan-shearer', 'wayne-rooney', 'micah-richards'].filter((p) => canAppear(p, 'broadcast')), 2);
+  if (!host) return null;
+  const lines = [say(host, L(c, 'host', q === 'poor' ? 'openPoor' : q === 'big' ? 'openGood' : 'openGood'))];
+  for (const p of pundits) {
+    const voice = person(p).sim.voice;
+    if (voice === 'striker') {
+      if (m.goals.length) lines.push(say(p, L(c, 'technician', `att.${m.goals[0].type}`) || L(c, 'striker', 'good')));
+      else lines.push(say(p, L(c, 'striker', q === 'poor' ? 'poor' : 'good')));
+    } else lines.push(say(p, L(c, 'enthusiast', q === 'poor' ? 'defend' : 'good')));
+  }
+  return episode({
+    id: `${ctx.bundleId}:motd`, program: 'bbc-motd', kind: 'highlights', title: wd === 6 ? 'Match of the Day' : 'Match of the Day 2',
+    date: m.date, phase: 'after', at: 360, rel: 'ft', cast: [host, ...pundits], segments: [seg(`${ctx.v.fixture}`, 'analysis', lines, { graphics: highlightGraphic(m, c) })],
+  });
+}
+
+// ---------- Monday Night Football ----------
+export function mnf(ctx) {
+  const { m, eco, stage, stories } = ctx;
+  if (eco.league.id !== 'pl' || m.comp !== 'league' || !m.played) return null;
+  const wd = weekday(m.date);
+  const q = quality(m);
+  const live = wd === 1;
+  const weekend = wd === 5 || wd === 6 || wd === 0;
+  if (!live && !(weekend && stage >= 3 && (q === 'big' || q === 'poor'))) return null;
+  const host = canAppear('dave-jones', 'broadcast') ? 'dave-jones' : null;
+  const nev = canAppear('gary-neville', 'broadcast') ? 'gary-neville' : null;
+  const car = canAppear('jamie-carragher', 'broadcast') ? 'jamie-carragher' : null;
+  if (!host || (!nev && !car)) return null;
+  const c = { ...ctx, programId: 'sky-mnf', deskNames: { sk: firstName(car), en: firstName(nev) } };
+  const names = [nev, car].filter(Boolean).map(firstName).join(' and ');
+  const lines = [say(host, live ? L(c, 'host', q === 'poor' ? 'openPoor' : 'openGood') : `${names}, we have to talk about ${ctx.v.surname} from the weekend.`)];
+  if (nev) lines.push(say(nev, L(c, 'analyst', q === 'poor' ? 'poor' : 'good')));
+  if (nev) lines.push(say(nev, L(c, 'analyst', 'role')));
+  if (car) {
+    if (q === 'poor') lines.push(say(car, L(c, 'skeptic', roleGroup(m.position) === 'def' ? 'defLens.poor' : 'poor')));
+    else if (isTopOpponent(m)) lines.push(say(car, L(c, 'skeptic', 'grudging')));
+    else lines.push(say(car, L(c, 'skeptic', 'doubt')));
+  }
+  const date = live ? m.date : addDays(m.date, (8 - wd) % 7 || 7);
+  return episode({
+    id: `${ctx.bundleId}:mnf`, program: 'sky-mnf', kind: live ? 'live' : 'review', title: live ? 'Monday Night Football' : 'Monday Night Football: at the touchscreen',
+    date, phase: live ? 'after' : 'next', at: live ? 20 : 2880, rel: 'ft', cast: [host, nev, car].filter(Boolean),
+    segments: [seg('At the touchscreen', 'analysis', lines, { graphics: highlightGraphic(m, c), touchscreen: true })],
+  });
+}
+
+// ---------- ESPN FC ----------
+export function espnFc(ctx) {
+  const { m, stage, eco, ci } = ctx;
+  if (!m.played) return null;
+  const q = quality(m);
+  const us = eco.nation.id === 'US';
+  if (ci.isIntl && !us) return null;
+  if (!((stage >= 3 && (q === 'big' || q === 'poor')) || (us && stage >= 2 && q !== 'neutral'))) return null;
+  const host = canAppear('dan-thomas', 'broadcast') ? 'dan-thomas' : null;
+  if (!host) return null;
+  const c = { ...ctx, programId: 'espn-fc', deskNames: { sk: 'Craig', en: 'Julien' } };
+  const sk = canAppear('craig-burley', 'broadcast') ? 'craig-burley' : null;
+  const en = canAppear('julien-laurens', 'broadcast') ? 'julien-laurens' : null;
+  const third = roleGroup(m.position) === 'gk' && canAppear('shaka-hislop', 'broadcast') ? 'shaka-hislop' : c.rng.pick(['steve-nicol', 'gab-marcotti'].filter((p) => canAppear(p, 'broadcast')));
+  const lines = [say(host, q === 'poor' ? `${ctx.v.surname} had a night to forget against ${ctx.v.opp}: ${ctx.v.statLine}. Is this a blip?` : `Let us talk about ${ctx.v.surname}: ${ctx.v.perfLine} against ${ctx.v.opp}.`)];
+  if (en) lines.push(say(en, L(c, 'enthusiast', q === 'poor' ? 'defend' : 'good')));
+  if (sk) lines.push(say(sk, L(c, 'skeptic', q === 'poor' ? 'poor' : isTopOpponent(m) ? 'grudging' : 'doubt')));
+  if (third) {
+    const voice = person(third).sim.voice;
+    if (voice === 'keeper') lines.push(say(third, L(c, 'keeper', q === 'poor' ? 'gkPoor' : 'gkGood')));
+    else lines.push(say(third, L(c, 'analyst', q === 'poor' ? 'poor' : 'good')));
+  }
+  return episode({
+    id: `${ctx.bundleId}:espnfc`, program: 'espn-fc', kind: 'review', title: 'ESPN FC', date: addDays(m.date, 1), phase: 'next', at: 1320, rel: 'ft',
+    cast: [host, en, sk, third].filter(Boolean), segments: [seg(`${ctx.v.surname}: the debate`, 'debate', lines)],
+  });
+}
+
+// ---------- El Chiringuito (Spain) ----------
+const CHIR = {
+  homePos: ['This is a player for the next ten years. I said it in August and people laughed.', 'Nobody in Spain has anything like this right now. Nobody.', 'I want to see the people who doubted {him} come on this show and apologise.'],
+  homeNeg: ['Everyone has bad nights. I am not going to burn {him} for one game.', 'The problem tonight was not {surname}, it was the system.'],
+  rivalPos: ['One game. Let us see {him} do it in {bigGame}.', 'Good, fine. But you are already talking about {him} like a legend. Calm down.', 'Against {opp}? Please.'],
+  rivalNeg: ['I have been saying it for weeks: {surname} is overrated.', 'Where is the great star now? Nowhere.'],
+  neutral: ['Both of you are exaggerating, as usual.', 'The truth is in the middle: a very good player who still has a lot to prove.', 'What I see is a young player under a lot of pressure. Be careful.'],
+};
+export function chiringuito(ctx) {
+  const { m, eco, stage, club, ci } = ctx;
+  if (eco.league.id !== 'laliga' || ci.isIntl || !m.played) return null;
+  if (!(club.tier === 'giant' && stage >= 2) && stage < 3) return null;
+  const q = quality(m);
+  if (q === 'neutral' || q === 'absent') return null;
+  if (!canAppear('josep-pedrerol', 'broadcast')) return null;
+  const c = { ...ctx, programId: 'el-chiringuito', deskNames: {} };
+  const wd = weekday(m.date);
+  const date = [1, 2, 3, 4, 0].includes(wd) ? m.date : addDays(m.date, (7 - wd) % 7);
+  const home = club.id === 'barcelona' ? 'Barcelona' : club.id === 'real-madrid' ? 'Real Madrid' : club.short;
+  const rivalName = club.id === 'barcelona' ? 'Real Madrid' : club.id === 'real-madrid' ? 'Barcelona' : 'a rival club';
+  const P1 = { fictional: `Panellist (${home} supporter)` };
+  const P2 = { fictional: `Panellist (${rivalName} supporter)` };
+  const P3 = { fictional: 'Panellist (neutral)' };
+  const pos = q !== 'poor';
+  const bigGame = club.id === 'barcelona' || club.id === 'real-madrid' ? 'a Clasico' : club.id === 'atletico' ? 'a Madrid derby' : 'a big game';
+  const f = (bank, key) => fill(pickLine(c.rng, bank, c.used, `chir-${key}`), { ...ctx.v, bigGame });
+  const lines = [
+    say('josep-pedrerol', L(c, 'debatehost', 'open')),
+    say(P1, f(pos ? CHIR.homePos : CHIR.homeNeg, pos ? 'hp' : 'hn')),
+    say(P2, f(pos ? CHIR.rivalPos : CHIR.rivalNeg, pos ? 'rp' : 'rn')),
+    say(P1, f(pos ? CHIR.homePos : CHIR.homeNeg, pos ? 'hp' : 'hn')),
+    say(P3, f(CHIR.neutral, 'n')),
+  ];
+  return episode({
+    id: `${ctx.bundleId}:chiringuito`, program: 'el-chiringuito', kind: 'debate', title: 'El Chiringuito', date, phase: date === m.date ? 'after' : 'next', at: date === m.date ? 150 : 2000, rel: 'ft',
+    cast: ['josep-pedrerol'], translated: 'Translated from Spanish.',
+    fictionalNote: 'The 2026-27 panel is not confirmed, so panellists are fictional and described only by allegiance.',
+    segments: [seg('El debate', 'debate', lines)],
+  });
+}
+
+// ---------- Events: Sky Sports News, Calciomercato ----------
+export function eventBroadcasts(ctx) {
+  const { e, v, rng, used } = ctx;
+  const out = [];
+  const clubs = [e.to, e.club, ctx.fromClub].filter(Boolean);
+  const touchesPL = clubs.some((c) => c.league === 'pl');
+  const touchesSerieA = clubs.some((c) => c.league === 'seriea');
+  const c = { ...ctx, deskNames: {}, used: used || new Map() };
+  const transferLine = e.type === 'transfer'
+    ? `${v.surname} has completed ${e.loan ? 'a loan move' : 'a move'} to ${e.to.name}${e.fee ? `, a deal worth ${e.fee}` : ''}`
+    : e.type === 'bid' && e.status !== 'interest'
+      ? `${e.club.name} ${e.status === 'bid' ? 'have made a bid for' : e.status === 'rejected' ? 'have had a bid rejected for' : 'have had a bid accepted for'} ${v.surname}`
+      : null;
+  if (!transferLine) return out;
+  if (touchesPL) {
+    const rep = rng.pick(['kaveh-solhekol', 'dharmesh-sheth', 'rob-dorsett'].filter((p) => canAppear(p, 'broadcast')));
+    if (rep) {
+      out.push(episode({
+        id: `${ctx.bundleId}:ssn`, program: 'sky-sports-news', kind: 'news', title: 'Sky Sports News', date: e.date, phase: 'event', at: 0, cast: [rep],
+        segments: [seg('Breaking', 'news', [say(rep, L({ ...c, v: { ...v, transferLine } }, 'newsreporter', 'transfer'))])],
+      }));
+    }
+  }
+  const month = Number(e.date.slice(5, 7));
+  const inWindow = month === 7 || month === 8 || month === 1;
+  if (touchesSerieA && inWindow && canAppear('gianluca-di-marzio', 'broadcast')) {
+    out.push(episode({
+      id: `${ctx.bundleId}:calciomercato`, program: 'calciomercato-loriginale', kind: 'news', title: "Calciomercato - L'Originale", date: e.date, phase: 'event', at: 0,
+      cast: ['gianluca-di-marzio'], translated: 'Translated from Italian.',
+      segments: [seg('Trattative', 'news', [say('gianluca-di-marzio', `Tonight's news: ${transferLine}. We will follow every step.`)])],
+    }));
+  }
+  return out;
+}

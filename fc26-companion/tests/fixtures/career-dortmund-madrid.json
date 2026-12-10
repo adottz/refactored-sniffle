@@ -1,0 +1,432 @@
+{
+ "version": 1,
+ "seed": 20261021,
+ "createdAt": "2026-08-01",
+ "player": {
+  "name": "Adrián Peralta",
+  "mediaName": "",
+  "birthDate": "2008-04-20",
+  "nation": "DO",
+  "position": "ST",
+  "foot": "Right",
+  "number": 19,
+  "pronoun": "he",
+  "startStatus": "young"
+ },
+ "club": {
+  "id": "dortmund"
+ },
+ "matches": [
+  {
+   "id": "m01",
+   "date": "2026-08-22",
+   "comp": "league",
+   "opponent": "Werder Bremen",
+   "score": [
+    2,
+    0
+   ],
+   "home": true,
+   "started": false,
+   "minutes": 25,
+   "rating": 6.6,
+   "oppLevel": "average"
+  },
+  {
+   "id": "m02",
+   "date": "2026-08-29",
+   "comp": "league",
+   "opponent": "Eintracht Frankfurt",
+   "score": [
+    2,
+    2
+   ],
+   "home": false,
+   "minutes": 70,
+   "rating": 7.4,
+   "goals": [
+    {
+     "min": 55,
+     "type": "tap-in"
+    }
+   ],
+   "oppLevel": "strong"
+  },
+  {
+   "id": "m03",
+   "date": "2026-09-12",
+   "comp": "league",
+   "opponent": "Bayern",
+   "score": [
+    1,
+    2
+   ],
+   "home": true,
+   "minutes": 90,
+   "rating": 7.0,
+   "assists": [
+    {
+     "min": 61,
+     "scorer": "Teammate"
+    }
+   ]
+  },
+  {
+   "id": "m04",
+   "date": "2026-09-16",
+   "comp": "ucl",
+   "opponent": "Tottenham",
+   "score": [
+    2,
+    0
+   ],
+   "home": true,
+   "stage": "League phase",
+   "minutes": 84,
+   "rating": 7.8,
+   "goals": [
+    {
+     "min": 33,
+     "type": "header"
+    }
+   ],
+   "ht": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "m05",
+   "date": "2026-09-19",
+   "comp": "league",
+   "opponent": "Mainz",
+   "score": [
+    1,
+    1
+   ],
+   "home": false,
+   "minutes": 90,
+   "rating": 6.2,
+   "oppLevel": "average"
+  },
+  {
+   "id": "m06",
+   "date": "2026-10-21",
+   "comp": "ucl",
+   "opponent": "Inter",
+   "score": [
+    3,
+    1
+   ],
+   "home": false,
+   "stage": "League phase",
+   "minutes": 90,
+   "rating": 9.4,
+   "motm": true,
+   "shots": 6,
+   "goals": [
+    {
+     "min": 12,
+     "type": "one-on-one"
+    },
+    {
+     "min": 47,
+     "type": "long-range"
+    },
+    {
+     "min": 81,
+     "type": "penalty"
+    }
+   ],
+   "ht": [
+    1,
+    1
+   ],
+   "moments": [
+    "celebration"
+   ]
+  },
+  {
+   "id": "m07",
+   "date": "2026-10-25",
+   "comp": "league",
+   "opponent": "Stuttgart",
+   "score": [
+    2,
+    1
+   ],
+   "home": true,
+   "minutes": 88,
+   "rating": 7.6,
+   "goals": [
+    {
+     "min": 70,
+     "type": "volley"
+    }
+   ]
+  },
+  {
+   "id": "m08",
+   "date": "2026-11-04",
+   "comp": "ucl",
+   "opponent": "PSG",
+   "score": [
+    0,
+    2
+   ],
+   "home": true,
+   "stage": "League phase",
+   "minutes": 90,
+   "rating": 6.0,
+   "shots": 1,
+   "ht": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "m09",
+   "date": "2026-11-08",
+   "comp": "league",
+   "opponent": "Leverkusen",
+   "score": [
+    0,
+    0
+   ],
+   "home": false,
+   "minutes": 90,
+   "rating": 6.4
+  },
+  {
+   "id": "m10",
+   "date": "2026-11-25",
+   "comp": "ucl",
+   "opponent": "Club Brugge",
+   "score": [
+    4,
+    0
+   ],
+   "home": true,
+   "stage": "League phase",
+   "minutes": 75,
+   "rating": 8.6,
+   "oppLevel": "average",
+   "goals": [
+    {
+     "min": 22,
+     "type": "header"
+    },
+    {
+     "min": 58,
+     "type": "solo"
+    }
+   ],
+   "ht": [
+    2,
+    0
+   ]
+  },
+  {
+   "id": "m11",
+   "date": "2026-12-09",
+   "comp": "ucl",
+   "opponent": "Juventus",
+   "score": [
+    2,
+    1
+   ],
+   "home": false,
+   "stage": "League phase",
+   "minutes": 90,
+   "rating": 8.1,
+   "goals": [
+    {
+     "min": 66,
+     "type": "chip"
+    }
+   ],
+   "assists": [
+    {
+     "min": 20,
+     "scorer": "Teammate"
+    }
+   ],
+   "ht": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "m12",
+   "date": "2027-03-10",
+   "comp": "ucl",
+   "opponent": "Bayern",
+   "score": [
+    4,
+    1
+   ],
+   "home": true,
+   "stage": "Round of 16",
+   "minutes": 90,
+   "rating": 9.6,
+   "motm": true,
+   "goals": [
+    {
+     "min": 9,
+     "type": "header"
+    },
+    {
+     "min": 38,
+     "type": "one-on-one"
+    },
+    {
+     "min": 77,
+     "type": "free-kick"
+    }
+   ],
+   "ht": [
+    2,
+    1
+   ],
+   "moments": [
+    "skill"
+   ]
+  },
+  {
+   "id": "m13",
+   "date": "2027-08-21",
+   "comp": "league",
+   "opponent": "Osasuna",
+   "score": [
+    3,
+    0
+   ],
+   "home": true,
+   "minutes": 80,
+   "rating": 7.9,
+   "goals": [
+    {
+     "min": 41,
+     "type": "tap-in"
+    }
+   ]
+  },
+  {
+   "id": "m14",
+   "date": "2027-09-15",
+   "comp": "ucl",
+   "opponent": "Arsenal",
+   "score": [
+    1,
+    2
+   ],
+   "home": false,
+   "stage": "League phase",
+   "minutes": 90,
+   "rating": 6.1
+  },
+  {
+   "id": "m15",
+   "date": "2027-09-19",
+   "comp": "league",
+   "opponent": "Barcelona",
+   "score": [
+    2,
+    1
+   ],
+   "home": true,
+   "minutes": 90,
+   "rating": 8.4,
+   "goals": [
+    {
+     "min": 88,
+     "type": "header"
+    }
+   ]
+  },
+  {
+   "id": "m16",
+   "date": "2027-10-12",
+   "comp": "intl-comp",
+   "opponent": "Panama",
+   "score": [
+    1,
+    1
+   ],
+   "home": true,
+   "minutes": 90,
+   "rating": 7.5,
+   "goals": [
+    {
+     "min": 30,
+     "type": "penalty"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "e01",
+   "date": "2026-10-01",
+   "type": "callup",
+   "team": "senior",
+   "competition": "World Cup qualifiers"
+  },
+  {
+   "id": "e02",
+   "date": "2026-12-05",
+   "type": "bid",
+   "club": {
+    "id": "real-madrid"
+   },
+   "status": "interest"
+  },
+  {
+   "id": "e03",
+   "date": "2027-01-20",
+   "type": "bid",
+   "club": {
+    "id": "real-madrid"
+   },
+   "status": "bid",
+   "fee": "€90m"
+  },
+  {
+   "id": "e04",
+   "date": "2027-07-01",
+   "type": "transfer",
+   "to": {
+    "id": "real-madrid"
+   },
+   "fee": "€110m"
+  }
+ ],
+ "choices": {},
+ "posts": [
+  {
+   "id": "p01",
+   "ref": "m06",
+   "type": "reel",
+   "platform": "instagram",
+   "caption": "Milan. I will never forget this night."
+  },
+  {
+   "id": "p02",
+   "ref": "m08",
+   "type": "reply",
+   "platform": "x",
+   "caption": "Let the football talk."
+  }
+ ],
+ "upcoming": {
+  "id": "m17",
+  "date": "2027-10-22",
+  "comp": "ucl",
+  "stage": "League phase",
+  "opponent": "Liverpool",
+  "home": true
+ },
+ "settings": {
+  "officialPosts": true
+ }
+}

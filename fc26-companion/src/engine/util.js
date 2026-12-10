@@ -1,0 +1,112 @@
+export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+export const round = (x, d = 0) => {
+  const m = 10 ** d;
+  return Math.round(x * m) / m;
+};
+
+export function fmtCount(n) {
+  if (n == null || Number.isNaN(n)) return '0';
+  const a = Math.abs(n);
+  if (a >= 1e9) return `${trim(n / 1e9)}B`;
+  if (a >= 1e6) return `${trim(n / 1e6)}M`;
+  if (a >= 1e4) return `${Math.round(n / 1e3)}K`;
+  if (a >= 1e3) return `${trim(n / 1e3)}K`;
+  return String(Math.round(n));
+}
+function trim(x) {
+  return x >= 100 ? String(Math.round(x)) : x.toFixed(1).replace(/\.0$/, '');
+}
+
+export function ordinal(n) {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+export function listJoin(items, word = 'and') {
+  const a = items.filter(Boolean);
+  if (a.length <= 1) return a.join('');
+  return `${a.slice(0, -1).join(', ')} ${word} ${a[a.length - 1]}`;
+}
+
+export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+export function parseDate(d) {
+  // 'YYYY-MM-DD' -> UTC midnight Date
+  const [y, m, day] = String(d).split('-').map(Number);
+  return new Date(Date.UTC(y, (m || 1) - 1, day || 1));
+}
+export function isoDate(dt) {
+  return dt.toISOString().slice(0, 10);
+}
+export function addDays(d, n) {
+  const dt = parseDate(d);
+  dt.setUTCDate(dt.getUTCDate() + n);
+  return isoDate(dt);
+}
+export function daysBetween(a, b) {
+  return Math.round((parseDate(b) - parseDate(a)) / 86400000);
+}
+export function weekday(d) {
+  return parseDate(d).getUTCDay(); // 0 Sunday
+}
+export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export function fmtDate(d, { weekday: wd = false } = {}) {
+  const dt = parseDate(d);
+  const s = `${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
+  return wd ? `${WEEKDAYS[dt.getUTCDay()]} ${s}` : s;
+}
+
+// Age on a date: { years, days }
+export function ageOn(birth, on) {
+  if (!birth) return null;
+  const b = parseDate(birth);
+  const o = parseDate(on);
+  let years = o.getUTCFullYear() - b.getUTCFullYear();
+  const bday = new Date(Date.UTC(o.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate()));
+  if (bday > o) years -= 1;
+  const last = new Date(Date.UTC(b.getUTCFullYear() + years, b.getUTCMonth(), b.getUTCDate()));
+  const days = Math.round((o - last) / 86400000);
+  return { years, days };
+}
+export function ageCompare(a, b) {
+  // negative if a is younger than b; b may have days=null (years only)
+  if (a.years !== b.years) return a.years - b.years;
+  if (b.days == null) return 0;
+  return a.days - b.days;
+}
+
+// Fill {tokens}; unknown tokens are left visible so tests catch them.
+export function fill(template, vars) {
+  return String(template).replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : m));
+}
+
+// Pick a line from a bank, avoiding the lines used most recently for that bank.
+export function pickLine(rng, bank, used, key, memory = 6) {
+  if (!bank || !bank.length) return null;
+  const recent = used ? used.get(key) || [] : [];
+  const fresh = bank.map((_, i) => i).filter((i) => !recent.includes(i));
+  const pool = fresh.length ? fresh : bank.map((_, i) => i);
+  const idx = pool[Math.floor(rng.next() * pool.length)];
+  if (used) {
+    const next = [...recent, idx].slice(-Math.min(memory, Math.max(1, bank.length - 1)));
+    used.set(key, next);
+  }
+  return bank[idx];
+}
+
+export function slug(s) {
+  return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export function uid(prefix = 'id') {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+export function sum(arr, f = (x) => x) {
+  return arr.reduce((s, x) => s + (f(x) || 0), 0);
+}
+export function mean(arr, f = (x) => x) {
+  return arr.length ? sum(arr, f) / arr.length : 0;
+}

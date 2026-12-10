@@ -1,0 +1,440 @@
+// Interviews the player actually gets, decided by the competition's access rules (never
+// unlimited access): super-flash and flash after Champions League games, the mixed zone,
+// pre-match press conferences, and occasional feature interviews. Real journalists ask the
+// questions only where the registry allows it; otherwise the reporter is unnamed.
+import { SIM, SIM_INTERVIEW_NOTE } from './labels.js';
+import { canAppear, outlet, person, REG } from './registry.js';
+import { result, compInfo, isDecisive, roleGroup } from './career.js';
+import { interviewersFor, mainRightsHolder } from './context.js';
+import { fill, pickLine } from './util.js';
+import { stageOf } from './fame.js';
+import { rngFor } from './rng.js';
+
+// ---------- answer tones and their effects ----------
+const TONES = {
+  humble: { label: 'Humble', effects: { sentiment: 0.04, rep: 0.3 } },
+  team: { label: 'Team first', effects: { sentiment: 0.03 } },
+  confident: { label: 'Confident', effects: { fame: 0.4, sentiment: 0.01, controversy: 0.02 } },
+  honest: { label: 'Honest', effects: { rep: 0.4, sentiment: 0.02 } },
+  deflect: { label: 'Keep it short', effects: {} },
+  fiery: { label: 'Fire back', effects: { fame: 0.8, controversy: 0.15, rep: -0.2 } },
+  walk: { label: 'Walk through without stopping', effects: { sentiment: -0.02 } },
+};
+export const toneLabel = (t) => TONES[t]?.label || t;
+
+function opt(id, tone, text) {
+  return { id, tone, text, effects: TONES[tone].effects };
+}
+
+// ---------- question banks ----------
+// Each entry: [question, [ [tone, answer, when?], ... ], when?]
+// `when` keeps a question or answer to nights it fits: goals2 (two or more goals), goal1 (exactly
+// one goal), nogoal, good (a good night), poor (a poor one), att (attacker), notatt.
+const Q = {
+  bigWin: [
+    ['What does a night like this mean to you?', [
+      ['humble', 'It means a lot, but it is for the whole team. My teammates made it easy for me tonight.'],
+      ['confident', 'I knew before the game I would get chances. When they come, I take them.'],
+      ['honest', 'Honestly, I am still taking it in. I have dreamed about nights like this since I was a kid.'],
+      ['deflect', 'I am happy we won. We go again at the weekend.'],
+    ]],
+    ['Talk us through the goals.', [
+      ['humble', 'The movement was the team\'s work. I was just at the end of it.'],
+      ['confident', 'I watched how their centre-backs stepped up. I knew the space would be there behind them.'],
+      ['honest', 'The first one I meant. The second one, I will be honest, I just hit it and hoped.'],
+      ['deflect', 'I will watch them back tonight. Right now I just want to enjoy it with the team.'],
+    ], 'goals2'],
+    ['Talk us through the goal.', [
+      ['humble', 'The move was the team\'s work. I was just at the end of it.'],
+      ['confident', 'I had seen the space earlier in the game. When it opened again, I knew where to be.'],
+      ['honest', 'I just hit it and hoped, if I am honest. Sometimes that is football.'],
+      ['deflect', 'I will watch it back tonight. Right now I just want to enjoy it with the team.'],
+    ], 'goal1'],
+    ['You were involved in almost everything tonight. Where does that come from?', [
+      ['humble', 'The team found me in good positions. I tried to give the ball back in better ones.'],
+      ['confident', 'I want the ball in the big moments. Tonight it went my way.'],
+      ['honest', 'It was one of those nights when everything feels easy. They do not happen often.'],
+    ], 'nogoal'],
+  ],
+  win: [
+    ['A good result. How did you feel out there?', [
+      ['team', 'We were together from the first minute. That is what I am proudest of.'],
+      ['honest', 'I felt good, but I know I can do more. I want more from myself.'],
+      ['deflect', 'Three points, that is what matters.'],
+    ]],
+  ],
+  loss: [
+    ['A tough night. What went wrong?', [
+      ['honest', 'We were not good enough, and I include myself in that. I have to do more.'],
+      ['team', 'We win together and we lose together. We will look at it and come back stronger.'],
+      ['deflect', 'It is too early to say. We need to look at it calmly.'],
+      ['fiery', 'I am angry. That cannot happen again, and I will say it inside the dressing room too.'],
+    ]],
+  ],
+  lossScored: [
+    ['You scored, but it was not enough. How do you feel?', [
+      ['team', 'The goal means nothing if we lose. I would swap it for a point.'],
+      ['honest', 'Mixed. Happy to score, but we gave them too much.'],
+      ['deflect', 'Disappointed. That is all.'],
+    ]],
+  ],
+  draw: [
+    ['Do you see that as a point gained or two dropped?', [
+      ['honest', 'Two dropped. We had the chances to win it.'],
+      ['team', 'We showed character. A point away from home is not nothing.'],
+      ['deflect', 'We take the point and move on.'],
+    ]],
+  ],
+  pundits: [
+    ['Some of the pundits have questioned whether you are ready for this level. What do you say to that?', [
+      ['humble', 'They are entitled to their opinion. I just try to improve every day.'],
+      ['confident', 'I think tonight answered that.', 'good'],
+      ['confident', 'One game does not change what I can do. Judge me at the end of the season.', 'poor'],
+      ['honest', 'It is fair to ask questions. I am young, I still have a lot to learn.'],
+      ['fiery', 'Some of them have made up their minds already. I play for my coach and my teammates, not for them.'],
+    ]],
+  ],
+  hype: [
+    ['There is a lot of attention on you right now. How do you handle it?', [
+      ['humble', 'I try not to read too much. My family keeps me grounded.'],
+      ['honest', 'It is new for me, I will not lie. Sometimes it is a lot.'],
+      ['confident', 'I enjoy it. Pressure means people expect things from you, and I expect things from myself.'],
+      ['deflect', 'I focus on football. The rest is noise.'],
+    ]],
+  ],
+  record: [
+    ['Your age has come up a lot tonight. Do records matter to you?', [
+      ['humble', 'It is nice, but records are for later. I want to win things with this club.'],
+      ['confident', 'Of course they matter. I want to break as many as I can.'],
+      ['honest', 'I did not even know until someone told me after the game. It is a bit surreal.'],
+    ]],
+  ],
+  transfer: [
+    ['There has been a lot of talk about your future. Are you staying?', [
+      ['deflect', 'I have a contract here and I am focused on this season.'],
+      ['honest', 'It is flattering when big clubs talk about you. But right now I am here and happy.'],
+      ['confident', 'I want to play at the very top. That is no secret.'],
+      ['team', 'My head is here, with my teammates. My agent deals with everything else.'],
+    ]],
+  ],
+  nation: [
+    ['People back home are following every game. What does that mean to you?', [
+      ['humble', 'It means everything. I hope young kids back home see that it is possible.'],
+      ['honest', 'I feel it. Every message from home gives me energy.'],
+      ['confident', 'I want to put my country on the map in this sport.'],
+    ]],
+  ],
+  quiet: [
+    ['It was a quieter night for you. How do you assess your own game?', [
+      ['honest', 'Not my best. I know it, and I will work to change it.'],
+      ['team', 'My job tonight was to help the team in different ways. I tried to do that.'],
+      ['deflect', 'Some games are like that. Next one.'],
+    ]],
+  ],
+  newClub: [
+    ['How are you settling in at your new club?', [
+      ['humble', 'Everyone has been welcoming. I am still learning how we play.'],
+      ['confident', 'I feel at home already. I came here to win.'],
+      ['honest', 'It is a big change, a new city, a new language at times. But I am enjoying it.'],
+    ]],
+  ],
+  preview: [
+    ['How are you feeling ahead of tomorrow?', [
+      ['confident', 'Good. These are the games you want to play in.'],
+      ['humble', 'We respect them a lot. We have prepared well and we are ready.'],
+      ['deflect', 'Like any other game. We prepare the same way.'],
+    ]],
+    ['What do you expect from their defence?', [
+      ['honest', 'They are very organised. We will need patience, and I will need to be clinical when the chance comes.'],
+      ['confident', 'Every defence has spaces. We have studied where theirs are.'],
+      ['deflect', 'You will see tomorrow.'],
+    ], 'att'],
+    ['What do you expect from their attack?', [
+      ['honest', 'They have players who can hurt you in one moment. We have to stay concentrated for the whole game.'],
+      ['confident', 'We know their patterns. If we do our jobs, they will not get much.'],
+      ['deflect', 'You will see tomorrow.'],
+    ], 'notatt'],
+  ],
+  featureBackground: [
+    ['Take us back to the beginning. When did you first believe you could play at this level?', [
+      ['honest', 'Honestly? Not until quite recently. There were years I was not sure it would happen.'],
+      ['humble', 'I never thought about levels. I just loved playing, and the people around me pushed me.'],
+      ['confident', 'Since I was a kid. I always believed. Maybe I was the only one.'],
+    ]],
+    ['What is the hardest part of the life you have now?', [
+      ['honest', 'Being away from family. People see the games, not the quiet evenings.'],
+      ['humble', 'Nothing is hard compared to what my family did for me to get here.'],
+      ['deflect', 'Football is a privilege. I do not complain.'],
+    ]],
+  ],
+};
+
+// cx: { goals, good, att } describes the night, so questions and answers fit what happened.
+function fits(when, cx) {
+  if (!when || !cx) return true;
+  switch (when) {
+    case 'goals2': return cx.goals >= 2;
+    case 'goal1': return cx.goals === 1;
+    case 'nogoal': return cx.goals === 0;
+    case 'good': return cx.good;
+    case 'poor': return !cx.good;
+    case 'att': return cx.att;
+    case 'notatt': return !cx.att;
+    default: return true;
+  }
+}
+
+function buildQuestions(key, rng, n = 2, cx = null) {
+  const bank = (Q[key] || []).filter(([, , when]) => fits(when, cx));
+  return rng.sample(bank, Math.min(n, bank.length)).map(([text, answers]) => ({
+    id: `${key}-${hashQ(text)}`,
+    text,
+    options: answers.filter(([, , when]) => fits(when, cx)).map(([tone, t], j) => opt(`${tone}-${j}`, tone, t)),
+  }));
+}
+function hashQ(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h.toString(36).slice(0, 5);
+}
+
+function pickInterviewer(rng, ids) {
+  const ok = ids.filter((id) => canAppear(id, 'interviewer'));
+  return ok.length ? rng.pick(ok) : null;
+}
+
+// ---------- which interviews happen ----------
+
+export function matchInterviews(ctx) {
+  const { state, m, eco, stories, fsAfter, bundleId } = ctx;
+  const out = [];
+  if (!m.played) return out;
+  const ci = compInfo(m);
+  const res = result(m);
+  const decisive = isDecisive(m);
+  const stage = stageOf(fsAfter.fame).id;
+  const g = m.goals.length;
+  const has = (t) => stories.some((s) => s.type === t);
+  const goodNight = g >= 2 || (g >= 1 && m.assists.length >= 1) || (m.rating ?? 0) >= 8.3 || m.motm;
+
+  const contextKeys = () => {
+    if (res === 'L') return g ? ['lossScored', 'loss'] : ['loss'];
+    if (goodNight) return ['bigWin'];
+    if (res === 'D') return ['draw'];
+    if ((m.rating ?? 6.5) < 6.4 && !g && !m.assists.length) return ['quiet'];
+    return ['win'];
+  };
+  const extraKeys = () => {
+    const ks = [];
+    if (has('record-age')) ks.push('record');
+    if (has('overhyped') || ctx.openDoubts > 0) ks.push('pundits');
+    if (has('transfer-saga')) ks.push('transfer');
+    if (has('new-club')) ks.push('newClub');
+    if (has('national-wave') || (eco.nation.depth >= 0.85 && stage >= 2)) ks.push('nation');
+    if (stage >= 3 && has('breakout')) ks.push('hype');
+    return ks;
+  };
+
+  const cx = { goals: g, good: goodNight || res === 'W', att: roleGroup(m.position) === 'att' };
+  const assemble = (kind, base) => {
+    const id = `${bundleId}:${kind}`;
+    const qr = rngFor(state.seed, id, 'questions');
+    const keys = [...contextKeys(), ...extraKeys()];
+    const max = kind === 'mixed' ? 3 : 2;
+    const qs = [];
+    qs.push(...buildQuestions(keys[0], qr, keys[0] === 'bigWin' ? 2 : 1, cx));
+    for (const k of keys.slice(1)) {
+      if (qs.length >= max) break;
+      qs.push(...buildQuestions(k, qr, 1, cx));
+    }
+    if (qs.length < 2 && res === 'W' && keys[0] !== 'win' && keys[0] !== 'bigWin') qs.push(...buildQuestions('win', qr, 1, cx));
+    const seen = new Set();
+    const unique = qs.filter((q) => (seen.has(q.id) ? false : seen.add(q.id)));
+    return finalize(state, { id, matchId: m.id, kind, questions: unique.slice(0, max), ...base });
+  };
+
+  // Champions League: super-flash with the main rights holder of the club's country
+  if (ci.isUCL && (decisive || m.motm)) {
+    const rh = mainRightsHolder(eco);
+    let interviewer = null;
+    let outletId = rh.outlet ? rh.outlet.id : null;
+    let outletName = rh.name;
+    if (outletId === 'tnt-sports' && m.broadcaster === 'amazon-prime') {
+      outletId = 'amazon-prime';
+      outletName = outlet('amazon-prime').name;
+    }
+    if (outletId) interviewer = pickInterviewer(rngFor(state.seed, bundleId, 'superflash-who'), interviewersFor(outletId).filter((p) => person(p).sim.voice === 'pitchside' || person(p).category === 'broadcast_reporter'));
+    out.push(assemble('superflash', {
+      title: 'Super-flash interview, pitch-side',
+      outlet: outletId,
+      outletName,
+      interviewer,
+      interviewerLabel: interviewer ? null : `${outletName} pitch-side reporter (no individual reporter verified, so unnamed)`,
+      phase: 'after', at: 2, rel: 'ft',
+      access: 'UEFA rules: a player with a decisive influence on the result gives at least one super-flash interview to the main rights holder of the club\'s country.',
+      sources: ['uefa-art80', 'yahoo-ucl-tv-2627'],
+    }));
+  }
+
+  // CBS (US rights holder) asks for one of its unilateral interviews when there is a story
+  if (ci.isUCL && (m.motm || (decisive && stage >= 2) || has('record-age'))) {
+    const cbs = pickInterviewer(rngFor(state.seed, bundleId, 'cbs-who'), ['nico-cantor']);
+    out.push(assemble('flash', {
+      title: 'Flash interview for CBS Sports (UCL Today)',
+      outlet: 'cbs-sports',
+      outletName: 'CBS Sports',
+      interviewer: cbs,
+      interviewerLabel: cbs ? null : 'CBS Sports reporter',
+      phase: 'after', at: 9, rel: 'ft',
+      access: m.motm
+        ? 'UEFA rules: the Player of the Match gives at least four interviews; each club also gives two to every other unilateral rights holder, such as CBS in the US.'
+        : 'UEFA rules: each club gives two interviews to every other unilateral rights holder; CBS asked for you.',
+      sources: ['uefa-art80', 'pplus-ucltoday'],
+    }));
+  }
+
+  // Domestic post-match interview with the live broadcaster
+  if (!ci.isEuro && !ci.isIntl && (decisive || m.motm) && stage >= 2) {
+    const lg = eco.league;
+    const live = m.broadcaster && outlet(m.broadcaster) ? outlet(m.broadcaster) : null;
+    const name = live ? live.name : lg.live?.length ? 'the live broadcaster' : 'the broadcaster';
+    out.push(assemble('flash', {
+      title: `Post-match interview${live ? `, ${live.name}` : ''}`,
+      outlet: live ? live.id : null,
+      outletName: name,
+      interviewer: null,
+      interviewerLabel: `${live ? live.name : 'Broadcaster'} reporter (no individual reporter verified, so unnamed)`,
+      phase: 'after', at: 4, rel: 'ft',
+      access: lg.id === 'pl'
+        ? 'Premier League broadcasters agree interviewees in advance and name a shortlist of five by the 40th minute.'
+        : lg.id === 'laliga'
+          ? 'Under LaLiga\'s 2017 players\' guide, the broadcaster asks for one relevant player per team about 10 minutes before the end.'
+          : 'Post-match interview with the broadcaster.',
+      sources: lg.id === 'pl' ? ['gbn-pl-access'] : lg.id === 'laliga' ? ['laliga-guide-2017'] : [],
+    }));
+  }
+
+  // Mixed zone (written press): offered whenever the player played
+  {
+    // Club correspondents cover club games; at internationals only the nation's own writers are there.
+    const pool = (ci.isIntl ? (eco.nation.writers || []) : [...eco.people.reporters, ...eco.people.writers]).filter((p) => canAppear(p, 'interviewer'));
+    const interviewer = pool.length ? rngFor(state.seed, bundleId, 'mixed-who').pick(pool) : null;
+    const mz = assemble('mixed', {
+      title: 'Mixed zone',
+      outlet: interviewer ? person(interviewer).roles[0].org : null,
+      outletName: interviewer ? outlet(person(interviewer).roles[0].org)?.name : 'Written press',
+      interviewer,
+      interviewerLabel: interviewer ? null : `Reporters from the written press (none in the registry covers this ${ci.isIntl ? 'national team' : 'club'}, so unnamed)`,
+      phase: 'after', at: 40, rel: 'ft',
+      access: ci.isUCL
+        ? 'UEFA rules: several players who played walk the whole mixed zone; the first section is for broadcasters and club media, then the written press.'
+        : 'Players pass through the mixed zone; nobody is obliged to stop for the written press.',
+      sources: ci.isUCL ? ['uefa-art80'] : ['gbn-pl-access'],
+      canWalk: true,
+    });
+    mz.questions.unshift({
+      id: 'mz-stop',
+      text: 'Reporters call your name as you come through. Do you stop?',
+      options: [opt('stop-0', 'team', 'Stop and talk.'), opt('walk-0', 'walk', 'Keep walking, headphones on.')],
+      gate: true,
+    });
+    out.push(mz);
+  }
+  return out;
+}
+
+// Feature interviews: at most one of each per season, when the career is big enough.
+export function featureInterview(ctx, kind) {
+  const { state, m, bundleId } = ctx;
+  const rng = rngFor(state.seed, bundleId, kind);
+  const cx = { goals: m.goals.length, good: true, att: roleGroup(m.position) === 'att' };
+  if (kind === 'football-interview') {
+    const who = canAppear('kelly-somers', 'interviewer') ? 'kelly-somers' : null;
+    return finalize(state, {
+      id: `${bundleId}:feature`, matchId: m.id, kind: 'feature',
+      title: 'The Football Interview (BBC One)', outlet: 'bbc-sport', outletName: 'BBC Sport', interviewer: who,
+      interviewerLabel: who ? null : 'BBC presenter',
+      phase: 'next', at: 1500, rel: 'ft',
+      access: 'A long-form sit-down interview, arranged with the club.',
+      sources: ['goal-ff-cancelled'],
+      questions: buildQuestions('featureBackground', rng, 2, cx).concat(buildQuestions('hype', rng, 1, cx)),
+    });
+  }
+  if (kind === 'larguero') {
+    const who = canAppear('manu-carreno', 'interviewer') ? 'manu-carreno' : null;
+    return finalize(state, {
+      id: `${bundleId}:radio`, matchId: m.id, kind: 'radio',
+      title: 'El Larguero (Cadena SER): phone interview', outlet: 'cadena-ser', outletName: 'Cadena SER', interviewer: who,
+      interviewerLabel: who ? null : 'Cadena SER presenter',
+      phase: 'after', at: 180, rel: 'ft',
+      access: 'Late-night radio; players sometimes call in after big nights. Translated from Spanish.',
+      sources: ['wiki-larguero'],
+      questions: buildQuestions('bigWin', rng, 1, cx).concat(buildQuestions('featureBackground', rng, 1, cx)),
+    });
+  }
+  return null;
+}
+
+export function pressConference(ctx) {
+  const { state, m, bundleId } = ctx;
+  const rng = rngFor(state.seed, bundleId, 'presser');
+  const ci = compInfo(m);
+  const cx = { goals: 0, good: true, att: roleGroup(m.position || state.player.position) === 'att' };
+  return finalize(state, {
+    id: `${bundleId}:presser`, matchId: m.id, kind: 'presser',
+    title: ci.isUCL ? 'Pre-match press conference (day before)' : 'Pre-match press conference',
+    outlet: null, outletName: 'Press room', interviewer: null,
+    interviewerLabel: 'Reporters in the press room (unnamed)',
+    phase: 'before', at: -1440,
+    access: ci.isUCL ? 'UEFA rules: each club holds a press conference the day before, with the head coach and one player. The club chose you.' : 'The club put you up for the press conference.',
+    sources: ci.isUCL ? ['uefa-art79'] : [],
+    questions: buildQuestions('preview', rng, 2, cx),
+  });
+}
+
+function finalize(state, iv) {
+  const choice = state.choices?.[iv.id] || null;
+  const answers = choice?.answers || {};
+  const walked = iv.questions.some((q) => q.gate && answers[q.id] && answers[q.id].startsWith('walk'));
+  let effects = {};
+  const picked = [];
+  for (const q of iv.questions) {
+    const a = answers[q.id];
+    if (!a) continue;
+    const o = q.options.find((x) => x.id === a);
+    if (!o) continue;
+    picked.push({ q: q.text, a: o.text, tone: o.tone, gate: !!q.gate });
+    for (const [k, v] of Object.entries(o.effects)) effects[k] = (effects[k] || 0) + v;
+    if (q.gate && o.tone === 'walk') break;
+  }
+  const answeredAll = iv.questions.every((q) => answers[q.id] || (walked && !q.gate));
+  const quotes = picked.filter((p) => !p.gate).map((p) => p.a);
+  const tones = picked.filter((p) => !p.gate).map((p) => p.tone);
+  return {
+    ...iv,
+    labels: [SIM],
+    note: SIM_INTERVIEW_NOTE,
+    status: walked ? 'walked' : answeredAll ? 'answered' : picked.length ? 'partial' : 'pending',
+    picked,
+    quotes,
+    tones,
+    effects,
+    mainTone: dominantTone(tones),
+  };
+}
+
+function dominantTone(tones) {
+  if (!tones.length) return null;
+  const c = {};
+  tones.forEach((t) => (c[t] = (c[t] || 0) + 1));
+  return Object.entries(c).sort((a, b) => b[1] - a[1])[0][0];
+}
+
+export function applyAnswer(state, interviewId, questionId, optionId) {
+  const choices = { ...(state.choices || {}) };
+  const cur = choices[interviewId] || { answers: {} };
+  choices[interviewId] = { answers: { ...cur.answers, [questionId]: optionId } };
+  return { ...state, choices };
+}
+
+export { TONES };

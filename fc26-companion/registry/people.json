@@ -1,0 +1,2437 @@
+{
+ "verified": "2026-12-10",
+ "rules": "Real people appear only inside clearly labelled simulations: broadcasts (TV/radio panels), interviews (asking the questions) and bylined simulated coverage. They never get simulated social-media posts. 'sim' says which of those each person may be used for; people whose 2026-27 role could not be confirmed have every sim flag off and appear only in this registry. Social handles are listed only when verified; none of the personal handles could be verified this round, so every 'social' list is empty on purpose.",
+ "people": [
+  {
+   "id": "kate-scott",
+   "name": "Kate Scott",
+   "formerly": "Kate Abdo",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "cbs-sports",
+     "title": "Host, UEFA Champions League Today",
+     "programs": [
+      "ucl-today"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-12-08",
+     "sources": [
+      "pplus-ucltoday",
+      "svg-2026-ucltoday"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ],
+    "nations": [
+     "US"
+    ]
+   },
+   "country": "US",
+   "languages": [
+    "en",
+    "de"
+   ],
+   "social": [],
+   "specialties": [
+    "hosting",
+    "moderating debate",
+    "interviews"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": true,
+    "byline": false,
+    "voice": "host"
+   },
+   "background": "Born Kate Giles; known as Kate Abdo until announcing on air on 17 Sept 2024 that she would use her married name, Scott. Sports presenter at Deutsche Welle (English and German) until 2009, then Sky Sports and Fox Sports; CBS Sports' first hire to present UEFA Champions League Today; four-year exclusive CBS contract announced June 2023.",
+   "sources": [
+    "wiki-kate-scott",
+    "ringer-kate-scott",
+    "aa-kate-scott",
+    "pplus-ucltoday"
+   ]
+  },
+  {
+   "id": "thierry-henry",
+   "name": "Thierry Henry",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "cbs-sports",
+     "title": "Analyst, UEFA Champions League Today",
+     "programs": [
+      "ucl-today"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-12-08",
+     "sources": [
+      "pplus-ucltoday"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ],
+    "nations": [
+     "FR"
+    ]
+   },
+   "country": "US",
+   "languages": [
+    "fr",
+    "en",
+    "es"
+   ],
+   "social": [],
+   "specialties": [
+    "attacking play",
+    "movement and finishing",
+    "tactics",
+    "elite standards"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "technician"
+   },
+   "background": "World Cup 1998 and Euro 2000 winner with France; Arsenal's club-record goalscorer (league titles 2002 and 2004); won the 2009 treble, including the Champions League, with Barcelona; retired December 2014. Coached Monaco, Montreal Impact, Belgium (assistant) and France U21. TV analyst since 2015.",
+   "sources": [
+    "brit-henry",
+    "simplewiki-henry",
+    "pl-hof-henry",
+    "pplus-ucltoday"
+   ]
+  },
+  {
+   "id": "jamie-carragher",
+   "name": "Jamie Carragher",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "cbs-sports",
+     "title": "Analyst, UEFA Champions League Today",
+     "programs": [
+      "ucl-today"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-12-08",
+     "sources": [
+      "pplus-ucltoday"
+     ]
+    },
+    {
+     "org": "sky-sports",
+     "title": "Pundit, Monday Night Football",
+     "programs": [
+      "sky-mnf"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08-24",
+     "sources": [
+      "sky-mnf-2627",
+      "sb-mnf-opener"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl",
+     "pl"
+    ],
+    "clubs": [
+     "liverpool"
+    ],
+    "nations": [
+     "GB-ENG"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "defending",
+    "tactics",
+    "direct opinions",
+    "holding players to a standard"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "skeptic"
+   },
+   "background": "737 competitive appearances for Liverpool (1997-2013), second-most in the club's history; won the Champions League in 2005.",
+   "sources": [
+    "lfc-carragher",
+    "wiki-carragher",
+    "pplus-ucltoday",
+    "sky-mnf-2627"
+   ]
+  },
+  {
+   "id": "micah-richards",
+   "name": "Micah Richards",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "cbs-sports",
+     "title": "Analyst, UEFA Champions League Today",
+     "programs": [
+      "ucl-today"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-12-08",
+     "sources": [
+      "pplus-ucltoday"
+     ]
+    },
+    {
+     "org": "bbc-sport",
+     "title": "Pundit, Match of the Day",
+     "programs": [
+      "bbc-motd"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08-19",
+     "sources": [
+      "101gg-motd-2627",
+      "lad-motd-2627"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl",
+     "pl"
+    ],
+    "clubs": [
+     "man-city"
+    ],
+    "nations": [
+     "GB-ENG"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "player's view",
+    "mentality and confidence",
+    "young players",
+    "energy and humour"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "enthusiast"
+   },
+   "background": "Manchester City academy graduate; first-team debut at 17 (Oct 2005); full England debut at 18 (Nov 2006), the youngest defender called up at the time; 2012 Premier League title with City; 13 England caps; later Fiorentina (loan) and Aston Villa.",
+   "sources": [
+    "mcfc-richards",
+    "sky-richards-debut",
+    "pplus-ucltoday",
+    "101gg-motd-2627"
+   ]
+  },
+  {
+   "id": "peter-schmeichel",
+   "name": "Peter Schmeichel",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "cbs-sports",
+     "title": "Analyst, CBS Champions League coverage (occasional)",
+     "programs": [
+      "ucl-today"
+     ],
+     "status": "occasional",
+     "lastConfirmed": "2026-03-18",
+     "sources": [
+      "sb-schmeichel-anfield",
+      "sofa-schmeichel"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ],
+    "clubs": [
+     "man-utd"
+    ],
+    "nations": [
+     "DK"
+    ]
+   },
+   "country": "DK",
+   "languages": [
+    "da",
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "goalkeeping",
+    "finishing seen from the goalkeeper's side",
+    "big-game experience"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "keeper"
+   },
+   "background": "Euro 1992 winner with Denmark (129 caps); Manchester United 1991-1999, winning the 1998-99 Champions League as part of the treble; voted IFFHS World's Best Goalkeeper in 1992 and 1993. On CBS's Champions League coverage since CBS took the rights; last confirmed on air March 2026 (live from Anfield). Not on the Dec 2026 listing of the core desk, so the simulation uses him only on big knockout nights.",
+   "sources": [
+    "wiki-schmeichel",
+    "lex-schmeichel",
+    "uefa-schmeichel",
+    "sb-schmeichel-anfield"
+   ]
+  },
+  {
+   "id": "nico-cantor",
+   "name": "Nico Cantor",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "cbs-sports",
+     "title": "Host, The Golazo Show (live whip-around)",
+     "programs": [
+      "golazo-show"
+     ],
+     "status": "current",
+     "lastConfirmed": "2025-12",
+     "sources": [
+      "ppe-cantor",
+      "rg-cantor"
+     ]
+    },
+    {
+     "org": "cbs-sports",
+     "title": "Reporter, Champions League coverage; analyst on Morning Footy",
+     "programs": [
+      "ucl-today",
+      "morning-footy"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-01-28",
+     "sources": [
+      "ppe-cantor",
+      "icdb-ucltoday-jan26"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl",
+     "uel",
+     "uecl",
+     "concacaf"
+    ],
+    "nations": [
+     "US"
+    ]
+   },
+   "country": "US",
+   "languages": [
+    "en",
+    "es"
+   ],
+   "social": [],
+   "specialties": [
+    "whip-around hosting",
+    "on-location reporting",
+    "CONCACAF",
+    "bilingual coverage"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": true,
+    "byline": false,
+    "voice": "whiparound"
+   },
+   "background": "Joined CBS Sports in October 2020 as soccer host and analyst; hosts The Golazo Show; son of commentator Andres Cantor, with whom he called a 2025 Nations League semi-final, described by CBS as the first father-son booth in U.S. sports; NYU graduate (broadcast journalism, Romance languages); no professional playing career.",
+   "sources": [
+    "ppe-cantor",
+    "rg-cantor",
+    "cbs-cantor-booth"
+   ]
+  },
+  {
+   "id": "mark-chapman",
+   "name": "Mark Chapman",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "bbc-sport",
+     "title": "Presenter, Match of the Day",
+     "programs": [
+      "bbc-motd"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08-19",
+     "sources": [
+      "101gg-motd-2627",
+      "lad-motd-2627"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "hosting"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "host"
+   },
+   "background": "One of the three presenters who succeeded Gary Lineker on Match of the Day; confirmed for 2026-27.",
+   "sources": [
+    "101gg-motd-2627"
+   ]
+  },
+  {
+   "id": "kelly-cates",
+   "name": "Kelly Cates",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "bbc-sport",
+     "title": "Presenter, Match of the Day",
+     "programs": [
+      "bbc-motd"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08-19",
+     "sources": [
+      "101gg-motd-2627",
+      "lad-motd-2627"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "hosting"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "host"
+   },
+   "background": "Match of the Day presenter, confirmed for 2026-27.",
+   "sources": [
+    "101gg-motd-2627"
+   ]
+  },
+  {
+   "id": "gabby-logan",
+   "name": "Gabby Logan",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "bbc-sport",
+     "title": "Presenter, Match of the Day",
+     "programs": [
+      "bbc-motd"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08-19",
+     "sources": [
+      "101gg-motd-2627"
+     ]
+    },
+    {
+     "org": "amazon-prime",
+     "title": "Presenter, Champions League on Prime Video (UK & Ireland)",
+     "programs": [
+      "prime-ucl"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026",
+     "sources": [
+      "amazon-uk-ucl",
+      "amazon-global-ucl"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ],
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "hosting"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "host"
+   },
+   "background": "Presents Match of the Day and Prime Video's Tuesday Champions League coverage in the UK and Ireland.",
+   "sources": [
+    "101gg-motd-2627",
+    "amazon-uk-ucl"
+   ]
+  },
+  {
+   "id": "alan-shearer",
+   "name": "Alan Shearer",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "bbc-sport",
+     "title": "Pundit, Match of the Day",
+     "programs": [
+      "bbc-motd"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08-19",
+     "sources": [
+      "101gg-motd-2627"
+     ]
+    },
+    {
+     "org": "amazon-prime",
+     "title": "Co-commentator, Champions League on Prime Video",
+     "programs": [
+      "prime-ucl"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026",
+     "sources": [
+      "amazon-uk-ucl"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ],
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "centre-forward play",
+    "finishing"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "striker"
+   },
+   "background": "Match of the Day pundit (2026-27) and co-commentator on Prime Video's Champions League coverage.",
+   "sources": [
+    "101gg-motd-2627",
+    "amazon-uk-ucl"
+   ]
+  },
+  {
+   "id": "wayne-rooney",
+   "name": "Wayne Rooney",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "bbc-sport",
+     "title": "Pundit, Match of the Day",
+     "programs": [
+      "bbc-motd"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08-19",
+     "sources": [
+      "101gg-motd-2627"
+     ]
+    },
+    {
+     "org": "amazon-prime",
+     "title": "Pundit, Champions League on Prime Video",
+     "programs": [
+      "prime-ucl"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026",
+     "sources": [
+      "amazon-uk-ucl"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ],
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "forward play",
+    "young players breaking through"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "striker"
+   },
+   "background": "Match of the Day and Prime Video pundit. Scored a hat-trick on his Champions League debut aged 18 years 340 days (Manchester United 6-2 Fenerbahce, 28 Sept 2004), still the youngest debut hat-trick.",
+   "sources": [
+    "101gg-motd-2627",
+    "amazon-uk-ucl",
+    "wiki-ucl-hattricks"
+   ]
+  },
+  {
+   "id": "daniel-sturridge",
+   "name": "Daniel Sturridge",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "amazon-prime",
+     "title": "Pundit, Champions League on Prime Video",
+     "programs": [
+      "prime-ucl"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026",
+     "sources": [
+      "amazon-uk-ucl"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ],
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "forward play"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "enthusiast"
+   },
+   "background": "Prime Video Champions League pundit (UK & Ireland), also part of Sky's punditry roster.",
+   "sources": [
+    "amazon-uk-ucl",
+    "sky-mnf-2627"
+   ]
+  },
+  {
+   "id": "jon-champion",
+   "name": "Jon Champion",
+   "category": "commentator",
+   "roles": [
+    {
+     "org": "amazon-prime",
+     "title": "Commentator, Champions League on Prime Video",
+     "programs": [
+      "prime-ucl"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026",
+     "sources": [
+      "amazon-uk-ucl"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "play-by-play"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "commentator"
+   },
+   "background": "Lead commentator on Prime Video's Tuesday Champions League match (UK & Ireland).",
+   "sources": [
+    "amazon-uk-ucl"
+   ]
+  },
+  {
+   "id": "kelly-somers",
+   "name": "Kelly Somers",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "bbc-sport",
+     "title": "Presenter, The Football Interview (BBC One, Saturdays 12:45 from 2026-27)",
+     "programs": [
+      "bbc-football-interview"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-04",
+     "sources": [
+      "goal-ff-cancelled"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "long-form interviews"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": true,
+    "byline": false,
+    "voice": "interviewer"
+   },
+   "background": "Her programme The Football Interview took Football Focus's Saturday slot from the 2026-27 season.",
+   "sources": [
+    "goal-ff-cancelled"
+   ]
+  },
+  {
+   "id": "phil-mcnulty",
+   "name": "Phil McNulty",
+   "category": "correspondent",
+   "roles": [
+    {
+     "org": "bbc-sport",
+     "title": "Chief football writer",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026-07",
+     "sources": [
+      "wiki-mcnulty",
+      "jn-mcnulty"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ],
+    "competitions": [
+     "ucl"
+    ],
+    "nations": [
+     "GB-ENG"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "match reports",
+    "England",
+    "big-game verdicts"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": true,
+    "byline": true
+   },
+   "background": "BBC Sport's chief football writer (sources give 2000 or 2005 as his start); also on BBC Radio 5 Live and Radio 4; covered England at the 2026 World Cup.",
+   "sources": [
+    "wiki-mcnulty",
+    "jn-mcnulty"
+   ]
+  },
+  {
+   "id": "simon-stone",
+   "name": "Simon Stone",
+   "category": "club_reporter",
+   "roles": [
+    {
+     "org": "bbc-sport",
+     "title": "Chief football news reporter (long-time Manchester United reporter)",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026-01",
+     "sources": [
+      "telegram-stone"
+     ]
+    }
+   ],
+   "covers": {
+    "clubs": [
+     "man-utd"
+    ],
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "Manchester United",
+    "club news",
+    "finances"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": true,
+    "byline": true
+   },
+   "background": "BBC Sport reporter listed as chief football news reporter on the BBC's Manchester United page (January 2026 update).",
+   "sources": [
+    "telegram-stone"
+   ]
+  },
+  {
+   "id": "sami-mokbel",
+   "name": "Sami Mokbel",
+   "category": "transfer_reporter",
+   "roles": [
+    {
+     "org": "bbc-sport",
+     "title": "Football news and transfers reporter",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026-08",
+     "sources": [
+      "jn-mokbel"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "transfers",
+    "club ownership"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": false,
+    "byline": true
+   },
+   "background": "BBC Sport transfer and club-news pieces in July and August 2026 (journalist.net listing).",
+   "sources": [
+    "jn-mokbel"
+   ]
+  },
+  {
+   "id": "dave-jones",
+   "name": "Dave Jones",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "sky-sports",
+     "title": "Host, Monday Night Football and Super Sunday",
+     "programs": [
+      "sky-mnf",
+      "sky-super-sunday"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08-24",
+     "sources": [
+      "sb-mnf-opener"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "hosting"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "host"
+   },
+   "background": "Sky's main Premier League presenter (Super Sunday, Saturday Night Football, Monday Night Football). Some sources write David Jones.",
+   "sources": [
+    "sb-mnf-opener"
+   ]
+  },
+  {
+   "id": "gary-neville",
+   "name": "Gary Neville",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "sky-sports",
+     "title": "Pundit, Monday Night Football",
+     "programs": [
+      "sky-mnf"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08-24",
+     "sources": [
+      "sky-mnf-2627",
+      "sb-mnf-opener"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ],
+    "clubs": [
+     "man-utd"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "tactics",
+    "club culture",
+    "big opinions"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "analyst"
+   },
+   "background": "Monday Night Football pundit alongside Jamie Carragher, confirmed for 2026-27.",
+   "sources": [
+    "sky-mnf-2627"
+   ]
+  },
+  {
+   "id": "kaveh-solhekol",
+   "name": "Kaveh Solhekol",
+   "category": "correspondent",
+   "roles": [
+    {
+     "org": "sky-sports",
+     "title": "Chief reporter, Sky Sports News",
+     "programs": [
+      "sky-sports-news"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-12-07",
+     "sources": [
+      "sky-solhekol-chief",
+      "sky-wilcox-dec26"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "club ownership",
+    "transfers",
+    "breaking news"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": true,
+    "byline": false,
+    "voice": "newsreporter"
+   },
+   "background": "Appointed Sky Sports News chief reporter in February 2022 (succeeding Bryan Swanson); reporting on Manchester United and Liverpool stories in December 2026.",
+   "sources": [
+    "sky-solhekol-chief",
+    "sky-wilcox-dec26"
+   ]
+  },
+  {
+   "id": "rob-dorsett",
+   "name": "Rob Dorsett",
+   "category": "broadcast_reporter",
+   "roles": [
+    {
+     "org": "sky-sports",
+     "title": "Reporter, Sky Sports News",
+     "programs": [
+      "sky-sports-news"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-12-01",
+     "sources": [
+      "sky-wilcox-dec26"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ],
+    "clubs": [
+     "man-utd"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "North West clubs",
+    "press conferences"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": true,
+    "byline": false,
+    "voice": "newsreporter"
+   },
+   "background": "Sky Sports News reporter on the Manchester United story of 1 December 2026.",
+   "sources": [
+    "sky-wilcox-dec26"
+   ]
+  },
+  {
+   "id": "dharmesh-sheth",
+   "name": "Dharmesh Sheth",
+   "category": "transfer_reporter",
+   "roles": [
+    {
+     "org": "sky-sports",
+     "title": "Sky Sports News, Transfer Show",
+     "programs": [
+      "sky-sports-news"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-12",
+     "sources": [
+      "sky-wilcox-dec26"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "transfers"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "newsreporter"
+   },
+   "background": "Appears on Sky Sports News' Transfer Show and on its December 2026 Manchester United panel.",
+   "sources": [
+    "sky-wilcox-dec26"
+   ]
+  },
+  {
+   "id": "laura-woods",
+   "name": "Laura Woods",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "tnt-sports",
+     "title": "Presenter, Champions League coverage",
+     "programs": [
+      "tnt-ucl"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08",
+     "sources": [
+      "888-tnt-2627"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "hosting"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "host"
+   },
+   "background": "Named as a TNT Sports Champions League presenter for 2026-27.",
+   "sources": [
+    "888-tnt-2627"
+   ]
+  },
+  {
+   "id": "reshmin-chowdhury",
+   "name": "Reshmin Chowdhury",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "tnt-sports",
+     "title": "Presenter, Champions League coverage",
+     "programs": [
+      "tnt-ucl"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08",
+     "sources": [
+      "888-tnt-2627"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "hosting"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "host"
+   },
+   "background": "Named as a TNT Sports Champions League presenter for 2026-27.",
+   "sources": [
+    "888-tnt-2627"
+   ]
+  },
+  {
+   "id": "lynsey-hipgrave",
+   "name": "Lynsey Hipgrave",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "tnt-sports",
+     "title": "Presenter, Champions League coverage",
+     "programs": [
+      "tnt-ucl"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08",
+     "sources": [
+      "888-tnt-2627"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "hosting"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "host"
+   },
+   "background": "Named as a TNT Sports Champions League presenter for 2026-27.",
+   "sources": [
+    "888-tnt-2627"
+   ]
+  },
+  {
+   "id": "steven-gerrard",
+   "name": "Steven Gerrard",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "tnt-sports",
+     "title": "Pundit and co-commentator (Premier League and Champions League)",
+     "programs": [
+      "tnt-ucl"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08",
+     "sources": [
+      "888-tnt-2627"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ],
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "midfield",
+    "leadership"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "analyst"
+   },
+   "background": "Expanded TNT Sports role for 2026-27 as pundit and co-commentator.",
+   "sources": [
+    "888-tnt-2627"
+   ]
+  },
+  {
+   "id": "olivia-buzaglo",
+   "name": "Olivia Buzaglo",
+   "category": "broadcast_reporter",
+   "roles": [
+    {
+     "org": "tnt-sports",
+     "title": "Pitchside reporter, Champions League",
+     "programs": [
+      "tnt-ucl"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-11",
+     "sources": [
+      "yahoo-tnt-week"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "pitchside interviews"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": true,
+    "byline": false,
+    "voice": "pitchside"
+   },
+   "background": "TNT Sports reporter on Club Brugge v Liverpool in the 2026-27 league phase (single source).",
+   "sources": [
+    "yahoo-tnt-week"
+   ]
+  },
+  {
+   "id": "matt-smith",
+   "name": "Matt Smith",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "tnt-sports",
+     "title": "Presenter, Champions League Goals Show and round-ups",
+     "programs": [
+      "tnt-ucl"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08",
+     "sources": [
+      "888-tnt-2627"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "whip-around"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "whiparound"
+   },
+   "background": "Presents TNT Sports' Goals Show and multi-match coverage.",
+   "sources": [
+    "888-tnt-2627"
+   ]
+  },
+  {
+   "id": "dan-thomas",
+   "name": "Dan Thomas",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "espn",
+     "title": "Host, ESPN FC",
+     "programs": [
+      "espn-fc"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-06",
+     "sources": [
+      "svg-espn-wc26"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ],
+    "leagues": [
+     "pl",
+     "laliga"
+    ]
+   },
+   "country": "US",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "hosting"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "host"
+   },
+   "background": "ESPN FC host (named for ESPN's 2026 World Cup coverage).",
+   "sources": [
+    "svg-espn-wc26"
+   ]
+  },
+  {
+   "id": "craig-burley",
+   "name": "Craig Burley",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "espn",
+     "title": "Analyst, ESPN FC",
+     "programs": [
+      "espn-fc"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-06",
+     "sources": [
+      "svg-espn-wc26",
+      "espn-press-jan26"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ],
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "US",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "blunt verdicts"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "skeptic"
+   },
+   "background": "ESPN FC analyst (January and June 2026 ESPN releases).",
+   "sources": [
+    "svg-espn-wc26",
+    "espn-press-jan26"
+   ]
+  },
+  {
+   "id": "shaka-hislop",
+   "name": "Shaka Hislop",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "espn",
+     "title": "Analyst and host, ESPN FC",
+     "programs": [
+      "espn-fc"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-06",
+     "sources": [
+      "svg-espn-wc26",
+      "espn-press-jan26"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ],
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "US",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "goalkeeping",
+    "measured analysis"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "keeper"
+   },
+   "background": "Hosted ESPN FC on a January 2026 Premier League broadcast; analyst at the 2026 World Cup.",
+   "sources": [
+    "espn-press-jan26",
+    "svg-espn-wc26"
+   ]
+  },
+  {
+   "id": "steve-nicol",
+   "name": "Steve Nicol",
+   "category": "analyst",
+   "roles": [
+    {
+     "org": "espn",
+     "title": "Analyst, ESPN FC",
+     "programs": [
+      "espn-fc"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-06",
+     "sources": [
+      "svg-espn-wc26",
+      "espn-press-jan26"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ],
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "US",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "direct opinions"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "analyst"
+   },
+   "background": "ESPN FC analyst (January and June 2026 ESPN releases).",
+   "sources": [
+    "svg-espn-wc26",
+    "espn-press-jan26"
+   ]
+  },
+  {
+   "id": "gab-marcotti",
+   "name": "Gab Marcotti",
+   "category": "correspondent",
+   "roles": [
+    {
+     "org": "espn",
+     "title": "Reporter/analyst, ESPN FC",
+     "programs": [
+      "espn-fc"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-06",
+     "sources": [
+      "espn-press-wc26"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ],
+    "leagues": [
+     "seriea",
+     "laliga",
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en",
+    "it"
+   ],
+   "social": [],
+   "specialties": [
+    "European football",
+    "context"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "analyst"
+   },
+   "background": "Part of ESPN FC's reporting team (2026 World Cup release).",
+   "sources": [
+    "espn-press-wc26"
+   ]
+  },
+  {
+   "id": "julien-laurens",
+   "name": "Julien Laurens",
+   "category": "correspondent",
+   "roles": [
+    {
+     "org": "espn",
+     "title": "Reporter/analyst, ESPN FC",
+     "programs": [
+      "espn-fc"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-06",
+     "sources": [
+      "espn-press-wc26"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "ligue1"
+    ],
+    "competitions": [
+     "ucl"
+    ],
+    "nations": [
+     "FR"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "fr",
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "French football"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "enthusiast"
+   },
+   "background": "Part of ESPN FC's reporting team (2026 World Cup release).",
+   "sources": [
+    "espn-press-wc26"
+   ]
+  },
+  {
+   "id": "mark-ogden",
+   "name": "Mark Ogden",
+   "category": "correspondent",
+   "roles": [
+    {
+     "org": "espn",
+     "title": "Senior writer / reporter, ESPN FC",
+     "programs": [
+      "espn-fc"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-06",
+     "sources": [
+      "espn-press-wc26"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "Premier League news"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": true,
+    "byline": true
+   },
+   "background": "Part of ESPN FC's reporting team (2026 World Cup release).",
+   "sources": [
+    "espn-press-wc26"
+   ]
+  },
+  {
+   "id": "david-ornstein",
+   "name": "David Ornstein",
+   "category": "transfer_reporter",
+   "roles": [
+    {
+     "org": "the-athletic",
+     "title": "Football correspondent",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026-12",
+     "sources": [
+      "athletic-fc-podcast",
+      "ft-wilcox-ornstein"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ],
+    "competitions": [
+     "ucl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "transfers",
+    "club executive news"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": false,
+    "byline": true
+   },
+   "background": "The Athletic's football correspondent; reported Jason Wilcox's Manchester United exit with Laurie Whitwell in December 2026.",
+   "sources": [
+    "athletic-fc-podcast",
+    "ft-wilcox-ornstein"
+   ]
+  },
+  {
+   "id": "laurie-whitwell",
+   "name": "Laurie Whitwell",
+   "category": "club_reporter",
+   "roles": [
+    {
+     "org": "the-athletic",
+     "title": "Manchester United correspondent",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026-12",
+     "sources": [
+      "ft-wilcox-ornstein"
+     ]
+    }
+   ],
+   "covers": {
+    "clubs": [
+     "man-utd"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "Manchester United",
+    "ownership",
+    "recruitment"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": true,
+    "byline": true
+   },
+   "background": "The Athletic's Manchester United correspondent, reporting on the club through 2026.",
+   "sources": [
+    "ft-wilcox-ornstein"
+   ]
+  },
+  {
+   "id": "james-pearce",
+   "name": "James Pearce",
+   "category": "club_reporter",
+   "roles": [
+    {
+     "org": "the-athletic",
+     "title": "Liverpool correspondent",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026-09",
+     "sources": [
+      "eotk-pearce-sept26"
+     ]
+    }
+   ],
+   "covers": {
+    "clubs": [
+     "liverpool"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "Liverpool",
+    "contracts",
+    "squad news"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": true,
+    "byline": true
+   },
+   "background": "Liverpool correspondent for The Athletic since summer 2019 after years at the Liverpool Echo; author of a book on Arne Slot's title-winning Liverpool.",
+   "sources": [
+    "eotk-pearce-sept26"
+   ]
+  },
+  {
+   "id": "mario-cortegana",
+   "name": "Mario Cortegana",
+   "category": "club_reporter",
+   "roles": [
+    {
+     "org": "the-athletic",
+     "title": "Real Madrid reporter",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026-06",
+     "sources": [
+      "fichajes-cortegana",
+      "elgol-cortegana"
+     ]
+    }
+   ],
+   "covers": {
+    "clubs": [
+     "real-madrid"
+    ],
+    "leagues": [
+     "laliga"
+    ]
+   },
+   "country": "ES",
+   "languages": [
+    "es",
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "Real Madrid",
+    "transfers",
+    "dressing room"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": true,
+    "byline": true
+   },
+   "background": "Covers Real Madrid, including its transfer market, for The Athletic (2026 reports).",
+   "sources": [
+    "fichajes-cortegana",
+    "elgol-cortegana"
+   ]
+  },
+  {
+   "id": "pol-ballus",
+   "name": "Pol Ballus",
+   "category": "club_reporter",
+   "roles": [
+    {
+     "org": "the-athletic",
+     "title": "FC Barcelona writer",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026-02-09",
+     "sources": [
+      "digg-ballus"
+     ]
+    }
+   ],
+   "covers": {
+    "clubs": [
+     "barcelona"
+    ],
+    "leagues": [
+     "laliga"
+    ]
+   },
+   "country": "ES",
+   "languages": [
+    "es",
+    "ca",
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "FC Barcelona",
+    "La Masia"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": true,
+    "byline": true
+   },
+   "background": "FC Barcelona writer at The Athletic; explained a La Masia story in a Tifo Football video (Feb 2026).",
+   "sources": [
+    "digg-ballus"
+   ]
+  },
+  {
+   "id": "adam-crafton",
+   "name": "Adam Crafton",
+   "category": "correspondent",
+   "roles": [
+    {
+     "org": "the-athletic",
+     "title": "Senior football reporter",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026",
+     "sources": [
+      "yahoo-athletic-wc"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ],
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "investigations",
+    "governance"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": false,
+    "byline": false
+   },
+   "background": "Senior football reporter at The Athletic (2026). Not used in the simulation: his beat is governance and investigations, not player coverage.",
+   "sources": [
+    "yahoo-athletic-wc"
+   ]
+  },
+  {
+   "id": "sid-lowe",
+   "name": "Sid Lowe",
+   "category": "correspondent",
+   "roles": [
+    {
+     "org": "the-guardian",
+     "title": "Spanish football writer",
+     "programs": [
+      "guardian-football-weekly"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-06",
+     "sources": [
+      "jn-lowe",
+      "fe-lowe"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "laliga"
+    ],
+    "nations": [
+     "ES"
+    ]
+   },
+   "country": "ES",
+   "languages": [
+    "en",
+    "es"
+   ],
+   "social": [],
+   "specialties": [
+    "Spanish football",
+    "long-form features"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": true,
+    "byline": true
+   },
+   "background": "Has written on Spanish football for the Guardian since 2001; regular on Football Weekly.",
+   "sources": [
+    "fe-lowe",
+    "jn-lowe"
+   ]
+  },
+  {
+   "id": "jacob-steinberg",
+   "name": "Jacob Steinberg",
+   "category": "correspondent",
+   "roles": [
+    {
+     "org": "the-guardian",
+     "title": "Football writer",
+     "programs": [
+      "guardian-football-weekly"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-07",
+     "sources": [
+      "jn-steinberg"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "Premier League news",
+    "transfers"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": true,
+    "byline": true
+   },
+   "background": "Guardian football writer (July 2026 transfer pieces); Football Weekly panellist.",
+   "sources": [
+    "jn-steinberg"
+   ]
+  },
+  {
+   "id": "jonathan-wilson",
+   "name": "Jonathan Wilson",
+   "category": "columnist",
+   "roles": [
+    {
+     "org": "the-guardian",
+     "title": "Columnist (tactics)",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026",
+     "sources": [
+      "hachette-wilson",
+      "muck-wilson"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ],
+    "leagues": [
+     "pl"
+    ]
+   },
+   "country": "GB",
+   "languages": [
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "tactics",
+    "football history"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": false,
+    "interviewer": false,
+    "byline": true
+   },
+   "background": "Guardian columnist, editor of The Blizzard, author of Inverting the Pyramid; writes the weekly Soccer with Jonathan Wilson newsletter.",
+   "sources": [
+    "hachette-wilson",
+    "muck-wilson"
+   ]
+  },
+  {
+   "id": "josep-pedrerol",
+   "name": "Josep Pedrerol",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "mediaset-espana",
+     "title": "Host, El Chiringuito (Energy and Cuatro)",
+     "programs": [
+      "el-chiringuito"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-09-25",
+     "sources": [
+      "hola-pedrerol",
+      "eldiario-chiringuito"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "laliga"
+    ],
+    "clubs": [
+     "real-madrid",
+     "barcelona"
+    ]
+   },
+   "country": "ES",
+   "languages": [
+    "es",
+    "ca"
+   ],
+   "social": [],
+   "specialties": [
+    "late-night debate",
+    "transfer drama"
+   ],
+   "reliability": "opinion",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": false,
+    "voice": "debatehost"
+   },
+   "background": "Took El Chiringuito from Atresmedia to Mediaset in summer 2026 after 13 seasons; it now airs Monday to Thursday on Energy and Sundays on Cuatro.",
+   "sources": [
+    "hola-pedrerol",
+    "eldiario-chiringuito"
+   ]
+  },
+  {
+   "id": "manu-carreno",
+   "name": "Manu Carreno",
+   "category": "presenter",
+   "roles": [
+    {
+     "org": "cadena-ser",
+     "title": "Host, El Larguero (Monday to Friday)",
+     "programs": [
+      "el-larguero"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026",
+     "sources": [
+      "wiki-larguero",
+      "que-egm-2026"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "laliga"
+    ],
+    "nations": [
+     "ES"
+    ]
+   },
+   "country": "ES",
+   "languages": [
+    "es"
+   ],
+   "social": [],
+   "specialties": [
+    "late-night radio",
+    "interviews"
+   ],
+   "reliability": "presenter",
+   "sim": {
+    "broadcast": true,
+    "interviewer": true,
+    "byline": false,
+    "voice": "radiohost"
+   },
+   "background": "Hosts Cadena SER's El Larguero on weekdays (since 2016 per a podcast directory; Yago de Vega at weekends). El Larguero led its slot in the first 2026 EGM wave.",
+   "sources": [
+    "wiki-larguero",
+    "que-egm-2026"
+   ]
+  },
+  {
+   "id": "christian-falk",
+   "name": "Christian Falk",
+   "category": "transfer_reporter",
+   "roles": [
+    {
+     "org": "bild",
+     "title": "Head of football, BILD group",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026",
+     "sources": [
+      "moyens-falk",
+      "dailybriefing-falk"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "bundesliga"
+    ],
+    "clubs": [
+     "bayern"
+    ]
+   },
+   "country": "DE",
+   "languages": [
+    "de",
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "transfers",
+    "Bayern Munich"
+   ],
+   "reliability": "specialist_transfer",
+   "sim": {
+    "broadcast": false,
+    "interviewer": false,
+    "byline": true
+   },
+   "background": "Described as Fussballchef (head of football) of the BILD group; writes transfer updates, also in English via the Daily Briefing.",
+   "sources": [
+    "moyens-falk",
+    "dailybriefing-falk"
+   ]
+  },
+  {
+   "id": "gianluca-di-marzio",
+   "name": "Gianluca Di Marzio",
+   "category": "transfer_reporter",
+   "roles": [
+    {
+     "org": "sky-sport-italia",
+     "title": "Transfer expert; co-host of Calciomercato - L'Originale",
+     "programs": [
+      "calciomercato-loriginale"
+     ],
+     "status": "current",
+     "lastConfirmed": "2026-08-17",
+     "sources": [
+      "skyit-calciomercato"
+     ]
+    }
+   ],
+   "covers": {
+    "leagues": [
+     "seriea"
+    ]
+   },
+   "country": "IT",
+   "languages": [
+    "it",
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "transfers",
+    "Serie A"
+   ],
+   "reliability": "specialist_transfer",
+   "sim": {
+    "broadcast": true,
+    "interviewer": false,
+    "byline": true,
+    "voice": "transfershow"
+   },
+   "background": "Co-hosts Sky Sport Italia's transfer show Calciomercato - L'Originale with Alessandro Bonan and Fayna (live at 23:00 during the windows).",
+   "sources": [
+    "skyit-calciomercato"
+   ]
+  },
+  {
+   "id": "loic-tanzi",
+   "name": "Loic Tanzi",
+   "category": "club_reporter",
+   "roles": [
+    {
+     "org": "lequipe",
+     "title": "Football journalist (PSG, France)",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026-10-02",
+     "sources": [
+      "lndf-tanzi"
+     ]
+    }
+   ],
+   "covers": {
+    "clubs": [
+     "psg"
+    ],
+    "leagues": [
+     "ligue1"
+    ],
+    "nations": [
+     "FR"
+    ]
+   },
+   "country": "FR",
+   "languages": [
+    "fr"
+   ],
+   "social": [],
+   "specialties": [
+    "PSG",
+    "transfers"
+   ],
+   "reliability": "staff_reporter",
+   "sim": {
+    "broadcast": false,
+    "interviewer": true,
+    "byline": true
+   },
+   "background": "L'Equipe football journalist; L'Equipe ran a reader Q&A with him before France-Italy in October 2026.",
+   "sources": [
+    "lndf-tanzi"
+   ]
+  },
+  {
+   "id": "fabrizio-romano",
+   "name": "Fabrizio Romano",
+   "category": "transfer_reporter",
+   "roles": [
+    {
+     "org": "independent",
+     "title": "Transfer reporter (Wikipedia lists the Guardian and CBS Sports)",
+     "programs": [],
+     "status": "current",
+     "lastConfirmed": "2026-03",
+     "sources": [
+      "wiki-romano",
+      "sporza-romano"
+     ]
+    }
+   ],
+   "covers": {
+    "competitions": [
+     "ucl"
+    ],
+    "leagues": [
+     "pl",
+     "laliga",
+     "seriea",
+     "bundesliga",
+     "ligue1"
+    ]
+   },
+   "country": "IT",
+   "languages": [
+    "it",
+    "en"
+   ],
+   "social": [],
+   "specialties": [
+    "transfers"
+   ],
+   "reliability": "specialist_transfer",
+   "sim": {
+    "broadcast": false,
+    "interviewer": false,
+    "byline": true
+   },
+   "background": "Milan-based transfer reporter with a very large social following. Faced heavy criticism in March 2026 over a Saudi-related video and post. The simulation never uses his catchphrase and only credits him with reports of transfers you have logged.",
+   "sources": [
+    "wiki-romano",
+    "sporza-romano"
+   ]
+  }
+ ]
+}

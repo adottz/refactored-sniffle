@@ -1,0 +1,557 @@
+// Simulated press: match reports, front-page headlines in each country's language (with an
+// English translation), ratings in the formats verified for kicker and La Gazzetta dello
+// Sport, columns, and transfer reports. Real journalists only ever report what the owner
+// logged; rumours come only from fictional accounts (social.js).
+import { SIM, SIM_ARTICLE_NOTE } from './labels.js';
+import { canAppear, outlet, person, REG } from './registry.js';
+import { result, compInfo, roleGroup, isCleanSheet, winnerGoal } from './career.js';
+import { fill, pickLine, ordinal, clamp, listJoin, cap } from './util.js';
+import { typePhrase, minuteText } from './phrases.js';
+import { stageOf } from './fame.js';
+
+// ---------- headline banks: [original, English translation] ----------
+const HL = {
+  es: {
+    youngest: [['{surname} hace historia', '{surname} makes history']],
+    hatTrick: [['Triplete de {surname}', '{surname} hat-trick'], ['{surname} firma un triplete', '{surname} signs off a hat-trick']],
+    brace: [['Doblete de {surname}', '{surname} brace'], ['{surname} marca dos', '{surname} scores two']],
+    winner: [['{surname} decide', '{surname} settles it'], ['Gol de {surname} y tres puntos', 'A {surname} goal and three points']],
+    goal: [['Gol de {surname}', '{surname} scores'], ['{surname} ve puerta', '{surname} finds the net']],
+    assist: [['Asistencia de {surname}', '{surname} assist'], ['{surname} pone el pase', '{surname} provides the pass']],
+    motm: [['{surname}, el mejor', '{surname}, the best'], ['{surname} brilla', '{surname} shines']],
+    poor: [['Noche gris de {surname}', 'A grey night for {surname}'], ['{surname}, desconectado', '{surname} switched off']],
+    lossScored: [['El gol de {surname} no basta', '{surname}\'s goal is not enough']],
+    red: [['Roja a {surname}', 'Red card for {surname}']],
+    debut: [['Debut de {surname}', '{surname} makes debut']],
+    derbyGoal: [['{surname} marca en {derbyLocal}', '{surname} scores in {derby}'], ['Gol de {surname} en {derbyLocal}', '{surname} goal in {derby}']],
+  },
+  de: {
+    youngest: [['{surname} schreibt Geschichte', '{surname} makes history']],
+    hatTrick: [['Dreierpack von {surname}', '{surname} hat-trick']],
+    brace: [['Doppelpack von {surname}', '{surname} brace']],
+    winner: [['{surname} schießt {club} zum Sieg', '{surname} fires {club} to victory']],
+    goal: [['{surname} trifft', '{surname} scores']],
+    assist: [['{surname} bereitet vor', '{surname} sets it up']],
+    motm: [['{surname} glänzt', '{surname} shines']],
+    poor: [['Gebrauchter Abend für {surname}', 'An off night for {surname}']],
+    lossScored: [['{surname} trifft, {club} verliert', '{surname} scores, {club} lose']],
+    red: [['Rot für {surname}', 'Red for {surname}']],
+    debut: [['Debüt für {surname}', 'Debut for {surname}']],
+    derbyGoal: [['{surname} trifft im {derbyLocal}', '{surname} scores in {derby}']],
+  },
+  fr: {
+    youngest: [['{surname} entre dans l\'histoire', '{surname} enters history']],
+    hatTrick: [['Triplé de {surname}', '{surname} hat-trick']],
+    brace: [['Doublé de {surname}', '{surname} brace']],
+    winner: [['{surname} offre la victoire', '{surname} delivers the win']],
+    goal: [['{surname} marque', '{surname} scores']],
+    assist: [['Passe décisive de {surname}', '{surname} assist']],
+    motm: [['{surname} rayonne', '{surname} shines']],
+    poor: [['Soirée compliquée pour {surname}', 'A difficult evening for {surname}']],
+    lossScored: [['Le but de {surname} ne suffit pas', '{surname}\'s goal is not enough']],
+    red: [['Carton rouge pour {surname}', 'Red card for {surname}']],
+    debut: [['Premiers pas pour {surname}', 'First steps for {surname}']],
+    derbyGoal: [['{surname} marque dans {derbyLocal}', '{surname} scores in {derby}']],
+  },
+  it: {
+    youngest: [['{surname} nella storia', '{surname} in the history books']],
+    hatTrick: [['Tripletta di {surname}', '{surname} hat-trick']],
+    brace: [['Doppietta di {surname}', '{surname} brace']],
+    winner: [['{surname} decide la partita', '{surname} decides the game']],
+    goal: [['Gol di {surname}', 'Goal for {surname}']],
+    assist: [['Assist di {surname}', '{surname} assist']],
+    motm: [['{surname} incanta', '{surname} dazzles']],
+    poor: [['Serata no per {surname}', 'An off night for {surname}']],
+    lossScored: [['Non basta il gol di {surname}', '{surname}\'s goal is not enough']],
+    red: [['Rosso per {surname}', 'Red for {surname}']],
+    debut: [['Esordio per {surname}', 'Debut for {surname}']],
+    derbyGoal: [['{surname} segna nel {derbyLocal}', '{surname} scores in {derby}']],
+  },
+};
+
+const HL_EN = {
+  youngest: ['{surname} becomes youngest Champions League hat-trick scorer', 'Record-breaker {surname} hits hat-trick'],
+  hatTrick: ['{surname} hat-trick sends {club} past {opp}', '{surname} hits hat-trick against {opp}'],
+  brace: ['{surname} double gives {club} win over {opp}', '{surname} scores twice as {club} beat {opp}'],
+  braceDraw: ['{surname} scores twice but {club} held by {opp}'],
+  winner: ['{surname} winner lifts {club}', '{surname} strikes to settle it against {opp}'],
+  lateWinner: ['{surname} strikes late to beat {opp}'],
+  goalWin: ['{surname} on target as {club} beat {opp}'],
+  goalDraw: ['{surname} scores in {club} draw with {opp}'],
+  lossScored: ['{surname} goal not enough as {club} lose to {opp}'],
+  assist: ['{surname} creates as {club} beat {opp}', '{surname} sets up {club} win over {opp}'],
+  cleanSheet: ['{club} keep {opp} out with {surname} outstanding'],
+  poorLoss: ['{club} beaten by {opp} as {surname} struggles'],
+  red: ['{surname} sent off as {club} {resultVerb} {opp}'],
+  neutral: ['{club} {score} {opp}'],
+};
+
+// {elClub}: the club with its Spanish article ("el Dortmund", "la Juventus").
+const DR_HL = {
+  callup: [['La selección dominicana convoca a {name}', 'Dominican Republic call up {name}'], ['{name}, convocado por la selección dominicana', '{name} called up by the Dominican Republic']],
+  goalUcl: [['{Art} {name} marca en la Champions League', 'Dominican {name} scores in the Champions League'], ['Gol de {name} en la Champions con {elClub}', '{name} scores in the Champions League for {club}']],
+  hatTrick: [['¡Triplete! {Art} {name} brilla en Europa', 'Hat-trick! Dominican {name} shines in Europe'], ['Noche histórica: triplete de {name} con {elClub}', 'A historic night: {name} hat-trick for {club}']],
+  firstGoal: [['Primer gol de {name} con {elClub}', '{name}\'s first goal for {club}'], ['{Art} {name} estrena su cuenta goleadora con {elClub}', 'Dominican {name} opens his account for {club}']],
+  goal: [['Gol de {name} con {elClub}', '{name} scores for {club}'], ['{Art} {name} marca con {elClub}', 'Dominican {name} scores for {club}']],
+  goalAgain: [['{Art} {name} vuelve a marcar con {elClub}', 'Dominican {name} scores again for {club}'], ['Otro gol de {name} con {elClub}', 'Another goal for {name} with {club}']],
+  debut: [['{name}, {art} que debuta con {elClub}', '{name}, the Dominican making a debut for {club}'], ['Debut de {name} con {elClub}', '{name} makes debut for {club}']],
+  assist: [['Asistencia de {name} con {elClub}', '{name} assist for {club}'], ['{name} da una asistencia con {elClub}', '{name} provides an assist for {club}']],
+  motm: [['{name}, figura del partido', '{name}, star of the match'], ['{name} brilla con {elClub}', '{name} shines for {club}']],
+  general: [['{name} suma minutos con {elClub}', '{name} adds minutes for {club}'], ['{Art} {name} juega con {elClub}', 'Dominican {name} plays for {club}']],
+  intlGoal: [['¡Gol de {name} con la selección!', 'Goal for {name} with the national team!'], ['{name} marca con la selección dominicana', '{name} scores for the Dominican Republic']],
+  intlHatTrick: [['¡Triplete de {name} con la selección!', 'Hat-trick for {name} with the national team!']],
+  intlAssist: [['Asistencia de {name} con la selección', '{name} assist for the national team']],
+  intlGeneral: [['{name} juega con la selección dominicana', '{name} plays for the Dominican Republic']],
+};
+// Feminine club names in Spanish; every other club takes "el".
+const ES_FEMININE = new Set(['juventus', 'roma', 'lazio', 'fiorentina', 'real-sociedad']);
+export const esClub = (club) => `${ES_FEMININE.has(club.id) ? 'la' : 'el'} ${club.short}`;
+// Rivalry names in each paper's language (only the ones in the derby list).
+const DERBY_LOCAL = {
+  es: { 'El Clasico': 'el Clásico', 'the Madrid derby': 'el derbi madrileño' },
+  de: { 'Der Klassiker': 'Klassiker' },
+  it: { 'the Milan derby': 'derby di Milano', "the Derby d'Italia": "Derby d'Italia" },
+  fr: { 'Le Classique': 'le Classique' },
+};
+
+// The headline a paper would run, from what was logged; null when there is no story.
+function headlineKey(m, stories, lang = null) {
+  const g = m.goals.length;
+  const res = result(m);
+  const derby = stories.find((s) => s.type === 'derby');
+  if (stories.some((s) => s.type === 'record-age' && s.facts.youngest)) return 'youngest';
+  if (m.red) return 'red';
+  if (g >= 3) return 'hatTrick';
+  if (g === 2) return res === 'L' ? 'lossScored' : 'brace';
+  if (g === 1) {
+    if (res === 'L') return 'lossScored';
+    if (winnerGoal(m)) return 'winner';
+    if (derby && lang && DERBY_LOCAL[lang]?.[derby.facts.name]) return 'derbyGoal';
+    return 'goal';
+  }
+  if (m.assists.length) return 'assist';
+  if (m.motm) return 'motm';
+  if ((m.rating ?? 6.5) < 6.3) return 'poor';
+  return null;
+}
+
+function localVars(v, stories, lang) {
+  const derby = stories.find((s) => s.type === 'derby');
+  return derby ? { ...v, derby: derby.facts.name, derbyLocal: DERBY_LOCAL[lang]?.[derby.facts.name] || derby.facts.name } : v;
+}
+
+function enHeadline(m, stories, v, rng) {
+  const g = m.goals.length;
+  const res = result(m);
+  const win = winnerGoal(m);
+  let key = 'neutral';
+  if (stories.some((s) => s.type === 'record-age' && s.facts.youngest)) key = 'youngest';
+  else if (m.red) key = 'red';
+  else if (g >= 3) key = 'hatTrick';
+  else if (g === 2) key = res === 'W' ? 'brace' : res === 'D' ? 'braceDraw' : 'lossScored';
+  else if (g === 1) key = res === 'L' ? 'lossScored' : res === 'D' ? 'goalDraw' : win ? (win.min >= 80 ? 'lateWinner' : 'winner') : 'goalWin';
+  else if (m.assists.length && res === 'W') key = 'assist';
+  else if (isCleanSheet(m) && ['gk', 'def'].includes(roleGroup(m.position)) && res !== 'L') key = 'cleanSheet';
+  else if (res === 'L' && (m.rating ?? 6.5) < 6.2) key = 'poorLoss';
+  const resultVerb = res === 'W' ? 'beat' : res === 'D' ? 'draw with' : 'lose to';
+  return fill(rng.pick(HL_EN[key]), { ...v, resultVerb });
+}
+
+function article(base) {
+  return { labels: [SIM], note: SIM_ARTICLE_NOTE, ...base };
+}
+
+function quoteLine(iv, v) {
+  if (!iv) return null;
+  if (iv.status === 'walked') return `${v.surname} walked through the mixed zone without stopping.`;
+  if (!iv.quotes.length) return null;
+  const q = iv.quotes[0];
+  const where = iv.kind === 'mixed' ? 'reporters afterwards' : `${iv.outletName}`;
+  return `"${q}" ${v.surname} told ${where}.`;
+}
+
+function goalsParagraph(m, v) {
+  if (!m.goals.length) return null;
+  const sorted = m.goals.slice().sort((a, b) => (a.min ?? 999) - (b.min ?? 999));
+  const one = (g) => `${typePhrase(g.type)}${g.min != null ? ` on ${g.min} minutes` : ''}${g.assist ? `, set up by ${g.assist}` : ''}`;
+  if (sorted.length === 1) return `${v.His} goal was ${one(sorted[0])}.`;
+  const ords = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+  const parts = sorted.map((g, i) => (i === 0 ? `${v.His} first was ${one(g)}` : `${i === sorted.length - 1 ? 'and the ' : 'the '}${ords[i] || ordinal(i + 1)} ${one(g)}`));
+  return `${parts.join('; ')}.`;
+}
+
+function storyParagraph(stories, v) {
+  const s = stories[0];
+  if (!s) return null;
+  switch (s.type) {
+    case 'record-age': return v.recordLine;
+    case 'first-goal': return `It was ${v.surname}'s first senior goal for the club.`;
+    case 'first-ucl-goal': return `It was ${v.his} first goal in the Champions League.`;
+    case 'drought': return `It extends ${v.his} run without a goal to ${s.facts.matches} games.`;
+    case 'hot-streak': return `${v.surname} has now been involved in a goal in ${s.facts.matches} games in a row.`;
+    case 'new-club': return `It was only ${v.his} ${ordinal(s.facts.games)} game since joining ${v.club}.`;
+    case 'transfer-saga': return `It came amid reports that ${v.transferLine}.`;
+    case 'big-game': return `Against one of the strongest sides ${v.club} will face, it was the kind of performance that changes how a player is talked about.`;
+    case 'breakout': return `At ${v.ageYears}, ${v.surname} has become one of the stories of the season.`;
+    case 'derby': return `In ${s.facts.name}, of all games.`;
+    default: return null;
+  }
+}
+
+function reportBody(m, v, stories, iv) {
+  const res = result(m);
+  const lede = m.goals.length || m.assists.length || m.motm
+    ? `${v.name} ${m.goals.length ? 'scored ' + v.goalsWord : 'produced ' + v.perfLine} as ${v.club} ${v.resultPhrase} against ${v.opp} in ${v.comp}.`
+    : res === 'L'
+      ? `${v.club} lost ${v.score} to ${v.opp} in ${v.comp}; ${v.surname} played ${v.minutes} minutes.`
+      : `${v.club} ${v.resultPhrase} against ${v.opp} in ${v.comp}, with ${v.surname} playing ${v.minutes} minutes.`;
+  return [lede, goalsParagraph(m, v), storyParagraph(stories, v), quoteLine(iv, v)].filter(Boolean);
+}
+
+// ---------- ratings ----------
+export function kickerGrade(r) {
+  const steps = [[9.3, 1.0], [8.8, 1.5], [8.3, 2.0], [7.8, 2.5], [7.3, 3.0], [6.8, 3.5], [6.3, 4.0], [5.8, 4.5], [5.3, 5.0], [4.8, 5.5]];
+  for (const [min, g] of steps) if (r >= min) return g;
+  return 6.0;
+}
+export function gazzettaVote(r) {
+  return clamp(Math.round((6 + (r - 6) * 0.55) * 2) / 2, 4, 9);
+}
+const GAZ_LINES = [
+  [8, 'Imprendibile.', 'Unstoppable.'],
+  [7, 'Sempre nel vivo del gioco.', 'Always in the thick of it.'],
+  [6.5, 'Si accende a tratti, e quando si accende fa male.', 'Lights up in spells, and when it does it hurts.'],
+  [6, 'Fa il suo, senza acuti.', 'Does the job, no more.'],
+  [5.5, 'Poco incisivo.', 'Not incisive enough.'],
+  [0, 'Serata da dimenticare.', 'A night to forget.'],
+];
+const KICKER_LINES = [
+  [2.0, 'Überragend, an fast allen Toren beteiligt.', 'Outstanding, involved in almost everything.'],
+  [3.0, 'Gute Leistung mit wichtigen Szenen.', 'A good performance with important moments.'],
+  [4.0, 'Durchschnittlich, kaum Akzente.', 'Average, few telling contributions.'],
+  [6.1, 'Schwach, fand nicht ins Spiel.', 'Poor, never got into the game.'],
+];
+const NEUTRAL_LINES = [
+  [8.5, 'Decisive and unplayable for long spells.'],
+  [7.5, 'Influential, a real threat throughout.'],
+  [6.8, 'Solid. Did the job.'],
+  [6.0, 'Quiet. Drifted in and out.'],
+  [0, 'Struggled from start to finish.'],
+];
+
+function ratingCard(scale, m, v) {
+  const r = m.rating ?? (6.4 + 0.8 * m.goals.length + 0.4 * m.assists.length);
+  if (scale === 'kicker') {
+    const g = kickerGrade(r);
+    const line = KICKER_LINES.find(([max]) => g <= max);
+    return { scale: 'kicker', value: g.toFixed(1), display: `Note ${g.toFixed(1).replace('.', ',')}`, text: line[1], textEn: line[2], explain: 'German school grades: 1 is the best, 6 the worst.' };
+  }
+  if (scale === 'gazzetta') {
+    const vote = gazzettaVote(r);
+    const line = GAZ_LINES.find(([min]) => vote >= min);
+    return { scale: 'gazzetta', value: vote, display: `${String(vote).replace('.', ',')}`, text: `${v.surname} ${vote}. ${line[1]}`, textEn: line[2], explain: 'Pagelle: marks out of 10 in half steps; 6 is a pass.' };
+  }
+  const val = Math.round(clamp(r, 1, 10) * 2) / 2;
+  const line = NEUTRAL_LINES.find(([min]) => r >= min);
+  return { scale: 'neutral', value: val, display: `${val}/10`, text: line[1], explain: 'Neutral out-of-10 card. The real rating scales of the outlets for this league were not verified, so no outlet is named.' };
+}
+
+// ---------- match articles ----------
+export function matchArticles(ctx) {
+  const { state, m, eco, vars: v, stories, rng, interviews, club, fsAfter, recentColumns } = ctx;
+  const out = [];
+  if (!m.played) return out;
+  const ci = compInfo(m);
+  const stage = stageOf(fsAfter.fame).id;
+  const lg = eco.league;
+  const intl = ci.isIntl;
+  const notable = m.goals.length > 0 || m.assists.length > 0 || m.motm || (m.rating ?? 6.6) >= 7.8 || (m.rating ?? 6.6) <= 6 || m.red || stories.some((s) => s.intensity >= 0.8)
+    || (!intl && club.tier === 'giant' && stage >= 3) || (ci.isUCL && stage >= 3);
+  const iv = interviews.find((i) => i.kind === 'superflash' && i.quotes.length) || interviews.find((i) => i.kind === 'flash' && i.quotes.length) || interviews.find((i) => i.kind === 'mixed' && (i.quotes.length || i.status === 'walked'));
+  const has = (o) => eco.outlets.includes(o);
+  const regClub = REG.clubs.get(club.id);
+  // A debut headline only makes sense for a player who starts the career young.
+  const firstApp = ctx.appsBefore === 0 && ['academy', 'young'].includes(state.player.startStatus);
+  let n = 0;
+
+  // English-language reports for English clubs and international stars
+  if (!intl && lg.id === 'pl' && (notable || stage >= 2) && has('bbc-sport')) {
+    let byline = null;
+    if (regClub?.reporters.includes('simon-stone') && canAppear('simon-stone', 'byline')) byline = 'simon-stone';
+    else if ((ci.isUCL || stage >= 4 || stories.some((s) => s.type === 'derby')) && canAppear('phil-mcnulty', 'byline')) byline = 'phil-mcnulty';
+    out.push(article({
+      id: `${ctx.bundleId}:bbc`, kind: 'report', outlet: 'bbc-sport', outletName: 'BBC Sport', lang: 'en', byline,
+      bylineLabel: byline ? null : 'BBC Sport',
+      headline: enHeadline(m, stories, v, rng), body: reportBody(m, v, stories, iv), phase: 'after', at: 25, rel: 'ft',
+    }));
+    n++;
+  }
+  if (!intl && regClub && notable && stage >= 2) {
+    const ath = regClub.reporters.find((p) => person(p)?.roles.some((r) => r.org === 'the-athletic') && canAppear(p, 'byline'));
+    if (ath && has('the-athletic')) {
+      out.push(article({
+        id: `${ctx.bundleId}:athletic`, kind: 'analysis', outlet: 'the-athletic', outletName: 'The Athletic', lang: 'en', byline: ath,
+        headline: fill(rng.pick([
+          'How {surname} became {club}\'s most dangerous player',
+          'What {club} have found in {surname}',
+          '{surname} against {opp}: the details behind the numbers',
+        ]), v),
+        body: analysisBody(m, v, stories, ctx),
+        phase: 'next', at: 720, rel: 'ft',
+      }));
+      n++;
+    }
+  }
+
+  // Spanish front pages
+  if ((!intl && lg.id === 'laliga') || (eco.nation.id === 'ES' && (intl || stage >= 3))) {
+    const papers = club.id === 'barcelona' ? ['mundo-deportivo', 'sport-es'] : ['marca', 'as'];
+    const key = headlineKey(m, stories, 'es') || (firstApp ? 'debut' : null);
+    if (key && (notable || firstApp) && (stage >= 2 || club.tier === 'giant')) {
+      const lv = localVars(v, stories, 'es');
+      const heads = rng.sample(HL.es[key], 2);
+      papers.filter(has).slice(0, stage >= 3 ? 2 : 1).forEach((p, i) => {
+        if (!heads[i]) return; // two papers never share a headline
+        const [h, en] = heads[i];
+        out.push(article({
+          id: `${ctx.bundleId}:${p}`, kind: 'frontpage', outlet: p, outletName: outlet(p).name, lang: 'es', byline: null,
+          headline: fill(h, lv), headlineEn: fill(en, lv), body: [frontStandfirst(m, v)], phase: 'next', at: 600, rel: 'ft',
+        }));
+        n++;
+      });
+    }
+  }
+  if (!intl && lg.id === 'laliga' && stage >= 3 && notable && canAppear('sid-lowe', 'byline') && rng.chance(0.35) && !recentColumns.has('sid-lowe')) {
+    out.push(article({
+      id: `${ctx.bundleId}:lowe`, kind: 'feature', outlet: 'the-guardian', outletName: 'The Guardian', lang: 'en', byline: 'sid-lowe',
+      headline: fill('{surname}, {ageYears}, from {nationThe}: how a newcomer became a talking point in Spain', v),
+      body: featureBody(m, v, stories), phase: 'next', at: 1440, rel: 'ft',
+    }));
+    recentColumns.add('sid-lowe');
+    n++;
+  }
+
+  // Germany: kicker grades every Bundesliga player; BILD headlines for the big clubs
+  if (lg.id === 'bundesliga' && m.comp === 'league' && m.rating != null && has('kicker')) {
+    const key = headlineKey(m, stories, 'de');
+    const [h, en] = key ? rng.pick(HL.de[key]) : ['{fixtureDe}', '{fixture}'];
+    const lv = localVars(v, stories, 'de');
+    out.push(article({
+      id: `${ctx.bundleId}:kicker`, kind: 'ratings', outlet: 'kicker', outletName: 'kicker', lang: 'de', byline: null,
+      headline: fill(h, lv), headlineEn: fill(en, lv), body: [], rating: ratingCard('kicker', m, v), phase: 'next', at: 540, rel: 'ft',
+    }));
+    n++;
+  }
+  // BILD: the big nights and the bad ones, not every game
+  const bildKey = headlineKey(m, stories, 'de');
+  const bildStory = ['youngest', 'hatTrick', 'brace', 'red'].includes(bildKey) || (stage >= 3 && ['winner', 'poor', 'derbyGoal', 'motm'].includes(bildKey));
+  if (!intl && lg.id === 'bundesliga' && bildKey && bildStory && has('bild') && stage >= 2) {
+    const key = bildKey;
+    const [h, en] = rng.pick(HL.de[key]);
+    out.push(article({
+      id: `${ctx.bundleId}:bild`, kind: 'frontpage', outlet: 'bild', outletName: 'BILD', lang: 'de', byline: null,
+      headline: fill(h, localVars(v, stories, 'de')).toUpperCase(), headlineEn: fill(en, localVars(v, stories, 'de')), body: [frontStandfirst(m, v)], phase: 'next', at: 600, rel: 'ft',
+    }));
+    n++;
+  }
+
+  // Italy: Gazzetta pagelle
+  if (!intl && lg.id === 'seriea' && m.rating != null && has('gazzetta')) {
+    const key = headlineKey(m, stories, 'it');
+    const [h, en] = key ? rng.pick(HL.it[key]) : ['{fixtureIt}', '{fixture}'];
+    const lv = localVars(v, stories, 'it');
+    out.push(article({
+      id: `${ctx.bundleId}:gazzetta`, kind: 'ratings', outlet: 'gazzetta', outletName: 'La Gazzetta dello Sport', lang: 'it', byline: null,
+      headline: fill(h, lv), headlineEn: fill(en, lv), body: [], rating: ratingCard('gazzetta', m, v), phase: 'next', at: 600, rel: 'ft',
+    }));
+    n++;
+  }
+
+  // France
+  const frKey = headlineKey(m, stories, 'fr');
+  if (((!intl && lg.id === 'ligue1') || (eco.nation.id === 'FR' && (intl || stage >= 3))) && notable && frKey && has('lequipe')) {
+    const key = frKey;
+    const [h, en] = rng.pick(HL.fr[key]);
+    const byline = club.id === 'psg' && canAppear('loic-tanzi', 'byline') ? 'loic-tanzi' : null;
+    out.push(article({
+      id: `${ctx.bundleId}:lequipe`, kind: 'frontpage', outlet: 'lequipe', outletName: "L'Equipe", lang: 'fr', byline,
+      headline: fill(h, localVars(v, stories, 'fr')), headlineEn: fill(en, localVars(v, stories, 'fr')), body: [frontStandfirst(m, v)], phase: 'next', at: 600, rel: 'ft',
+    }));
+    n++;
+  }
+
+  // The player's own country, when its media follow the career
+  if (eco.nation.id === 'DO' && eco.outlets.some((o) => eco.nation.outlets.includes(o))) {
+    const g = m.goals.length;
+    let key;
+    if (intl) key = g >= 3 ? 'intlHatTrick' : g ? 'intlGoal' : m.assists.length ? 'intlAssist' : 'intlGeneral';
+    else {
+      const firstForClub = g > 0 && !ctx.clubGoalsBefore;
+      key = g >= 3 ? 'hatTrick' : g && ci.isUCL ? 'goalUcl' : firstForClub ? 'firstGoal' : g ? (ctx.clubGoalsBefore ? rng.pick(['goal', 'goalAgain']) : 'goal')
+        : firstApp ? 'debut' : m.assists.length ? 'assist' : m.motm ? 'motm' : (stage <= 2 && rng.chance(0.3) ? 'general' : null);
+    }
+    if (key) {
+      const outs = rng.sample(eco.nation.outlets.filter(has), key === 'general' || key === 'intlGeneral' ? 1 : 2);
+      const art = state.player.pronoun === 'she' ? 'la dominicana' : 'el dominicano';
+      const heads = rng.sample(DR_HL[key], outs.length);
+      const vv = { ...v, art, Art: cap(art), elClub: esClub(club) };
+      outs.forEach((o, i) => {
+        if (!heads[i]) return; // never two outlets with the same headline
+        const [h, en] = heads[i];
+        out.push(article({
+          id: `${ctx.bundleId}:${o}`, kind: 'national', outlet: o, outletName: outlet(o).name, lang: 'es', byline: null,
+          headline: fill(h, vv), headlineEn: fill(en, vv),
+          body: [`${frontStandfirst(m, v)} Few Dominican players reach this level, so every game is followed at home.`],
+          phase: 'next', at: 480 + i * 45, rel: 'ft',
+        }));
+        n++;
+      });
+    }
+  }
+
+  // Ratings card for leagues without a verified scale
+  if (m.rating != null && ['pl', 'laliga', 'ligue1', 'efl-champ', 'other'].includes(lg.id) && (notable || stage >= 2)) {
+    out.push(article({
+      id: `${ctx.bundleId}:rating`, kind: 'ratings', outlet: null, outletName: 'Player rating', lang: 'en', byline: null,
+      headline: `${v.surname} v ${v.opp}`, body: [], rating: ratingCard('neutral', m, v), phase: 'next', at: 60, rel: 'ft',
+    }));
+  }
+
+  // Tactics column: occasional, for big nights of a breakout-or-bigger player
+  if ((ci.isUCL || (!intl && lg.id === 'pl')) && stage >= 3 && notable && m.goals.length && canAppear('jonathan-wilson', 'byline') && !recentColumns.has('jonathan-wilson') && rng.chance(0.3)) {
+    out.push(article({
+      id: `${ctx.bundleId}:wilson`, kind: 'column', outlet: 'the-guardian', outletName: 'The Guardian', lang: 'en', byline: 'jonathan-wilson',
+      headline: fill(rng.pick(['{surname} and the value of the run nobody tracks', 'What {surname}\'s movement tells us about {club}']), v),
+      body: columnBody(m, v), phase: 'next', at: 1440, rel: 'ft',
+    }));
+    recentColumns.add('jonathan-wilson');
+  }
+  return out;
+}
+
+function frontStandfirst(m, v) {
+  const res = result(m);
+  if (m.goals.length) return `${v.name} scored ${v.goalsWord} as ${v.club} ${v.resultPhrase} against ${v.opp}.`;
+  if (m.assists.length) return `${v.name} set up ${m.assists.length === 1 ? 'a goal' : `${m.assists.length} goals`} as ${v.club} ${v.resultPhrase} against ${v.opp}.`;
+  if (res === 'L') return `${v.club} lost ${v.score} to ${v.opp}; ${v.surname} could not change it.`;
+  return `${v.club} ${v.resultPhrase} against ${v.opp}; ${v.surname} played ${v.minutes} minutes.`;
+}
+
+function analysisBody(m, v, stories, ctx) {
+  const paras = [];
+  paras.push(`${v.surname}'s numbers against ${v.opp}: ${v.statLine}. This season: ${v.seasonLine}.`);
+  if (m.goals.length) paras.push(`The goals came from ${v.typesLine}, which says something about the range of ways ${v.he} can score.`);
+  const s = stories.find((x) => ['big-game', 'breakout', 'elite-young', 'overhyped', 'record-age'].includes(x.type));
+  if (s?.type === 'overhyped') paras.push(`The noise has grown faster than the body of work. That is not a criticism of ${v.him}; it is how this level works.`);
+  else if (s) paras.push(`It is the kind of night that changes how a player is talked about, inside the club and outside it.`);
+  if (ctx.ucltDebate) paras.push(`It also reignited the argument on CBS's UCL Today (simulated), where the panel split over how good ${v.he} already ${v.is}.`);
+  paras.push(`The next test: doing it again when opponents plan for ${v.him}.`);
+  return paras;
+}
+
+function featureBody(m, v, stories) {
+  return [
+    `A year ago few people outside ${v.club} would have recognised ${v.name}. Now ${v.hes} a regular topic on the late-night shows.`,
+    `${v.He} ${v.is} ${v.ageYears}, from ${v.nationThe}, and plays as a ${v.position}. This season: ${v.seasonLine}.`,
+    `Spain's football media can lift a young player quickly and drop them just as fast. How ${v.he} handles the next few months will say a lot.`,
+  ];
+}
+
+function columnBody(m, v) {
+  const g = m.goals.find((x) => !['penalty', 'free-kick'].includes(x.type)) || m.goals[0];
+  const when = g.min != null ? `, ${minuteText(g.min)}` : '';
+  const first = `There is a goal in ${v.surname}'s night against ${v.opp} that tells you more than the finish: ${typePhrase(g.type)}${when}.`;
+  if (['penalty', 'free-kick'].includes(g.type)) {
+    return [
+      first,
+      `Set pieces are rehearsed, but the nerve is not. ${v.surname} took responsibility in a moment when plenty of players look at the floor.`,
+      `The open-play side of ${v.his} game is still being written. That is where the next few months will be judged.`,
+    ];
+  }
+  if (['long-range', 'solo', 'volley', 'bicycle', 'chip'].includes(g.type)) {
+    return [
+      first,
+      `Goals like that are usually filed under individual brilliance, and some of it is. But the space ${v.surname} found came from the shape around ${v.him}: a runner pulling a defender away, a midfielder dragging the block wide.`,
+      `${v.club} will want more of those situations, not more of those finishes. The first is a plan; the second cannot be coached.`,
+    ];
+  }
+  return [
+    first,
+    `The defender's problem was not pace or strength but timing. ${v.surname} arrived late, which meant there was nothing to track until it was too late to track it.`,
+    `${v.club} have built more of their attack around that kind of movement this season. Whether it survives opponents who have studied it is the question for the next few months.`,
+  ];
+}
+
+// ---------- event articles ----------
+export function eventArticles(ctx) {
+  const { state, e, eco, vars: v, rng } = ctx;
+  const out = [];
+  const reporterFor = (clubObj) => {
+    if (!clubObj) return null;
+    const reg = REG.clubs.get(clubObj.id);
+    const pool = [];
+    if (reg) reg.reporters.forEach((p) => pool.push(p));
+    if (clubObj.league === 'pl') pool.push('david-ornstein', 'sami-mokbel');
+    if (clubObj.league === 'bundesliga') pool.push('christian-falk');
+    if (clubObj.league === 'seriea') pool.push('gianluca-di-marzio');
+    if (clubObj.league === 'ligue1') pool.push('loic-tanzi');
+    pool.push('fabrizio-romano');
+    const ok = pool.filter((p) => canAppear(p, 'byline'));
+    return ok.length ? rng.pick(ok) : null;
+  };
+  const orgOf = (p) => (p ? person(p).roles[0].org : null);
+
+  if (e.type === 'bid' && e.status !== 'interest') {
+    const who = reporterFor(e.club);
+    const verb = { bid: 'have made a bid for', rejected: 'have had a bid rejected for', accepted: 'have had a bid accepted for' }[e.status];
+    out.push(article({
+      id: `${ctx.bundleId}:report`, kind: 'transfer', outlet: orgOf(who), outletName: who ? outlet(orgOf(who)).name : 'Report', lang: 'en', byline: who,
+      headline: `${e.club.short} ${verb} ${v.surname}`,
+      body: [
+        `${e.club.name} ${verb} ${v.club}'s ${v.name}${e.fee ? `, worth ${e.fee}` : ''}.`,
+        `${v.surname}, ${v.ageYears}, has ${v.seasonLine.replace(' this season', '')} this season.`,
+        'This report covers only what you logged in your career; it is not real transfer news.',
+      ],
+      phase: 'event', at: 0,
+    }));
+  }
+  if (e.type === 'transfer') {
+    const who = reporterFor(e.to);
+    out.push(article({
+      id: `${ctx.bundleId}:report`, kind: 'transfer', outlet: orgOf(who), outletName: who ? outlet(orgOf(who)).name : 'Report', lang: 'en', byline: who,
+      headline: e.loan ? `${v.surname} joins ${e.to.short} on loan` : `${v.surname} completes move to ${e.to.short}`,
+      body: [
+        `${v.name} has ${e.loan ? 'joined' : 'signed for'} ${e.to.name}${e.loan ? ' on loan' : ''}${e.fee ? ` for ${e.fee}` : ''}, leaving ${ctx.fromClub.short}.`,
+        `${v.He} arrives with ${v.seasonLine.replace(' this season', '')} this season.`,
+        'This report covers only what you logged in your career; it is not real transfer news.',
+      ],
+      phase: 'event', at: 0,
+    }));
+    const lgNew = REG.leagues.get(e.to.league);
+    if (lgNew?.id === 'laliga') {
+      const papers = e.to.id === 'barcelona' ? ['mundo-deportivo', 'sport-es'] : ['marca', 'as'];
+      out.push(article({
+        id: `${ctx.bundleId}:es`, kind: 'frontpage', outlet: papers[0], outletName: outlet(papers[0]).name, lang: 'es', byline: null,
+        headline: `${v.surname}, nuevo jugador del ${e.to.short}`, headlineEn: `${v.surname}, ${e.to.short}'s new player`,
+        body: [`${v.name} signs for ${e.to.name}.`], phase: 'event', at: 0,
+      }));
+    }
+  }
+  if (e.type === 'callup' && eco.nation.id === 'DO') {
+    const [h, en] = DR_HL.callup[0];
+    const o = rng.pick(eco.nation.outlets);
+    out.push(article({
+      id: `${ctx.bundleId}:dr`, kind: 'national', outlet: o, outletName: outlet(o).name, lang: 'es', byline: null,
+      headline: fill(h, v), headlineEn: fill(en, v),
+      body: [`${v.name}, who plays for ${v.club}, is in the squad${e.competition ? ` for ${e.competition}` : ''}.`],
+      phase: 'event', at: 0,
+    }));
+  }
+  if (e.type === 'award') {
+    out.push(article({
+      id: `${ctx.bundleId}:award`, kind: 'report', outlet: null, outletName: 'Club news', lang: 'en', byline: null,
+      headline: `${v.surname} wins ${e.name}`, body: [`${v.name} has been named ${e.name}.`], phase: 'event', at: 0,
+    }));
+  }
+  return out;
+}

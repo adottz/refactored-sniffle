@@ -1,0 +1,428 @@
+{
+ "verified": "2026-12-10",
+ "reliabilityCategories": {
+  "official": "Official statement from a club, league, federation or UEFA. Confirms facts; also a partisan voice for its own club.",
+  "staff_reporter": "Staff reporter at an established news organisation with editorial checks. Reports are attributed and corrected when wrong.",
+  "specialist_transfer": "Specialist transfer reporter. Widely cited; individual track records are debated by fans, so reports are framed as 'reported', not confirmed, until official.",
+  "presenter": "Presenter or commentator. Frames and hosts; does not report news of their own.",
+  "opinion": "Pundit, columnist or debate show. Opinion, not reporting.",
+  "aggregator": "Relays other outlets' reports. Never a source by itself.",
+  "fan_media": "Fan channel or account. Partisan; entertainment and emotion first.",
+  "rumour": "Unsourced 'in the know' account. Unverified by definition."
+ },
+ "outlets": [
+  {
+   "id": "cbs-sports",
+   "name": "CBS Sports",
+   "type": "broadcaster",
+   "country": "US",
+   "language": "en",
+   "reliability": "staff_reporter",
+   "notes": "US Champions League rights holder; UCL Today studio show (IMG Studios, London), The Golazo Show, CBS Sports Golazo Network (free 24/7 soccer channel), streams on Paramount+.",
+   "sources": [
+    "pplus-ucltoday",
+    "wst-cbs-studio",
+    "cbs-golazo-network"
+   ]
+  },
+  {
+   "id": "paramount-plus",
+   "name": "Paramount+",
+   "type": "platform",
+   "country": "US",
+   "language": "en",
+   "reliability": "official",
+   "notes": "Streams every CBS Champions League match and UCL Today. Holds UK Champions League rights from 2027-28 to 2030-31.",
+   "sources": [
+    "pplus-ucltoday",
+    "888-tnt-2627"
+   ]
+  },
+  {
+   "id": "bbc-sport",
+   "name": "BBC Sport",
+   "type": "broadcaster",
+   "country": "GB",
+   "language": "en",
+   "reliability": "staff_reporter",
+   "notes": "Free-to-air highlights: Match of the Day, Match of the Day 2, MOTD: Champions League. Football Focus ended in 2026.",
+   "ratingScale": null,
+   "sources": [
+    "101gg-motd-2627",
+    "bn-motd-trio",
+    "goal-ff-cancelled",
+    "pl-uk-rights-2029"
+   ]
+  },
+  {
+   "id": "sky-sports",
+   "name": "Sky Sports",
+   "type": "broadcaster",
+   "country": "GB",
+   "language": "en",
+   "reliability": "staff_reporter",
+   "notes": "Live Premier League (at least 215 matches in 2026-27, first pick each week): Super Sunday, Monday Night Football; Sky Sports News.",
+   "sources": [
+    "sky-mnf-2627",
+    "sky-solhekol-chief",
+    "pl-uk-rights-2029",
+    "fs-pl-tv-2627"
+   ]
+  },
+  {
+   "id": "tnt-sports",
+   "name": "TNT Sports",
+   "type": "broadcaster",
+   "country": "GB",
+   "language": "en",
+   "reliability": "staff_reporter",
+   "notes": "Live Premier League package of 52 matches (Saturday 12:30 kick-offs and two full midweek rounds); UK Champions League rights holder to 2026-27 (via HBO Max), sharing with Prime Video.",
+   "sources": [
+    "888-tnt-2627",
+    "yahoo-ucl-tv-2627",
+    "advtv-tnt-2627",
+    "pl-uk-rights-2029",
+    "fs-pl-tv-2627"
+   ]
+  },
+  {
+   "id": "amazon-prime",
+   "name": "Prime Video",
+   "type": "broadcaster",
+   "country": "GB",
+   "language": "en",
+   "reliability": "staff_reporter",
+   "notes": "Top-pick Tuesday Champions League match in the UK and Ireland; also one match per matchday in Germany and one a week in Italy.",
+   "sources": [
+    "amazon-uk-ucl",
+    "yahoo-ucl-tv-2627"
+   ]
+  },
+  {
+   "id": "espn",
+   "name": "ESPN",
+   "type": "broadcaster",
+   "country": "US",
+   "language": "en",
+   "reliability": "staff_reporter",
+   "notes": "ESPN FC studio show and reporting team. Also listed by UEFA as a Champions League broadcaster in the Dominican Republic.",
+   "sources": [
+    "svg-espn-wc26",
+    "espn-press-wc26",
+    "uefa-where-to-watch"
+   ]
+  },
+  {
+   "id": "the-athletic",
+   "name": "The Athletic",
+   "type": "digital",
+   "country": "GB",
+   "language": "en",
+   "reliability": "staff_reporter",
+   "notes": "Club correspondents for major clubs; Tifo Football video arm.",
+   "sources": [
+    "yahoo-athletic-wc",
+    "digg-ballus"
+   ]
+  },
+  {
+   "id": "the-guardian",
+   "name": "The Guardian",
+   "type": "newspaper",
+   "country": "GB",
+   "language": "en",
+   "reliability": "staff_reporter",
+   "notes": "Football Weekly podcast; Sid Lowe on Spain; Jonathan Wilson on tactics.",
+   "sources": [
+    "fe-lowe",
+    "hachette-wilson"
+   ]
+  },
+  {
+   "id": "marca",
+   "name": "Marca",
+   "type": "newspaper",
+   "country": "ES",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "Madrid-based sports daily, the most-read paper in Spain. Rating scale not verified: simulated ratings use a neutral card.",
+   "sources": [
+    "local-spanish-press",
+    "wiki-marca"
+   ]
+  },
+  {
+   "id": "as",
+   "name": "AS",
+   "type": "newspaper",
+   "country": "ES",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "Madrid-based sports daily, second to Marca in circulation.",
+   "sources": [
+    "local-spanish-press",
+    "wiki-marca"
+   ]
+  },
+  {
+   "id": "mundo-deportivo",
+   "name": "Mundo Deportivo",
+   "type": "newspaper",
+   "country": "ES",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "Barcelona-based sports daily; described by The Local as Barca-leaning.",
+   "sources": [
+    "local-spanish-press"
+   ]
+  },
+  {
+   "id": "sport-es",
+   "name": "Sport",
+   "type": "newspaper",
+   "country": "ES",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "Barcelona-based sports daily; described by The Local as Barca-leaning.",
+   "sources": [
+    "local-spanish-press"
+   ]
+  },
+  {
+   "id": "mediaset-espana",
+   "name": "Mediaset Espana (Energy, Cuatro)",
+   "type": "broadcaster",
+   "country": "ES",
+   "language": "es",
+   "reliability": "opinion",
+   "notes": "Home of El Chiringuito from August 2026.",
+   "sources": [
+    "hola-pedrerol",
+    "eldiario-chiringuito"
+   ]
+  },
+  {
+   "id": "cadena-ser",
+   "name": "Cadena SER",
+   "type": "radio",
+   "country": "ES",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "El Larguero, late-night sports radio.",
+   "sources": [
+    "wiki-larguero",
+    "que-egm-2026"
+   ]
+  },
+  {
+   "id": "movistar-plus",
+   "name": "Movistar Plus+",
+   "type": "broadcaster",
+   "country": "ES",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "Main Champions League rights holder in Spain; also five LaLiga matches per round (DAZN has the other five; a free match per round on Teledeporte). No individual reporters verified.",
+   "sources": [
+    "yahoo-ucl-tv-2627",
+    "que-laliga-tv-2627",
+    "roams-laliga-2627"
+   ]
+  },
+  {
+   "id": "dazn-es",
+   "name": "DAZN (Spain)",
+   "type": "broadcaster",
+   "country": "ES",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "Five LaLiga matches per round in 2026-27; picks the free match shown on Teledeporte.",
+   "sources": [
+    "que-laliga-tv-2627",
+    "roams-laliga-2627"
+   ]
+  },
+  {
+   "id": "realmadrid-tv",
+   "name": "Realmadrid TV",
+   "type": "club-media",
+   "country": "ES",
+   "language": "es",
+   "reliability": "official",
+   "notes": "Real Madrid's own channel; the club's relationship with parts of the Spanish press is openly tense (2026 statement aimed at a COPE presenter).",
+   "sources": [
+    "eg-madrid-press"
+   ]
+  },
+  {
+   "id": "bild",
+   "name": "BILD",
+   "type": "newspaper",
+   "country": "DE",
+   "language": "de",
+   "reliability": "staff_reporter",
+   "notes": "Tabloid with a strong transfer desk (head of football Christian Falk).",
+   "sources": [
+    "moyens-falk"
+   ]
+  },
+  {
+   "id": "kicker",
+   "name": "kicker",
+   "type": "magazine",
+   "country": "DE",
+   "language": "de",
+   "reliability": "staff_reporter",
+   "notes": "Grades every Bundesliga player after each match on the German school scale (1 best, 6 worst) and publishes half-season rankings.",
+   "ratingScale": "kicker",
+   "sources": [
+    "bluewin-kicker"
+   ]
+  },
+  {
+   "id": "dazn-de",
+   "name": "DAZN (Germany)",
+   "type": "broadcaster",
+   "country": "DE",
+   "language": "de",
+   "reliability": "staff_reporter",
+   "notes": "Shares German Champions League rights with Prime Video; ZDF has the final and highlights.",
+   "sources": [
+    "yahoo-ucl-tv-2627"
+   ]
+  },
+  {
+   "id": "lequipe",
+   "name": "L'Equipe",
+   "type": "newspaper",
+   "country": "FR",
+   "language": "fr",
+   "reliability": "staff_reporter",
+   "notes": "French sports daily.",
+   "sources": [
+    "lndf-tanzi"
+   ]
+  },
+  {
+   "id": "canal-plus",
+   "name": "Canal+",
+   "type": "broadcaster",
+   "country": "FR",
+   "language": "fr",
+   "reliability": "staff_reporter",
+   "notes": "Champions League rights holder in France.",
+   "sources": [
+    "yahoo-ucl-tv-2627"
+   ]
+  },
+  {
+   "id": "sky-sport-italia",
+   "name": "Sky Sport Italia",
+   "type": "broadcaster",
+   "country": "IT",
+   "language": "it",
+   "reliability": "staff_reporter",
+   "notes": "Main Champions League broadcaster in Italy (with NOW; Prime Video one match a week). Calciomercato - L'Originale in the transfer windows.",
+   "sources": [
+    "yahoo-ucl-tv-2627",
+    "skyit-calciomercato"
+   ]
+  },
+  {
+   "id": "gazzetta",
+   "name": "La Gazzetta dello Sport",
+   "type": "newspaper",
+   "country": "IT",
+   "language": "it",
+   "reliability": "staff_reporter",
+   "notes": "Italian sports daily; post-match pagelle (ratings out of 10 with half marks and a written line per player).",
+   "ratingScale": "gazzetta",
+   "sources": [
+    "sosfanta-gazzetta"
+   ]
+  },
+  {
+   "id": "listin-diario",
+   "name": "Listin Diario",
+   "type": "newspaper",
+   "country": "DO",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "Dominican daily; El Deporte section covers the national football team.",
+   "sources": [
+    "listin-wc-coverage"
+   ]
+  },
+  {
+   "id": "el-dia-do",
+   "name": "El Dia",
+   "type": "newspaper",
+   "country": "DO",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "Dominican daily; covered Mariano Diaz's national-team return and withdrawal.",
+   "sources": [
+    "eldia-mariano-out"
+   ]
+  },
+  {
+   "id": "el-nuevo-diario",
+   "name": "El Nuevo Diario",
+   "type": "newspaper",
+   "country": "DO",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "Dominican daily; national-team coverage.",
+   "sources": [
+    "end-mariano-return"
+   ]
+  },
+  {
+   "id": "acento",
+   "name": "Acento",
+   "type": "digital",
+   "country": "DO",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "Dominican digital outlet; national-team match reports.",
+   "sources": [
+    "acento-pr-win"
+   ]
+  },
+  {
+   "id": "cdn-deportes",
+   "name": "CDN Deportes",
+   "type": "broadcaster",
+   "country": "DO",
+   "language": "es",
+   "reliability": "staff_reporter",
+   "notes": "Dominican sports channel; carried the 2026 World Cup in the DR with Pio Deportes.",
+   "sources": [
+    "cdn-wc-coverage",
+    "listin-wc-coverage"
+   ]
+  },
+  {
+   "id": "uefa",
+   "name": "UEFA",
+   "type": "official",
+   "country": "CH",
+   "language": "en",
+   "reliability": "official",
+   "notes": "Organiser; Player of the Match chosen by its Technical Observer panel at each game.",
+   "sources": [
+    "uefa-tog",
+    "uefa-ucl-regs-2627"
+   ]
+  },
+  {
+   "id": "independent",
+   "name": "Independent journalist",
+   "type": "independent",
+   "country": "",
+   "language": "en",
+   "reliability": "specialist_transfer",
+   "notes": "Not tied to one outlet.",
+   "sources": []
+  }
+ ]
+}

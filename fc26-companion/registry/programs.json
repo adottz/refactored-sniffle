@@ -1,0 +1,456 @@
+{
+ "verified": "2026-12-10",
+ "programs": [
+  {
+   "id": "ucl-today",
+   "name": "UEFA Champions League Today (UCL Today)",
+   "network": "cbs-sports",
+   "status": "current",
+   "platforms": [
+    "Paramount+",
+    "CBS Sports Network",
+    "CBS Sports Golazo Network"
+   ],
+   "format": "Live studio show with pre-match, half-time and post-match coverage on Champions League nights, from IMG Studios in London; travels to the final (Wembley 2024, Budapest 2026). In its sixth year in 2025-26.",
+   "host": [
+    "kate-scott"
+   ],
+   "regulars": [
+    "thierry-henry",
+    "jamie-carragher",
+    "micah-richards"
+   ],
+   "occasional": [
+    "peter-schmeichel"
+   ],
+   "reporters": [
+    "nico-cantor"
+   ],
+   "competitions": [
+    "ucl"
+   ],
+   "audience": "US (English)",
+   "sources": [
+    "pplus-ucltoday",
+    "wst-cbs-studio",
+    "svg-2026-ucltoday",
+    "svg-2024-wembley",
+    "sb-schmeichel-anfield",
+    "icdb-ucltoday-jan26"
+   ]
+  },
+  {
+   "id": "golazo-show",
+   "name": "The Golazo Show",
+   "network": "cbs-sports",
+   "status": "current",
+   "platforms": [
+    "Paramount+",
+    "CBS Sports Network"
+   ],
+   "format": "Live whip-around studio show that cuts between simultaneous Champions League, Europa League and Conference League matches so viewers see every goal.",
+   "host": [
+    "nico-cantor"
+   ],
+   "regulars": [],
+   "occasional": [],
+   "reporters": [],
+   "competitions": [
+    "ucl",
+    "uel",
+    "uecl"
+   ],
+   "audience": "US (English)",
+   "sources": [
+    "ppe-cantor",
+    "rg-cantor"
+   ]
+  },
+  {
+   "id": "morning-footy",
+   "name": "Morning Footy",
+   "network": "cbs-sports",
+   "status": "current",
+   "platforms": [
+    "CBS Sports Golazo Network"
+   ],
+   "format": "Flagship weekday morning show, 7-9 a.m. ET.",
+   "host": [],
+   "regulars": [
+    "nico-cantor"
+   ],
+   "occasional": [],
+   "reporters": [],
+   "competitions": [
+    "ucl",
+    "pl",
+    "laliga"
+   ],
+   "audience": "US (English)",
+   "sources": [
+    "cbs-golazo-network",
+    "ppe-cantor"
+   ]
+  },
+  {
+   "id": "bbc-motd",
+   "name": "Match of the Day",
+   "network": "bbc-sport",
+   "status": "current",
+   "platforms": [
+    "BBC One",
+    "BBC iPlayer"
+   ],
+   "format": "Premier League highlights with studio analysis: Match of the Day on Saturday nights, Match of the Day 2 on Sundays, and MOTD: Champions League on Wednesdays during Champions League weeks. The presenter trio shares all three.",
+   "host": [
+    "mark-chapman",
+    "kelly-cates",
+    "gabby-logan"
+   ],
+   "regulars": [
+    "alan-shearer",
+    "wayne-rooney",
+    "micah-richards"
+   ],
+   "occasional": [],
+   "reporters": [],
+   "competitions": [
+    "pl",
+    "ucl"
+   ],
+   "audience": "UK",
+   "sources": [
+    "101gg-motd-2627",
+    "lad-motd-2627",
+    "bn-motd-trio"
+   ],
+   "panelNote": "Other confirmed 2026-27 pundits: Joe Hart, Ellen White, Steph Houghton, Danny Murphy, Ashley Williams, Ashley Young, Robbie Keane, Toby Alderweireld, Thomas Frank."
+  },
+  {
+   "id": "bbc-football-interview",
+   "name": "The Football Interview",
+   "network": "bbc-sport",
+   "status": "current",
+   "platforms": [
+    "BBC One"
+   ],
+   "format": "Long-form interview programme, Saturdays 12:45 from 2026-27.",
+   "host": [
+    "kelly-somers"
+   ],
+   "regulars": [],
+   "occasional": [],
+   "reporters": [],
+   "competitions": [
+    "pl"
+   ],
+   "audience": "UK",
+   "sources": [
+    "goal-ff-cancelled"
+   ]
+  },
+  {
+   "id": "bbc-football-focus",
+   "name": "Football Focus",
+   "network": "bbc-sport",
+   "status": "ended",
+   "platforms": [
+    "BBC One"
+   ],
+   "format": "Saturday lunchtime preview show. The BBC announced on 23 April 2026 that it would end after 52 years; Alex Scott presented the final season. Not simulated.",
+   "host": [],
+   "regulars": [],
+   "occasional": [],
+   "reporters": [],
+   "competitions": [
+    "pl"
+   ],
+   "audience": "UK",
+   "sources": [
+    "goal-ff-cancelled",
+    "gbn-ff-final"
+   ]
+  },
+  {
+   "id": "sky-mnf",
+   "name": "Monday Night Football",
+   "network": "sky-sports",
+   "status": "current",
+   "platforms": [
+    "Sky Sports"
+   ],
+   "format": "Live Monday Premier League match with long-form tactical analysis at the touchscreen.",
+   "host": [
+    "dave-jones"
+   ],
+   "regulars": [
+    "gary-neville",
+    "jamie-carragher"
+   ],
+   "occasional": [],
+   "reporters": [],
+   "competitions": [
+    "pl"
+   ],
+   "audience": "UK",
+   "sources": [
+    "sky-mnf-2627",
+    "sb-mnf-opener",
+    "wiki-mnf"
+   ]
+  },
+  {
+   "id": "sky-super-sunday",
+   "name": "Super Sunday",
+   "network": "sky-sports",
+   "status": "current",
+   "platforms": [
+    "Sky Sports"
+   ],
+   "format": "Sky's flagship live Sunday Premier League programme.",
+   "host": [
+    "dave-jones"
+   ],
+   "regulars": [],
+   "occasional": [],
+   "reporters": [],
+   "competitions": [
+    "pl"
+   ],
+   "audience": "UK",
+   "sources": [
+    "sb-mnf-opener"
+   ]
+  },
+  {
+   "id": "sky-sports-news",
+   "name": "Sky Sports News",
+   "network": "sky-sports",
+   "status": "current",
+   "platforms": [
+    "Sky Sports News"
+   ],
+   "format": "Rolling sports news channel; includes the Transfer Show.",
+   "host": [],
+   "regulars": [
+    "kaveh-solhekol",
+    "dharmesh-sheth"
+   ],
+   "occasional": [],
+   "reporters": [
+    "rob-dorsett"
+   ],
+   "competitions": [
+    "pl"
+   ],
+   "audience": "UK",
+   "sources": [
+    "sky-solhekol-chief",
+    "sky-wilcox-dec26"
+   ]
+  },
+  {
+   "id": "tnt-ucl",
+   "name": "Champions League on TNT Sports",
+   "network": "tnt-sports",
+   "status": "current",
+   "platforms": [
+    "TNT Sports",
+    "HBO Max"
+   ],
+   "format": "Live UK coverage; Goals Show and round-ups for simultaneous matches.",
+   "host": [
+    "laura-woods",
+    "reshmin-chowdhury",
+    "lynsey-hipgrave"
+   ],
+   "regulars": [
+    "steven-gerrard"
+   ],
+   "occasional": [],
+   "reporters": [
+    "olivia-buzaglo",
+    "matt-smith"
+   ],
+   "competitions": [
+    "ucl"
+   ],
+   "audience": "UK",
+   "sources": [
+    "888-tnt-2627",
+    "yahoo-tnt-week"
+   ]
+  },
+  {
+   "id": "prime-ucl",
+   "name": "Champions League on Prime Video (Tuesday top pick)",
+   "network": "amazon-prime",
+   "status": "current",
+   "platforms": [
+    "Prime Video"
+   ],
+   "format": "The top-pick Tuesday match in the UK and Ireland.",
+   "host": [
+    "gabby-logan"
+   ],
+   "regulars": [
+    "wayne-rooney",
+    "daniel-sturridge"
+   ],
+   "occasional": [],
+   "reporters": [],
+   "commentary": [
+    "jon-champion",
+    "alan-shearer"
+   ],
+   "competitions": [
+    "ucl"
+   ],
+   "audience": "UK and Ireland",
+   "sources": [
+    "amazon-uk-ucl",
+    "amazon-global-ucl"
+   ]
+  },
+  {
+   "id": "espn-fc",
+   "name": "ESPN FC",
+   "network": "espn",
+   "status": "current",
+   "platforms": [
+    "ESPN",
+    "ESPN+"
+   ],
+   "format": "Daily US studio show on world football.",
+   "host": [
+    "dan-thomas"
+   ],
+   "regulars": [
+    "craig-burley",
+    "shaka-hislop",
+    "steve-nicol"
+   ],
+   "occasional": [],
+   "reporters": [
+    "gab-marcotti",
+    "julien-laurens",
+    "mark-ogden"
+   ],
+   "competitions": [
+    "ucl",
+    "pl",
+    "laliga"
+   ],
+   "audience": "US (English)",
+   "sources": [
+    "svg-espn-wc26",
+    "espn-press-wc26",
+    "espn-press-jan26"
+   ]
+  },
+  {
+   "id": "el-chiringuito",
+   "name": "El Chiringuito",
+   "network": "mediaset-espana",
+   "status": "current",
+   "platforms": [
+    "Energy (Mon-Thu)",
+    "Cuatro (Sun)"
+   ],
+   "format": "Late-night football debate show built on transfer 'bombshells', polemics and partisan panellists. Moved from Atresmedia to Mediaset in August 2026.",
+   "host": [
+    "josep-pedrerol"
+   ],
+   "regulars": [],
+   "occasional": [],
+   "reporters": [],
+   "competitions": [
+    "laliga",
+    "ucl"
+   ],
+   "audience": "Spain",
+   "sources": [
+    "hola-pedrerol",
+    "eldiario-chiringuito"
+   ],
+   "panelNote": "The full 2026-27 panel is not confirmed, so the simulation shows only the host by name; panellists are described by allegiance."
+  },
+  {
+   "id": "el-larguero",
+   "name": "El Larguero",
+   "network": "cadena-ser",
+   "status": "current",
+   "platforms": [
+    "Cadena SER"
+   ],
+   "format": "Late-night sports radio, Monday to Friday, with interviews.",
+   "host": [
+    "manu-carreno"
+   ],
+   "regulars": [],
+   "occasional": [],
+   "reporters": [],
+   "competitions": [
+    "laliga",
+    "ucl"
+   ],
+   "audience": "Spain",
+   "sources": [
+    "wiki-larguero",
+    "que-egm-2026"
+   ]
+  },
+  {
+   "id": "calciomercato-loriginale",
+   "name": "Calciomercato - L'Originale",
+   "network": "sky-sport-italia",
+   "status": "current",
+   "platforms": [
+    "Sky Sport",
+    "NOW"
+   ],
+   "format": "Live transfer show at 23:00 during the transfer windows, often on tour.",
+   "host": [
+    "gianluca-di-marzio"
+   ],
+   "regulars": [],
+   "occasional": [],
+   "reporters": [],
+   "competitions": [
+    "seriea"
+   ],
+   "audience": "Italy",
+   "windowsOnly": true,
+   "sources": [
+    "skyit-calciomercato"
+   ],
+   "panelNote": "Co-hosted with Alessandro Bonan and Fayna."
+  },
+  {
+   "id": "guardian-football-weekly",
+   "name": "Football Weekly",
+   "network": "the-guardian",
+   "status": "current",
+   "platforms": [
+    "Podcast"
+   ],
+   "format": "The Guardian's football podcast.",
+   "host": [],
+   "regulars": [
+    "sid-lowe",
+    "jacob-steinberg"
+   ],
+   "occasional": [],
+   "reporters": [],
+   "competitions": [
+    "pl",
+    "laliga"
+   ],
+   "audience": "UK",
+   "sources": [
+    "fe-lowe",
+    "jn-steinberg"
+   ]
+  }
+ ]
+}
