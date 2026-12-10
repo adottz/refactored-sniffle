@@ -105,7 +105,7 @@
   {"id": "marseille", "name": "Olympique de Marseille", "short": "Marseille", "league": "ligue1", "tier": "big",
    "handles": {}, "reporters": [], "outlets": ["lequipe"], "sources": []},
   {"id": "juventus", "name": "Juventus", "short": "Juventus", "league": "seriea", "tier": "big", "handles": {}, "reporters": [], "outlets": ["gazzetta", "sky-sport-italia"], "sources": ["sosfanta-gazzetta"]},
-  {"id": "inter", "name": "Inter", "short": "Inter", "league": "seriea", "tier": "big", "handles": {}, "reporters": [], "outlets": ["gazzetta", "sky-sport-italia"], "sources": ["sosfanta-gazzetta"]},
+  {"id": "inter", "name": "Inter", "short": "Inter", "league": "seriea", "tier": "elite", "handles": {}, "reporters": [], "outlets": ["gazzetta", "sky-sport-italia"], "sources": ["sosfanta-gazzetta"]},
   {"id": "milan", "name": "AC Milan", "short": "Milan", "league": "seriea", "tier": "big", "handles": {}, "reporters": [], "outlets": ["gazzetta", "sky-sport-italia"], "sources": ["sosfanta-gazzetta"]},
   {"id": "napoli", "name": "Napoli", "short": "Napoli", "league": "seriea", "tier": "big", "handles": {}, "reporters": [], "outlets": ["gazzetta", "sky-sport-italia"], "sources": ["sosfanta-gazzetta"]}
  ],

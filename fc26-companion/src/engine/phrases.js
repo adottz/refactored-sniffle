@@ -1,7 +1,7 @@
 // Shared phrase builders: turn a logged match into the facts the writing needs.
 import { result, compInfo, roleGroup, computeStats, pronouns, mediaName, firstNameOf, isCleanSheet, winnerGoal, positionLabel } from './career.js';
 import { REG, league as regLeague } from './registry.js';
-import { cap, listJoin, ordinal, ageOn } from './util.js';
+import { cap, listJoin, ordinal, ageOn, aOrAn } from './util.js';
 
 const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
 export const numWord = (n) => NUM[n] ?? String(n);
@@ -32,6 +32,16 @@ export function compName(m, club) {
   return 'a friendly';
 }
 
+// The competition as it reads after "in": "the Champions League", "the Bundesliga", but "LaLiga", "Serie A".
+const NO_THE = new Set(['LaLiga', 'Serie A', 'Ligue 1']);
+export function compIn(m, club) {
+  const name = compName(m, club);
+  if (/^(the|a|an) /.test(name)) return name;
+  if (name === 'EFL Championship') return 'the Championship';
+  if (name === 'Domestic cup') return 'the cup';
+  return NO_THE.has(name) ? name : `the ${name}`;
+}
+
 export function perfLine(m) {
   const g = m.goals.length;
   const a = m.assists.length;
@@ -46,7 +56,7 @@ export function perfLine(m) {
     else if (group === 'gk' && m.saves) parts.push(`${numWord(m.saves)} saves`);
     else if (group === 'def' && isCleanSheet(m)) parts.push('a clean sheet');
   }
-  if (!parts.length && m.rating != null) parts.push(`a ${m.rating.toFixed(1)} match rating`);
+  if (!parts.length && m.rating != null) parts.push(`${aOrAn(m.rating.toFixed(1))} ${m.rating.toFixed(1)} match rating`);
   if (!parts.length) parts.push(`${m.minutes} minutes`);
   let s = listJoin(parts);
   if (m.motm) s += ', and Player of the Match';
@@ -55,7 +65,7 @@ export function perfLine(m) {
 
 export function statLine(m) {
   const bits = [];
-  if (m.rating != null) bits.push(`a ${m.rating.toFixed(1)} rating`);
+  if (m.rating != null) bits.push(`${aOrAn(m.rating.toFixed(1))} ${m.rating.toFixed(1)} rating`);
   bits.push(`${m.minutes} minutes`);
   if (m.shots != null) bits.push(`${numWord(m.shots)} shot${m.shots === 1 ? '' : 's'}`);
   const g = m.goals.length;
@@ -105,6 +115,12 @@ export function nationalTeam(nation) {
   return { id: `nt-${nation.id}`, name: nation.name, short: nation.name, league: 'intl', tier: 'mid', national: true, custom: true };
 }
 
+// "9 goals and 2 assists in 11 games"; "no goals" rather than "0 goals".
+export function seasonNumbers(st) {
+  const n = (k, one, many) => (st[k] === 0 ? `no ${many}` : `${st[k]} ${st[k] === 1 ? one : many}`);
+  return `${n('goals', 'goal', 'goals')} and ${n('assists', 'assist', 'assists')} in ${st.apps} game${st.apps === 1 ? '' : 's'}`;
+}
+
 // The full variable set used by templates for one match.
 export function matchVars(state, m, x) {
   const { club, history, seasonMatches, age, nation, stories = [], eco } = x;
@@ -131,11 +147,12 @@ export function matchVars(state, m, x) {
     name: state.player.name,
     surname,
     first: firstNameOf(state),
-    club: club.short,
-    Club: cap(club.short),
+    // At internationals {club} is the national team, in running text ("the Dominican Republic").
+    club: club.national ? nationThe(club.name) : club.short,
+    Club: cap(club.national ? nationThe(club.name) : club.short),
     clubFull: club.name,
     opp: m.opponent,
-    comp: compName(m, club),
+    comp: compIn(m, club),
     stage: m.stage || '',
     score: scoreText(m),
     fixture: fixtureText(m, club.short),
@@ -157,7 +174,9 @@ export function matchVars(state, m, x) {
     seasonGoals: st.goals,
     seasonAssists: st.assists,
     seasonApps: st.apps,
-    seasonLine: `${st.goals} goal${st.goals === 1 ? '' : 's'} and ${st.assists} assist${st.assists === 1 ? '' : 's'} in ${st.apps} game${st.apps === 1 ? '' : 's'} this season`,
+    seasonLine: `${seasonNumbers(st)} this season`,
+    seasonNumbers: seasonNumbers(st),
+    aAge: age ? `${aOrAn(age.years)} ${age.years}-year-old` : 'a young player',
     leagueLine: lgStats.apps ? `In the league ${surname} has ${lgStats.goals} goal${lgStats.goals === 1 ? '' : 's'} in ${lgStats.apps} game${lgStats.apps === 1 ? '' : 's'}` : `${surname} has barely played in the league`,
     formLine: `${recentG} goal${recentG === 1 ? '' : 's'} and ${recentA} assist${recentA === 1 ? '' : 's'} in ${recent.length} game${recent.length === 1 ? '' : 's'}`,
     nation: nation.name,

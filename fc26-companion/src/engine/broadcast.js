@@ -121,17 +121,33 @@ function makeClaim(ctx, by, type, extra = {}) {
   });
 }
 
+// Was the claim a compliment or a doubt? A failed compliment and a failed doubt need very
+// different answers on air.
+export function claimPolarity(c) {
+  const t = c.test || {};
+  if (t.type === 'score-next') return t.negate ? 'doubt' : 'praise';
+  if (t.polarity) return t.polarity === 'doubt' ? 'doubt' : 'praise';
+  return t.type === 'goal-vs-top' || t.type === 'consistency' ? 'doubt' : 'praise';
+}
+
+function claimReply(ctx, c) {
+  const voice = person(c.by)?.sim?.voice;
+  const key = `${claimPolarity(c)}${c.status === 'right' ? 'Right' : 'Wrong'}`;
+  if (voice === 'skeptic' && c.target !== 'this' && claimPolarity(c) === 'doubt') {
+    return c.status === 'wrong' ? L(ctx, 'skeptic', 'concede', { claim: c.own }) : L(ctx, 'skeptic', 'doubleDown', { claim: c.own });
+  }
+  return ['skeptic', 'technician', 'enthusiast'].includes(voice) ? L(ctx, voice, key) : null;
+}
+
 function revisitSegment(ctx, desk, resolvedNow) {
   const ids = Object.values(desk);
   const due = resolvedNow.filter((c) => ids.includes(c.by) && c.target !== 'this' && !c.revisited);
   if (!due.length) return null;
   const lines = [];
   for (const c of due.slice(0, 2)) {
-    const voice = person(c.by)?.sim?.voice;
     const p = firstName(c.by);
     lines.push(say(desk.host, L(ctx, 'host', 'revisitIntro', { p, claim: c.said })));
-    if (voice === 'skeptic') lines.push(say(c.by, c.status === 'wrong' ? L(ctx, 'skeptic', 'concede', { claim: c.own }) : L(ctx, 'skeptic', 'doubleDown', { claim: c.own })));
-    else if (voice === 'technician' || voice === 'enthusiast') lines.push(say(c.by, L(ctx, voice, c.status === 'right' ? 'revisitRight' : 'revisitWrong')));
+    lines.push(say(c.by, claimReply(ctx, c)));
     markRevisited(c, ctx.bundleId);
   }
   return seg('We said it on this show', 'revisit', lines, { claims: due.slice(0, 2).map((c) => ({ by: c.by, said: c.said, outcome: c.status, made: c.date })) });
@@ -145,9 +161,7 @@ function predictionsCheck(ctx, desk) {
     if (c.status === 'void') continue;
     const name = firstName(c.by);
     lines.push(say(desk.host, `${name} said ${c.said}. ${c.status === 'right' ? 'Correct.' : 'Not this time.'}`));
-    const voice = person(c.by)?.sim?.voice;
-    if (voice === 'enthusiast' || voice === 'technician') lines.push(say(c.by, L(ctx, voice, c.status === 'right' ? 'revisitRight' : 'revisitWrong')));
-    else if (voice === 'skeptic') lines.push(say(c.by, c.status === 'right' ? 'Told you.' : L(ctx, 'skeptic', 'praisePlain')));
+    lines.push(say(c.by, claimReply(ctx, c)));
     markRevisited(c, ctx.bundleId);
   }
   return seg('Predictions check', 'predictions', lines, { claims: preds.map((c) => ({ by: c.by, said: c.said, outcome: c.status })) });
@@ -180,9 +194,9 @@ export function ucltPre(ctx) {
     const predict = (who, chanceYes) => {
       if (!who) return;
       const yes = c.rng.chance(chanceYes);
-      const text = yes ? `${ctx.v.surname} scores tonight.` : `I think ${ctx.v.opp} keep ${ctx.v.him} quiet.`;
-      lines.push(say(desk.host, L(c, 'host', 'predictionsIntro', { p: firstName(who) })));
-      lines.push(say(who, text));
+      const voice = person(who)?.sim?.voice;
+      lines.push(say(desk.host, L(c, 'host', lines.length ? 'predictionsAsk' : 'predictionsIntro', { p: firstName(who) })));
+      lines.push(say(who, L(c, voice, yes ? 'predictYes' : 'predictNo')));
       makeClaim(c, who, 'score-next', { target: 'this', said: yes ? `${ctx.v.surname} would score` : `${ctx.v.opp} would keep ${ctx.v.surname} quiet`, test: { negate: !yes } });
     };
     if (roleGroup(m.position) === 'att' || ctx.v.seasonGoals >= 3) {
@@ -193,7 +207,7 @@ export function ucltPre(ctx) {
     }
   }
   return episode({
-    id: `${ctx.bundleId}:uclt-pre`, program: 'ucl-today', kind: 'pre', title: `UCL Today: ${ctx.v.club} v ${ctx.v.opp} preview`,
+    id: `${ctx.bundleId}:uclt-pre`, program: 'ucl-today', kind: 'pre', title: `UCL Today: ${ctx.v.matchName} preview`,
     date: m.date, phase: 'before', at: -60, cast: Object.values(desk), segments: segs,
   });
 }
@@ -292,15 +306,23 @@ export function ucltPost(ctx) {
   if (desk.keeper && (m.goals.length || group === 'gk')) {
     const kl = [say(desk.host, L(c, 'host', 'askKeeper', { p: firstName(desk.keeper) }))];
     if (group === 'gk') kl.push(say(desk.keeper, L(c, 'keeper', q === 'poor' ? 'gkPoor' : 'gkGood')));
-    else kl.push(say(desk.keeper, L(c, 'keeper', 'finish')));
+    else {
+      const t = m.goals[0]?.type;
+      const key = { header: 'header', 'free-kick': 'free-kick', penalty: 'penalty', 'long-range': 'early', volley: 'early', 'one-on-one': 'wait', chip: 'wait', solo: 'wait' }[t] || 'other';
+      kl.push(say(desk.keeper, L(c, 'keeper', `finish.${key}`)));
+    }
     kl.push(say(desk.keeper, L(c, 'keeper', 'mentality')));
     const pk = personal(c, desk.keeper);
     if (pk && c.rng.chance(0.5)) kl.push(say(desk.keeper, pk));
     segs.push(seg("The goalkeeper's view", 'keeper', kl));
   }
 
+  // Record watch: verified benchmarks beside the player's age
+  const rec = stories.find((s) => s.type === 'record-age');
+  if (rec) segs.push(debate(c, desk, 'record-age', rec));
+
   // The debate
-  const debateType = ['overhyped', 'elite-young', 'record-age', 'breakout', 'big-game', 'transfer-saga', 'drought', 'new-club', 'national-wave']
+  const debateType = ['overhyped', 'elite-young', 'breakout', 'big-game', 'transfer-saga', 'drought', 'new-club', 'national-wave']
     .find((t) => stories.some((s) => s.type === t));
   if (debateType) {
     const d = debate(c, desk, debateType, stories.find((s) => s.type === debateType));
@@ -352,7 +374,7 @@ export function ucltPost(ctx) {
   segs.push(seg('Close', 'outro', [say(desk.host, L(c, 'host', 'close'))]));
 
   return episode({
-    id: `${ctx.bundleId}:uclt-post`, program: 'ucl-today', kind: 'post', title: `UCL Today: ${ctx.v.club} ${ctx.v.score} ${ctx.v.opp}`,
+    id: `${ctx.bundleId}:uclt-post`, program: 'ucl-today', kind: 'post', title: `UCL Today: ${ctx.v.fixture}`,
     date: m.date, phase: 'after', at: 30, rel: 'ft', cast: Object.values(desk), segments: segs,
   });
 }
@@ -382,9 +404,7 @@ function debate(c, desk, type, story) {
     case 'record-age':
       lines.push(say(desk.host, c.v.recordLine, { fact: true }));
       T(desk.technician, 'technician', 'comparisonCaution');
-      T(desk.enthusiast, 'enthusiast', 'good');
-      T(desk.skeptic, 'skeptic', 'eliteYoungWait');
-      return seg('Record watch', 'debate', lines, { graphic: benchmarkGraphic(c, story) });
+      return seg('Record watch', 'record', lines, { graphic: benchmarkGraphic(c, story) });
     case 'breakout':
       T(desk.technician, 'technician', 'standard');
       T(desk.enthusiast, 'enthusiast', 'breakout');

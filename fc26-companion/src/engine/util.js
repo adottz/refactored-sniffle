@@ -77,9 +77,36 @@ export function ageCompare(a, b) {
   return a.days - b.days;
 }
 
-// Fill {tokens}; unknown tokens are left visible so tests catch them.
+// Fill {tokens}; unknown tokens are left visible so tests catch them. For a player who uses
+// they/them, verb agreement is corrected after filling ("they plays" -> "they play").
 export function fill(template, vars) {
-  return String(template).replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : m));
+  const out = String(template).replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : m));
+  return vars && vars.he === 'they' ? theyAgree(out) : out;
+}
+
+const THEY_IRREGULAR = { is: 'are', was: 'were', has: 'have', does: 'do', "doesn't": "don't", "isn't": "aren't", "wasn't": "weren't", "hasn't": "haven't", goes: 'go' };
+// Third-person verbs that follow the player's pronoun in the writing.
+const THEY_VERBS = new Set(['plays', 'wants', 'waits', 'looks', 'knows', 'needs', 'gets', 'makes', 'takes', 'keeps', 'comes', 'scores',
+  'decides', 'receives', 'arrives', 'reads', 'slows', 'picks', 'deserves', 'loves', 'likes', 'seems', 'starts', 'finishes', 'sees',
+  'drifts', 'hides', 'moves', 'thinks', 'works', 'joins', 'leaves', 'signs', 'plays', 'turns', 'responds', 'handles', 'copes', 'belongs',
+  'stays', 'says', 'tells', 'feels', 'gives', 'runs', 'shoots', 'passes', 'misses', 'enjoys', 'answers', 'learns', 'grows', 'becomes']);
+export function theyAgree(text) {
+  // Questions put the verb first: "What is they doing?" -> "What are they doing?"
+  const inverted = text.replace(/\b(is|was|has|does|isn't|wasn't|hasn't|doesn't|Is|Was|Has|Does) they\b/g, (m, w) => {
+    const fixed = THEY_IRREGULAR[w.toLowerCase()];
+    return `${w[0] === w[0].toUpperCase() ? fixed[0].toUpperCase() + fixed.slice(1) : fixed} they`;
+  });
+  return inverted.replace(/\b([Tt]hey) ([a-z']+)\b/g, (m, t, w) => {
+    if (THEY_IRREGULAR[w]) return `${t} ${THEY_IRREGULAR[w]}`;
+    if (THEY_VERBS.has(w)) return `${t} ${w.endsWith('sses') || w.endsWith('shes') || w.endsWith('ches') ? w.slice(0, -2) : w.slice(0, -1)}`;
+    return m;
+  });
+}
+
+// "a 7.4 rating" but "an 8.4 rating"; "an 18-year-old".
+export function aOrAn(numOrWord) {
+  const s = String(numOrWord);
+  return /^8/.test(s) || /^(11|18)(\D|$)/.test(s) || /^[aeiou]/i.test(s) ? 'an' : 'a';
 }
 
 // Pick a line from a bank, avoiding the lines used most recently for that bank.

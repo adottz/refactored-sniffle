@@ -9,6 +9,7 @@ export const RUMOR = 'UNVERIFIED RUMOR';
 export const ACCOUNT_FICTIONAL = 'Fictional account';
 export const ACCOUNT_SIM_POST = 'Simulated post';
 export const ACCOUNT_PLAYER = 'Your account';
+export const ACCOUNT_SIM_THREAD = 'Simulated thread';
 
 export const SIM_BROADCAST_NOTE =
   'Simulated broadcast. Real presenters and pundits appear in a fictional episode built from your career; ' +

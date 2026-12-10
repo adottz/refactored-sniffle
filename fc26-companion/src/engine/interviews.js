@@ -50,6 +50,21 @@ const Q = {
       ['honest', 'I just hit it and hoped, if I am honest. Sometimes that is football.'],
       ['deflect', 'I will watch it back tonight. Right now I just want to enjoy it with the team.'],
     ], 'goal1'],
+    ['When did you feel it was going to be your night?', [
+      ['honest', 'After the first one, everything felt a bit easier. That does not happen often.'],
+      ['humble', 'I never think like that. You can play well for an hour and still lose.'],
+      ['confident', 'From the warm-up. I felt sharp.'],
+    ], 'good'],
+    ['How much of tonight comes from the work nobody sees?', [
+      ['humble', 'All of it. The staff do so much that people never see.'],
+      ['honest', 'A lot. I stayed behind after training this week to work on my finishing.'],
+      ['deflect', 'We work every day. Tonight it showed.'],
+    ]],
+    ['What will you do with the match ball?', [
+      ['honest', 'It is going to my mum. She has been waiting for this longer than me.'],
+      ['humble', 'I will get the boys to sign it. It belongs to them too.'],
+      ['deflect', 'I have not thought about it yet.'],
+    ], 'hat'],
     ['You were involved in almost everything tonight. Where does that come from?', [
       ['humble', 'The team found me in good positions. I tried to give the ball back in better ones.'],
       ['confident', 'I want the ball in the big moments. Tonight it went my way.'],
@@ -174,6 +189,7 @@ function fits(when, cx) {
   if (!when || !cx) return true;
   switch (when) {
     case 'goals2': return cx.goals >= 2;
+    case 'hat': return cx.goals >= 3;
     case 'goal1': return cx.goals === 1;
     case 'nogoal': return cx.goals === 0;
     case 'good': return cx.good;
@@ -184,8 +200,8 @@ function fits(when, cx) {
   }
 }
 
-function buildQuestions(key, rng, n = 2, cx = null) {
-  const bank = (Q[key] || []).filter(([, , when]) => fits(when, cx));
+function buildQuestions(key, rng, n = 2, cx = null, asked = null) {
+  const bank = (Q[key] || []).filter(([text, , when]) => fits(when, cx) && !(asked && asked.has(`${key}-${hashQ(text)}`)));
   return rng.sample(bank, Math.min(n, bank.length)).map(([text, answers]) => ({
     id: `${key}-${hashQ(text)}`,
     text,
@@ -236,21 +252,28 @@ export function matchInterviews(ctx) {
   };
 
   const cx = { goals: g, good: goodNight || res === 'W', att: roleGroup(m.position) === 'att' };
+  // Different reporters ask different things: a question asked once tonight is not asked again.
+  const asked = new Set();
   const assemble = (kind, base) => {
     const id = `${bundleId}:${kind}`;
     const qr = rngFor(state.seed, id, 'questions');
     const keys = [...contextKeys(), ...extraKeys()];
     const max = kind === 'mixed' ? 3 : 2;
     const qs = [];
-    qs.push(...buildQuestions(keys[0], qr, keys[0] === 'bigWin' ? 2 : 1, cx));
+    const take = (k, n) => {
+      const got = buildQuestions(k, qr, n, cx, asked);
+      got.forEach((q) => asked.add(q.id));
+      qs.push(...got);
+    };
+    take(keys[0], keys[0] === 'bigWin' ? 2 : 1);
     for (const k of keys.slice(1)) {
       if (qs.length >= max) break;
-      qs.push(...buildQuestions(k, qr, 1, cx));
+      take(k, 1);
     }
-    if (qs.length < 2 && res === 'W' && keys[0] !== 'win' && keys[0] !== 'bigWin') qs.push(...buildQuestions('win', qr, 1, cx));
-    const seen = new Set();
-    const unique = qs.filter((q) => (seen.has(q.id) ? false : seen.add(q.id)));
-    return finalize(state, { id, matchId: m.id, kind, questions: unique.slice(0, max), ...base });
+    if (qs.length < 2 && keys[0] === 'bigWin') take('bigWin', 2 - qs.length);
+    if (qs.length < 2 && res === 'W' && keys[0] !== 'bigWin') take('win', 1);
+    if (!qs.length) take(keys[0], 1);
+    return finalize(state, { id, matchId: m.id, kind, questions: qs.slice(0, max), ...base });
   };
 
   // Champions League: super-flash with the main rights holder of the club's country

@@ -73,6 +73,11 @@ export const BANK = {
       'Quick predictions before kick-off. {p}?',
       'Let us get everyone on the record. {p}, how does tonight go?',
     ],
+    predictionsAsk: [
+      '{p}?',
+      'And you, {p}?',
+      '{p}, your call?',
+    ],
     predictionsCheck: [
       'Before kick-off we put everyone on the record. Let us see how that went.',
       'Predictions check. Some of you will want to skip this part.',
@@ -95,7 +100,8 @@ export const BANK = {
         'We cannot ignore the transfer talk: {transferLine}. Should {he} stay where {hes} playing every week? {sk}?',
       ],
       'record-age': [
-        'Let us put it in context. {recordLine}',
+        'Let us put the age in context, because the record books make it remarkable.',
+        'Some context on the age, from the record books.',
       ],
       'big-game': [
         'This is now a pattern: {surname} turns up against the best sides. {te}, is that something you can teach?',
@@ -194,7 +200,7 @@ export const BANK = {
       poor: [
         'It was a difficult night and I am not going to pretend otherwise. The decisions in the final third were not there: shooting when the pass was on, passing when the shot was on.',
         'When it is not going for you, do the simple things. {surname} kept looking for the difficult one.',
-        'The body language worried me more than the misses. At this level you cannot let the last mistake decide the next action.',
+        'The body language worried me more than the numbers. At this level you cannot let the last mistake decide the next action.',
       ],
       hatTrick: [
         'Three goals, three different ways: {typesLine}. That is what I look at. It tells you {he} can hurt you in many ways.',
@@ -208,7 +214,7 @@ export const BANK = {
       ],
       poor: [
         'Too many touches tonight. In midfield, against a side like {opp}, the extra touch is the one that gets you caught.',
-        'It happens. But {he} hid a little in the second half, and a midfielder cannot hide.',
+        'It happens. But a midfielder has to keep showing for the ball, and on a bad night that matters even more.',
       ],
     },
     def: {
@@ -229,7 +235,7 @@ export const BANK = {
       ],
     },
     comparisonCaution: [
-      'I do not like comparisons. Let {him} be {surname}. The day you compare a {ageYears}-year-old to a legend, you put weight on {his} shoulders that {he} did not ask for.',
+      'I do not like comparisons. Let {him} be {surname}. The day you compare {aAge} to a legend, you put weight on {his} shoulders that {he} did not ask for.',
       'Everybody will reach for a name from the past. Do not. Let {him} build {his} own name.',
     ],
     standard: [
@@ -248,20 +254,37 @@ export const BANK = {
       'What I want to see from {surname} tonight is the movement in the box early on. If {he} gets the centre-backs turning, {club} will have chances.',
       'Against {opp} the space will be small. {surname} has to be patient. Young players want the ball every minute; sometimes the best thing is to wait.',
     ],
-    revisitRight: [
+    // Revisits depend on what was claimed: praise that came true or not, doubt that came true or not.
+    praiseRight: [
       'I said it and I will say it again: the details were there. Tonight was proof.',
       'I am happy to be right, but I am happier for {him}.',
     ],
-    revisitWrong: [
+    praiseWrong: [
+      'Not tonight. I said the next step, not the last one. I still believe it.',
+      'I got that one wrong. It does not change what I see in {him}.',
+    ],
+    doubtRight: [
+      'I said it with respect, and tonight showed why. {He} will learn from it.',
+      'It was not a criticism. It was a reading of the game, and it was right.',
+    ],
+    doubtWrong: [
       'I was wrong. Good. I like being wrong about young players in that direction.',
       'That one is on me. {He} did it and I did not think {he} would yet.',
+    ],
+    predictYes: [
+      '{He} scores. The chances will come.',
+      'One goal for {surname}, at least.',
+    ],
+    predictNo: [
+      'I think {opp} will keep {him} quiet tonight. That is no criticism, it is respect for {opp}.',
+      'A quiet one for {surname}, I think. {opp} defend well as a unit.',
     ],
   },
 
   skeptic: {
     doubt: [
       'I am not getting carried away. One night. I want to see {him} do it against a side that defends properly.',
-      'Great finish, great night. But where was {he} when {club} did not have the ball? There were a couple of moments {he} switched off.',
+      'Great finish, great night. But I want to see the work without the ball too, because at this level that is what gets found out.',
       'I would want to see that against a back four that is organised. {opp} made it easy at times.',
       'The league form tells you more than one Champions League night. {leagueLine}.',
     ],
@@ -282,7 +305,7 @@ export const BANK = {
       'Still waiting. I said it then and I am saying it now.',
     ],
     poor: [
-      'This is what worries me: when it goes wrong, {he} goes missing. Hands on hips, not chasing back.',
+      'This is what worries me: when it goes wrong, {he} drifts out of the game. At this level you have to affect it even when you are not at your best.',
       '{StatLine}. That is not good enough at this level, whatever {his} age.',
       'Nobody is saying {hes} a bad player. I am saying this level does not wait for anybody.',
     ],
@@ -301,7 +324,7 @@ export const BANK = {
       ],
       poor: [
         'As a defender, I look at the goal and I look at {him}. Too far from the runner. That is a basic.',
-        'You cannot switch off for a second at this level. Tonight {he} switched off for two.',
+        'You cannot switch off for a second at this level, and tonight was not {his} night.',
       ],
     },
     preview: [
@@ -316,6 +339,29 @@ export const BANK = {
       'Good performance. No arguments from me tonight.',
       'I have nothing to moan about there, which annoys me.',
     ],
+    praiseRight: [
+      'I can be generous too, you know.',
+      'See? I do say nice things sometimes.',
+    ],
+    praiseWrong: [
+      'There you go. I gave {him} the benefit of the doubt and look what happened.',
+    ],
+    doubtRight: [
+      'Told you.',
+      'I said it, and I take no pleasure in it. Well, a bit.',
+    ],
+    doubtWrong: [
+      'Good performance. No arguments from me tonight.',
+      'Yeah, I said that. I was wrong, and I am glad to say so.',
+    ],
+    predictYes: [
+      'I will go with {surname} to score. Do not get used to it.',
+      'Fine. {surname} scores. There, I said it.',
+    ],
+    predictNo: [
+      '{opp} keep {him} quiet.',
+      'Not tonight. {opp} will have done their homework on {him}.',
+    ],
   },
 
   enthusiast: {
@@ -323,7 +369,7 @@ export const BANK = {
       'I love watching {him} play. {He} plays with no fear, and you cannot teach that.',
       'At {ageYears}, doing that on this stage? Come on. That is special.',
       'I have been saying it for weeks. Now everybody can see it.',
-      'What I like most is the smile. {He} is enjoying it. When young players enjoy it, they play like that.',
+      'What I like most is the freedom. When young players play without fear, you get nights like this.',
     ],
     defend: [
       'Hold on. {Hes} {ageYears}. One bad game and we are writing {him} off? Not on my watch.',
@@ -350,21 +396,51 @@ export const BANK = {
       'I think {surname} scores tonight. I just do.',
       'I cannot wait to watch {him} against {opp}. This is the kind of night that suits {him}.',
     ],
-    revisitRight: [
+    praiseRight: [
       'What did I tell you? I said it.',
       'I am taking a lap of honour for that one.',
     ],
-    revisitWrong: [
+    praiseWrong: [
       'Fine, I got that one wrong. I will still back {him} next time.',
+      'Not my finest prediction. I am still on the bandwagon, though.',
+    ],
+    doubtRight: [
+      'I hate being right about that one.',
+    ],
+    doubtWrong: [
+      'Best thing about being wrong: {he} proved me wrong. Love it.',
+    ],
+    predictYes: [
+      '{surname} scores tonight.',
+      '{surname} to score. I am not even thinking about it.',
+    ],
+    predictNo: [
+      'I will be careful tonight: {opp} keep {him} quiet. It hurts me to say it.',
     ],
   },
 
   keeper: {
-    finish: [
-      'From a goalkeeper\'s point of view, the one that hurts is the early strike: hit before the keeper could set the feet. Nothing you can do.',
-      'As a keeper, the striker you fear is not the one who hits it hardest. It is the one who waits. {surname} waited.',
-      'The placement is what beats the keeper. Low, inside the post, and on that surface it skids. Very hard to save.',
-    ],
+    // From the goalkeeper's side, by the type of the first goal the player scored.
+    finish: {
+      early: [
+        'From a goalkeeper\'s point of view, the one that hurts is the early strike: hit before the keeper could set the feet. Nothing you can do.',
+      ],
+      wait: [
+        'As a keeper, the striker you fear is not the one who hits it hardest. It is the one who waits. {surname} waited.',
+      ],
+      header: [
+        'Headers like that are a keeper\'s nightmare: the ball changes direction late and there is no time to adjust.',
+      ],
+      'free-kick': [
+        'As a keeper you set your wall and you trust it. When the ball goes over and dips like that, there is nothing left to do.',
+      ],
+      penalty: [
+        'Penalties are a guessing game for the keeper until the taker gives something away. {surname} gave nothing away.',
+      ],
+      other: [
+        'The placement is what beats the keeper. Low, inside the post. Very hard to save.',
+      ],
+    },
     mentality: [
       'What I look at on these nights is the mentality. Big games are won by people who want the ball when it matters. {surname} wanted it.',
       'I have played in nights like this. You cannot fake it. Either you want the responsibility or you hide. {He} wanted it.',

@@ -3,7 +3,7 @@
 // Sport, columns, and transfer reports. Real journalists only ever report what the owner
 // logged; rumours come only from fictional accounts (social.js).
 import { SIM, SIM_ARTICLE_NOTE } from './labels.js';
-import { canAppear, outlet, person, REG } from './registry.js';
+import { canAppear, outlet, person, REG, findClubByName } from './registry.js';
 import { result, compInfo, roleGroup, isCleanSheet, winnerGoal } from './career.js';
 import { fill, pickLine, ordinal, clamp, listJoin, cap } from './util.js';
 import { typePhrase, minuteText } from './phrases.js';
@@ -18,8 +18,8 @@ const HL = {
     winner: [['{surname} decide', '{surname} settles it'], ['Gol de {surname} y tres puntos', 'A {surname} goal and three points']],
     goal: [['Gol de {surname}', '{surname} scores'], ['{surname} ve puerta', '{surname} finds the net']],
     assist: [['Asistencia de {surname}', '{surname} assist'], ['{surname} pone el pase', '{surname} provides the pass']],
-    motm: [['{surname}, el mejor', '{surname}, the best'], ['{surname} brilla', '{surname} shines']],
-    poor: [['Noche gris de {surname}', 'A grey night for {surname}'], ['{surname}, desconectado', '{surname} switched off']],
+    motm: [['{surname}, la figura', '{surname}, the star of the night'], ['{surname} brilla', '{surname} shines']],
+    poor: [['Noche gris de {surname}', 'A grey night for {surname}'], ['Partido para olvidar de {surname}', 'A game to forget for {surname}']],
     lossScored: [['El gol de {surname} no basta', '{surname}\'s goal is not enough']],
     red: [['Roja a {surname}', 'Red card for {surname}']],
     debut: [['Debut de {surname}', '{surname} makes debut']],
@@ -88,10 +88,11 @@ const HL_EN = {
 
 // {elClub}: the club with its Spanish article ("el Dortmund", "la Juventus").
 const DR_HL = {
-  callup: [['La selección dominicana convoca a {name}', 'Dominican Republic call up {name}'], ['{name}, convocado por la selección dominicana', '{name} called up by the Dominican Republic']],
+  callup: [['La selección dominicana convoca a {name}', 'Dominican Republic call up {name}'], ['{name}, en la lista de la selección dominicana', '{name} named in the Dominican Republic squad']],
   goalUcl: [['{Art} {name} marca en la Champions League', 'Dominican {name} scores in the Champions League'], ['Gol de {name} en la Champions con {elClub}', '{name} scores in the Champions League for {club}']],
   hatTrick: [['¡Triplete! {Art} {name} brilla en Europa', 'Hat-trick! Dominican {name} shines in Europe'], ['Noche histórica: triplete de {name} con {elClub}', 'A historic night: {name} hat-trick for {club}']],
-  firstGoal: [['Primer gol de {name} con {elClub}', '{name}\'s first goal for {club}'], ['{Art} {name} estrena su cuenta goleadora con {elClub}', 'Dominican {name} opens his account for {club}']],
+  firstGoal: [['Primer gol de {name} con {elClub}', '{name}\'s first goal for {club}'], ['{Art} {name} estrena su cuenta goleadora con {elClub}', 'Dominican {name} opens {his} account for {club}']],
+  derbyGoal: [['¡Gol de {name} en {derbyLocal}!', 'Goal for {name} in {derby}!'], ['{Art} {name} marca en {derbyLocal}', 'Dominican {name} scores in {derby}']],
   goal: [['Gol de {name} con {elClub}', '{name} scores for {club}'], ['{Art} {name} marca con {elClub}', 'Dominican {name} scores for {club}']],
   goalAgain: [['{Art} {name} vuelve a marcar con {elClub}', 'Dominican {name} scores again for {club}'], ['Otro gol de {name} con {elClub}', 'Another goal for {name} with {club}']],
   debut: [['{name}, {art} que debuta con {elClub}', '{name}, the Dominican making a debut for {club}'], ['Debut de {name} con {elClub}', '{name} makes debut for {club}']],
@@ -106,6 +107,42 @@ const DR_HL = {
 // Feminine club names in Spanish; every other club takes "el".
 const ES_FEMININE = new Set(['juventus', 'roma', 'lazio', 'fiorentina', 'real-sociedad']);
 export const esClub = (club) => `${ES_FEMININE.has(club.id) ? 'la' : 'el'} ${club.short}`;
+// "del Real Madrid", "de la Real Sociedad".
+export const esDe = (club) => (ES_FEMININE.has(club.id) ? `de la ${club.short}` : `del ${club.short}`);
+// "al Real Madrid", "a la Real Sociedad".
+const esA = (club) => (ES_FEMININE.has(club.id) ? `a la ${club.short}` : `al ${club.short}`);
+
+// The beaten club's own press, on a European night the player decided. Written from that club's side, so the
+// headline leads with the club; no club name takes an article except in Spanish, where {elOpp}/{delOpp}/{alOpp} do.
+const OPP_HL = {
+  it: {
+    hatTrick: [['{opp}, notte da incubo: tripletta di {surname}', '{opp}: a nightmare night, {surname} hat-trick']],
+    brace: [['{opp}, la doppietta di {surname} fa male', '{opp}: the {surname} brace hurts']],
+    winner: [['{opp}, decide {surname}', '{opp}: {surname} settles it']],
+  },
+  fr: {
+    hatTrick: [['{opp} : la soirée cauchemar, triplé de {surname}', '{opp}: a nightmare evening, {surname} hat-trick']],
+    brace: [['{opp} : le doublé de {surname} fait mal', '{opp}: the {surname} brace hurts']],
+    winner: [['{opp} : {surname} fait la différence', '{opp}: {surname} makes the difference']],
+  },
+  es: {
+    hatTrick: [['Noche negra: triplete de {surname} ante {elOpp}', 'A black night: {surname} hat-trick against {opp}']],
+    brace: [['Doblete de {surname} y derrota {delOpp}', '{surname} brace and defeat for {opp}']],
+    winner: [['{surname} tumba {alOpp}', '{surname} topples {opp}']],
+  },
+  de: {
+    hatTrick: [['Dreierpack von {surname}: {opp} geht unter', '{surname} hat-trick: {opp} go under']],
+    brace: [['Doppelpack von {surname}: bittere Nacht für {opp}', '{surname} brace: a bitter night for {opp}']],
+    winner: [['{surname} schockt {opp}', '{surname} stuns {opp}']],
+  },
+  en: {
+    hatTrick: [['{opp} beaten as {surname} hits hat-trick for {club}']],
+    brace: [['{surname} double sinks {opp}']],
+    winner: [['{surname} strikes to beat {opp}']],
+  },
+};
+// Which of the beaten club's outlets (from the registry) would lead on it, in order of preference.
+const OPP_PRESS = ['gazzetta', 'lequipe', 'marca', 'mundo-deportivo', 'bild', 'kicker', 'bbc-sport'];
 // Rivalry names in each paper's language (only the ones in the derby list).
 const DERBY_LOCAL = {
   es: { 'El Clasico': 'el Clásico', 'the Madrid derby': 'el derbi madrileño' },
@@ -325,7 +362,7 @@ export function matchArticles(ctx) {
     out.push(article({
       id: `${ctx.bundleId}:lowe`, kind: 'feature', outlet: 'the-guardian', outletName: 'The Guardian', lang: 'en', byline: 'sid-lowe',
       headline: fill('{surname}, {ageYears}, from {nationThe}: how a newcomer became a talking point in Spain', v),
-      body: featureBody(m, v, stories), phase: 'next', at: 1440, rel: 'ft',
+      body: featureBody(m, v, stories, ctx), phase: 'next', at: 1440, rel: 'ft',
     }));
     recentColumns.add('sid-lowe');
     n++;
@@ -380,6 +417,31 @@ export function matchArticles(ctx) {
     n++;
   }
 
+  // The beaten side's own press after a European night the player decided (a different league's paper)
+  const oppClub = findClubByName(m.opponent);
+  const oppKey = m.goals.length >= 3 ? 'hatTrick' : m.goals.length === 2 ? 'brace' : winnerGoal(m) ? 'winner' : null;
+  if (ci.isEuro && !intl && oppClub && oppClub.league !== lg.id && result(m) === 'W' && !m.pens && oppKey) {
+    const paper = OPP_PRESS.find((o) => oppClub.outlets.includes(o));
+    const o = paper && outlet(paper);
+    if (o && OPP_HL[o.language]) {
+      const [h, en] = rng.pick(OPP_HL[o.language][oppKey]);
+      const ov = { ...v, opp: oppClub.short, elOpp: esClub(oppClub), delOpp: esDe(oppClub), alOpp: esA(oppClub) };
+      const headline = o.language === 'en' ? null : fill(h, ov);
+      out.push(article({
+        id: `${ctx.bundleId}:opp-${paper}`, kind: 'opponent', outlet: paper, outletName: o.name, lang: o.language,
+        byline: null, bylineLabel: paper === 'bbc-sport' ? 'BBC Sport' : null,
+        headline: headline ? (paper === 'bild' ? headline.toUpperCase() : headline) : fill(h, ov), headlineEn: headline ? fill(en, ov) : null,
+        body: [
+          `${oppClub.short} lost ${v.score} to ${v.club} in ${v.comp}. ${v.surname} scored ${v.goalsWord}${oppKey === 'winner' ? ', the winner' : ''}.`,
+          `${v.surname}, ${v.ageYears}, was the difference.`,
+        ],
+        why: `${o.name} follows ${oppClub.short} closely, so it leads on their defeat and on the player who caused it.`,
+        phase: 'next', at: 560, rel: 'ft',
+      }));
+      n++;
+    }
+  }
+
   // The player's own country, when its media follow the career
   if (eco.nation.id === 'DO' && eco.outlets.some((o) => eco.nation.outlets.includes(o))) {
     const g = m.goals.length;
@@ -387,14 +449,17 @@ export function matchArticles(ctx) {
     if (intl) key = g >= 3 ? 'intlHatTrick' : g ? 'intlGoal' : m.assists.length ? 'intlAssist' : 'intlGeneral';
     else {
       const firstForClub = g > 0 && !ctx.clubGoalsBefore;
-      key = g >= 3 ? 'hatTrick' : g && ci.isUCL ? 'goalUcl' : firstForClub ? 'firstGoal' : g ? (ctx.clubGoalsBefore ? rng.pick(['goal', 'goalAgain']) : 'goal')
+      const derby = stories.find((x) => x.type === 'derby' && DERBY_LOCAL.es[x.facts.name]);
+      key = g >= 3 ? 'hatTrick' : g && ci.isUCL ? 'goalUcl' : firstForClub ? 'firstGoal' : g && derby ? 'derbyGoal' : g ? (ctx.clubGoalsBefore ? rng.pick(['goal', 'goalAgain']) : 'goal')
         : firstApp ? 'debut' : m.assists.length ? 'assist' : m.motm ? 'motm' : (stage <= 2 && rng.chance(0.3) ? 'general' : null);
     }
     if (key) {
       const outs = rng.sample(eco.nation.outlets.filter(has), key === 'general' || key === 'intlGeneral' ? 1 : 2);
       const art = state.player.pronoun === 'she' ? 'la dominicana' : 'el dominicano';
-      const heads = rng.sample(DR_HL[key], outs.length);
-      const vv = { ...v, art, Art: cap(art), elClub: esClub(club) };
+      // Spanish has no neutral form the Dominican press uses, so they/them players get headlines without one.
+      const bank = state.player.pronoun === 'they' ? DR_HL[key].filter(([h]) => !/\{(art|Art)\}/.test(h)) : DR_HL[key];
+      const heads = rng.sample(bank, outs.length);
+      const vv = { ...localVars(v, stories, 'es'), art, Art: cap(art), elClub: esClub(club) };
       outs.forEach((o, i) => {
         if (!heads[i]) return; // never two outlets with the same headline
         const [h, en] = heads[i];
@@ -433,14 +498,17 @@ function frontStandfirst(m, v) {
   const res = result(m);
   if (m.goals.length) return `${v.name} scored ${v.goalsWord} as ${v.club} ${v.resultPhrase} against ${v.opp}.`;
   if (m.assists.length) return `${v.name} set up ${m.assists.length === 1 ? 'a goal' : `${m.assists.length} goals`} as ${v.club} ${v.resultPhrase} against ${v.opp}.`;
-  if (res === 'L') return `${v.club} lost ${v.score} to ${v.opp}; ${v.surname} could not change it.`;
-  return `${v.club} ${v.resultPhrase} against ${v.opp}; ${v.surname} played ${v.minutes} minutes.`;
+  if (res === 'L') return `${v.Club} lost ${v.score} to ${v.opp}; ${v.surname} could not change it.`;
+  return `${v.Club} ${v.resultPhrase} against ${v.opp}; ${v.surname} played ${v.minutes} minutes.`;
 }
 
 function analysisBody(m, v, stories, ctx) {
   const paras = [];
-  paras.push(`${v.surname}'s numbers against ${v.opp}: ${v.statLine}. This season: ${v.seasonLine}.`);
-  if (m.goals.length) paras.push(`The goals came from ${v.typesLine}, which says something about the range of ways ${v.he} can score.`);
+  paras.push(`${v.surname}'s numbers against ${v.opp}: ${v.statLine}. This season: ${v.seasonNumbers}.`);
+  const types = [...new Set(m.goals.map((g) => g.type))];
+  if (m.goals.length >= 2 && types.length >= 2) paras.push(`The goals came from ${v.typesLine}, which says something about the range of ways ${v.he} can score.`);
+  else if (m.goals.length >= 2) paras.push(`Both goals were the same kind of finish, ${typePhrase(types[0])}, which tells you where ${v.he} is most dangerous.`);
+  else if (m.goals.length === 1) paras.push(`The goal was ${typePhrase(m.goals[0].type)}${m.goals[0].min != null ? `, ${minuteText(m.goals[0].min)}` : ''}.`);
   const s = stories.find((x) => ['big-game', 'breakout', 'elite-young', 'overhyped', 'record-age'].includes(x.type));
   if (s?.type === 'overhyped') paras.push(`The noise has grown faster than the body of work. That is not a criticism of ${v.him}; it is how this level works.`);
   else if (s) paras.push(`It is the kind of night that changes how a player is talked about, inside the club and outside it.`);
@@ -449,10 +517,16 @@ function analysisBody(m, v, stories, ctx) {
   return paras;
 }
 
-function featureBody(m, v, stories) {
+function featureBody(m, v, stories, ctx) {
+  const start = ctx.state.club;
+  const startedYoung = ['academy', 'young'].includes(ctx.state.player.startStatus);
+  const moved = start.id !== ctx.club.id;
+  const opening = startedYoung
+    ? `Not long ago, few people outside ${start.short} knew the name ${v.name}. Now ${v.hes} a regular topic on the late-night shows.`
+    : `${v.name} was no unknown when ${v.he} arrived, but Spain has turned ${v.him} into a nightly talking point.`;
   return [
-    `A year ago few people outside ${v.club} would have recognised ${v.name}. Now ${v.hes} a regular topic on the late-night shows.`,
-    `${v.He} ${v.is} ${v.ageYears}, from ${v.nationThe}, and plays as a ${v.position}. This season: ${v.seasonLine}.`,
+    opening,
+    `${v.He} ${v.is} ${v.ageYears}, from ${v.nationThe}, and plays as a ${v.position}${moved ? `; ${v.he} joined ${ctx.club.short} from ${start.short}` : ''}. This season: ${v.seasonNumbers}.`,
     `Spain's football media can lift a young player quickly and drop them just as fast. How ${v.he} handles the next few months will say a lot.`,
   ];
 }
@@ -509,7 +583,7 @@ export function eventArticles(ctx) {
       headline: `${e.club.short} ${verb} ${v.surname}`,
       body: [
         `${e.club.name} ${verb} ${v.club}'s ${v.name}${e.fee ? `, worth ${e.fee}` : ''}.`,
-        `${v.surname}, ${v.ageYears}, has ${v.seasonLine.replace(' this season', '')} this season.`,
+        `${v.surname}, ${v.ageYears}, has ${v.seasonSummary}.`,
         'This report covers only what you logged in your career; it is not real transfer news.',
       ],
       phase: 'event', at: 0,
@@ -522,7 +596,7 @@ export function eventArticles(ctx) {
       headline: e.loan ? `${v.surname} joins ${e.to.short} on loan` : `${v.surname} completes move to ${e.to.short}`,
       body: [
         `${v.name} has ${e.loan ? 'joined' : 'signed for'} ${e.to.name}${e.loan ? ' on loan' : ''}${e.fee ? ` for ${e.fee}` : ''}, leaving ${ctx.fromClub.short}.`,
-        `${v.He} arrives with ${v.seasonLine.replace(' this season', '')} this season.`,
+        `${v.He} arrives with ${v.seasonSummary}.`,
         'This report covers only what you logged in your career; it is not real transfer news.',
       ],
       phase: 'event', at: 0,
@@ -532,7 +606,9 @@ export function eventArticles(ctx) {
       const papers = e.to.id === 'barcelona' ? ['mundo-deportivo', 'sport-es'] : ['marca', 'as'];
       out.push(article({
         id: `${ctx.bundleId}:es`, kind: 'frontpage', outlet: papers[0], outletName: outlet(papers[0]).name, lang: 'es', byline: null,
-        headline: `${v.surname}, nuevo jugador del ${e.to.short}`, headlineEn: `${v.surname}, ${e.to.short}'s new player`,
+        // Spanish agrees with the player's gender; a they/them player gets the neutral "ficha por".
+        headline: v.he === 'they' ? `${v.surname} ficha por ${esClub(e.to)}` : `${v.surname}, ${v.he === 'she' ? 'nueva jugadora' : 'nuevo jugador'} ${esDe(e.to)}`,
+        headlineEn: v.he === 'they' ? `${v.surname} signs for ${e.to.short}` : `${v.surname}, ${e.to.short}'s new player`,
         body: [`${v.name} signs for ${e.to.name}.`], phase: 'event', at: 0,
       }));
     }

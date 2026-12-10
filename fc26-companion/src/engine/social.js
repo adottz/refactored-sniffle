@@ -2,7 +2,7 @@
 // a few travel. Real people never post here. Club and competition accounts appear only as
 // "Simulated post" cards with factual in-career updates (a setting hides them); everything
 // else comes from labelled fictional accounts or from the player's own posts.
-import { SIM, RUMOR, ACCOUNT_FICTIONAL, ACCOUNT_SIM_POST, ACCOUNT_PLAYER } from './labels.js';
+import { SIM, RUMOR, ACCOUNT_FICTIONAL, ACCOUNT_SIM_POST, ACCOUNT_PLAYER, ACCOUNT_SIM_THREAD } from './labels.js';
 import { FICTIONAL, fanAccount, fanChannel, rivalAccount, nationAccount, supportersAccount, fanName, officialClubAccount } from './fictional.js';
 import { esClub } from './news.js';
 import { REG } from './registry.js';
@@ -41,6 +41,15 @@ const T = {
     'Not {his} night. Move on.',
     'Love {him} but that was rough.',
   ],
+  // During the match: reactions in the moment, never a verdict on the whole game
+  fanLive: [
+    '{surname}!!! What a finish.',
+    'GET IN. {surname}.',
+    '{surname} is on another level tonight.',
+    '{ageYears} years old. Ridiculous.',
+    'That first touch. That finish. {surname}.',
+    'Somebody check on the {opp} defence.',
+  ],
   fanMixed: [
     'Quiet game from {surname} but the movement was there.',
     'Decent shift. Not spectacular.',
@@ -78,7 +87,7 @@ const T = {
     'Every park in the country tomorrow: the {surname} celebration. [video]',
   ],
   memeSkill: [
-    '{surname} just did that to a professional defender. In the {comp}. [video]',
+    '{surname} just did that to a professional defender. In {comp}. [video]',
   ],
   itk: [
     'Hearing {bigClub} had people at the game tonight to watch {surname}. More soon.',
@@ -112,10 +121,10 @@ const T = {
 
 const CMT = {
   en: { pos: ['What a player.', 'Unreal.', 'Different level tonight.', 'Best in the league soon.', 'Proud of you!', 'That finish though.'], neg: ['Bounce back.', 'Not your night.', 'Head up.', 'Disappointing.'], celebrateAfterLoss: ['Celebrating after that result?', 'Read the room.'] },
-  es: { pos: ['Qué jugador', 'Crack', 'Vaya partido', 'Fenómeno', 'Que no se vaya nunca'], neg: ['Hoy no', 'A seguir', 'Arriba ese ánimo'], celebrateAfterLoss: ['¿Celebrando después de perder?'] },
-  de: { pos: ['Was für ein Spieler', 'Weltklasse heute', 'Stark!'], neg: ['Kopf hoch', 'Heute leider nichts'], celebrateAfterLoss: ['Nach so einem Spiel?'] },
-  fr: { pos: ['Quel joueur', 'Phénoménal ce soir', 'Magnifique'], neg: ['Pas ton soir', 'Courage'], celebrateAfterLoss: ['Après une défaite ?'] },
-  it: { pos: ['Che giocatore', 'Fenomeno', 'Spettacolo'], neg: ['Serata no', 'Testa alta'], celebrateAfterLoss: ['Dopo una sconfitta?'] },
+  es: { pos: [{ he: 'Qué jugador', she: 'Qué jugadora' }, 'Crack', 'Vaya partido', 'Fenómeno', 'Que no se vaya nunca'], neg: ['Hoy no', 'A seguir', 'Arriba ese ánimo'], celebrateAfterLoss: ['¿Celebrando después de perder?'] },
+  de: { pos: [{ he: 'Was für ein Spieler', she: 'Was für eine Spielerin' }, 'Weltklasse heute', 'Stark!'], neg: ['Kopf hoch', 'Heute leider nichts'], celebrateAfterLoss: ['Nach so einem Spiel?'] },
+  fr: { pos: [{ he: 'Quel joueur', she: 'Quelle joueuse' }, 'Phénoménal ce soir', 'Magnifique'], neg: ['Pas ton soir', 'Courage'], celebrateAfterLoss: ['Après une défaite ?'] },
+  it: { pos: [{ he: 'Che giocatore', she: 'Che giocatrice' }, 'Fenomeno', 'Spettacolo'], neg: ['Serata no', 'Testa alta'], celebrateAfterLoss: ['Dopo una sconfitta?'] },
 };
 
 export const POST_TYPES = {
@@ -134,6 +143,8 @@ export const POST_TYPES = {
 function labelFor(account, extra = []) {
   if (account.player) return { labels: [SIM, ...extra], accountLabel: ACCOUNT_PLAYER };
   if (account.official) return { labels: [SIM, ...extra], accountLabel: ACCOUNT_SIM_POST };
+  // A real community (r/soccer) with fictional users and comments
+  if (account.kind === 'community') return { labels: [SIM, ...extra], accountLabel: ACCOUNT_SIM_THREAD };
   return { labels: [SIM, ...extra], accountLabel: ACCOUNT_FICTIONAL };
 }
 
@@ -166,7 +177,8 @@ function makeComments(rng, used, mix, mood, n, v, extra = []) {
   const out = [];
   for (let i = 0; i < n; i++) {
     const lang = rng.pick(mix) || 'en';
-    const bank = CMT[lang][mood] || CMT.en.pos;
+    // Lines that take the player's gender in that language; a they/them player only gets the neutral ones.
+    const bank = (CMT[lang][mood] || CMT.en.pos).map((x) => (typeof x === 'string' ? x : x[v.he] || null)).filter(Boolean);
     let text = pickLine(rng, bank, used, `cmt-${lang}-${mood}`, 4);
     if (extra.length && rng.chance(0.35)) text = rng.pick(extra);
     out.push({ user: fanName(rng), text: fill(text, v), likes: Math.round(rng.lognormal(1.2) * 40) });
@@ -268,14 +280,14 @@ export function matchSocial(ctx) {
     if (i === 0 || i === 2) {
       posts.push(mk({
         id: id(`fan-goal-${i}`), platform: 'x', phase: 'during', at: at + 2, account: fan,
-        text: fill(pickLine(rng, club.national ? T.fanPos.filter((t) => !t.includes('{club}')) : T.fanPos, used, club.national ? 'fanPosNt' : 'fanPos'), v), metrics: xMetrics(rng, fan.followers, 1.5),
+        text: fill(pickLine(rng, T.fanLive, used, 'fanLive'), v), metrics: xMetrics(rng, fan.followers, 1.5),
       }));
     }
     // r/soccer goal clip with one-word top comments
     if (ci.isUCL || ['giant', 'elite'].includes(club.tier) || stage >= 3) {
       posts.push(mk({
         id: id(`reddit-goal-${i}`), platform: 'reddit', phase: 'during', at: at + 1, account: { id: 'rsoccer', name: 'r/soccer', fictional: true, kind: 'community' },
-        title: `${club.short} vs ${m.opponent}: ${v.surname} ${g.min != null ? `${g.min}'` : ''}`.trim(),
+        title: `${ha.home} vs ${ha.away}: ${v.surname} ${g.min != null ? `${g.min}'` : ''}`.trim(),
         flair: 'Media',
         metrics: { likes: Math.round(800 * importanceBase * rng.lognormal(0.7) * (i === 2 ? 3 : 1)) },
         comments: rng.sample(T.goalClip, 3).map((t) => ({ user: fanName(rng), text: t, likes: Math.round(rng.lognormal(1) * 300) })),
@@ -382,7 +394,7 @@ export function matchSocial(ctx) {
         id: id('reddit-pmt'), platform: 'reddit', phase: 'after', at: 3, rel: 'ft', account: { id: 'rsoccer', name: 'r/soccer', fictional: true, kind: 'community' },
         title: `[Post Match Thread] ${ha.home} ${ha.hs}-${ha.as} ${ha.away} (${v.competition})`, flair: 'Post Match Thread',
         metrics: { likes: Math.round(600 * importanceBase * rng.lognormal(0.5)) },
-        comments: rng.sample(bank, 4).map((t) => ({ user: fanName(rng), flair: rng.pick([club.short, m.opponent, 'Neutral']), text: fill(t, v), likes: Math.round(rng.lognormal(1) * 200) })),
+        comments: rng.sample(club.national ? bank.filter((t) => !t.includes('{club}')) : bank, 4).map((t) => ({ user: fanName(rng), flair: rng.pick([club.short, m.opponent, 'Neutral']), text: fill(t, v), likes: Math.round(rng.lognormal(1) * 200) })),
         communityNote: 'Simulated thread in a real community. Post-match threads carry line-ups, stats and scorers. Usernames and comments are fictional.',
       }));
     }

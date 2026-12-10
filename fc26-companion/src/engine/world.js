@@ -10,7 +10,7 @@ import { initialFame, applyMatch, applyEvent, applyEffects, stageOf } from './fa
 import { ecosystem } from './context.js';
 import { matchStorylines, preMatchStorylines, preMatchView } from './storylines.js';
 import { newMemory, resolveClaims } from './memory.js';
-import { matchVars, nationalTeam } from './phrases.js';
+import { matchVars, nationalTeam, seasonNumbers } from './phrases.js';
 import { matchInterviews, featureInterview, pressConference } from './interviews.js';
 import { ucltPre, ucltHalfTime, ucltPost, golazoCutIns, ukUclCoverage, motd, mnf, espnFc, chiringuito, eventBroadcasts } from './broadcast.js';
 import { matchArticles, eventArticles } from './news.js';
@@ -18,7 +18,7 @@ import { matchSocial, relayFrontPages, playerPostOutcome } from './social.js';
 import { liveCommentary, buildTimeline } from './matchday.js';
 import { officialClubAccount, FICTIONAL, nationAccount, fanAccount } from './fictional.js';
 import { SIM, ACCOUNT_SIM_POST, ACCOUNT_FICTIONAL, RUMOR, SIM_BROADCAST_NOTE } from './labels.js';
-import { daysBetween, parseDate, pickLine, fill } from './util.js';
+import { daysBetween, parseDate, pickLine, fill, theyAgree } from './util.js';
 
 const PERSONAL_GAP_DAYS = 120; // a pundit's personal anecdote is not repeated within four months
 const COLUMN_GAP_DAYS = 75; // a columnist writes about the same player at most every couple of months
@@ -238,6 +238,10 @@ export function buildWorld(rawState) {
     played.push(m);
   }
 
+  // A player who uses they/them: correct verb agreement in every generated line, including the
+  // few written as plain template strings.
+  if (state.player.pronoun === 'they') for (const b of bundles) theyPass(b);
+
   const lastDate = entries.length ? entries[entries.length - 1].date : state.createdAt;
   return {
     state,
@@ -252,8 +256,28 @@ export function buildWorld(rawState) {
   };
 }
 
+const TEXT_KEYS = new Set(['text', 'title', 'headline', 'headlineEn', 'translation', 'a', 'q']);
+function theyPass(x) {
+  if (Array.isArray(x)) x.forEach(theyPass);
+  else if (x && typeof x === 'object') {
+    for (const [k, val] of Object.entries(x)) {
+      if (k === 'state' || k === 'match' || k === 'event' || k === 'eco' || k === 'ecoBefore' || k === 'vars') continue;
+      if (typeof val === 'string' && TEXT_KEYS.has(k)) x[k] = theyAgree(val);
+      else if (k === 'body' && Array.isArray(val)) x[k] = val.map((t) => (typeof t === 'string' ? theyAgree(t) : t));
+      else if (k === 'quotes' && Array.isArray(val)) x[k] = val.map((t) => theyAgree(t));
+      else if (typeof val === 'object') theyPass(val);
+    }
+  }
+}
+
 function eventVars(state, e, eco, played, fromClub) {
-  const st = computeStats(played.filter((m) => seasonOf(m.date) === seasonOf(e.date)));
+  const season = seasonOf(e.date);
+  const st = computeStats(played.filter((m) => seasonOf(m.date) === season));
+  // In the summer the new season has no games yet: transfer reports quote the one just finished.
+  const prev = played.filter((m) => seasonOf(m.date) < season);
+  const lastSeason = prev.length ? seasonOf(prev.at(-1).date) : null;
+  const stPrev = lastSeason ? computeStats(played.filter((m) => seasonOf(m.date) === lastSeason)) : null;
+  const seasonSummary = st.apps || !stPrev ? `${seasonNumbers(st)} this season` : `${seasonNumbers(stPrev)} last season`;
   const club = clubAt(state, e.date);
   const age = ageAt(state, e.date);
   return {
@@ -264,7 +288,8 @@ function eventVars(state, e, eco, played, fromClub) {
     club: (e.type === 'transfer' ? fromClub : club).short,
     clubFull: club.name,
     ageYears: age?.years ?? '',
-    seasonLine: `${st.goals} goal${st.goals === 1 ? '' : 's'} and ${st.assists} assist${st.assists === 1 ? '' : 's'} in ${st.apps} game${st.apps === 1 ? '' : 's'} this season`,
+    seasonLine: `${seasonNumbers(st)} this season`,
+    seasonSummary,
     nation: eco.nation.name,
     demonym: eco.nation.demonym,
     art: state.player.pronoun === 'she' ? 'la dominicana' : 'el dominicano',
@@ -317,7 +342,7 @@ function eventSocial(ctx) {
     const es = eco.nation.language === 'es';
     const senior = e.team === 'senior';
     const text = es
-      ? `¡${v.name} ${state.player.pronoun === 'she' ? 'convocada' : 'convocado'} con la ${senior ? 'selección' : 'Sub-21'}!${eco.nation.id === 'DO' ? ' 🇩🇴' : ''}`
+      ? `¡${v.name}${state.player.pronoun === 'they' ? ', en la convocatoria de' : state.player.pronoun === 'she' ? ' convocada con' : ' convocado con'} la ${senior ? 'selección' : 'Sub-21'}!${eco.nation.id === 'DO' ? ' 🇩🇴' : ''}`
       : `${v.name} called up${senior ? '' : ' to the under-21s'}!`;
     out.push(mk({ id: id('nation'), platform: 'x', phase: 'event', at: 10, account: na, lang: es ? 'es' : 'en', text, translation: es ? `${v.name} called up to the ${senior ? 'national team' : 'under-21s'}!` : null, metrics: xm(na.followers, eco.nation.depth >= 0.85 ? 4 : 1.5) }));
   }
