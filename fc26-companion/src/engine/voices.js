@@ -19,6 +19,7 @@ export const BANK = {
     ],
     openGood: [
       'Welcome back. {club} {resultPhrase} against {opp}, and {surname} was in the middle of it: {perfLine}.',
+      '{club} get the job done against {opp}, {score}. {surname} played {his} part: {perfLine}.',
       'A good night for {club}, {score} against {opp}, and another one for {surname}: {perfLine}.',
     ],
     openPoor: [
@@ -28,10 +29,12 @@ export const BANK = {
     ],
     openNeutral: [
       '{club} {resultPhrase} against {opp}, {score}. {surname} played {minutes} minutes and we will come to {him} shortly.',
+      'Plenty to talk about from {club} against {opp}. We will start with the result, {score}, and come to {surname} after.',
       'Welcome back. {club} {score} {opp} is our first stop.',
     ],
     openLossGood: [
       '{club} lost {score} to {opp}, but {surname} did {his} part: {perfLine}. Small consolation tonight.',
+      'A defeat for {club}, {score} against {opp}, on a night when {surname} did more than most: {perfLine}.',
     ],
     askEnthusiast: [
       '{p}, start us off. What did you make of {him} tonight?',
@@ -72,6 +75,8 @@ export const BANK = {
     predictionsIntro: [
       'Quick predictions before kick-off. {p}?',
       'Let us get everyone on the record. {p}, how does tonight go?',
+      'Before we go to the stadium: does {surname} score tonight? {p}?',
+      'On the record, please. {p}, {surname} tonight?',
     ],
     predictionsAsk: [
       '{p}?',
@@ -80,6 +85,7 @@ export const BANK = {
     ],
     predictionsCheck: [
       'Before kick-off we put everyone on the record. Let us see how that went.',
+      'Time to look back at what this desk said before kick-off.',
       'Predictions check. Some of you will want to skip this part.',
     ],
     debate: {
@@ -105,15 +111,19 @@ export const BANK = {
       ],
       'big-game': [
         'This is now a pattern: {surname} turns up against the best sides. {te}, is that something you can teach?',
+        'Big opponent, big performance, again. {te}, what is it about these nights and {surname}?',
       ],
       drought: [
         '{surname} has now gone {droughtN} games without a goal. {sk}, how worried should {club} be?',
+        '{droughtN} games now without a goal for {surname}. {sk}, is it the player or the team around {him}?',
       ],
       'new-club': [
         'New club, new expectations. {surname} is {newClubGames} games into life at {club}. {te}, how is {he} settling?',
+        '{newClubGames} games in at {club} for {surname}. {te}, how long should a move like that take to settle?',
       ],
       'national-wave': [
         'There is a whole country watching this one. {surname} is {demonym}, and at home this is big news. {en}?',
+        'Not many {demonym} players get nights like this. {en}, what does it mean back home?',
       ],
     },
     close: [
@@ -123,6 +133,7 @@ export const BANK = {
     ],
     htOpen: [
       'Half-time. {club} {htPhrase}, and {surname} has already {htLine}.',
+      'Into the break. {club} {htPhrase}, and once again it is {surname} who has {htLine}.',
       'That is the break. {htScore}. Let us talk about {surname}.',
     ],
     preOpen: [
@@ -132,13 +143,18 @@ export const BANK = {
     ],
     preOpenQuiet: [
       'Welcome to UCL Today. {club} take on {opp} tonight; we will look at both teams after this.',
+      'Good evening. {club} against {opp} is one of tonight\'s games, and we will get to it shortly.',
+      'Welcome in. Plenty of games tonight, {club} against {opp} among them.',
     ],
     spotlightIntro: [
-      'Let us take a closer look at {surname}. {seasonLine}.',
-      'Our player spotlight tonight: {name}, {age}, {nationLine}. {seasonLine}.',
+      'Let us take a closer look at {surname}. {SeasonLine}.',
+      'The numbers first, then the debate. {surname}: {seasonLine}.',
+      'Our player spotlight tonight: {name}, {age}, {nationLine}. {SeasonLine}.',
     ],
     youngTalentIntro: [
       'Every season someone young forces their way into the conversation. This season, one of those names is {surname}.',
+      'A name that keeps coming up on this show: {surname}, {age} years old. Let us look at why.',
+      '{surname} was barely mentioned at the start of the season. That has changed quickly.',
     ],
   },
 
@@ -253,6 +269,9 @@ export const BANK = {
     preview: [
       'What I want to see from {surname} tonight is the movement in the box early on. If {he} gets the centre-backs turning, {club} will have chances.',
       'Against {opp} the space will be small. {surname} has to be patient. Young players want the ball every minute; sometimes the best thing is to wait.',
+      'Watch where {surname} starts {his} runs tonight. If {he} drifts wide and gets a full-back one against one, {opp} will have to change something.',
+      'The first twenty minutes will tell us a lot. If {surname} gets touches in the box early, {his} confidence does the rest.',
+      '{opp} will try to deny {him} the ball between the lines. The question is whether {he} has the patience to come and find it.',
     ],
     // Revisits depend on what was claimed: praise that came true or not, doubt that came true or not.
     praiseRight: [
@@ -274,10 +293,13 @@ export const BANK = {
     predictYes: [
       '{He} scores. The chances will come.',
       'One goal for {surname}, at least.',
+      '{He} scores. {He} {is} getting into the right places too often not to.',
+      'A goal for {surname}. The service has been too good lately.',
     ],
     predictNo: [
       'I think {opp} will keep {him} quiet tonight. That is no criticism, it is respect for {opp}.',
       'A quiet one for {surname}, I think. {opp} defend well as a unit.',
+      'No goal tonight. {opp} will put two players on {him} whenever {he} turns.',
     ],
   },
 
@@ -311,7 +333,7 @@ export const BANK = {
     ],
     overhypedYes: [
       'The hype has run ahead of the player. That is not {his} fault, it is ours, but somebody has to say it.',
-      'There is a lot of noise around {him} for {seasonGoals} goals in {seasonApps} games.',
+      'There is a lot of noise around {him} for {seasonGoalsText} in {seasonAppsText}.',
     ],
     eliteYoungWait: [
       'Elite is doing it for five years. Ask me again in May.',
@@ -330,6 +352,9 @@ export const BANK = {
     preview: [
       'Tonight is a proper test for {surname}. {opp} will not give {him} the room {he} {has} been getting.',
       'Everyone wants to talk about {surname}. I want to see how {he} copes when the game is not going {his} way.',
+      'I want to see {surname} do the ugly stuff tonight: pressing, tracking back, winning the second ball.',
+      'Good players have good nights. Very good players do it against sides like {opp}. Let us see.',
+      'All the talk this week has been about {surname}. That kind of build-up can weigh on a young player.',
     ],
     banterReply: [
       'Somebody has to keep {en} grounded.',
@@ -357,10 +382,13 @@ export const BANK = {
     predictYes: [
       'I will go with {surname} to score. Do not get used to it.',
       'Fine. {surname} scores. There, I said it.',
+      'I think {he} scores, and I think you will all remind me of it.',
     ],
     predictNo: [
       '{opp} keep {him} quiet.',
       'Not tonight. {opp} will have done their homework on {him}.',
+      'No goal. This is a step up from what {he} {has} been facing.',
+      '{opp} have been here before. I cannot see {him} scoring.',
     ],
   },
 
@@ -386,7 +414,7 @@ export const BANK = {
       'Yes. Easy. Look at the games {he} {has} turned up in.',
     ],
     overhypedNo: [
-      'Overhyped? {Hes} {ageYears}, with {seasonGoals} goals this season. What exactly are we expecting?',
+      'Overhyped? {Hes} {ageYears}, with {seasonGoalsText} this season. What exactly are we expecting?',
       'No chance. Bad nights are part of it. The ceiling has not changed because of ninety minutes.',
     ],
     breakout: [
@@ -395,6 +423,9 @@ export const BANK = {
     preview: [
       'I think {surname} scores tonight. I just do.',
       'I cannot wait to watch {him} against {opp}. This is the kind of night that suits {him}.',
+      'Give {him} the ball and get out of the way. That is my tactical analysis.',
+      'I have been looking forward to this one all week, mainly because of {surname}.',
+      'Big crowd, big opponent, young player with no fear. I like it.',
     ],
     praiseRight: [
       'What did I tell you? I said it.',
@@ -413,9 +444,12 @@ export const BANK = {
     predictYes: [
       '{surname} scores tonight.',
       '{surname} to score. I am not even thinking about it.',
+      '{He} scores. Maybe two.',
+      'Goal for {surname}. Write it down.',
     ],
     predictNo: [
       'I will be careful tonight: {opp} keep {him} quiet. It hurts me to say it.',
+      'My heart says {he} scores, my head says {opp} are too good. I am going with my head, just this once.',
     ],
   },
 
@@ -454,6 +488,8 @@ export const BANK = {
     ],
     preview: [
       'Nights like this are about the mentality. I want to see who wants the ball when it gets difficult.',
+      'From the goal you can tell who is nervous in the first five minutes. I will be watching for that.',
+      'Experience matters on these nights. The young ones have to learn it on the pitch.',
     ],
   },
 

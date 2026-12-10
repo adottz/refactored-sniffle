@@ -1,0 +1,107 @@
+// Matchday: one game (or event) at a time, as a running order. UEFA, Premier League or LaLiga
+// media procedures sit where they happen, with everything the career generated placed around
+// them: shows, interviews, papers, key posts and the live lines from what was logged.
+import { REG, source } from '../../engine/registry.js';
+import { esc, chips, signed, fmtDay, shortDate, sourceLinks, plural } from '../util.js';
+import { bundleTitle, scoreboard, postCard, articleCard, interviewCard, emptyState } from './common.js';
+
+const KIND = { procedure: 'Media rule', broadcast: 'TV', interview: 'Interview', article: 'Paper', social: 'Social', live: 'Live' };
+
+export function picker(app, current) {
+  const list = app.world.bundles.slice().reverse();
+  return `<nav class="picker scroll" aria-label="Choose a game or event">${app.state.upcoming?.date ? `<button class="pick up${app.ui.preview ? ' on' : ''}" data-act="preview"><b>Next</b><span>${esc(app.state.upcoming.opponent || '')}</span></button>` : ''}${list.map((b) => `<button class="pick${!app.ui.preview && current?.id === b.id ? ' on' : ''}" data-act="open-bundle" data-id="${esc(b.id)}"><b>${esc(shortDate(b.date))}</b><span>${esc(bundleTitle(b))}</span></button>`).join('')}</nav>`;
+}
+
+function itemBody(it, b, app) {
+  if (it.kind === 'procedure') {
+    const basis = REG.procedures.basis?.[it.basis] || '';
+    return `${it.detail ? `<p>${esc(it.detail)}</p>` : ''}${basis ? `<p class="muted small">${esc(basis)}</p>` : ''}${sourceLinks(it.sources, source)}`;
+  }
+  if (it.kind === 'broadcast') return `<button class="btn" data-act="open-episode" data-id="${esc(it.ref)}">Watch the transcript</button>`;
+  if (it.kind === 'interview') {
+    const iv = b.interviews.find((x) => x.id === it.ref);
+    return iv ? interviewCard(iv, app) : '';
+  }
+  if (it.kind === 'article') {
+    const a = b.articles.find((x) => x.id === it.ref);
+    return a ? articleCard(a, app) : '';
+  }
+  if (it.kind === 'social') {
+    const p = b.social.find((x) => x.id === it.ref);
+    return p ? postCard(p, app) : '';
+  }
+  return '';
+}
+
+function rundown(b, app) {
+  const items = b.timeline.items;
+  let phase = null;
+  const names = { before: 'Before kick-off', during: 'The match', after: 'After full time', next: 'The next day' };
+  return `<ol class="rundown">${items.map((it) => {
+    const head = it.phase !== phase ? `<li class="ph">${esc(names[it.phase] || it.phase)}</li>` : '';
+    phase = it.phase;
+    const open = app.ui.open.has(it.id) || (it.kind === 'interview' && it.status === 'pending' && app.ui.focusIv === it.ref);
+    const body = it.kind === 'live' ? '' : `<div class="rd-body">${itemBody(it, b, app)}</div>`;
+    const pend = it.kind === 'interview' && (it.status === 'pending' || it.status === 'partial') ? '<span class="dot" title="Waiting for your answers"></span>' : '';
+    return `${head}<li class="rd k-${esc(it.kind)}${it.untimed ? ' untimed' : ''}">
+      <span class="clock">${esc(it.untimed ? 'In the game' : it.clock)}</span>
+      ${it.kind === 'live' ? `<div class="rd-main"><span class="rk">${KIND.live}</span><p>${esc(it.title)}</p></div>` : `<details class="rd-main"${open ? ' open' : ''} data-id="${esc(it.id)}"><summary><span class="rk">${esc(it.kind === 'procedure' && it.basis === 'simulation' ? 'Match' : KIND[it.kind] || it.kind)}</span>${pend}<span class="rt">${esc(it.title)}</span></summary>${body}</details>`}
+    </li>`;
+  }).join('')}</ol>`;
+}
+
+const BID_FACT = { interest: 'are reported to be interested. No bid yet.', bid: 'have made a bid.', rejected: 'had a bid turned down.', accepted: 'had a bid accepted. Personal terms come next.' };
+
+function eventView(b, app) {
+  const e = b.event;
+  const facts = [];
+  if (e.type === 'transfer') facts.push(`${e.loan ? 'Loan' : 'Transfer'}: ${b.fromClub?.short || ''} to ${e.to?.name || ''}${e.fee ? `, ${e.fee}` : ''}`);
+  if (e.type === 'bid') facts.push(`${e.club?.name || 'A club'} ${BID_FACT[e.status] || BID_FACT.interest}${e.fee ? ` Fee: ${e.fee}.` : ''}`);
+  if (e.type === 'injury') facts.push(`Out for about ${e.weeks} week${e.weeks === 1 ? '' : 's'}${e.detail ? ` (${e.detail})` : ''}`);
+  if (e.type === 'callup') facts.push(`${e.team === 'u21' ? 'Under-21s' : 'Senior squad'}${e.competition ? `, ${e.competition}` : ''}`);
+  if (e.type === 'contract') facts.push(`${e.years}-year contract`);
+  if (e.note) facts.push(e.note);
+  const all = [
+    ...b.episodes.map((x) => ({ ts: x.ts, html: `<div class="card-lite"><b>${esc(x.programName)}</b> ${chips(x.labels)}<p>${esc(x.title)}</p><button class="btn sm" data-act="open-episode" data-id="${esc(x.id)}">Watch the transcript</button></div>` })),
+    ...b.articles.map((x) => ({ ts: x.ts, html: articleCard(x, app) })),
+    ...b.social.map((x) => ({ ts: x.ts, html: postCard(x, app) })),
+  ].sort((a, c) => a.ts - c.ts);
+  return `<div class="board ev"><div class="board-meta">${esc(fmtDay(b.date))}</div><div class="board-row"><span class="tm">${esc(bundleTitle(b))}</span></div><div class="board-you">${esc(facts.join(' · '))}</div></div>
+  <p class="delta">Fame ${signed(b.delta.fame, (n) => n.toFixed(1))} · now ${Math.round(b.fameAfter.fame)} (${esc(b.fameAfter.stage.name)})</p>
+  ${all.length ? `<div class="stack-list">${all.map((x) => x.html).join('')}</div>` : emptyState('Quiet day', 'Nothing in the registry would cover this yet. Coverage widens as you become better known.')}`;
+}
+
+export function previewView(app, pv) {
+  if (!pv) return emptyState('No next fixture', 'Add your next game on the Log screen to see the build-up.');
+  const stories = pv.stories.map((s) => `<li><b>${esc(s.title)}</b></li>`).join('');
+  return `<div class="board pre"><div class="board-meta">${esc(fmtDay(pv.fixture.date))}${pv.match.stage ? ` · ${esc(pv.match.stage)}` : ''}</div><div class="board-row"><span class="tm">${esc(pv.vars.matchName)}</span></div><div class="board-you">Not played yet</div></div>
+  ${stories ? `<h3>What the build-up is about</h3><ul class="stories plain">${stories}</ul>` : ''}
+  ${pv.pre ? `<div class="card-lite"><b>${esc(pv.pre.programName)}</b> ${chips(pv.pre.labels)}<p>${esc(pv.pre.title)}</p><button class="btn sm" data-act="open-preview-episode">Watch the transcript</button></div>` : '<p class="muted">No pre-match studio show covers this fixture for you yet.</p>'}
+  ${pv.presser ? interviewCard(pv.presser, app) : ''}
+  ${pv.posts.map((p) => postCard(p, app)).join('')}
+  <p class="muted small">Predictions made in the preview are recorded for real once you log this match, and the panel comes back to them.</p>
+  <button class="btn" data-act="tab" data-tab="log" data-mode="match" data-from-upcoming="1">Log this match</button>`;
+}
+
+export function matchdayView(app) {
+  const { world, ui } = app;
+  if (!world.bundles.length && !app.state.upcoming?.date) return emptyState('Nothing logged yet', 'Log a match or an event and its media day appears here.', '<button class="btn" data-act="tab" data-tab="log" data-mode="match">Log a match</button>');
+  if (ui.preview) return `${picker(app, null)}<section class="band">${previewView(app, app.previewData())}</section>`;
+  const b = world.bundles.find((x) => x.id === ui.bundleId) || world.bundles[world.bundles.length - 1];
+  if (!b) return `${picker(app, null)}${emptyState('Pick a game', 'Choose a game above.')}`;
+  if (b.kind === 'event') return `${picker(app, b)}<section class="band">${eventView(b, app)}</section>`;
+  const pend = b.interviews.filter((i) => i.status === 'pending' || i.status === 'partial').length;
+  return `${picker(app, b)}
+<section class="band md">
+  ${scoreboard(b)}
+  <p class="delta">Fame ${signed(b.delta.fame, (n) => n.toFixed(1))} · now ${Math.round(b.fameAfter.fame)} (${esc(b.fameAfter.stage.name)})${pend ? ` · <b>${plural(pend, 'interview')} waiting for you</b>` : ''}</p>
+  <div class="counts">
+    <button class="cnt" data-act="tab" data-tab="shows" data-bundle="${esc(b.id)}"><b>${b.episodes.length}</b> shows</button>
+    <button class="cnt" data-act="filter-papers"><b>${b.articles.length}</b> papers</button>
+    <button class="cnt" data-act="tab" data-tab="feed" data-bundle="${esc(b.id)}"><b>${b.social.length}</b> posts</button>
+    <button class="cnt" data-act="post-for" data-bundle="${esc(b.id)}"><b>+</b> post as you</button>
+  </div>
+  <p class="muted small">${b.timeline.set.key === 'generic' ? 'No media rules specific to this competition were verified, so the running order follows general practice.' : `Media rules used: ${esc(b.timeline.set.name)}.`} Tap a row to open it.</p>
+  ${rundown(b, app)}
+</section>`;
+}

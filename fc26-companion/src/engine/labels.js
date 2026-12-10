@@ -16,6 +16,8 @@ export const SIM_BROADCAST_NOTE =
   'nothing here was said on air.';
 export const SIM_INTERVIEW_NOTE =
   'Simulated interview. The interviewer is real; the questions are written for your career and were never asked.';
+export const SIM_INTERVIEW_NOTE_UNNAMED =
+  'Simulated interview. The questions are written for your career; no real reporter is named.';
 export const SIM_ARTICLE_NOTE =
   'Simulated article. Not written or published by the outlet or the named journalist.';
 export const ILLUSTRATIVE_NOTE = 'Illustrative graphic: not match footage or tracking data.';

@@ -137,3 +137,11 @@ export function sum(arr, f = (x) => x) {
 export function mean(arr, f = (x) => x) {
   return arr.length ? sum(arr, f) / arr.length : 0;
 }
+
+// Studio talk and newspaper prose start every sentence with a capital, whatever a template
+// slotted in first ("the Dominican Republic drew..." -> "The Dominican Republic drew...").
+// Not used for fan posts, which are often lower-case on purpose.
+export function sentenceCase(text) {
+  if (typeof text !== 'string') return text;
+  return text.replace(/(^|[.!?]["”’)]?\s+)([a-zà-ÿ])/g, (m0, pre, c) => pre + c.toUpperCase());
+}

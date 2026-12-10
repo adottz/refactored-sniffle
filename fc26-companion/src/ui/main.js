@@ -1,0 +1,581 @@
+// The companion page: state, routing on the hash (#home, #matchday, #shows, #feed, #log,
+// #media, #career), saving, and the forms. Views are plain functions that return HTML built
+// from the world the engine derives from the career log.
+import sampleCareer from '../../tests/fixtures/career-dortmund-madrid.json' with { type: 'json' };
+import { buildWorld, previewUpcoming } from '../engine/world.js';
+import { newCareer, normalizeMatch, normalizeEvent, migrate, validateState, makeClub } from '../engine/career.js';
+import { applyAnswer } from '../engine/interviews.js';
+import { POST_TYPES } from '../engine/social.js';
+import { REG } from '../engine/registry.js';
+import { createStore } from './store.js';
+import { stadium, fameChart, icon } from './pictures.js';
+import { esc, today, newId, plural } from './util.js';
+import { homeView, fameFigure } from './views/home.js';
+import { matchdayView } from './views/matchday.js';
+import { showsView } from './views/shows.js';
+import { feedView } from './views/feed.js';
+import { logView, stagesFor } from './views/log.js';
+import { mediaView } from './views/media.js';
+import { careerView } from './views/career.js';
+
+{
+  const TABS = ['home', 'matchday', 'shows', 'feed', 'log', 'media', 'career'];
+  const NAV = [['home', 'Home'], ['matchday', 'Matchday'], ['shows', 'Shows'], ['feed', 'Feed'], ['log', 'Log']];
+  const SIDE = [...NAV, ['media', 'Media'], ['career', 'Career']];
+  const main = document.getElementById('main');
+  const sampleState = () => ({ ...JSON.parse(JSON.stringify(sampleCareer)), sample: true });
+
+  const app = {
+    state: null,
+    world: null,
+    ui: { tab: 'home', bundleId: null, preview: false, episodeId: null, showProgram: '', showBundle: '', feedPlatform: 'all', feedBundle: '', feedLimit: 60, logMode: 'match', mediaTab: 'now', mediaQuery: '', open: new Set(), confirmDelete: '', formErrors: [] },
+    drafts: {},
+    status: { mode: 'memory', text: 'Loading your career…', kind: 'busy' },
+    caps: { downloads: null },
+    pv: undefined,
+    previewData() {
+      if (this.pv === undefined) this.pv = previewUpcoming(this.world);
+      return this.pv;
+    },
+  };
+
+  // The saving status: errors show on every screen; the standing "this browser only" warning
+  // only on Home and Career, and never over the sample (nothing on the sample is saved).
+  function paintStatus() {
+    const s = app.status;
+    const el = document.getElementById('status-line');
+    if (el) {
+      const show = s.kind === 'error' || (s.kind === 'warn' && !app.state?.sample && ['home', 'career'].includes(app.ui.tab));
+      el.textContent = show ? s.text : '';
+      el.className = `status-line s-${s.kind}`;
+      el.hidden = !show;
+    }
+    const st = document.querySelector('#backup .status');
+    if (st) { st.textContent = s.text; st.className = `status s-${s.kind}`; }
+  }
+  const store = createStore((s) => { app.status = s; paintStatus(); });
+
+  // ---------- drafts ----------
+  const lastDate = () => {
+    const ds = [...(app.state?.matches || []), ...(app.state?.events || [])].map((x) => x.date).sort();
+    return ds.length ? ds[ds.length - 1] : today();
+  };
+  const addDays = (d, n) => {
+    const [y, m, dd] = d.split('-').map(Number);
+    const t = new Date(Date.UTC(y, m - 1, dd + n));
+    return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`;
+  };
+  const blankMatch = () => ({ date: addDays(lastDate(), app.state?.matches.length ? 4 : 0), comp: 'league', home: '1', score0: '0', score1: '0', played: true, started: true, minutes: '90', goals: [], assists: [], moments: [], yellow: '0', penMissed: '0', position: app.state?.player.position || 'ST' });
+  const blankEvent = () => ({ type: 'transfer', date: lastDate() });
+  const blankUpcoming = () => {
+    const u = app.state?.upcoming;
+    return u ? { ...u, home: u.home === false ? '0' : '1' } : { date: addDays(lastDate(), 4), comp: 'league', home: '1' };
+  };
+  const playerDraft = (fresh) => {
+    if (fresh) return { name: '', mediaName: '', birthDate: '', pronoun: 'he', nation: 'DO', position: 'ST', number: '9', foot: 'Right', startStatus: 'young', clubId: 'dortmund' };
+    const p = app.state.player;
+    const c = app.state.club;
+    return { ...p, number: String(p.number ?? ''), clubId: c.custom ? 'custom' : c.id, clubName: c.custom ? c.name : '', clubLeague: c.league, clubTier: c.tier };
+  };
+  function resetDrafts() {
+    app.drafts = { match: blankMatch(), event: blankEvent(), upcoming: blankUpcoming(), player: playerDraft(!!app.state?.sample || app.ui.startOwn), post: {} };
+  }
+
+  // ---------- world ----------
+  function rebuild() {
+    app.world = buildWorld(app.state);
+    app.pv = undefined;
+  }
+  function commit(after) {
+    rebuild();
+    if (!app.state.sample) store.save(app.state);
+    if (after) after();
+    render();
+  }
+
+  // ---------- rendering ----------
+  function navHtml() {
+    const cur = app.ui.tab;
+    const pending = app.world ? app.world.bundles.reduce((n, b) => n + b.interviews.filter((i) => i.status === 'pending' || i.status === 'partial').length, 0) : 0;
+    const item = ([k, l]) => `<a href="#${k}" class="nav-${k}${cur === k ? ' on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${icon(k)}<span>${l}</span>${k === 'matchday' && pending ? `<i class="badge">${pending}</i>` : ''}</a>`;
+    document.getElementById('tabs').innerHTML = NAV.map(item).join('');
+    document.getElementById('rail').innerHTML = SIDE.map(item).join('');
+    const p = app.state.player;
+    const stage = app.world?.fame ? REG.fame.stages.filter((s) => s.min <= app.world.fame.fame).pop() : null;
+    const club = app.world?.bundles.length ? app.world.bundles.filter((b) => b.kind === 'match').pop()?.playerClub || app.state.club : app.state.club;
+    document.getElementById('who').innerHTML = `<b>${esc(p.name)}</b><span>${esc(club?.short || '')}${stage ? ` · ${esc(stage.name)}` : ''}</span>`;
+  }
+
+  function view() {
+    switch (app.ui.tab) {
+      case 'matchday': return matchdayView(app);
+      case 'shows': return showsView(app);
+      case 'feed': return feedView(app);
+      case 'log': return logView(app);
+      case 'media': return mediaView(app);
+      case 'career': return careerView(app);
+      default: return homeView(app);
+    }
+  }
+
+  const figRO = new ResizeObserver((entries) => { for (const en of entries) drawFig(en.target); });
+  function drawFig(el) {
+    const W = Math.round(el.clientWidth);
+    const H = Math.round(el.clientHeight);
+    if (!W || !H) return;
+    let inner = '';
+    if (el.dataset.fig === 'stadium') inner = stadium(W, H, { fame: app.world.fame.fame, stages: REG.fame.stages, seed: app.state.player.name });
+    else if (el.dataset.fig === 'fame') inner = fameChart(W, H, fameFigure(app));
+    el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${inner}</svg>`;
+  }
+
+  function render({ top = false } = {}) {
+    const active = document.activeElement;
+    const focusId = active && main.contains(active) ? active.id : null;
+    const sel = focusId && 'selectionStart' in active ? [active.selectionStart, active.selectionEnd] : null;
+    const y = window.scrollY;
+    navHtml();
+    paintStatus();
+    const banner = app.state.sample && app.ui.tab !== 'home' && app.ui.tab !== 'career' ? '<div class="sample slim">Sample career: nothing you change here is saved. <button class="btn sm" data-act="tab" data-tab="career">Start your own</button></div>' : '';
+    main.innerHTML = banner + view();
+    figRO.disconnect();
+    main.querySelectorAll('[data-fig]').forEach((el) => figRO.observe(el));
+    if (top) window.scrollTo(0, 0);
+    else window.scrollTo(0, y);
+    if (focusId) {
+      const el = document.getElementById(focusId);
+      if (el) {
+        el.focus({ preventScroll: true });
+        if (sel && 'setSelectionRange' in el) { try { el.setSelectionRange(sel[0], sel[1]); } catch { /* not a text field */ } }
+      }
+    }
+  }
+
+  function go(tab, extra = {}) {
+    Object.assign(app.ui, { formErrors: [], confirmDelete: '' }, extra);
+    if (app.ui.tab === tab && `#${tab}` === location.hash) { render({ top: true }); return; }
+    app.ui.tab = tab;
+    if (location.hash !== `#${tab}`) location.hash = tab;
+    else render({ top: true });
+  }
+  window.addEventListener('hashchange', () => {
+    const t = location.hash.slice(1);
+    if (TABS.includes(t)) { app.ui.tab = t; render({ top: true }); }
+  });
+
+  function scrollToEl(id) {
+    requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
+
+  // ---------- forms ----------
+  const FORMS = { 'f-match': 'match', 'f-event': 'event', 'f-upcoming': 'upcoming', 'f-player': 'player', 'f-post': 'post' };
+  function setPath(obj, path, value) {
+    const parts = path.split('.');
+    let o = obj;
+    for (let i = 0; i < parts.length - 1; i++) {
+      const k = /^\d+$/.test(parts[i]) ? Number(parts[i]) : parts[i];
+      if (o[k] == null) o[k] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+      o = o[k];
+    }
+    o[parts[parts.length - 1]] = value;
+  }
+  function syncForm(form) {
+    const key = FORMS[form.id];
+    if (!key) return;
+    const d = app.drafts[key] || (app.drafts[key] = {});
+    const moments = [];
+    for (const el of form.elements) {
+      if (!el.name) continue;
+      if (el.name === 'moments') { if (el.checked) moments.push(el.value); continue; }
+      setPath(d, el.name, el.type === 'checkbox' ? el.checked : el.value);
+    }
+    if (key === 'match') d.moments = moments;
+  }
+
+  const int = (v) => (v === '' || v == null ? null : Number(v));
+  function matchFromDraft(d) {
+    const errs = [];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date || '')) errs.push('Add the date of the match.');
+    if (!String(d.opponent || '').trim()) errs.push('Add the opponent.');
+    const s0 = int(d.score0);
+    const s1 = int(d.score1);
+    if (!Number.isInteger(s0) || !Number.isInteger(s1) || s0 < 0 || s1 < 0 || s0 > 30 || s1 > 30) errs.push('The score must be two whole numbers.');
+    const played = d.played !== false;
+    const goals = played ? (d.goals || []) : [];
+    const assists = played ? (d.assists || []) : [];
+    if (Number.isInteger(s0) && goals.length > s0) errs.push(`You logged ${plural(goals.length, 'goal')}, but your team scored ${s0}.`);
+    else if (Number.isInteger(s0) && assists.length > s0 - goals.length) {
+      const mates = s0 - goals.length;
+      errs.push(`You logged ${plural(assists.length, 'assist')}, but your teammates scored ${mates ? `only ${mates}` : 'no goals'}.`);
+    }
+    const rating = d.rating === '' || d.rating == null ? null : Number(String(d.rating).replace(',', '.'));
+    if (rating != null && (Number.isNaN(rating) || rating < 1 || rating > 10)) errs.push('The rating must be between 1 and 10.');
+    const minutes = int(d.minutes);
+    if (played && (minutes == null || minutes < 1 || minutes > 120)) errs.push('Minutes must be between 1 and 120.');
+    for (const g of goals) if (g.min !== '' && g.min != null && (Number.isNaN(Number(g.min)) || Number(g.min) < 1 || Number(g.min) > 130)) errs.push('Goal minutes must be between 1 and 130.');
+    const hasPens = d.pens0 !== '' && d.pens0 != null && d.pens1 !== '' && d.pens1 != null && s0 === s1;
+    const stages = stagesFor(d.comp);
+    const raw = {
+      id: d.id, date: d.date, comp: d.comp, stage: stages.length ? (d.stage || stages[0]) : '', home: d.home !== '0', opponent: d.opponent, oppLevel: d.oppLevel || null,
+      score: [s0, s1], ht: d.ht0 !== '' && d.ht0 != null && d.ht1 !== '' && d.ht1 != null ? [d.ht0, d.ht1] : null, pens: hasPens ? [Number(d.pens0), Number(d.pens1)] : null,
+      played, started: played && d.started !== false, minutes, position: d.position, rating, shots: d.shots, saves: d.saves,
+      yellow: Number(d.yellow || 0), red: !!d.red || Number(d.yellow) === 2, penMissed: d.penMissed, motm: !!d.motm, moments: d.moments || [], kickoff: d.kickoff || '', note: d.note || '',
+      goals: goals.map((g) => ({ min: g.min, type: g.type, assist: g.assist })), assists: assists.map((a) => ({ min: a.min, scorer: a.scorer })),
+    };
+    return { errs, match: errs.length ? null : normalizeMatch(raw) };
+  }
+
+  const clubFrom = (d, prefix, idKey) => {
+    const id = d[idKey];
+    if (!id) return null;
+    if (id === 'custom') {
+      const name = String(d[`${prefix}Name`] || '').trim();
+      return name ? makeClub({ name, league: d[`${prefix}League`] || 'other', tier: d[`${prefix}Tier`] || 'mid' }) : null;
+    }
+    return makeClub({ id });
+  };
+  function eventFromDraft(d) {
+    const errs = [];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date || '')) errs.push('Add the date.');
+    const raw = { id: d.id, date: d.date, type: d.type || 'transfer', note: d.note };
+    if (raw.type === 'transfer') {
+      raw.to = clubFrom(d, 'to', 'toId');
+      if (!raw.to) errs.push('Choose the new club, or type its name.');
+      raw.loan = !!d.loan;
+      raw.fee = d.fee;
+    } else if (raw.type === 'bid') {
+      raw.club = clubFrom(d, 'club', 'clubId');
+      if (!raw.club) errs.push('Choose the club, or type its name.');
+      raw.status = d.status || 'interest';
+      raw.fee = d.fee;
+    } else if (raw.type === 'callup') { raw.team = d.team || 'senior'; raw.competition = d.competition; }
+    else if (raw.type === 'award') raw.name = d.name || 'Player of the Month';
+    else if (raw.type === 'injury') { raw.weeks = d.weeks || 2; raw.detail = d.detail; }
+    else if (raw.type === 'contract') raw.years = d.years || 4;
+    else if (raw.type === 'sponsor') raw.brand = d.brand;
+    return { errs, event: errs.length ? null : normalizeEvent(raw) };
+  }
+
+  const draftFromMatch = (m) => ({
+    id: m.id, date: m.date, comp: m.comp, stage: m.stage, opponent: m.opponent, oppLevel: m.oppLevel || '', home: m.home ? '1' : '0',
+    score0: String(m.score[0]), score1: String(m.score[1]), ht0: m.ht ? String(m.ht[0]) : '', ht1: m.ht ? String(m.ht[1]) : '',
+    pens0: m.pens ? String(m.pens[0]) : '', pens1: m.pens ? String(m.pens[1]) : '', played: m.played, started: m.started, minutes: String(m.minutes || ''),
+    position: m.position, rating: m.rating ?? '', shots: m.shots ?? '', saves: m.saves ?? '', yellow: String(m.yellow || 0), red: m.red, penMissed: String(m.penMissed || 0),
+    motm: m.motm, moments: [...(m.moments || [])], kickoff: m.kickoff || '', note: m.note || '',
+    goals: m.goals.map((g) => ({ min: g.min ?? '', type: g.type, assist: g.assist || '' })), assists: m.assists.map((a) => ({ min: a.min ?? '', scorer: a.scorer || '' })),
+  });
+  const clubDraft = (c, prefix, idKey) => (c ? (c.custom ? { [idKey]: 'custom', [`${prefix}Name`]: c.name, [`${prefix}League`]: c.league, [`${prefix}Tier`]: c.tier } : { [idKey]: c.id }) : {});
+  const draftFromEvent = (e) => ({ ...e, ...clubDraft(e.to, 'to', 'toId'), ...clubDraft(e.club, 'club', 'clubId'), weeks: e.weeks != null ? String(e.weeks) : undefined, years: e.years != null ? String(e.years) : undefined });
+
+  function upsert(list, item) {
+    const i = list.findIndex((x) => x.id === item.id);
+    if (i >= 0) list[i] = item;
+    else list.push(item);
+  }
+
+  const submit = {
+    'f-match': () => {
+      const d = app.drafts.match;
+      if (d.fromUpcoming && app.state.upcoming?.id && !d.id) d.id = app.state.upcoming.id;
+      const { errs, match } = matchFromDraft(d);
+      if (errs.length) { app.ui.formErrors = errs; render(); return; }
+      upsert(app.state.matches, match);
+      if (app.state.upcoming?.id === match.id) app.state.upcoming = null;
+      app.drafts.match = blankMatch();
+      app.ui.formErrors = [];
+      commit(() => { app.drafts.match = blankMatch(); });
+      go('matchday', { bundleId: match.id, preview: false, focusIv: null });
+    },
+    'f-event': () => {
+      const { errs, event } = eventFromDraft(app.drafts.event);
+      if (errs.length) { app.ui.formErrors = errs; render(); return; }
+      upsert(app.state.events, event);
+      app.ui.formErrors = [];
+      commit(() => { app.drafts.event = blankEvent(); });
+      go('matchday', { bundleId: event.id, preview: false });
+    },
+    'f-upcoming': () => {
+      const d = app.drafts.upcoming;
+      const errs = [];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date || '')) errs.push('Add the date.');
+      if (!String(d.opponent || '').trim()) errs.push('Add the opponent.');
+      if (errs.length) { app.ui.formErrors = errs; render(); return; }
+      const stages = stagesFor(d.comp);
+      app.state.upcoming = { id: app.state.upcoming?.id || newId('m'), date: d.date, comp: d.comp, stage: stages.length ? (d.stage || stages[0]) : '', opponent: String(d.opponent).trim(), home: d.home !== '0', kickoff: d.kickoff || '' };
+      app.ui.formErrors = [];
+      commit();
+      go('matchday', { preview: true });
+    },
+    'f-player': () => {
+      const d = app.drafts.player;
+      const errs = [];
+      if (!String(d.name || '').trim()) errs.push('Add the player\'s name.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d.birthDate || '')) errs.push('Add the date of birth.');
+      const nationKnown = REG.nations.has(d.nation);
+      if (!nationKnown && !String(d.nationName || '').trim()) errs.push('Type the country.');
+      const club = clubFrom(d, 'club', 'clubId');
+      if (!club) errs.push('Choose the starting club, or type its name.');
+      if (errs.length) { app.ui.formErrors = errs; render(); return; }
+      const player = {
+        name: String(d.name).trim(), mediaName: String(d.mediaName || '').trim(), birthDate: d.birthDate, pronoun: d.pronoun || 'he',
+        nation: nationKnown ? d.nation : 'other', nationName: nationKnown ? '' : String(d.nationName).trim(), depth: nationKnown ? null : Number(d.depth ?? 0.5),
+        position: d.position || 'ST', number: d.number === '' ? null : Number(d.number), foot: d.foot || 'Right', startStatus: d.startStatus || 'young',
+      };
+      const fresh = app.state.sample || app.ui.startOwn;
+      if (fresh) {
+        app.state = newCareer({ player, club });
+        app.ui.startOwn = false;
+      } else {
+        app.state = { ...app.state, player: { ...app.state.player, ...player }, club };
+      }
+      app.ui.formErrors = [];
+      commit(() => resetDrafts());
+      go(fresh ? 'log' : 'home', { logMode: 'match' });
+    },
+    'f-post': () => {
+      const d = app.drafts.post;
+      const ref = d.ref || app.world.bundles[app.world.bundles.length - 1]?.id;
+      const type = POST_TYPES[d.type] ? d.type : 'carousel';
+      const t = POST_TYPES[type];
+      const platform = t.platforms.includes(d.platform) ? d.platform : t.platforms[0];
+      const post = { id: newId('p'), ref, type, platform, caption: String(d.caption || '').trim() || t.suggest[0] };
+      app.state.posts = [...(app.state.posts || []), post];
+      app.drafts.post = { ref };
+      commit();
+      app.ui.feedBundle = ref;
+      app.ui.feedPlatform = 'all';
+      app.ui.composeOpen = false;
+      render();
+      scrollToEl(`post-post:${post.id}`);
+    },
+  };
+
+  // ---------- backup ----------
+  const backupJson = () => JSON.stringify({ ...app.state, sample: undefined, exportedAt: today(), app: 'fc26-companion' }, null, 1);
+  function restoreFrom(text) {
+    let data;
+    try { data = JSON.parse(text); } catch { app.ui.backupMsg = 'That is not a backup: it could not be read.'; render(); return; }
+    if (!data || typeof data !== 'object' || !data.player || !Array.isArray(data.matches)) { app.ui.backupMsg = 'That file is not a companion backup.'; render(); return; }
+    const { exportedAt, app: _a, ...rest } = data;
+    const state = migrate({ ...rest, sample: false });
+    const errs = validateState(state);
+    if (errs.length) { app.ui.backupMsg = `Restored with warnings: ${errs.slice(0, 3).join(' ')}`; }
+    else app.ui.backupMsg = `Restored: ${plural(state.matches.length, 'match', 'matches')} and ${plural(state.events.length, 'event')}.`;
+    app.state = state;
+    app.ui.startOwn = false;
+    resetDrafts();
+    commit();
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', async (ev) => {
+    const t = ev.target.closest('[data-act]');
+    if (!t) return;
+    const a = t.dataset.act;
+    const ui = app.ui;
+    switch (a) {
+      case 'tab': {
+        const extra = {};
+        if (t.dataset.mode) extra.logMode = t.dataset.mode;
+        if (t.dataset.bundle && t.dataset.tab === 'shows') { extra.showBundle = t.dataset.bundle; extra.episodeId = null; }
+        if (t.dataset.bundle && t.dataset.tab === 'feed') extra.feedBundle = t.dataset.bundle;
+        if (t.dataset.tab === 'career' && app.state.sample) { extra.startOwn = true; app.drafts.player = playerDraft(true); }
+        if (t.dataset.fromUpcoming && app.state.upcoming) {
+          const u = app.state.upcoming;
+          app.drafts.match = { ...blankMatch(), date: u.date, comp: u.comp, stage: u.stage, opponent: u.opponent, home: u.home === false ? '0' : '1', kickoff: u.kickoff || '', fromUpcoming: true };
+        }
+        go(t.dataset.tab, extra);
+        break;
+      }
+      case 'open-bundle': go('matchday', { bundleId: t.dataset.id, preview: false }); break;
+      case 'preview': go('matchday', { preview: true }); break;
+      case 'open-episode': go('shows', { episodeId: t.dataset.id }); break;
+      case 'open-preview-episode': go('shows', { episodeId: 'preview' }); break;
+      case 'close-episode': ui.episodeId = null; render({ top: true }); break;
+      case 'goto-iv': {
+        const id = t.dataset.iv;
+        const b = app.world.bundles.find((x) => x.interviews.some((i) => i.id === id));
+        if (!b) break;
+        ui.open.add(`${id}:t`);
+        go('matchday', { bundleId: b.id, preview: false, episodeId: null });
+        scrollToEl(`iv-${id}`);
+        break;
+      }
+      case 'answer': {
+        app.state = applyAnswer(app.state, t.dataset.iv, t.dataset.q, t.dataset.o);
+        ui.open.add(`${t.dataset.iv}:t`);
+        commit();
+        break;
+      }
+      case 'show-prog': ui.showProgram = t.dataset.prog; render(); break;
+      case 'show-bundle': ui.showBundle = t.dataset.bundle; render(); break;
+      case 'feed-plat': ui.feedPlatform = t.dataset.plat; ui.feedLimit = 60; render(); break;
+      case 'feed-more': ui.feedLimit = (ui.feedLimit || 60) + 60; render(); break;
+      case 'post-for': app.drafts.post = { ...app.drafts.post, ref: t.dataset.bundle }; go('feed', { feedBundle: t.dataset.bundle, composeOpen: true }); scrollToEl('compose'); break;
+      case 'caption': app.drafts.post = { ...app.drafts.post, caption: t.dataset.text }; render(); break;
+      case 'filter-papers': {
+        const b = app.world.bundles.find((x) => x.id === ui.bundleId) || app.world.bundles[app.world.bundles.length - 1];
+        const arts = b?.timeline?.items.filter((x) => x.kind === 'article') || [];
+        arts.forEach((x) => ui.open.add(x.id));
+        render();
+        if (arts[0]) scrollToEl(`art-${arts[0].ref}`);
+        break;
+      }
+      case 'log-mode': ui.logMode = t.dataset.mode; ui.formErrors = []; render(); break;
+      case 'row-add': {
+        const d = app.drafts.match;
+        const list = t.dataset.list;
+        d[list] = [...(d[list] || []), list === 'goals' ? { min: '', type: 'other', assist: '' } : { min: '', scorer: '' }];
+        render();
+        break;
+      }
+      case 'row-del': {
+        const d = app.drafts.match;
+        d[t.dataset.list] = (d[t.dataset.list] || []).filter((_, i) => i !== Number(t.dataset.i));
+        render();
+        break;
+      }
+      case 'clear-draft': app.drafts[t.dataset.form] = t.dataset.form === 'match' ? blankMatch() : blankEvent(); ui.formErrors = []; render(); break;
+      case 'cancel-edit': app.drafts.match = blankMatch(); app.drafts.event = blankEvent(); ui.formErrors = []; render(); break;
+      case 'edit': {
+        if (t.dataset.kind === 'match') {
+          const m = app.state.matches.find((x) => x.id === t.dataset.id);
+          if (m) { app.drafts.match = draftFromMatch(normalizeMatch(m)); go('log', { logMode: 'match' }); }
+        } else {
+          const e = app.state.events.find((x) => x.id === t.dataset.id);
+          if (e) { app.drafts.event = draftFromEvent(normalizeEvent(e)); go('log', { logMode: 'event' }); }
+        }
+        break;
+      }
+      case 'confirm-delete': ui.confirmDelete = t.dataset.id; render(); break;
+      case 'delete': {
+        const id = t.dataset.id;
+        if (t.dataset.kind === 'match') app.state.matches = app.state.matches.filter((x) => x.id !== id);
+        else app.state.events = app.state.events.filter((x) => x.id !== id);
+        app.state.posts = (app.state.posts || []).filter((p) => p.ref !== id);
+        const choices = { ...app.state.choices };
+        for (const k of Object.keys(choices)) if (k.startsWith(`${id}:`)) delete choices[k];
+        app.state.choices = choices;
+        ui.confirmDelete = '';
+        if (ui.bundleId === id) ui.bundleId = null;
+        commit();
+        break;
+      }
+      case 'clear-upcoming': app.state.upcoming = null; app.drafts.upcoming = blankUpcoming(); commit(); break;
+      case 'media-tab': ui.mediaTab = t.dataset.tab; ui.mediaQuery = ''; render(); break;
+      case 'copy-backup': {
+        const json = backupJson();
+        try {
+          await navigator.clipboard.writeText(json);
+          ui.backupMsg = 'Backup copied. Paste it somewhere safe, such as a note.';
+          ui.copyText = '';
+        } catch {
+          ui.backupMsg = 'Copying is blocked here, so the backup is shown below: select it all and copy.';
+          ui.copyText = json;
+        }
+        render();
+        break;
+      }
+      case 'save-backup': {
+        try {
+          const dl = await window.claude?.use?.('downloads');
+          if (!dl) throw new Error('unavailable');
+          await dl.save({ filename: 'fc26-career-backup.json', data: backupJson() });
+          ui.backupMsg = 'Backup file saved.';
+        } catch (e) {
+          ui.backupMsg = e?.code === 'declined' ? 'Not saved.' : 'Saving a file is not available here. Use Copy backup instead.';
+        }
+        render();
+        break;
+      }
+      case 'restore-text': restoreFrom(document.getElementById('restore-text')?.value || ''); break;
+      case 'confirm-reset': ui.confirmReset = !!t.dataset.on; render(); break;
+      case 'reset': {
+        await store.clear();
+        app.state = sampleState();
+        ui.confirmReset = false;
+        ui.startOwn = true;
+        ui.bundleId = null;
+        rebuild();
+        resetDrafts();
+        go('career');
+        break;
+      }
+      default: break;
+    }
+  });
+
+  document.addEventListener('change', (ev) => {
+    const el = ev.target;
+    const form = el.closest('form');
+    if (form && FORMS[form.id]) syncForm(form);
+    const a = el.dataset.actChange;
+    if (!a) return;
+    if (a === 'rerender' || a === 'post-type') render();
+    else if (a === 'feed-bundle') { app.ui.feedBundle = el.value; app.ui.feedLimit = 60; render(); }
+    else if (a === 'official') { app.state.settings = { ...app.state.settings, officialPosts: el.checked }; commit(); }
+    else if (a === 'restore-file') {
+      const f = el.files?.[0];
+      if (!f) return;
+      f.text().then(restoreFrom).catch(() => { app.ui.backupMsg = 'That file could not be read.'; render(); });
+    }
+  });
+
+  let searchTimer = null;
+  document.addEventListener('input', (ev) => {
+    const el = ev.target;
+    const form = el.closest('form');
+    if (form && FORMS[form.id]) { syncForm(form); return; }
+    if (el.id === 'media-q') {
+      app.ui.mediaQuery = el.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(render, 200);
+    }
+  });
+
+  document.addEventListener('submit', (ev) => {
+    const form = ev.target;
+    if (!submit[form.id]) return;
+    ev.preventDefault();
+    syncForm(form);
+    submit[form.id]();
+  });
+
+  document.addEventListener('toggle', (ev) => {
+    const d = ev.target;
+    if (!(d instanceof HTMLDetailsElement)) return;
+    if (d.dataset.id) { if (d.open) app.ui.open.add(d.dataset.id); else app.ui.open.delete(d.dataset.id); }
+    if (d.id === 'compose') app.ui.composeOpen = d.open;
+  }, true);
+
+  // ---------- start ----------
+  async function start(hot = {}) {
+    const t = location.hash.slice(1);
+    if (hot.ui) Object.assign(app.ui, hot.ui, { open: new Set(hot.ui.open || []) });
+    if (TABS.includes(t)) app.ui.tab = t;
+    app.state = sampleState();
+    rebuild();
+    resetDrafts();
+    if (hot.drafts) app.drafts = { ...app.drafts, ...hot.drafts };
+    render();
+    const { state, unsaved } = await store.load();
+    if (state && state.player) {
+      app.state = migrate({ ...state, sample: false });
+      rebuild();
+      if (unsaved) store.save(app.state);
+      const keep = hot.drafts;
+      resetDrafts();
+      if (keep) app.drafts = { ...app.drafts, ...keep };
+      render();
+    } else if (app.ui.tab === 'home') {
+      render();
+    }
+    window.claude?.use?.('downloads').then((d) => { app.caps.downloads = !!d; if (app.ui.tab === 'career') render(); }).catch(() => {});
+  }
+  window.claude?.hot?.snapshot?.(() => ({ ui: { ...app.ui, open: [...app.ui.open] }, drafts: app.drafts }));
+  if (window.claude?.hot?.ready) window.claude.hot.ready(start);
+  else start(window.claude?.hot?.data ?? {});
+}

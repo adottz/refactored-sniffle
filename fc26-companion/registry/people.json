@@ -2197,7 +2197,7 @@
   },
   {
    "id": "manu-carreno",
-   "name": "Manu Carreno",
+   "name": "Manu Carreño",
    "category": "presenter",
    "roles": [
     {
@@ -2338,7 +2338,7 @@
   },
   {
    "id": "loic-tanzi",
-   "name": "Loic Tanzi",
+   "name": "Loïc Tanzi",
    "category": "club_reporter",
    "roles": [
     {
@@ -2378,7 +2378,7 @@
     "interviewer": true,
     "byline": true
    },
-   "background": "L'Equipe football journalist; L'Equipe ran a reader Q&A with him before France-Italy in October 2026.",
+   "background": "L'Équipe football journalist; L'Équipe ran a reader Q&A with him before France-Italy in October 2026.",
    "sources": [
     "lndf-tanzi"
    ]

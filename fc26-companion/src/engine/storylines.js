@@ -93,8 +93,9 @@ export function matchStorylines(state, m, history, fsBefore, fsAfter, eventsSoFa
 
   const club = clubAt(state, m.date);
   const lastMove = [...eventsSoFar].reverse().find((e) => e.type === 'transfer');
-  if (lastMove) {
-    const sinceMove = history.filter((x) => x.date >= lastMove.date && x.played).length;
+  if (lastMove && !compInfo(m).isIntl) {
+    // Club games only: national-team matches are not games for the new club.
+    const sinceMove = history.filter((x) => x.date >= lastMove.date && x.played && !compInfo(x).isIntl).length;
     if (sinceMove <= 5) add('new-club', 0.7, { club: club.short, games: sinceMove, from: lastMove.fromShort || '' });
   }
   const recentBid = [...eventsSoFar].reverse().find((e) => e.type === 'bid' && daysBetween(e.date, m.date) <= 45);
@@ -163,8 +164,8 @@ export function preMatchStorylines(state, m, prevHistory, fsBefore, eventsSoFar)
   if (age && age.years <= 21 && stage >= 3) add('breakout', 0.6, { stage });
   const club = clubAt(state, m.date);
   const lastMove = [...eventsSoFar].reverse().find((e) => e.type === 'transfer');
-  if (lastMove) {
-    const sinceMove = played.filter((x) => x.date >= lastMove.date).length;
+  if (lastMove && !ci.isIntl) {
+    const sinceMove = played.filter((x) => x.date >= lastMove.date && !compInfo(x).isIntl).length;
     if (sinceMove < 5) add('new-club', 0.7, { club: club.short, games: sinceMove, from: lastMove.fromShort || '' });
   }
   const recentBid = [...eventsSoFar].reverse().find((e) => e.type === 'bid' && daysBetween(e.date, m.date) <= 45);

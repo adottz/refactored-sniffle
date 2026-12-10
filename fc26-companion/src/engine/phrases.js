@@ -32,6 +32,18 @@ export function compName(m, club) {
   return 'a friendly';
 }
 
+// The competition as a title, the way a match thread names it: "UEFA Champions League", "LaLiga",
+// "International Friendly".
+const TITLE = { 'intl-friendly': 'International Friendly', 'intl-comp': 'International', 'intl-tournament': 'International Tournament', 'world-cup': 'FIFA World Cup', friendly: 'Club Friendly' };
+export function compTitle(m, club) {
+  const ci = compInfo(m);
+  if (ci.name) return ci.name;
+  const lg = regLeague(club.league);
+  if (ci.isLeague) return lg.id === 'other' ? 'League' : lg.name;
+  if (ci.isCup) return lg.id === 'other' ? 'Cup' : lg.cup;
+  return TITLE[m.comp] || 'Friendly';
+}
+
 // The competition as it reads after "in": "the Champions League", "the Bundesliga", but "LaLiga", "Serie A".
 const NO_THE = new Set(['LaLiga', 'Serie A', 'Ligue 1']);
 export function compIn(m, club) {
@@ -118,7 +130,9 @@ export function nationalTeam(nation) {
 // "9 goals and 2 assists in 11 games"; "no goals" rather than "0 goals".
 export function seasonNumbers(st) {
   const n = (k, one, many) => (st[k] === 0 ? `no ${many}` : `${st[k]} ${st[k] === 1 ? one : many}`);
-  return `${n('goals', 'goal', 'goals')} and ${n('assists', 'assist', 'assists')} in ${st.apps} game${st.apps === 1 ? '' : 's'}`;
+  const games = `in ${st.apps} game${st.apps === 1 ? '' : 's'}`;
+  if (!st.goals && !st.assists) return `no goals or assists ${games}`;
+  return `${n('goals', 'goal', 'goals')} and ${n('assists', 'assist', 'assists')} ${games}`;
 }
 
 // The full variable set used by templates for one match.
@@ -174,7 +188,10 @@ export function matchVars(state, m, x) {
     seasonGoals: st.goals,
     seasonAssists: st.assists,
     seasonApps: st.apps,
+    seasonGoalsText: st.goals === 0 ? 'no goals' : `${st.goals} goal${st.goals === 1 ? '' : 's'}`,
+    seasonAppsText: `${st.apps} game${st.apps === 1 ? '' : 's'}`,
     seasonLine: `${seasonNumbers(st)} this season`,
+    SeasonLine: cap(`${seasonNumbers(st)} this season`),
     seasonNumbers: seasonNumbers(st),
     aAge: age ? `${aOrAn(age.years)} ${age.years}-year-old` : 'a young player',
     leagueLine: lgStats.apps ? `In the league ${surname} has ${lgStats.goals} goal${lgStats.goals === 1 ? '' : 's'} in ${lgStats.apps} game${lgStats.apps === 1 ? '' : 's'}` : `${surname} has barely played in the league`,
@@ -197,7 +214,7 @@ export function matchVars(state, m, x) {
     NationThe: cap(nationThe(nation.name)),
     playerClub: x.playerClub ? x.playerClub.short : club.short,
     htPhrase: m.ht ? (m.ht[0] > m.ht[1] ? `lead ${m.ht[0]}-${m.ht[1]}` : m.ht[0] < m.ht[1] ? `trail ${m.ht[0]}-${m.ht[1]}` : `are level at ${m.ht[0]}-${m.ht[1]}`) : 'at the break',
-    competition: ci.name || compName(m, club),
+    competition: compTitle(m, club),
     league: regLeague(club.league).name,
     stageName: eco ? eco.stage : '',
   };
@@ -210,13 +227,13 @@ export function recordLine(rec, surname, pr) {
   const rooney = REG.benchmarks.uclHatTricks.find((b) => b.id === 'rooney');
   const you = `${surname} is ${ageYD(age)} old.`;
   if (rec.facts.youngest) {
-    return `The youngest Champions League hat-trick in the record books belonged to Raul: 18 years and 113 days, in 1995. ${you} In this career, that record has just gone.`;
+    return `The youngest Champions League hat-trick in the record books belonged to Raúl: 18 years and 113 days, in 1995. ${you} In this career, that record has just gone.`;
   }
   if (rec.facts.beats.length) {
     const names = rec.facts.beats.map((id) => REG.benchmarks.uclHatTricks.find((b) => b.id === id)).filter(Boolean);
     const list = listJoin(names.map((b) => `${b.name} (${b.days != null ? `${b.years} years ${b.days} days` : `aged ${b.years}`})`));
-    return `${you} That is younger than ${list} were for their Champions League hat-tricks. Raul still holds the record at 18 years and 113 days.`;
+    return `${you} That is younger than ${list} were for their Champions League hat-tricks. Raúl still holds the record at 18 years and 113 days.`;
   }
   if (rec.facts.debut) return `${you} A hat-trick on Champions League debut puts ${pr.him} alongside Wayne Rooney (18 years 340 days, 2004) and Erling Haaland (19, 2019), who both did it.`;
-  return `${you} The youngest Champions League hat-trick is still Raul's: 18 years and 113 days, in 1995.`;
+  return `${you} The youngest Champions League hat-trick is still Raúl's: 18 years and 113 days, in 1995.`;
 }

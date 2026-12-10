@@ -11,7 +11,7 @@ import { ecosystem } from './context.js';
 import { matchStorylines, preMatchStorylines, preMatchView } from './storylines.js';
 import { newMemory, resolveClaims } from './memory.js';
 import { matchVars, nationalTeam, seasonNumbers } from './phrases.js';
-import { matchInterviews, featureInterview, pressConference } from './interviews.js';
+import { matchInterviews, featureInterview, pressConference, TOPIC_KEYS, NIGHT_CAP } from './interviews.js';
 import { ucltPre, ucltHalfTime, ucltPost, golazoCutIns, ukUclCoverage, motd, mnf, espnFc, chiringuito, eventBroadcasts } from './broadcast.js';
 import { matchArticles, eventArticles } from './news.js';
 import { matchSocial, relayFrontPages, playerPostOutcome } from './social.js';
@@ -39,6 +39,12 @@ export function stamp(date, phase, at, rel, ko = 16 * 60) {
   if (phase === 'event') return day + 12 * 60 + (at || 0);
   if (rel === 'ft') return day + ko + 110 + (at || 0);
   return day + ko + (at || 0);
+}
+
+export function capNight(eff) {
+  const out = { ...eff };
+  for (const [k, [lo, hi]] of Object.entries(NIGHT_CAP)) if (out[k] != null) out[k] = Math.min(hi, Math.max(lo, out[k]));
+  return out;
 }
 
 function sumEffects(list) {
@@ -103,6 +109,8 @@ export function buildWorld(rawState) {
   const featureSeasons = new Set();
   let lastLarguero = null;
   let lastPresser = null;
+  // Topic questions (critics, home country, new club...) asked at each of the last two games.
+  const recentTopics = [];
 
   for (const en of entries) {
     if (en.kind === 'event') {
@@ -177,8 +185,14 @@ export function buildWorld(rawState) {
     const base = { ...common, m, eco, v, vars: v, stories };
 
     // ----- after: interviews by the access rules, then everything that quotes them -----
-    const openDoubts = mem.claims.filter((c) => c.status === 'open' && ['goal-vs-top', 'consistency'].includes(c.test.type)).length;
-    const interviews = matchInterviews({ ...base, rng: R('interviews'), fsAfter: fameRes.fs, openDoubts });
+    // Reporters bring up the critics while the doubts are fresh (aired in the last three weeks),
+    // not at every game until the claim is settled.
+    const openDoubts = mem.claims.filter((c) => c.status === 'open' && ['goal-vs-top', 'consistency'].includes(c.test.type) && c.date && daysBetween(c.date, m.date) <= 21).length;
+    const interviews = matchInterviews({ ...base, rng: R('interviews'), fsAfter: fameRes.fs, openDoubts, recentAsked: new Set(recentTopics.flat()) });
+    if (m.played) {
+      recentTopics.push(interviews.flatMap((iv) => iv.questions.map((q) => q.id)).filter((id) => TOPIC_KEYS.has(id.split('-')[0])));
+      if (recentTopics.length > 2) recentTopics.shift();
+    }
     if (presser) interviews.unshift(presser);
     let feature = null;
     const featureNight = m.goals.length >= 2 || m.motm;
@@ -190,7 +204,7 @@ export function buildWorld(rawState) {
       lastLarguero = m.date;
     }
     if (feature) interviews.push(feature);
-    let fsAfter = applyEffects(fameRes.fs, sumEffects(interviews.map((i) => i.effects)));
+    let fsAfter = applyEffects(fameRes.fs, capNight(sumEffects(interviews.map((i) => i.effects))));
 
     const after = { ...base, stage, fsAfter, fsBefore, interviews, resolvedNow };
     const on = (name) => ({ ...after, rng: R(name) });
@@ -249,6 +263,7 @@ export function buildWorld(rawState) {
     fame: fs,
     startFame,
     memory: mem,
+    used,
     ecosystem: ecosystem(state, lastDate, fs, {}),
     stats: computeStats(played),
     seasonStats: seasonStatsOf(played),
@@ -375,7 +390,7 @@ function featureEpisode(iv, m) {
     lines.push({ who: host, text: pk.q, interview: true });
     lines.push({ who: 'player', text: pk.a, interview: true });
   }
-  if (!iv.picked.length) lines.push({ who: 'system', text: 'This interview is waiting for your answers in the Interviews tab.', pending: iv.id });
+  if (!iv.picked.length) lines.push({ who: 'system', text: 'This interview is waiting for your answers on the Matchday screen.', pending: iv.id });
   return {
     id: `${iv.id}:ep`, program: progId, programName: prog?.name || progId, network: prog?.network || iv.outlet, kind: radio ? 'radio' : 'feature',
     title: iv.title, date: m.date, phase: iv.phase, at: iv.at, rel: 'ft', cast: [iv.interviewer].filter(Boolean), labels: [SIM],
@@ -391,9 +406,10 @@ export function previewUpcoming(world) {
   if (!up || !up.date) return null;
   const m = preMatchView({ ...up, played: true, started: true, minutes: 90, position: up.position || state.player.position, comp: up.comp || 'league', opponent: up.opponent || 'Opponent', home: up.home !== false });
   const ci = compInfo(m);
-  const club = clubAt(state, m.date);
+  const playerClub = clubAt(state, m.date);
   const age = ageAt(state, m.date);
   const nation = nationInfo(state);
+  const club = ci.isIntl ? nationalTeam(nation) : playerClub;
   const fs = world.fame;
   const played = world.bundles.filter((b) => b.kind === 'match').map((b) => b.match).filter((x) => x.date <= m.date);
   const events = world.bundles.filter((b) => b.kind === 'event').map((b) => b.event).filter((x) => x.date <= m.date);
@@ -401,13 +417,16 @@ export function previewUpcoming(world) {
   const eco = ecosystem(state, m.date, fs, { ucl: ci.isUCL, international: ci.isIntl });
   const stories = preMatchStorylines(state, m, played, fs, events);
   const callups = events.filter((x) => x.type === 'callup' && x.team === 'senior').length;
-  const v = matchVars(state, m, { club, history: played, seasonMatches: played.filter((x) => seasonOf(x.date) === season), age, nation, stories, eco, callups });
+  const v = matchVars(state, m, { club, playerClub, history: played, seasonMatches: played.filter((x) => seasonOf(x.date) === season), age, nation, stories, eco, callups });
   // A scratch memory: predictions made here are shown, then recorded for real when the match is logged.
-  const mem = { claims: [], seq: 0 };
-  const ctx = { state, m, ci, club, eco, v, vars: v, stories, used: new Map(), mem, bundleId: m.id, age, flags: {}, usedPersonal: new Set(), stage: stageOf(fs.fame).id, fsAfter: fs };
+  const mem = { claims: [], seq: 0, uclPre: world.memory?.uclPre ? { ...world.memory.uclPre } : undefined };
+  // Carry on the line rotation from the logged career, on a copy, so the preview does not repeat
+  // what the studio said last time and building it changes nothing in the world.
+  const used = new Map([...(world.used || new Map())].map(([k, x]) => [k, [...x]]));
+  const ctx = { state, m, ci, club, eco, v, vars: v, stories, used, mem, bundleId: m.id, age, flags: {}, usedPersonal: new Set(), stage: stageOf(fs.fame).id, fsAfter: fs };
   const pre = ucltPre({ ...ctx, rng: rngFor(state.seed, m.id, 'uclt-pre') });
   const presser = pressSelected(state, m, fs, stories) ? pressConference({ ...ctx, rng: rngFor(state.seed, m.id, 'presser') }) : null;
-  const fan = fanAccount(club);
+  const fan = ci.isIntl ? nationAccount(nation) : fanAccount(club);
   const rng = rngFor(state.seed, m.id, 'preview-social');
   const posts = [];
   const stage = stageOf(fs.fame).id;
@@ -418,13 +437,14 @@ export function previewUpcoming(world) {
       metrics: { likes: Math.round(fan.followers * 0.003 * rng.lognormal(0.5)), reposts: 0, replies: 0, views: 0 },
     });
   }
-  if (eco.nation.depth >= 0.85 && (ci.isUCL || ci.isIntl || stage >= 2)) {
+  if (eco.nation.depth >= 0.85 && !ci.isIntl && (ci.isUCL || stage >= 2)) {
     const na = nationAccount(eco.nation);
     const es = eco.nation.language === 'es';
     posts.push({
       id: `${m.id}:pv:nation`, platform: 'x', phase: 'before', at: -600, account: na, labels: [SIM], accountLabel: ACCOUNT_FICTIONAL, lang: es ? 'es' : 'en',
-      text: es ? `Mañana juega ${v.name} con el ${club.short} ante ${m.opponent}.` : `${v.name} and ${club.short} face ${m.opponent} next.`,
-      translation: es ? `${v.name} plays for ${club.short} against ${m.opponent} tomorrow.` : null,
+      // Posted on match day (10 hours before kick-off), so "today", and the fixture as the scoreboard shows it.
+      text: es ? `Hoy juega ${v.name}: ${v.matchName}.` : `${v.name} plays today: ${v.matchName}.`,
+      translation: es ? `${v.name} plays today: ${v.matchName}.` : null,
       metrics: { likes: Math.round(na.followers * 0.01 * rng.lognormal(0.5)), reposts: 0, replies: 0, views: 0 },
     });
   }

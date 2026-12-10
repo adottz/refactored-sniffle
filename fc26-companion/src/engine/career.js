@@ -371,12 +371,13 @@ export function validateState(state) {
   const errors = [];
   if (!state || typeof state !== 'object') return ['No career data.'];
   if (!state.player || !state.player.name) errors.push('Player name is missing.');
-  if (!state.player.birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(state.player.birthDate)) errors.push('Birth date must be YYYY-MM-DD.');
+  if (!state.player?.birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(state.player.birthDate)) errors.push('Birth date must be YYYY-MM-DD.');
   if (!state.club) errors.push('Club is missing.');
   for (const m of state.matches || []) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date || '')) errors.push(`Match v ${m.opponent}: date must be YYYY-MM-DD.`);
-    if (m.goals.length > m.score[0]) errors.push(`Match v ${m.opponent} on ${m.date}: you logged ${m.goals.length} goals but your team scored ${m.score[0]}.`);
-    if (m.assists.length > m.score[0] - m.goals.length) errors.push(`Match v ${m.opponent} on ${m.date}: more assists than your teammates' goals.`);
+    const n = m.goals.length;
+    if (n > m.score[0]) errors.push(`Match v ${m.opponent} on ${m.date}: you logged ${n} goal${n === 1 ? '' : 's'}, but your team scored ${m.score[0]}.`);
+    else if (m.assists.length > m.score[0] - n) errors.push(`Match v ${m.opponent} on ${m.date}: more assists than your teammates' goals.`);
   }
   return errors;
 }

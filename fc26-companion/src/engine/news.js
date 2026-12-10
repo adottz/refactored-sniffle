@@ -5,7 +5,7 @@
 import { SIM, SIM_ARTICLE_NOTE } from './labels.js';
 import { canAppear, outlet, person, REG, findClubByName } from './registry.js';
 import { result, compInfo, roleGroup, isCleanSheet, winnerGoal } from './career.js';
-import { fill, pickLine, ordinal, clamp, listJoin, cap } from './util.js';
+import { fill, pickLine, ordinal, clamp, listJoin, cap, sentenceCase } from './util.js';
 import { typePhrase, minuteText } from './phrases.js';
 import { stageOf } from './fame.js';
 
@@ -145,7 +145,7 @@ const OPP_HL = {
 const OPP_PRESS = ['gazzetta', 'lequipe', 'marca', 'mundo-deportivo', 'bild', 'kicker', 'bbc-sport'];
 // Rivalry names in each paper's language (only the ones in the derby list).
 const DERBY_LOCAL = {
-  es: { 'El Clasico': 'el Clásico', 'the Madrid derby': 'el derbi madrileño' },
+  es: { 'El Clásico': 'el Clásico', 'the Madrid derby': 'el derbi madrileño' },
   de: { 'Der Klassiker': 'Klassiker' },
   it: { 'the Milan derby': 'derby di Milano', "the Derby d'Italia": "Derby d'Italia" },
   fr: { 'Le Classique': 'le Classique' },
@@ -195,16 +195,28 @@ function enHeadline(m, stories, v, rng) {
 }
 
 function article(base) {
-  return { labels: [SIM], note: SIM_ARTICLE_NOTE, ...base };
+  return { labels: [SIM], note: SIM_ARTICLE_NOTE, ...base, body: (base.body || []).map(sentenceCase) };
 }
 
-function quoteLine(iv, v) {
-  if (!iv) return null;
-  if (iv.status === 'walked') return `${v.surname} walked through the mixed zone without stopping.`;
-  if (!iv.quotes.length) return null;
-  const q = iv.quotes[0];
-  const where = iv.kind === 'mixed' ? 'reporters afterwards' : `${iv.outletName}`;
-  return `"${q}" ${v.surname} told ${where}.`;
+// Everything the player said after the game, in the order reporters would use it: pitch-side
+// and flash interviews first, then the mixed zone. A walk-through is news too.
+function quotePool(interviews) {
+  const pool = [];
+  for (const kind of ['superflash', 'flash', 'mixed', 'radio']) {
+    for (const iv of interviews.filter((i) => i.kind === kind)) {
+      if (iv.status === 'walked') pool.push({ walked: true, iv });
+      for (const q of iv.quotes || []) pool.push({ q, iv });
+    }
+  }
+  return pool;
+}
+function quoteText(entry, v) {
+  if (!entry) return null;
+  if (entry.walked) return `${v.surname} walked through the mixed zone without stopping.`;
+  const where = entry.iv.kind === 'mixed' ? 'reporters afterwards' : entry.iv.outletName;
+  // House style: a closing full stop inside the quote becomes a comma before the attribution.
+  const q = entry.q.replace(/\.$/, ',');
+  return `“${q}” ${v.surname} told ${where}.`;
 }
 
 function goalsParagraph(m, v) {
@@ -235,14 +247,14 @@ function storyParagraph(stories, v) {
   }
 }
 
-function reportBody(m, v, stories, iv) {
+function reportBody(m, v, stories, quote) {
   const res = result(m);
   const lede = m.goals.length || m.assists.length || m.motm
     ? `${v.name} ${m.goals.length ? 'scored ' + v.goalsWord : 'produced ' + v.perfLine} as ${v.club} ${v.resultPhrase} against ${v.opp} in ${v.comp}.`
     : res === 'L'
       ? `${v.club} lost ${v.score} to ${v.opp} in ${v.comp}; ${v.surname} played ${v.minutes} minutes.`
       : `${v.club} ${v.resultPhrase} against ${v.opp} in ${v.comp}, with ${v.surname} playing ${v.minutes} minutes.`;
-  return [lede, goalsParagraph(m, v), storyParagraph(stories, v), quoteLine(iv, v)].filter(Boolean);
+  return [lede, goalsParagraph(m, v), storyParagraph(stories, v), quote].filter(Boolean);
 }
 
 // ---------- ratings ----------
@@ -288,9 +300,10 @@ function ratingCard(scale, m, v) {
     const line = GAZ_LINES.find(([min]) => vote >= min);
     return { scale: 'gazzetta', value: vote, display: `${String(vote).replace('.', ',')}`, text: `${v.surname} ${vote}. ${line[1]}`, textEn: line[2], explain: 'Pagelle: marks out of 10 in half steps; 6 is a pass.' };
   }
-  const val = Math.round(clamp(r, 1, 10) * 2) / 2;
+  // The rating you logged, unchanged: this card is a summary, not an outlet's mark.
+  const val = Math.round(clamp(r, 1, 10) * 10) / 10;
   const line = NEUTRAL_LINES.find(([min]) => r >= min);
-  return { scale: 'neutral', value: val, display: `${val}/10`, text: line[1], explain: 'Neutral out-of-10 card. The real rating scales of the outlets for this league were not verified, so no outlet is named.' };
+  return { scale: 'neutral', value: val, display: `${val.toFixed(1)}/10`, text: line[1], explain: 'Neutral out-of-10 card. The real rating scales of the outlets for this league were not verified, so no outlet is named.' };
 }
 
 // ---------- match articles ----------
@@ -304,7 +317,10 @@ export function matchArticles(ctx) {
   const intl = ci.isIntl;
   const notable = m.goals.length > 0 || m.assists.length > 0 || m.motm || (m.rating ?? 6.6) >= 7.8 || (m.rating ?? 6.6) <= 6 || m.red || stories.some((s) => s.intensity >= 0.8)
     || (!intl && club.tier === 'giant' && stage >= 3) || (ci.isUCL && stage >= 3);
-  const iv = interviews.find((i) => i.kind === 'superflash' && i.quotes.length) || interviews.find((i) => i.kind === 'flash' && i.quotes.length) || interviews.find((i) => i.kind === 'mixed' && (i.quotes.length || i.status === 'walked'));
+  // Each paper quotes the next thing the player said, so two papers rarely run the same line.
+  const pool = quotePool(interviews);
+  let qi = 0;
+  const nextQuote = () => (pool.length ? quoteText(pool[qi++ % pool.length], v) : null);
   const has = (o) => eco.outlets.includes(o);
   const regClub = REG.clubs.get(club.id);
   // A debut headline only makes sense for a player who starts the career young.
@@ -319,7 +335,7 @@ export function matchArticles(ctx) {
     out.push(article({
       id: `${ctx.bundleId}:bbc`, kind: 'report', outlet: 'bbc-sport', outletName: 'BBC Sport', lang: 'en', byline,
       bylineLabel: byline ? null : 'BBC Sport',
-      headline: enHeadline(m, stories, v, rng), body: reportBody(m, v, stories, iv), phase: 'after', at: 25, rel: 'ft',
+      headline: enHeadline(m, stories, v, rng), body: reportBody(m, v, stories, nextQuote()), phase: 'after', at: 60, rel: 'ft',
     }));
     n++;
   }
@@ -352,7 +368,7 @@ export function matchArticles(ctx) {
         const [h, en] = heads[i];
         out.push(article({
           id: `${ctx.bundleId}:${p}`, kind: 'frontpage', outlet: p, outletName: outlet(p).name, lang: 'es', byline: null,
-          headline: fill(h, lv), headlineEn: fill(en, lv), body: [frontStandfirst(m, v)], phase: 'next', at: 600, rel: 'ft',
+          headline: fill(h, lv), headlineEn: fill(en, lv), body: [frontStandfirst(m, v), nextQuote()].filter(Boolean), phase: 'next', at: 600, rel: 'ft',
         }));
         n++;
       });
@@ -387,7 +403,7 @@ export function matchArticles(ctx) {
     const [h, en] = rng.pick(HL.de[key]);
     out.push(article({
       id: `${ctx.bundleId}:bild`, kind: 'frontpage', outlet: 'bild', outletName: 'BILD', lang: 'de', byline: null,
-      headline: fill(h, localVars(v, stories, 'de')).toUpperCase(), headlineEn: fill(en, localVars(v, stories, 'de')), body: [frontStandfirst(m, v)], phase: 'next', at: 600, rel: 'ft',
+      headline: fill(h, localVars(v, stories, 'de')).toUpperCase(), headlineEn: fill(en, localVars(v, stories, 'de')), body: [frontStandfirst(m, v), nextQuote()].filter(Boolean), phase: 'next', at: 600, rel: 'ft',
     }));
     n++;
   }
@@ -411,8 +427,8 @@ export function matchArticles(ctx) {
     const [h, en] = rng.pick(HL.fr[key]);
     const byline = club.id === 'psg' && canAppear('loic-tanzi', 'byline') ? 'loic-tanzi' : null;
     out.push(article({
-      id: `${ctx.bundleId}:lequipe`, kind: 'frontpage', outlet: 'lequipe', outletName: "L'Equipe", lang: 'fr', byline,
-      headline: fill(h, localVars(v, stories, 'fr')), headlineEn: fill(en, localVars(v, stories, 'fr')), body: [frontStandfirst(m, v)], phase: 'next', at: 600, rel: 'ft',
+      id: `${ctx.bundleId}:lequipe`, kind: 'frontpage', outlet: 'lequipe', outletName: "L'Équipe", lang: 'fr', byline,
+      headline: fill(h, localVars(v, stories, 'fr')), headlineEn: fill(en, localVars(v, stories, 'fr')), body: [frontStandfirst(m, v), nextQuote()].filter(Boolean), phase: 'next', at: 600, rel: 'ft',
     }));
     n++;
   }
@@ -466,7 +482,8 @@ export function matchArticles(ctx) {
         out.push(article({
           id: `${ctx.bundleId}:${o}`, kind: 'national', outlet: o, outletName: outlet(o).name, lang: 'es', byline: null,
           headline: fill(h, vv), headlineEn: fill(en, vv),
-          body: [`${frontStandfirst(m, v)} Few Dominican players reach this level, so every game is followed at home.`],
+          // Two papers, two ways in: never the same body twice.
+          body: i === 0 ? [`${frontStandfirst(m, v)} Few Dominican players reach this level, so every game is followed at home.`, nextQuote()].filter(Boolean) : [factsStandfirst(m, v, intl)],
           phase: 'next', at: 480 + i * 45, rel: 'ft',
         }));
         n++;
@@ -492,6 +509,12 @@ export function matchArticles(ctx) {
     recentColumns.add('jonathan-wilson');
   }
   return out;
+}
+
+// A plainer, numbers-first opening for a second paper on the same game.
+function factsStandfirst(m, v, intl) {
+  const did = m.goals.length ? `scored ${v.goalsWord}` : m.assists.length ? `set up ${m.assists.length === 1 ? 'a goal' : `${m.assists.length} goals`}` : `played ${v.minutes} minutes`;
+  return `${v.fixture}. ${v.surname}, ${v.age}, ${did} for ${v.club}${intl ? '' : ` in ${v.comp}`}. ${intl ? 'For club and country this season' : 'This season'}: ${v.seasonNumbers}.`;
 }
 
 function frontStandfirst(m, v) {

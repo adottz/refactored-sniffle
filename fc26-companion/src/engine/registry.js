@@ -74,12 +74,15 @@ export function derbyName(clubA, clubB) {
   return hit ? hit[2] : null;
 }
 
-// Match a typed opponent name to a registry club (exact name or short name, case-insensitive).
+// Match a typed opponent name to a registry club: its name, short name, id or a listed alias,
+// ignoring case, accents and punctuation ("Atletico", "atlético", "Atleti" all match).
+const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 export function findClubByName(name) {
   if (!name) return null;
-  const n = String(name).trim().toLowerCase();
+  const n = fold(name);
+  if (!n) return null;
   for (const c of REG.clubs.values()) {
-    if (c.name.toLowerCase() === n || c.short.toLowerCase() === n || c.id === n) return c;
+    if ([c.name, c.short, c.id, ...(c.aliases || [])].some((x) => fold(x) === n)) return c;
   }
   return null;
 }

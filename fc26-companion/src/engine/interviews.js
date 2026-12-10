@@ -2,7 +2,7 @@
 // unlimited access): super-flash and flash after Champions League games, the mixed zone,
 // pre-match press conferences, and occasional feature interviews. Real journalists ask the
 // questions only where the registry allows it; otherwise the reporter is unnamed.
-import { SIM, SIM_INTERVIEW_NOTE } from './labels.js';
+import { SIM, SIM_INTERVIEW_NOTE, SIM_INTERVIEW_NOTE_UNNAMED } from './labels.js';
 import { canAppear, outlet, person, REG } from './registry.js';
 import { result, compInfo, isDecisive, roleGroup } from './career.js';
 import { interviewersFor, mainRightsHolder } from './context.js';
@@ -11,15 +11,19 @@ import { stageOf } from './fame.js';
 import { rngFor } from './rng.js';
 
 // ---------- answer tones and their effects ----------
+// What an answer does to the public picture. One interview counts as one impression (its
+// answers are averaged), and world.js caps what a single night of interviews can move.
 const TONES = {
-  humble: { label: 'Humble', effects: { sentiment: 0.04, rep: 0.3 } },
-  team: { label: 'Team first', effects: { sentiment: 0.03 } },
-  confident: { label: 'Confident', effects: { fame: 0.4, sentiment: 0.01, controversy: 0.02 } },
-  honest: { label: 'Honest', effects: { rep: 0.4, sentiment: 0.02 } },
+  humble: { label: 'Humble', effects: { sentiment: 0.02, rep: 0.2 } },
+  team: { label: 'Team first', effects: { sentiment: 0.015 } },
+  confident: { label: 'Confident', effects: { fame: 0.25, sentiment: 0.005, controversy: 0.02 } },
+  honest: { label: 'Honest', effects: { rep: 0.25, sentiment: 0.01 } },
   deflect: { label: 'Keep it short', effects: {} },
-  fiery: { label: 'Fire back', effects: { fame: 0.8, controversy: 0.15, rep: -0.2 } },
+  fiery: { label: 'Fire back', effects: { fame: 0.6, controversy: 0.12, rep: -0.2, sentiment: -0.01 } },
   walk: { label: 'Walk through without stopping', effects: { sentiment: -0.02 } },
 };
+// The most one night of interviews can change, whatever was said.
+export const NIGHT_CAP = { sentiment: [-0.05, 0.04], fame: [-0.5, 0.8], rep: [-0.5, 0.5], controversy: [-0.1, 0.2] };
 export const toneLabel = (t) => TONES[t]?.label || t;
 
 function opt(id, tone, text) {
@@ -170,6 +174,25 @@ const Q = {
       ['deflect', 'You will see tomorrow.'],
     ], 'notatt'],
   ],
+  // Written-press fallbacks, for when the night's main questions were already asked on TV.
+  press: [
+    ['What did the coach tell you before the game?', [
+      ['team', 'To be brave and keep it simple. We did that for long spells.'],
+      ['honest', 'To be patient. I was not always patient, but I tried.'],
+      ['deflect', 'That stays in the dressing room.'],
+    ]],
+    ['What is next for you and the team?', [
+      ['team', 'The next game. That is how we think here.'],
+      ['confident', 'Winning things. That is why we are all here.'],
+      ['deflect', 'Rest, recover, go again.'],
+    ]],
+    ['How is your relationship with the fans here?', [
+      ['humble', 'They have been incredible with me from day one. I want to give them more nights like this.', 'good'],
+      ['humble', 'They have been patient with me. I owe them better than tonight.', 'poor'],
+      ['honest', 'They are demanding, and that is fair. It pushes me.'],
+      ['deflect', 'I just want to make them happy.'],
+    ]],
+  ],
   featureBackground: [
     ['Take us back to the beginning. When did you first believe you could play at this level?', [
       ['honest', 'Honestly? Not until quite recently. There were years I was not sure it would happen.'],
@@ -183,6 +206,9 @@ const Q = {
     ]],
   ],
 };
+
+// Questions about a running topic rather than tonight's game: not repeated at consecutive games.
+export const TOPIC_KEYS = new Set(['pundits', 'nation', 'hype', 'transfer', 'newClub', 'record']);
 
 // cx: { goals, good, att } describes the night, so questions and answers fit what happened.
 function fits(when, cx) {
@@ -252,9 +278,10 @@ export function matchInterviews(ctx) {
   };
 
   const cx = { goals: g, good: goodNight || res === 'W', att: roleGroup(m.position) === 'att' };
-  // Different reporters ask different things: a question asked once tonight is not asked again.
-  const asked = new Set();
-  const assemble = (kind, base) => {
+  // Different reporters ask different things: a question asked once tonight is not asked again,
+  // and a topic question asked at either of the last two games waits for another night.
+  const asked = new Set(ctx.recentAsked || []);
+  const assemble = (kind, base, pre = []) => {
     const id = `${bundleId}:${kind}`;
     const qr = rngFor(state.seed, id, 'questions');
     const keys = [...contextKeys(), ...extraKeys()];
@@ -273,7 +300,8 @@ export function matchInterviews(ctx) {
     if (qs.length < 2 && keys[0] === 'bigWin') take('bigWin', 2 - qs.length);
     if (qs.length < 2 && res === 'W' && keys[0] !== 'bigWin') take('win', 1);
     if (!qs.length) take(keys[0], 1);
-    return finalize(state, { id, matchId: m.id, kind, questions: qs.slice(0, max), ...base });
+    if (!qs.length) take('press', 1);
+    return finalize(state, { id, matchId: m.id, kind, questions: [...pre, ...qs.slice(0, max)], ...base });
   };
 
   // Champions League: super-flash with the main rights holder of the club's country
@@ -352,15 +380,14 @@ export function matchInterviews(ctx) {
       access: ci.isUCL
         ? 'UEFA rules: several players who played walk the whole mixed zone; the first section is for broadcasters and club media, then the written press.'
         : 'Players pass through the mixed zone; nobody is obliged to stop for the written press.',
-      sources: ci.isUCL ? ['uefa-art80'] : ['gbn-pl-access'],
+      sources: ci.isUCL ? ['uefa-art80'] : !ci.isIntl && !ci.isEuro && eco.league.id === 'pl' ? ['gbn-pl-access'] : [],
       canWalk: true,
-    });
-    mz.questions.unshift({
+    }, [{
       id: 'mz-stop',
       text: 'Reporters call your name as you come through. Do you stop?',
       options: [opt('stop-0', 'team', 'Stop and talk.'), opt('walk-0', 'walk', 'Keep walking, headphones on.')],
       gate: true,
-    });
+    }]);
     out.push(mz);
   }
   return out;
@@ -419,7 +446,7 @@ function finalize(state, iv) {
   const choice = state.choices?.[iv.id] || null;
   const answers = choice?.answers || {};
   const walked = iv.questions.some((q) => q.gate && answers[q.id] && answers[q.id].startsWith('walk'));
-  let effects = {};
+  const sum = {};
   const picked = [];
   for (const q of iv.questions) {
     const a = answers[q.id];
@@ -427,16 +454,22 @@ function finalize(state, iv) {
     const o = q.options.find((x) => x.id === a);
     if (!o) continue;
     picked.push({ q: q.text, a: o.text, tone: o.tone, gate: !!q.gate });
-    for (const [k, v] of Object.entries(o.effects)) effects[k] = (effects[k] || 0) + v;
+    if (q.gate && o.tone !== 'walk') continue; // stopping to talk is not itself an impression
+    for (const [k, v] of Object.entries(o.effects)) sum[k] = (sum[k] || 0) + v;
     if (q.gate && o.tone === 'walk') break;
   }
-  const answeredAll = iv.questions.every((q) => answers[q.id] || (walked && !q.gate));
+  const counted = picked.filter((p) => !p.gate || p.tone === 'walk').length;
+  const effects = {};
+  for (const [k, v] of Object.entries(sum)) effects[k] = Math.round((v / counted) * 10000) / 10000;
+  // Answering a reporter's question means you stopped, even if "Do you stop?" was skipped.
+  const stopped = picked.some((p) => !p.gate);
+  const answeredAll = iv.questions.every((q) => answers[q.id] || (walked && !q.gate) || (q.gate && stopped));
   const quotes = picked.filter((p) => !p.gate).map((p) => p.a);
   const tones = picked.filter((p) => !p.gate).map((p) => p.tone);
   return {
     ...iv,
     labels: [SIM],
-    note: SIM_INTERVIEW_NOTE,
+    note: iv.interviewer ? SIM_INTERVIEW_NOTE : SIM_INTERVIEW_NOTE_UNNAMED,
     status: walked ? 'walked' : answeredAll ? 'answered' : picked.length ? 'partial' : 'pending',
     picked,
     quotes,

@@ -62,7 +62,7 @@ export function ecosystem(state, date, fs, opts = {}) {
     INTERNATIONAL_OUTLETS.forEach((o) => outlets.add(o));
     INTERNATIONAL_WRITERS.forEach((p) => writers.add(p));
     programs.add('espn-fc');
-    reasons.push('International English-language media (The Guardian, The Athletic, ESPN FC) follow you as a breakout star.');
+    reasons.push('International English-language media (The Guardian, The Athletic, ESPN FC) have followed you since your breakout.');
   }
   if (stage >= 5) {
     for (const l of REG.leagues.values()) l.press.forEach((o) => outlets.add(o));

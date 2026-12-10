@@ -63,7 +63,7 @@
    ],
    "home": true,
    "minutes": 90,
-   "rating": 7.0,
+   "rating": 7,
    "assists": [
     {
      "min": 61,
@@ -177,7 +177,7 @@
    "home": true,
    "stage": "League phase",
    "minutes": 90,
-   "rating": 6.0,
+   "rating": 6,
    "shots": 1,
    "ht": [
     0,
@@ -401,7 +401,181 @@
    "fee": "€110m"
   }
  ],
- "choices": {},
+ "choices": {
+  "m01:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "win-1o6ej": "honest-1"
+   }
+  },
+  "m02:flash": {
+   "answers": {
+    "draw-1lpy6": "honest-0",
+    "nation-auvje": "confident-2"
+   }
+  },
+  "m02:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "press-1m0ns": "honest-1"
+   }
+  },
+  "m03:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "loss-5crdc": "honest-0"
+   }
+  },
+  "m04:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "win-1o6ej": "honest-1"
+   }
+  },
+  "m05:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "draw-1lpy6": "honest-0",
+    "pundits-1nmfb": "honest-2",
+    "nation-auvje": "humble-0"
+   }
+  },
+  "m06:superflash": {
+   "answers": {
+    "bigWin-1io8f": "honest-2",
+    "bigWin-141u6": "humble-0"
+   }
+  },
+  "m06:flash": {
+   "answers": {
+    "bigWin-nkpwm": "honest-0",
+    "bigWin-1ihw6": "humble-0"
+   }
+  },
+  "m06:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "bigWin-16uyl": "honest-0",
+    "record-l4jid": "confident-1",
+    "hype-1r872": "honest-1"
+   }
+  },
+  "m07:flash": {
+   "answers": {
+    "win-1o6ej": "honest-1"
+   }
+  },
+  "m07:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "press-1m0ns": "honest-1"
+   }
+  },
+  "m08:mixed": {
+   "answers": {
+    "mz-stop": "walk-0"
+   }
+  },
+  "m09:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "draw-1lpy6": "honest-0",
+    "hype-1r872": "honest-1"
+   }
+  },
+  "m10:presser": {
+   "answers": {
+    "preview-59wvb": "honest-0",
+    "preview-1usa2": "humble-1"
+   }
+  },
+  "m10:superflash": {
+   "answers": {
+    "bigWin-1io8f": "confident-1",
+    "bigWin-141u6": "honest-1"
+   }
+  },
+  "m10:flash": {
+   "answers": {
+    "bigWin-1ihw6": "humble-0",
+    "bigWin-16uyl": "honest-0"
+   }
+  },
+  "m10:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "press-14fbn": "confident-1"
+   }
+  },
+  "m11:superflash": {
+   "answers": {
+    "bigWin-12f34": "honest-2",
+    "bigWin-141u6": "humble-0"
+   }
+  },
+  "m11:flash": {
+   "answers": {
+    "bigWin-16uyl": "honest-0",
+    "bigWin-1io8f": "confident-1"
+   }
+  },
+  "m11:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "pundits-1nmfb": "honest-2",
+    "transfer-l40ou": "honest-1",
+    "nation-auvje": "honest-1"
+   }
+  },
+  "m12:superflash": {
+   "answers": {
+    "bigWin-1ihw6": "confident-1",
+    "bigWin-16uyl": "honest-0"
+   }
+  },
+  "m12:flash": {
+   "answers": {
+    "bigWin-141u6": "humble-0",
+    "bigWin-nkpwm": "honest-0"
+   }
+  },
+  "m12:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "bigWin-1io8f": "confident-1",
+    "record-l4jid": "honest-2",
+    "hype-1r872": "humble-0"
+   }
+  },
+  "m13:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "win-1o6ej": "honest-1",
+    "newClub-17s6v": "confident-1"
+   }
+  },
+  "m14:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "loss-5crdc": "team-1",
+    "pundits-1nmfb": "fiery-3",
+    "nation-auvje": "honest-1"
+   }
+  },
+  "m15:flash": {
+   "answers": {
+    "bigWin-12f34": "confident-1",
+    "bigWin-141u6": "honest-1"
+   }
+  },
+  "m15:mixed": {
+   "answers": {
+    "mz-stop": "stop-0",
+    "bigWin-1io8f": "humble-0",
+    "bigWin-16uyl": "honest-0"
+   }
+  }
+ },
  "posts": [
   {
    "id": "p01",
@@ -420,7 +594,7 @@
  ],
  "upcoming": {
   "id": "m17",
-  "date": "2027-10-22",
+  "date": "2027-10-20",
   "comp": "ucl",
   "stage": "League phase",
   "opponent": "Liverpool",

@@ -190,7 +190,7 @@
   },
   {
    "id": "mediaset-espana",
-   "name": "Mediaset Espana (Energy, Cuatro)",
+   "name": "Mediaset España (Energy, Cuatro)",
    "type": "broadcaster",
    "country": "ES",
    "language": "es",
@@ -292,7 +292,7 @@
   },
   {
    "id": "lequipe",
-   "name": "L'Equipe",
+   "name": "L'Équipe",
    "type": "newspaper",
    "country": "FR",
    "language": "fr",
@@ -342,7 +342,7 @@
   },
   {
    "id": "listin-diario",
-   "name": "Listin Diario",
+   "name": "Listín Diario",
    "type": "newspaper",
    "country": "DO",
    "language": "es",
@@ -354,7 +354,7 @@
   },
   {
    "id": "el-dia-do",
-   "name": "El Dia",
+   "name": "El Día",
    "type": "newspaper",
    "country": "DO",
    "language": "es",

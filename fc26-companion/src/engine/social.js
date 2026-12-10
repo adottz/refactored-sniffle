@@ -21,7 +21,7 @@ const T = {
     'If {surname} turns up, we win this.',
     'Nervous about this one. Need {surname} at {his} best.',
     'Matchday. Come on {club}.',
-    '{surname} starts. Good. Let {him} cook.',
+    'Team news in an hour. {surname} has to start. Let {him} cook.',
   ],
   fanPos: [
     '{surname} is on another level tonight.',
@@ -94,6 +94,23 @@ const T = {
     '{bigClub} have asked about {surname}\'s situation. Early stages.',
     'Told {surname} is on {bigClub}\'s list for the summer. Nothing advanced yet.',
   ],
+  // Reacting to what the player said after the game (only to answers the owner chose)
+  fanFiery: [
+    'Fire from {surname} after that. Good.',
+    'That quote is going to be everywhere by tomorrow.',
+    'Not sure saying that in public helps, but I like the passion.',
+    '{He} said what a lot of us were thinking.',
+  ],
+  rivalFiery: [
+    'Lot of talking from {surname}. Let us see it every week.',
+    'Bold words. Everyone will remember them.',
+    'The ego on {surname} already.',
+  ],
+  fanWalk: [
+    '{Hes} {ageYears}. Leave {him} alone after a night like that.',
+    'Should have stopped and fronted up, to be honest.',
+    'No interviews tonight. Probably the right call.',
+  ],
   goalClip: ['Filth.', 'Ridiculous.', 'Clinical.', 'What a finish.', 'Wow.', 'Composure.'],
   rsoccerLive: [
     '{surname} is cooking tonight',
@@ -116,6 +133,50 @@ const T = {
     'Hype train just hit a wall',
     'Everyone has bad games. Relax.',
     'This is why you do not overhype young players',
+  ],
+};
+
+// A Spanish-language national fan account (for example Dominicanos en Europa) posts in Spanish at
+// national-team games, with an English translation. Lines are [Spanish, English]; a gendered line
+// is { he: [...], she: [...] } and a they/them player gets only the neutral ones.
+const T_ES = {
+  fanPre: [
+    ['Hoy juega la selección. ¡Vamos con todo!{flag}', "The national team plays today. Let's give it everything!"],
+    ['Día de selección. Que {surname} salga de titular y que se note.', 'National team day. {surname} has to start, and make it count.'],
+    ['Nervios hoy. Necesitamos a {surname} en su mejor versión.', 'Nervous today. We need {surname} at {his} best.'],
+    ['Si {surname} aparece hoy, ganamos.', 'If {surname} turns up today, we win.'],
+  ],
+  fanLive: [
+    ['¡GOOOL de {surname}!{flag}', 'GOAL from {surname}!'],
+    ['¡{surname}! ¡Gol de la selección!', '{surname}! Goal for the national team!'],
+    ['{ageYears} años y marcando con la selección. Increíble.', '{ageYears} years old and scoring for the national team. Incredible.'],
+    ['¡ESO, {surname}! ¡Vamos!', "That's it, {surname}! Come on!"],
+  ],
+  fanPos: [
+    ['{surname} hoy fue otra cosa. Orgullo.', '{surname} was something else today. Proud.'],
+    ['{ageYears} años. Lo que viene es grande.', '{ageYears} years old. Big things are coming.'],
+    { he: ['Ese es nuestro jugador. Qué partidazo de {surname}.', "That's our player. What a game from {surname}."], she: ['Esa es nuestra jugadora. Qué partidazo de {surname}.', "That's our player. What a game from {surname}."] },
+    ['Gracias, {surname}. Así se juega con esta camiseta.', "Thank you, {surname}. That's how you play in this shirt."],
+  ],
+  fanNeg: [
+    ['Hoy no fue el día de {surname}. A levantarse.', 'Not {surname}\'s day. Time to get back up.'],
+    ['Esperábamos más de {surname} hoy.', 'We expected more from {surname} today.'],
+    ['Partido para olvidar. Se aprende y se sigue.', 'One to forget. Learn from it and move on.'],
+  ],
+  fanMixed: [
+    ['Partido discreto de {surname}, pero se movió bien.', 'A quiet game from {surname}, but the movement was good.'],
+    ['Ni bien ni mal. Hay que seguir trabajando.', 'Neither good nor bad. Keep working.'],
+    ['A {surname} casi no le llegó el balón hoy.', '{surname} hardly got the ball today.'],
+  ],
+  fanFiery: [
+    ['¡Así se habla, {surname}! Con carácter.', "That's how you talk, {surname}! With character."],
+    ['Esa declaración va a dar que hablar.', 'That quote is going to get people talking.'],
+    ['No sé si convenía decirlo en público, pero me gusta la actitud.', "Not sure it was wise to say that in public, but I like the attitude."],
+  ],
+  fanWalk: [
+    ['Tiene {ageYears} años. Hay que darle espacio después de una noche así.', '{Hes} {ageYears}. Give {him} some space after a night like that.'],
+    ['Tenía que pararse y dar la cara.', 'Should have stopped and faced the press.'],
+    ['Sin declaraciones hoy. Seguramente fue lo mejor.', 'No interviews today. Probably for the best.'],
   ],
 };
 
@@ -219,6 +280,20 @@ export function matchSocial(ctx) {
   const importanceBase = (ci.isUCL ? 1.6 : ci.isEuro ? 1.2 : 1) * stageF;
   const mix = langMix(eco);
   const has = (t) => stories.some((s) => s.type === t);
+  // The fan account's words: in Spanish (with a translation) when a Spanish-language national
+  // fan account covers a national-team game, in English otherwise.
+  const esFans = club.national && eco.nation.language === 'es';
+  const flag = /^[A-Z]{2}$/.test(eco.nation.id) ? ` ${String.fromCodePoint(...[...eco.nation.id].map((c) => 0x1F1E6 + c.charCodeAt(0) - 65))}` : '';
+  const fanSays = (key, bank, extra = {}) => {
+    const vv = { ...v, flag, ...extra };
+    const esKey = key.replace(/Nt$/, '');
+    if (esFans && T_ES[esKey]) {
+      const opts = T_ES[esKey].map((x) => (Array.isArray(x) ? x : x[v.he] || null)).filter(Boolean);
+      const [es, en] = pickLine(rng, opts, used, `${esKey}-es`);
+      return { text: fill(es, vv), lang: 'es', translation: fill(en, vv) };
+    }
+    return { text: fill(pickLine(rng, bank, used, key), vv) };
+  };
 
   // ----- before -----
   if (m.played) {
@@ -238,7 +313,7 @@ export function matchSocial(ctx) {
   if (stage >= 2 || club.tier === 'giant') {
     posts.push(mk({
       id: id('fan-pre'), platform: 'x', phase: 'before', at: -120, account: fan,
-      text: fill(pickLine(rng, club.national ? T.fanPre.filter((t) => !t.includes('{club}')) : T.fanPre, used, club.national ? 'fanPreNt' : 'fanPre'), v), metrics: xMetrics(rng, fan.followers, 1),
+      ...fanSays(club.national ? 'fanPreNt' : 'fanPre', club.national ? T.fanPre.filter((t) => !t.includes('{club}')) : T.fanPre), metrics: xMetrics(rng, fan.followers, 1),
     }));
   }
   // Rumour: only from the fictional ITK account, only when a big performance or logged interest justifies it
@@ -280,7 +355,7 @@ export function matchSocial(ctx) {
     if (i === 0 || i === 2) {
       posts.push(mk({
         id: id(`fan-goal-${i}`), platform: 'x', phase: 'during', at: at + 2, account: fan,
-        text: fill(pickLine(rng, T.fanLive, used, 'fanLive'), v), metrics: xMetrics(rng, fan.followers, 1.5),
+        ...fanSays('fanLive', T.fanLive), metrics: xMetrics(rng, fan.followers, 1.5),
       }));
     }
     // r/soccer goal clip with one-word top comments
@@ -299,7 +374,10 @@ export function matchSocial(ctx) {
     if (i > 0) return;
     posts.push(mk({
       id: id(`fan-assist-${i}`), platform: 'x', phase: 'during', at: a.min ?? 60, account: fan,
-      text: fill(a.scorer ? 'What a ball from {surname} for ' + a.scorer + '.' : 'What a ball from {surname}.', v), metrics: xMetrics(rng, fan.followers, 1.2),
+      ...(esFans
+        ? { text: fill(a.scorer ? `¡Qué pase de {surname} para ${a.scorer}!` : '¡Qué pase de {surname}!', v), lang: 'es', translation: fill(a.scorer ? `What a pass from {surname} for ${a.scorer}!` : 'What a pass from {surname}!', v) }
+        : { text: fill(a.scorer ? 'What a ball from {surname} for ' + a.scorer + '.' : 'What a ball from {surname}.', v) }),
+      metrics: xMetrics(rng, fan.followers, 1.2),
     }));
   });
   if (m.ht && m.played) {
@@ -357,7 +435,24 @@ export function matchSocial(ctx) {
     for (let i = 0; i < nFans; i++) {
       const acct = i === 0 ? fan : { ...fan, id: `fan-u-${i}`, name: fanName(rng), handle: null, followers: Math.round(rng.lognormal(1) * 900), kind: 'fan' };
       const bank = club.national ? fanBank.filter((t) => !t.includes('{club}')) : fanBank;
-      posts.push(mk({ id: id(`fan-ft-${i}`), platform: 'x', phase: 'after', at: 4 + i * 7, rel: 'ft', account: acct, text: fill(pickLine(rng, bank.length ? bank : fanBank, used, `fan-${mood}${club.national ? '-nt' : ''}`), v), metrics: xMetrics(rng, Math.max(acct.followers, 800), 1) }));
+      const said = i === 0 && esFans ? fanSays(mood === 'pos' ? 'fanPos' : mood === 'neg' ? 'fanNeg' : 'fanMixed', fanBank)
+        : { text: fill(pickLine(rng, bank.length ? bank : fanBank, used, `fan-${mood}${club.national ? '-nt' : ''}`), v) };
+      posts.push(mk({ id: id(`fan-ft-${i}`), platform: 'x', phase: 'after', at: 4 + i * 7, rel: 'ft', account: acct, ...said, metrics: xMetrics(rng, Math.max(acct.followers, 800), 1) }));
+    }
+    // What the player said: a sharp answer travels; walking past reporters gets noticed.
+    const ivs = ctx.interviews || [];
+    const fired = ivs.flatMap((i) => (i.picked || []).filter((p) => p.tone === 'fiery').map((p) => ({ p, i })))[0];
+    const walkedIv = ivs.find((i) => i.status === 'walked');
+    if (fired && stage >= 2) {
+      const where = fired.i.kind === 'mixed' ? 'after the game' : `to ${fired.i.outletName}`;
+      posts.push(mk({ id: id('quote-agg'), platform: 'x', phase: 'after', at: 55, rel: 'ft', account: FA.relayroom, text: `${v.surname} ${where}: "${fired.p.a}"`, metrics: xMetrics(rng, FA.relayroom.followers * 0.3, 2.2 * importanceBase) }));
+      posts.push(mk({ id: id('quote-fan'), platform: 'x', phase: 'after', at: 70, rel: 'ft', account: fan, ...fanSays('fanFiery', T.fanFiery), metrics: xMetrics(rng, fan.followers, 1.4) }));
+      const rq = rivalAccount(m.opponent);
+      posts.push(mk({ id: id('quote-rival'), platform: 'x', phase: 'after', at: 85, rel: 'ft', account: rq, text: fill(pickLine(rng, T.rivalFiery, used, 'rivalFiery'), v), metrics: xMetrics(rng, rq.followers, 1.2) }));
+    }
+    if (walkedIv && stage >= 2) {
+      posts.push(mk({ id: id('walk-agg'), platform: 'x', phase: 'after', at: 50, rel: 'ft', account: FA.relayroom, text: `${v.surname} walked through the mixed zone without speaking to reporters after ${res === 'L' ? 'the defeat to' : res === 'D' ? 'the draw with' : 'the win over'} ${m.opponent}.`, metrics: xMetrics(rng, FA.relayroom.followers * 0.25, 1.5 * importanceBase) }));
+      posts.push(mk({ id: id('walk-fan'), platform: 'x', phase: 'after', at: 65, rel: 'ft', account: fan, ...fanSays('fanWalk', T.fanWalk), metrics: xMetrics(rng, fan.followers, 1) }));
     }
     // Rival supporters: when the opponent is a rival, or the player is big enough to attract them
     const derby = stories.find((s) => s.type === 'derby');
@@ -530,6 +625,7 @@ export function playerPostOutcome(ctx, p) {
     metrics: { likes, comments: Math.round(likes * 0.012), views }, viral,
     comments: makeComments(rng, null, mix, mood, 4, v, extra),
     effects, followerGain: gain, situation,
+    reach: viral ? 'viral' : draw * fit * repeat >= 1.5 ? 'high' : draw * fit * repeat <= 0.6 ? 'low' : 'normal',
     why: `${t.label} after ${situation === 'none' ? 'no match' : situation === 'big' ? 'a big game' : `a ${situation}`}: fit x${fit.toFixed(2)}${repeat < 1 ? `, posted again the same day x${repeat}` : ''}. Quality and timing matter more than how often you post.`,
   });
 }

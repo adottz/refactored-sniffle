@@ -10,106 +10,465 @@
  "sets": {
   "ucl": {
    "name": "UEFA Champions League (Regulations 2026/27, in force from 29 July 2026)",
-   "sources": ["uefa-ucl-regs-2627", "uefa-art79", "uefa-art80"],
+   "sources": [
+    "uefa-ucl-regs-2627",
+    "uefa-art79",
+    "uefa-art80"
+   ],
    "steps": [
-    {"id": "d1-training", "phase": "before", "at": -1500, "title": "Training open to the media",
+    {
+     "id": "d1-training",
+     "phase": "before",
+     "at": -1500,
+     "title": "Training open to the media",
      "detail": "At least 15 minutes of training (or of preparation, if there is no full session) is open to the media on a schedule agreed with UEFA. The visiting club normally trains at the match stadium the day before.",
-     "basis": "regulation", "sources": ["uefa-art79"]},
-    {"id": "d1-presser", "phase": "before", "at": -1440, "title": "Pre-match press conference",
+     "basis": "regulation",
+     "sources": [
+      "uefa-art79"
+     ]
+    },
+    {
+     "id": "d1-presser",
+     "phase": "before",
+     "at": -1440,
+     "title": "Pre-match press conference",
      "detail": "Mandatory the day before the match. Each club also makes its head coach and one player available for interviews that day. Extra activities may supplement the press conference but not replace it.",
-     "basis": "regulation", "sources": ["uefa-art79"]},
-    {"id": "md-sheet", "phase": "before", "at": -75, "title": "Team sheet",
+     "basis": "regulation",
+     "sources": [
+      "uefa-art79"
+     ]
+    },
+    {
+     "id": "md-sheet",
+     "phase": "before",
+     "at": -75,
+     "title": "Team sheet",
      "detail": "The match sheet (23 players, up to 15 officials) is handed in about 75 minutes before kick-off.",
-     "basis": "reported", "sources": ["wmlive-matchsheet"]},
-    {"id": "md-pre-interview", "phase": "before", "at": -45, "title": "Pre-match interview",
+     "basis": "reported",
+     "sources": [
+      "wmlive-matchsheet"
+     ]
+    },
+    {
+     "id": "md-pre-interview",
+     "phase": "before",
+     "at": -45,
+     "title": "Pre-match interview",
      "detail": "A short interview limited to the match, given by the head coach and a player on the match sheet to the main rights holder in the club's country. The regulation sets no minute; 45 minutes before kick-off is this companion's placeholder.",
-     "basis": "regulation", "sources": ["uefa-art80"]},
-    {"id": "md-ko", "phase": "during", "at": 0, "title": "Kick-off", "detail": "", "basis": "simulation", "sources": []},
-    {"id": "md-ht", "phase": "during", "at": 47, "title": "Half-time",
+     "basis": "regulation",
+     "sources": [
+      "uefa-art80"
+     ]
+    },
+    {
+     "id": "md-ko",
+     "phase": "during",
+     "at": 0,
+     "title": "Kick-off",
+     "detail": "The match starts. The live lines narrate only what you logged.",
+     "basis": "simulation",
+     "sources": []
+    },
+    {
+     "id": "md-ht",
+     "phase": "during",
+     "at": 47,
+     "title": "Half-time",
      "detail": "Half-time interviews are optional: head coach, assistant or players, only if they agree.",
-     "basis": "regulation", "sources": ["uefa-art80"]},
-    {"id": "ft-superflash", "phase": "after", "at": 2, "rel": "ft", "title": "Super-flash interview (pitch-side)",
+     "basis": "regulation",
+     "sources": [
+      "uefa-art80"
+     ]
+    },
+    {
+     "id": "ft-superflash",
+     "phase": "after",
+     "at": 2,
+     "rel": "ft",
+     "title": "Super-flash interview (pitch-side)",
      "detail": "In a designated area next to the pitch. A player with a decisive influence on the result gives at least one super-flash interview to the main rights holder of the club's country.",
-     "basis": "regulation", "sources": ["uefa-art80"]},
-    {"id": "ft-potm", "phase": "after", "at": 5, "rel": "ft", "title": "UEFA Player of the Match",
+     "basis": "regulation",
+     "sources": [
+      "uefa-art80"
+     ]
+    },
+    {
+     "id": "ft-potm",
+     "phase": "after",
+     "at": 5,
+     "rel": "ft",
+     "title": "UEFA Player of the Match",
      "detail": "Chosen at every game by the UEFA Technical Observer panel; the trophy is presented after full time. The Player of the Match gives at least four interviews.",
-     "basis": "regulation", "sources": ["uefa-tog", "uefa-potm-2627", "uefa-art80"]},
-    {"id": "ft-flash", "phase": "after", "at": 8, "rel": "ft", "title": "Flash and studio interviews",
+     "basis": "regulation",
+     "sources": [
+      "uefa-tog",
+      "uefa-potm-2627",
+      "uefa-art80"
+     ]
+    },
+    {
+     "id": "ft-flash",
+     "phase": "after",
+     "at": 8,
+     "rel": "ft",
+     "title": "Flash and studio interviews",
      "detail": "Mandatory. Each club gives three interviews to the main rights holder of its country, two to each other unilateral rights holder and one to each multilateral flash position. The head coach gives at least five if asked.",
-     "basis": "regulation", "sources": ["uefa-art80"]},
-    {"id": "ft-available", "phase": "after", "at": 15, "rel": "ft", "title": "Interview availability",
+     "basis": "regulation",
+     "sources": [
+      "uefa-art80"
+     ]
+    },
+    {
+     "id": "ft-available",
+     "phase": "after",
+     "at": 15,
+     "rel": "ft",
+     "title": "Interview availability",
      "detail": "Head coach and players available within 15 minutes of the final whistle (from a search summary of Article 80; not read in the text itself).",
-     "basis": "reported", "sources": ["uefa-art80"]},
-    {"id": "ft-presser", "phase": "after", "at": 20, "rel": "ft", "title": "Post-match press conference",
+     "basis": "reported",
+     "sources": [
+      "uefa-art80"
+     ]
+    },
+    {
+     "id": "ft-presser",
+     "phase": "after",
+     "at": 20,
+     "rel": "ft",
+     "title": "Post-match press conference",
      "detail": "Starts no later than 20 minutes after the final whistle.",
-     "basis": "regulation", "sources": ["uefa-art80"]},
-    {"id": "ft-mixed", "phase": "after", "at": 40, "rel": "ft", "title": "Mixed zone",
+     "basis": "regulation",
+     "sources": [
+      "uefa-art80"
+     ]
+    },
+    {
+     "id": "ft-mixed",
+     "phase": "after",
+     "at": 40,
+     "rel": "ft",
+     "title": "Mixed zone",
      "detail": "Several players from each team who played must walk the whole mixed zone, and at least one per team gives interviews in each section. The first section is for audiovisual rights holders, UEFA and official club platforms; the written press comes after. Clubs use best efforts so that every squad member does this at least once a season.",
-     "basis": "regulation", "sources": ["uefa-art80", "uefa-regs-0910"]},
-    {"id": "ft-tv", "phase": "after", "at": 30, "rel": "ft", "title": "Studio analysis",
-     "detail": "Rights holders' post-match shows.", "basis": "practice", "sources": ["pplus-ucltoday"]},
-    {"id": "next-day", "phase": "next", "at": 600, "rel": "ft", "title": "Next day",
-     "detail": "Newspapers, ratings, columns, tactical breakdowns, follow-ups.", "basis": "practice", "sources": []}
+     "basis": "regulation",
+     "sources": [
+      "uefa-art80",
+      "uefa-regs-0910"
+     ]
+    },
+    {
+     "id": "ft-tv",
+     "phase": "after",
+     "at": 30,
+     "rel": "ft",
+     "title": "Studio analysis",
+     "detail": "Rights holders' post-match shows.",
+     "basis": "practice",
+     "sources": [
+      "pplus-ucltoday"
+     ]
+    },
+    {
+     "id": "next-day",
+     "phase": "next",
+     "at": 600,
+     "rel": "ft",
+     "title": "Next day",
+     "detail": "Newspapers, ratings, columns, tactical breakdowns, follow-ups.",
+     "basis": "practice",
+     "sources": []
+    }
    ]
   },
   "pl": {
    "name": "Premier League (media access changes reported for 2025/26, the latest found)",
-   "sources": ["gbn-pl-access", "gbn-pl-halftime"],
+   "sources": [
+    "gbn-pl-access",
+    "gbn-pl-halftime"
+   ],
    "steps": [
-    {"id": "pre-presser", "phase": "before", "at": -2880, "title": "Manager's press conference",
+    {
+     "id": "pre-presser",
+     "phase": "before",
+     "at": -2880,
+     "title": "Manager's press conference",
      "detail": "Managers speak to TV and written media before the match; the club sets the day and time.",
-     "basis": "practice", "sources": ["gbn-pl-access"]},
-    {"id": "pre-consensus", "phase": "before", "at": -1440, "title": "Interview requests agreed",
+     "basis": "practice",
+     "sources": [
+      "gbn-pl-access"
+     ]
+    },
+    {
+     "id": "pre-consensus",
+     "phase": "before",
+     "at": -1440,
+     "title": "Interview requests agreed",
      "detail": "Interviewees agreed by consensus 24 hours before the match.",
-     "basis": "reported", "sources": ["gbn-pl-access"]},
-    {"id": "md-ko", "phase": "during", "at": 0, "title": "Kick-off", "detail": "", "basis": "simulation", "sources": []},
-    {"id": "md-shortlist", "phase": "during", "at": 40, "title": "Interview shortlist",
+     "basis": "reported",
+     "sources": [
+      "gbn-pl-access"
+     ]
+    },
+    {
+     "id": "md-ko",
+     "phase": "during",
+     "at": 0,
+     "title": "Kick-off",
+     "detail": "The match starts. The live lines narrate only what you logged.",
+     "basis": "simulation",
+     "sources": []
+    },
+    {
+     "id": "md-shortlist",
+     "phase": "during",
+     "at": 40,
+     "title": "Interview shortlist",
      "detail": "Broadcasters name a shortlist of five possible interviewees by the 40th minute.",
-     "basis": "reported", "sources": ["gbn-pl-access"]},
-    {"id": "md-ht", "phase": "during", "at": 47, "title": "Half-time",
-     "detail": "Half-time interviews are part of the access rules.", "basis": "reported", "sources": ["gbn-pl-halftime"]},
-    {"id": "md-inmatch", "phase": "during", "at": 70, "title": "In-match interviews",
+     "basis": "reported",
+     "sources": [
+      "gbn-pl-access"
+     ]
+    },
+    {
+     "id": "md-ht",
+     "phase": "during",
+     "at": 47,
+     "title": "Half-time",
+     "detail": "Half-time interviews are part of the access rules.",
+     "basis": "reported",
+     "sources": [
+      "gbn-pl-halftime"
+     ]
+    },
+    {
+     "id": "md-inmatch",
+     "phase": "during",
+     "at": 70,
+     "title": "In-match interviews",
      "detail": "Brief conversations with managers or substituted players are allowed before the 85th minute, two questions at most.",
-     "basis": "reported", "sources": ["gbn-pl-access"]},
-    {"id": "ft-flash", "phase": "after", "at": 5, "rel": "ft", "title": "Post-match interviews with the live broadcaster",
-     "detail": "", "basis": "practice", "sources": []},
-    {"id": "ft-presser", "phase": "after", "at": 25, "rel": "ft", "title": "Manager's post-match press conference",
-     "detail": "", "basis": "practice", "sources": []},
-    {"id": "ft-mixed", "phase": "after", "at": 40, "rel": "ft", "title": "Mixed zone",
+     "basis": "reported",
+     "sources": [
+      "gbn-pl-access"
+     ]
+    },
+    {
+     "id": "ft-flash",
+     "phase": "after",
+     "at": 5,
+     "rel": "ft",
+     "title": "Post-match interviews with the live broadcaster",
+     "detail": "The broadcaster showing the game interviews one or two players in front of a sponsor board soon after the final whistle.",
+     "basis": "practice",
+     "sources": []
+    },
+    {
+     "id": "ft-presser",
+     "phase": "after",
+     "at": 25,
+     "rel": "ft",
+     "title": "Manager's post-match press conference",
+     "detail": "The coaches face the media in the press room.",
+     "basis": "practice",
+     "sources": []
+    },
+    {
+     "id": "ft-mixed",
+     "phase": "after",
+     "at": 40,
+     "rel": "ft",
+     "title": "Mixed zone",
      "detail": "Players pass through the mixed zone but are not guaranteed to speak to the written press. Dressing-room cameras are allowed, never during team talks.",
-     "basis": "reported", "sources": ["gbn-pl-access"]},
-    {"id": "ft-highlights", "phase": "after", "at": 300, "rel": "ft", "title": "Highlights",
-     "detail": "Match of the Day on Saturday night, Match of the Day 2 on Sunday.", "basis": "practice", "sources": ["bn-motd-trio"]},
-    {"id": "next-day", "phase": "next", "at": 600, "rel": "ft", "title": "Next day", "detail": "Papers, ratings, columns.", "basis": "practice", "sources": []}
+     "basis": "reported",
+     "sources": [
+      "gbn-pl-access"
+     ]
+    },
+    {
+     "id": "ft-highlights",
+     "phase": "after",
+     "at": 300,
+     "rel": "ft",
+     "title": "Highlights",
+     "detail": "Match of the Day on Saturday night, Match of the Day 2 on Sunday.",
+     "basis": "practice",
+     "sources": [
+      "bn-motd-trio"
+     ]
+    },
+    {
+     "id": "next-day",
+     "phase": "next",
+     "at": 600,
+     "rel": "ft",
+     "title": "Next day",
+     "detail": "Papers, ratings, columns.",
+     "basis": "practice",
+     "sources": []
+    }
    ]
   },
   "laliga": {
    "name": "LaLiga",
-   "sources": ["laliga-guide-2017"],
+   "sources": [
+    "laliga-guide-2017"
+   ],
    "steps": [
-    {"id": "pre-presser", "phase": "before", "at": -1440, "title": "Coach's press conference", "detail": "The club sets the day and time.", "basis": "practice", "sources": []},
-    {"id": "md-ko", "phase": "during", "at": 0, "title": "Kick-off", "detail": "", "basis": "simulation", "sources": []},
-    {"id": "md-request", "phase": "during", "at": 80, "title": "Interview request",
+    {
+     "id": "pre-presser",
+     "phase": "before",
+     "at": -1440,
+     "title": "Coach's press conference",
+     "detail": "The club sets the day and time.",
+     "basis": "practice",
+     "sources": []
+    },
+    {
+     "id": "md-ko",
+     "phase": "during",
+     "at": 0,
+     "title": "Kick-off",
+     "detail": "The match starts. The live lines narrate only what you logged.",
+     "basis": "simulation",
+     "sources": []
+    },
+    {
+     "id": "md-request",
+     "phase": "during",
+     "at": 80,
+     "title": "Interview request",
      "detail": "Under LaLiga's 2017 players' guide, the broadcaster asks each club's press officer for one relevant player about 10 minutes before the end. The guide may be out of date.",
-     "basis": "reported", "sources": ["laliga-guide-2017"]},
-    {"id": "ft-flash", "phase": "after", "at": 3, "rel": "ft", "title": "Post-match interview with the broadcaster", "detail": "", "basis": "practice", "sources": []},
-    {"id": "ft-presser", "phase": "after", "at": 25, "rel": "ft", "title": "Coach's post-match press conference", "detail": "", "basis": "practice", "sources": []},
-    {"id": "ft-mixed", "phase": "after", "at": 40, "rel": "ft", "title": "Mixed zone", "detail": "", "basis": "practice", "sources": []},
-    {"id": "ft-latenight", "phase": "after", "at": 120, "rel": "ft", "title": "Late-night debate shows", "detail": "El Chiringuito (Energy, Cuatro); El Larguero (Cadena SER).", "basis": "practice", "sources": ["eldiario-chiringuito", "wiki-larguero"]},
-    {"id": "next-day", "phase": "next", "at": 600, "rel": "ft", "title": "Next day", "detail": "Marca, AS, Mundo Deportivo, Sport.", "basis": "practice", "sources": ["local-spanish-press"]}
+     "basis": "reported",
+     "sources": [
+      "laliga-guide-2017"
+     ]
+    },
+    {
+     "id": "ft-flash",
+     "phase": "after",
+     "at": 3,
+     "rel": "ft",
+     "title": "Post-match interview with the broadcaster",
+     "detail": "The broadcaster showing the game interviews one or two players in front of a sponsor board soon after the final whistle.",
+     "basis": "practice",
+     "sources": []
+    },
+    {
+     "id": "ft-presser",
+     "phase": "after",
+     "at": 25,
+     "rel": "ft",
+     "title": "Coach's post-match press conference",
+     "detail": "The coaches face the media in the press room.",
+     "basis": "practice",
+     "sources": []
+    },
+    {
+     "id": "ft-mixed",
+     "phase": "after",
+     "at": 40,
+     "rel": "ft",
+     "title": "Mixed zone",
+     "detail": "Players walk through the mixed zone on the way to the team bus. Stopping to talk is their choice.",
+     "basis": "practice",
+     "sources": []
+    },
+    {
+     "id": "ft-latenight",
+     "phase": "after",
+     "at": 120,
+     "rel": "ft",
+     "title": "Late-night debate shows",
+     "detail": "El Chiringuito (Energy, Cuatro); El Larguero (Cadena SER).",
+     "basis": "practice",
+     "sources": [
+      "eldiario-chiringuito",
+      "wiki-larguero"
+     ]
+    },
+    {
+     "id": "next-day",
+     "phase": "next",
+     "at": 600,
+     "rel": "ft",
+     "title": "Next day",
+     "detail": "Marca, AS, Mundo Deportivo, Sport.",
+     "basis": "practice",
+     "sources": [
+      "local-spanish-press"
+     ]
+    }
    ]
   },
   "generic": {
    "name": "General (no competition-specific rules verified)",
    "sources": [],
    "steps": [
-    {"id": "pre-presser", "phase": "before", "at": -1440, "title": "Coach's press conference", "detail": "", "basis": "practice", "sources": []},
-    {"id": "md-ko", "phase": "during", "at": 0, "title": "Kick-off", "detail": "", "basis": "simulation", "sources": []},
-    {"id": "md-ht", "phase": "during", "at": 47, "title": "Half-time", "detail": "", "basis": "simulation", "sources": []},
-    {"id": "ft-flash", "phase": "after", "at": 5, "rel": "ft", "title": "Post-match interviews", "detail": "", "basis": "practice", "sources": []},
-    {"id": "ft-presser", "phase": "after", "at": 25, "rel": "ft", "title": "Coach's post-match press conference", "detail": "", "basis": "practice", "sources": []},
-    {"id": "ft-mixed", "phase": "after", "at": 40, "rel": "ft", "title": "Mixed zone", "detail": "", "basis": "practice", "sources": []},
-    {"id": "next-day", "phase": "next", "at": 600, "rel": "ft", "title": "Next day", "detail": "", "basis": "practice", "sources": []}
+    {
+     "id": "pre-presser",
+     "phase": "before",
+     "at": -1440,
+     "title": "Coach's press conference",
+     "detail": "Clubs usually hold a press conference before a game, normally with the coach.",
+     "basis": "practice",
+     "sources": []
+    },
+    {
+     "id": "md-ko",
+     "phase": "during",
+     "at": 0,
+     "title": "Kick-off",
+     "detail": "The match starts. The live lines narrate only what you logged.",
+     "basis": "simulation",
+     "sources": []
+    },
+    {
+     "id": "md-ht",
+     "phase": "during",
+     "at": 47,
+     "title": "Half-time",
+     "detail": "The break. Studio shows run their half-time segments.",
+     "basis": "simulation",
+     "sources": []
+    },
+    {
+     "id": "ft-flash",
+     "phase": "after",
+     "at": 5,
+     "rel": "ft",
+     "title": "Post-match interviews",
+     "detail": "The broadcaster showing the game interviews one or two players in front of a sponsor board soon after the final whistle.",
+     "basis": "practice",
+     "sources": []
+    },
+    {
+     "id": "ft-presser",
+     "phase": "after",
+     "at": 25,
+     "rel": "ft",
+     "title": "Coach's post-match press conference",
+     "detail": "The coaches face the media in the press room.",
+     "basis": "practice",
+     "sources": []
+    },
+    {
+     "id": "ft-mixed",
+     "phase": "after",
+     "at": 40,
+     "rel": "ft",
+     "title": "Mixed zone",
+     "detail": "Players walk through the mixed zone on the way to the team bus. Stopping to talk is their choice.",
+     "basis": "practice",
+     "sources": []
+    },
+    {
+     "id": "next-day",
+     "phase": "next",
+     "at": 600,
+     "rel": "ft",
+     "title": "Next day",
+     "detail": "Reaction continues the next morning: newspapers, ratings and columns.",
+     "basis": "practice",
+     "sources": []
+    }
    ]
   }
  }

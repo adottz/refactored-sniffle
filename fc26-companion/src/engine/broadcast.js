@@ -5,14 +5,14 @@
 // reminded later of what they said.
 import { BANK, PERSONAL } from './voices.js';
 import { SIM, FACT, SIM_BROADCAST_NOTE, ILLUSTRATIVE_NOTE } from './labels.js';
-import { REG, person, program, canAppear, firstName } from './registry.js';
+import { REG, person, program, canAppear, firstName, findClubByName } from './registry.js';
 import { result, compInfo, roleGroup, isTopOpponent, isCleanSheet } from './career.js';
-import { fill, pickLine, weekday, addDays, cap } from './util.js';
+import { fill, pickLine, weekday, addDays, cap, sentenceCase } from './util.js';
 import { stageOf } from './fame.js';
 import { addClaim, unrevisited, markRevisited } from './memory.js';
 import { minuteText, typePhrase } from './phrases.js';
 
-const say = (who, text, extra = {}) => ({ who, text, ...extra });
+const say = (who, text, extra = {}) => ({ who, text: sentenceCase(text), ...extra });
 const seg = (title, kind, lines, extra = {}) => ({ title, kind, lines: lines.filter(Boolean), ...extra });
 
 function episode(base) {
@@ -175,9 +175,16 @@ export function ucltPre(ctx) {
   if (!desk.host) return null;
   const c = { ...ctx, programId: 'ucl-today', deskNames: deskNames(desk) };
   const big = stage >= 2 || stories.some((s) => ['hot-streak', 'breakout', 'transfer-saga', 'national-wave'].includes(s.type));
+  // A full spotlight is not a weekly feature: the first Champions League night, a fresh story,
+  // or after two previews without one. Other weeks the player gets a mention and a prediction.
+  const hist = ctx.mem.uclPre || (ctx.mem.uclPre = { n: 0, sinceSpot: 99 });
+  const fresh = stories.some((s) => ['hot-streak', 'transfer-saga', 'new-club', 'national-wave', 'drought', 'record-age'].includes(s.type));
+  const spotlight = big && (hist.n === 0 || fresh || hist.sinceSpot >= 2);
+  hist.n += 1;
+  hist.sinceSpot = spotlight ? 0 : hist.sinceSpot + 1;
   const segs = [];
   segs.push(seg('Welcome', 'intro', [say(desk.host, L(c, 'host', big ? 'preOpen' : 'preOpenQuiet'))]));
-  if (big) {
+  if (spotlight) {
     const age = ctx.age?.years ?? 30;
     const spot = [say(desk.host, L(c, 'host', age <= 21 && stage <= 3 ? 'youngTalentIntro' : 'spotlightIntro'))];
     if (desk.technician) spot.push(say(desk.technician, L(c, 'technician', 'preview')));
@@ -201,8 +208,9 @@ export function ucltPre(ctx) {
     };
     if (roleGroup(m.position) === 'att' || ctx.v.seasonGoals >= 3) {
       predict(desk.enthusiast, 0.8);
-      predict(desk.skeptic, streak ? 0.5 : 0.3);
-      predict(desk.technician, 0.5);
+      // Spotlight weeks ask the whole desk; other weeks two of them, taking turns.
+      if (spotlight || hist.n % 2 === 0) predict(desk.skeptic, streak ? 0.5 : 0.3);
+      if (spotlight || hist.n % 2 === 1) predict(desk.technician, 0.5);
       segs.push(seg('Predictions', 'predictions', lines));
     }
   }
@@ -344,7 +352,7 @@ export function ucltPost(ctx) {
           loc.push(say(desk.reporter, pk.q, { interview: true }));
           loc.push(say('player', pk.a, { interview: true }));
         }
-      } else loc.push(say('system', 'Your CBS interview is waiting for your answers in the Interviews tab.', { pending: cbs.id }));
+      } else loc.push(say('system', 'Your CBS interview is waiting for your answers on the Matchday screen.', { pending: cbs.id }));
     }
     segs.push(seg('On location', 'location', loc));
     // Desk reacts to the player's words
@@ -396,7 +404,8 @@ function debate(c, desk, type, story) {
       T(desk.enthusiast, 'enthusiast', 'eliteYoungYes');
       T(desk.skeptic, 'skeptic', 'eliteYoungWait');
       T(desk.technician, 'technician', 'eliteYoungTake');
-      T(desk.technician, 'technician', 'comparisonCaution');
+      // The record segment already warned against comparisons; once a night is enough.
+      if (!(c.stories || []).some((x) => x.type === 'record-age')) T(desk.technician, 'technician', 'comparisonCaution');
       if (desk.skeptic && !c.mem.claims.some((x) => x.by === desk.skeptic && x.status === 'open' && x.test.type === 'consistency')) {
         makeClaim(c, desk.skeptic, 'consistency', { test: { polarity: 'doubt', window: 3 } });
       }
@@ -430,7 +439,7 @@ function debate(c, desk, type, story) {
       break;
     case 'national-wave':
       T(desk.enthusiast, 'enthusiast', 'good');
-      T(desk.technician, 'technician', 'comparisonCaution');
+      if (!(c.stories || []).some((x) => x.type === 'record-age')) T(desk.technician, 'technician', 'comparisonCaution');
       break;
     default:
       break;
@@ -489,7 +498,7 @@ export function ukUclCoverage(ctx) {
         lines.push(say(sf.interviewer || 'reporter', pk.q, { interview: true, label: sf.interviewerLabel }));
         lines.push(say('player', pk.a, { interview: true }));
       }
-    } else lines.push(say('system', 'Your pitch-side interview is waiting for your answers in the Interviews tab.', { pending: sf.id }));
+    } else lines.push(say('system', 'Your pitch-side interview is waiting for your answers on the Matchday screen.', { pending: sf.id }));
     segs.unshift(seg('Pitch-side', 'interview', lines));
   }
   return episode({
@@ -580,7 +589,7 @@ export function espnFc(ctx) {
     else lines.push(say(third, L(c, 'analyst', q === 'poor' ? 'poor' : 'good')));
   }
   return episode({
-    id: `${ctx.bundleId}:espnfc`, program: 'espn-fc', kind: 'review', title: 'ESPN FC', date: addDays(m.date, 1), phase: 'next', at: 1320, rel: 'ft',
+    id: `${ctx.bundleId}:espnfc`, program: 'espn-fc', kind: 'review', title: `ESPN FC: ${ctx.v.fixture}`, date: addDays(m.date, 1), phase: 'next', at: 1320, rel: 'ft',
     cast: [host, en, sk, third].filter(Boolean), segments: [seg(`${ctx.v.surname}: the debate`, 'debate', lines)],
   });
 }
@@ -609,8 +618,10 @@ export function chiringuito(ctx) {
   const P2 = { fictional: `Panellist (${rivalName} supporter)` };
   const P3 = { fictional: 'Panellist (neutral)' };
   const pos = q !== 'poor';
-  const bigGame = club.id === 'barcelona' || club.id === 'real-madrid' ? 'a Clasico' : club.id === 'atletico' ? 'a Madrid derby' : 'a big game';
-  const f = (bank, key) => fill(pickLine(c.rng, bank, c.used, `chir-${key}`), { ...ctx.v, bigGame });
+  const bigGame = club.id === 'barcelona' || club.id === 'real-madrid' ? 'a Clásico' : club.id === 'atletico' ? 'a Madrid derby' : 'a big game';
+  // Lines that belittle the opponent make no sense when the opponent is the rival in the chair.
+  const oppIsRival = m.opponent === rivalName || findClubByName(m.opponent)?.short === rivalName;
+  const f = (bank, key) => fill(pickLine(c.rng, oppIsRival ? bank.filter((t) => !t.includes('{opp}') && !t.includes('{bigGame}')) : bank, c.used, `chir-${key}${oppIsRival ? '-r' : ''}`), { ...ctx.v, bigGame });
   const lines = [
     say('josep-pedrerol', L(c, 'debatehost', 'open')),
     say(P1, f(pos ? CHIR.homePos : CHIR.homeNeg, pos ? 'hp' : 'hn')),
@@ -619,7 +630,7 @@ export function chiringuito(ctx) {
     say(P3, f(CHIR.neutral, 'n')),
   ];
   return episode({
-    id: `${ctx.bundleId}:chiringuito`, program: 'el-chiringuito', kind: 'debate', title: 'El Chiringuito', date, phase: date === m.date ? 'after' : 'next', at: date === m.date ? 150 : 2000, rel: 'ft',
+    id: `${ctx.bundleId}:chiringuito`, program: 'el-chiringuito', kind: 'debate', title: `El Chiringuito: ${ctx.v.fixture}`, date, phase: date === m.date ? 'after' : 'next', at: date === m.date ? 150 : 2000, rel: 'ft',
     cast: ['josep-pedrerol'], translated: 'Translated from Spanish.',
     fictionalNote: 'The 2026-27 panel is not confirmed, so panellists are fictional and described only by allegiance.',
     segments: [seg('El debate', 'debate', lines)],
@@ -644,7 +655,7 @@ export function eventBroadcasts(ctx) {
     const rep = rng.pick(['kaveh-solhekol', 'dharmesh-sheth', 'rob-dorsett'].filter((p) => canAppear(p, 'broadcast')));
     if (rep) {
       out.push(episode({
-        id: `${ctx.bundleId}:ssn`, program: 'sky-sports-news', kind: 'news', title: 'Sky Sports News', date: e.date, phase: 'event', at: 0, cast: [rep],
+        id: `${ctx.bundleId}:ssn`, program: 'sky-sports-news', kind: 'news', title: `Sky Sports News: ${e.type === 'transfer' ? 'transfer news' : 'transfer talk'}`, date: e.date, phase: 'event', at: 0, cast: [rep],
         segments: [seg('Breaking', 'news', [say(rep, L({ ...c, v: { ...v, transferLine } }, 'newsreporter', 'transfer'))])],
       }));
     }
@@ -653,7 +664,7 @@ export function eventBroadcasts(ctx) {
   const inWindow = month === 7 || month === 8 || month === 1;
   if (touchesSerieA && inWindow && canAppear('gianluca-di-marzio', 'broadcast')) {
     out.push(episode({
-      id: `${ctx.bundleId}:calciomercato`, program: 'calciomercato-loriginale', kind: 'news', title: "Calciomercato - L'Originale", date: e.date, phase: 'event', at: 0,
+      id: `${ctx.bundleId}:calciomercato`, program: 'calciomercato-loriginale', kind: 'news', title: `Calciomercato - L'Originale: ${v.surname}`, date: e.date, phase: 'event', at: 0,
       cast: ['gianluca-di-marzio'], translated: 'Translated from Italian.',
       segments: [seg('Trattative', 'news', [say('gianluca-di-marzio', `Tonight's news: ${transferLine}. We will follow every step.`)])],
     }));
