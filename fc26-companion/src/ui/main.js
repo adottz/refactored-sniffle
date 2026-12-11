@@ -3,7 +3,7 @@
 // from the world the engine derives from the career log.
 import sampleCareer from '../../tests/fixtures/career-dortmund-madrid.json' with { type: 'json' };
 import { buildWorld, previewUpcoming } from '../engine/world.js';
-import { newCareer, normalizeMatch, normalizeEvent, migrate, validateState, makeClub } from '../engine/career.js';
+import { newCareer, normalizeMatch, normalizeEvent, migrate, validateState, makeClub, parseMinute, minuteLabel } from '../engine/career.js';
 import { applyAnswer } from '../engine/interviews.js';
 import { POST_TYPES } from '../engine/social.js';
 import { REG } from '../engine/registry.js';
@@ -215,7 +215,9 @@ import { careerView } from './views/career.js';
     if (rating != null && (Number.isNaN(rating) || rating < 1 || rating > 10)) errs.push('The rating must be between 1 and 10.');
     const minutes = int(d.minutes);
     if (played && (minutes == null || minutes < 1 || minutes > 120)) errs.push('Minutes must be between 1 and 120.');
-    for (const g of goals) if (g.min !== '' && g.min != null && (Number.isNaN(Number(g.min)) || Number(g.min) < 1 || Number(g.min) > 130)) errs.push('Goal minutes must be between 1 and 130.');
+    const badMin = (x) => x.min !== '' && x.min != null && !parseMinute(x.min);
+    if (goals.some(badMin)) errs.push('Goal minutes look like 67, or 90+3 in stoppage time.');
+    if (assists.some(badMin)) errs.push('Assist minutes look like 67, or 90+3 in stoppage time.');
     const hasPens = d.pens0 !== '' && d.pens0 != null && d.pens1 !== '' && d.pens1 != null && s0 === s1;
     const stages = stagesFor(d.comp);
     const raw = {
@@ -265,7 +267,7 @@ import { careerView } from './views/career.js';
     pens0: m.pens ? String(m.pens[0]) : '', pens1: m.pens ? String(m.pens[1]) : '', played: m.played, started: m.started, minutes: String(m.minutes || ''),
     position: m.position, rating: m.rating ?? '', shots: m.shots ?? '', saves: m.saves ?? '', yellow: String(m.yellow || 0), red: m.red, penMissed: String(m.penMissed || 0),
     motm: m.motm, moments: [...(m.moments || [])], kickoff: m.kickoff || '', note: m.note || '',
-    goals: m.goals.map((g) => ({ min: g.min ?? '', type: g.type, assist: g.assist || '' })), assists: m.assists.map((a) => ({ min: a.min ?? '', scorer: a.scorer || '' })),
+    goals: m.goals.map((g) => ({ min: minuteLabel(g), type: g.type, assist: g.assist || '' })), assists: m.assists.map((a) => ({ min: minuteLabel(a), scorer: a.scorer || '' })),
   });
   const clubDraft = (c, prefix, idKey) => (c ? (c.custom ? { [idKey]: 'custom', [`${prefix}Name`]: c.name, [`${prefix}League`]: c.league, [`${prefix}Tier`]: c.tier } : { [idKey]: c.id }) : {});
   const draftFromEvent = (e) => ({ ...e, ...clubDraft(e.to, 'to', 'toId'), ...clubDraft(e.club, 'club', 'clubId'), weeks: e.weeks != null ? String(e.weeks) : undefined, years: e.years != null ? String(e.years) : undefined });
@@ -328,6 +330,7 @@ import { careerView } from './views/career.js';
       if (fresh) {
         app.state = newCareer({ player, club });
         app.ui.startOwn = false;
+        app.ui.loadError = null;
       } else {
         app.state = { ...app.state, player: { ...app.state.player, ...player }, club };
       }
@@ -360,14 +363,28 @@ import { careerView } from './views/career.js';
     try { data = JSON.parse(text); } catch { app.ui.backupMsg = 'That is not a backup: it could not be read.'; render(); return; }
     if (!data || typeof data !== 'object' || !data.player || !Array.isArray(data.matches)) { app.ui.backupMsg = 'That file is not a companion backup.'; render(); return; }
     const { exportedAt, app: _a, ...rest } = data;
-    const state = migrate({ ...rest, sample: false });
+    let state;
+    let world;
+    try {
+      state = migrate({ ...rest, sample: false });
+      world = buildWorld(state);
+    } catch {
+      // Never swap in a career the app cannot open: the current one stays as it is.
+      app.ui.backupMsg = 'That backup could not be opened, so nothing was changed.';
+      render();
+      return;
+    }
     const errs = validateState(state);
     if (errs.length) { app.ui.backupMsg = `Restored with warnings: ${errs.slice(0, 3).join(' ')}`; }
     else app.ui.backupMsg = `Restored: ${plural(state.matches.length, 'match', 'matches')} and ${plural(state.events.length, 'event')}.`;
     app.state = state;
+    app.world = world;
+    app.pv = undefined;
     app.ui.startOwn = false;
+    app.ui.loadError = null;
     resetDrafts();
-    commit();
+    if (!app.state.sample) store.save(app.state);
+    render();
   }
 
   // ---------- events ----------
@@ -496,6 +513,7 @@ import { careerView } from './views/career.js';
       case 'reset': {
         await store.clear();
         app.state = sampleState();
+        ui.loadError = null;
         ui.confirmReset = false;
         ui.startOwn = true;
         ui.bundleId = null;
@@ -562,9 +580,23 @@ import { careerView } from './views/career.js';
     if (hot.drafts) app.drafts = { ...app.drafts, ...hot.drafts };
     render();
     const { state, unsaved } = await store.load();
+    let loaded = null;
+    let loadedWorld = null;
     if (state && state.player) {
-      app.state = migrate({ ...state, sample: false });
-      rebuild();
+      try {
+        loaded = migrate({ ...state, sample: false });
+        loadedWorld = buildWorld(loaded);
+      } catch {
+        // Keep the saved data untouched and say so, rather than leave a blank page.
+        loaded = null;
+        app.ui.loadError = 'Your saved career could not be opened, so the sample is showing. Your saved data has not been changed: restore a backup from Career, or start a new career to replace it.';
+        render();
+      }
+    }
+    if (loaded) {
+      app.state = loaded;
+      app.world = loadedWorld;
+      app.pv = undefined;
       if (unsaved) store.save(app.state);
       const keep = hot.drafts;
       resetDrafts();

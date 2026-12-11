@@ -139,7 +139,12 @@ export const BANK = {
     preOpen: [
       'Welcome to UCL Today. Tonight {club} face {opp}, and plenty of the build-up has been about {surname}.',
       'Good to have you with us. {club} against {opp} is our main game, and {surname} is a big part of the story.',
+      'Welcome in. {club} play {opp} tonight, and we will start with {surname}.',
+    ],
+    // Only when no spotlight follows: the spotlight gives the numbers itself.
+    preOpenForm: [
       'Welcome in. {club} play {opp} tonight. A lot to get through, starting with the form of {surname}: {formLine}.',
+      'Good evening. {club} against {opp} tonight, and {surname} comes into it with {formLine}.',
     ],
     preOpenQuiet: [
       'Welcome to UCL Today. {club} take on {opp} tonight; we will look at both teams after this.',
@@ -273,6 +278,22 @@ export const BANK = {
       'The first twenty minutes will tell us a lot. If {surname} gets touches in the box early, {his} confidence does the rest.',
       '{opp} will try to deny {him} the ball between the lines. The question is whether {he} has the patience to come and find it.',
     ],
+    // The same preview for a midfielder, a defender and a goalkeeper.
+    previewMid: [
+      'What I want to see from {surname} tonight is how {he} receives under pressure. {opp} will press, and the midfielder who can turn out of it changes the game.',
+      'Watch {surname} between the lines. If {he} can take the ball on the half-turn, {club} can play through {opp} instead of around them.',
+      'In midfield, nights like this are about tempo. {surname} has to decide when to speed it up and when to slow it down.',
+    ],
+    previewDef: [
+      'As a forward, the defenders I hated were the ones who never let you turn. That is the test for {surname} tonight.',
+      'For {surname} it starts with the starting position. Get that right against {opp} and you rarely have to sprint.',
+      'Watch {surname} when the ball goes wide. A defender who stays half-turned sees the ball and the runner at the same time.',
+    ],
+    previewGk: [
+      'As a forward, I always tested a young goalkeeper early: a shot from distance, a cross under pressure. Expect {opp} to do the same to {surname}.',
+      'With a goalkeeper I watch the first cross. Come and claim it cleanly, and the whole back line relaxes.',
+      '{surname} could have long spells with nothing to do tonight. The hard part for a goalkeeper is staying switched on for the one moment that matters.',
+    ],
     // Revisits depend on what was claimed: praise that came true or not, doubt that came true or not.
     praiseRight: [
       'I said it and I will say it again: the details were there. Tonight was proof.',
@@ -282,12 +303,17 @@ export const BANK = {
       'Not tonight. I said the next step, not the last one. I still believe it.',
       'I got that one wrong. It does not change what I see in {him}.',
     ],
+    praiseWrongTonight: [
+      'Not tonight. I would make the same call again.',
+      'I got that one wrong. It does not change what I see in {him}.',
+    ],
     doubtRight: [
       'I said it with respect, and tonight showed why. {He} will learn from it.',
       'It was not a criticism. It was a reading of the game, and it was right.',
     ],
     doubtWrong: [
       'I was wrong. Good. I like being wrong about young players in that direction.',
+      'I was wrong, and happily so. {He} answered it on the pitch.',
       'That one is on me. {He} did it and I did not think {he} would yet.',
     ],
     predictYes: [
@@ -300,6 +326,23 @@ export const BANK = {
       'I think {opp} will keep {him} quiet tonight. That is no criticism, it is respect for {opp}.',
       'A quiet one for {surname}, I think. {opp} defend well as a unit.',
       'No goal tonight. {opp} will put two players on {him} whenever {he} turns.',
+    ],
+    // A midfielder: a goal or an assist. A defender or goalkeeper: a clean sheet.
+    predictInvolvedYes: [
+      '{surname} gets a goal or an assist tonight. {He} {is} arriving in the box more and more.',
+      'An assist for {surname}, at least. The passes {he} {has} been playing between the lines will find somebody tonight.',
+    ],
+    predictInvolvedNo: [
+      'I do not see {surname} deciding this one in the final third. {His} job tonight is to control the game.',
+      'Nothing in front of goal for {surname}, I think. It will be a game for the players at either end.',
+    ],
+    predictCleanYes: [
+      'Clean sheet tonight. {club} have been well organised at the back, and {surname} is a big part of that.',
+      'I think {club} keep {opp} out. The way {surname} reads the game, I do not see many clear chances.',
+    ],
+    predictCleanNo: [
+      '{opp} will score. They have too much quality in the final third to be kept out for ninety minutes.',
+      'Not a clean sheet, no. {opp} will find a way through at some point. The question is how often.',
     ],
   },
 
@@ -356,6 +399,15 @@ export const BANK = {
       'Good players have good nights. Very good players do it against sides like {opp}. Let us see.',
       'All the talk this week has been about {surname}. That kind of build-up can weigh on a young player.',
     ],
+    previewDef: [
+      'I know how this goes for a young defender. One mistake on a night like this gets replayed all week. {surname} has to be switched on for ninety minutes, not eighty-five.',
+      'Big test for {surname}. {opp} will run at {him} early and see if {he} can handle it.',
+      'Defending at this level is concentration and communication. I want to hear {surname} talking from the first minute.',
+    ],
+    previewGk: [
+      'Big nights find goalkeepers out. I want to see {surname} dominate {his} box, not stay stuck on {his} line.',
+      'It is not the saves you expect that make a goalkeeper on nights like this. It is the one you do not see coming.',
+    ],
     banterReply: [
       'Somebody has to keep {en} grounded.',
       'I am the only one here doing the job properly.',
@@ -389,6 +441,21 @@ export const BANK = {
       'Not tonight. {opp} will have done their homework on {him}.',
       'No goal. This is a step up from what {he} {has} been facing.',
       '{opp} have been here before. I cannot see {him} scoring.',
+    ],
+    predictInvolvedYes: [
+      'Fine, I will say {surname} gets an assist. There, I said something nice.',
+    ],
+    predictInvolvedNo: [
+      'Nothing from {surname} in the final third tonight. This is a step up.',
+      '{opp} will take {him} out of the game. No goal, no assist.',
+    ],
+    predictCleanYes: [
+      'I will say clean sheet. Do not get used to me being this positive.',
+      '{club} keep it tight tonight. I can see them keeping {opp} out.',
+    ],
+    predictCleanNo: [
+      '{opp} score. Teams at this level always get a chance or two, and they will take one.',
+      'No clean sheet. {opp} will have done their homework on {surname}.',
     ],
   },
 
@@ -427,6 +494,18 @@ export const BANK = {
       'I have been looking forward to this one all week, mainly because of {surname}.',
       'Big crowd, big opponent, young player with no fear. I like it.',
     ],
+    previewMid: [
+      'Give {him} the ball and let {him} run the game. That is my tactical analysis.',
+      'I love watching {surname} in there. Never hides, always wants the ball.',
+    ],
+    previewDef: [
+      'As a defender myself, I love watching {surname}. Reads the game, never panics.',
+      'Big crowd, big opponent, young defender with no fear. I like it.',
+    ],
+    previewGk: [
+      'A young goalkeeper on a night like this? I would be nervous. {surname} will not be.',
+      'I have a good feeling about {surname} tonight. Big saves on big nights.',
+    ],
     praiseRight: [
       'What did I tell you? I said it.',
       'I am taking a lap of honour for that one.',
@@ -450,6 +529,20 @@ export const BANK = {
     predictNo: [
       'I will be careful tonight: {opp} keep {him} quiet. It hurts me to say it.',
       'My heart says {he} scores, my head says {opp} are too good. I am going with my head, just this once.',
+    ],
+    predictInvolvedYes: [
+      '{surname} gets an assist. Maybe a goal as well. I am feeling generous.',
+      'Goal or assist for {surname}. Easy.',
+    ],
+    predictInvolvedNo: [
+      'I will be careful tonight: {opp} keep {him} quiet. It hurts me to say it.',
+    ],
+    predictCleanYes: [
+      'Clean sheet. I have a feeling about this one.',
+      'Nobody is getting past {surname} tonight. Clean sheet, write it down.',
+    ],
+    predictCleanNo: [
+      'My heart says clean sheet, my head says {opp} score at least once. Head wins, just this once.',
     ],
   },
 
@@ -491,24 +584,35 @@ export const BANK = {
       'From the goal you can tell who is nervous in the first five minutes. I will be watching for that.',
       'Experience matters on these nights. The young ones have to learn it on the pitch.',
     ],
+    previewGk: [
+      'As a goalkeeper I watch the young ones in the warm-up. The first catch, the first kick, the body language. It tells you how {he} {is} feeling.',
+      'On nights like this a goalkeeper has to be loud. Organise, talk, take charge. I want to hear {surname} from up here.',
+    ],
   },
 
   whiparound: {
     scene: [
-      'I am down by the pitch, and the {club} supporters are still here, still singing.',
+      'I am down by the pitch, and the {side} supporters are still here, still singing.',
       'The atmosphere has not dropped since the final whistle. There is one name being sung, and you can guess whose it is.',
-      'Plenty of noise still at this end of the ground. The {club} fans know what they have just seen.',
+      'Plenty of noise still at this end of the ground. The {side} fans know what they have just seen.',
     ],
     sceneLoss: [
-      'A subdued end here. The {club} supporters are filing out quietly.',
-      'It has gone very quiet on the {club} side of the ground.',
+      'A subdued end here. The {side} supporters are filing out quietly.',
+      'It has gone very quiet on the {side} side of the ground.',
     ],
     goalCall: [
       'Goal in {matchName}! {surname} for {club}, {minuteText}.',
       'We have to go to {matchName}: {surname} has scored, {minuteText}.',
     ],
+    goalCallNoMin: [
+      'Goal in {matchName}! {surname} for {club}.',
+      'We have to go to {matchName}: {surname} has scored.',
+    ],
     assistCall: [
       'Goal in {matchName} for {club}, {minuteText}, and it is {surname} who sets it up.',
+    ],
+    assistCallNoMin: [
+      'Goal in {matchName} for {club}, and it is {surname} who sets it up.',
     ],
     interviewLead: [
       'I grabbed {surname} on the way off the pitch.',
@@ -546,7 +650,11 @@ export const BANK = {
   newsreporter: {
     transfer: [
       'The news here is {transferLine}. We will keep you updated through the day.',
+      'This has just come in: {transferLine}.',
+    ],
+    transferFollowUp: [
       'There is movement on the story we have been following: {transferLine}.',
+      'An update on a story we have been following: {transferLine}.',
     ],
     general: [
       'Plenty of reaction here to {surname} after the weekend.',

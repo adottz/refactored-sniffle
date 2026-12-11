@@ -20,6 +20,13 @@ const utc = (d) => {
   return new Date(Date.UTC(y, (m || 1) - 1, dd || 1));
 };
 export const fmtDate = (d, opts = { day: 'numeric', month: 'short', year: 'numeric' }) => (d ? utc(d).toLocaleDateString('en-GB', { timeZone: 'UTC', ...opts }) : '');
+// A date from a source, shown only as precisely as the source gives it: "2026", "Jun 2026", "8 Dec 2026".
+export const fmtKnown = (d) => {
+  const s = String(d || '');
+  if (/^\d{4}$/.test(s)) return s;
+  if (/^\d{4}-\d{2}$/.test(s)) return fmtDate(s, { month: 'short', year: 'numeric' });
+  return fmtDate(s);
+};
 export const fmtDay = (d) => fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' });
 export const shortDate = (d) => fmtDate(d, { day: 'numeric', month: 'short' });
 
@@ -45,7 +52,7 @@ export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many
 export function sourceLinks(ids, source) {
   const list = (ids || []).map(source).filter(Boolean);
   if (!list.length) return '';
-  return `<ul class="srcs">${list.map((s) => `<li>${/^https:\/\//.test(s.url || '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}<span>${esc(s.publisher || '')}${s.published ? `, ${esc(s.published)}` : ''}</span></li>`).join('')}</ul>`;
+  return `<ul class="srcs">${list.map((s) => `<li>${/^https:\/\//.test(s.url || '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}<span>${esc(s.publisher || '')}${s.published ? `, ${esc(fmtKnown(s.published))}` : ''}</span></li>`).join('')}</ul>`;
 }
 
 export const PLATFORM_NAMES = { x: 'X', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', reddit: 'Reddit' };

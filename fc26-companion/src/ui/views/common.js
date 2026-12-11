@@ -61,7 +61,7 @@ export function scoreboard(b) {
   return `<div class="board r-${r}">
   <div class="board-meta">${esc(comp)}${m.stage ? ` · ${esc(m.stage)}` : ''} · ${esc(fmtDay(m.date))}</div>
   <div class="board-row"><span class="tm">${esc(ha.home)}</span><span class="sc">${ha.hs}<i>-</i>${ha.as}</span><span class="tm away">${esc(ha.away)}</span></div>
-  ${m.pens ? `<div class="board-meta">${m.pens[0]}-${m.pens[1]} on penalties</div>` : ''}
+  ${ha.pens ? `<div class="board-meta">${ha.pens[0]}-${ha.pens[1]} on penalties</div>` : ''}
   <div class="board-you">${esc(bits.join(' · ') || 'Played')}</div>
 </div>`;
 }

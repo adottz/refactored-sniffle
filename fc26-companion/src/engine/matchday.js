@@ -2,7 +2,7 @@
 // LaLiga, or a general set) with everything the companion generated placed where it would
 // happen. Live commentary narrates only what the owner logged: no invented match events.
 import { REG, canAppear } from './registry.js';
-import { compInfo, result, roleGroup } from './career.js';
+import { compInfo, result, roleGroup, wentToExtraTime } from './career.js';
 import { SIM } from './labels.js';
 import { typePhrase, minuteText, homeAway } from './phrases.js';
 
@@ -28,7 +28,7 @@ export function liveCommentary(ctx) {
   }
   for (const g of m.goals) {
     const at = g.min ?? null;
-    push(at, `GOAL. ${v.surname}, ${minuteText(g.min)}: ${typePhrase(g.type)}${g.assist ? `, set up by ${g.assist}` : ''}.`, 'goal');
+    push(at, `GOAL. ${v.surname}${g.min != null ? `, ${minuteText(g, wentToExtraTime(m))}` : ''}: ${typePhrase(g.type)}${g.assist ? `, set up by ${g.assist}` : ''}.`, 'goal');
   }
   for (const a of m.assists) push(a.min ?? null, `${v.surname} with the assist${a.scorer ? ` for ${a.scorer}` : ''}.`, 'assist');
   if (m.yellow) push(null, `Yellow card for ${v.surname}${m.yellow > 1 ? ' (second yellow)' : ''}.`, 'card');
@@ -36,7 +36,7 @@ export function liveCommentary(ctx) {
   if (m.penMissed) push(null, `${v.surname} misses a penalty.`, 'miss');
   if (m.ht) push(46, `Half-time: ${ha.home} ${m.home ? m.ht[0] : m.ht[1]}-${m.home ? m.ht[1] : m.ht[0]} ${ha.away}.`, 'ht');
   if (m.played && m.started && m.minutes < 88 && !m.red) push(m.minutes, `${v.surname} ${(m.moments || []).includes('injury') ? 'goes off injured' : 'is substituted'} after ${m.minutes} minutes.`, 'sub');
-  push(95, `Full-time: ${ha.home} ${ha.hs}-${ha.as} ${ha.away}${m.pens ? ` (${m.pens[0]}-${m.pens[1]} on penalties)` : ''}.`, 'ft');
+  push(95, `Full-time: ${ha.home} ${ha.hs}-${ha.as} ${ha.away}${ha.pens ? ` (${ha.pens[0]}-${ha.pens[1]} on penalties)` : ''}.`, 'ft');
   const timed = lines.filter((l) => l.at != null).sort((a, b) => a.at - b.at);
   const untimed = lines.filter((l) => l.at == null);
   return {
@@ -85,7 +85,7 @@ export function buildTimeline(ctx, parts) {
   for (const s of keySocial) items.push({ id: `${s.id}:t`, phase: s.phase, at: s.at, rel: s.rel, kind: 'social', title: socialTitle(s), ref: s.id, labels: s.labels });
   if (parts.commentary) {
     for (const l of parts.commentary.lines.filter((x) => x.kind === 'goal' || x.kind === 'card' || x.kind === 'assist')) {
-      items.push({ id: `${ctx.bundleId}:c:${l.kind}:${l.at}:${items.length}`, phase: 'during', at: l.at ?? 60, kind: 'live', title: l.text, untimed: !!l.untimed, labels: [SIM] });
+      items.push({ id: `${ctx.bundleId}:c:${l.kind}:${l.at ?? 'u'}:${items.length}`, phase: 'during', at: l.at ?? 60, kind: 'live', title: l.text, untimed: !!l.untimed, labels: [SIM] });
     }
   }
   items.sort((a, b) => PHASE_ORDER[a.phase] - PHASE_ORDER[b.phase] || (a.at ?? 0) - (b.at ?? 0));

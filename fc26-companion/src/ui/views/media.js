@@ -2,7 +2,7 @@
 // it may use them for, when each fact was last checked and where it came from.
 import { REG, source } from '../../engine/registry.js';
 import { FACT } from '../../engine/labels.js';
-import { esc, chips, sourceLinks, fmtDate } from '../util.js';
+import { esc, chips, sourceLinks, fmtDate, fmtKnown } from '../util.js';
 import { bundleTitle } from './common.js';
 
 const TABS = [['now', 'Covering you'], ['people', 'People'], ['outlets', 'Outlets'], ['programmes', 'Programmes'], ['sources', 'Sources']];
@@ -25,7 +25,7 @@ function personCard(p) {
   const orgName = (id) => REG.outlets.get(id)?.name || id;
   // Programme names only where the role title does not already say them.
   const progs = (r) => (r.programs || []).map((x) => REG.programs.get(x)?.name || x).filter((n) => !r.title.includes(n.replace(/ \(.*\)$/, '')));
-  const roles = p.roles.map((r) => `<li><b>${esc(r.title)}</b> · ${esc(orgName(r.org))}${progs(r).length ? ` (${esc(progs(r).join(', '))})` : ''}<br><span class="muted small">${esc(STATUS[r.status] || r.status)}${r.lastConfirmed ? `, confirmed ${esc(fmtDate(r.lastConfirmed))}` : ''}</span>${r.note ? `<br><span class="muted small">${esc(r.note)}</span>` : ''}</li>`).join('');
+  const roles = p.roles.map((r) => `<li><b>${esc(r.title)}</b> · ${esc(orgName(r.org))}${progs(r).length ? ` (${esc(progs(r).join(', '))})` : ''}<br><span class="muted small">${esc(STATUS[r.status] || r.status)}${r.lastConfirmed ? `, confirmed ${esc(fmtKnown(r.lastConfirmed))}` : ''}</span>${r.note ? `<br><span class="muted small">${esc(r.note)}</span>` : ''}</li>`).join('');
   const covers = [...(p.covers?.competitions || []).map((c) => REG.competitions.get(c)?.short || c), ...(p.covers?.clubs || []).map((c) => REG.clubs.get(c)?.short || c), ...(p.covers?.leagues || []).map((l) => REG.leagues.get(l)?.name || l)];
   return `<article class="reg">
   <header><h3>${esc(p.name)}</h3>${p.formerly ? `<span class="muted small">formerly ${esc(p.formerly)}</span>` : ''}${chips([FACT])}</header>
@@ -101,7 +101,7 @@ export function mediaView(app) {
     body = [...REG.programs.values()].filter((g) => match(q, g.name, g.format || '')).map(programCard).join('');
   } else if (tab === 'sources') {
     const list = [...REG.sources.values()].filter((s) => match(q, s.title, s.publisher || '', s.kind || ''));
-    body = `<p class="muted">${esc(REG.meta?.methodNote || '')}</p><div class="scroll"><table class="srctab"><thead><tr><th>Source</th><th>Publisher</th><th>Date</th><th>Kind</th></tr></thead><tbody>${list.map((s) => `<tr><td>${/^https:\/\//.test(s.url || '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}${s.single ? ' <span class="muted small">(one source)</span>' : ''}</td><td>${esc(s.publisher || '')}</td><td class="nw">${esc(s.published || '')}</td><td>${esc(s.kind || '')}</td></tr>`).join('')}</tbody></table></div>`;
+    body = `<p class="muted">${esc(REG.meta?.methodNote || '')}</p><div class="scroll"><table class="srctab"><thead><tr><th>Source</th><th>Publisher</th><th>Date</th><th>Kind</th></tr></thead><tbody>${list.map((s) => `<tr><td>${/^https:\/\//.test(s.url || '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}${s.single ? ' <span class="muted small">(one source)</span>' : ''}</td><td>${esc(s.publisher || '')}</td><td class="nw">${esc(s.published ? fmtKnown(s.published) : '')}</td><td>${esc(s.kind || '')}</td></tr>`).join('')}</tbody></table></div>`;
   } else {
     body = coveringYou(app);
   }

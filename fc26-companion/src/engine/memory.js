@@ -1,6 +1,6 @@
 // Pundit memory: claims and predictions made on simulated broadcasts, checked against later
 // matches, so the panel can revisit what it said ("I said he hadn't done it against a top side").
-import { result, isTopOpponent, compInfo } from './career.js';
+import { result, isTopOpponent, compInfo, isCleanSheet } from './career.js';
 
 export function newMemory() {
   return { claims: [], seq: 0 };
@@ -13,6 +13,7 @@ export function newMemory() {
 //  bounce-back     next match rating >= 7.0
 //  consistency     next `window` league matches average >= 7.0 or 3+ goal involvements
 //  ucl-level       next Champions League match rating >= 7.5 or a goal involvement
+//  clean-sheet     the player keeps a clean sheet in the match (negated: the opponent scores)
 export function addClaim(mem, claim) {
   mem.seq += 1;
   const c = { id: `c${mem.seq}`, status: 'open', checked: 0, seen: [], ...claim };
@@ -40,6 +41,10 @@ export function resolveClaims(mem, m) {
       if (!m.played) continue;
       const hit = t.involved ? involvement(m) > 0 : m.goals.length > 0;
       outcome = (t.negate ? !hit : hit) ? 'right' : 'wrong';
+    } else if (t.type === 'clean-sheet') {
+      if (!m.played) continue;
+      // "They will score" is about the team conceding; "a clean sheet" needs the player on the pitch for it.
+      outcome = (t.negate ? m.score[1] > 0 : isCleanSheet(m)) ? 'right' : 'wrong';
     } else if (t.type === 'win-next') {
       const r = result(m);
       const want = t.expect || 'W';

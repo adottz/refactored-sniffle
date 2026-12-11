@@ -125,13 +125,47 @@ export function newCareer(input = {}) {
 const num = (x, d = 0) => (x === '' || x == null || Number.isNaN(Number(x)) ? d : Number(x));
 const optNum = (x) => (x === '' || x == null || Number.isNaN(Number(x)) ? null : Number(x));
 
+// Minutes as FC 26 shows them: "67", or "90+3" and "45+2" in stoppage time. Kept as the minute
+// count (93) plus the added part (3), so the writing can say "stoppage time" and show 90+3.
+// Returns null for anything that is not a minute.
+export function parseMinute(x) {
+  if (x === '' || x == null) return null;
+  if (typeof x === 'number') return Number.isFinite(x) && x >= 0 && x <= 130 ? { min: Math.max(1, Math.round(x)), added: 0 } : null;
+  const s = String(x).trim().replace(/['’′]/g, '');
+  const plus = s.match(/^(\d{1,3})\s*\+\s*(\d{1,2})$/);
+  if (plus) {
+    const base = Number(plus[1]);
+    const added = Number(plus[2]);
+    if (base < 1 || base > 120 || base + added > 130) return null;
+    return { min: base + added, added };
+  }
+  if (!/^\d{1,3}(\.\d+)?$/.test(s)) return null;
+  const n = Number(s);
+  return n <= 130 ? { min: Math.max(1, Math.round(n)), added: 0 } : null;
+}
+// "90+3" or "67" for display; the minute before stoppage time is added on.
+export const minuteLabel = (x) => (x?.min == null ? '' : x.added ? `${x.min - x.added}+${x.added}` : String(x.min));
+export const baseMinute = (x) => (x?.min == null ? null : x.min - (x.added || 0));
+// A game that went to extra time: the player was on for more than 95 minutes, or a minute is
+// past 100 without being stoppage time.
+export const wentToExtraTime = (m) => (m.minutes ?? 0) > 95 || [...m.goals, ...m.assists].some((x) => !x.added && x.min > 100);
+
+// A stored minute keeps its added part; a typed "90+3" brings its own.
+function minuteOf(x) {
+  const pm = parseMinute(x.min);
+  if (!pm) return { min: null };
+  const kept = Number(x.added);
+  const added = pm.added || (Number.isInteger(kept) && kept > 0 && pm.min - kept >= 1 ? Math.min(kept, 30) : 0);
+  return added ? { min: pm.min, added } : { min: pm.min };
+}
+
 export function normalizeMatch(raw = {}) {
   const goals = (raw.goals || []).map((g) => ({
-    min: optNum(g.min),
+    ...minuteOf(g),
     type: GOAL_TYPES.some((t) => t.id === g.type) ? g.type : 'other',
     assist: g.assist ? String(g.assist).trim() : '',
   }));
-  const assists = (raw.assists || []).map((a) => ({ min: optNum(a.min), scorer: a.scorer ? String(a.scorer).trim() : '' }));
+  const assists = (raw.assists || []).map((a) => ({ ...minuteOf(a), scorer: a.scorer ? String(a.scorer).trim() : '' }));
   const played = raw.played !== false;
   const started = played && raw.started !== false;
   const minutes = played ? clamp(num(raw.minutes, started ? 90 : 20), 1, 120) : 0;
@@ -302,6 +336,17 @@ export function nationInfo(state) {
   return { id: state.player.nation, name, demonym: name, language: 'en', depth: state.player.depth ?? 0.5, outlets: [], writers: [], known: false, sources: [] };
 }
 
+// A game that gives league points: league games, the European league phase, international
+// qualifiers and tournament group games. Knockout ties and friendlies do not.
+export function isPointsGame(m) {
+  const ci = compInfo(m);
+  if (ci.isLeague) return true;
+  if (ci.isEuro) return !ci.knockout;
+  if (ci.type === 'intl-comp') return true;
+  if (ci.type === 'intl-tournament' || ci.type === 'world-cup') return !ci.knockout;
+  return false;
+}
+
 export function isCleanSheet(m) {
   return m.played && m.score[1] === 0 && m.minutes >= 60;
 }
@@ -347,6 +392,7 @@ export function computeStats(matches) {
     motm: played.filter((m) => m.motm).length,
     hatTricks: played.filter((m) => m.goals.length >= 3).length,
     cleanSheets: played.filter(isCleanSheet).length,
+    saves: played.reduce((t, m) => t + (m.saves || 0), 0),
     yellows: played.reduce((t, m) => t + m.yellow, 0),
     reds: played.filter((m) => m.red).length,
     wins: played.filter((m) => result(m) === 'W').length,
@@ -378,6 +424,10 @@ export function validateState(state) {
     const n = m.goals.length;
     if (n > m.score[0]) errors.push(`Match v ${m.opponent} on ${m.date}: you logged ${n} goal${n === 1 ? '' : 's'}, but your team scored ${m.score[0]}.`);
     else if (m.assists.length > m.score[0] - n) errors.push(`Match v ${m.opponent} on ${m.date}: more assists than your teammates' goals.`);
+  }
+  for (const e of state.events || []) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) errors.push('An event has no date (YYYY-MM-DD).');
+    if (e.type === 'bid' && !e.club) errors.push(`Transfer news on ${e.date}: the club is missing.`);
   }
   return errors;
 }

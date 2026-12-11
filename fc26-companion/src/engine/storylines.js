@@ -98,7 +98,8 @@ export function matchStorylines(state, m, history, fsBefore, fsAfter, eventsSoFa
     const sinceMove = history.filter((x) => x.date >= lastMove.date && x.played && !compInfo(x).isIntl).length;
     if (sinceMove <= 5) add('new-club', 0.7, { club: club.short, games: sinceMove, from: lastMove.fromShort || '' });
   }
-  const recentBid = [...eventsSoFar].reverse().find((e) => e.type === 'bid' && daysBetween(e.date, m.date) <= 45);
+  // A bid stops being a live story once the player has moved since it.
+  const recentBid = [...eventsSoFar].reverse().find((e) => e.type === 'bid' && daysBetween(e.date, m.date) <= 45 && !(lastMove && lastMove.date >= e.date));
   if (recentBid) add('transfer-saga', recentBid.status === 'bid' ? 0.8 : 0.5, { club: recentBid.club?.short || 'another club', status: recentBid.status });
 
   const lastInjury = [...eventsSoFar].reverse().find((e) => e.type === 'injury' || e.type === 'return');
@@ -168,7 +169,8 @@ export function preMatchStorylines(state, m, prevHistory, fsBefore, eventsSoFar)
     const sinceMove = played.filter((x) => x.date >= lastMove.date && !compInfo(x).isIntl).length;
     if (sinceMove < 5) add('new-club', 0.7, { club: club.short, games: sinceMove, from: lastMove.fromShort || '' });
   }
-  const recentBid = [...eventsSoFar].reverse().find((e) => e.type === 'bid' && daysBetween(e.date, m.date) <= 45);
+  // A bid stops being a live story once the player has moved since it.
+  const recentBid = [...eventsSoFar].reverse().find((e) => e.type === 'bid' && daysBetween(e.date, m.date) <= 45 && !(lastMove && lastMove.date >= e.date));
   if (recentBid) add('transfer-saga', recentBid.status === 'bid' ? 0.8 : 0.5, { club: recentBid.club?.short || 'another club', status: recentBid.status });
   const lastInjury = [...eventsSoFar].reverse().find((e) => e.type === 'injury' || e.type === 'return');
   if (lastInjury && daysBetween(lastInjury.date, m.date) <= 30 && played.filter((x) => x.date > lastInjury.date).length < 2) add('comeback', 0.6, {});

@@ -4,7 +4,7 @@
 // questions only where the registry allows it; otherwise the reporter is unnamed.
 import { SIM, SIM_INTERVIEW_NOTE, SIM_INTERVIEW_NOTE_UNNAMED } from './labels.js';
 import { canAppear, outlet, person, REG } from './registry.js';
-import { result, compInfo, isDecisive, roleGroup } from './career.js';
+import { result, compInfo, isDecisive, roleGroup, isCleanSheet, isPointsGame, ageAt } from './career.js';
 import { interviewersFor, mainRightsHolder } from './context.js';
 import { fill, pickLine } from './util.js';
 import { stageOf } from './fame.js';
@@ -32,19 +32,26 @@ function opt(id, tone, text) {
 
 // ---------- question banks ----------
 // Each entry: [question, [ [tone, answer, when?], ... ], when?]
-// `when` keeps a question or answer to nights it fits: goals2 (two or more goals), goal1 (exactly
-// one goal), nogoal, good (a good night), poor (a poor one), att (attacker), notatt.
+// `when` keeps a question or answer to nights it fits (a list means all of them): goals2, goal1,
+// scored, nogoal, hat, pen (every goal a penalty), notpen, good, poor, att, notatt, attacking
+// (attacker or midfielder), gk, notgk, def, back (goalkeeper or defender), cs (clean sheet),
+// saves3, win, notwin, points (a game for league points), tie (a knockout tie), friendly, home,
+// away, young (23 or under), notyoung.
 const Q = {
   bigWin: [
     ['What does a night like this mean to you?', [
       ['humble', 'It means a lot, but it is for the whole team. My teammates made it easy for me tonight.'],
-      ['confident', 'I knew before the game I would get chances. When they come, I take them.'],
+      ['confident', 'I knew before the game I would get chances. When they come, I take them.', 'scored'],
+      ['confident', 'I felt sharp from the warm-up. I knew they would test me, and I was ready.', 'gk'],
+      ['confident', 'I wanted the ball in every big moment tonight. That is the player I want to be.', ['notgk', 'nogoal']],
       ['honest', 'Honestly, I am still taking it in. I have dreamed about nights like this since I was a kid.'],
-      ['deflect', 'I am happy we won. We go again at the weekend.'],
+      ['deflect', 'I am happy we won. Now we go again.', 'win'],
+      ['deflect', 'I am happy with my own game. The result could have been better.', 'notwin'],
     ]],
     ['Talk us through the goals.', [
       ['humble', 'The movement was the team\'s work. I was just at the end of it.'],
-      ['confident', 'I watched how their centre-backs stepped up. I knew the space would be there behind them.'],
+      ['confident', 'I watched how their centre-backs stepped up. I knew the space would be there behind them.', 'attacking'],
+      ['confident', 'I knew I could win the ball in the air at set pieces. Tonight they went in.', 'back'],
       ['honest', 'The first one I meant. The second one, I will be honest, I just hit it and hoped.'],
       ['deflect', 'I will watch them back tonight. Right now I just want to enjoy it with the team.'],
     ], 'goals2'],
@@ -53,17 +60,39 @@ const Q = {
       ['confident', 'I had seen the space earlier in the game. When it opened again, I knew where to be.'],
       ['honest', 'I just hit it and hoped, if I am honest. Sometimes that is football.'],
       ['deflect', 'I will watch it back tonight. Right now I just want to enjoy it with the team.'],
-    ], 'goal1'],
+    ], ['goal1', 'notpen']],
+    ['You took the penalty. What goes through your mind?', [
+      ['confident', 'Nothing. I picked my spot before I put the ball down.'],
+      ['honest', 'Nerves, if I am honest. You never feel completely calm.'],
+      ['humble', 'The team won the penalty. I just had to finish the job.'],
+      ['deflect', 'It went in. That is what matters.'],
+    ], ['goal1', 'pen']],
     ['When did you feel it was going to be your night?', [
-      ['honest', 'After the first one, everything felt a bit easier. That does not happen often.'],
+      ['honest', 'After the first one, everything felt a bit easier. That does not happen often.', 'scored'],
+      ['honest', 'After my first save. When the first one goes well, the game comes to you.', 'gk'],
+      ['honest', 'After my first few touches. Everything felt easy, and that does not happen often.', ['notgk', 'nogoal']],
       ['humble', 'I never think like that. You can play well for an hour and still lose.'],
       ['confident', 'From the warm-up. I felt sharp.'],
     ], 'good'],
     ['How much of tonight comes from the work nobody sees?', [
       ['humble', 'All of it. The staff do so much that people never see.'],
-      ['honest', 'A lot. I stayed behind after training this week to work on my finishing.'],
+      ['honest', 'A lot. I stayed behind after training this week to work on my finishing.', 'scored'],
+      ['honest', 'A lot. I stayed behind after training this week with the goalkeeping coach.', 'gk'],
+      ['honest', 'A lot. I stayed behind after training this week to work on the details.', ['notgk', 'nogoal']],
       ['deflect', 'We work every day. Tonight it showed.'],
     ]],
+    ['Talk us through the big save.', [
+      ['humble', 'The defenders did the hard work. I just had to stay big and stay on my feet.'],
+      ['confident', 'I had studied where their forwards like to finish. I trusted it.'],
+      ['honest', 'There was a bit of luck in it too. You need that as a goalkeeper.'],
+      ['deflect', 'It is my job. I will watch it back tomorrow.'],
+    ], ['gk', 'saves3']],
+    ['What does a clean sheet on a night like this mean to you?', [
+      ['team', 'It belongs to the whole team. Everyone defended, from the front to the back.'],
+      ['confident', 'That is what I am here for. I want one every game.'],
+      ['honest', 'People notice the goals, but for me a clean sheet is the best part of the night.'],
+      ['deflect', 'Good for the team. Next game.'],
+    ], ['back', 'cs']],
     ['What will you do with the match ball?', [
       ['honest', 'It is going to my mum. She has been waiting for this longer than me.'],
       ['humble', 'I will get the boys to sign it. It belongs to them too.'],
@@ -73,13 +102,14 @@ const Q = {
       ['humble', 'The team found me in good positions. I tried to give the ball back in better ones.'],
       ['confident', 'I want the ball in the big moments. Tonight it went my way.'],
       ['honest', 'It was one of those nights when everything feels easy. They do not happen often.'],
-    ], 'nogoal'],
+    ], ['nogoal', 'notgk']],
   ],
   win: [
     ['A good result. How did you feel out there?', [
       ['team', 'We were together from the first minute. That is what I am proudest of.'],
       ['honest', 'I felt good, but I know I can do more. I want more from myself.'],
-      ['deflect', 'Three points, that is what matters.'],
+      ['deflect', 'Three points, that is what matters.', 'points'],
+      ['deflect', 'We won. That is what matters.', 'notpoints'],
     ]],
   ],
   loss: [
@@ -100,16 +130,28 @@ const Q = {
   draw: [
     ['Do you see that as a point gained or two dropped?', [
       ['honest', 'Two dropped. We had the chances to win it.'],
-      ['team', 'We showed character. A point away from home is not nothing.'],
+      ['team', 'We showed character. A point away from home is not nothing.', 'away'],
+      ['team', 'We showed character and kept going until the end.', 'home'],
       ['deflect', 'We take the point and move on.'],
-    ]],
+    ], 'points'],
+    ['It is level. How do you see the tie now?', [
+      ['honest', 'It is open. We had the chances to take a lead into the next game.'],
+      ['team', 'We showed character. There is still everything to play for.'],
+      ['deflect', 'Nothing is decided. We go again.'],
+    ], 'tie'],
+    ['A draw tonight. What did you take from the game?', [
+      ['honest', 'Useful minutes. We know what we need to work on.'],
+      ['team', 'Good work from everyone. That is what these games are for.'],
+      ['deflect', 'It was a good test.'],
+    ], 'friendly'],
   ],
   pundits: [
     ['Some of the pundits have questioned whether you are ready for this level. What do you say to that?', [
       ['humble', 'They are entitled to their opinion. I just try to improve every day.'],
       ['confident', 'I think tonight answered that.', 'good'],
       ['confident', 'One game does not change what I can do. Judge me at the end of the season.', 'poor'],
-      ['honest', 'It is fair to ask questions. I am young, I still have a lot to learn.'],
+      ['honest', 'It is fair to ask questions. I am young, I still have a lot to learn.', 'young'],
+      ['honest', 'It is fair to ask questions. I know what I can do, and I keep working.', 'notyoung'],
       ['fiery', 'Some of them have made up their minds already. I play for my coach and my teammates, not for them.'],
     ]],
   ],
@@ -210,28 +252,66 @@ const Q = {
 // Questions about a running topic rather than tonight's game: not repeated at consecutive games.
 export const TOPIC_KEYS = new Set(['pundits', 'nation', 'hype', 'transfer', 'newClub', 'record']);
 
-// cx: { goals, good, att } describes the night, so questions and answers fit what happened.
+// cx (from nightCx) describes the night, so questions and answers fit what happened.
 function fits(when, cx) {
   if (!when || !cx) return true;
+  if (Array.isArray(when)) return when.every((w) => fits(w, cx));
   switch (when) {
     case 'goals2': return cx.goals >= 2;
     case 'hat': return cx.goals >= 3;
     case 'goal1': return cx.goals === 1;
+    case 'scored': return cx.goals >= 1;
     case 'nogoal': return cx.goals === 0;
+    case 'pen': return !!cx.pen;
+    case 'notpen': return !cx.pen;
     case 'good': return cx.good;
     case 'poor': return !cx.good;
     case 'att': return cx.att;
     case 'notatt': return !cx.att;
+    case 'attacking': return !!cx.attacking;
+    case 'gk': return !!cx.gk;
+    case 'notgk': return !cx.gk;
+    case 'def': return !!cx.def;
+    case 'back': return !!(cx.gk || cx.def);
+    case 'cs': return !!cx.cs;
+    case 'saves3': return (cx.saves || 0) >= 3;
+    case 'win': return cx.res === 'W';
+    case 'notwin': return cx.res !== 'W';
+    case 'points': return !!cx.points;
+    case 'notpoints': return !cx.points;
+    case 'tie': return !cx.points && !cx.friendly;
+    case 'friendly': return !!cx.friendly;
+    case 'home': return !!cx.home;
+    case 'away': return !cx.home;
+    case 'young': return !!cx.young;
+    case 'notyoung': return !cx.young;
     default: return true;
   }
 }
 
+// What the questions and answers may assume about the player's night.
+function nightCx(state, m, extra = {}) {
+  const group = roleGroup(m.position || state.player.position);
+  const ci = compInfo(m);
+  const age = ageAt(state, m.date)?.years;
+  return {
+    goals: m.goals.length, assists: m.assists.length, good: true,
+    att: group === 'att', attacking: group === 'att' || group === 'mid', gk: group === 'gk', def: group === 'def',
+    cs: isCleanSheet(m), saves: m.saves ?? 0, pen: m.goals.length > 0 && m.goals.every((g) => g.type === 'penalty'),
+    res: m.played ? result(m) : null, points: isPointsGame(m), friendly: ci.type === 'friendly' || ci.type === 'intl-friendly', home: !!m.home,
+    young: age != null && age <= 23,
+    ...extra,
+  };
+}
+
 function buildQuestions(key, rng, n = 2, cx = null, asked = null) {
   const bank = (Q[key] || []).filter(([text, , when]) => fits(when, cx) && !(asked && asked.has(`${key}-${hashQ(text)}`)));
+  // An answer's id comes from its words, so a saved answer never points at a different one when
+  // answers are added, filtered or reordered (an edited answer just reads as unanswered).
   return rng.sample(bank, Math.min(n, bank.length)).map(([text, answers]) => ({
     id: `${key}-${hashQ(text)}`,
     text,
-    options: answers.filter(([, , when]) => fits(when, cx)).map(([tone, t], j) => opt(`${tone}-${j}`, tone, t)),
+    options: answers.filter(([, , when]) => fits(when, cx)).map(([tone, t]) => opt(`${tone}-${hashQ(t)}`, tone, t)),
   }));
 }
 function hashQ(s) {
@@ -277,7 +357,7 @@ export function matchInterviews(ctx) {
     return ks;
   };
 
-  const cx = { goals: g, good: goodNight || res === 'W', att: roleGroup(m.position) === 'att' };
+  const cx = nightCx(state, m, { good: goodNight || res === 'W' });
   // Different reporters ask different things: a question asked once tonight is not asked again,
   // and a topic question asked at either of the last two games waits for another night.
   const asked = new Set(ctx.recentAsked || []);
@@ -397,7 +477,7 @@ export function matchInterviews(ctx) {
 export function featureInterview(ctx, kind) {
   const { state, m, bundleId } = ctx;
   const rng = rngFor(state.seed, bundleId, kind);
-  const cx = { goals: m.goals.length, good: true, att: roleGroup(m.position) === 'att' };
+  const cx = nightCx(state, m);
   if (kind === 'football-interview') {
     const who = canAppear('kelly-somers', 'interviewer') ? 'kelly-somers' : null;
     return finalize(state, {
@@ -429,7 +509,8 @@ export function pressConference(ctx) {
   const { state, m, bundleId } = ctx;
   const rng = rngFor(state.seed, bundleId, 'presser');
   const ci = compInfo(m);
-  const cx = { goals: 0, good: true, att: roleGroup(m.position || state.player.position) === 'att' };
+  // Before the game: only the player's role and age count, never how the game went.
+  const cx = nightCx(state, m, { goals: 0, assists: 0, cs: false, saves: 0, pen: false, res: null });
   return finalize(state, {
     id: `${bundleId}:presser`, matchId: m.id, kind: 'presser',
     title: ci.isUCL ? 'Pre-match press conference (day before)' : 'Pre-match press conference',

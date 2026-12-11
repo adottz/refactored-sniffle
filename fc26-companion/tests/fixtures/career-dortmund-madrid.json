@@ -405,70 +405,70 @@
   "m01:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "win-1o6ej": "honest-1"
+    "win-1o6ej": "honest-1582d"
    }
   },
   "m02:flash": {
    "answers": {
-    "draw-1lpy6": "honest-0",
-    "nation-auvje": "confident-2"
+    "draw-1lpy6": "honest-1r4ys",
+    "nation-auvje": "confident-353kt"
    }
   },
   "m02:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "press-1m0ns": "honest-1"
+    "press-1m0ns": "honest-12l22"
    }
   },
   "m03:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "loss-5crdc": "honest-0"
+    "loss-5crdc": "honest-1gsa6"
    }
   },
   "m04:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "win-1o6ej": "honest-1"
+    "win-1o6ej": "honest-1582d"
    }
   },
   "m05:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "draw-1lpy6": "honest-0",
-    "pundits-1nmfb": "honest-2",
-    "nation-auvje": "humble-0"
+    "draw-1lpy6": "honest-1r4ys",
+    "pundits-1nmfb": "honest-dpzp",
+    "nation-auvje": "humble-mw3ig"
    }
   },
   "m06:superflash": {
    "answers": {
-    "bigWin-1io8f": "honest-2",
-    "bigWin-141u6": "humble-0"
+    "bigWin-1io8f": "honest-tpfa2",
+    "bigWin-141u6": "humble-19xxh"
    }
   },
   "m06:flash": {
    "answers": {
-    "bigWin-nkpwm": "honest-0",
-    "bigWin-1ihw6": "humble-0"
+    "bigWin-nkpwm": "honest-aaxdm",
+    "bigWin-1ihw6": "humble-10cjc"
    }
   },
   "m06:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "bigWin-16uyl": "honest-0",
-    "record-l4jid": "confident-1",
-    "hype-1r872": "honest-1"
+    "bigWin-16uyl": "honest-etozy",
+    "record-l4jid": "confident-73rzr",
+    "hype-1r872": "honest-rdpp8"
    }
   },
   "m07:flash": {
    "answers": {
-    "win-1o6ej": "honest-1"
+    "win-1o6ej": "honest-1582d"
    }
   },
   "m07:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "press-1m0ns": "honest-1"
+    "press-1m0ns": "honest-12l22"
    }
   },
   "m08:mixed": {
@@ -479,100 +479,100 @@
   "m09:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "draw-1lpy6": "honest-0",
-    "hype-1r872": "honest-1"
+    "draw-1lpy6": "honest-1r4ys",
+    "hype-1r872": "honest-rdpp8"
    }
   },
   "m10:presser": {
    "answers": {
-    "preview-59wvb": "honest-0",
-    "preview-1usa2": "humble-1"
+    "preview-59wvb": "honest-fx4u0",
+    "preview-1usa2": "humble-z6rsb"
    }
   },
   "m10:superflash": {
    "answers": {
-    "bigWin-1io8f": "confident-1",
-    "bigWin-141u6": "honest-1"
+    "bigWin-1io8f": "confident-z7r2z",
+    "bigWin-141u6": "honest-3jkuh"
    }
   },
   "m10:flash": {
    "answers": {
-    "bigWin-1ihw6": "humble-0",
-    "bigWin-16uyl": "honest-0"
+    "bigWin-1ihw6": "humble-10cjc",
+    "bigWin-16uyl": "honest-etozy"
    }
   },
   "m10:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "press-14fbn": "confident-1"
+    "press-14fbn": "confident-1rh5d"
    }
   },
   "m11:superflash": {
    "answers": {
-    "bigWin-12f34": "honest-2",
-    "bigWin-141u6": "humble-0"
+    "bigWin-12f34": "honest-1ft77",
+    "bigWin-141u6": "humble-19xxh"
    }
   },
   "m11:flash": {
    "answers": {
-    "bigWin-16uyl": "honest-0",
-    "bigWin-1io8f": "confident-1"
+    "bigWin-16uyl": "honest-etozy",
+    "bigWin-1io8f": "confident-z7r2z"
    }
   },
   "m11:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "pundits-1nmfb": "honest-2",
-    "transfer-l40ou": "honest-1",
-    "nation-auvje": "honest-1"
+    "pundits-1nmfb": "honest-dpzp",
+    "transfer-l40ou": "honest-h7fpm",
+    "nation-auvje": "honest-bnxuc"
    }
   },
   "m12:superflash": {
    "answers": {
-    "bigWin-1ihw6": "confident-1",
-    "bigWin-16uyl": "honest-0"
+    "bigWin-1ihw6": "confident-12xdb",
+    "bigWin-16uyl": "honest-etozy"
    }
   },
   "m12:flash": {
    "answers": {
-    "bigWin-141u6": "humble-0",
-    "bigWin-nkpwm": "honest-0"
+    "bigWin-141u6": "humble-19xxh",
+    "bigWin-nkpwm": "honest-aaxdm"
    }
   },
   "m12:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "bigWin-1io8f": "confident-1",
-    "record-l4jid": "honest-2",
-    "hype-1r872": "humble-0"
+    "bigWin-1io8f": "confident-z7r2z",
+    "record-l4jid": "honest-vn7wj",
+    "hype-1r872": "humble-159ed"
    }
   },
   "m13:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "win-1o6ej": "honest-1",
-    "newClub-17s6v": "confident-1"
+    "win-1o6ej": "honest-1582d",
+    "newClub-17s6v": "confident-1s5vq"
    }
   },
   "m14:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "loss-5crdc": "team-1",
-    "pundits-1nmfb": "fiery-3",
-    "nation-auvje": "honest-1"
+    "loss-5crdc": "team-ooudh",
+    "pundits-1nmfb": "fiery-j4bhn",
+    "nation-auvje": "honest-bnxuc"
    }
   },
   "m15:flash": {
    "answers": {
-    "bigWin-12f34": "confident-1",
-    "bigWin-141u6": "honest-1"
+    "bigWin-12f34": "confident-1xj5r",
+    "bigWin-141u6": "honest-3jkuh"
    }
   },
   "m15:mixed": {
    "answers": {
     "mz-stop": "stop-0",
-    "bigWin-1io8f": "humble-0",
-    "bigWin-16uyl": "honest-0"
+    "bigWin-1io8f": "humble-9cdpz",
+    "bigWin-16uyl": "honest-etozy"
    }
   }
  },

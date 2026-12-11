@@ -43,12 +43,12 @@ function matchForm(app) {
   const isIntl = String(d.comp).startsWith('intl') || d.comp === 'world-cup';
   const datalist = isIntl ? [...REG.nations.values()].map((n) => n.name) : [...REG.clubs.values()].map((c) => c.short);
   const goals = (d.goals || []).map((g, i) => `<div class="row3">
-    <input aria-label="Goal ${i + 1} minute" inputmode="numeric" name="goals.${i}.min" value="${esc(g.min ?? '')}" placeholder="Min">
+    <input aria-label="Goal ${i + 1} minute, for example 67 or 90+3" inputmode="tel" name="goals.${i}.min" value="${esc(g.min ?? '')}" placeholder="Min" maxlength="6">
     <select aria-label="Goal ${i + 1} type" name="goals.${i}.type">${sel(GOAL_TYPES.map((t) => [t.id, t.label]), g.type || 'other')}</select>
     <input aria-label="Goal ${i + 1} assisted by" name="goals.${i}.assist" value="${esc(g.assist || '')}" placeholder="Assist by (optional)" maxlength="30">
     <button type="button" class="x" data-act="row-del" data-list="goals" data-i="${i}" aria-label="Remove goal ${i + 1}">×</button></div>`).join('');
   const assists = (d.assists || []).map((a, i) => `<div class="row3">
-    <input aria-label="Assist ${i + 1} minute" inputmode="numeric" name="assists.${i}.min" value="${esc(a.min ?? '')}" placeholder="Min">
+    <input aria-label="Assist ${i + 1} minute, for example 67 or 90+3" inputmode="tel" name="assists.${i}.min" value="${esc(a.min ?? '')}" placeholder="Min" maxlength="6">
     <input aria-label="Assist ${i + 1} scorer" name="assists.${i}.scorer" value="${esc(a.scorer || '')}" placeholder="Scorer (optional)" maxlength="30">
     <span></span>
     <button type="button" class="x" data-act="row-del" data-list="assists" data-i="${i}" aria-label="Remove assist ${i + 1}">×</button></div>`).join('');
@@ -83,6 +83,7 @@ function matchForm(app) {
   </div>
   <h3 class="sub">Goals <button type="button" class="btn sm" data-act="row-add" data-list="goals">Add goal</button></h3>
   ${goals || '<p class="muted small">No goals logged.</p>'}
+  ${goals || assists ? '<p class="muted small">Minutes as the game shows them: 67, or 90+3 in stoppage time.</p>' : ''}
   <h3 class="sub">Assists <button type="button" class="btn sm" data-act="row-add" data-list="assists">Add assist</button></h3>
   ${assists || '<p class="muted small">No assists logged.</p>'}
   <div class="grid4">

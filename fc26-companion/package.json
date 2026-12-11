@@ -5,7 +5,7 @@
   "description": "A media companion for an EA Sports FC 26 player career: simulated broadcasts, papers, interviews and social feeds built from the matches you log.",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.js\"",
     "build": "node build.mjs"
   },
   "devDependencies": {

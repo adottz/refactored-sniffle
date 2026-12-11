@@ -4,9 +4,9 @@
 // logged; rumours come only from fictional accounts (social.js).
 import { SIM, SIM_ARTICLE_NOTE } from './labels.js';
 import { canAppear, outlet, person, REG, findClubByName } from './registry.js';
-import { result, compInfo, roleGroup, isCleanSheet, winnerGoal } from './career.js';
+import { result, compInfo, roleGroup, isCleanSheet, winnerGoal, wentToExtraTime } from './career.js';
 import { fill, pickLine, ordinal, clamp, listJoin, cap, sentenceCase } from './util.js';
-import { typePhrase, minuteText } from './phrases.js';
+import { typePhrase, minuteText, minutePhase, numWord } from './phrases.js';
 import { stageOf } from './fame.js';
 
 // ---------- headline banks: [original, English translation] ----------
@@ -222,11 +222,30 @@ function quoteText(entry, v) {
 function goalsParagraph(m, v) {
   if (!m.goals.length) return null;
   const sorted = m.goals.slice().sort((a, b) => (a.min ?? 999) - (b.min ?? 999));
-  const one = (g) => `${typePhrase(g.type)}${g.min != null ? ` on ${g.min} minutes` : ''}${g.assist ? `, set up by ${g.assist}` : ''}`;
+  // Match-report style: "a header on 32 minutes", "a stoppage-time tap-in", "a volley just
+  // before half-time", "an extra-time penalty".
+  const et = wentToExtraTime(m);
+  const kind = (g) => {
+    const t = typePhrase(g.type);
+    const noun = t.replace(/^an? /, '');
+    switch (minutePhase(g, et)) {
+      case null: return t;
+      case 'first': return `${t} inside the first minute`;
+      case 'ht-stoppage': return `${t} just before half-time`;
+      case 'stoppage': return `a stoppage-time ${noun}`;
+      case 'extra': return `an extra-time ${noun}`;
+      default: return `${t} on ${g.min} minutes`;
+    }
+  };
+  const one = (g) => `${kind(g)}${g.assist ? `, set up by ${g.assist}` : ''}`;
   if (sorted.length === 1) return `${v.His} goal was ${one(sorted[0])}.`;
   const ords = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
-  const parts = sorted.map((g, i) => (i === 0 ? `${v.His} first was ${one(g)}` : `${i === sorted.length - 1 ? 'and the ' : 'the '}${ords[i] || ordinal(i + 1)} ${one(g)}`));
-  return `${parts.join('; ')}.`;
+  const items = sorted.map((g, i) => (i === 0 ? `${v.His} first was ${one(g)}` : `the ${ords[i] || ordinal(i + 1)} ${one(g)}`));
+  // Commas inside an item ("set up by ...") call for semicolons between items.
+  const inner = items.some((t) => t.includes(','));
+  if (items.length === 2) return inner ? `${items[0]}. ${cap(items[1].replace(/^the (\w+) /, 'the $1 was '))}.` : `${items[0]}, and ${items[1]}.`;
+  const sep = inner ? '; ' : ', ';
+  return `${items.slice(0, -1).join(sep)}${sep}and ${items.at(-1)}.`;
 }
 
 function storyParagraph(stories, v) {
@@ -252,7 +271,7 @@ function reportBody(m, v, stories, quote) {
   const lede = m.goals.length || m.assists.length || m.motm
     ? `${v.name} ${m.goals.length ? 'scored ' + v.goalsWord : 'produced ' + v.perfLine} as ${v.club} ${v.resultPhrase} against ${v.opp} in ${v.comp}.`
     : res === 'L'
-      ? `${v.club} lost ${v.score} to ${v.opp} in ${v.comp}; ${v.surname} played ${v.minutes} minutes.`
+      ? `${v.club} ${v.resultPhrase} against ${v.opp} in ${v.comp}; ${v.surname} played ${v.minutes} minutes.`
       : `${v.club} ${v.resultPhrase} against ${v.opp} in ${v.comp}, with ${v.surname} playing ${v.minutes} minutes.`;
   return [lede, goalsParagraph(m, v), storyParagraph(stories, v), quote].filter(Boolean);
 }
@@ -521,7 +540,7 @@ function frontStandfirst(m, v) {
   const res = result(m);
   if (m.goals.length) return `${v.name} scored ${v.goalsWord} as ${v.club} ${v.resultPhrase} against ${v.opp}.`;
   if (m.assists.length) return `${v.name} set up ${m.assists.length === 1 ? 'a goal' : `${m.assists.length} goals`} as ${v.club} ${v.resultPhrase} against ${v.opp}.`;
-  if (res === 'L') return `${v.Club} lost ${v.score} to ${v.opp}; ${v.surname} could not change it.`;
+  if (res === 'L') return `${v.Club} ${v.resultPhrase} against ${v.opp}; ${v.surname} could not change it.`;
   return `${v.Club} ${v.resultPhrase} against ${v.opp}; ${v.surname} played ${v.minutes} minutes.`;
 }
 
@@ -530,8 +549,8 @@ function analysisBody(m, v, stories, ctx) {
   paras.push(`${v.surname}'s numbers against ${v.opp}: ${v.statLine}. This season: ${v.seasonNumbers}.`);
   const types = [...new Set(m.goals.map((g) => g.type))];
   if (m.goals.length >= 2 && types.length >= 2) paras.push(`The goals came from ${v.typesLine}, which says something about the range of ways ${v.he} can score.`);
-  else if (m.goals.length >= 2) paras.push(`Both goals were the same kind of finish, ${typePhrase(types[0])}, which tells you where ${v.he} is most dangerous.`);
-  else if (m.goals.length === 1) paras.push(`The goal was ${typePhrase(m.goals[0].type)}${m.goals[0].min != null ? `, ${minuteText(m.goals[0].min)}` : ''}.`);
+  else if (m.goals.length >= 2) paras.push(`${m.goals.length === 2 ? 'Both goals were' : `All ${numWord(m.goals.length)} goals were`} the same kind of finish, ${typePhrase(types[0])}, which tells you where ${v.he} is most dangerous.`);
+  else if (m.goals.length === 1) paras.push(`The goal was ${typePhrase(m.goals[0].type)}${m.goals[0].min != null ? `, ${minuteText(m.goals[0], wentToExtraTime(m))}` : ''}.`);
   const s = stories.find((x) => ['big-game', 'breakout', 'elite-young', 'overhyped', 'record-age'].includes(x.type));
   if (s?.type === 'overhyped') paras.push(`The noise has grown faster than the body of work. That is not a criticism of ${v.him}; it is how this level works.`);
   else if (s) paras.push(`It is the kind of night that changes how a player is talked about, inside the club and outside it.`);
@@ -550,13 +569,13 @@ function featureBody(m, v, stories, ctx) {
   return [
     opening,
     `${v.He} ${v.is} ${v.ageYears}, from ${v.nationThe}, and plays as a ${v.position}${moved ? `; ${v.he} joined ${ctx.club.short} from ${start.short}` : ''}. This season: ${v.seasonNumbers}.`,
-    `Spain's football media can lift a young player quickly and drop them just as fast. How ${v.he} handles the next few months will say a lot.`,
+    `Spain's football media can lift a ${Number(v.ageYears) <= 23 ? 'young ' : ''}player quickly and drop them just as fast. How ${v.he} handles the next few months will say a lot.`,
   ];
 }
 
 function columnBody(m, v) {
   const g = m.goals.find((x) => !['penalty', 'free-kick'].includes(x.type)) || m.goals[0];
-  const when = g.min != null ? `, ${minuteText(g.min)}` : '';
+  const when = g.min != null ? `, ${minuteText(g, wentToExtraTime(m))}` : '';
   const first = `There is a goal in ${v.surname}'s night against ${v.opp} that tells you more than the finish: ${typePhrase(g.type)}${when}.`;
   if (['penalty', 'free-kick'].includes(g.type)) {
     return [
@@ -598,7 +617,7 @@ export function eventArticles(ctx) {
   };
   const orgOf = (p) => (p ? person(p).roles[0].org : null);
 
-  if (e.type === 'bid' && e.status !== 'interest') {
+  if (e.type === 'bid' && e.status !== 'interest' && e.club) {
     const who = reporterFor(e.club);
     const verb = { bid: 'have made a bid for', rejected: 'have had a bid rejected for', accepted: 'have had a bid accepted for' }[e.status];
     out.push(article({

@@ -4,7 +4,7 @@
 import { rngFor } from './rng.js';
 import { REG } from './registry.js';
 import {
-  sortedEntries, clubAt, compInfo, ageAt, nationInfo, seasonOf, computeStats, migrate, mediaName, pronouns,
+  sortedEntries, clubAt, compInfo, ageAt, nationInfo, seasonOf, computeStats, migrate, mediaName, pronouns, roleGroup,
 } from './career.js';
 import { initialFame, applyMatch, applyEvent, applyEffects, stageOf } from './fame.js';
 import { ecosystem } from './context.js';
@@ -124,7 +124,7 @@ export function buildWorld(rawState) {
       const res = applyEvent(fs, e, { fromTier: fromClub.tier, nationDepth: nat.depth });
       const eco = ecosystem(state, e.date, res.fs, {});
       const v = eventVars(state, e, eco, played, fromClub);
-      const ctx = { state, e, eco, vars: v, v, used, fromClub, bundleId: e.id };
+      const ctx = { state, e, eco, vars: v, v, used, fromClub, bundleId: e.id, priorEvents: [...eventsSoFar] };
       const articles = eventArticles({ ...ctx, rng: rngFor(state.seed, e.id, 'articles') });
       const episodes = eventBroadcasts({ ...ctx, rng: rngFor(state.seed, e.id, 'broadcast') });
       const social = eventSocial({ ...ctx, rng: rngFor(state.seed, e.id, 'social') });
@@ -292,7 +292,8 @@ function eventVars(state, e, eco, played, fromClub) {
   const prev = played.filter((m) => seasonOf(m.date) < season);
   const lastSeason = prev.length ? seasonOf(prev.at(-1).date) : null;
   const stPrev = lastSeason ? computeStats(played.filter((m) => seasonOf(m.date) === lastSeason)) : null;
-  const seasonSummary = st.apps || !stPrev ? `${seasonNumbers(st)} this season` : `${seasonNumbers(stPrev)} last season`;
+  const group = roleGroup(state.player.position);
+  const seasonSummary = st.apps || !stPrev ? `${seasonNumbers(st, group)} this season` : `${seasonNumbers(stPrev, group)} last season`;
   const club = clubAt(state, e.date);
   const age = ageAt(state, e.date);
   return {
@@ -303,7 +304,7 @@ function eventVars(state, e, eco, played, fromClub) {
     club: (e.type === 'transfer' ? fromClub : club).short,
     clubFull: club.name,
     ageYears: age?.years ?? '',
-    seasonLine: `${seasonNumbers(st)} this season`,
+    seasonLine: `${seasonNumbers(st, group)} this season`,
     seasonSummary,
     nation: eco.nation.name,
     demonym: eco.nation.demonym,

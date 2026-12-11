@@ -123,6 +123,20 @@ export function pickLine(rng, bank, used, key, memory = 6) {
   return bank[idx];
 }
 
+// pickLine over the entries where ok(entry) holds. The memory keeps positions in the whole bank,
+// so lines that fit only some games still rotate with the rest.
+export function pickWhere(rng, bank, used, key, ok, memory = 6) {
+  if (!bank || !bank.length) return null;
+  const allowed = bank.map((_, i) => i).filter((i) => ok(bank[i]));
+  if (!allowed.length) return null;
+  const recent = used ? used.get(key) || [] : [];
+  const fresh = allowed.filter((i) => !recent.includes(i));
+  // When every fitting line was used lately, take the one used longest ago, never the last one.
+  const idx = fresh.length ? fresh[Math.floor(rng.next() * fresh.length)] : allowed.slice().sort((a, b) => recent.lastIndexOf(a) - recent.lastIndexOf(b))[0];
+  if (used) used.set(key, [...recent.filter((i) => i !== idx), idx].slice(-Math.min(memory, Math.max(1, bank.length - 1))));
+  return bank[idx];
+}
+
 export function slug(s) {
   return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }

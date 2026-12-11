@@ -138,7 +138,7 @@
   {"id": "US", "name": "United States", "demonym": "American", "language": "en", "depth": 0.5, "outlets": ["cbs-sports", "espn"], "writers": [], "confederation": "CONCACAF", "sources": []},
   {"id": "DO", "name": "Dominican Republic", "demonym": "Dominican", "language": "es", "depth": 0.95,
    "outlets": ["listin-diario", "el-dia-do", "el-nuevo-diario", "acento", "cdn-deportes"], "writers": [],
-   "federation": "Federacion Dominicana de Futbol (FEDOFUTBOL)", "confederation": "CONCACAF",
+   "federation": "Federación Dominicana de Fútbol (FEDOFUTBOL)", "confederation": "CONCACAF",
    "realWorld": "Real-world context (2026): coached by Marcelo Neveleff since 2023; recent squads include European-based players such as Junior Firpo; in the 2026-27 CONCACAF Nations League the team had 9 points from 4 games by October 2026. Individual Dominican football reporters were not verified, so none are named.",
    "sources": ["wiki-dr-nt", "vavel-dr-cnl", "listin-wc-coverage", "cdn-wc-coverage", "end-mariano-return", "acento-pr-win", "eldia-mariano-out", "uefa-where-to-watch"]}
  ],

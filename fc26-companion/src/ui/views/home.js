@@ -55,6 +55,7 @@ export function homeView(app) {
   <div class="fig stand" data-fig="stadium" role="img" aria-label="Stadium: fame ${Math.round(fs.fame)} of 100, stage ${esc(stage.name)}"></div>
   <div class="fols">${followers}</div>
 </section>
+${state.sample && app.ui?.loadError ? `<div class="sample" role="alert">${esc(app.ui.loadError)}</div>` : ''}
 ${state.sample ? `<div class="sample">This is a sample career with a made-up player, so you can see the companion working. <button class="btn sm" data-act="tab" data-tab="career">Start your own</button></div>` : ''}
 <section class="band two">
   <div class="panel"><h2>Next for you</h2><ul class="needs">${needs.join('')}</ul>${latest}</div>
