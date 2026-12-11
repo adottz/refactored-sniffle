@@ -100,9 +100,10 @@
     "broadcast": true,
     "interviewer": false,
     "byline": false,
-    "voice": "technician"
+    "voice": "technician",
+    "played": "forward"
    },
-   "background": "World Cup 1998 and Euro 2000 winner with France; Arsenal's club-record goalscorer (league titles 2002 and 2004); won the 2009 treble, including the Champions League, with Barcelona; retired December 2014. Coached Monaco, Montreal Impact, Belgium (assistant) and France U21. TV analyst since 2015.",
+   "background": "Former forward. World Cup 1998 and Euro 2000 winner with France; Arsenal's club-record goalscorer (league titles 2002 and 2004); won the 2009 treble, including the Champions League, with Barcelona; retired December 2014. Coached Monaco, Montreal Impact, Belgium (assistant) and France U21. TV analyst since 2015.",
    "sources": [
     "brit-henry",
     "simplewiki-henry",
@@ -169,9 +170,10 @@
     "broadcast": true,
     "interviewer": false,
     "byline": false,
-    "voice": "skeptic"
+    "voice": "skeptic",
+    "played": "defender"
    },
-   "background": "737 competitive appearances for Liverpool (1997-2013), second-most in the club's history; won the Champions League in 2005.",
+   "background": "Former defender. 737 competitive appearances for Liverpool (1997-2013), second-most in the club's history; won the Champions League in 2005.",
    "sources": [
     "lfc-carragher",
     "wiki-carragher",
@@ -238,7 +240,8 @@
     "broadcast": true,
     "interviewer": false,
     "byline": false,
-    "voice": "enthusiast"
+    "voice": "enthusiast",
+    "played": "defender"
    },
    "background": "Manchester City academy graduate; first-team debut at 17 (Oct 2005); full England debut at 18 (Nov 2006), the youngest defender called up at the time; 2012 Premier League title with City; 13 England caps; later Fiorentina (loan) and Aston Villa.",
    "sources": [
@@ -294,7 +297,8 @@
     "broadcast": true,
     "interviewer": false,
     "byline": false,
-    "voice": "keeper"
+    "voice": "keeper",
+    "played": "goalkeeper"
    },
    "background": "Euro 1992 winner with Denmark (129 caps); Manchester United 1991-1999, winning the 1998-99 Champions League as part of the treble; voted IFFHS World's Best Goalkeeper in 1992 and 1993. On CBS's Champions League coverage since CBS took the rights; last confirmed on air March 2026 (live from Anfield). Not on the Dec 2026 listing of the core desk, so the simulation uses him only on big knockout nights.",
    "sources": [

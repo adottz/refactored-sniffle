@@ -219,7 +219,21 @@ import { careerView } from './views/career.js';
     if (goals.some(badMin)) errs.push('Goal minutes look like 67, or 90+3 in stoppage time.');
     if (assists.some(badMin)) errs.push('Assist minutes look like 67, or 90+3 in stoppage time.');
     const hasPens = d.pens0 !== '' && d.pens0 != null && d.pens1 !== '' && d.pens1 != null && s0 === s1;
+    if (hasPens) {
+      const p0 = int(d.pens0);
+      const p1 = int(d.pens1);
+      if (!Number.isInteger(p0) || !Number.isInteger(p1) || p0 < 0 || p1 < 0 || p0 > 30 || p1 > 30) errs.push('The shoot-out score must be two whole numbers.');
+      else if (p0 === p1) errs.push('A shoot-out cannot finish level. Check the penalty score.');
+    }
+    const h0 = int(d.ht0);
+    const h1 = int(d.ht1);
+    if (Number.isInteger(h0) && Number.isInteger(h1) && Number.isInteger(s0) && Number.isInteger(s1) && (h0 > s0 || h1 > s1)) errs.push('The half-time score cannot be higher than the final score.');
     const stages = stagesFor(d.comp);
+    // Over 90 minutes means extra time, which only a knockout game has.
+    const stage = stages.length ? (d.stage || stages[0]) : '';
+    // Cup ties go to extra time in every round; a league phase or group stage never does.
+    const knockout = !!stage && !['League phase', 'Group stage'].includes(stage);
+    if (played && minutes != null && minutes > 90 && minutes <= 120 && !knockout) errs.push('More than 90 minutes only happens with extra time, in a knockout game. A full game is 90.');
     const raw = {
       id: d.id, date: d.date, comp: d.comp, stage: stages.length ? (d.stage || stages[0]) : '', home: d.home !== '0', opponent: d.opponent, oppLevel: d.oppLevel || null,
       score: [s0, s1], ht: d.ht0 !== '' && d.ht0 != null && d.ht1 !== '' && d.ht1 != null ? [d.ht0, d.ht1] : null, pens: hasPens ? [Number(d.pens0), Number(d.pens1)] : null,

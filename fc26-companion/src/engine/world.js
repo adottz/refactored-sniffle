@@ -12,7 +12,7 @@ import { matchStorylines, preMatchStorylines, preMatchView } from './storylines.
 import { newMemory, resolveClaims } from './memory.js';
 import { matchVars, nationalTeam, seasonNumbers } from './phrases.js';
 import { matchInterviews, featureInterview, pressConference, TOPIC_KEYS, NIGHT_CAP } from './interviews.js';
-import { ucltPre, ucltHalfTime, ucltPost, golazoCutIns, ukUclCoverage, motd, mnf, espnFc, chiringuito, eventBroadcasts } from './broadcast.js';
+import { ucltPre, ucltHalfTime, ucltPost, golazoCutIns, ukUclCoverage, motd, mnf, espnFc, chiringuito, eventBroadcasts, noteAired } from './broadcast.js';
 import { matchArticles, eventArticles } from './news.js';
 import { matchSocial, relayFrontPages, playerPostOutcome } from './social.js';
 import { liveCommentary, buildTimeline } from './matchday.js';
@@ -220,6 +220,8 @@ export function buildWorld(rawState) {
       chiringuito(on('chiringuito')),
     ].filter(Boolean);
     if (feature) episodes.push(featureEpisode(feature, m));
+    // Who talked about the player on air tonight, so later shows know what was said before.
+    noteAired(mem, episodes, m.date);
 
     const articles = matchArticles({ ...on('articles'), ucltDebate: flags.ucltDebate });
     for (const a of articles) if (['jonathan-wilson', 'sid-lowe'].includes(a.byline)) columnsAt.set(a.byline, m.date);
@@ -420,7 +422,7 @@ export function previewUpcoming(world) {
   const callups = events.filter((x) => x.type === 'callup' && x.team === 'senior').length;
   const v = matchVars(state, m, { club, playerClub, history: played, seasonMatches: played.filter((x) => seasonOf(x.date) === season), age, nation, stories, eco, callups });
   // A scratch memory: predictions made here are shown, then recorded for real when the match is logged.
-  const mem = { claims: [], seq: 0, uclPre: world.memory?.uclPre ? { ...world.memory.uclPre } : undefined };
+  const mem = { claims: [], seq: 0, uclPre: world.memory?.uclPre ? { ...world.memory.uclPre } : undefined, aired: world.memory?.aired || {} };
   // Carry on the line rotation from the logged career, on a copy, so the preview does not repeat
   // what the studio said last time and building it changes nothing in the world.
   const used = new Map([...(world.used || new Map())].map(([k, x]) => [k, [...x]]));
