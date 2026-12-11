@@ -86,3 +86,15 @@ Recommend paying only when the data can't come from a free permitted source, and
 - Rebuild the records about once a month in season (commands in README.md) and commit `pickcheck/calibration/`.
 - The first run in a fresh container re-downloads data into `data/` (not committed): NFL play-by-play takes ~1 minute,
   NHL box scores ~3 minutes the first time.
+
+## The FC 26 career companion (`fc26-companion/`)
+
+A separate project in this repo: a phone page the owner opens after each game of their EA Sports FC 26 player career.
+It builds simulated media coverage (shows, interviews, papers, social) from the matches they log. Details in
+`fc26-companion/README.md`.
+- `cd fc26-companion && npm test`, then `node build.mjs`; commit `dist/index.html` with every source or registry change.
+- Real people appear only in labelled simulated broadcasts, as interviewers, or as bylines on simulated articles. Never on
+  social media, never with a rumour, an exclusive, a private conversation or an allegation. Tests check the social,
+  rumour, handle and label rules (`tests/real-people.test.js`).
+- Registry facts (`fc26-companion/registry/`) need sources and a check date. Leave unverified facts uncertain or out.
+- Published as a private artifact titled "FC 26 career companion": republish `dist/index.html` as `index.html` after changes.
