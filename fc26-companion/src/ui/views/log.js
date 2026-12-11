@@ -49,6 +49,9 @@ export function customClubFields(prefix, d) {
   </div>`;
 }
 
+// Matches kickoffMinutes() in the engine: what an empty time is taken as.
+const KICKOFF_HINT = 'Optional. Sets the feed times, and whether coverage says tonight or today. Left empty, European, international and weekday games are taken as evening kick-offs, and other weekend games as afternoon ones.';
+
 function matchForm(app) {
   const d = app.drafts.match;
   const stages = stagesFor(d.comp);
@@ -76,6 +79,7 @@ function matchForm(app) {
     ${field('m-opp', isIntl ? 'Opponent (country)' : 'Opponent', `<input id="m-opp" name="opponent" value="${val(d, 'opponent')}" list="opp-list" autocomplete="off" maxlength="40" required><datalist id="opp-list">${datalist.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`, 'Clubs in the list are known to the companion; others work too.')}
     ${field('m-level', 'Opponent strength', `<select id="m-level" name="oppLevel"><option value="">Work it out (known clubs)</option>${sel(OPP_LEVELS.map((o) => [o.id, o.label]), d.oppLevel)}</select>`)}
     ${field('m-home', 'Venue', `<select id="m-home" name="home">${sel([['1', 'Home'], ['0', 'Away']], d.home ?? '1')}</select>`)}
+    ${field('m-ko', 'Kick-off time', `<input type="time" id="m-ko" name="kickoff" value="${val(d, 'kickoff')}">`, KICKOFF_HINT)}
   </div>
   <div class="grid4">
     ${field('m-s0', isIntl ? 'Your country scored' : 'Your team scored', `<input id="m-s0" inputmode="numeric" name="score0" value="${val(d, 'score0', '0')}">`)}
@@ -102,7 +106,6 @@ function matchForm(app) {
     ${field('m-yel', 'Yellow cards', `<select id="m-yel" name="yellow">${sel([['0', '0'], ['1', '1'], ['2', '2 (sent off)']], d.yellow || '0')}</select>`)}
     ${field('m-pm', 'Penalties missed', `<input id="m-pm" inputmode="numeric" name="penMissed" value="${val(d, 'penMissed', '0')}">`)}
     ${field('m-saves', 'Saves (keepers)', `<input id="m-saves" inputmode="numeric" name="saves" value="${val(d, 'saves')}" placeholder="optional">`)}
-    ${field('m-ko', 'Kick-off time', `<input type="time" id="m-ko" name="kickoff" value="${val(d, 'kickoff')}">`, 'Optional. Sets the feed times, and whether coverage says tonight or today. Left empty, a weekday game is taken as an evening kick-off and a weekend game as an afternoon one.')}
   </div>
   <div class="checks">${check('m-red', 'red', 'Straight red card', d.red)}</div>
   </fieldset>
@@ -167,7 +170,7 @@ function upcomingForm(app) {
     ${stages.length ? field('u-stage', 'Stage', `<select id="u-stage" name="stage">${sel(stages.map((s) => [s, s]), d.stage || stages[0])}</select>`) : ''}
     ${field('u-opp', 'Opponent', `<input id="u-opp" name="opponent" value="${val(d, 'opponent')}" list="u-opp-list" autocomplete="off" maxlength="40" required><datalist id="u-opp-list">${datalist.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`)}
     ${field('u-home', 'Venue', `<select id="u-home" name="home">${sel([['1', 'Home'], ['0', 'Away']], d.home ?? '1')}</select>`)}
-    ${field('u-ko', 'Kick-off time', `<input type="time" id="u-ko" name="kickoff" value="${val(d, 'kickoff')}">`)}
+    ${field('u-ko', 'Kick-off time', `<input type="time" id="u-ko" name="kickoff" value="${val(d, 'kickoff')}">`, KICKOFF_HINT)}
   </div>
   <div class="errs" role="alert">${(app.ui.formErrors || []).map((e) => `<p>${esc(e)}</p>`).join('')}</div>
   <div class="actions"><button class="btn" type="submit">Save next fixture</button>${app.state.upcoming ? '<button class="btn ghost" type="button" data-act="clear-upcoming">Remove next fixture</button>' : ''}</div>

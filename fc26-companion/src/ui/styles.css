@@ -69,6 +69,7 @@ main{max-width:980px;margin:0 auto;min-height:60vh}
 .kicker{font-size:15px;font-weight:600;color:var(--muted);margin:0 0 4px}
 .sample{background:var(--kit-tint);border:1px solid #c9a227;border-radius:10px;padding:10px 14px;margin:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .sample.slim{font-size:15px}
+.sample.notice{background:var(--err-bg);border-color:var(--danger)}
 .empty{padding:24px 16px;max-width:560px}
 .empty h3{font-size:24px}
 

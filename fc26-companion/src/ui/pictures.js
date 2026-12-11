@@ -119,7 +119,8 @@ export function goalDiagram(g) {
     case 'long-range': add([[160 + s * 55, 160], [160 + s * 26, 8]]); break;
     case 'volley': add([[160 + s * 120, 120], [160 + s * 80, 40], [160 + s * 36, 80]], true); add([[160 + s * 36, 80], [gx, 8]]); break;
     case 'solo': add([[160 + s * 90, 210], [160 + s * 40, 170], [160 + s * 75, 130], [160 + s * 25, 96], [160 + s * 18, 62]], true); add([[160 + s * 18, 62], [gx, 8]]); P.push([160 + s * 62, 150], [160 + s * 50, 112], [160 + s * 30, 78]); break;
-    case 'chip': add([[160 + s * 20, 92], [160 + s * 8, 0], [gx, 8]], true); P.push([160, 24]); break;
+    // The run in, then the chip itself, drawn over the keeper who has come off the line.
+    case 'chip': add([[160 + s * 34, 160], [160 + s * 20, 92]], true); add([[160 + s * 20, 92], [gx, 8]]); P.push([160 + s * 13, 40]); break;
     case 'free-kick': add([[160 + s * 50, 130], [160 - s * 40, 40], [gx + s * 22, 8]]); for (let k = 0; k < 4; k++) P.push([160 + s * 32 + k * 7, 98]); break;
     case 'penalty': add([[160, 62], [gx + s * 22, 8]]); break;
     case 'rebound': add([[160 + s * 60, 112], [160, 16]]); add([[160, 16], [160 + s * 18, 38]], true); add([[160 + s * 18, 38], [gx, 8]]); P.push([160, 16]); break;
@@ -127,8 +128,11 @@ export function goalDiagram(g) {
     default: add([[160 + s * 34, 96], [gx, 8]]);
   }
   const path = (pts) => (pts.length === 3 ? `M${pts[0]} Q${pts[1]} ${pts[2]}` : `M${pts.map((p) => p.join(' ')).join(' L')}`);
-  const start = (dash[0] || route[0])[0];
-  const end = route[route.length - 1][route[route.length - 1].length - 1];
+  // Where the move starts and where the ball ends: every goal type draws at least one line.
+  const lines = [...dash, ...route];
+  const start = (dash[0] || route[0] || [[160, 96]])[0];
+  const last = route[route.length - 1] || lines[lines.length - 1] || [[gx, 8]];
+  const end = last[last.length - 1];
   return `<svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Illustrative diagram of a ${esc(g.goalType || 'goal')}">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f2c94c"/></marker></defs>
 ${[0, 1, 2, 3, 4, 5].map((k) => `<rect x="0" y="${k * 37}" width="320" height="37" fill="${k % 2 ? '#1f6b45' : '#24784e'}"/>`).join('')}

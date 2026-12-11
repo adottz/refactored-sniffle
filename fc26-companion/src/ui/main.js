@@ -82,15 +82,31 @@ import { careerView } from './views/career.js';
   }
 
   // ---------- world ----------
+  // The career as it last opened cleanly: a change that cannot be turned into coverage is undone
+  // back to this, so a bad entry never leaves the app half-updated or unsaved without a word.
+  let lastGood = null;
   function rebuild() {
     app.world = buildWorld(app.state);
     app.pv = undefined;
+    lastGood = JSON.stringify(app.state);
   }
+  // Applies a change to the career and saves it. Returns false when the change could not be
+  // applied: the career is then put back as it was, nothing is saved, and the form keeps what was
+  // typed so it can be fixed.
   function commit(after) {
-    rebuild();
+    try {
+      rebuild();
+    } catch (e) {
+      console.error(e);
+      if (lastGood) { app.state = JSON.parse(lastGood); rebuild(); }
+      app.ui.notice = 'That change could not be applied, so it was not saved. Your career is as it was before it.';
+      render({ top: true });
+      return false;
+    }
     if (!app.state.sample) store.save(app.state);
     if (after) after();
     render();
+    return true;
   }
 
   // ---------- rendering ----------
@@ -107,14 +123,23 @@ import { careerView } from './views/career.js';
   }
 
   function view() {
-    switch (app.ui.tab) {
-      case 'matchday': return matchdayView(app);
-      case 'shows': return showsView(app);
-      case 'feed': return feedView(app);
-      case 'log': return logView(app);
-      case 'media': return mediaView(app);
-      case 'career': return careerView(app);
-      default: return homeView(app);
+    try {
+      switch (app.ui.tab) {
+        case 'matchday': return matchdayView(app);
+        case 'shows': return showsView(app);
+        case 'feed': return feedView(app);
+        case 'log': return logView(app);
+        case 'media': return mediaView(app);
+        case 'career': return careerView(app);
+        default: return homeView(app);
+      }
+    } catch (e) {
+      // A screen that cannot be drawn says so and offers a way out, instead of freezing the app.
+      console.error(e);
+      return `<section class="band narrow"><div class="panel" role="alert"><h2>This screen could not be drawn</h2>
+        <p>Your career is safe: nothing has been lost or changed. Try another game or tab, or go back to Home.</p>
+        <p class="muted small">${esc(String(e?.message || e))}</p>
+        <button class="btn" data-act="recover">Go to Home</button></div></section>`;
     }
   }
 
@@ -137,7 +162,8 @@ import { careerView } from './views/career.js';
     navHtml();
     paintStatus();
     const banner = app.state.sample && app.ui.tab !== 'home' && app.ui.tab !== 'career' ? '<div class="sample slim">Sample career: nothing you change here is saved. <button class="btn sm" data-act="tab" data-tab="career">Start your own</button></div>' : '';
-    main.innerHTML = banner + view();
+    const notice = app.ui.notice ? `<div class="sample notice" role="alert">${esc(app.ui.notice)} <button class="btn sm" data-act="dismiss-notice">OK</button></div>` : '';
+    main.innerHTML = notice + banner + view();
     figRO.disconnect();
     main.querySelectorAll('[data-fig]').forEach((el) => figRO.observe(el));
     if (top) window.scrollTo(0, 0);
@@ -318,14 +344,13 @@ import { careerView } from './views/career.js';
   const submit = {
     'f-match': () => {
       const d = app.drafts.match;
-      if (d.fromUpcoming && app.state.upcoming?.id && !d.id) d.id = app.state.upcoming.id;
-      const { errs, match } = matchFromDraft(d);
+      // A match logged from the next fixture takes the fixture's id, so its preview stays linked.
+      const { errs, match } = matchFromDraft(d.fromUpcoming && app.state.upcoming?.id && !d.id ? { ...d, id: app.state.upcoming.id } : d);
       if (errs.length) { app.ui.formErrors = errs; render(); return; }
       upsert(app.state.matches, match);
       if (app.state.upcoming?.id === match.id) app.state.upcoming = null;
-      app.drafts.match = blankMatch();
       app.ui.formErrors = [];
-      commit(() => { app.drafts.match = blankMatch(); });
+      if (!commit(() => { app.drafts.match = blankMatch(); })) return;
       go('matchday', { bundleId: match.id, preview: false, focusIv: null });
     },
     'f-event': () => {
@@ -333,7 +358,7 @@ import { careerView } from './views/career.js';
       if (errs.length) { app.ui.formErrors = errs; render(); return; }
       upsert(app.state.events, event);
       app.ui.formErrors = [];
-      commit(() => { app.drafts.event = blankEvent(); });
+      if (!commit(() => { app.drafts.event = blankEvent(); })) return;
       go('matchday', { bundleId: event.id, preview: false });
     },
     'f-upcoming': () => {
@@ -344,7 +369,7 @@ import { careerView } from './views/career.js';
       if (errs.length) { app.ui.formErrors = errs; render(); return; }
       app.state.upcoming = { id: app.state.upcoming?.id || newId('m'), date: d.date, comp: d.comp, stage: stageOf(d), opponent: String(d.opponent).trim(), home: d.home !== '0', kickoff: d.kickoff || '' };
       app.ui.formErrors = [];
-      commit();
+      if (!commit()) return;
       go('matchday', { preview: true });
     },
     'f-player': () => {
@@ -371,7 +396,7 @@ import { careerView } from './views/career.js';
         app.state = { ...app.state, player: { ...app.state.player, ...player }, club };
       }
       app.ui.formErrors = [];
-      commit(() => resetDrafts());
+      if (!commit(() => resetDrafts())) return;
       go(fresh ? 'log' : 'home', { logMode: 'match' });
     },
     'f-post': () => {
@@ -382,8 +407,7 @@ import { careerView } from './views/career.js';
       const platform = t.platforms.includes(d.platform) ? d.platform : t.platforms[0];
       const post = { id: newId('p'), ref, type, platform, caption: String(d.caption || '').trim() || t.suggest[0] };
       app.state.posts = [...(app.state.posts || []), post];
-      app.drafts.post = { ref };
-      commit();
+      if (!commit(() => { app.drafts.post = { ref }; })) return;
       app.ui.feedBundle = ref;
       app.ui.feedPlatform = 'all';
       app.ui.composeOpen = false;
@@ -518,6 +542,10 @@ import { careerView } from './views/career.js';
         break;
       }
       case 'clear-upcoming': app.state.upcoming = null; app.drafts.upcoming = blankUpcoming(); commit(); break;
+      case 'dismiss-notice': app.ui.notice = ''; render(); break;
+      // Out of a screen that could not be drawn: forget which game, episode or filter was open,
+      // so going back to that tab starts from its list.
+      case 'recover': go('home', { episodeId: null, bundleId: null, preview: false, feedBundle: '', showBundle: '', showProgram: '', feedPlatform: 'all', mediaTab: 'now', mediaQuery: '' }); break;
       case 'media-tab': ui.mediaTab = t.dataset.tab; ui.mediaQuery = ''; render(); break;
       case 'copy-backup': {
         const json = backupJson();
