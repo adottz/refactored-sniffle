@@ -471,8 +471,8 @@ export const BANK = {
       'A goal for {surname}. The service has been too good lately.',
     ],
     predictNo: [
-      'I think {opp} will keep {him} quiet tonight. That is no criticism, it is respect for {opp}.',
-      'A quiet one for {surname}, I think. {opp} defend well as a unit.',
+      'I think {opp} will keep {him} off the scoresheet tonight. That is no criticism, it is respect for {opp}.',
+      'No goal for {surname}, I think. {opp} defend well as a unit.',
       'No goal tonight. {opp} will put two players on {him} whenever {he} turns.',
     ],
     // A midfielder: a goal or an assist. A defender or goalkeeper: a clean sheet.
@@ -651,7 +651,7 @@ export const BANK = {
       'I think {he} scores, and I think you will all remind me of it.',
     ],
     predictNo: [
-      '{opp} keep {him} quiet.',
+      '{opp} keep {him} off the scoresheet.',
       'Not tonight. {opp} will have done their homework on {him}.',
       'No goal. This is a step up from what {he} {has} been facing.',
       '{opp} have been here before. I cannot see {him} scoring.',
@@ -783,7 +783,7 @@ export const BANK = {
       'Goal for {surname}. Write it down.',
     ],
     predictNo: [
-      'I will be careful tonight: {opp} keep {him} quiet. It hurts me to say it.',
+      'I will be careful tonight: no goal for {surname}. It hurts me to say it.',
       'My heart says {he} scores, my head says {opp} are too good. I am going with my head, just this once.',
     ],
     predictInvolvedYes: [
@@ -984,7 +984,7 @@ export const BANK = {
   // (for two weeks or more). No "tonight": the show can air the day after the game.
   chiringuito: {
     homePos: [
-      { t: 'This is a player for the next ten years. Write it down.', when: (f) => f.youngish },
+      { t: 'This is a player for the next ten years. Write it down.', when: (f) => f.youngish && !f.loss },
       'That is a {side} player. That is what this shirt asks for.',
       { t: 'What else does {he} have to do? Tell me. What else?', when: (f) => f.panelDoubted },
       { t: 'You heard the stadium at the end. The people know what they are watching.', when: (f) => f.home && f.win },
@@ -1001,7 +1001,7 @@ export const BANK = {
     ],
     homeNeg: [
       'Everyone has a bad day. I am not going to burn {him} for one game.',
-      { t: 'The problem was not {surname}, it was the system. {He} {was} isolated all game.', when: (f) => f.att || f.mid },
+      { t: 'The problem was not {surname}, it was the system. {He} {was} isolated all game.', when: (f) => (f.att || f.mid) && !f.win },
       { t: 'Give {him} the ball where {he} wants it and you will see a different player.', when: (f) => f.att || f.mid },
       { t: 'I will not hear it. {He} {has} given this club too much already this season.', when: (f) => f.involvedBefore },
       { t: 'Tired. {He} {has} started nearly every game lately. Rest {him} and you will see.', when: (f) => f.regular },

@@ -3,7 +3,7 @@
 // "Simulated post" cards with factual in-career updates (a setting hides them); everything
 // else comes from labelled fictional accounts or from the player's own posts.
 import { SIM, RUMOR, ACCOUNT_FICTIONAL, ACCOUNT_SIM_POST, ACCOUNT_PLAYER, ACCOUNT_SIM_THREAD } from './labels.js';
-import { FICTIONAL, fanAccount, fanChannel, rivalAccount, nationAccount, supportersAccount, fanName, officialClubAccount } from './fictional.js';
+import { FICTIONAL, fanAccount, fanChannel, rivalAccount, nationAccount, supportersAccount, fanName, freshFanName, officialClubAccount } from './fictional.js';
 import { esClub } from './news.js';
 import { REG } from './registry.js';
 import { result, compInfo, roleGroup, isTopOpponent, isCleanSheet, isPointsGame, minuteLabel, wentToExtraTime } from './career.js';
@@ -71,7 +71,11 @@ const T = {
   fanMixed: [
     { t: 'Quiet game from {surname} but the movement was there.', when: (f) => f.attacking && !f.involved && !f.cameo },
     { t: 'Decent shift. Not spectacular.', when: (f) => !f.cameo },
-    { t: 'Not much time on the pitch for {surname} to make a difference.', when: (f) => f.cameo },
+    { t: 'Not much time on the pitch for {surname} to make a difference.', when: (f) => f.cameo && !f.involved },
+    { t: 'Off the bench and on the scoresheet. {surname} has to start the next one.', when: (f) => f.cameo && f.scored && !f.win },
+    { t: 'At least {surname} gave us something. A point will have to do.', when: (f) => f.draw && f.involved && !f.cameo },
+    { t: 'Nice goal from {surname}, but it changes nothing tonight.', when: (f) => f.loss && f.scored },
+    { t: '{surname} did {his} bit. Not many others did.', when: (f) => f.loss && f.involved && !f.cameo },
     { t: 'Bit harsh on {surname}, the service was poor.', when: (f) => f.att && !f.involved },
     { t: 'Result matters more than how {surname} played tonight.', when: (f) => f.win },
     { t: 'Not much {surname} could do about the goal.', when: (f) => f.gk && f.conceded === 1 },
@@ -197,9 +201,13 @@ const T = {
     { t: 'What an impact off the bench from {surname}', when: (f) => f.mood === 'pos' && f.cameo && f.involved },
     { t: 'Rated {surname} before tonight, rate {him} even more now', when: (f) => f.mood === 'pos' && f.stage >= 2 },
     { t: 'Gutted for {surname}. Deserved more from that.', when: (f) => f.mood === 'pos' && f.loss },
-    { t: 'Decent from {surname}, nothing more', when: (f) => f.mood === 'mixed' },
-    { t: 'Solid enough. Nothing more, nothing less.', when: (f) => f.mood === 'mixed' },
+    { t: 'Decent from {surname}, did the basics well', when: (f) => f.mood === 'mixed' && !f.cameo },
+    { t: 'Solid enough. Nothing more, nothing less.', when: (f) => f.mood === 'mixed' && !f.cameo },
     { t: 'Not {surname}\'s best game, but the result is what matters', when: (f) => f.mood === 'mixed' && f.win },
+    { t: 'Not much service for {surname}, to be fair', when: (f) => f.mood === 'mixed' && f.attacking && !f.involved },
+    { t: 'Took the goal well, quiet otherwise', when: (f) => f.mood === 'mixed' && f.scored && f.inv === 1 && f.rating != null && f.rating < 7 },
+    { t: 'Bad result, but {surname} was one of the better ones', when: (f) => f.mood === 'mixed' && f.loss && (f.involved || (f.rating ?? 0) >= 6.8) },
+    { t: 'Should have started. Changed things when {he} came on', when: (f) => f.mood === 'mixed' && f.cameo && f.involved },
   ],
   // A club fan channel's post-match video: the verdict in the title.
   podPos: [
@@ -338,9 +346,9 @@ function gameFacts(m, v, club, mood, stage) {
     young: age <= 21, youngish: age <= 23,
     best: !!m.motm || (m.rating ?? 0) >= 8,
     cs: isCleanSheet(m), conceded: m.score[1], saves: m.saves ?? 0,
-    win: res === 'W', draw: res === 'D', loss: res === 'L', mood, stage,
+    win: res === 'W', draw: res === 'D', loss: res === 'L', pens: !!m.pens, mood, stage,
     // Minutes: a short run off the bench is a cameo, not "a proper performance".
-    mins: m.minutes || 0, started: !!m.started, cameo: !m.started && (m.minutes || 0) < 30,
+    mins: m.minutes || 0, started: !!m.started, cameo: !m.started && (m.minutes || 0) < 30, rating: m.rating ?? null,
     points: isPointsGame(m), home: !!m.home,
     topOpp: isTopOpponent(m), topClub: ['giant', 'elite'].includes(club.tier), national: !!club.national,
     month: Number(String(m.date).slice(5, 7)),
@@ -395,6 +403,7 @@ function langMix(eco) {
 
 function makeComments(rng, used, mix, mood, n, v, extra = [], f = { match: false }) {
   const out = [];
+  const taken = new Set();
   // Lines that take the player's gender in that language; a they/them player only gets the neutral ones.
   const textOf = (x) => (typeof x === 'string' ? x : x.t || x[v.he] || null);
   for (let i = 0; i < n; i++) {
@@ -403,7 +412,7 @@ function makeComments(rng, used, mix, mood, n, v, extra = [], f = { match: false
     const x = pickWhere(rng, bank, used, `cmt-${lang}-${mood}`, (y) => fitsGame(y, f) && textOf(y), 4);
     let text = x ? textOf(x) : null;
     if (extra.length && rng.chance(0.35)) text = rng.pick(extra);
-    if (text) out.push({ user: fanName(rng), text: fill(text, v), likes: Math.round(rng.lognormal(1.2) * 40) });
+    if (text) out.push({ user: freshFanName(rng, taken), text: fill(text, v), likes: Math.round(rng.lognormal(1.2) * 40) });
   }
   return out;
 }
@@ -419,7 +428,8 @@ function moodOf(m) {
   const g = m.goals.length + m.assists.length;
   const r = m.rating ?? (g ? 7.5 : 6.5);
   if (r >= 7.5 || g >= 2 || (g && res === 'W')) return 'pos';
-  if (r < 6.3 || (res === 'L' && !g)) return 'neg';
+  // A defeat without a goal or an assist reads badly, unless the rating says the player did well.
+  if (r < 6.3 || (res === 'L' && !g && (m.rating == null || m.rating < 6.8))) return 'neg';
   return 'mixed';
 }
 
@@ -537,7 +547,7 @@ export function matchSocial(ctx) {
         title: `${ha.home} vs ${ha.away}: ${v.surname} ${g.min != null ? `${minuteLabel(g)}'` : ''}`.trim(),
         flair: 'Media',
         metrics: { likes: Math.round(800 * importanceBase * rng.lognormal(0.7) * (i === 2 ? 3 : 1)) },
-        comments: sampleFit(T.goalClip, 3, { goalType: g.type }).map((t) => ({ user: fanName(rng), text: t, likes: Math.round(rng.lognormal(1) * 300) })),
+        comments: (() => { const taken = new Set(); return sampleFit(T.goalClip, 3, { goalType: g.type }).map((t) => ({ user: freshFanName(rng, taken), text: t, likes: Math.round(rng.lognormal(1) * 300) })); })(),
         communityNote: 'Simulated thread in a real community. Usernames and comments are fictional.',
       }));
     }
@@ -564,7 +574,7 @@ export function matchSocial(ctx) {
       id: id('reddit-mt'), platform: 'reddit', phase: 'before', at: -55, account: { id: 'rsoccer', name: 'r/soccer', fictional: true, kind: 'community' },
       title: `Match Thread: ${ha.home} vs ${ha.away} | ${v.competition}`, flair: 'Match Thread',
       metrics: { likes: Math.round(300 * importanceBase * rng.lognormal(0.5)) },
-      comments: m.played ? sampleFit(T.rsoccerLive, 3).map((t) => ({ user: fanName(rng), text: fill(t, v), likes: Math.round(rng.lognormal(1) * 120) })) : [],
+      comments: m.played ? (() => { const taken = new Set(); return sampleFit(T.rsoccerLive, 3).map((t) => ({ user: freshFanName(rng, taken), text: fill(t, v), likes: Math.round(rng.lognormal(1) * 120) })); })() : [],
       communityNote: 'Simulated thread in a real community: match threads open no earlier than an hour before kick-off. Usernames and comments are fictional.',
     }));
   }
@@ -604,16 +614,20 @@ export function matchSocial(ctx) {
     }));
     const fanBank = mood === 'pos' ? T.fanPos : mood === 'neg' ? T.fanNeg : T.fanMixed;
     const nFans = stage >= 3 ? 2 : 1;
+    // Two fans never post the same words: when only one line fits, the second stays quiet.
+    const saidFt = [];
     for (let i = 0; i < nFans; i++) {
       const acct = i === 0 ? fan : { ...fan, id: `fan-u-${i}`, name: fanName(rng), handle: null, followers: Math.round(rng.lognormal(1) * 900), kind: 'fan' };
       const bank = club.national ? noClub(fanBank) : fanBank;
       let said = null;
       if (i === 0 && esFans) said = fanSays(mood === 'pos' ? 'fanPos' : mood === 'neg' ? 'fanNeg' : 'fanMixed', bank);
       else {
-        const t = line(bank, `fan-${mood}${club.national ? '-nt' : ''}`);
-        said = t ? { text: fill(t, v) } : null;
+        const x = pickWhere(rng, bank, used, `fan-${mood}${club.national ? '-nt' : ''}`, (y) => fitsGame(y, F) && !saidFt.includes(fill(txt(y), v)));
+        said = x ? { text: fill(txt(x), v) } : null;
       }
-      if (said) posts.push(mk({ id: id(`fan-ft-${i}`), platform: 'x', phase: 'after', at: 4 + i * 7, rel: 'ft', account: acct, ...said, metrics: xMetrics(rng, Math.max(acct.followers, 800), 1) }));
+      if (!said) continue;
+      saidFt.push(said.text, ...(said.translation ? [said.translation] : []));
+      posts.push(mk({ id: id(`fan-ft-${i}`), platform: 'x', phase: 'after', at: 4 + i * 7, rel: 'ft', account: acct, ...said, metrics: xMetrics(rng, Math.max(acct.followers, 800), 1) }));
     }
     // What the player said: a sharp answer travels; walking past reporters gets noticed.
     const ivs = ctx.interviews || [];
@@ -671,7 +685,7 @@ export function matchSocial(ctx) {
         id: id('reddit-pmt'), platform: 'reddit', phase: 'after', at: 3, rel: 'ft', account: { id: 'rsoccer', name: 'r/soccer', fictional: true, kind: 'community' },
         title: `[Post Match Thread] ${ha.home} ${ha.hs}-${ha.as} ${ha.away} (${v.competition})`, flair: 'Post Match Thread',
         metrics: { likes: Math.round(600 * importanceBase * rng.lognormal(0.5)) },
-        comments: sampleFit(club.national ? noClub(bank) : bank, 4).map((t) => ({ user: fanName(rng), flair: rng.pick([club.short, m.opponent, 'Neutral']), text: fill(t, v), likes: Math.round(rng.lognormal(1) * 200) })),
+        comments: (() => { const taken = new Set(); return sampleFit(club.national ? noClub(bank) : bank, 4).map((t) => ({ user: freshFanName(rng, taken), flair: rng.pick([club.short, m.opponent, 'Neutral']), text: fill(t, v), likes: Math.round(rng.lognormal(1) * 200) })); })(),
         communityNote: 'Simulated thread in a real community. Post-match threads carry line-ups, stats and scorers. Usernames and comments are fictional.',
       }));
     }
@@ -767,6 +781,8 @@ function clubIgText(m, ci, res) {
 function analysisTitle(f, v) {
   if (f.gk) return f.cs ? `How ${v.surname} shut out ${v.opp} | Goalkeeping analysis` : f.saves >= 4 ? `${v.surname}'s saves against ${v.opp}, explained | Goalkeeping analysis` : `${v.surname} in goal against ${v.opp} | Goalkeeping analysis`;
   if (f.def && !f.involved) return f.cs ? `How ${v.surname} shut down ${v.opp} | Tactical analysis` : `${v.surname}'s defending against ${v.opp}, explained | Tactical analysis`;
+  if (f.involved && f.loss) return f.pens ? `How ${v.club} went out to ${v.opp} on penalties, and what ${v.surname} got right | Tactical analysis` : `Why ${v.club} lost to ${v.opp}, and what ${v.surname} got right | Tactical analysis`;
+  if (f.involved && f.draw) return `${v.surname}'s game against ${v.opp}, explained | Tactical analysis`;
   if (f.involved) return `How ${v.surname} broke down ${v.opp} | Tactical analysis`;
   return f.mood === 'neg' ? `Why ${v.opp} kept ${v.surname} quiet | Tactical analysis` : `${v.surname}'s role against ${v.opp}, explained | Tactical analysis`;
 }

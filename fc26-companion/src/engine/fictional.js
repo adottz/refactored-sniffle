@@ -72,6 +72,14 @@ export function fanName(rng) {
   return `${rng.pick(PRE)}${rng.pick(SUF)}`;
 }
 
+// A name that is not already in `taken` (a thread's commenters are different people).
+export function freshFanName(rng, taken) {
+  let name = fanName(rng);
+  for (let i = 0; i < 20 && taken.has(name); i++) name = fanName(rng);
+  taken.add(name);
+  return name;
+}
+
 // Organisation accounts for simulated posts. Handles only when verified (ecosystems.json).
 export function officialClubAccount(club, regClub) {
   const x = regClub?.handles?.x?.handle || null;

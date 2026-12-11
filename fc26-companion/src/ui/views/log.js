@@ -102,7 +102,7 @@ function matchForm(app) {
     ${field('m-yel', 'Yellow cards', `<select id="m-yel" name="yellow">${sel([['0', '0'], ['1', '1'], ['2', '2 (sent off)']], d.yellow || '0')}</select>`)}
     ${field('m-pm', 'Penalties missed', `<input id="m-pm" inputmode="numeric" name="penMissed" value="${val(d, 'penMissed', '0')}">`)}
     ${field('m-saves', 'Saves (keepers)', `<input id="m-saves" inputmode="numeric" name="saves" value="${val(d, 'saves')}" placeholder="optional">`)}
-    ${field('m-ko', 'Kick-off time', `<input type="time" id="m-ko" name="kickoff" value="${val(d, 'kickoff')}">`, 'Optional; orders the feed.')}
+    ${field('m-ko', 'Kick-off time', `<input type="time" id="m-ko" name="kickoff" value="${val(d, 'kickoff')}">`, 'Optional. Sets the feed times, and whether coverage says tonight or today. Left empty, a weekday game is taken as an evening kick-off and a weekend game as an afternoon one.')}
   </div>
   <div class="checks">${check('m-red', 'red', 'Straight red card', d.red)}</div>
   </fieldset>

@@ -267,7 +267,11 @@ export function kickoffMinutes(m) {
     return h * 60 + mi;
   }
   const ci = compInfo(m);
-  return ci.isEuro || ci.isIntl ? 20 * 60 : 16 * 60;
+  if (ci.isEuro || ci.isIntl) return 20 * 60;
+  // No time logged: Monday-to-Friday domestic games are evening games across Europe's leagues;
+  // a weekend game is taken as an afternoon one.
+  const wd = new Date(`${m.date}T12:00:00Z`).getUTCDay();
+  return wd >= 1 && wd <= 5 ? 20 * 60 : 16 * 60;
 }
 // "Tonight" is for a game that kicked off at 5pm or later. European club games are always played
 // in the evening, so a time logged for one is taken as the viewer's own clock.

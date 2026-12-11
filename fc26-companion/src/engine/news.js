@@ -5,7 +5,7 @@
 import { SIM, SIM_ARTICLE_NOTE } from './labels.js';
 import { canAppear, outlet, person, REG, findClubByName } from './registry.js';
 import { result, compInfo, roleGroup, isCleanSheet, winnerGoal, wentToExtraTime } from './career.js';
-import { fill, pickLine, ordinal, clamp, listJoin, cap, sentenceCase } from './util.js';
+import { fill, pickLine, ordinal, clamp, listJoin, cap, sentenceCase, aOrAn } from './util.js';
 import { typePhrase, minuteText, minutePhase, numWord } from './phrases.js';
 import { stageOf } from './fame.js';
 
@@ -174,7 +174,8 @@ function headlineKey(m, stories, lang = null) {
   }
   if (m.assists.length) return m.assists.length >= 2 ? 'assists' : 'assist';
   if (m.motm) return 'motm';
-  if ((m.rating ?? 6.5) < 6.3) return 'poor';
+  // A poor game makes the headline only when the team did not win.
+  if ((m.rating ?? 6.5) < 6.3 && res !== 'W') return 'poor';
   return null;
 }
 
@@ -396,6 +397,9 @@ export function matchArticles(ctx) {
   const intl = ci.isIntl;
   const notable = m.goals.length > 0 || m.assists.length > 0 || m.motm || (m.rating ?? 6.6) >= 7.8 || (m.rating ?? 6.6) <= 6 || m.red || stories.some((s) => s.intensity >= 0.8)
     || (!intl && club.tier === 'giant' && stage >= 3) || (ci.isUCL && stage >= 3);
+  // Front-page openings are worded differently paper by paper.
+  let fronts = 0;
+  const opening = () => frontStandfirst(m, v, fronts++);
   // Each paper quotes the next thing the player said; once every answer has been used, the later
   // papers run without a quote rather than repeat one.
   const pool = quotePool(interviews);
@@ -423,19 +427,19 @@ export function matchArticles(ctx) {
     }));
     n++;
   }
-  if (!intl && regClub && notable && stage >= 2) {
+  // A player-focused analysis piece needs a reason (a standout game or a real story) and runs at
+  // most every few weeks, the way a beat writer would pick their moments.
+  const athStory = analysisStory(m, stories);
+  if (!intl && regClub && notable && stage >= 2 && (standoutGame(m) || athStory) && !recentColumns.has('the-athletic')) {
     const ath = regClub.reporters.find((p) => person(p)?.roles.some((r) => r.org === 'the-athletic') && canAppear(p, 'byline'));
     if (ath && has('the-athletic')) {
       out.push(article({
         id: `${ctx.bundleId}:athletic`, kind: 'analysis', outlet: 'the-athletic', outletName: 'The Athletic', lang: 'en', byline: ath,
-        headline: fill(rng.pick([
-          'How {surname} became {club}\'s most dangerous player',
-          'What {club} have found in {surname}',
-          '{surname} against {opp}: the details behind the numbers',
-        ]), v),
+        headline: fill(rng.pick(analysisHeadlines(m, v, athStory)), v),
         body: analysisBody(m, v, stories, ctx),
         phase: 'next', at: 720, rel: 'ft',
       }));
+      recentColumns.add('the-athletic');
       n++;
     }
   }
@@ -452,7 +456,7 @@ export function matchArticles(ctx) {
         const [h, en] = heads[i];
         out.push(article({
           id: `${ctx.bundleId}:${p}`, kind: 'frontpage', outlet: p, outletName: outlet(p).name, lang: 'es', byline: null,
-          headline: fill(h, lv), headlineEn: fill(en, lv), body: [frontStandfirst(m, v), nextQuote()].filter(Boolean), phase: 'next', at: 600, rel: 'ft',
+          headline: fill(h, lv), headlineEn: fill(en, lv), body: [opening(), nextQuote()].filter(Boolean), phase: 'next', at: 600, rel: 'ft',
         }));
         n++;
       });
@@ -487,7 +491,7 @@ export function matchArticles(ctx) {
     const [h, en] = rng.pick(HL.de[key]);
     out.push(article({
       id: `${ctx.bundleId}:bild`, kind: 'frontpage', outlet: 'bild', outletName: 'BILD', lang: 'de', byline: null,
-      headline: fill(h, localVars(v, stories, 'de')).toUpperCase(), headlineEn: fill(en, localVars(v, stories, 'de')), body: [frontStandfirst(m, v), nextQuote()].filter(Boolean), phase: 'next', at: 600, rel: 'ft',
+      headline: fill(h, localVars(v, stories, 'de')).toUpperCase(), headlineEn: fill(en, localVars(v, stories, 'de')), body: [opening(), nextQuote()].filter(Boolean), phase: 'next', at: 600, rel: 'ft',
     }));
     n++;
   }
@@ -512,7 +516,7 @@ export function matchArticles(ctx) {
     const byline = club.id === 'psg' && canAppear('loic-tanzi', 'byline') ? 'loic-tanzi' : null;
     out.push(article({
       id: `${ctx.bundleId}:lequipe`, kind: 'frontpage', outlet: 'lequipe', outletName: "L'Équipe", lang: 'fr', byline,
-      headline: fill(h, localVars(v, stories, 'fr')), headlineEn: fill(en, localVars(v, stories, 'fr')), body: [frontStandfirst(m, v), nextQuote()].filter(Boolean), phase: 'next', at: 600, rel: 'ft',
+      headline: fill(h, localVars(v, stories, 'fr')), headlineEn: fill(en, localVars(v, stories, 'fr')), body: [opening(), nextQuote()].filter(Boolean), phase: 'next', at: 600, rel: 'ft',
     }));
     n++;
   }
@@ -567,7 +571,7 @@ export function matchArticles(ctx) {
           id: `${ctx.bundleId}:${o}`, kind: 'national', outlet: o, outletName: outlet(o).name, lang: 'es', byline: null,
           headline: fill(h, vv), headlineEn: fill(en, vv),
           // Two papers, two ways in: never the same body twice.
-          body: i === 0 ? [`${frontStandfirst(m, v)} Few Dominican players reach this level, so every game is followed at home.`, nextQuote()].filter(Boolean) : [factsStandfirst(m, v, intl)],
+          body: i === 0 ? [`${opening()} Few Dominican players reach this level, so every game is followed at home.`, nextQuote()].filter(Boolean) : [factsStandfirst(m, v, intl)],
           phase: 'next', at: 480 + i * 45, rel: 'ft',
         }));
         n++;
@@ -601,12 +605,70 @@ function factsStandfirst(m, v, intl) {
   return `${v.fixture}. ${v.surname}, ${v.age}, ${did} for ${v.club}${intl ? '' : ` in ${v.comp}`}. ${intl ? 'For club and country this season' : 'This season'}: ${v.seasonNumbers}.`;
 }
 
-function frontStandfirst(m, v) {
+// The opening line of a front-page story. Papers on the same day word it differently (n counts
+// the papers already written for this game).
+function frontStandfirst(m, v, n = 0) {
   const res = result(m);
-  if (m.goals.length) return `${v.name} scored ${v.goalsWord} as ${v.club} ${v.resultVs} ${v.opp}.`;
-  if (m.assists.length) return `${v.name} set up ${m.assists.length === 1 ? 'a goal' : `${numWord(m.assists.length)} goals`} as ${v.club} ${v.resultVs} ${v.opp}.`;
-  if (res === 'L') return `${v.Club} ${v.resultVs} ${v.opp}; ${v.surname} could not change it.`;
-  return `${v.Club} ${v.resultVs} ${v.opp}; ${v.surname} played ${v.minutes} minutes.`;
+  const g = m.goals.length;
+  const a = m.assists.length;
+  const setUp = a === 1 ? 'a goal' : `${numWord(a)} goals`;
+  // "Barcelona's 5-3 win over Celta Vigo", "1-1 draw with", "3-2 defeat to" (a defeat winner first).
+  const [x, y] = m.score;
+  const outcome = m.pens && x === y ? null : res === 'W' ? `${x}-${y} win over` : res === 'D' ? `${x}-${y} draw with` : `${y}-${x} defeat to`;
+  const times = g === 2 ? ' twice' : g >= 3 ? ` ${numWord(g)} times` : '';
+  const i = n % 3;
+  if (g) {
+    if (i === 1) return `${v.Club} ${v.resultVs} ${v.opp}, and ${v.surname} was on the scoresheet${times}.`;
+    if (i === 2 && outcome) return `${cap(v.goalsWord)} for ${v.name} in ${v.club}'s ${outcome} ${v.opp}.`;
+    return `${v.name} scored ${v.goalsWord} as ${v.club} ${v.resultVs} ${v.opp}.`;
+  }
+  if (a) {
+    // "one of the goals", "both goals", "two of the goals", "all three goals"
+    const share = m.score[0] === 1 ? 'the goal' : a === 1 ? 'one of the goals' : a === m.score[0] ? (a === 2 ? 'both goals' : `all ${numWord(a)} goals`) : `${numWord(a)} of the goals`;
+    if (i === 1) return `${v.Club} ${v.resultVs} ${v.opp}, with ${v.surname} setting up ${share}.`;
+    if (i === 2 && outcome) return `${a === 1 ? 'An assist' : `${cap(numWord(a))} assists`} for ${v.name} in ${v.club}'s ${outcome} ${v.opp}.`;
+    return `${v.name} set up ${setUp} as ${v.club} ${v.resultVs} ${v.opp}.`;
+  }
+  if (res === 'L') return i === 1 ? `${v.Club} ${v.resultVs} ${v.opp}, and ${v.surname} could not turn it round.` : `${v.Club} ${v.resultVs} ${v.opp}; ${v.surname} could not change it.`;
+  return i === 1 ? `${v.surname} played ${v.minutes} minutes as ${v.club} ${v.resultVs} ${v.opp}.` : `${v.Club} ${v.resultVs} ${v.opp}; ${v.surname} played ${v.minutes} minutes.`;
+}
+
+// Two goal involvements, player of the match or a rating of 7.8 or more.
+function standoutGame(m) {
+  return m.goals.length + m.assists.length >= 2 || !!m.motm || (m.rating ?? 0) >= 7.8;
+}
+
+// The storyline an analysis piece can be written around, if there is one. A new signing's early
+// games count only when the player did something in this one.
+function analysisStory(m, stories) {
+  const s = stories.find((x) => ['hat-trick', 'record-age', 'big-game', 'breakout', 'elite-young', 'overhyped'].includes(x.type));
+  if (s) return s;
+  const did = m.goals.length || m.assists.length || (m.rating ?? 0) >= 7.2;
+  return did ? stories.find((x) => x.type === 'new-club') || null : null;
+}
+
+// Headlines that fit the result and the player's season: "most dangerous player" needs the
+// numbers to back it, and a defeat is never written up as a triumph.
+function analysisHeadlines(m, v, story) {
+  const res = result(m);
+  const gi = m.goals.length + m.assists.length;
+  const r = m.rating ?? 0;
+  const group = roleGroup(m.position);
+  const attacking = group === 'att' || ['CAM', 'LW', 'RW', 'LM', 'RM'].includes(m.position);
+  const backLine = group === 'def' || group === 'gk' || m.position === 'CDM';
+  const strongSeason = v.seasonApps >= 6 && v.seasonGoals + v.seasonAssists >= Math.max(5, Math.ceil(v.seasonApps * 0.5));
+  if (story?.type === 'overhyped') return ['{surname} against {opp}: what the numbers say about the hype'];
+  if (res === 'L') {
+    return gi || r >= 7.4
+      ? ['{surname} in defeat to {opp}: the details behind the numbers', 'What {surname} got right in {club}\'s defeat to {opp}']
+      : ['{surname} in defeat to {opp}: the details behind the numbers'];
+  }
+  const opts = ['{surname} against {opp}: the details behind the numbers'];
+  if (res === 'W' && attacking && strongSeason && (gi || r >= 7.6)) opts.push('How {surname} became {club}\'s most dangerous player');
+  if (story && ['breakout', 'elite-young', 'new-club', 'record-age'].includes(story.type) && (gi || r >= 7.4)) opts.push('What {club} have found in {surname}');
+  if (res === 'W' && gi >= 2 && m.score[0] - m.score[1] >= 2) opts.push('How {surname} took {opp} apart');
+  if (backLine && isCleanSheet(m) && r >= 7.4) opts.push('How {surname} kept {opp} out');
+  return opts;
 }
 
 function analysisBody(m, v, stories, ctx) {
@@ -618,9 +680,14 @@ function analysisBody(m, v, stories, ctx) {
   else if (m.goals.length === 1) paras.push(`The goal was ${typePhrase(m.goals[0].type)}${m.goals[0].min != null ? `, ${minuteText(m.goals[0], wentToExtraTime(m))}` : ''}.`);
   const s = stories.find((x) => ['big-game', 'breakout', 'elite-young', 'overhyped', 'record-age'].includes(x.type));
   if (s?.type === 'overhyped') paras.push(`The noise has grown faster than the body of work. That is not a criticism of ${v.him}; it is how this level works.`);
-  else if (s) paras.push(`It is the kind of night that changes how a player is talked about, inside the club and outside it.`);
+  // Only a real statement game "changes how a player is talked about".
+  else if (s && (m.goals.length >= 2 || m.motm || (m.rating ?? 0) >= 7.8)) paras.push(`It is the kind of night that changes how a player is talked about, inside the club and outside it.`);
   if (ctx.ucltDebate) paras.push(`It also reignited the argument on CBS's UCL Today (simulated), where the panel split over how good ${v.he} already ${v.is}.`);
-  paras.push(`The next test: doing it again when opponents plan for ${v.him}.`);
+  // The closing line follows the game: "doing it again" only after something worth repeating.
+  const good = m.goals.length || m.assists.length || m.motm || (m.rating ?? 0) >= 7.4;
+  if (s?.type === 'overhyped' || (m.rating != null && m.rating < 6.3)) paras.push('The next few games will say more than this one did.');
+  else if (good) paras.push(`The next test: doing it again when opponents plan for ${v.him}.`);
+  else paras.push('One game is a small sample. The season numbers are the better guide.');
   return paras;
 }
 
@@ -633,7 +700,7 @@ function featureBody(m, v, stories, ctx) {
     : `${v.name} was no unknown when ${v.he} arrived, but Spain has turned ${v.him} into a nightly talking point.`;
   return [
     opening,
-    `${v.He} ${v.is} ${v.ageYears}, from ${v.nationThe}, and plays as a ${v.position}${moved ? `; ${v.he} joined ${ctx.club.short} from ${start.short}` : ''}. This season: ${v.seasonNumbers}.`,
+    `${v.He} ${v.is} ${v.ageYears}, from ${v.nationThe}, and plays as ${aOrAn(v.position)} ${v.position}${moved ? `; ${v.he} joined ${ctx.club.short} from ${start.short}` : ''}. This season: ${v.seasonNumbers}.`,
     `Spain's football media can lift a ${Number(v.ageYears) <= 23 ? 'young ' : ''}player quickly and drop them just as fast. How ${v.he} handles the next few months will say a lot.`,
   ];
 }

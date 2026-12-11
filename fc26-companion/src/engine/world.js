@@ -22,6 +22,8 @@ import { daysBetween, parseDate, pickLine, fill, theyAgree, dayWords } from './u
 
 const PERSONAL_GAP_DAYS = 120; // a pundit's personal anecdote is not repeated within four months
 const COLUMN_GAP_DAYS = 75; // a columnist writes about the same player at most every couple of months
+const ANALYSIS_GAP_DAYS = 21; // a beat writer's analysis piece on the player at most every three weeks
+const gapFor = (k) => (k === 'the-athletic' ? ANALYSIS_GAP_DAYS : COLUMN_GAP_DAYS);
 
 // Minutes since the epoch (UTC, used only for ordering the feed): kick-off-relative items are
 // placed around kick-off; full-time-relative ones from an estimated final whistle (+110).
@@ -158,7 +160,7 @@ export function buildWorld(rawState) {
     const preStories = preMatchStorylines(state, m, played, fsBefore, eventsSoFar);
     const mPre = preMatchView(m);
     const vPre = matchVars(state, mPre, { club, playerClub, history: played, seasonMatches: played.filter((x) => seasonOf(x.date) === season), age, nation, stories: preStories, eco: ecoBefore, callups });
-    const recentColumns = new Set([...columnsAt.entries()].filter(([, d]) => daysBetween(d, m.date) < COLUMN_GAP_DAYS).map(([k]) => k));
+    const recentColumns = new Set([...columnsAt.entries()].filter(([k, d]) => daysBetween(d, m.date) < gapFor(k)).map(([k]) => k));
     const usedPersonal = new Set([...personalAt.entries()].filter(([, d]) => daysBetween(d, m.date) < PERSONAL_GAP_DAYS).map(([k]) => k));
     const flags = {};
     // spoken: lines said on this matchday, before and after the game, so no one repeats a sentence.
@@ -216,7 +218,10 @@ export function buildWorld(rawState) {
     noteAired(mem, episodes, m.date);
 
     const articles = matchArticles({ ...on('articles'), ucltDebate: flags.ucltDebate });
-    for (const a of articles) if (['jonathan-wilson', 'sid-lowe'].includes(a.byline)) columnsAt.set(a.byline, m.date);
+    for (const a of articles) {
+      if (['jonathan-wilson', 'sid-lowe'].includes(a.byline)) columnsAt.set(a.byline, m.date);
+      if (a.outlet === 'the-athletic' && a.kind === 'analysis') columnsAt.set('the-athletic', m.date);
+    }
     for (const id of usedPersonal) if (!personalAt.has(id) || daysBetween(personalAt.get(id), m.date) >= PERSONAL_GAP_DAYS) personalAt.set(id, m.date);
 
     const social = [
