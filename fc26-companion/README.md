@@ -99,12 +99,22 @@ the Dominican Republic), UEFA's three club competitions and 133 sources. Notes w
 
 ## Saving your career
 
-- **As a published artifact**: your career is saved privately in your Claude account, separately for each
-  person who opens the page. Nobody else sees it.
-- **Opened from a file, or anywhere the account cannot be reached**: it is saved in this browser only, and
+- **Opened in Claude** (the published page): your career is saved privately in your own Claude account.
+  Each person who opens the page has a career of their own, so sharing the page shares the app, not your
+  career. Each season is saved separately and only what changed is written, so a long career stays quick to save.
+- **The copy on your device** shows as soon as the page opens, while your account answers. If the account
+  cannot be reached (no signal, a slow connection), the status line says so: your changes are kept on the
+  device and saved to your account once it answers, merged with anything you changed meanwhile on another
+  device. If the career was replaced on the other device (a new career or a restored backup), that career
+  wins and the page tells you. If it was deleted there, it is deleted here too and does not come back.
+- Starting a new career, restoring a backup and deleting need your saved career to have answered first.
+  Until it has, the page asks you to try again in a moment, so nothing is overwritten by mistake.
+- **A page you can only view, or a page opened from a file**: the career is kept in this browser only, and
   browsers can clear that. The status line says which applies.
-- **Backups**: Career → Copy backup (or Save backup file, where the page can download) gives you the whole
-  career as text, and Restore takes it back. A backup that cannot be read is refused, and the current career stays as it is.
+- **Backups**: Career → Copy backup gives you the whole career as text. Save backup file does the same as a
+  file where the page can save files (on an iPhone the share sheet opens, so you can keep it in Files); where
+  it cannot, the page says so. Restore from file, or paste a backup, takes it back. A backup that cannot be
+  read is refused, and the current career stays as it is.
 
 If a change ever cannot be applied, the career is put back as it was, nothing is saved, and the form keeps
 what you typed. If a screen ever cannot be drawn, it says so and offers a way back. Your data is not touched.
@@ -113,7 +123,7 @@ what you typed. If a screen ever cannot be drawn, it says so and offers a way ba
 
 ```sh
 npm install                     # esbuild, for the build only
-npm test                        # engine, registry, real-people rules, random careers, every screen
+npm test                        # engine, registry, real-people rules, saving, random careers, every screen
 FC26_CAREERS=300 npm test       # more random careers through the engine checks
 FC26_VIEW_CAREERS=100 npm test  # more random careers drawn screen by screen
 node build.mjs                  # writes dist/index.html, one self-contained page
@@ -122,6 +132,9 @@ node build.mjs                  # writes dist/index.html, one self-contained pag
 - `src/engine/` is plain JavaScript with no DOM. The same career always gives the same coverage (seeded
   by the career and each entry), and adding a later match does not change the coverage of earlier ones.
 - `src/ui/` draws the page. Views are functions that return HTML, so the tests can draw them without a browser.
+- `src/ui/store.js` saves the career: one document for the career and one collection per season in the
+  viewer's private space, written only where something changed, with a copy on the device. `tests/store.test.js`
+  runs it against `tests/fake-db.js`, a stand-in that follows the platform's path, size and access rules.
 - `registry/` holds the verified data. Every person, outlet, programme and rule needs sources and a date,
   and the tests refuse anything else.
 - `dist/index.html` is committed. Rebuild it and commit it with any change to `src/` or `registry/`.

@@ -24,6 +24,7 @@ import { careerView } from './views/career.js';
   const SIDE = [...NAV, ['media', 'Media'], ['career', 'Career']];
   const main = document.getElementById('main');
   const sampleState = () => ({ ...JSON.parse(JSON.stringify(sampleCareer)), sample: true });
+  const NOT_READY = 'Your saved career has not answered yet. Starting a new career, restoring a backup or deleting needs it first, so try again in a moment.';
 
   const app = {
     state: null,
@@ -39,13 +40,14 @@ import { careerView } from './views/career.js';
     },
   };
 
-  // The saving status: errors show on every screen; the standing "this browser only" warning
-  // only on Home and Career, and never over the sample (nothing on the sample is saved).
+  // The saving status: errors, and word that the saved career cannot be reached, show on every
+  // screen; the standing "this browser only" warning only on Home and Career, and never over the
+  // sample (nothing on the sample is saved).
   function paintStatus() {
     const s = app.status;
     const el = document.getElementById('status-line');
     if (el) {
-      const show = s.kind === 'error' || (s.kind === 'warn' && !app.state?.sample && ['home', 'career'].includes(app.ui.tab));
+      const show = s.kind === 'error' || s.kind === 'wait' || (s.kind === 'warn' && !app.state?.sample && ['home', 'career'].includes(app.ui.tab));
       el.textContent = show ? s.text : '';
       el.className = `status-line s-${s.kind}`;
       el.hidden = !show;
@@ -381,13 +383,14 @@ import { careerView } from './views/career.js';
       if (!nationKnown && !String(d.nationName || '').trim()) errs.push('Type the country.');
       const club = clubFrom(d, 'club', 'clubId');
       if (!club) errs.push('Choose the starting club, or type its name.');
+      const fresh = app.state.sample || app.ui.startOwn;
+      if (fresh && !store.ready) errs.push(NOT_READY);
       if (errs.length) { app.ui.formErrors = errs; render(); return; }
       const player = {
         name: String(d.name).trim(), mediaName: String(d.mediaName || '').trim(), birthDate: d.birthDate, pronoun: d.pronoun || 'he',
         nation: nationKnown ? d.nation : 'other', nationName: nationKnown ? '' : String(d.nationName).trim(), depth: nationKnown ? null : Number(d.depth ?? 0.5),
         position: d.position || 'ST', number: d.number === '' ? null : Number(d.number), foot: d.foot || 'Right', startStatus: d.startStatus || 'young',
       };
-      const fresh = app.state.sample || app.ui.startOwn;
       if (fresh) {
         app.state = newCareer({ player, club });
         app.ui.startOwn = false;
@@ -419,6 +422,7 @@ import { careerView } from './views/career.js';
   // ---------- backup ----------
   const backupJson = () => JSON.stringify({ ...app.state, sample: undefined, exportedAt: today(), app: 'fc26-companion' }, null, 1);
   function restoreFrom(text) {
+    if (!store.ready) { app.ui.backupMsg = NOT_READY; render(); return; }
     let data;
     try { data = JSON.parse(text); } catch { app.ui.backupMsg = 'That is not a backup: it could not be read.'; render(); return; }
     if (!data || typeof data !== 'object' || !data.player || !Array.isArray(data.matches)) { app.ui.backupMsg = 'That file is not a companion backup.'; render(); return; }
@@ -440,6 +444,7 @@ import { careerView } from './views/career.js';
     app.state = state;
     app.world = world;
     app.pv = undefined;
+    lastGood = JSON.stringify(state);
     app.ui.startOwn = false;
     app.ui.loadError = null;
     resetDrafts();
@@ -563,11 +568,22 @@ import { careerView } from './views/career.js';
       case 'save-backup': {
         try {
           const dl = await window.claude?.use?.('downloads');
-          if (!dl) throw new Error('unavailable');
+          if (!dl) throw Object.assign(new Error('unavailable'), { code: 'unavailable' });
           await dl.save({ filename: 'fc26-career-backup.json', data: backupJson() });
-          ui.backupMsg = 'Backup file saved.';
+          ui.backupMsg = 'Backup file saved. Keep it somewhere safe.';
         } catch (e) {
-          ui.backupMsg = e?.code === 'declined' ? 'Not saved.' : 'Saving a file is not available here. Use Copy backup instead.';
+          const code = e?.code;
+          if (code === 'declined') ui.backupMsg = 'Not saved.';
+          else if (code === 'rate_limited') ui.backupMsg = 'A save is already waiting for your answer. Try again in a moment.';
+          else if (code === 'host_unavailable') {
+            app.caps.downloads = false;
+            ui.backupMsg = 'This app cannot save files. To keep a backup file, open the page in a browser or on a computer; here, use Copy backup.';
+          } else if (['bad_request', 'transform_error', 'too_large', 'rejected_extension', 'extension_not_enabled'].includes(code)) {
+            ui.backupMsg = 'The backup file could not be made here. Use Copy backup instead.';
+          } else {
+            app.caps.downloads = false;
+            ui.backupMsg = 'Saving a file is not available here. Use Copy backup instead.';
+          }
         }
         render();
         break;
@@ -575,7 +591,13 @@ import { careerView } from './views/career.js';
       case 'restore-text': restoreFrom(document.getElementById('restore-text')?.value || ''); break;
       case 'confirm-reset': ui.confirmReset = !!t.dataset.on; render(); break;
       case 'reset': {
-        await store.clear();
+        if (!store.ready) { ui.backupMsg = NOT_READY; ui.confirmReset = false; render(); break; }
+        if (!(await store.clear())) {
+          ui.confirmReset = false;
+          ui.notice = 'Deleting did not finish, so part of your career may still be saved in your account. Try again.';
+          render({ top: true });
+          break;
+        }
         app.state = sampleState();
         ui.loadError = null;
         ui.confirmReset = false;
@@ -634,7 +656,86 @@ import { careerView } from './views/career.js';
   }, true);
 
   // ---------- start ----------
-  async function start(hot = {}) {
+  // The career the store found: this device's copy at once (when there is one), then what the
+  // account confirms, usually the same career. When it is, the open screen and any form being
+  // filled in stay as they are.
+  function applyLoaded(res, hot = {}) {
+    if (res.note === 'replaced') app.ui.notice = 'Changes made on this device while your account could not be reached were not applied: the career in your account had been replaced on another device, and that career is showing now.';
+    else if (res.note === 'deleted') app.ui.notice = 'This career was deleted on another device, so it is gone from here too.';
+    let loaded = null;
+    let world = null;
+    if (res.state?.player) {
+      try {
+        loaded = migrate({ ...res.state, sample: false });
+        world = buildWorld(loaded);
+      } catch (e) {
+        console.error(e);
+        // Keep the saved data untouched and say so, rather than leave a blank page.
+        loaded = null;
+        app.ui.loadError = 'Your saved career could not be opened, so the sample is showing. Your saved data has not been changed: restore a backup from Career, or start a new career to replace it.';
+      }
+    }
+    if (loaded) {
+      const same = !app.state.sample && String(app.state.seed) === String(loaded.seed);
+      app.state = loaded;
+      app.world = world;
+      app.pv = undefined;
+      lastGood = JSON.stringify(loaded);
+      app.ui.loadError = null;
+      app.ui.startOwn = false;
+      if (!same) {
+        resetDrafts();
+        if (hot.drafts) app.drafts = { ...app.drafts, ...hot.drafts };
+      }
+      if (res.unsaved) store.save(app.state);
+    } else if (!app.state.sample && (res.sure || app.ui.loadError)) {
+      // The career that was showing is not in the account any more, or could not be opened.
+      app.state = sampleState();
+      rebuild();
+      resetDrafts();
+    }
+    render();
+  }
+
+  // The platform's Share, Comment and "who is here" controls, drawn in the header. Each shows
+  // only while the platform offers it.
+  async function wirePlatformControls() {
+    let ui = null;
+    try { ui = await window.claude?.use?.('ui'); } catch { ui = null; }
+    if (!ui) return;
+    const wire = async (kind, id, fallback, toggle) => {
+      const btn = document.getElementById(id);
+      if (!btn || typeof ui[kind] !== 'function') return;
+      let s = null;
+      let ctl = null;
+      try {
+        ctl = await ui[kind]({
+          at: btn,
+          change(state) {
+            s = state;
+            btn.hidden = !state;
+            if (!state) return;
+            btn.setAttribute('aria-label', state.label || fallback);
+            btn.title = state.disabled || state.description || state.label || fallback;
+            btn.setAttribute(toggle ? 'aria-pressed' : 'aria-expanded', String(!!state.open));
+            btn.setAttribute('aria-disabled', String(!!state.disabled));
+            btn.classList.toggle('dot', !!state.badge);
+            const count = btn.querySelector('.count');
+            if (count) count.textContent = state.total > 1 ? String(state.total) : '';
+          },
+        });
+      } catch {
+        btn.hidden = true;
+        return;
+      }
+      btn.addEventListener('click', () => { if (s && !s.disabled) ctl.set({ open: !s.open }).catch(() => {}); });
+    };
+    wire('people', 'people-btn', 'People here', false);
+    wire('comment', 'comment-btn', 'Comment', true);
+    wire('share', 'share-btn', 'Share', false);
+  }
+
+  function start(hot = {}) {
     const t = location.hash.slice(1);
     if (hot.ui) Object.assign(app.ui, hot.ui, { open: new Set(hot.ui.open || []) });
     if (TABS.includes(t)) app.ui.tab = t;
@@ -642,34 +743,20 @@ import { careerView } from './views/career.js';
     rebuild();
     resetDrafts();
     if (hot.drafts) app.drafts = { ...app.drafts, ...hot.drafts };
-    render();
-    const { state, unsaved } = await store.load();
-    let loaded = null;
-    let loadedWorld = null;
-    if (state && state.player) {
-      try {
-        loaded = migrate({ ...state, sample: false });
-        loadedWorld = buildWorld(loaded);
-      } catch {
-        // Keep the saved data untouched and say so, rather than leave a blank page.
-        loaded = null;
-        app.ui.loadError = 'Your saved career could not be opened, so the sample is showing. Your saved data has not been changed: restore a backup from Career, or start a new career to replace it.';
-        render();
-      }
-    }
-    if (loaded) {
-      app.state = loaded;
-      app.world = loadedWorld;
-      app.pv = undefined;
-      if (unsaved) store.save(app.state);
-      const keep = hot.drafts;
-      resetDrafts();
-      if (keep) app.drafts = { ...app.drafts, ...keep };
-      render();
-    } else if (app.ui.tab === 'home') {
-      render();
-    }
-    window.claude?.use?.('downloads').then((d) => { app.caps.downloads = !!d; if (app.ui.tab === 'career') render(); }).catch(() => {});
+    // The sample shows only if no career has turned up after a moment, so a returning player
+    // does not see it flash past.
+    let drawn = false;
+    const fallback = setTimeout(() => { if (!drawn) { drawn = true; render(); } }, 1200);
+    let first = true;
+    store.load((res) => {
+      clearTimeout(fallback);
+      drawn = true;
+      applyLoaded(res, first ? hot : {});
+      first = false;
+    });
+    // Draws again only once something is on screen, so the sample never shows ahead of the career.
+    window.claude?.use?.('downloads').then((d) => { app.caps.downloads = !!d; if (drawn && app.ui.tab === 'career') render(); }).catch(() => {});
+    wirePlatformControls();
   }
   window.claude?.hot?.snapshot?.(() => ({ ui: { ...app.ui, open: [...app.ui.open] }, drafts: app.drafts }));
   if (window.claude?.hot?.ready) window.claude.hot.ready(start);
