@@ -97,4 +97,7 @@ It builds simulated media coverage (shows, interviews, papers, social) from the 
   social media, never with a rumour, an exclusive, a private conversation or an allegation. Tests check the social,
   rumour, handle and label rules (`tests/real-people.test.js`).
 - Registry facts (`fc26-companion/registry/`) need sources and a check date. Leave unverified facts uncertain or out.
-- Published as a private artifact titled "FC 26 career companion": republish `dist/index.html` as `index.html` after changes.
+- Published as a private artifact titled "FC 26 career companion" (find it by title with list_artifacts): republish
+  `dist/index.html` as `index.html` after changes. It declares db, user, downloads and ui (`claims: "all"`); a republish
+  keeps them, so leave the declaration alone unless the saving or header code changes (read_declaration shows it).
+- Careers save per viewer in `data/users/<id>` (`src/ui/store.js`); `tests/store.test.js` checks it against `tests/fake-db.js`.
