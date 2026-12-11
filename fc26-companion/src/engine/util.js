@@ -121,7 +121,8 @@ const DAY_SWAPS = [
   [/\bnights like this\b/g, 'days like this'],
   [/\bof the night\b/g, 'of the day'],
   [/\bone of those nights\b/g, 'one of those days'],
-  [/\bbe your night\b/g, 'be your day'],
+  [/\bbe (your|his|her|their) night\b/g, 'be $1 day'],
+  [/\bthe night meant\b/g, 'the day meant'],
   [/\b([Aa]) night to forget\b/g, '$1 day to forget'],
   [/\bthe kind of night that\b/g, 'the kind of game that'],
   [/'s night against\b/g, "'s game against"],
@@ -137,8 +138,11 @@ const DAY_SWAPS = [
   [/\bSerata (no|da dimenticare)\b/g, 'Giornata $1'],
 ];
 const EVENING_WORD = /night|noche|abend|soirée|serata|evening/i;
+export function todayWords(text) {
+  return text.replace(/(?<!\bback )\bTonight\b/g, 'Today').replace(/(?<!\bback )\btonight\b/g, 'today');
+}
 export function dayWords(text) {
-  let t = text.replace(/(?<!\bback )\bTonight\b/g, 'Today').replace(/(?<!\bback )\btonight\b/g, 'today');
+  let t = todayWords(text);
   if (EVENING_WORD.test(t)) for (const [re, to] of DAY_SWAPS) t = t.replace(re, to);
   return t;
 }

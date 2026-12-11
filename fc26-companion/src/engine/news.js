@@ -18,6 +18,7 @@ const HL = {
     winner: [['{surname} decide', '{surname} settles it'], ['Gol de {surname} y tres puntos', 'A {surname} goal and three points']],
     goal: [['Gol de {surname}', '{surname} scores'], ['{surname} ve puerta', '{surname} finds the net']],
     assist: [['Asistencia de {surname}', '{surname} assist'], ['{surname} pone el pase', '{surname} provides the pass']],
+    assists: [['{surname} reparte {nLocal} asistencias', '{surname} hands out {nEn} assists'], ['{surname}, {nLocal} pases de gol', '{surname}: {nEn} assists']],
     motm: [['{surname}, la figura', '{surname}, the star of the match'], ['{surname} brilla', '{surname} shines']],
     poor: [['Noche gris de {surname}', 'A grey night for {surname}'], ['Partido para olvidar de {surname}', 'A game to forget for {surname}']],
     lossScored: [['El gol de {surname} no basta', '{surname}\'s goal is not enough']],
@@ -32,6 +33,7 @@ const HL = {
     winner: [['{surname} schießt {club} zum Sieg', '{surname} fires {club} to victory']],
     goal: [['{surname} trifft', '{surname} scores']],
     assist: [['{surname} bereitet vor', '{surname} sets it up']],
+    assists: [['{surname} legt {nLocal} Tore auf', '{surname} sets up {nEn} goals']],
     motm: [['{surname} glänzt', '{surname} shines']],
     poor: [['Gebrauchter Abend für {surname}', 'An off night for {surname}']],
     lossScored: [['{surname} trifft, {club} verliert', '{surname} scores, {club} lose']],
@@ -46,6 +48,7 @@ const HL = {
     winner: [['{surname} offre la victoire', '{surname} delivers the win']],
     goal: [['{surname} marque', '{surname} scores']],
     assist: [['Passe décisive de {surname}', '{surname} assist']],
+    assists: [['{surname}, {nLocal} passes décisives', '{surname}: {nEn} assists']],
     motm: [['{surname} rayonne', '{surname} shines']],
     poor: [['Soirée compliquée pour {surname}', 'A difficult evening for {surname}']],
     lossScored: [['Le but de {surname} ne suffit pas', '{surname}\'s goal is not enough']],
@@ -60,6 +63,7 @@ const HL = {
     winner: [['{surname} decide la partita', '{surname} decides the game']],
     goal: [['Gol di {surname}', 'Goal for {surname}']],
     assist: [['Assist di {surname}', '{surname} assist']],
+    assists: [['{surname}, {nLocal} assist', '{surname}: {nEn} assists']],
     motm: [['{surname} incanta', '{surname} dazzles']],
     poor: [['Serata no per {surname}', 'An off night for {surname}']],
     lossScored: [['Non basta il gol di {surname}', '{surname}\'s goal is not enough']],
@@ -97,11 +101,13 @@ const DR_HL = {
   goalAgain: [['{Art} {name} vuelve a marcar con {elClub}', 'Dominican {name} scores again for {club}'], ['Otro gol de {name} con {elClub}', 'Another goal for {name} with {club}']],
   debut: [['{name}, {art} que debuta con {elClub}', '{name}, the Dominican making a debut for {club}'], ['Debut de {name} con {elClub}', '{name} makes debut for {club}']],
   assist: [['Asistencia de {name} con {elClub}', '{name} assist for {club}'], ['{name} da una asistencia con {elClub}', '{name} provides an assist for {club}']],
+  assists: [['{name} reparte {nLocal} asistencias con {elClub}', '{name} hands out {nEn} assists for {club}'], ['{Art} {name}, {nLocal} asistencias con {elClub}', 'Dominican {name}: {nEn} assists for {club}']],
   motm: [['{name}, figura del partido', '{name}, star of the match'], ['{name} brilla con {elClub}', '{name} shines for {club}']],
   general: [['{name} suma minutos con {elClub}', '{name} adds minutes for {club}'], ['{Art} {name} juega con {elClub}', 'Dominican {name} plays for {club}']],
   intlGoal: [['¡Gol de {name} con la selección!', 'Goal for {name} with the national team!'], ['{name} marca con la selección dominicana', '{name} scores for the Dominican Republic']],
   intlHatTrick: [['¡Triplete de {name} con la selección!', 'Hat-trick for {name} with the national team!']],
   intlAssist: [['Asistencia de {name} con la selección', '{name} assist for the national team']],
+  intlAssists: [['{name} reparte {nLocal} asistencias con la selección', '{name} hands out {nEn} assists for the national team']],
   intlGeneral: [['{name} juega con la selección dominicana', '{name} plays for the Dominican Republic']],
 };
 // Feminine club names in Spanish; every other club takes "el".
@@ -166,15 +172,24 @@ function headlineKey(m, stories, lang = null) {
     if (derby && lang && DERBY_LOCAL[lang]?.[derby.facts.name]) return 'derbyGoal';
     return 'goal';
   }
-  if (m.assists.length) return 'assist';
+  if (m.assists.length) return m.assists.length >= 2 ? 'assists' : 'assist';
   if (m.motm) return 'motm';
   if ((m.rating ?? 6.5) < 6.3) return 'poor';
   return null;
 }
 
+// Counts in words for headlines ("reparte dos asistencias", "legt zwei Tore auf").
+const NUM_LOCAL = {
+  es: ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis'],
+  de: ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs'],
+  fr: ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six'],
+  it: ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei'],
+};
 function localVars(v, stories, lang) {
   const derby = stories.find((s) => s.type === 'derby');
-  return derby ? { ...v, derby: derby.facts.name, derbyLocal: DERBY_LOCAL[lang]?.[derby.facts.name] || derby.facts.name } : v;
+  const n = Number(v.assists) || 0;
+  const counts = { nLocal: NUM_LOCAL[lang]?.[n] ?? String(n), nEn: numWord(n) };
+  return derby ? { ...v, ...counts, derby: derby.facts.name, derbyLocal: DERBY_LOCAL[lang]?.[derby.facts.name] || derby.facts.name } : { ...v, ...counts };
 }
 
 function enHeadline(m, stories, v, rng) {
@@ -205,16 +220,55 @@ function quotePool(interviews) {
   for (const kind of ['superflash', 'flash', 'mixed', 'radio']) {
     for (const iv of interviews.filter((i) => i.kind === kind)) {
       if (iv.status === 'walked') pool.push({ walked: true, iv });
-      for (const q of iv.quotes || []) pool.push({ q, iv });
+      // Each answer keeps its question, so a short answer can be quoted with what was asked.
+      const asked = (iv.picked || []).filter((p) => !p.gate);
+      if (asked.length) for (const p of asked) pool.push({ q: p.a, ask: p.q, iv });
+      else for (const q of iv.quotes || []) pool.push({ q, iv });
     }
   }
   return pool;
 }
+
+// The question, as a paper reports it ("Asked what went wrong, ..."), for answers that need it.
+const ASKED = {
+  'What does a night like this mean to you?': 'what the night meant to {him}',
+  'Talk us through the goals.': 'about {his} goals',
+  'Talk us through the goal.': 'about {his} goal',
+  'You took the penalty. What goes through your mind?': 'what goes through {his} mind over a penalty',
+  'When did you feel it was going to be your night?': 'when {he} felt it was going to be {his} night',
+  'How much of tonight comes from the work nobody sees?': 'how much of the performance came from the work nobody sees',
+  'Talk us through the big save.': 'about the big save',
+  'What does a clean sheet on a night like this mean to you?': 'what the clean sheet meant to {him}',
+  'What will you do with the match ball?': 'what {he} would do with the match ball',
+  'You were involved in almost everything tonight. Where does that come from?': 'where all that involvement came from',
+  'A good result. How did you feel out there?': 'how {he} felt out there',
+  'A tough night. What went wrong?': 'what went wrong',
+  'You scored, but it was not enough. How do you feel?': 'how it felt to score in a defeat',
+  'Do you see that as a point gained or two dropped?': 'whether it was a point gained or two dropped',
+  'It is level. How do you see the tie now?': 'how {he} saw the tie now',
+  'A draw tonight. What did you take from the game?': 'what {he} took from the draw',
+  'Some of the pundits have questioned whether you are ready for this level. What do you say to that?': 'about the pundits who question whether {he} {is} ready for this level',
+  'There is a lot of attention on you right now. How do you handle it?': 'how {he} handles the attention',
+  'Your age has come up a lot tonight. Do records matter to you?': 'whether records matter to {him}',
+  'There has been a lot of talk about your future. Are you staying?': 'about {his} future',
+  'People back home are following every game. What does that mean to you?': 'about the support from home',
+  'It was a quieter night for you. How do you assess your own game?': 'how {he} rated {his} own game',
+  'How are you settling in at your new club?': 'how {he} {is} settling in',
+  'What did the coach tell you before the game?': 'what the coach had said before the game',
+  'What is next for you and the team?': 'what comes next',
+  'How is your relationship with the fans here?': 'about {his} relationship with the fans',
+};
 // The n-th quote of the day: attributions vary so two papers do not read alike. A broadcaster
 // with no verified name is described, not named.
 function quoteText(entry, v, n = 0) {
   if (!entry) return null;
   if (entry.walked) return `${v.surname} walked through the mixed zone without stopping.`;
+  // A short answer ("Two dropped.", "From the warm-up.") is quoted with the question.
+  // So is one that leans on the question ("They are demanding", "It means a lot", "All of it").
+  const firstWords = entry.q.split(/[.!?]/)[0].trim().split(/\s+/).length;
+  const leans = /^(They|It|That|This|Nothing|All of it|A lot|Yes|No|Both|Mixed)\b/.test(entry.q);
+  const ask = entry.ask && ASKED[entry.ask];
+  if (ask && (firstWords < 6 || leans)) return `Asked ${fill(ask, v)}, ${v.surname} said: “${entry.q}”`;
   const name = entry.iv.outletName || '';
   const named = name && !/^the (live )?broadcaster$/i.test(name);
   const where = entry.iv.kind === 'mixed'
@@ -342,13 +396,14 @@ export function matchArticles(ctx) {
   const intl = ci.isIntl;
   const notable = m.goals.length > 0 || m.assists.length > 0 || m.motm || (m.rating ?? 6.6) >= 7.8 || (m.rating ?? 6.6) <= 6 || m.red || stories.some((s) => s.intensity >= 0.8)
     || (!intl && club.tier === 'giant' && stage >= 3) || (ci.isUCL && stage >= 3);
-  // Each paper quotes the next thing the player said, so two papers rarely run the same line.
+  // Each paper quotes the next thing the player said; once every answer has been used, the later
+  // papers run without a quote rather than repeat one.
   const pool = quotePool(interviews);
   let qi = 0;
   const nextQuote = () => {
-    if (!pool.length) return null;
+    if (qi >= pool.length) return null;
     const i = qi++;
-    return quoteText(pool[i % pool.length], v, i);
+    return quoteText(pool[i], v, i);
   };
   const has = (o) => eco.outlets.includes(o);
   const regClub = REG.clubs.get(club.id);
@@ -491,12 +546,12 @@ export function matchArticles(ctx) {
   if (eco.nation.id === 'DO' && eco.outlets.some((o) => eco.nation.outlets.includes(o))) {
     const g = m.goals.length;
     let key;
-    if (intl) key = g >= 3 ? 'intlHatTrick' : g ? 'intlGoal' : m.assists.length ? 'intlAssist' : 'intlGeneral';
+    if (intl) key = g >= 3 ? 'intlHatTrick' : g ? 'intlGoal' : m.assists.length >= 2 ? 'intlAssists' : m.assists.length ? 'intlAssist' : 'intlGeneral';
     else {
       const firstForClub = g > 0 && !ctx.clubGoalsBefore;
       const derby = stories.find((x) => x.type === 'derby' && DERBY_LOCAL.es[x.facts.name]);
       key = g >= 3 ? 'hatTrick' : g && ci.isUCL ? 'goalUcl' : firstForClub ? 'firstGoal' : g && derby ? 'derbyGoal' : g ? (ctx.clubGoalsBefore ? rng.pick(['goal', 'goalAgain']) : 'goal')
-        : firstApp ? 'debut' : m.assists.length ? 'assist' : m.motm ? 'motm' : (stage <= 2 && rng.chance(0.3) ? 'general' : null);
+        : firstApp ? 'debut' : m.assists.length >= 2 ? 'assists' : m.assists.length ? 'assist' : m.motm ? 'motm' : (stage <= 2 && rng.chance(0.3) ? 'general' : null);
     }
     if (key) {
       const outs = rng.sample(eco.nation.outlets.filter(has), key === 'general' || key === 'intlGeneral' ? 1 : 2);
@@ -542,14 +597,14 @@ export function matchArticles(ctx) {
 
 // A plainer, numbers-first opening for a second paper on the same game.
 function factsStandfirst(m, v, intl) {
-  const did = m.goals.length ? `scored ${v.goalsWord}` : m.assists.length ? `set up ${m.assists.length === 1 ? 'a goal' : `${m.assists.length} goals`}` : `played ${v.minutes} minutes`;
+  const did = m.goals.length ? `scored ${v.goalsWord}` : m.assists.length ? `set up ${m.assists.length === 1 ? 'a goal' : `${numWord(m.assists.length)} goals`}` : `played ${v.minutes} minutes`;
   return `${v.fixture}. ${v.surname}, ${v.age}, ${did} for ${v.club}${intl ? '' : ` in ${v.comp}`}. ${intl ? 'For club and country this season' : 'This season'}: ${v.seasonNumbers}.`;
 }
 
 function frontStandfirst(m, v) {
   const res = result(m);
   if (m.goals.length) return `${v.name} scored ${v.goalsWord} as ${v.club} ${v.resultVs} ${v.opp}.`;
-  if (m.assists.length) return `${v.name} set up ${m.assists.length === 1 ? 'a goal' : `${m.assists.length} goals`} as ${v.club} ${v.resultVs} ${v.opp}.`;
+  if (m.assists.length) return `${v.name} set up ${m.assists.length === 1 ? 'a goal' : `${numWord(m.assists.length)} goals`} as ${v.club} ${v.resultVs} ${v.opp}.`;
   if (res === 'L') return `${v.Club} ${v.resultVs} ${v.opp}; ${v.surname} could not change it.`;
   return `${v.Club} ${v.resultVs} ${v.opp}; ${v.surname} played ${v.minutes} minutes.`;
 }

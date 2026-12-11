@@ -30,12 +30,14 @@ const T = {
   ],
   // After the game. Lines that react to a single moment live in fanLive, so the two never repeat.
   fanPos: [
-    '{surname} is on another level tonight.',
+    { t: '{surname} is on another level tonight.', when: (f) => !f.cameo },
+    { t: 'What a sub. {surname} changed the game.', when: (f) => f.cameo && f.involved },
+    { t: '{minutes} minutes on the pitch and {surname} still makes the difference.', when: (f) => f.cameo && f.involved && f.mins <= 20 },
     { t: 'Only {ageYears}. What a player {he} {is} going to be.', when: (f) => f.young },
     { t: 'Told everyone in August. {surname} is the real deal.', when: (f) => f.month !== 8 && f.stage <= 3 },
     '{club}, give {him} whatever contract {he} wants.',
     { t: 'Not even close, {surname} was the best player on the pitch.', when: (f) => f.best },
-    { t: 'Watching {surname} play is the most fun I have had all season.', when: (f) => f.outfield && f.month !== 8 },
+    { t: 'Watching {surname} play is the most fun I have had all season.', when: (f) => f.outfield && f.month !== 8 && !f.cameo },
     { t: '{opp} will be having nightmares about {surname}.', when: (f) => f.attacking && f.involved },
     { t: 'What a night for {surname}. Remember this one.', when: (f) => f.inv >= 2 || f.best },
     { t: 'Clean sheet, and {surname} made it look easy.', when: (f) => f.gk && f.cs },
@@ -44,9 +46,9 @@ const T = {
     { t: 'Rock at the back tonight. {surname}.', when: (f) => f.def && f.conceded <= 1 },
   ],
   fanNeg: [
-    { t: '{surname} was invisible tonight. Something has to change.', when: (f) => f.outfield && !f.involved },
-    { t: 'All hype, no end product tonight.', when: (f) => f.attacking && !f.involved && f.stage >= 2 },
-    { t: 'Needs a rest. Looks completely out of ideas.', when: (f) => f.attacking && !f.involved },
+    { t: '{surname} was invisible tonight. Something has to change.', when: (f) => f.outfield && !f.involved && f.mins >= 45 },
+    { t: 'All hype, no end product tonight.', when: (f) => f.attacking && !f.involved && f.stage >= 2 && !f.cameo },
+    { t: 'Needs a rest. Looks completely out of ideas.', when: (f) => f.attacking && !f.involved && f.mins >= 45 },
     { t: 'Where was the work rate from {surname}?', when: (f) => f.outfield },
     'Not {his} night. Move on.',
     'Love {him} but that was rough.',
@@ -67,8 +69,9 @@ const T = {
     { t: 'What a header from {surname}!', when: (f) => f.goalType === 'header' },
   ],
   fanMixed: [
-    { t: 'Quiet game from {surname} but the movement was there.', when: (f) => f.attacking && !f.involved },
-    'Decent shift. Not spectacular.',
+    { t: 'Quiet game from {surname} but the movement was there.', when: (f) => f.attacking && !f.involved && !f.cameo },
+    { t: 'Decent shift. Not spectacular.', when: (f) => !f.cameo },
+    { t: 'Not much time on the pitch for {surname} to make a difference.', when: (f) => f.cameo },
     { t: 'Bit harsh on {surname}, the service was poor.', when: (f) => f.att && !f.involved },
     { t: 'Result matters more than how {surname} played tonight.', when: (f) => f.win },
     { t: 'Not much {surname} could do about the goal.', when: (f) => f.gk && f.conceded === 1 },
@@ -142,7 +145,7 @@ const T = {
     { t: 'Should have stopped and fronted up, to be honest.', when: (f) => f.loss || f.mood === 'neg' },
     { t: 'No interviews tonight. Probably the right call.', when: (f) => f.loss || f.mood === 'neg' },
     { t: 'No interviews after a win like that? Would have loved to hear from {surname}.', when: (f) => f.win },
-    { t: 'Nothing from {surname} tonight. Fair enough, let the football do the talking.', when: (f) => !f.loss && f.mood !== 'neg' },
+    { t: 'No words from {surname} tonight. Fair enough, let the football do the talking.', when: (f) => !f.loss && f.mood !== 'neg' },
   ],
   // Under an r/soccer goal clip
   goalClip: [
@@ -165,7 +168,7 @@ const T = {
     { t: 'This kid is {ageYears}??', when: (f) => f.mood === 'pos' && f.young },
     { t: '{opp} have no idea how to deal with {him}', when: (f) => f.mood === 'pos' && f.attacking },
     { t: 'Calm down everyone, it is one game', when: (f) => f.mood === 'pos' && f.stage <= 3 },
-    { t: 'Remember when this sub said {he} was a flop', when: (f) => f.mood === 'pos' && f.stage >= 2 },
+    { t: 'Remember when this sub said {he} was a flop', when: (f) => f.mood === 'pos' && f.stage >= 2 && f.prevBad },
     { t: '{surname} to a bigger club within two years, calling it now', when: (f) => f.mood === 'pos' && !f.topClub && !f.national },
     { t: '{surname} is keeping them in this', when: (f) => f.gk && f.saves >= 3 },
     { t: 'Another big save from {surname}', when: (f) => f.gk && f.saves >= 2 },
@@ -183,19 +186,45 @@ const T = {
     'Some of these comments are going to age badly, one way or the other',
     { t: 'The {club} sub is going to be unbearable this week', when: (f) => f.win && f.mood === 'pos' },
     { t: '{Hes} {ageYears}. Let {him} develop before we crown {him}.', when: (f) => f.young && f.mood === 'pos' },
-    { t: 'Hard to judge much off one game against this {opp} side', when: (f) => f.mood === 'pos' && !f.topOpp },
+    { t: 'Hard to judge much off one game against this {opp} side', when: (f) => f.mood === 'pos' && !f.topOpp && !f.loss },
     { t: 'The movement for the goals is the bit people will miss on the highlights', when: (f) => f.attacking && f.inv >= 2 },
     { t: 'The movement for the goal is the bit people will miss on the highlights', when: (f) => f.attacking && f.inv === 1 },
     { t: '{surname} made the saves when it mattered', when: (f) => f.gk && f.saves >= 3 },
     { t: 'Clean sheet, and {surname} barely had to break sweat', when: (f) => f.gk && f.cs && f.saves <= 2 },
     { t: '{surname} was excellent at the back', when: (f) => f.def && f.conceded <= 1 && f.mood === 'pos' },
     { t: 'Fair result, honestly', when: (f) => f.draw },
-    { t: 'Fair play to {surname}. That was a proper performance.', when: (f) => f.mood === 'pos' },
+    { t: 'Fair play to {surname}. That was a proper performance.', when: (f) => f.mood === 'pos' && !f.cameo },
+    { t: 'What an impact off the bench from {surname}', when: (f) => f.mood === 'pos' && f.cameo && f.involved },
     { t: 'Rated {surname} before tonight, rate {him} even more now', when: (f) => f.mood === 'pos' && f.stage >= 2 },
     { t: 'Gutted for {surname}. Deserved more from that.', when: (f) => f.mood === 'pos' && f.loss },
     { t: 'Decent from {surname}, nothing more', when: (f) => f.mood === 'mixed' },
     { t: 'Solid enough. Nothing more, nothing less.', when: (f) => f.mood === 'mixed' },
     { t: 'Not {surname}\'s best game, but the result is what matters', when: (f) => f.mood === 'mixed' && f.win },
+  ],
+  // A club fan channel's post-match video: the verdict in the title.
+  podPos: [
+    { t: '{surname} is elite!', when: (f) => f.best || f.inv >= 2 },
+    { t: '{surname} was unreal', when: (f) => f.best },
+    { t: 'The {surname} show', when: (f) => f.inv >= 2 && !f.cameo },
+    { t: '{surname} off the bench!', when: (f) => f.cameo && f.involved },
+    { t: '{surname} delivers again', when: (f) => f.involved && f.stage >= 3 },
+    { t: 'What a performance from {surname}', when: (f) => !f.cameo },
+    { t: 'Three points, and {surname} made the difference', when: (f) => f.win && f.points && f.involved },
+    { t: '{surname} was class', when: (f) => !f.cameo },
+  ],
+  podMixed: [
+    'Was {surname} good enough?',
+    'Player ratings: where does {surname} rank?',
+    '{surname}: the positives and the negatives',
+    { t: 'A point is a point? Our verdict', when: (f) => f.draw },
+    { t: 'Three points, but questions remain', when: (f) => f.win },
+  ],
+  podNeg: [
+    'What happened to {surname}?',
+    { t: 'Something has to change', when: (f) => f.loss },
+    { t: 'Is {surname} struggling?', when: (f) => f.stage >= 2 },
+    'Player ratings: a tough one for {surname}',
+    { t: 'Not good enough. Honest reaction', when: (f) => f.loss || f.draw },
   ],
   rsoccerPostNeg: [
     { t: '{surname} looked lost out there', when: (f) => f.outfield },
@@ -310,6 +339,8 @@ function gameFacts(m, v, club, mood, stage) {
     best: !!m.motm || (m.rating ?? 0) >= 8,
     cs: isCleanSheet(m), conceded: m.score[1], saves: m.saves ?? 0,
     win: res === 'W', draw: res === 'D', loss: res === 'L', mood, stage,
+    // Minutes: a short run off the bench is a cameo, not "a proper performance".
+    mins: m.minutes || 0, started: !!m.started, cameo: !m.started && (m.minutes || 0) < 30,
     points: isPointsGame(m), home: !!m.home,
     topOpp: isTopOpponent(m), topClub: ['giant', 'elite'].includes(club.tier), national: !!club.national,
     month: Number(String(m.date).slice(5, 7)),
@@ -402,6 +433,8 @@ export function matchSocial(ctx) {
   const res = result(m);
   const mood = m.played ? moodOf(m) : 'mixed';
   const F = gameFacts(m, v, club, mood, stage);
+  // "Remember when this sub said she was a flop" needs a bad game to remember.
+  F.prevBad = (state.matches || []).some((x) => x.date < m.date && x.played && moodOf(x) === 'neg');
   // A line that fits this game (and, for goal reactions, this goal), rotating through the bank.
   const line = (bank, key, extra = {}) => {
     const x = pickWhere(rng, bank, used, key, (y) => fitsGame(y, { ...F, ...extra }));
@@ -652,7 +685,8 @@ export function matchSocial(ctx) {
     }
     if (['giant', 'elite', 'big'].includes(club.tier) && (stage >= 2 || m.goals.length)) {
       const pod = fanChannel(club);
-      const verdict = mood === 'pos' ? `${v.surname} is elite!` : mood === 'neg' ? `What happened to ${v.surname}?` : `Was ${v.surname} good enough?`;
+      const said = line(mood === 'pos' ? T.podPos : mood === 'neg' ? T.podNeg : T.podMixed, `pod-${mood}`);
+      const verdict = fill(said || (mood === 'pos' ? '{surname} is elite!' : mood === 'neg' ? 'What happened to {surname}?' : 'Was {surname} good enough?'), v);
       posts.push(mk({
         id: id('yt-fans'), platform: 'youtube', phase: 'after', at: 60, rel: 'ft', account: pod,
         title: `${ha.home} ${ha.hs}-${ha.as} ${ha.away} | ${verdict} | Post-match reaction`,

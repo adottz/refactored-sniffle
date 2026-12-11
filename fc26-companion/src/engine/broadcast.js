@@ -7,7 +7,7 @@ import { BANK, PERSONAL } from './voices.js';
 import { SIM, FACT, SIM_BROADCAST_NOTE, ILLUSTRATIVE_NOTE } from './labels.js';
 import { REG, person, program, canAppear, firstName, findClubByName } from './registry.js';
 import { result, compInfo, roleGroup, isTopOpponent, opponentTier, isCleanSheet, isPointsGame, baseMinute, wentToExtraTime, isEvening } from './career.js';
-import { fill, pickWhere, weekday, addDays, sentenceCase, listJoin, daysBetween, dayWords } from './util.js';
+import { fill, pickWhere, weekday, addDays, sentenceCase, listJoin, daysBetween, dayWords, todayWords } from './util.js';
 import { stageOf } from './fame.js';
 import { addClaim, unrevisited, markRevisited } from './memory.js';
 import { minuteText, typePhrase } from './phrases.js';
@@ -180,7 +180,13 @@ function pickT(ctx, voice, path) {
 // Pick a line for a voice; vars include the person addressed ({p}) and desk first names.
 // CBS's Champions League shows air in the US afternoon, and an afternoon game is "today" anywhere.
 const US_AFTERNOON = new Set(['ucl-today', 'golazo-show']);
-const local = (ctx, line) => (line && (US_AFTERNOON.has(ctx.programId) || (ctx.m && !isEvening(ctx.m))) ? dayWords(line) : line);
+// After an afternoon game every evening word goes (dayWords); on CBS after an evening game only
+// "tonight" does, since a Champions League night is still a night in Europe.
+const local = (ctx, line) => {
+  if (!line) return line;
+  if (ctx.m && !isEvening(ctx.m)) return dayWords(line);
+  return US_AFTERNOON.has(ctx.programId) ? todayWords(line) : line;
+};
 function L(ctx, voice, path, extra = {}) {
   const t = pickT(ctx, voice, path);
   return t ? local(ctx, fill(t, { ...ctx.v, ...ctx.deskNames, ...extra })) : null;
@@ -312,7 +318,8 @@ function claimReply(ctx, c) {
   const base = `${claimPolarity(c)}${c.status === 'right' ? 'Right' : 'Wrong'}`;
   // A prediction for tonight's game gets a reply about tonight when the voice has one.
   const key = c.target === 'this' && BANK[voice]?.[`${base}Tonight`] ? `${base}Tonight` : base;
-  const cx = { ...ctx, who: c.by };
+  // What the claim was about: "would not score" can come true on a night of two assists.
+  const cx = { ...ctx, who: c.by, facts: { ...(ctx.facts || {}), claimType: c.test?.type || null, claimInvolved: !!c.test?.involved } };
   if (voice === 'skeptic' && c.target !== 'this' && claimPolarity(c) === 'doubt') {
     return c.status === 'wrong' ? L(cx, 'skeptic', 'concede', { claim: c.own }) : L(cx, 'skeptic', 'doubleDown', { claim: c.own });
   }
@@ -404,7 +411,7 @@ export function ucltPre(ctx) {
     const v = ctx.v;
     const keeps = group === 'gk' ? `${v.surname} would keep a clean sheet` : `${v.club} would keep a clean sheet`;
     const PRED = {
-      goal: { yes: 'predictYes', no: 'predictNo', claim: (yes) => ['score-next', yes ? `${v.surname} would score` : `${v.opp} would keep ${v.surname} quiet`, { negate: !yes }] },
+      goal: { yes: 'predictYes', no: 'predictNo', claim: (yes) => ['score-next', yes ? `${v.surname} would score` : `${v.surname} would not score`, { negate: !yes }] },
       involved: { yes: 'predictInvolvedYes', no: 'predictInvolvedNo', claim: (yes) => ['score-next', yes ? `${v.surname} would score or set one up` : `${v.opp} would keep ${v.surname} quiet`, { negate: !yes, involved: true }] },
       clean: { yes: 'predictCleanYes', no: 'predictCleanNo', claim: (yes) => ['clean-sheet', yes ? keeps : `${v.opp} would score`, { negate: !yes }] },
     }[mode];
@@ -833,9 +840,11 @@ export function espnFc(ctx) {
 export function chiringuito(ctx) {
   const { m, eco, stage, club, ci } = ctx;
   if (eco.league.id !== 'laliga' || ci.isIntl || !m.played) return null;
-  if (!(club.tier === 'giant' && stage >= 2) && stage < 3) return null;
   const q = quality(m);
   if (q === 'neutral' || q === 'absent') return null;
+  // A promising player at one of the giants makes the table on a big night or a bad one; from the
+  // breakout stage on, on any night with something to argue about.
+  if (stage < 3 && !(club.tier === 'giant' && stage >= 2 && (q === 'big' || q === 'poor' || m.motm))) return null;
   if (!canAppear('josep-pedrerol', 'broadcast')) return null;
   // The show runs Sunday to Thursday, late: a Friday or Saturday game waits for Sunday.
   const wd = weekday(m.date);

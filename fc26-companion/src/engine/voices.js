@@ -451,6 +451,14 @@ export const BANK = {
       'I said it with respect, and tonight showed why. {He} will learn from it.',
       'It was not a criticism. It was a reading of the game, and it was right.',
     ],
+    // A doubt about tonight that came true, when the player still had a good game.
+    doubtRightTonight: [
+      { t: 'I said it with respect, and tonight showed why. {He} will learn from it.', when: (f) => !f.good },
+      { t: 'It was not a criticism. It was a reading of the game, and it was right.', when: (f) => !f.good },
+      { t: 'No goal, as I thought. But the rest of {his} game was excellent, and that matters more.', when: (f) => f.good && !f.scored && f.claimType === 'score-next' },
+      { t: 'Right on that one, but {he} played well. I will not pretend otherwise.', when: (f) => f.good },
+      'A reading of the game, nothing more.',
+    ],
     doubtWrong: [
       'I was wrong. Good. I like being wrong about young players in that direction.',
       'I was wrong, and happily so. {He} answered it on the pitch.',
@@ -614,9 +622,23 @@ export const BANK = {
       'There you go. I gave {him} the benefit of the doubt and look what happened.',
       'That is what I get for being generous.',
     ],
+    praiseWrongTonight: [
+      { t: 'There you go. I gave {him} the benefit of the doubt and look what happened.', when: (f) => !f.good },
+      { t: 'That is what I get for being generous.', when: (f) => !f.good },
+      { t: 'No goal, so I was wrong. {He} still had a very good game.', when: (f) => f.good && !f.scored },
+      'Wrong on that one. Fair enough.',
+    ],
     doubtRight: [
       'Told you.',
       'I said it, and I take no pleasure in it. Well, a bit.',
+    ],
+    doubtRightTonight: [
+      { t: 'Told you.', when: (f) => !f.good },
+      { t: 'I said it, and I take no pleasure in it. Well, a bit.', when: (f) => !f.good },
+      { t: 'I said {he} would not score, and {he} did not. I will give {him} the assists, though.', when: (f) => f.good && f.assisted && !f.scored && f.claimType === 'score-next' && !f.claimInvolved },
+      { t: 'Right about the goal. Wrong about the game: {he} was very good.', when: (f) => f.good && !f.scored && f.claimType === 'score-next' },
+      { t: '{opp} scored, as I said. Not much {he} could do about it, though.', when: (f) => f.good && f.claimType === 'clean-sheet' },
+      'I got that one right. It happens.',
     ],
     doubtWrong: [
       { t: 'Good performance. No arguments from me tonight.', when: (f) => !f.loss && !f.modest },
@@ -743,6 +765,12 @@ export const BANK = {
     doubtRight: [
       'I hate being right about that one.',
       'Sometimes I wish I was wrong. That was one of those times.',
+    ],
+    doubtRightTonight: [
+      { t: 'I hate being right about that one.', when: (f) => !f.good },
+      { t: 'Sometimes I wish I was wrong. That was one of those times.', when: (f) => !f.good },
+      { t: 'Right, but who cares? {He} was brilliant anyway.', when: (f) => f.good },
+      'I will take being right, I suppose.',
     ],
     doubtWrong: [
       'Best thing about being wrong: {he} proved me wrong. Love it.',
