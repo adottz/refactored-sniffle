@@ -84,9 +84,21 @@ export const BANK = {
       { t: '{p}, you have been talking about this player for weeks. Is this the night you were waiting for?', when: (f) => f.toWeeks && f.big },
       { t: '{p}, you are the one who always backs {him}. Still backing {him}?', when: (f) => f.toBefore && f.poor },
     ],
+    // After the player's interview: the desk reacts to how it sounded.
+    ivBold: [
+      { t: '{p}, that sounded like it was aimed at somebody on this desk.', when: (f) => f.toDoubted },
+      '{p}, a confident answer. What did you make of it?',
+      { t: '{p}, no shortage of belief there.', when: (f) => f.good },
+    ],
+    ivCalm: [
+      { t: 'Very measured.', when: (f) => !f.loss },
+      { t: 'Honest words, after a hard result.', when: (f) => f.loss },
+      'Calm and clear. No fuss.',
+    ],
     askSkeptic: [
-      { t: '{p}, you have been the one holding back. Still holding back?', when: (f) => f.toDoubted && f.good },
-      { t: '{p}, somebody has to be the voice of caution. Is it you again?', when: (f) => f.toBefore && f.good },
+      { t: '{p}, you have been the one holding back. Still holding back?', when: (f) => f.toDoubted && f.good && !f.loss },
+      { t: '{p}, somebody has to be the voice of caution. Is it you again?', when: (f) => f.toBefore && f.good && !f.loss },
+      { t: '{p}, a good performance in a defeat. How do you see it?', when: (f) => f.good && f.loss },
       '{p}, what did you see that the rest of us might be missing?',
       { t: '{p}, a difficult one for {him}. What did you see?', when: (f) => f.poor },
     ],
@@ -326,6 +338,11 @@ export const BANK = {
         'It was not {his} night. A couple of decisions coming off the line were not right, and at this level you get punished.',
       ],
     },
+    ivCalm: [
+      { t: 'That is the right attitude. The talking is done on the pitch.', when: (f) => !f.loss },
+      { t: 'You can hear how much it hurts. That is a good sign: {he} cares.', when: (f) => f.loss },
+      'No drama, just football. I like that.',
+    ],
     comparisonCaution: [
       'I do not like comparisons. Let {him} be {surname}. The day you compare {aAge} to a legend, you put weight on {his} shoulders that {he} did not ask for.',
       'Everybody will reach for a name from the past. Do not. Let {him} build {his} own name.',
@@ -443,6 +460,16 @@ export const BANK = {
 
   skeptic: {
     // After a good game: the voice of caution.
+    ivBold: [
+      { t: 'Good. I like a player with a bit of edge. Now do it again.', when: (f) => f.win && (f.scored || f.big) },
+      { t: 'Confidence is great. Results are better.', when: (f) => !f.win },
+      { t: 'Fair enough. Play like that and you can say what you like.', when: (f) => f.good && f.win },
+      { t: 'Bold. I hope the football keeps up with the words.', when: (f) => !f.good },
+    ],
+    ivCalm: [
+      { t: 'Good answer. No excuses, no noise.', when: (f) => !f.loss },
+      { t: 'The right answer. Now the reaction has to come on the pitch.', when: (f) => f.loss },
+    ],
     doubt: [
       { t: 'I am not getting carried away. One night. I want to see {him} do it against a side that defends properly.', when: (f) => (f.att || f.mid) && !f.top },
       { t: 'Great finish, great night. But I want to see the work without the ball too, because at this level that is what gets found out.', when: (f) => f.scored && f.outfield },
@@ -602,6 +629,10 @@ export const BANK = {
       { t: 'That is a goalkeeper who wants the big moments. Some of those saves were outstanding.', when: (f) => f.gk && f.saves >= 3 },
       { t: 'Nobody got past {him}. When a defender plays like that, the whole team grows.', when: (f) => f.def && f.cs },
       'That is why I get so excited about {him}. You saw it. Everybody saw it.',
+    ],
+    ivBold: [
+      'I love it. Let {him} talk.',
+      'That is what you want: a player who believes in {himself}.',
     ],
     // A quiet game: the enthusiast is not worried.
     quiet: [
@@ -831,7 +862,8 @@ export const BANK = {
   // own playing career.
   analyst: {
     good: [
-      { t: 'Tactically, {club} are getting {him} the ball in the areas {he} likes, and {he} {is} doing the rest.', when: (f) => f.att || f.mid },
+      { t: 'Tactically, {club} are getting {him} the ball in the areas {he} likes, and {he} {is} doing the rest.', when: (f) => (f.att || f.mid) && !f.loss },
+      { t: 'No consolation in the result, but {club} found {him} in the right areas all game, and {he} did {his} part.', when: (f) => (f.att || f.mid) && f.loss },
       { t: 'Look at the shape when {club} win it back: {surname} is the first option every time. The whole team plays through {him} now.', when: (f) => f.mid || (f.att && f.involved) },
       { t: 'What strikes me is how {club} have built around {him}. That is a big statement about how they rate {him}.', when: (f) => f.outfield && f.regular },
       { t: 'Look at how high {club} can hold the line with {him} in there. {He} reads it early, and the whole back four steps up with {him}.', when: (f) => f.def },

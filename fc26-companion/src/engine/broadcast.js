@@ -566,12 +566,12 @@ export function ucltPost(ctx) {
     if (cbs && cbs.mainTone && desk.skeptic) {
       const react2 = [];
       if (cbs.mainTone === 'fiery' || cbs.mainTone === 'confident') {
-        react2.push(say(desk.host, `${firstName(desk.skeptic)}, that sounded like it was aimed at somebody on this desk.`));
-        react2.push(say(desk.skeptic, result(m) === 'W' && (m.goals.length || q === 'big') ? 'Good. I like a player with a bit of edge. Now do it again.' : 'Confidence is great. Results are better.'));
-        if (desk.enthusiast) react2.push(say(desk.enthusiast, `I love it. Let ${ctx.v.him} talk.`));
+        react2.push(S(c, desk.host, 'host', 'ivBold', { p: firstName(desk.skeptic) }, desk.skeptic));
+        react2.push(S(c, desk.skeptic, 'skeptic', 'ivBold'));
+        react2.push(S(c, desk.enthusiast, 'enthusiast', 'ivBold'));
       } else if (cbs.mainTone === 'humble' || cbs.mainTone === 'honest' || cbs.mainTone === 'team') {
-        react2.push(say(desk.host, 'Very measured.'));
-        react2.push(say(desk.technician || desk.skeptic, 'That is the right attitude. The talking is done on the pitch.'));
+        react2.push(S(c, desk.host, 'host', 'ivCalm'));
+        react2.push(desk.technician ? S(c, desk.technician, 'technician', 'ivCalm') : S(c, desk.skeptic, 'skeptic', 'ivCalm'));
       }
       if (react2.length) segs.push(seg('Reaction to the interview', 'reaction', react2));
     }
@@ -764,7 +764,8 @@ export function mnf(ctx) {
   if (eco.league.id !== 'pl' || m.comp !== 'league' || !m.played) return null;
   const wd = weekday(m.date);
   const q = quality(m);
-  const live = wd === 1;
+  // Live on a Monday evening; a bank-holiday Monday afternoon game is not Monday Night Football.
+  const live = wd === 1 && isEvening(m);
   const weekend = wd === 5 || wd === 6 || wd === 0;
   if (!live && !(weekend && stage >= 3 && (q === 'big' || q === 'poor'))) return null;
   const host = canAppear('dave-jones', 'broadcast') ? 'dave-jones' : null;

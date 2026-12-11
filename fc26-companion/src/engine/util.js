@@ -89,7 +89,7 @@ const THEY_IRREGULAR = { is: 'are', was: 'were', has: 'have', does: 'do', "doesn
 const THEY_VERBS = new Set(['plays', 'wants', 'waits', 'looks', 'knows', 'needs', 'gets', 'makes', 'takes', 'keeps', 'comes', 'scores',
   'decides', 'receives', 'arrives', 'reads', 'slows', 'picks', 'deserves', 'loves', 'likes', 'seems', 'starts', 'finishes', 'sees',
   'drifts', 'hides', 'moves', 'thinks', 'works', 'joins', 'leaves', 'signs', 'plays', 'turns', 'responds', 'handles', 'copes', 'belongs',
-  'stays', 'ends', 'says', 'tells', 'feels', 'gives', 'runs', 'shoots', 'passes', 'misses', 'enjoys', 'answers', 'learns', 'grows', 'becomes']);
+  'stays', 'ends', 'cares', 'says', 'tells', 'feels', 'gives', 'runs', 'shoots', 'passes', 'misses', 'enjoys', 'answers', 'learns', 'grows', 'becomes']);
 export function theyAgree(text) {
   // Questions put the verb first: "What is they doing?" -> "What are they doing?"
   const inverted = text.replace(/\b(is|was|has|does|isn't|wasn't|hasn't|doesn't|Is|Was|Has|Does) they\b/g, (m, w) => {

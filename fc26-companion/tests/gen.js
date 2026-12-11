@@ -129,8 +129,16 @@ function tidyMatch(r, i, date, state, out, season) {
     motm: played && (rating ?? 0) >= 8 && r.chance(0.6),
     moments: played && r.chance(0.15) ? [r.pick(MOMENTS)] : [],
     // Usual kick-off times: European nights in the evening, league games through the day.
-    kickoff: r.chance(0.5) ? r.pick(['ucl', 'uel', 'uecl'].includes(comp) ? ['18:45', '21:00'] : intl ? ['18:00', '20:45'] : ['14:00', '15:00', '16:15', '18:30', '21:00']) : '',
+    kickoff: r.chance(0.5) ? r.pick(['ucl', 'uel', 'uecl'].includes(comp) ? ['18:45', '21:00'] : intl ? ['18:00', '20:45'] : kickoffsOn(date)) : '',
   };
+}
+// League kick-offs by day: Friday and Monday evenings, weekend afternoons, midweek evenings.
+function kickoffsOn(date) {
+  const wd = new Date(`${date}T12:00:00Z`).getUTCDay();
+  if (wd === 1 || wd === 5) return ['20:00'];
+  if (wd === 6) return ['12:30', '15:00', '17:30'];
+  if (wd === 0) return ['14:00', '16:30'];
+  return ['19:30', '20:00'];
 }
 // Known clubs carry their own level; others get one now and then.
 const findLevel = (r, opponent) => (REG.clubs.size && [...REG.clubs.values()].some((c) => c.short === opponent || c.name === opponent) ? null : r.chance(0.6) ? r.pick(OPP_LEVELS).id : null);
