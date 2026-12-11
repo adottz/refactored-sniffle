@@ -58,6 +58,13 @@ for (let i = 0; i < COUNT; i++) {
       const evening = isEvening(b.match);
       for (const { path, text } of strings({ episodes: b.episodes, articles: b.articles, social: b.social, interviews: b.interviews, timeline: b.timeline }, b.id)) {
         if (!evening) assert.ok(!/(?<!back )\btonight\b/i.test(text), `"tonight" after an afternoon game, ${path}: ${text}`);
+        // Nor "Not his night", "A tough night. What went wrong?" or "Noche gris": the shown lines
+        // (not schedule notes such as "Match of the Day on Saturday night", or "late-night" shows).
+        const shown = /\.(text|textEn|title|headline|headlineEn|translation|a|q)$|\.(body|quotes)\[\d+\]$/.test(path);
+        if (!evening && shown) {
+          const t = text.replace(/late-night/gi, '');
+          assert.ok(!/\bnights?\b|\bnoche\b|\bAbend\b|\bsoirée\b|\bserata\b/i.test(t.replace(/Monday Night Football/g, '')), `evening wording after an afternoon game, ${path}: ${text}`);
+        }
       }
       // The studio is in the US afternoon; the pitch-side interview is at the stadium, at night.
       for (const ep of b.episodes.filter((x) => ['ucl-today', 'golazo-show'].includes(x.program))) {

@@ -104,9 +104,43 @@ export function theyAgree(text) {
 }
 
 // After an afternoon game the same line says "today": "is on another level today". Watching the
-// game back "tonight" is still later that evening.
+// game back "tonight" is still later that evening. The evening phrases of posts, interview
+// questions and headlines read as daytime too, in each language they are written in ("Noche
+// gris" / "A grey night" becomes "Tarde gris" / "A grey afternoon"). Day words also suit an
+// evening game, so a game with no kick-off time logged can take them. Program names (Monday
+// Night Football), "late-night" and "nightmare" are left alone.
+const DAY_SWAPS = [
+  [/\b([Nn])ot (his|her|their|your|my) night\b/g, '$1ot $2 day'],
+  [/\b([Ww])hat a night\b/g, '$1hat a day'],
+  [/\b([Bb])ig night\b/g, '$1ig day'],
+  [/\ball night\b/g, 'all game'],
+  [/\b([Gg])rey night\b/g, '$1rey afternoon'],
+  [/\b([Hh])istoric night\b/g, '$1istoric afternoon'],
+  [/\b([Tt]ough|[Qq]uiet|[Qq]uieter|[Ll]ong|[Oo]ff|[Bb]lack|[Bb]itter|[Dd]ifficult) night\b/g, '$1 day'],
+  [/\b([Aa]) night like (this|that)\b/g, '$1 day like $2'],
+  [/\bnights like this\b/g, 'days like this'],
+  [/\bof the night\b/g, 'of the day'],
+  [/\bone of those nights\b/g, 'one of those days'],
+  [/\bbe your night\b/g, 'be your day'],
+  [/\b([Aa]) night to forget\b/g, '$1 day to forget'],
+  [/\bthe kind of night that\b/g, 'the kind of game that'],
+  [/'s night against\b/g, "'s game against"],
+  [/\bquite a night\b/g, 'quite a day'],
+  [/\b([Dd])ifficult evening\b/g, '$1ifficult day'],
+  [/\bNoche (gris|histórica)/g, 'Tarde $1'],
+  [/\buna noche así/g, 'una tarde así'],
+  [/\b([Qq])ué noche\b/g, '$1ué tarde'],
+  [/\bGebrauchter Abend\b/g, 'Gebrauchter Tag'],
+  // BILD prints its front page in capitals.
+  [/\bGEBRAUCHTER ABEND\b/g, 'GEBRAUCHTER TAG'],
+  [/\bSoirée compliquée/g, 'Journée compliquée'],
+  [/\bSerata (no|da dimenticare)\b/g, 'Giornata $1'],
+];
+const EVENING_WORD = /night|noche|abend|soirée|serata|evening/i;
 export function dayWords(text) {
-  return text.replace(/(?<!\bback )\bTonight\b/g, 'Today').replace(/(?<!\bback )\btonight\b/g, 'today');
+  let t = text.replace(/(?<!\bback )\bTonight\b/g, 'Today').replace(/(?<!\bback )\btonight\b/g, 'today');
+  if (EVENING_WORD.test(t)) for (const [re, to] of DAY_SWAPS) t = t.replace(re, to);
+  return t;
 }
 
 // "a 7.4 rating" but "an 8.4 rating"; "an 18-year-old".

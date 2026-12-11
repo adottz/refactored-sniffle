@@ -267,7 +267,7 @@ export function buildWorld(rawState) {
   };
 }
 
-const TEXT_KEYS = new Set(['text', 'title', 'headline', 'headlineEn', 'translation', 'a', 'q']);
+const TEXT_KEYS = new Set(['text', 'textEn', 'title', 'headline', 'headlineEn', 'translation', 'a', 'q']);
 // Apply a wording fix to every generated line of a bundle.
 function textPass(x, fix) {
   if (Array.isArray(x)) x.forEach((y) => textPass(y, fix));

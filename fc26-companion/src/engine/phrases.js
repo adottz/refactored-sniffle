@@ -120,6 +120,14 @@ export function resultPhraseOf(m) {
   return a > b ? `won ${a}-${b}` : a < b ? `lost ${b}-${a}` : `drew ${a}-${b}`;
 }
 
+// The same, ready to put before the opponent's name: "won 2-1 against", "drew 1-1 with",
+// "lost 3-1 to", "won 4-3 on penalties after a 1-1 draw with".
+export function resultVsOf(m) {
+  const [a, b] = m.score;
+  if (m.pens && a === b) return `${resultPhraseOf(m)} with`;
+  return a > b ? `${resultPhraseOf(m)} against` : a < b ? `${resultPhraseOf(m)} to` : `${resultPhraseOf(m)} with`;
+}
+
 // The match the way a scoreboard shows it: home side first, and the shoot-out in the same order.
 export function homeAway(m, clubShort) {
   const pens = m.pens ? (m.home ? [m.pens[0], m.pens[1]] : [m.pens[1], m.pens[0]]) : null;
@@ -232,6 +240,7 @@ export function matchVars(state, m, x) {
     score: scoreText(m),
     fixture: fixtureText(m, club.short),
     resultPhrase: resultPhraseOf(m),
+    resultVs: resultVsOf(m),
     pens: pensText(m),
     resultWord: res === 'W' ? 'won' : res === 'D' ? 'drew' : 'lost',
     goals: m.goals.length,

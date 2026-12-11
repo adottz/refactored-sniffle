@@ -6,7 +6,7 @@
 import { BANK, PERSONAL } from './voices.js';
 import { SIM, FACT, SIM_BROADCAST_NOTE, ILLUSTRATIVE_NOTE } from './labels.js';
 import { REG, person, program, canAppear, firstName, findClubByName } from './registry.js';
-import { result, compInfo, roleGroup, isTopOpponent, isCleanSheet, isPointsGame, baseMinute, wentToExtraTime, isEvening } from './career.js';
+import { result, compInfo, roleGroup, isTopOpponent, opponentTier, isCleanSheet, isPointsGame, baseMinute, wentToExtraTime, isEvening } from './career.js';
 import { fill, pickWhere, weekday, addDays, sentenceCase, listJoin, daysBetween, dayWords } from './util.js';
 import { stageOf } from './fame.js';
 import { addClaim, unrevisited, markRevisited } from './memory.js';
@@ -48,7 +48,9 @@ function beforeFacts(m, ctx) {
     group, att: group === 'att', mid: group === 'mid', def: group === 'def', gk: group === 'gk', outfield: group !== 'gk',
     // A final is played at a neutral ground.
     top: isTopOpponent(m), league: m.comp === 'league', points: isPointsGame(m), home: !!m.home && !ci.final,
-    knockout: !!ci.knockout, final: !!ci.final, semi: !!ci.semi, month: Number(String(m.date).slice(5, 7)),
+    // A strong side (Atlético, Napoli...) is no "team that does not defend", even when not one of the giants.
+    strong: ['giant', 'elite', 'big'].includes(opponentTier(m)),
+    knockout: !!ci.knockout, final: !!ci.final, semi: !!ci.semi, month: Number(String(m.date).slice(5, 7)), intl: !!ci.isIntl,
     // Several games the same night: a European league phase and the early knockout rounds.
     manyGames: ci.isEuro && ['League phase', 'Knockout play-offs', 'Round of 16', ''].includes(m.stage || ''),
     scoredBefore: goalsBefore > 0, assistedBefore: assistsBefore > 0, involvedBefore: goalsBefore + assistsBefore > 0,
@@ -82,6 +84,8 @@ function matchFacts(m, ctx) {
       res, win: res === 'W', draw: res === 'D', loss: res === 'L', shootout: !!m.pens,
       cs: isCleanSheet(m), conceded: m.score[1], saves: m.saves || 0, motm: !!m.motm, mins: m.minutes || 0, started: !!m.started,
       q, good: ['big', 'good', 'lossGood'].includes(q), big: q === 'big', poor: q === 'poor',
+      // A goal or an assist on an otherwise ordinary night (a low match rating): praise stays measured.
+      modest: ['good', 'lossGood'].includes(q) && m.rating != null && m.rating < 6.8,
       secondHalf: [...m.goals, ...m.assists].some((x) => x.min != null && baseMinute(x) > 45),
     });
   }
@@ -222,10 +226,14 @@ function quality(m) {
   const r = m.rating ?? (g ? 7.6 : 6.6);
   const group = roleGroup(m.position);
   const gkStar = group === 'gk' && (m.saves || 0) >= 5 && res !== 'L';
+  // A clean sheet is the back line's work: it makes a keeper's, a defender's or a holding
+  // midfielder's game, unless the rating says otherwise.
+  const backLine = group === 'def' || group === 'gk' || m.position === 'CDM';
+  const cs = isCleanSheet(m) && backLine;
   if (res === 'L' && (g || a || r >= 7.6)) return 'lossGood';
   if (g >= 2 || (g && a) || r >= 8.5 || gkStar) return 'big';
-  if (g || a || r >= 7.4 || (isCleanSheet(m) && group !== 'att')) return 'good';
-  if (r < 6.3) return 'poor';
+  if (g || a || r >= 7.4 || (cs && r >= 6.5)) return 'good';
+  if (r < 6.3 && !cs) return 'poor';
   return 'neutral';
 }
 
@@ -483,7 +491,7 @@ export function ucltPost(ctx) {
           react.push(S(c, desk.enthusiast, 'enthusiast', 'banter'));
           react.push(S(c, desk.skeptic, 'skeptic', 'banterReply'));
         }
-      } else react.push(S(c, desk.skeptic, 'skeptic', 'praisePlain'));
+      } else react.push(S(c, desk.skeptic, 'skeptic', 'lossGood'));
     }
   } else if (q === 'poor') {
     if (desk.skeptic) {
@@ -507,11 +515,11 @@ export function ucltPost(ctx) {
       if (m.goals.length >= 3) tech.push(S(c, te, 'technician', 'att.hatTrick'));
       for (const g of m.goals.slice(0, m.goals.length >= 3 ? 1 : 2)) tech.push(S(c, te, 'technician', `att.${g.type}`) || S(c, te, 'technician', 'att.other'));
       if (m.assists.length) tech.push(S(c, te, 'technician', 'att.assist'));
-      if (!m.goals.length && !m.assists.length) tech.push(S(c, te, 'technician', q === 'poor' ? 'att.poor' : 'att.noGoalGood'));
+      if (!m.goals.length && !m.assists.length) tech.push(S(c, te, 'technician', q === 'poor' ? 'att.poor' : q === 'neutral' ? 'att.neutral' : 'att.noGoalGood'));
     } else {
-      tech.push(S(c, te, 'technician', `${group}.${q === 'poor' ? 'poor' : 'good'}`));
+      tech.push(S(c, te, 'technician', `${group}.${q === 'poor' ? 'poor' : q === 'neutral' ? 'neutral' : 'good'}`));
     }
-    if (group === 'def' && q !== 'poor') tech.push(S(c, desk.skeptic, 'skeptic', 'defLens.good'));
+    if (group === 'def' && q !== 'poor' && q !== 'neutral') tech.push(S(c, desk.skeptic, 'skeptic', 'defLens.good'));
   }
   segs.push(seg(m.goals.length ? 'The goals' : 'The performance', 'analysis', tech, { graphics: highlightGraphic(m, c) }));
 
@@ -809,7 +817,7 @@ export function espnFc(ctx) {
   const third = roleGroup(m.position) === 'gk' && canAppear('shaka-hislop', 'broadcast') ? 'shaka-hislop' : c.rng.pick(['steve-nicol', 'gab-marcotti'].filter((p) => canAppear(p, 'broadcast')));
   const lines = [say(host, q === 'poor' ? `${ctx.v.surname} had a game to forget against ${ctx.v.opp}: ${ctx.v.statLine}. Is this a blip?` : `Let us talk about ${ctx.v.surname}: ${ctx.v.perfLine} against ${ctx.v.opp}.`)];
   lines.push(S(c, en, 'enthusiast', q === 'poor' ? 'defend' : 'good'));
-  lines.push(S(c, sk, 'skeptic', q === 'poor' ? 'poor' : isTopOpponent(m) ? 'grudging' : q === 'neutral' ? 'neutral' : 'doubt'));
+  lines.push(S(c, sk, 'skeptic', q === 'poor' ? 'poor' : q === 'lossGood' ? 'lossGood' : isTopOpponent(m) ? 'grudging' : q === 'neutral' ? 'neutral' : 'doubt'));
   if (third) {
     const voice = person(third).sim.voice;
     if (voice === 'keeper') lines.push(S(c, third, 'keeper', q === 'poor' ? 'gkPoor' : 'gkGood'));

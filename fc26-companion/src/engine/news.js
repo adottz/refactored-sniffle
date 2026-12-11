@@ -18,7 +18,7 @@ const HL = {
     winner: [['{surname} decide', '{surname} settles it'], ['Gol de {surname} y tres puntos', 'A {surname} goal and three points']],
     goal: [['Gol de {surname}', '{surname} scores'], ['{surname} ve puerta', '{surname} finds the net']],
     assist: [['Asistencia de {surname}', '{surname} assist'], ['{surname} pone el pase', '{surname} provides the pass']],
-    motm: [['{surname}, la figura', '{surname}, the star of the night'], ['{surname} brilla', '{surname} shines']],
+    motm: [['{surname}, la figura', '{surname}, the star of the match'], ['{surname} brilla', '{surname} shines']],
     poor: [['Noche gris de {surname}', 'A grey night for {surname}'], ['Partido para olvidar de {surname}', 'A game to forget for {surname}']],
     lossScored: [['El gol de {surname} no basta', '{surname}\'s goal is not enough']],
     red: [['Roja a {surname}', 'Red card for {surname}']],
@@ -210,13 +210,19 @@ function quotePool(interviews) {
   }
   return pool;
 }
-function quoteText(entry, v) {
+// The n-th quote of the day: attributions vary so two papers do not read alike. A broadcaster
+// with no verified name is described, not named.
+function quoteText(entry, v, n = 0) {
   if (!entry) return null;
   if (entry.walked) return `${v.surname} walked through the mixed zone without stopping.`;
-  const where = entry.iv.kind === 'mixed' ? 'reporters afterwards' : entry.iv.outletName;
+  const name = entry.iv.outletName || '';
+  const named = name && !/^the (live )?broadcaster$/i.test(name);
+  const where = entry.iv.kind === 'mixed'
+    ? ['told reporters afterwards', 'said in the mixed zone', 'said afterwards'][n % 3]
+    : named ? `told ${name}` : ['told the broadcaster after the final whistle', `said in ${v.his} post-match television interview`][n % 2];
   // House style: a closing full stop inside the quote becomes a comma before the attribution.
   const q = entry.q.replace(/\.$/, ',');
-  return `“${q}” ${v.surname} told ${where}.`;
+  return `“${q}” ${v.surname} ${where}.`;
 }
 
 function goalsParagraph(m, v) {
@@ -269,10 +275,10 @@ function storyParagraph(stories, v) {
 function reportBody(m, v, stories, quote) {
   const res = result(m);
   const lede = m.goals.length || m.assists.length || m.motm
-    ? `${v.name} ${m.goals.length ? 'scored ' + v.goalsWord : 'produced ' + v.perfLine} as ${v.club} ${v.resultPhrase} against ${v.opp} in ${v.comp}.`
+    ? `${v.name} ${m.goals.length ? 'scored ' + v.goalsWord : 'produced ' + v.perfLine} as ${v.club} ${v.resultVs} ${v.opp} in ${v.comp}.`
     : res === 'L'
-      ? `${v.club} ${v.resultPhrase} against ${v.opp} in ${v.comp}; ${v.surname} played ${v.minutes} minutes.`
-      : `${v.club} ${v.resultPhrase} against ${v.opp} in ${v.comp}, with ${v.surname} playing ${v.minutes} minutes.`;
+      ? `${v.club} ${v.resultVs} ${v.opp} in ${v.comp}; ${v.surname} played ${v.minutes} minutes.`
+      : `${v.club} ${v.resultVs} ${v.opp} in ${v.comp}, with ${v.surname} playing ${v.minutes} minutes.`;
   return [lede, goalsParagraph(m, v), storyParagraph(stories, v), quote].filter(Boolean);
 }
 
@@ -339,7 +345,11 @@ export function matchArticles(ctx) {
   // Each paper quotes the next thing the player said, so two papers rarely run the same line.
   const pool = quotePool(interviews);
   let qi = 0;
-  const nextQuote = () => (pool.length ? quoteText(pool[qi++ % pool.length], v) : null);
+  const nextQuote = () => {
+    if (!pool.length) return null;
+    const i = qi++;
+    return quoteText(pool[i % pool.length], v, i);
+  };
   const has = (o) => eco.outlets.includes(o);
   const regClub = REG.clubs.get(club.id);
   // A debut headline only makes sense for a player who starts the career young.
@@ -538,10 +548,10 @@ function factsStandfirst(m, v, intl) {
 
 function frontStandfirst(m, v) {
   const res = result(m);
-  if (m.goals.length) return `${v.name} scored ${v.goalsWord} as ${v.club} ${v.resultPhrase} against ${v.opp}.`;
-  if (m.assists.length) return `${v.name} set up ${m.assists.length === 1 ? 'a goal' : `${m.assists.length} goals`} as ${v.club} ${v.resultPhrase} against ${v.opp}.`;
-  if (res === 'L') return `${v.Club} ${v.resultPhrase} against ${v.opp}; ${v.surname} could not change it.`;
-  return `${v.Club} ${v.resultPhrase} against ${v.opp}; ${v.surname} played ${v.minutes} minutes.`;
+  if (m.goals.length) return `${v.name} scored ${v.goalsWord} as ${v.club} ${v.resultVs} ${v.opp}.`;
+  if (m.assists.length) return `${v.name} set up ${m.assists.length === 1 ? 'a goal' : `${m.assists.length} goals`} as ${v.club} ${v.resultVs} ${v.opp}.`;
+  if (res === 'L') return `${v.Club} ${v.resultVs} ${v.opp}; ${v.surname} could not change it.`;
+  return `${v.Club} ${v.resultVs} ${v.opp}; ${v.surname} played ${v.minutes} minutes.`;
 }
 
 function analysisBody(m, v, stories, ctx) {
