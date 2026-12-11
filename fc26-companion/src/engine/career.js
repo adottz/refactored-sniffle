@@ -447,6 +447,9 @@ export function computeStats(matches) {
     motm: played.filter((m) => m.motm).length,
     hatTricks: played.filter((m) => m.goals.length >= 3).length,
     cleanSheets: played.filter(isCleanSheet).length,
+    // Games the team kept a clean sheet in but the player was on for under an hour: they do not
+    // count, so "no clean sheets" would read wrong right after one of them.
+    shortCleanSheets: played.filter((m) => m.score[1] === 0 && m.minutes < 60).length,
     saves: played.reduce((t, m) => t + (m.saves || 0), 0),
     yellows: played.reduce((t, m) => t + m.yellow, 0),
     reds: played.filter((m) => m.red).length,

@@ -1010,7 +1010,7 @@ export const BANK = {
       { t: 'You want to talk about one bad game? Fine. Then we talk about the good ones too.', when: (f) => f.involvedBefore || f.goodRun },
     ],
     rivalPos: [
-      { t: 'One game. Let us see {him} do it in {bigGame}.', when: (f) => !f.rivalOpp },
+      { t: 'One game. Let us see {him} do it in {bigGame}.', when: (f) => !f.rivalOpp && !f.provenTop },
       'Good, fine. But you are already talking about {him} like a legend. Calm down.',
       { t: 'Against {opp}? Please.', when: (f) => !f.top && !f.rivalOpp && f.win },
       { t: 'Every time {he} scores, this table acts like it has never seen a goal.', when: (f) => f.scored },

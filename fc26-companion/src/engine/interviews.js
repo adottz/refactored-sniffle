@@ -185,6 +185,19 @@ const Q = {
       ['confident', 'I want to put my country on the map in this sport.'],
     ]],
   ],
+  // A short run off the bench with no goal or assist.
+  cameo: [
+    ['You came on late. What did you want to bring to the game?', [
+      ['team', 'Energy and pressing. The coach wanted fresh legs, and I tried to give that.'],
+      ['honest', 'I wanted to make an impact and I did not manage it. I will keep pushing for minutes.'],
+      ['deflect', 'Whatever the coach asks for. I am ready whenever I am needed.'],
+    ]],
+    ['How hard is it to come into a game with so little time left?', [
+      ['honest', 'It is hard, you have to be switched on from the first touch. But it is part of the job.'],
+      ['humble', 'Every minute is a chance. I just want to help whenever the coach calls on me.'],
+      ['confident', 'I want to play more, and I think I showed in those minutes that I can.'],
+    ]],
+  ],
   quiet: [
     ['It was a quieter night for you. How do you assess your own game?', [
       ['honest', 'Not my best. I know it, and I will work to change it.'],
@@ -339,7 +352,10 @@ export function matchInterviews(ctx) {
   const has = (t) => stories.some((s) => s.type === t);
   const goodNight = g >= 2 || (g >= 1 && m.assists.length >= 1) || (m.rating ?? 0) >= 8.3 || m.motm;
 
+  // A short run off the bench with nothing to show for it: the questions are about the minutes.
+  const cameo = !m.started && (m.minutes || 0) < 30 && !g && !m.assists.length;
   const contextKeys = () => {
+    if (cameo) return res === 'L' ? ['cameo', 'loss'] : ['cameo'];
     if (res === 'L') return g ? ['lossScored', 'loss'] : ['loss'];
     if (goodNight) return ['bigWin'];
     if (res === 'D') return ['draw'];
@@ -378,7 +394,7 @@ export function matchInterviews(ctx) {
       take(k, 1);
     }
     if (qs.length < 2 && keys[0] === 'bigWin') take('bigWin', 2 - qs.length);
-    if (qs.length < 2 && res === 'W' && keys[0] !== 'bigWin') take('win', 1);
+    if (qs.length < 2 && res === 'W' && keys[0] !== 'bigWin' && keys[0] !== 'cameo') take('win', 1);
     if (!qs.length) take(keys[0], 1);
     if (!qs.length) take('press', 1);
     return finalize(state, { id, matchId: m.id, kind, questions: [...pre, ...qs.slice(0, max)], ...base });

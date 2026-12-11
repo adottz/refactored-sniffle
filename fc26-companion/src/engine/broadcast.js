@@ -232,6 +232,8 @@ function quality(m) {
   const r = m.rating ?? (g ? 7.6 : 6.6);
   const group = roleGroup(m.position);
   const gkStar = group === 'gk' && (m.saves || 0) >= 5 && res !== 'L';
+  // A short run off the bench with nothing to show for it gives a studio nothing to debate.
+  if (!m.started && (m.minutes || 0) < 30 && !g && !a && !m.motm && !m.red) return 'absent';
   // A clean sheet is the back line's work: it makes a keeper's, a defender's or a holding
   // midfielder's game, unless the rating says otherwise.
   const backLine = group === 'def' || group === 'gk' || m.position === 'CDM';
@@ -464,6 +466,7 @@ export function ucltPost(ctx) {
   const desk = deskFor('ucl-today', ci);
   if (!desk.host || !m.played) return null;
   const q = quality(m);
+  if (q === 'absent') return null;
   const lead = stories[0];
   const notable = q !== 'neutral' || stage >= 3 || (lead && lead.intensity >= 0.8);
   if (!notable) return null;
@@ -710,6 +713,7 @@ export function ukUclCoverage(ctx) {
   const prime = m.broadcaster === 'amazon-prime';
   const c = { ...ctx, programId: prime ? 'prime-ucl' : 'tnt-ucl', deskNames: {} };
   const q = quality(m);
+  if (q === 'absent') return null;
   const segs = [];
   const sf = interviews.find((i) => i.kind === 'superflash');
   if (prime) {
@@ -779,6 +783,7 @@ export function mnf(ctx) {
   if (eco.league.id !== 'pl' || m.comp !== 'league' || !m.played) return null;
   const wd = weekday(m.date);
   const q = quality(m);
+  if (q === 'absent') return null;
   // Live on a Monday evening; a bank-holiday Monday afternoon game is not Monday Night Football.
   const live = wd === 1 && isEvening(m);
   const weekend = wd === 5 || wd === 6 || wd === 0;
@@ -810,6 +815,7 @@ export function espnFc(ctx) {
   const { m, stage, eco, ci } = ctx;
   if (!m.played) return null;
   const q = quality(m);
+  if (q === 'absent') return null;
   const us = eco.nation.id === 'US';
   if (ci.isIntl && !us) return null;
   // A club friendly is not a studio debate.

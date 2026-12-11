@@ -183,13 +183,17 @@ export function nationalTeam(nation) {
   return { id: `nt-${nation.id}`, name: nation.name, short: nation.name, league: 'intl', tier: 'mid', national: true, custom: true };
 }
 
+const minutesText = (n) => `${n} minute${n === 1 ? '' : 's'}`;
+
 // "9 goals and 2 assists in 11 games"; "no goals" rather than "0 goals".
 // A season in numbers, by position: goalkeepers are counted in clean sheets, defenders in clean
 // sheets when they have no goals or assists to show.
 export function seasonNumbers(st, group = 'att') {
   const n = (k, one, many) => (st[k] === 0 ? `no ${many}` : `${st[k]} ${st[k] === 1 ? one : many}`);
   const games = `in ${st.apps} game${st.apps === 1 ? '' : 's'}`;
-  const cs = n('cleanSheets', 'clean sheet', 'clean sheets');
+  // A clean sheet counts from an hour on the pitch. With none to count but a clean-sheet game the
+  // player came on in, "no clean sheets" would jar: the minutes say it plainly instead.
+  const cs = !st.cleanSheets && st.shortCleanSheets ? minutesText(st.minutes) : n('cleanSheets', 'clean sheet', 'clean sheets');
   if (group === 'gk') return `${listJoin([cs, st.goals ? n('goals', 'goal', 'goals') : '', st.assists ? n('assists', 'assist', 'assists') : ''])} ${games}`;
   if (!st.goals && !st.assists) return group === 'def' ? `${cs} ${games}` : `no goals or assists ${games}`;
   return `${n('goals', 'goal', 'goals')} and ${n('assists', 'assist', 'assists')} ${games}`;
@@ -210,6 +214,8 @@ export function matchVars(state, m, x) {
   const recentG = recent.reduce((t, h) => t + h.goals.length, 0);
   const recentA = recent.reduce((t, h) => t + h.assists.length, 0);
   const recentCS = recent.filter(isCleanSheet).length;
+  const recentShortCS = recent.filter((h) => h.score[1] === 0 && h.minutes < 60).length;
+  const recentMinutes = recent.reduce((t, h) => t + (h.minutes || 0), 0);
   const group = roleGroup(m.position || state.player.position);
   const sn = seasonNumbers(st, group);
   const surname = mediaName(state);
@@ -272,7 +278,7 @@ export function matchVars(state, m, x) {
     leagueLine: lgStats.apps ? `In the league ${surname} has ${lgStats.goals} goal${lgStats.goals === 1 ? '' : 's'} in ${lgStats.apps} game${lgStats.apps === 1 ? '' : 's'}` : `${surname} has barely played in the league`,
     formLine: (() => {
       const games = `in ${recent.length} game${recent.length === 1 ? '' : 's'}`;
-      const cs = `${recentCS ? recentCS : 'no'} clean sheet${recentCS === 1 ? '' : 's'}`;
+      const cs = !recentCS && recentShortCS ? minutesText(recentMinutes) : `${recentCS ? recentCS : 'no'} clean sheet${recentCS === 1 ? '' : 's'}`;
       if (group === 'gk' || (group === 'def' && !recentG && !recentA)) return `${cs} ${games}`;
       if (!recentG && !recentA) return `no goals or assists ${games}`;
       return `${recentG ? recentG : 'no'} goal${recentG === 1 ? '' : 's'} and ${recentA ? recentA : 'no'} assist${recentA === 1 ? '' : 's'} ${games}`;

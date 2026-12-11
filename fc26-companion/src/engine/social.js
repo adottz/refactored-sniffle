@@ -35,11 +35,13 @@ const T = {
     { t: '{minutes} minutes on the pitch and {surname} still makes the difference.', when: (f) => f.cameo && f.involved && f.mins <= 20 },
     { t: 'Only {ageYears}. What a player {he} {is} going to be.', when: (f) => f.young },
     { t: 'Told everyone in August. {surname} is the real deal.', when: (f) => f.month !== 8 && f.stage <= 3 },
-    '{club}, give {him} whatever contract {he} wants.',
+    { t: '{club}, give {him} whatever contract {he} wants.', when: (f) => !f.loss },
     { t: 'Not even close, {surname} was the best player on the pitch.', when: (f) => f.best },
     { t: 'Watching {surname} play is the most fun I have had all season.', when: (f) => f.outfield && f.month !== 8 && !f.cameo },
-    { t: '{opp} will be having nightmares about {surname}.', when: (f) => f.attacking && f.involved },
-    { t: 'What a night for {surname}. Remember this one.', when: (f) => f.inv >= 2 || f.best },
+    { t: '{opp} will be having nightmares about {surname}.', when: (f) => f.attacking && f.involved && !f.loss },
+    { t: 'What a night for {surname}. Remember this one.', when: (f) => (f.inv >= 2 || f.best) && !f.loss },
+    { t: 'We lost, but {surname} was brilliant. Build the team around {him}.', when: (f) => f.loss && !f.cameo },
+    { t: 'Gutted. {surname} deserved so much more from that.', when: (f) => f.loss },
     { t: 'Clean sheet, and {surname} made it look easy.', when: (f) => f.gk && f.cs },
     { t: '{surname} kept us in it tonight. What a keeper.', when: (f) => f.gk && f.saves >= 4 },
     { t: '{surname} did not give them a sniff all night.', when: (f) => f.def && f.cs },
@@ -74,12 +76,14 @@ const T = {
     { t: 'Not much time on the pitch for {surname} to make a difference.', when: (f) => f.cameo && !f.involved },
     { t: 'Off the bench and on the scoresheet. {surname} has to start the next one.', when: (f) => f.cameo && f.scored && !f.win },
     { t: 'At least {surname} gave us something. A point will have to do.', when: (f) => f.draw && f.involved && !f.cameo },
-    { t: 'Nice goal from {surname}, but it changes nothing tonight.', when: (f) => f.loss && f.scored },
+    { t: 'Nice goal from {surname}, but it changes nothing tonight.', when: (f) => f.loss && f.goals === 1 && !f.assists },
+    { t: '{surname} scored and set one up, and we still lost. Says it all.', when: (f) => f.loss && f.goals >= 1 && f.assists >= 1 },
+    { t: 'Two goals from {surname} and we still lost. Says it all.', when: (f) => f.loss && f.goals === 2 && !f.assists },
     { t: '{surname} did {his} bit. Not many others did.', when: (f) => f.loss && f.involved && !f.cameo },
     { t: 'Bit harsh on {surname}, the service was poor.', when: (f) => f.att && !f.involved },
     { t: 'Result matters more than how {surname} played tonight.', when: (f) => f.win },
     { t: 'Not much {surname} could do about the goal.', when: (f) => f.gk && f.conceded === 1 },
-    { t: 'Quiet night for {surname} in goal. That is how we like it.', when: (f) => f.gk && f.cs },
+    { t: 'Quiet night for {surname} in goal. That is how we like it.', when: (f) => f.gk && f.cs && f.saves <= 2 },
     { t: 'Solid enough from {surname} at the back.', when: (f) => f.def && f.conceded <= 1 },
   ],
   rival: [
@@ -95,7 +99,7 @@ const T = {
     'Is that it?',
     { t: 'Not much from {surname} tonight. Funny that.', when: (f) => f.attacking && !f.involved },
     { t: 'Lucky result for {club} tonight.', when: (f) => f.win },
-    { t: '{surname} was fine. Just fine. Calm down, everyone.', when: (f) => f.stage >= 3 },
+    { t: '{surname} was fine. Just fine. Calm down, everyone.', when: (f) => f.stage >= 3 && !f.cameo },
   ],
   rivalNeg: [
     { t: 'And this is the player you were all comparing to legends?', when: (f) => f.stage >= 2 },
@@ -168,7 +172,7 @@ const T = {
   ],
   // The r/soccer match thread: comments while the game is on, so they follow how it went for the player
   rsoccerLive: [
-    { t: '{surname} is cooking tonight', when: (f) => f.mood === 'pos' && f.outfield },
+    { t: '{surname} is cooking tonight', when: (f) => f.started && f.mood === 'pos' && f.outfield },
     { t: 'This kid is {ageYears}??', when: (f) => f.mood === 'pos' && f.young },
     { t: '{opp} have no idea how to deal with {him}', when: (f) => f.mood === 'pos' && f.attacking },
     { t: 'Calm down everyone, it is one game', when: (f) => f.mood === 'pos' && f.stage <= 3 },
@@ -176,13 +180,15 @@ const T = {
     { t: '{surname} to a bigger club within two years, calling it now', when: (f) => f.mood === 'pos' && !f.topClub && !f.national },
     { t: '{surname} is keeping them in this', when: (f) => f.gk && f.saves >= 3 },
     { t: 'Another big save from {surname}', when: (f) => f.gk && f.saves >= 2 },
-    { t: 'Quiet one from {surname} so far', when: (f) => f.mood !== 'pos' && f.outfield && !f.involved },
-    { t: '{opp} have worked {surname} out', when: (f) => f.mood === 'neg' && f.attacking },
-    { t: 'Long night for {surname}', when: (f) => f.mood === 'neg' },
-    { t: '{surname} looks shaky tonight', when: (f) => f.mood === 'neg' && (f.gk || f.def) },
-    { t: 'Waiting for {surname} to get involved', when: (f) => f.mood === 'mixed' && f.attacking && !f.involved },
-    { t: 'Steady from {surname} so far', when: (f) => f.mood === 'mixed' },
-    { t: 'Big test for {surname} tonight', when: (f) => f.topOpp },
+    { t: 'Quiet one from {surname} so far', when: (f) => f.started && f.mood !== 'pos' && f.outfield && !f.involved },
+    { t: '{opp} have worked {surname} out', when: (f) => f.started && f.mood === 'neg' && f.attacking },
+    { t: 'Long night for {surname}', when: (f) => f.started && f.mood === 'neg' },
+    { t: '{surname} looks shaky tonight', when: (f) => f.started && f.mood === 'neg' && (f.gk || f.def) },
+    { t: 'Waiting for {surname} to get involved', when: (f) => f.started && f.mood === 'mixed' && f.attacking && !f.involved },
+    { t: 'Steady from {surname} so far', when: (f) => f.started && f.mood === 'mixed' },
+    { t: 'Big test for {surname} tonight', when: (f) => f.started && f.topOpp },
+    { t: 'What a difference {surname} has made since coming on', when: (f) => !f.started && f.involved },
+    { t: 'Should have started {surname} tonight', when: (f) => !f.started && f.mood === 'pos' },
     'Good atmosphere for this one',
   ],
   rsoccerPost: [
@@ -203,7 +209,7 @@ const T = {
     { t: 'Gutted for {surname}. Deserved more from that.', when: (f) => f.mood === 'pos' && f.loss },
     { t: 'Decent from {surname}, did the basics well', when: (f) => f.mood === 'mixed' && !f.cameo },
     { t: 'Solid enough. Nothing more, nothing less.', when: (f) => f.mood === 'mixed' && !f.cameo },
-    { t: 'Not {surname}\'s best game, but the result is what matters', when: (f) => f.mood === 'mixed' && f.win },
+    { t: 'Not {surname}\'s best game, but the result is what matters', when: (f) => f.mood === 'mixed' && f.win && !f.cameo },
     { t: 'Not much service for {surname}, to be fair', when: (f) => f.mood === 'mixed' && f.attacking && !f.involved },
     { t: 'Took the goal well, quiet otherwise', when: (f) => f.mood === 'mixed' && f.scored && f.inv === 1 && f.rating != null && f.rating < 7 },
     { t: 'Bad result, but {surname} was one of the better ones', when: (f) => f.mood === 'mixed' && f.loss && (f.involved || (f.rating ?? 0) >= 6.8) },
@@ -221,11 +227,14 @@ const T = {
     { t: '{surname} was class', when: (f) => !f.cameo },
   ],
   podMixed: [
-    'Was {surname} good enough?',
-    'Player ratings: where does {surname} rank?',
-    '{surname}: the positives and the negatives',
+    { t: 'Was {surname} good enough?', when: (f) => !f.cameo },
+    { t: 'Player ratings: where does {surname} rank?', when: (f) => !f.cameo },
+    { t: '{surname}: the positives and the negatives', when: (f) => !f.cameo },
     { t: 'A point is a point? Our verdict', when: (f) => f.draw },
-    { t: 'Three points, but questions remain', when: (f) => f.win },
+    { t: 'Three points, but questions remain', when: (f) => f.win && !f.cameo },
+    { t: 'Should {surname} have started?', when: (f) => f.cameo && f.stage >= 2 },
+    { t: '{surname} off the bench: what the minutes tell us', when: (f) => f.cameo },
+    { t: 'Three points, and a short run for {surname}', when: (f) => f.cameo && f.win },
   ],
   podNeg: [
     'What happened to {surname}?',
@@ -278,7 +287,7 @@ const T_ES = {
     { pair: ['Partido discreto de {surname}, pero se movió bien.', 'A quiet game from {surname}, but the movement was good.'], when: (f) => f.attacking && !f.involved },
     ['Ni bien ni mal. Hay que seguir trabajando.', 'Neither good nor bad. Keep working.'],
     { pair: ['A {surname} casi no le llegó el balón hoy.', '{surname} hardly got the ball today.'], when: (f) => f.attacking && !f.involved },
-    { pair: ['Poco trabajo para {surname} hoy, y eso es buena señal.', 'Not much work for {surname} today, and that is a good sign.'], when: (f) => f.gk && f.cs },
+    { pair: ['Poco trabajo para {surname} hoy, y eso es buena señal.', 'Not much work for {surname} today, and that is a good sign.'], when: (f) => f.gk && f.cs && f.saves <= 2 },
     { pair: ['{surname} cumplió atrás.', '{surname} did the job at the back.'], when: (f) => f.def && f.conceded <= 1 },
   ],
   fanFiery: [
@@ -328,6 +337,36 @@ const CMT = {
   },
 };
 
+// Comments under the club's own post: about the team and the result, not one player. Nothing
+// here assumes a men's or a women's side.
+const CMT_TEAM = {
+  en: {
+    pos: ['What a performance.', 'Proud of this team.', 'Love this team.', { t: 'Massive three points.', when: (f) => f.points }, { t: 'That finish though.', when: (f) => f.scored }, 'Get in!'],
+    mixed: ['We go again.', 'Next one.', { t: 'Take the point.', when: (f) => f.points }, { t: 'Should have won that.', when: (f) => !f.topOpp }, { t: 'Could have been worse.', when: (f) => f.topOpp || !f.home }],
+    neg: [{ t: 'Not good enough.', when: (f) => !f.pens }, 'Bounce back.', 'Disappointing.', 'Tough one. On to the next.', { t: 'Penalties are cruel.', when: (f) => f.pens }],
+  },
+  es: {
+    pos: ['¡Vamos!', 'Qué partidazo', 'Qué orgullo de equipo', { t: 'Tres puntos de oro', when: (f) => f.points }, 'Así sí'],
+    mixed: ['A seguir', 'Se puede mejorar', { t: 'Un punto es un punto', when: (f) => f.points }],
+    neg: ['Así no', 'A levantarse', 'Muy flojos hoy'],
+  },
+  de: {
+    pos: ['Was für ein Spiel!', 'Stark!', { t: 'Drei Punkte!', when: (f) => f.points }],
+    mixed: ["Weiter geht's", 'Da war mehr drin', { t: 'Ein Punkt ist ein Punkt', when: (f) => f.points }],
+    neg: ['Kopf hoch', 'Das war zu wenig', 'Enttäuschend heute'],
+  },
+  fr: {
+    pos: ['Quel match !', 'Fier de cette équipe', { t: 'Trois points précieux', when: (f) => f.points }, 'Allez !'],
+    mixed: ['On continue', 'Peut mieux faire', { t: "Un point, c'est mieux que rien", when: (f) => f.points }],
+    neg: ['Courage', 'Pas au niveau ce soir', 'Il faut réagir'],
+  },
+  it: {
+    pos: ['Che partita!', 'Grande squadra', { t: "Tre punti d'oro", when: (f) => f.points }, 'Avanti così'],
+    mixed: ['Si riparte', 'Si poteva fare di più', { t: 'Un punto è un punto', when: (f) => f.points }],
+    neg: ['Testa alta', 'Così non va', 'Serata no'],
+  },
+};
+
 // ---------- fitting lines to the game ----------
 const txt = (x) => (typeof x === 'string' ? x : x.t);
 const fitsGame = (x, f) => typeof x === 'string' || Array.isArray(x) || !x.when || x.when(f);
@@ -342,7 +381,7 @@ function gameFacts(m, v, club, mood, stage) {
   const inv = m.goals.length + m.assists.length;
   return {
     match: true, group, gk: group === 'gk', def: group === 'def', att: group === 'att', attacking: group === 'att' || group === 'mid', outfield: group !== 'gk',
-    scored: m.goals.length > 0, openPlay: m.goals.some((g) => g.type !== 'penalty'), inv, involved: inv > 0,
+    scored: m.goals.length > 0, goals: m.goals.length, assists: m.assists.length, openPlay: m.goals.some((g) => g.type !== 'penalty'), inv, involved: inv > 0,
     young: age <= 21, youngish: age <= 23,
     best: !!m.motm || (m.rating ?? 0) >= 8,
     cs: isCleanSheet(m), conceded: m.score[1], saves: m.saves ?? 0,
@@ -401,15 +440,16 @@ function langMix(eco) {
   return [lgLang, 'en', natLang].map((l) => (CMT[l] ? l : 'en'));
 }
 
-function makeComments(rng, used, mix, mood, n, v, extra = [], f = { match: false }) {
+function makeComments(rng, used, mix, mood, n, v, extra = [], f = { match: false }, banks = CMT) {
   const out = [];
   const taken = new Set();
   // Lines that take the player's gender in that language; a they/them player only gets the neutral ones.
   const textOf = (x) => (typeof x === 'string' ? x : x.t || x[v.he] || null);
+  const set = banks === CMT ? 'cmt' : 'cmt-team';
   for (let i = 0; i < n; i++) {
     const lang = rng.pick(mix) || 'en';
-    const bank = CMT[lang][mood] || CMT.en[mood] || CMT.en.pos;
-    const x = pickWhere(rng, bank, used, `cmt-${lang}-${mood}`, (y) => fitsGame(y, f) && textOf(y), 4);
+    const bank = banks[lang]?.[mood] || banks.en[mood] || banks.en.pos;
+    const x = pickWhere(rng, bank, used, `${set}-${lang}-${mood}`, (y) => fitsGame(y, f) && textOf(y), 4);
     let text = x ? textOf(x) : null;
     if (extra.length && rng.chance(0.35)) text = rng.pick(extra);
     if (text) out.push({ user: freshFanName(rng, taken), text: fill(text, v), likes: Math.round(rng.lognormal(1.2) * 40) });
@@ -427,9 +467,18 @@ function moodOf(m) {
   const res = result(m);
   const g = m.goals.length + m.assists.length;
   const r = m.rating ?? (g ? 7.5 : 6.5);
-  if (r >= 7.5 || g >= 2 || (g && res === 'W')) return 'pos';
-  // A defeat without a goal or an assist reads badly, unless the rating says the player did well.
-  if (r < 6.3 || (res === 'L' && !g && (m.rating == null || m.rating < 6.8))) return 'neg';
+  const group = roleGroup(m.position);
+  // The back line's good day is a clean sheet; a keeper's is also a string of saves in a game not lost.
+  const backLine = group === 'gk' || group === 'def' || m.position === 'CDM';
+  const backDay = backLine && isCleanSheet(m) && r >= 7.2;
+  const gkStar = group === 'gk' && (m.saves || 0) >= 5 && res !== 'L';
+  // Two goal involvements make a good day unless the team lost; three do even in a defeat.
+  if (r >= 7.5 || g >= 3 || (g >= 2 && res !== 'L') || (g && res === 'W') || backDay || gkStar) return 'pos';
+  // A short run off the bench with nothing to show for it says little either way.
+  if (!m.started && (m.minutes || 0) < 30 && !g) return 'mixed';
+  // A goal or an assist keeps a game from reading as a bad one; a defeat without either reads
+  // badly unless the rating says the player did well.
+  if ((r < 6.3 && !g) || (res === 'L' && !g && (m.rating == null || m.rating < 6.8))) return 'neg';
   return 'mixed';
 }
 
@@ -589,7 +638,7 @@ export function matchSocial(ctx) {
       id: id('club-ig'), platform: 'instagram', phase: 'after', at: 30, rel: 'ft', account: { ...official, handle: official.handleIg },
       text: clubIgText(m, ci, res), media: { kind: 'carousel', caption: 'Match photos' },
       metrics: igMetrics(rng, official.followersIg, 0.006, res === 'W' ? 1.3 : 0.8),
-      comments: makeComments(rng, used, mix, res === 'W' ? 'pos' : res === 'D' ? 'mixed' : 'neg', 3, v, [], F),
+      comments: makeComments(rng, used, mix, res === 'W' ? 'pos' : res === 'D' ? 'mixed' : 'neg', 3, v, [], F, CMT_TEAM),
     }));
   }
   if (ci.isUCL && m.motm && state.settings?.officialPosts !== false) {
@@ -690,7 +739,8 @@ export function matchSocial(ctx) {
       }));
     }
     // YouTube
-    if (stage >= 3 || (ci.isUCL && (m.goals.length || m.motm))) {
+    // A tactics channel does not make a video about a short run off the bench.
+    if ((stage >= 3 || (ci.isUCL && (m.goals.length || m.motm))) && (!F.cameo || F.inv >= 2 || m.motm)) {
       posts.push(mk({
         id: id('yt-tactics'), platform: 'youtube', phase: 'next', at: 900, rel: 'ft', account: FA.pressingtrap,
         title: has('overhyped') ? `Is ${v.surname} overhyped? (An honest look at the numbers)` : analysisTitle(F, v),

@@ -205,7 +205,8 @@ function enHeadline(m, stories, v, rng) {
   else if (g === 1) key = res === 'L' ? 'lossScored' : res === 'D' ? 'goalDraw' : win ? (win.min >= 80 ? 'lateWinner' : 'winner') : 'goalWin';
   else if (m.assists.length && res === 'W') key = 'assist';
   else if (isCleanSheet(m) && ['gk', 'def'].includes(roleGroup(m.position)) && res !== 'L') key = 'cleanSheet';
-  else if (res === 'L' && (m.rating ?? 6.5) < 6.2) key = 'poorLoss';
+  // "struggles" is a verdict on a real game, not on a few minutes off the bench.
+  else if (res === 'L' && (m.rating ?? 6.5) < 6.2 && (m.started || (m.minutes || 0) >= 30)) key = 'poorLoss';
   const resultVerb = res === 'W' ? 'beat' : res === 'D' ? 'draw with' : 'lose to';
   return fill(rng.pick(HL_EN[key]), { ...v, resultVerb });
 }
@@ -309,9 +310,11 @@ function goalsParagraph(m, v) {
   return `${items.slice(0, -1).join(sep)}${sep}and ${items.at(-1)}.`;
 }
 
-function storyParagraph(stories, v) {
+function storyParagraph(stories, v, m) {
   const s = stories[0];
   if (!s) return null;
+  // Only a statement game in a result that was not a defeat "changes how a player is talked about".
+  const statement = (m.goals.length >= 2 || m.goals.length + m.assists.length >= 2 || m.motm || (m.rating ?? 0) >= 7.8) && result(m) !== 'L';
   switch (s.type) {
     case 'record-age': return v.recordLine;
     case 'first-goal': return `It was ${v.surname}'s first senior goal for the club.`;
@@ -320,7 +323,11 @@ function storyParagraph(stories, v) {
     case 'hot-streak': return `${v.surname} has now been involved in a goal in ${s.facts.matches} games in a row.`;
     case 'new-club': return `It was only ${v.his} ${ordinal(s.facts.games)} game since joining ${v.club}.`;
     case 'transfer-saga': return `It came amid reports that ${v.transferLine}.`;
-    case 'big-game': return `Against one of the strongest sides ${v.club} will face, it was the kind of performance that changes how a player is talked about.`;
+    case 'big-game':
+      if (statement) return `Against one of the strongest sides ${v.club} will face, it was the kind of performance that changes how a player is talked about.`;
+      return result(m) === 'L'
+        ? `It came against one of the strongest sides ${v.club} will face, though it ended in defeat.`
+        : `It came against one of the strongest sides ${v.club} will face.`;
     case 'breakout': return `At ${v.ageYears}, ${v.surname} has become one of the stories of the season.`;
     case 'derby': return `In ${s.facts.name}, of all games.`;
     default: return null;
@@ -332,9 +339,9 @@ function reportBody(m, v, stories, quote) {
   const lede = m.goals.length || m.assists.length || m.motm
     ? `${v.name} ${m.goals.length ? 'scored ' + v.goalsWord : 'produced ' + v.perfLine} as ${v.club} ${v.resultVs} ${v.opp} in ${v.comp}.`
     : res === 'L'
-      ? `${v.club} ${v.resultVs} ${v.opp} in ${v.comp}; ${v.surname} played ${v.minutes} minutes.`
-      : `${v.club} ${v.resultVs} ${v.opp} in ${v.comp}, with ${v.surname} playing ${v.minutes} minutes.`;
-  return [lede, goalsParagraph(m, v), storyParagraph(stories, v), quote].filter(Boolean);
+      ? `${v.club} ${v.resultVs} ${v.opp} in ${v.comp}; ${v.surname} ${m.started ? 'played' : 'came off the bench and played'} ${v.minutes} minutes.`
+      : `${v.club} ${v.resultVs} ${v.opp} in ${v.comp}, with ${v.surname} ${m.started ? 'playing' : 'coming off the bench to play'} ${v.minutes} minutes.`;
+  return [lede, goalsParagraph(m, v), storyParagraph(stories, v, m), quote].filter(Boolean);
 }
 
 // ---------- ratings ----------
