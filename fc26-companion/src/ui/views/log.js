@@ -1,7 +1,7 @@
 // Log: the forms the owner fills in after playing. A match, an event (transfer, call-up,
 // injury...) or the next fixture. Everything else in the companion is built from these.
 import { REG } from '../../engine/registry.js';
-import { COMPETITIONS, EURO_STAGES, CUP_STAGES, TOURNAMENT_STAGES, GOAL_TYPES, OPP_LEVELS, EVENT_TYPES, POSITIONS } from '../../engine/career.js';
+import { COMPETITIONS, EURO_STAGES, CUP_STAGES, TOURNAMENT_STAGES, GOAL_TYPES, OPP_LEVELS, EVENT_TYPES, POSITIONS, canGoToExtraTime } from '../../engine/career.js';
 import { esc, fmtDay } from '../util.js';
 import { bundleTitle } from './common.js';
 
@@ -15,6 +15,18 @@ export function stagesFor(comp) {
   if (comp === 'cup') return CUP_STAGES;
   if (['intl-tournament', 'world-cup'].includes(comp)) return TOURNAMENT_STAGES;
   return [];
+}
+
+// The stage the form is on: a stage left over from another competition falls back to the first.
+export function stageOf(d) {
+  const stages = stagesFor(d.comp);
+  return stages.length ? (stages.includes(d.stage) ? d.stage : stages[0]) : '';
+}
+
+// The penalty boxes: only for a level score in a game that can go to a shoot-out.
+export function pensApply(d) {
+  const level = String(d.score0 ?? '0').trim() === String(d.score1 ?? '0').trim();
+  return level && canGoToExtraTime({ comp: d.comp, stage: stageOf(d) });
 }
 
 export function clubOptions(cur, withCustom = true) {
@@ -60,7 +72,7 @@ function matchForm(app) {
   <div class="grid2">
     ${field('m-date', 'Date', `<input type="date" id="m-date" name="date" value="${val(d, 'date')}" required>`)}
     ${field('m-comp', 'Competition', `<select id="m-comp" name="comp" data-act-change="rerender">${sel(COMPETITIONS.map((c) => [c.id, c.label]), d.comp)}</select>`)}
-    ${stages.length ? field('m-stage', 'Stage', `<select id="m-stage" name="stage">${sel(stages.map((s) => [s, s]), d.stage || stages[0])}</select>`) : ''}
+    ${stages.length ? field('m-stage', 'Stage', `<select id="m-stage" name="stage">${sel(stages.map((s) => [s, s]), stageOf(d))}</select>`) : ''}
     ${field('m-opp', isIntl ? 'Opponent (country)' : 'Opponent', `<input id="m-opp" name="opponent" value="${val(d, 'opponent')}" list="opp-list" autocomplete="off" maxlength="40" required><datalist id="opp-list">${datalist.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`, 'Clubs in the list are known to the companion; others work too.')}
     ${field('m-level', 'Opponent strength', `<select id="m-level" name="oppLevel"><option value="">Work it out (known clubs)</option>${sel(OPP_LEVELS.map((o) => [o.id, o.label]), d.oppLevel)}</select>`)}
     ${field('m-home', 'Venue', `<select id="m-home" name="home">${sel([['1', 'Home'], ['0', 'Away']], d.home ?? '1')}</select>`)}
@@ -71,7 +83,7 @@ function matchForm(app) {
     ${field('m-h0', 'Half-time (yours)', `<input id="m-h0" inputmode="numeric" name="ht0" value="${val(d, 'ht0')}" placeholder="optional">`)}
     ${field('m-h1', 'Half-time (theirs)', `<input id="m-h1" inputmode="numeric" name="ht1" value="${val(d, 'ht1')}" placeholder="optional">`)}
   </div>
-  ${String(d.score0) === String(d.score1) && stages.length ? `<div class="grid2">${field('m-p0', 'Penalties (yours)', `<input id="m-p0" inputmode="numeric" name="pens0" value="${val(d, 'pens0')}" placeholder="if it went to penalties">`)}${field('m-p1', 'Penalties (theirs)', `<input id="m-p1" inputmode="numeric" name="pens1" value="${val(d, 'pens1')}">`)}</div>` : ''}
+  ${stages.length ? `<div class="grid2" id="m-pens"${pensApply(d) ? '' : ' hidden'}>${field('m-p0', 'Penalties (yours)', `<input id="m-p0" inputmode="numeric" name="pens0" value="${val(d, 'pens0')}" placeholder="if it went to penalties">`)}${field('m-p1', 'Penalties (theirs)', `<input id="m-p1" inputmode="numeric" name="pens1" value="${val(d, 'pens1')}">`)}</div>` : ''}
   </fieldset>
   <fieldset><legend>Your game</legend>
   <div class="checks">${check('m-played', 'played', 'I played', d.played !== false)}${check('m-started', 'started', 'I started', d.started !== false)}${check('m-motm', 'motm', 'Player of the Match', d.motm)}</div>

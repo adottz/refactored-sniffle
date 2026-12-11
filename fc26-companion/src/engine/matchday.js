@@ -93,9 +93,16 @@ export function buildTimeline(ctx, parts) {
   return { set: { key: set.key, name: set.name, sources: set.sources }, items };
 }
 
+// A long post shortened at a word, with one ellipsis character.
+function clip(t, n = 90) {
+  if (t.length <= n) return t;
+  const cut = t.slice(0, n - 1);
+  const at = cut.lastIndexOf(' ');
+  return `${(at > n * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,.;:([-]+$/, '')}…`;
+}
+
 function socialTitle(s) {
   const plat = { x: 'X', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', reddit: 'Reddit' }[s.platform];
   const who = s.account?.name || '';
-  const what = s.title || s.text || '';
-  return `${plat} · ${who}: ${what.length > 90 ? `${what.slice(0, 87)}...` : what}`;
+  return `${plat} · ${who}: ${clip(s.title || s.text || '')}`;
 }

@@ -6,8 +6,8 @@
 import { BANK, PERSONAL } from './voices.js';
 import { SIM, FACT, SIM_BROADCAST_NOTE, ILLUSTRATIVE_NOTE } from './labels.js';
 import { REG, person, program, canAppear, firstName, findClubByName } from './registry.js';
-import { result, compInfo, roleGroup, isTopOpponent, isCleanSheet, isPointsGame, baseMinute, wentToExtraTime } from './career.js';
-import { fill, pickLine, pickWhere, weekday, addDays, cap, sentenceCase, listJoin, daysBetween } from './util.js';
+import { result, compInfo, roleGroup, isTopOpponent, isCleanSheet, isPointsGame, baseMinute, wentToExtraTime, isEvening } from './career.js';
+import { fill, pickWhere, weekday, addDays, sentenceCase, listJoin, daysBetween, dayWords } from './util.js';
 import { stageOf } from './fame.js';
 import { addClaim, unrevisited, markRevisited } from './memory.js';
 import { minuteText, typePhrase } from './phrases.js';
@@ -46,8 +46,11 @@ function beforeFacts(m, ctx) {
   const last3 = prev.slice(-3);
   return {
     group, att: group === 'att', mid: group === 'mid', def: group === 'def', gk: group === 'gk', outfield: group !== 'gk',
-    top: isTopOpponent(m), league: m.comp === 'league', points: isPointsGame(m), home: !!m.home,
-    knockout: !!ci.knockout, final: !!ci.final, month: Number(String(m.date).slice(5, 7)),
+    // A final is played at a neutral ground.
+    top: isTopOpponent(m), league: m.comp === 'league', points: isPointsGame(m), home: !!m.home && !ci.final,
+    knockout: !!ci.knockout, final: !!ci.final, semi: !!ci.semi, month: Number(String(m.date).slice(5, 7)),
+    // Several games the same night: a European league phase and the early knockout rounds.
+    manyGames: ci.isEuro && ['League phase', 'Knockout play-offs', 'Round of 16', ''].includes(m.stage || ''),
     scoredBefore: goalsBefore > 0, assistedBefore: assistsBefore > 0, involvedBefore: goalsBefore + assistsBefore > 0,
     regular: club5.length >= 4 && club5.filter((x) => x.started).length >= 4,
     // A goal or an assist against a top side before tonight: the "has not done it against a top
@@ -77,7 +80,7 @@ function matchFacts(m, ctx) {
     const q = quality(m);
     Object.assign(f, scoringFacts(m.goals, m.assists), {
       res, win: res === 'W', draw: res === 'D', loss: res === 'L', shootout: !!m.pens,
-      cs: isCleanSheet(m), conceded: m.score[1], saves: m.saves || 0, motm: !!m.motm,
+      cs: isCleanSheet(m), conceded: m.score[1], saves: m.saves || 0, motm: !!m.motm, mins: m.minutes || 0, started: !!m.started,
       q, good: ['big', 'good', 'lossGood'].includes(q), big: q === 'big', poor: q === 'poor',
       secondHalf: [...m.goals, ...m.assists].some((x) => x.min != null && baseMinute(x) > 45),
     });
@@ -113,19 +116,23 @@ function factsOf(ctx) {
   const f = {
     prog, ucl: !!ctx.ci?.isUCL, stage: ctx.stage ?? 0, predMode: ctx.predMode || null,
     young: known && age <= 21, youngish: known && age <= 23, older: known && age > 23,
-    // An evening game as far as the app knows (Champions League nights, Monday Night Football
-    // live), and a show on the day of the game rather than the day after.
-    night: !!ctx.ci?.isUCL || (prog === 'sky-mnf' && !ctx.later),
+    // An evening game (a 5pm kick-off or later; European nights when no time is logged, Monday
+    // Night Football live), and a show on the day of the game rather than the day after.
+    night: (ctx.m ? isEvening(ctx.m) : !!ctx.ci?.isUCL) || (prog === 'sky-mnf' && !ctx.later),
     today: !ctx.later,
     argued: !!ctx.flags?.ucltDebate,
+    // The story being debated: a first big night against a top side is not yet "a pattern".
+    priorBig: ctx.story?.priorBig ?? null,
     who, whoPos: w.pos, whoBefore: w.before, whoWeeks: w.weeks, whoMonths: w.months, whoDoubted: w.doubted,
     to, toPos: t.pos, toBefore: t.before, toWeeks: t.weeks, toDoubted: t.doubted,
+    // A show's own facts (El Chiringuito's panel history).
+    ...(ctx.facts || {}),
   };
   return ctx.m ? Object.assign(f, matchFacts(ctx.m, ctx)) : f;
 }
 
-// Lines that call the player young are kept for players aged 23 or under; "tonight" needs an
-// evening game and a show the same night; "a night like that" needs an evening game.
+// Lines that call the player young are kept for players aged 23 or under; "tonight" needs a show
+// on the day of the game; "a night like that" needs an evening game.
 const YOUNG = /\byoung\b|\bkid\b|\bteenager\b|\bwonderkid\b/i;
 const TONIGHT = /\btonight\b/i;
 const NIGHT = /\bnights?\b/i;
@@ -134,7 +141,8 @@ function fits(x, f) {
   const t = txt(x);
   if (!t) return false;
   if (f.older && YOUNG.test(t)) return false;
-  if (TONIGHT.test(t) && !(f.night && f.today)) return false;
+  // A show the next day cannot say "tonight"; on the day, an afternoon game reads "today" (dayWords).
+  if (TONIGHT.test(t) && !f.today) return false;
   if (NIGHT.test(t) && !f.night) return false;
   return typeof x === 'string' || !x.when || !!x.when(f);
 }
@@ -149,19 +157,29 @@ function bankAt(voice, path) {
 export const debug = { onMiss: null };
 
 // The template for a voice, before the names go in (a debate needs it to see who is asked).
+// Nobody says the same sentence twice on one matchday (banks can share a line); when every fitting
+// line has been said, a repeat is better than silence.
 function pickT(ctx, voice, path) {
   const bank = bankAt(voice, path);
   if (!bank) return null;
   const f = factsOf(ctx);
-  const t = txt(pickWhere(ctx.rng, bank, ctx.used, `${voice}.${path}`, (x) => fits(x, f)));
+  const said = ctx.spoken;
+  const speaker = typeof ctx.who === 'string' ? ctx.who : '';
+  const fresh = (x) => !said || !said.has(`${speaker}|${txt(x)}`);
+  let t = txt(pickWhere(ctx.rng, bank, ctx.used, `${voice}.${path}`, (x) => fits(x, f) && fresh(x)));
+  if (!t) t = txt(pickWhere(ctx.rng, bank, ctx.used, `${voice}.${path}`, (x) => fits(x, f)));
   if (!t && debug.onMiss) debug.onMiss({ voice, path, facts: f });
+  if (t && said) said.add(`${speaker}|${t}`);
   return t;
 }
 
 // Pick a line for a voice; vars include the person addressed ({p}) and desk first names.
+// CBS's Champions League shows air in the US afternoon, and an afternoon game is "today" anywhere.
+const US_AFTERNOON = new Set(['ucl-today', 'golazo-show']);
+const local = (ctx, line) => (line && (US_AFTERNOON.has(ctx.programId) || (ctx.m && !isEvening(ctx.m))) ? dayWords(line) : line);
 function L(ctx, voice, path, extra = {}) {
   const t = pickT(ctx, voice, path);
-  return t ? fill(t, { ...ctx.v, ...ctx.deskNames, ...extra }) : null;
+  return t ? local(ctx, fill(t, { ...ctx.v, ...ctx.deskNames, ...extra })) : null;
 }
 
 // A line said by `who`, optionally to `to`, chosen with what both have said on air before.
@@ -193,7 +211,7 @@ function personal(ctx, personId) {
   const bank = PERSONAL[personId];
   if (!bank || ctx.usedPersonal.has(personId)) return null;
   ctx.usedPersonal.add(personId);
-  return fill(ctx.rng.pick(bank), ctx.v);
+  return local(ctx, fill(ctx.rng.pick(bank), ctx.v));
 }
 
 function quality(m) {
@@ -339,7 +357,8 @@ export function ucltPre(ctx) {
   if (!desk.host) return null;
   // Before kick-off: lines may only assume what is known before a game.
   const c = { ...ctx, programId: 'ucl-today', deskNames: deskNames(desk), pre: true };
-  const big = stage >= 2 || stories.some((s) => ['hot-streak', 'breakout', 'transfer-saga', 'national-wave'].includes(s.type));
+  // A final puts every player in it on the show.
+  const big = stage >= 2 || ci.final || stories.some((s) => ['hot-streak', 'breakout', 'transfer-saga', 'national-wave'].includes(s.type));
   // A full spotlight is not a weekly feature: the first Champions League night, a fresh story,
   // or after two previews without one. Other weeks the player gets a mention and a prediction.
   const hist = ctx.mem.uclPre || (ctx.mem.uclPre = { n: 0, sinceSpot: 99 });
@@ -455,8 +474,8 @@ export function ucltPost(ctx) {
       if (top && (m.goals.length || q === 'big')) react.push(S(c, desk.skeptic, 'skeptic', 'grudging'));
       else if (q === 'big' || q === 'good') {
         react.push(S(c, desk.skeptic, 'skeptic', 'doubt'));
-        // "Not against a top side yet" only while it is true.
-        if (!top && !f.provenTop && !ctx.mem.claims.some((x) => x.by === desk.skeptic && x.status === 'open' && x.test.type === 'goal-vs-top')) {
+        // "Not against a top side yet" only while it is true, and only for a player expected to score.
+        if ((f.att || f.mid) && !top && !f.provenTop && !ctx.mem.claims.some((x) => x.by === desk.skeptic && x.status === 'open' && x.test.type === 'goal-vs-top')) {
           react.push(S(c, desk.skeptic, 'skeptic', 'doubtAgainstTop'));
           makeClaim(c, desk.skeptic, 'goal-vs-top', { test: { polarity: 'doubt', window: 2 } });
         }
@@ -506,7 +525,8 @@ export function ucltPost(ctx) {
       const key = { header: 'header', 'free-kick': 'free-kick', penalty: 'penalty', 'long-range': 'early', volley: 'early', 'one-on-one': 'wait', chip: 'wait', solo: 'wait', 'tap-in': 'close', rebound: 'close' }[t] || 'other';
       kl.push(S(c, kp, 'keeper', `finish.${key}`));
     }
-    kl.push(S(c, kp, 'keeper', 'mentality'));
+    // The mentality talk is praise: only after a good night.
+    if (['big', 'good', 'lossGood'].includes(q)) kl.push(S(c, kp, 'keeper', 'mentality'));
     const pk = personal(c, kp);
     if (pk && c.rng.chance(0.5)) kl.push(say(kp, pk));
     segs.push(seg("The goalkeeper's view", 'keeper', kl));
@@ -516,9 +536,9 @@ export function ucltPost(ctx) {
   const rec = stories.find((s) => s.type === 'record-age');
   if (rec) segs.push(debate(c, desk, 'record-age', rec));
 
-  // The debate
+  // The debate. "Overhyped?" only after a poor night: not after a goal with a low rating.
   const debateType = ['overhyped', 'elite-young', 'breakout', 'big-game', 'transfer-saga', 'drought', 'new-club', 'national-wave']
-    .find((t) => stories.some((s) => s.type === t));
+    .find((t) => stories.some((s) => s.type === t) && (t !== 'overhyped' || q === 'poor'));
   if (debateType) {
     const d = debate(c, desk, debateType, stories.find((s) => s.type === debateType));
     if (d) {
@@ -574,12 +594,13 @@ export function ucltPost(ctx) {
   });
 }
 
-function debate(c, desk, type, story) {
+function debate(c0, desk, type, story) {
   const lines = [];
   if (!BANK.host.debate[type]) return null;
+  const c = story ? { ...c0, story: story.facts } : c0;
   const tpl = pickT({ ...c, who: desk.host }, 'host', `debate.${type}`);
   if (!tpl) return null;
-  lines.push(say(desk.host, fill(tpl, { ...c.v, ...c.deskNames })));
+  lines.push(say(desk.host, local(c, fill(tpl, { ...c.v, ...c.deskNames }))));
   // Whoever the presenter turns to answers first.
   const addressed = /\{sk\}/.test(tpl) ? desk.skeptic : /\{en\}/.test(tpl) ? desk.enthusiast : /\{te\}/.test(tpl) ? desk.technician : /\{kp\}/.test(tpl) ? desk.keeper || desk.technician : null;
   const queue = [];
@@ -651,15 +672,19 @@ export function golazoCutIns(ctx) {
   if (!ci.isUCL || !m.played) return null;
   if (!canAppear('nico-cantor', 'broadcast')) return null;
   const c = { ...ctx, programId: 'golazo-show', deskNames: {} };
-  const lines = [];
-  for (const g of m.goals.slice().sort((a, b) => (a.min ?? 99) - (b.min ?? 99))) {
-    lines.push(say('nico-cantor', L({ ...c, who: 'nico-cantor' }, 'whiparound', g.min != null ? 'goalCall' : 'goalCallNoMin', { minuteText: minuteText(g, wentToExtraTime(m)) }), { at: g.min }));
-  }
-  for (const a of m.assists) lines.push(say('nico-cantor', L({ ...c, who: 'nico-cantor' }, 'whiparound', a.min != null ? 'assistCall' : 'assistCallNoMin', { minuteText: minuteText(a, wentToExtraTime(m)) }), { at: a.min }));
+  // Goals and assists in the order they happened: 45+2 comes before 46, 90+3 before 91.
+  const order = (x) => (x.min == null ? Infinity : baseMinute(x) * 100 + (x.added || 0));
+  const moments = [...m.goals.map((x) => ({ x, goal: true })), ...m.assists.map((x) => ({ x, goal: false }))]
+    .sort((a, b) => order(a.x) - order(b.x));
+  const et = wentToExtraTime(m);
+  const lines = moments.map(({ x, goal }) => {
+    const bank = goal ? (x.min != null ? 'goalCall' : 'goalCallNoMin') : (x.min != null ? 'assistCall' : 'assistCallNoMin');
+    return say('nico-cantor', L({ ...c, who: 'nico-cantor' }, 'whiparound', bank, { minuteText: minuteText(x, et) }), { at: x.min });
+  });
   if (!lines.length) return null;
   return episode({
     id: `${ctx.bundleId}:golazo`, program: 'golazo-show', kind: 'live', title: 'The Golazo Show: live whip-around', date: m.date,
-    phase: 'during', at: m.goals[0]?.min ?? m.assists[0]?.min ?? 45, cast: ['nico-cantor'], segments: [seg('Live cut-ins', 'live', lines)],
+    phase: 'during', at: moments[0].x.min ?? 45, cast: ['nico-cantor'], segments: [seg('Live cut-ins', 'live', lines)],
   });
 }
 
@@ -678,15 +703,15 @@ export function ukUclCoverage(ctx) {
     const p2 = canAppear('daniel-sturridge', 'broadcast') ? 'daniel-sturridge' : null;
     if (!host) return null;
     const lines = [S(c, host, 'host', OPEN_KEY[q])];
-    lines.push(S(c, p1, 'striker', q === 'poor' ? 'poor' : 'good'));
-    lines.push(S(c, p2, 'enthusiast', q === 'poor' ? 'defend' : 'good'));
+    lines.push(S(c, p1, 'striker', q === 'poor' ? 'poor' : q === 'neutral' ? 'neutral' : 'good'));
+    lines.push(S(c, p2, 'enthusiast', q === 'poor' ? 'defend' : q === 'neutral' ? 'quiet' : 'good'));
     segs.push(seg('Studio', 'analysis', lines, { graphics: highlightGraphic(m, c) }));
   } else {
     const host = c.rng.pick(['laura-woods', 'reshmin-chowdhury', 'lynsey-hipgrave'].filter((p) => canAppear(p, 'broadcast')));
     const pundit = canAppear('steven-gerrard', 'broadcast') ? 'steven-gerrard' : null;
     if (!host) return null;
     const lines = [S(c, host, 'host', OPEN_KEY[q])];
-    lines.push(S(c, pundit, 'analyst', q === 'poor' ? 'poor' : 'good'));
+    lines.push(S(c, pundit, 'analyst', q === 'poor' ? 'poor' : q === 'neutral' ? 'neutral' : 'good'));
     segs.push(seg('Studio', 'analysis', lines, { graphics: highlightGraphic(m, c) }));
   }
   if (sf) {
@@ -724,8 +749,8 @@ export function motd(ctx) {
     const voice = person(p).sim.voice;
     if (voice === 'striker') {
       if (m.goals.length) lines.push(S(c, p, 'technician', `att.${m.goals[0].type}`) || S(c, p, 'striker', 'good'));
-      else lines.push(S(c, p, 'striker', q === 'poor' ? 'poor' : 'good'));
-    } else lines.push(S(c, p, 'enthusiast', q === 'poor' ? 'defend' : 'good'));
+      else lines.push(S(c, p, 'striker', q === 'poor' ? 'poor' : q === 'neutral' ? 'neutral' : 'good'));
+    } else lines.push(S(c, p, 'enthusiast', q === 'poor' ? 'defend' : q === 'neutral' ? 'quiet' : 'good'));
   }
   return episode({
     id: `${ctx.bundleId}:motd`, program: 'bbc-motd', kind: 'highlights', title: wd === 6 ? 'Match of the Day' : 'Match of the Day 2',
@@ -749,7 +774,7 @@ export function mnf(ctx) {
   const c = { ...ctx, programId: 'sky-mnf', deskNames: { sk: firstName(car), en: firstName(nev) }, later: !live };
   const names = [nev, car].filter(Boolean).map(firstName).join(' and ');
   const lines = [live ? S(c, host, 'host', OPEN_KEY[q]) : say(host, `${names}, we have to talk about ${ctx.v.surname} from the weekend.`)];
-  lines.push(S(c, nev, 'analyst', q === 'poor' ? 'poor' : 'good'));
+  lines.push(S(c, nev, 'analyst', q === 'poor' ? 'poor' : q === 'neutral' ? 'neutral' : 'good'));
   lines.push(S(c, nev, 'analyst', 'role'));
   if (car) {
     if (q === 'poor') lines.push(S(c, car, 'skeptic', roleGroup(m.position) === 'def' ? 'defLens.poor' : 'poor'));
@@ -771,6 +796,8 @@ export function espnFc(ctx) {
   const q = quality(m);
   const us = eco.nation.id === 'US';
   if (ci.isIntl && !us) return null;
+  // A club friendly is not a studio debate.
+  if (m.comp === 'friendly') return null;
   if (!((stage >= 3 && (q === 'big' || q === 'poor')) || (us && stage >= 2 && q !== 'neutral'))) return null;
   const host = canAppear('dan-thomas', 'broadcast') ? 'dan-thomas' : null;
   if (!host) return null;
@@ -794,13 +821,6 @@ export function espnFc(ctx) {
 }
 
 // ---------- El Chiringuito (Spain) ----------
-const CHIR = {
-  homePos: ['This is a player for the next ten years. I said it in August and people laughed.', 'Nobody in Spain has anything like this right now. Nobody.', 'I want to see the people who doubted {him} come on this show and apologise.'],
-  homeNeg: ['Everyone has bad nights. I am not going to burn {him} for one game.', 'The problem tonight was not {surname}, it was the system.'],
-  rivalPos: ['One game. Let us see {him} do it in {bigGame}.', 'Good, fine. But you are already talking about {him} like a legend. Calm down.', 'Against {opp}? Please.'],
-  rivalNeg: ['I have been saying it for weeks: {surname} is overrated.', 'Where is the great star now? Nowhere.'],
-  neutral: ['Both of you are exaggerating, as usual.', 'The truth is in the middle: a very good player who still has a lot to prove.', 'What I see is a young player under a lot of pressure. Be careful.'],
-};
 export function chiringuito(ctx) {
   const { m, eco, stage, club, ci } = ctx;
   if (eco.league.id !== 'laliga' || ci.isIntl || !m.played) return null;
@@ -808,25 +828,34 @@ export function chiringuito(ctx) {
   const q = quality(m);
   if (q === 'neutral' || q === 'absent') return null;
   if (!canAppear('josep-pedrerol', 'broadcast')) return null;
-  const c = { ...ctx, programId: 'el-chiringuito', deskNames: {} };
+  // The show runs Sunday to Thursday, late: a Friday or Saturday game waits for Sunday.
   const wd = weekday(m.date);
   const date = [1, 2, 3, 4, 0].includes(wd) ? m.date : addDays(m.date, (7 - wd) % 7);
   const home = club.id === 'barcelona' ? 'Barcelona' : club.id === 'real-madrid' ? 'Real Madrid' : club.short;
-  const rivalName = club.id === 'barcelona' ? 'Real Madrid' : club.id === 'real-madrid' ? 'Barcelona' : 'a rival club';
+  // The other side of the table: a Barcelona supporter for a Real Madrid player, a Real Madrid
+  // supporter for everyone else.
+  const rivalId = club.id === 'real-madrid' ? 'barcelona' : 'real-madrid';
+  const rivalName = club.id === 'real-madrid' ? 'Barcelona' : 'Real Madrid';
   const P1 = { fictional: `Panellist (${home} supporter)` };
   const P2 = { fictional: `Panellist (${rivalName} supporter)` };
   const P3 = { fictional: 'Panellist (neutral)' };
-  const pos = q !== 'poor';
   const bigGame = club.id === 'barcelona' || club.id === 'real-madrid' ? 'a Clásico' : club.id === 'atletico' ? 'a Madrid derby' : 'a big game';
   // Lines that belittle the opponent make no sense when the opponent is the rival in the chair.
-  const oppIsRival = m.opponent === rivalName || findClubByName(m.opponent)?.short === rivalName;
-  const f = (bank, key) => fill(pickLine(c.rng, oppIsRival ? bank.filter((t) => !t.includes('{opp}') && !t.includes('{bigGame}')) : bank, c.used, `chir-${key}${oppIsRival ? '-r' : ''}`), { ...ctx.v, bigGame });
+  const rivalOpp = findClubByName(m.opponent)?.id === rivalId;
+  // Earlier shows about this player at this club: the rival has been at it before.
+  const hist = ctx.mem.chir && ctx.mem.chir.club === club.id ? ctx.mem.chir : (ctx.mem.chir = { club: club.id, shows: [] });
+  const panelDoubted = hist.shows.length >= 1;
+  const panelWeeks = hist.shows.length >= 2 && daysBetween(hist.shows[0], date) >= 14;
+  hist.shows.push(date);
+  const c = { ...ctx, programId: 'el-chiringuito', deskNames: {}, later: date !== m.date, facts: { rivalOpp, panelDoubted, panelWeeks } };
+  const pos = q !== 'poor';
+  const line = (path) => L(c, 'chiringuito', path, { bigGame });
   const lines = [
-    say('josep-pedrerol', L(c, 'debatehost', 'open')),
-    say(P1, f(pos ? CHIR.homePos : CHIR.homeNeg, pos ? 'hp' : 'hn')),
-    say(P2, f(pos ? CHIR.rivalPos : CHIR.rivalNeg, pos ? 'rp' : 'rn')),
-    say(P1, f(pos ? CHIR.homePos : CHIR.homeNeg, pos ? 'hp' : 'hn')),
-    say(P3, f(CHIR.neutral, 'n')),
+    S(c, 'josep-pedrerol', 'debatehost', 'open'),
+    say(P1, line(pos ? 'homePos' : 'homeNeg')),
+    say(P2, line(pos ? 'rivalPos' : 'rivalNeg')),
+    say(P1, line(pos ? 'homePos' : 'homeNeg')),
+    say(P3, line('neutral')),
   ];
   return episode({
     id: `${ctx.bundleId}:chiringuito`, program: 'el-chiringuito', kind: 'debate', title: `El Chiringuito: ${ctx.v.fixture}`, date, phase: date === m.date ? 'after' : 'next', at: date === m.date ? 150 : 2000, rel: 'ft',

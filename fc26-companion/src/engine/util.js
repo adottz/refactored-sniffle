@@ -89,7 +89,7 @@ const THEY_IRREGULAR = { is: 'are', was: 'were', has: 'have', does: 'do', "doesn
 const THEY_VERBS = new Set(['plays', 'wants', 'waits', 'looks', 'knows', 'needs', 'gets', 'makes', 'takes', 'keeps', 'comes', 'scores',
   'decides', 'receives', 'arrives', 'reads', 'slows', 'picks', 'deserves', 'loves', 'likes', 'seems', 'starts', 'finishes', 'sees',
   'drifts', 'hides', 'moves', 'thinks', 'works', 'joins', 'leaves', 'signs', 'plays', 'turns', 'responds', 'handles', 'copes', 'belongs',
-  'stays', 'says', 'tells', 'feels', 'gives', 'runs', 'shoots', 'passes', 'misses', 'enjoys', 'answers', 'learns', 'grows', 'becomes']);
+  'stays', 'ends', 'says', 'tells', 'feels', 'gives', 'runs', 'shoots', 'passes', 'misses', 'enjoys', 'answers', 'learns', 'grows', 'becomes']);
 export function theyAgree(text) {
   // Questions put the verb first: "What is they doing?" -> "What are they doing?"
   const inverted = text.replace(/\b(is|was|has|does|isn't|wasn't|hasn't|doesn't|Is|Was|Has|Does) they\b/g, (m, w) => {
@@ -101,6 +101,12 @@ export function theyAgree(text) {
     if (THEY_VERBS.has(w)) return `${t} ${w.endsWith('sses') || w.endsWith('shes') || w.endsWith('ches') ? w.slice(0, -2) : w.slice(0, -1)}`;
     return m;
   });
+}
+
+// After an afternoon game the same line says "today": "is on another level today". Watching the
+// game back "tonight" is still later that evening.
+export function dayWords(text) {
+  return text.replace(/(?<!\bback )\bTonight\b/g, 'Today').replace(/(?<!\bback )\btonight\b/g, 'today');
 }
 
 // "a 7.4 rating" but "an 8.4 rating"; "an 18-year-old".

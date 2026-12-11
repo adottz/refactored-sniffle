@@ -8,6 +8,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#08130d;--ink:#edf3ee;--muted:#a3b5aa;--line:#22382c;--line2:#3d5a4a;--card:#0f1f17;--card2:#173024;--pitch-ink:#7fd6a3;--kit-tint:#3a3415;--warn-bg:#3a3415;--err-bg:#3d1714}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#08130d;--ink:#edf3ee;--muted:#a3b5aa;--line:#22382c;--line2:#3d5a4a;--card:#0f1f17;--card2:#173024;--pitch-ink:#7fd6a3;--kit-tint:#3a3415;--warn-bg:#3a3415;--err-bg:#3d1714}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{height:100%;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,h4,.cond{font-family:"Barlow Condensed","Arial Narrow",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .4em}

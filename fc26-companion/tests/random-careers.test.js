@@ -9,6 +9,7 @@ import { SIM, RUMOR } from '../src/engine/labels.js';
 import { buildWorld, previewUpcoming } from '../src/engine/world.js';
 import { strings } from './helpers.js';
 import { randomCareer } from './gen.js';
+import { canGoToExtraTime, isEvening } from '../src/engine/career.js';
 
 const realNames = new Set([...REG.people.values()].flatMap((p) => [p.name, p.formerly].filter(Boolean)));
 
@@ -25,12 +26,14 @@ const BROKEN = [
 // Internal keys (ids, references, codes) are never shown to the reader.
 const NOT_SHOWN = /\.(id|matchId|ref|key|program|outlet|byline|interviewer|platform|kind|phase|rel|tone|mainTone|network|lang|basis|status|postType|flair|situation|reach|who|gate|cast\[\d+\]|sources\[\d+\]|tones\[\d+\])$/;
 
-// FC26_CAREERS=500 npm test runs a longer batch.
+// FC26_CAREERS=500 npm test runs a longer batch. Every other career is tidy (what the log form
+// accepts); the rest are rough, the way an old or hand-edited backup might be.
 const COUNT = Number(process.env.FC26_CAREERS) || 40;
 for (let i = 0; i < COUNT; i++) {
   const seed = 1000 + i * 7919;
-  test(`random career ${i + 1} (seed ${seed})`, () => {
-    const state = randomCareer(seed);
+  const tidy = i % 2 === 1;
+  test(`random career ${i + 1} (seed ${seed}${tidy ? ', tidy' : ''})`, () => {
+    const state = randomCareer(seed, { tidy });
     const w = buildWorld(state);
     const pv = previewUpcoming(w);
     const all = [...w.bundles.flatMap((b) => strings({ episodes: b.episodes, articles: b.articles, social: b.social, interviews: b.interviews, commentary: b.commentary, timeline: b.timeline }, b.id)), ...strings(pv, 'preview')];
@@ -40,6 +43,29 @@ for (let i = 0; i < COUNT; i++) {
         // User-entered names may legitimately repeat a word ("Real Real"); only engine text is checked for doubles.
         if (what === 'a doubled word' && /^(Harbour Town|Teammate)$/.test(text)) continue;
         assert.ok(!re.test(text), `${what} in ${path}: ${text}`);
+      }
+    }
+    // Extra time is only ever mentioned for a game that could have had it.
+    for (const b of w.bundles) {
+      if (!b.match || canGoToExtraTime(b.match)) continue;
+      for (const { path, text } of strings({ episodes: b.episodes, articles: b.articles, social: b.social, interviews: b.interviews, commentary: b.commentary, timeline: b.timeline }, b.id)) {
+        assert.ok(!/extra time|extra-time/i.test(text), `extra time in a ${b.match.comp} ${b.match.stage || ''} game, ${path}: ${text}`);
+      }
+    }
+    // "Tonight" only after an evening kick-off, and never on CBS's US afternoon shows.
+    for (const b of w.bundles) {
+      if (!b.match) continue;
+      const evening = isEvening(b.match);
+      for (const { path, text } of strings({ episodes: b.episodes, articles: b.articles, social: b.social, interviews: b.interviews, timeline: b.timeline }, b.id)) {
+        if (!evening) assert.ok(!/(?<!back )\btonight\b/i.test(text), `"tonight" after an afternoon game, ${path}: ${text}`);
+      }
+      // The studio is in the US afternoon; the pitch-side interview is at the stadium, at night.
+      for (const ep of b.episodes.filter((x) => ['ucl-today', 'golazo-show'].includes(x.program))) {
+        for (const sg of ep.segments) {
+          for (const l of sg.lines.filter((x) => !x.interview)) {
+            assert.ok(!/(?<!back )\btonight\b|good evening/i.test(l.text), `evening words on a US afternoon show, ${b.id} ${ep.program} ${sg.title}: ${l.text}`);
+          }
+        }
       }
     }
     for (const b of w.bundles) {

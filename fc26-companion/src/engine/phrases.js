@@ -59,6 +59,10 @@ export function perfLine(m) {
   const a = m.assists.length;
   const group = roleGroup(m.position);
   const parts = [];
+  const cs = isCleanSheet(m);
+  const saves = (n) => (n === 1 ? 'one save' : `${numWord(n)} saves`);
+  // A goalkeeper's clean sheet comes first, even with an assist; saves when nothing else stands out.
+  if (group === 'gk' && cs) parts.push(!g && !a && m.saves ? `a clean sheet and ${saves(m.saves)}` : 'a clean sheet');
   const win = winnerGoal(m);
   if (g === 1 && win && m.score[0] - m.score[1] === 1) {
     const p = minutePhase(win, wentToExtraTime(m));
@@ -66,11 +70,9 @@ export function perfLine(m) {
   }
   else if (g) parts.push(goalsWord(g));
   if (a) parts.push(a === 1 ? 'an assist' : `${numWord(a)} assists`);
-  if (!g && !a) {
-    if (group === 'gk' && isCleanSheet(m)) parts.push(m.saves ? `a clean sheet and ${numWord(m.saves)} saves` : 'a clean sheet');
-    else if (group === 'gk' && m.saves) parts.push(`${numWord(m.saves)} saves`);
-    else if (group === 'def' && isCleanSheet(m)) parts.push('a clean sheet');
-  }
+  if (group === 'gk' && !cs && !g && !a && m.saves) parts.push(saves(m.saves));
+  // A defender's clean sheet is part of the story whatever else happened.
+  if (group === 'def' && cs) parts.push('a clean sheet');
   if (!parts.length && m.rating != null) parts.push(`${aOrAn(m.rating.toFixed(1))} ${m.rating.toFixed(1)} match rating`);
   if (!parts.length) parts.push(`${m.minutes} minutes`);
   let s = listJoin(parts);

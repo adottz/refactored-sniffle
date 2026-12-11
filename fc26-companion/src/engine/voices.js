@@ -20,36 +20,51 @@
 
 export const BANK = {
   host: {
+    // A final has its own openings: the trophy won or lost comes first.
     openBig: [
-      'Welcome back. {club} {resultPhrase} against {opp}, and there is only one place to start: {name}. {PerfLine}.',
-      'We will get to the rest of tonight, but we have to begin with {surname}. {PerfLine} against {opp}.',
-      { t: '{age} years old, {perfLine}, on a Champions League night against {opp}. That is where we begin.', when: (f) => f.ucl },
-      { t: '{fixture}, and the conversation in this studio during the second half was about one player. {surname}: {perfLine}.', when: (f) => f.prog !== 'sky-mnf' },
+      { t: 'Welcome back. {club} {resultPhrase} against {opp}, and there is only one place to start: {name}. {PerfLine}.', when: (f) => !f.final },
+      { t: 'We will get to the rest of tonight, but we have to begin with {surname}. {PerfLine} against {opp}.', when: (f) => !f.final },
+      { t: '{age} years old, {perfLine}, on a Champions League night against {opp}. That is where we begin.', when: (f) => f.ucl && !f.final },
+      { t: '{fixture}, and the conversation in this studio during the second half was about one player. {surname}: {perfLine}.', when: (f) => f.prog !== 'sky-mnf' && !f.final },
+      { t: '{club} have won {comp}, and there is only one place to start: {name}. {PerfLine} in the final against {opp}.', when: (f) => f.final && f.win },
+      { t: 'Champions of Europe. {fixture} in the final, and {surname} was at the heart of it: {perfLine}.', when: (f) => f.final && f.win && f.ucl },
+      // A level final with no shoot-out logged (an older entry): say the score, not who won.
+      { t: '{fixture} in the final, and there is only one place to start: {name}. {PerfLine}.', when: (f) => f.final && f.draw },
     ],
     openGood: [
-      'Welcome back. {club} {resultPhrase} against {opp}, and {surname} was in the middle of it: {perfLine}.',
-      { t: '{club} get the job done against {opp}, {score}. {surname} played {his} part: {perfLine}.', when: (f) => f.win && !f.shootout },
-      { t: 'A good night for {club}, {score} against {opp}, and a good one for {surname} too: {perfLine}.', when: (f) => f.win && !f.shootout },
+      { t: 'Welcome back. {club} {resultPhrase} against {opp}, and {surname} was in the middle of it: {perfLine}.', when: (f) => !f.final },
+      { t: '{club} get the job done against {opp}, {score}. {surname} played {his} part: {perfLine}.', when: (f) => f.win && !f.shootout && !f.final },
+      { t: 'A good night for {club}, {score} against {opp}, and a good one for {surname} too: {perfLine}.', when: (f) => f.win && !f.shootout && !f.final },
       { t: '{fixture}, and a point that {surname} had a big part in: {perfLine}.', when: (f) => f.draw && f.points && f.involved },
-      { t: '{club} {resultPhrase} against {opp}. {surname} was one of the bright spots: {perfLine}.', when: (f) => f.draw || f.loss },
+      { t: '{club} {resultPhrase} against {opp}. {surname} was one of the bright spots: {perfLine}.', when: (f) => (f.draw || f.loss) && !f.final },
       { t: '{club} are through on penalties against {opp}, and {surname} had a big say in it: {perfLine}.', when: (f) => f.shootout && f.win && f.involved && !f.final },
+      { t: '{club} have won {comp}: {fixture}. {surname} played {his} part in the final: {perfLine}.', when: (f) => f.final && f.win },
+      { t: '{club} {resultPhrase} against {opp} in the final. {surname} was one of the bright spots: {perfLine}.', when: (f) => f.final && f.loss },
+      { t: '{fixture} in the final, and {surname} was in the middle of it: {perfLine}.', when: (f) => f.final && f.draw },
     ],
     openPoor: [
-      { t: '{club} {resultPhrase} against {opp}, and for the first time in a while the questions are about {surname}.', when: (f) => f.goodRun },
-      { t: 'A quiet night for {surname} against {opp}: {statLine}. After everything that has been said about {him} this season, the desk has views.', when: (f) => f.stage >= 3 },
-      '{fixture}. {surname} did not get going tonight: {statLine}. We will get into it.',
-      '{club} {resultPhrase} against {opp}, and it was a difficult night for {surname}: {statLine}.',
+      { t: '{club} {resultPhrase} against {opp}, and for the first time in a while the questions are about {surname}.', when: (f) => f.goodRun && !f.final },
+      { t: 'A quiet night for {surname} against {opp}: {statLine}. After everything that has been said about {him} this season, the desk has views.', when: (f) => f.stage >= 3 && !f.final },
+      { t: '{fixture}. {surname} did not get going tonight: {statLine}. We will get into it.', when: (f) => !f.final },
+      { t: '{club} {resultPhrase} against {opp}, and it was a difficult night for {surname}: {statLine}.', when: (f) => !f.final },
+      { t: '{club} have won {comp}, {fixture}, even if the final was not one {surname} will remember for {his} own game: {statLine}.', when: (f) => f.final && f.win },
+      { t: '{club} {resultPhrase} against {opp} in the final, and it was a difficult day for {surname} too: {statLine}.', when: (f) => f.final && f.loss },
+      { t: '{fixture} in the final, and a difficult day for {surname}: {statLine}.', when: (f) => f.final && f.draw },
     ],
     openNeutral: [
-      '{club} {resultPhrase} against {opp}. {surname} played {minutes} minutes, and we will come to {him} shortly.',
-      'Plenty to talk about from {fixture}. We will start with the result and come to {surname} after.',
-      'Welcome back. {fixture} is our first stop.',
+      { t: '{club} {resultPhrase} against {opp}. {surname} played {minutes} minutes, and we will come to {him} shortly.', when: (f) => !f.final },
+      { t: 'Plenty to talk about from {fixture}. We will start with the result and come to {surname} after.', when: (f) => !f.final },
+      { t: 'Welcome back. {fixture} is our first stop.', when: (f) => !f.final },
+      { t: '{club} have won {comp}: {fixture}. {surname} played {minutes} minutes in the final, and we will come to {him} shortly.', when: (f) => f.final && f.win },
+      { t: '{club} {resultPhrase} against {opp} in the final. We will start with the result and come to {surname} after.', when: (f) => f.final && f.loss },
+      { t: '{fixture} in the final. We will start with the result and come to {surname} after.', when: (f) => f.final && f.draw },
     ],
     openLossGood: [
-      '{club} {resultPhrase} against {opp}, but {surname} did {his} part: {perfLine}. Small consolation tonight.',
-      { t: 'A defeat for {club} against {opp}, on a night when {surname} did more than most: {perfLine}.', when: (f) => !f.shootout },
+      { t: '{club} {resultPhrase} against {opp}, but {surname} did {his} part: {perfLine}. Small consolation tonight.', when: (f) => !f.final },
+      { t: 'A defeat for {club} against {opp}, on a night when {surname} did more than most: {perfLine}.', when: (f) => !f.shootout && !f.final },
       { t: 'Out on penalties against {opp}, and hard on {surname}: {perfLine}.', when: (f) => f.shootout && !f.final },
       { t: 'Beaten on penalties in the final, and hard on {surname}: {perfLine}.', when: (f) => f.shootout && f.final },
+      { t: 'Beaten in the final by {opp}, and hard on {surname}: {perfLine}.', when: (f) => f.final && !f.shootout },
     ],
     // Match of the Day introduces each game before its highlights. No time of day: weekend games
     // kick off at different times.
@@ -138,8 +153,10 @@ export const BANK = {
         'Some context on the age, from the record books.',
       ],
       'big-game': [
-        'This is now a pattern: {surname} turns up against the best sides. {te}, is that something you can teach?',
-        'Big opponent, big performance, again. {te}, what is it about these nights and {surname}?',
+        { t: 'This is now a pattern: {surname} turns up against the best sides. {te}, is that something you can teach?', when: (f) => f.priorBig >= 1 },
+        { t: 'Big opponent, big performance, again. {te}, what is it about these nights and {surname}?', when: (f) => f.priorBig >= 1 },
+        { t: 'A top side, and {surname} did not look out of place. If anything, the opposite. {te}, what does a night like this tell you?', when: (f) => f.priorBig === 0 },
+        { t: 'The first time {surname} has really done it against one of the best sides. {te}, what does a night like this tell you?', when: (f) => f.priorBig === 0 && f.involved },
       ],
       drought: [
         '{surname} has now gone {droughtN} games without a goal. {sk}, how worried should {club} be?',
@@ -155,9 +172,11 @@ export const BANK = {
       ],
     },
     close: [
-      'That is where we will leave it. {surname} is back in action {nextHint}, and we will be watching.',
-      'Plenty to come back to. Thanks to all of you. We will see you on the next matchday.',
-      { t: 'We will pick that argument up next time, I am sure. Thanks for watching.', when: (f) => f.argued },
+      { t: 'That is where we will leave it. {surname} is back in action {nextHint}, and we will be watching.', when: (f) => !f.final },
+      { t: 'Plenty to come back to. Thanks to all of you. We will see you on the next matchday.', when: (f) => !f.final },
+      { t: 'We will pick that argument up next time, I am sure. Thanks for watching.', when: (f) => f.argued && !f.final },
+      { t: 'That is the Champions League season over. Thanks for watching, and we will see you when it is back.', when: (f) => f.final && f.ucl },
+      { t: 'And that is the final. Thanks to all of you for watching this season.', when: (f) => f.final },
     ],
     htOpen: [
       { t: 'Half-time. {club} {htPhrase}, and {surname} has already {htLine}.', when: (f) => f.htKnown },
@@ -165,20 +184,28 @@ export const BANK = {
       { t: 'That is the break. {htScore}. Let us talk about {surname}.', when: (f) => f.htKnown },
       { t: 'Half-time, and {surname} has already {htLine}. Let us talk about it.', when: (f) => f.htKnown === false },
     ],
+    // A final is the only game that night and a semi-final has one tie a night; the league phase
+    // and the early knockout rounds have several.
     preOpen: [
-      'Welcome to UCL Today. Tonight {club} face {opp}, and plenty of the build-up has been about {surname}.',
-      'Good to have you with us. {club} against {opp} is our main game, and {surname} is a big part of the story.',
-      'Welcome in. {club} play {opp} tonight, and we will start with {surname}.',
+      { t: 'Welcome to UCL Today. {club} face {opp} tonight, and plenty of the build-up has been about {surname}.', when: (f) => !f.final },
+      { t: 'Good to have you with us. {club} against {opp} is our main game, and {surname} is a big part of the story.', when: (f) => f.manyGames },
+      { t: 'Welcome in. {club} play {opp} tonight, and we will start with {surname}.', when: (f) => !f.final },
+      { t: 'Welcome to UCL Today, on the day of the Champions League final. {club} against {opp}, and plenty of the build-up has been about {surname}.', when: (f) => f.final },
+      { t: 'Welcome to the final. {club} against {opp} for the trophy, and {surname} is a big part of the story.', when: (f) => f.final },
+      { t: 'Welcome to UCL Today. A semi-final tonight, {club} against {opp}, and we will start with {surname}.', when: (f) => f.semi },
     ],
     // Only when no spotlight follows: the spotlight gives the numbers itself.
     preOpenForm: [
-      'Welcome in. {club} play {opp} tonight. A lot to get through, starting with the form of {surname}: {formLine}.',
-      'Good evening. {club} against {opp} tonight, and {surname} comes into it with {formLine}.',
+      { t: 'Welcome in. {club} play {opp} tonight. A lot to get through, starting with the form of {surname}: {formLine}.', when: (f) => !f.final },
+      'Welcome in. {club} against {opp} tonight, and {surname} comes into it with {formLine}.',
+      { t: 'Welcome to the Champions League final. {club} against {opp}, and {surname} comes into it with {formLine}.', when: (f) => f.final },
     ],
     preOpenQuiet: [
-      'Welcome to UCL Today. {club} take on {opp} tonight; we will look at both teams after this.',
-      'Good evening. {club} against {opp} is one of tonight\'s games, and we will get to it shortly.',
-      'Welcome in. Plenty of games tonight, {club} against {opp} among them.',
+      { t: 'Welcome to UCL Today. {club} take on {opp} tonight; we will look at both teams after this.', when: (f) => !f.final },
+      { t: 'Hello and welcome. {club} against {opp} is one of tonight\'s games, and we will get to it shortly.', when: (f) => !f.final && !f.semi },
+      { t: 'Welcome in. Plenty of games tonight, {club} against {opp} among them.', when: (f) => f.manyGames },
+      { t: 'Welcome to UCL Today on the day of the final: {club} against {opp}, with the trophy waiting at the end of it.', when: (f) => f.final },
+      { t: 'Welcome to UCL Today. One semi-final tonight, {club} against {opp}, and a place in the final for the winners.', when: (f) => f.semi },
     ],
     spotlightIntro: [
       'Let us take a closer look at {surname}. {SeasonLine}.',
@@ -252,7 +279,7 @@ export const BANK = {
       ],
       noGoalGood: [
         'No goal, but watch {him} without the ball. {He} pulled the centre-back out again and again, and the space {he} left is where {club} did damage.',
-        'Sometimes the best thing a forward does is not on the stats sheet. Tonight was one of those nights.',
+        'Sometimes the best thing a forward does is not on the stats sheet. This was one of those games.',
       ],
       poor: [
         'It was a difficult night and I am not going to pretend otherwise. The decisions in the final third were not there: shooting when the pass was on, passing when the shot was on.',
@@ -283,9 +310,9 @@ export const BANK = {
         'Look at how often {he} {is} first to the ball. That is reading the game, not pace.',
       ],
       poor: [
-        'Defending is concentration, ninety minutes of it. Tonight there were moments where the concentration went.',
+        'Defending is concentration, ninety minutes of it. There were moments in this game where the concentration went.',
         'Not {his} best game. The positioning was a fraction off, and at this level a fraction is enough.',
-        { t: 'When you are a defender, one lapse is what people remember. Tonight there were a couple, and {opp} punished one.', when: (f) => f.conceded > 0 },
+        { t: 'When you are a defender, one lapse is what people remember. This time there were a couple, and {opp} punished one.', when: (f) => f.conceded > 0 },
       ],
     },
     gk: {
@@ -295,7 +322,7 @@ export const BANK = {
         { t: '{opp} had their chances, and every time the shot came, {surname} was set. Nothing got past {him}.', when: (f) => f.cs },
       ],
       poor: [
-        'Keepers are judged on one moment. Tonight one moment went wrong. It happens to everybody; what matters is the next game.',
+        'Keepers are judged on one moment. This time one moment went wrong. It happens to everybody; what matters is the next game.',
         'It was not {his} night. A couple of decisions coming off the line were not right, and at this level you get punished.',
       ],
     },
@@ -313,8 +340,10 @@ export const BANK = {
       'From the outside it looks sudden. It never is. {He} {has} been doing the right things for a long time, and now the stage is big enough for people to notice.',
     ],
     bigGameTake: [
-      'You cannot teach it, but you can prepare for it. The best players want these nights, and {he} wants them.',
-      'Some of it is character. On nights like this you either grow or you shrink, and {he} grows.',
+      { t: 'You cannot teach it, but you can prepare for it. The best players want these nights, and {he} wants them.', when: (f) => f.priorBig >= 1 },
+      { t: 'Some of it is character. On nights like this you either grow or you shrink, and {he} grows.', when: (f) => f.priorBig >= 1 },
+      { t: 'That {he} {is} not afraid of the stage. One night is one night, but you cannot fake that.', when: (f) => f.priorBig === 0 },
+      { t: 'That {he} belongs at this level. The next step is doing it again, and then again.', when: (f) => f.priorBig === 0 },
     ],
     newClubTake: [
       { t: 'A move takes time: new teammates, new demands from the coach. From what I see, {he} {is} settling quicker than most.', when: (f) => f.good },
@@ -340,7 +369,7 @@ export const BANK = {
     preview: [
       'What I want to see from {surname} tonight is the movement in the box early on. If {he} gets the centre-backs turning, {club} will have chances.',
       'Against {opp} the space will be small. {surname} has to be patient. Young players want the ball every minute; sometimes the best thing is to wait.',
-      'Watch where {surname} starts {his} runs tonight. If {he} drifts wide and gets a full-back one against one, {opp} will have to change something.',
+      'Watch where {surname} starts {his} runs tonight. Out wide, one against one with a full-back, is where {opp} will have to change something.',
       'The first twenty minutes will tell us a lot. If {surname} gets touches in the box early, {his} confidence does the rest.',
       '{opp} will try to deny {him} the ball between the lines. The question is whether {he} has the patience to come and find it.',
     ],
@@ -362,7 +391,7 @@ export const BANK = {
     ],
     // Revisits depend on what was claimed: praise that came true or not, doubt that came true or not.
     praiseRight: [
-      'I said it and I will say it again: the details were there. Tonight was proof.',
+      'I said it and I will say it again: the details were there. This was the proof.',
       'I am happy to be right, but I am happier for {him}.',
     ],
     praiseWrong: [
@@ -422,6 +451,7 @@ export const BANK = {
       { t: 'Nice on the ball, I will give {him} that. I want to see {him} do the other half of the job too: winning it back, tracking runners.', when: (f) => f.mid },
       { t: 'A clean sheet is a team effort. I want to see {him} do it when {club} are under pressure for ninety minutes.', when: (f) => (f.def || f.gk) && f.cs },
       { t: 'Good, fine. But at the back you are judged over a season, not one game. Ask me again in a couple of months.', when: (f) => f.def || f.gk },
+      { t: 'Good saves. But I want to see {him} command the box when the crosses come in, because that is where keepers get found out.', when: (f) => f.gk },
       'Good. Now do it again. That is the bit that tells you something.',
     ],
     doubtAgainstTop: [
@@ -447,6 +477,7 @@ export const BANK = {
       { t: 'This is what worries me: when it goes wrong, {he} drifts out of the game. At this level you have to affect it even when you are not at your best.', when: (f) => f.outfield },
       '{StatLine}. That is not good enough at this level, whatever {his} age.',
       'Nobody is saying {hes} a bad player. I am saying this level does not wait for anybody.',
+      { t: 'For a goalkeeper the margins are tiny. On a day like this, one moment is all anybody remembers.', when: (f) => f.gk && f.conceded > 0 },
     ],
     neutral: [
       'Fine. Nothing more than that, and at this level fine does not last long.',
@@ -454,7 +485,9 @@ export const BANK = {
     ],
     overhypedYes: [
       'The hype has run ahead of the player. That is not {his} fault, it is ours, but somebody has to say it.',
-      'There is a lot of noise around {him} for {seasonGoalsText} in {seasonAppsText}.',
+      { t: 'There is a lot of noise around {him} for {seasonGoalsText} in {seasonAppsText}.', when: (f) => f.att || f.mid },
+      { t: 'A lot of noise around {him}, and then a game like this. A goalkeeper is judged on the days it goes wrong.', when: (f) => f.gk },
+      { t: 'A lot of noise around {him}, and then a game like this. A defender is judged on the bad days, not the good ones.', when: (f) => f.def },
     ],
     eliteYoungWait: [
       'Elite is doing it for five years. Ask me again in May.',
@@ -465,8 +498,10 @@ export const BANK = {
       'I like {him}. But a breakout season is the easy bit. The second one is when defenders have worked you out.',
     ],
     bigGameTake: [
-      'Fine, {he} turns up on the big nights. The test is turning up on the ordinary ones as well.',
-      'It is a pattern now, I will give {him} that. Big players do it in the big games.',
+      { t: 'Fine, {he} turns up on the big nights. The test is turning up on the ordinary ones as well.', when: (f) => f.priorBig >= 1 },
+      { t: 'It is a pattern now, I will give {him} that. Big players do it in the big games.', when: (f) => f.priorBig >= 1 },
+      { t: 'Once is a good night. Do it again against a side like this and then we can talk about a big-game player.', when: (f) => f.priorBig === 0 },
+      { t: 'I enjoyed it. Now I want to see it in the next big game, and the one after that.', when: (f) => f.priorBig === 0 },
     ],
     sagaTake: [
       { t: 'Stay. Play every week, get another season in the legs, then move. A young player sitting on a bench at a bigger club learns nothing.', when: (f) => f.regular },
@@ -488,7 +523,7 @@ export const BANK = {
       ],
     },
     preview: [
-      'Tonight is a proper test for {surname}. {opp} will not give {him} the room {he} {has} been getting.',
+      'This is a proper test for {surname}. {opp} will not give {him} the room {he} {has} been getting.',
       'Everyone wants to talk about {surname}. I want to see how {he} copes when the game is not going {his} way.',
       'I want to see {surname} do the ugly stuff tonight: pressing, tracking back, winning the second ball.',
       { t: 'Good players have good nights. Very good players do it against sides like {opp}. Let us see.', when: (f) => f.top },
@@ -560,11 +595,18 @@ export const BANK = {
     good: [
       'I love watching {him} play. {He} plays with no fear, and you cannot teach that.',
       { t: 'At {ageYears}, doing that on this stage? Come on. That is special.', when: (f) => f.ucl && f.youngish },
-      { t: 'I have been saying it for weeks. Now everybody can see it.', when: (f) => f.whoWeeks },
-      { t: 'What I like most is the freedom. When young players play without fear, you get nights like this.', when: (f) => f.outfield },
+      { t: 'I have been saying it for weeks. Now everybody can see it.', when: (f) => f.whoWeeks && !f.loss },
+      { t: 'What I like most is the freedom. When young players play without fear, you get nights like this.', when: (f) => f.outfield && !f.loss },
+      { t: 'Gutted for {him}. {He} did everything {he} could, and on another day that is enough.', when: (f) => f.loss },
+      { t: 'Nobody in that dressing room will be pointing at {surname}. {He} gave everything.', when: (f) => f.loss },
       { t: 'That is a goalkeeper who wants the big moments. Some of those saves were outstanding.', when: (f) => f.gk && f.saves >= 3 },
       { t: 'Nobody got past {him}. When a defender plays like that, the whole team grows.', when: (f) => f.def && f.cs },
       'That is why I get so excited about {him}. You saw it. Everybody saw it.',
+    ],
+    // A quiet game: the enthusiast is not worried.
+    quiet: [
+      'Not {his} day, but I am not worried. Players like {him} have quiet games.',
+      { t: 'A short run-out. Give {him} more minutes and you will see more.', when: (f) => f.mins < 30 && !f.started },
     ],
     defend: [
       { t: 'Hold on. {Hes} {ageYears}. One bad game and we are writing {him} off? Not on my watch.', when: (f) => f.youngish },
@@ -582,8 +624,11 @@ export const BANK = {
       'Yes. Easy. Look at the games {he} {has} turned up in.',
     ],
     overhypedNo: [
-      'Overhyped? {Hes} {ageYears}, with {seasonGoalsText} this season. What exactly are we expecting?',
+      { t: 'Overhyped? {Hes} {ageYears}, with {seasonGoalsText} this season. What exactly are we expecting?', when: (f) => (f.att || f.mid) && f.youngish && f.scoredBefore },
       'No chance. Bad nights are part of it. The ceiling has not changed because of ninety minutes.',
+      { t: 'One bad game does not undo {seasonLine}.', when: (f) => f.involvedBefore },
+      'Overhyped is a word for people who only watch the highlights. Watch {him} every week and you see the player.',
+      { t: 'Goalkeepers make mistakes in front of everybody. That does not make {him} overhyped, it makes {him} a goalkeeper.', when: (f) => f.gk },
     ],
     breakout: [
       'This is what this competition does: one night, and the whole of Europe knows the name.',
@@ -695,7 +740,8 @@ export const BANK = {
       ],
     },
     mentality: [
-      { t: 'What I look at on these nights is the mentality. Big games are won by people who want the responsibility when it matters. {surname} wanted it.', when: (f) => f.good },
+      { t: 'What I look at on these nights is the mentality. Big games are won by people who want the responsibility when it matters. {surname} wanted it.', when: (f) => f.good && !f.loss },
+      { t: 'It hurts, but what I saw was the mentality. {He} wanted the responsibility when it mattered, and that does not go away with the result.', when: (f) => f.good && f.loss },
       { t: 'I have played in nights like this. You cannot fake it. Either you want the responsibility or you hide. {He} wanted it.', when: (f) => f.good && f.whoPos },
     ],
     gkGood: [
@@ -758,13 +804,18 @@ export const BANK = {
   // Former forwards on a highlights or studio panel. Not written in the first person about their
   // own careers: the registry does not record every pundit's playing position.
   striker: {
+    neutral: [
+      { t: 'A quiet one. The movement was there at times; the end product was not.', when: (f) => f.att || f.mid },
+      'Nothing much happened around {him}. That is a team thing as much as a player thing.',
+      { t: 'Not a lot to judge from {minutes} minutes off the bench.', when: (f) => f.mins < 30 && !f.started },
+    ],
     good: [
       { t: 'I love that. Proper centre-forward play: in the right place, and the finish is decided before the ball arrives.', when: (f) => f.att && f.scored },
       { t: 'Movement first, finish second. The movement is what gets you the chance; most people only see the finish.', when: (f) => f.scored && f.outfield },
       { t: 'That is the bit you cannot coach: wanting it more than the defender. {He} wanted it.', when: (f) => f.att || f.mid },
       { t: 'What I liked was the work without the ball. {He} kept pulling defenders around, and that made room for everybody else.', when: (f) => (f.att || f.mid) && !f.scored },
       { t: 'Every time {club} needed somebody to take the ball, {surname} wanted it.', when: (f) => f.mid },
-      { t: 'Forwards want to get at a defender and turn {him}. Nobody managed that against {surname}.', when: (f) => f.def },
+      { t: 'Forwards want to get at a defender and turn them. Nobody managed that against {surname}.', when: (f) => f.def },
       { t: 'From a striker\'s point of view, that is the kind of goalkeeper you hate playing against: never goes down early, makes you beat {him}.', when: (f) => f.gk },
       'Good performance. {He} did the simple things well, and at this level that wins you games.',
     ],
@@ -794,6 +845,14 @@ export const BANK = {
       { t: 'Defensively it was not good enough, and {he} will know it. The distances between {him} and the next defender were too big for too long.', when: (f) => f.def },
       { t: 'For a goalkeeper the decisions are everything. A couple of them were wrong, and at this level that costs you.', when: (f) => f.gk },
     ],
+    // A quiet game: no praise and no inquest.
+    neutral: [
+      'A quiet game for {surname}: {statLine}. Some games pass you by, and this was one of them.',
+      { t: 'Not much of the ball for {surname}, and {club} did not play through {him} the way they usually do.', when: (f) => f.outfield && f.regular && f.mins >= 45 },
+      { t: 'A steady game in goal: {statLine}. Nothing to fault, not much to praise.', when: (f) => f.gk },
+      { t: 'Solid at the back without standing out: {statLine}.', when: (f) => f.def },
+      { t: '{minutes} minutes off the bench, and not much time to change the game.', when: (f) => f.mins < 30 && !f.started },
+    ],
     role: [
       { t: 'On the screen you can see what we mean: the runs, the angles, and the numbers that come with them, {seasonLine}.', when: (f) => f.good && (f.att || f.mid) },
       { t: 'On the screen you can see what we mean: the positions, the timing, and what it adds up to, {seasonLine}.', when: (f) => f.good && (f.def || f.gk) },
@@ -812,10 +871,77 @@ export const BANK = {
     ],
   },
 
+  // El Chiringuito's presenter opens; the show runs late at night, sometimes the day after the game.
   debatehost: {
     open: [
-      'Good evening. Tonight there is only one subject: {surname}.',
-      'Good evening. {club} {resultPhrase} and the debate is open: {surname}.',
+      'Good evening, and welcome. There is only one subject at this table: {surname}.',
+      'Good evening. {club} {resultPhrase} against {opp}, and the debate is open: {surname}.',
+      { t: 'Welcome. We have been talking about {surname} for weeks, and there is more to talk about.', when: (f) => f.whoWeeks },
+      { t: 'Good evening. One name at this table, and everybody knows which one: {surname}.', when: (f) => f.stage >= 3 },
+    ],
+  },
+  // El Chiringuito's panel: fictional panellists described only by allegiance (the 2026-27 panel is
+  // not confirmed), so no real person says these. f.rivalOpp: the opponent is the rival panellist's
+  // own club. f.panelDoubted / f.panelWeeks: the rival has been on earlier shows about this player
+  // (for two weeks or more). No "tonight": the show can air the day after the game.
+  chiringuito: {
+    homePos: [
+      { t: 'This is a player for the next ten years. Write it down.', when: (f) => f.youngish },
+      'That is a {side} player. That is what this shirt asks for.',
+      { t: 'What else does {he} have to do? Tell me. What else?', when: (f) => f.panelDoubted },
+      { t: 'You heard the stadium at the end. The people know what they are watching.', when: (f) => f.home && f.win },
+      { t: 'Nobody in Spain has anything like this right now. Nobody.', when: (f) => f.big },
+      { t: 'I want to see the people who doubted {him} come on this show and apologise.', when: (f) => f.panelDoubted && f.good && !f.loss },
+      { t: 'A draw, fine. But without {surname} it is a defeat.', when: (f) => f.draw && f.involved },
+      { t: 'The result hurts, but do not touch {surname}. {He} was the best thing about {club}.', when: (f) => f.loss },
+      { t: '{GoalsWord}, and people still want to argue with me. Incredible.', when: (f) => f.goals >= 2 },
+      { t: 'Look at the numbers: {seasonLine}. And some people still have doubts.', when: (f) => f.panelDoubted && (f.scoredBefore || f.assistedBefore) },
+      { t: 'Nobody got past {him}. Nobody. That is a defender.', when: (f) => f.def && f.cs },
+      { t: 'Without {him} in goal, {club} do not get that result. It is that simple.', when: (f) => f.gk && f.good && !f.loss },
+      { t: 'I have watched football for a long time. Players like this do not come along every year.', when: (f) => f.good && !f.loss },
+      { t: 'Do not ask me about the result. Ask me about {surname}, and I will tell you {he} {was} the only one who turned up.', when: (f) => f.loss && f.involved },
+    ],
+    homeNeg: [
+      'Everyone has a bad day. I am not going to burn {him} for one game.',
+      { t: 'The problem was not {surname}, it was the system. {He} {was} isolated all game.', when: (f) => f.att || f.mid },
+      { t: 'Give {him} the ball where {he} wants it and you will see a different player.', when: (f) => f.att || f.mid },
+      { t: 'I will not hear it. {He} {has} given this club too much already this season.', when: (f) => f.involvedBefore },
+      { t: 'Tired. {He} {has} started nearly every game lately. Rest {him} and you will see.', when: (f) => f.regular },
+      { t: 'A goalkeeper can have a bad day like anyone. One bad day does not change what {he} {is}.', when: (f) => f.gk },
+      { t: 'Defending is the whole team. Do not put that on {surname} alone.', when: (f) => f.def },
+      { t: 'You want to talk about one bad game? Fine. Then we talk about the good ones too.', when: (f) => f.involvedBefore || f.goodRun },
+    ],
+    rivalPos: [
+      { t: 'One game. Let us see {him} do it in {bigGame}.', when: (f) => !f.rivalOpp },
+      'Good, fine. But you are already talking about {him} like a legend. Calm down.',
+      { t: 'Against {opp}? Please.', when: (f) => !f.top && !f.rivalOpp && f.win },
+      { t: 'Every time {he} scores, this table acts like it has never seen a goal.', when: (f) => f.scored },
+      { t: 'Wait until {he} plays against a real defence.', when: (f) => !f.top && !f.rivalOpp && (f.att || f.mid) && !f.loss },
+      { t: 'A goal in a defeat. Is that what we celebrate at this table now?', when: (f) => f.scored && f.loss && !f.rivalOpp },
+      { t: 'I only have one thing to say about this game, and it is the score.', when: (f) => f.rivalOpp && f.loss },
+      { t: 'I am not talking about {surname}. I want to talk about the referee.', when: (f) => f.rivalOpp && f.win },
+      { t: 'Nice goal. Shame about the result.', when: (f) => f.scored && !f.win },
+      { t: 'A goalkeeper making saves. That is the job. Do you want a medal for it?', when: (f) => f.gk },
+      'I will say it: a good game. One good game. Let us not get carried away.',
+      { t: 'It hurts me to say it, but {he} was the best player on the pitch.', when: (f) => f.rivalOpp && f.big },
+    ],
+    rivalNeg: [
+      { t: 'I have been saying it for weeks: {surname} is overrated.', when: (f) => f.panelWeeks },
+      { t: 'Where is the great star now? Nowhere.', when: (f) => f.stage >= 3 },
+      { t: 'All that noise, and this is what we get.', when: (f) => f.stage >= 3 },
+      { t: 'Invisible. Completely invisible.', when: (f) => f.att || f.mid },
+      { t: 'And that is the goalkeeper {club} want to build around?', when: (f) => f.gk },
+      'A bad game is a bad game. I am only saying what everybody saw.',
+      { t: 'Tell me one thing {he} did well. One. I am waiting.', when: (f) => f.outfield },
+      { t: 'I told you last time and you laughed. Who is laughing now?', when: (f) => f.panelDoubted },
+    ],
+    neutral: [
+      'Both of you are exaggerating, as usual.',
+      { t: 'The truth is in the middle: a very good player who still has a lot to prove.', when: (f) => f.youngish || f.stage <= 3 },
+      { t: 'What I see is a young player under a lot of pressure. Be careful.', when: (f) => f.young },
+      'Calm down, both of you. One game does not make a player, and one game does not finish one.',
+      'The numbers say {seasonLine}. That is the only fact at this table.',
+      { t: 'Next week you will both say the opposite. I know you.', when: (f) => f.panelWeeks },
     ],
   },
 };

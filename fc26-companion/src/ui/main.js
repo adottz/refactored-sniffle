@@ -3,7 +3,7 @@
 // from the world the engine derives from the career log.
 import sampleCareer from '../../tests/fixtures/career-dortmund-madrid.json' with { type: 'json' };
 import { buildWorld, previewUpcoming } from '../engine/world.js';
-import { newCareer, normalizeMatch, normalizeEvent, migrate, validateState, makeClub, parseMinute, minuteLabel } from '../engine/career.js';
+import { newCareer, normalizeMatch, normalizeEvent, migrate, validateState, makeClub, parseMinute, minuteLabel, canGoToExtraTime, isOwnSide } from '../engine/career.js';
 import { applyAnswer } from '../engine/interviews.js';
 import { POST_TYPES } from '../engine/social.js';
 import { REG } from '../engine/registry.js';
@@ -14,7 +14,7 @@ import { homeView, fameFigure } from './views/home.js';
 import { matchdayView } from './views/matchday.js';
 import { showsView } from './views/shows.js';
 import { feedView } from './views/feed.js';
-import { logView, stagesFor } from './views/log.js';
+import { logView, stageOf, pensApply } from './views/log.js';
 import { mediaView } from './views/media.js';
 import { careerView } from './views/career.js';
 
@@ -194,6 +194,12 @@ import { careerView } from './views/career.js';
     }
     if (key === 'match') d.moments = moments;
   }
+  // Show the penalty boxes as soon as the score is level in a game that can go to penalties.
+  function afterSync(form) {
+    if (form.id !== 'f-match') return;
+    const row = form.querySelector('#m-pens');
+    if (row) row.hidden = !pensApply(app.drafts.match);
+  }
 
   const int = (v) => (v === '' || v == null ? null : Number(v));
   function matchFromDraft(d) {
@@ -218,7 +224,8 @@ import { careerView } from './views/career.js';
     const badMin = (x) => x.min !== '' && x.min != null && !parseMinute(x.min);
     if (goals.some(badMin)) errs.push('Goal minutes look like 67, or 90+3 in stoppage time.');
     if (assists.some(badMin)) errs.push('Assist minutes look like 67, or 90+3 in stoppage time.');
-    const hasPens = d.pens0 !== '' && d.pens0 != null && d.pens1 !== '' && d.pens1 != null && s0 === s1;
+    // Hidden penalty boxes (a score that is not level, a game that cannot go to penalties) do not count.
+    const hasPens = pensApply(d) && d.pens0 !== '' && d.pens0 != null && d.pens1 !== '' && d.pens1 != null && s0 === s1;
     if (hasPens) {
       const p0 = int(d.pens0);
       const p1 = int(d.pens1);
@@ -227,15 +234,31 @@ import { careerView } from './views/career.js';
     }
     const h0 = int(d.ht0);
     const h1 = int(d.ht1);
-    if (Number.isInteger(h0) && Number.isInteger(h1) && Number.isInteger(s0) && Number.isInteger(s1) && (h0 > s0 || h1 > s1)) errs.push('The half-time score cannot be higher than the final score.');
-    const stages = stagesFor(d.comp);
+    const htOk = Number.isInteger(h0) && Number.isInteger(h1) && Number.isInteger(s0) && Number.isInteger(s1);
+    if (htOk && (h0 > s0 || h1 > s1)) errs.push('The half-time score cannot be higher than the final score.');
+    else if (htOk) {
+      // Each goal or assist is a different team goal, so each half's count fits that half's score.
+      const half = (x) => { const pm = parseMinute(x.min); return pm ? (pm.min - (pm.added || 0) <= 45 ? 1 : 2) : 0; };
+      const inHalf = (h) => {
+        const g = goals.filter((x) => half(x) === h).length;
+        const a = assists.filter((x) => half(x) === h).length;
+        return { n: g + a, what: [g ? plural(g, 'goal') : '', a ? plural(a, 'assist') : ''].filter(Boolean).join(' and ') };
+      };
+      const first = inHalf(1);
+      const second = inHalf(2);
+      if (first.n > h0) errs.push(`You logged ${first.what} in the first half, but your team ${h0 ? `had only ${h0}` : 'had not scored'} at half-time.`);
+      else if (second.n > s0 - h0) errs.push(`You logged ${second.what} after half-time, but your team ${s0 - h0 ? `scored only ${s0 - h0}` : 'did not score'} after the break.`);
+    }
+    const stage = stageOf(d);
+    // A final is one game: a level score goes to a shoot-out.
+    if (stage === 'Final' && Number.isInteger(s0) && s0 === s1 && !hasPens) errs.push('A final cannot end level. Add the penalty shoot-out score.');
     // Over 90 minutes means extra time, which only a knockout game has.
-    const stage = stages.length ? (d.stage || stages[0]) : '';
-    // Cup ties go to extra time in every round; a league phase or group stage never does.
-    const knockout = !!stage && !['League phase', 'Group stage'].includes(stage);
-    if (played && minutes != null && minutes > 90 && minutes <= 120 && !knockout) errs.push('More than 90 minutes only happens with extra time, in a knockout game. A full game is 90.');
+    if (played && minutes != null && minutes > 90 && minutes <= 120 && !canGoToExtraTime({ comp: d.comp, stage })) errs.push('More than 90 minutes only happens with extra time, in a knockout game. A full game is 90.');
+    if (app.state && String(d.opponent || '').trim() && isOwnSide(app.state, { comp: d.comp, opponent: d.opponent, date: d.date })) {
+      errs.push(String(d.comp).startsWith('intl') || d.comp === 'world-cup' ? 'The opponent is your own country. Check the opponent.' : 'The opponent is your own club on that date. Check the opponent, or the date of your transfer.');
+    }
     const raw = {
-      id: d.id, date: d.date, comp: d.comp, stage: stages.length ? (d.stage || stages[0]) : '', home: d.home !== '0', opponent: d.opponent, oppLevel: d.oppLevel || null,
+      id: d.id, date: d.date, comp: d.comp, stage, home: d.home !== '0', opponent: d.opponent, oppLevel: d.oppLevel || null,
       score: [s0, s1], ht: d.ht0 !== '' && d.ht0 != null && d.ht1 !== '' && d.ht1 != null ? [d.ht0, d.ht1] : null, pens: hasPens ? [Number(d.pens0), Number(d.pens1)] : null,
       played, started: played && d.started !== false, minutes, position: d.position, rating, shots: d.shots, saves: d.saves,
       yellow: Number(d.yellow || 0), red: !!d.red || Number(d.yellow) === 2, penMissed: d.penMissed, motm: !!d.motm, moments: d.moments || [], kickoff: d.kickoff || '', note: d.note || '',
@@ -319,8 +342,7 @@ import { careerView } from './views/career.js';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date || '')) errs.push('Add the date.');
       if (!String(d.opponent || '').trim()) errs.push('Add the opponent.');
       if (errs.length) { app.ui.formErrors = errs; render(); return; }
-      const stages = stagesFor(d.comp);
-      app.state.upcoming = { id: app.state.upcoming?.id || newId('m'), date: d.date, comp: d.comp, stage: stages.length ? (d.stage || stages[0]) : '', opponent: String(d.opponent).trim(), home: d.home !== '0', kickoff: d.kickoff || '' };
+      app.state.upcoming = { id: app.state.upcoming?.id || newId('m'), date: d.date, comp: d.comp, stage: stageOf(d), opponent: String(d.opponent).trim(), home: d.home !== '0', kickoff: d.kickoff || '' };
       app.ui.formErrors = [];
       commit();
       go('matchday', { preview: true });
@@ -543,7 +565,7 @@ import { careerView } from './views/career.js';
   document.addEventListener('change', (ev) => {
     const el = ev.target;
     const form = el.closest('form');
-    if (form && FORMS[form.id]) syncForm(form);
+    if (form && FORMS[form.id]) { syncForm(form); afterSync(form); }
     const a = el.dataset.actChange;
     if (!a) return;
     if (a === 'rerender' || a === 'post-type') render();
@@ -560,7 +582,7 @@ import { careerView } from './views/career.js';
   document.addEventListener('input', (ev) => {
     const el = ev.target;
     const form = el.closest('form');
-    if (form && FORMS[form.id]) { syncForm(form); return; }
+    if (form && FORMS[form.id]) { syncForm(form); afterSync(form); return; }
     if (el.id === 'media-q') {
       app.ui.mediaQuery = el.value;
       clearTimeout(searchTimer);

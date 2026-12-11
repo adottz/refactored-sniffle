@@ -1,6 +1,6 @@
 // Career state: the player, the club history, matches and events the owner logs after
 // playing FC 26. Everything else in the companion is derived from this.
-import { REG, club as regClub, findClubByName } from './registry.js';
+import { REG, club as regClub, findClubByName, fold } from './registry.js';
 import { ageOn, slug, uid, clamp } from './util.js';
 
 export const SCHEMA_VERSION = 1;
@@ -146,9 +146,20 @@ export function parseMinute(x) {
 // "90+3" or "67" for display; the minute before stoppage time is added on.
 export const minuteLabel = (x) => (x?.min == null ? '' : x.added ? `${x.min - x.added}+${x.added}` : String(x.min));
 export const baseMinute = (x) => (x?.min == null ? null : x.min - (x.added || 0));
-// A game that went to extra time: the player was on for more than 95 minutes, or a minute is
-// past 100 without being stoppage time.
-export const wentToExtraTime = (m) => (m.minutes ?? 0) > 95 || [...m.goals, ...m.assists].some((x) => !x.added && x.min > 100);
+// Only a knockout tie can go to extra time: a cup round (whether a cup has it depends on the cup),
+// a European knockout round, a tournament knockout round. Never a league game, a league phase,
+// a group stage, a qualifier or a friendly.
+export function canGoToExtraTime(m) {
+  const stage = m.stage || '';
+  if (m.comp === 'cup') return true;
+  if (m.comp === 'ucl' || m.comp === 'uel' || m.comp === 'uecl') return !!stage && stage !== 'League phase';
+  if (m.comp === 'intl-tournament' || m.comp === 'world-cup') return !!stage && stage !== 'Group stage';
+  return false;
+}
+// A game that went to extra time: one that could, where the player was on for more than 95
+// minutes or a minute is past 100 without being stoppage time.
+export const wentToExtraTime = (m) => canGoToExtraTime(m) &&
+  ((m.minutes ?? 0) > 95 || [...m.goals, ...m.assists].some((x) => !x.added && x.min > 100));
 
 // A stored minute keeps its added part; a typed "90+3" brings its own.
 function minuteOf(x) {
@@ -157,6 +168,16 @@ function minuteOf(x) {
   const kept = Number(x.added);
   const added = pm.added || (Number.isInteger(kept) && kept > 0 && pm.min - kept >= 1 ? Math.min(kept, 30) : 0);
   return added ? { min: pm.min, added } : { min: pm.min };
+}
+
+// A shoot-out score is kept only when it can have happened: a level score in a game that can go
+// to penalties, two whole numbers, and a winner.
+function shootOut(raw, score) {
+  const p = raw.pens;
+  if (!Array.isArray(p) || p.length !== 2 || score[0] !== score[1]) return null;
+  const [a, b] = p.map(Number);
+  if (![a, b].every((x) => Number.isInteger(x) && x >= 0 && x <= 30) || a === b) return null;
+  return canGoToExtraTime({ comp: raw.comp, stage: raw.stage || '' }) ? [a, b] : null;
 }
 
 export function normalizeMatch(raw = {}) {
@@ -180,7 +201,7 @@ export function normalizeMatch(raw = {}) {
     oppLevel: OPP_LEVELS.some((o) => o.id === raw.oppLevel) ? raw.oppLevel : null,
     score,
     ht: raw.ht && raw.ht[0] !== '' && raw.ht[0] != null ? [num(raw.ht[0]), num(raw.ht[1])] : null,
-    pens: raw.pens || null,
+    pens: shootOut(raw, score),
     played,
     started,
     minutes,
@@ -237,6 +258,20 @@ export function normalizeEvent(raw = {}) {
   }
   return e;
 }
+
+// Kick-off in minutes after midnight: the time logged, or a usual time (European and
+// international games in the evening, others mid-afternoon).
+export function kickoffMinutes(m) {
+  if (m.kickoff && /^\d{1,2}:\d{2}$/.test(m.kickoff)) {
+    const [h, mi] = m.kickoff.split(':').map(Number);
+    return h * 60 + mi;
+  }
+  const ci = compInfo(m);
+  return ci.isEuro || ci.isIntl ? 20 * 60 : 16 * 60;
+}
+// "Tonight" is for a game that kicked off at 5pm or later. European club games are always played
+// in the evening, so a time logged for one is taken as the viewer's own clock.
+export const isEvening = (m) => compInfo(m).isEuro || kickoffMinutes(m) >= 17 * 60;
 
 export function result(m) {
   if (m.score[0] > m.score[1]) return 'W';
@@ -295,6 +330,22 @@ export function clubAt(state, date) {
   const moves = state.events.filter((e) => e.type === 'transfer' && e.date <= date).sort((a, b) => (a.date < b.date ? -1 : 1));
   for (const mv of moves) c = mv.to;
   return c;
+}
+
+// The opponent is the player's own side: their club on the day, or their country in an
+// international.
+export function isOwnSide(state, m) {
+  const opp = fold(m.opponent || '');
+  if (!opp) return false;
+  if (String(m.comp).startsWith('intl') || m.comp === 'world-cup') {
+    const n = nationInfo(state);
+    return [n.name, n.id, state.player.nationName].some((x) => x && fold(x) === opp);
+  }
+  const c = clubAt(state, m.date);
+  if (!c) return false;
+  const known = findClubByName(m.opponent);
+  if (known && known.id === c.id) return true;
+  return [c.name, c.short].some((x) => x && fold(x) === opp);
 }
 
 export function clubHistory(state) {

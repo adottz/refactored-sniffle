@@ -4,8 +4,8 @@
 import { rngFor } from './rng.js';
 import { REG } from './registry.js';
 import {
-  sortedEntries, clubAt, compInfo, ageAt, nationInfo, seasonOf, computeStats, migrate, mediaName, pronouns, roleGroup,
-} from './career.js';
+  sortedEntries, clubAt, compInfo, ageAt, nationInfo, seasonOf, computeStats, migrate, mediaName, pronouns, roleGroup, kickoffMinutes, isEvening } from './career.js';
+export { kickoffMinutes };
 import { initialFame, applyMatch, applyEvent, applyEffects, stageOf } from './fame.js';
 import { ecosystem } from './context.js';
 import { matchStorylines, preMatchStorylines, preMatchView } from './storylines.js';
@@ -18,19 +18,10 @@ import { matchSocial, relayFrontPages, playerPostOutcome } from './social.js';
 import { liveCommentary, buildTimeline } from './matchday.js';
 import { officialClubAccount, FICTIONAL, nationAccount, fanAccount } from './fictional.js';
 import { SIM, ACCOUNT_SIM_POST, ACCOUNT_FICTIONAL, RUMOR, SIM_BROADCAST_NOTE } from './labels.js';
-import { daysBetween, parseDate, pickLine, fill, theyAgree } from './util.js';
+import { daysBetween, parseDate, pickLine, fill, theyAgree, dayWords } from './util.js';
 
 const PERSONAL_GAP_DAYS = 120; // a pundit's personal anecdote is not repeated within four months
 const COLUMN_GAP_DAYS = 75; // a columnist writes about the same player at most every couple of months
-
-export function kickoffMinutes(m) {
-  if (m.kickoff && /^\d{1,2}:\d{2}$/.test(m.kickoff)) {
-    const [h, mi] = m.kickoff.split(':').map(Number);
-    return h * 60 + mi;
-  }
-  const ci = compInfo(m);
-  return ci.isEuro || ci.isIntl ? 20 * 60 : 16 * 60;
-}
 
 // Minutes since the epoch (UTC, used only for ordering the feed): kick-off-relative items are
 // placed around kick-off; full-time-relative ones from an estimated final whistle (+110).
@@ -170,7 +161,8 @@ export function buildWorld(rawState) {
     const recentColumns = new Set([...columnsAt.entries()].filter(([, d]) => daysBetween(d, m.date) < COLUMN_GAP_DAYS).map(([k]) => k));
     const usedPersonal = new Set([...personalAt.entries()].filter(([, d]) => daysBetween(d, m.date) < PERSONAL_GAP_DAYS).map(([k]) => k));
     const flags = {};
-    const common = { state, ci, club, playerClub, used, mem, bundleId: m.id, age, flags, usedPersonal, recentColumns, clubGoalsBefore, appsBefore: played.filter((x) => x.played).length };
+    // spoken: lines said on this matchday, before and after the game, so no one repeats a sentence.
+    const common = { state, ci, club, playerClub, used, mem, bundleId: m.id, age, flags, usedPersonal, recentColumns, clubGoalsBefore, appsBefore: played.filter((x) => x.played).length, spoken: new Set() };
     const pre = ucltPre({ ...common, m: mPre, eco: ecoBefore, v: vPre, vars: vPre, stories: preStories, stage: stageOf(fsBefore.fame).id, fsAfter: fsBefore, rng: R('uclt-pre') });
     const presser = m.played && pressSelected(state, m, fsBefore, preStories, lastPresser) ? pressConference({ ...common, m, rng: R('presser') }) : null;
     if (presser) lastPresser = m.date;
@@ -257,6 +249,8 @@ export function buildWorld(rawState) {
   // A player who uses they/them: correct verb agreement in every generated line, including the
   // few written as plain template strings.
   if (state.player.pronoun === 'they') for (const b of bundles) theyPass(b);
+  // After an afternoon kick-off nobody says "tonight".
+  for (const b of bundles) if (b.match && !isEvening(b.match)) textPass(b, dayWords);
 
   const lastDate = entries.length ? entries[entries.length - 1].date : state.createdAt;
   return {
@@ -274,18 +268,20 @@ export function buildWorld(rawState) {
 }
 
 const TEXT_KEYS = new Set(['text', 'title', 'headline', 'headlineEn', 'translation', 'a', 'q']);
-function theyPass(x) {
-  if (Array.isArray(x)) x.forEach(theyPass);
+// Apply a wording fix to every generated line of a bundle.
+function textPass(x, fix) {
+  if (Array.isArray(x)) x.forEach((y) => textPass(y, fix));
   else if (x && typeof x === 'object') {
     for (const [k, val] of Object.entries(x)) {
       if (k === 'state' || k === 'match' || k === 'event' || k === 'eco' || k === 'ecoBefore' || k === 'vars') continue;
-      if (typeof val === 'string' && TEXT_KEYS.has(k)) x[k] = theyAgree(val);
-      else if (k === 'body' && Array.isArray(val)) x[k] = val.map((t) => (typeof t === 'string' ? theyAgree(t) : t));
-      else if (k === 'quotes' && Array.isArray(val)) x[k] = val.map((t) => theyAgree(t));
-      else if (typeof val === 'object') theyPass(val);
+      if (typeof val === 'string' && TEXT_KEYS.has(k)) x[k] = fix(val);
+      else if (k === 'body' && Array.isArray(val)) x[k] = val.map((t) => (typeof t === 'string' ? fix(t) : t));
+      else if (k === 'quotes' && Array.isArray(val)) x[k] = val.map((t) => fix(t));
+      else if (typeof val === 'object') textPass(val, fix);
     }
   }
 }
+const theyPass = (x) => textPass(x, theyAgree);
 
 function eventVars(state, e, eco, played, fromClub) {
   const season = seasonOf(e.date);

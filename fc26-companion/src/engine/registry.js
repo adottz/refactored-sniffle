@@ -76,7 +76,7 @@ export function derbyName(clubA, clubB) {
 
 // Match a typed opponent name to a registry club: its name, short name, id or a listed alias,
 // ignoring case, accents and punctuation ("Atletico", "atlético", "Atleti" all match).
-const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+export const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 export function findClubByName(name) {
   if (!name) return null;
   const n = fold(name);
