@@ -2,7 +2,7 @@
 // unlimited access): super-flash and flash after Champions League games, the mixed zone,
 // pre-match press conferences, and occasional feature interviews. Real journalists ask the
 // questions only where the registry allows it; otherwise the reporter is unnamed.
-import { SIM, SIM_INTERVIEW_NOTE, SIM_INTERVIEW_NOTE_UNNAMED } from './labels.js';
+import { SIM, SIM_INTERVIEW_NOTE, SIM_INTERVIEW_NOTE_UNNAMED, SIM_LIVE_NOTE } from './labels.js';
 import { canAppear, outlet, person, REG } from './registry.js';
 import { result, compInfo, isDecisive, roleGroup, isCleanSheet, isPointsGame, ageAt } from './career.js';
 import { interviewersFor, mainRightsHolder } from './context.js';
@@ -25,6 +25,8 @@ const TONES = {
 // The most one night of interviews can change, whatever was said.
 export const NIGHT_CAP = { sentiment: [-0.05, 0.04], fame: [-0.5, 0.8], rep: [-0.5, 0.5], controversy: [-0.1, 0.2] };
 export const toneLabel = (t) => TONES[t]?.label || t;
+// The tones an answer in the player's own words can have (walking past is not an answer).
+export const LIVE_TONES = ['humble', 'team', 'confident', 'honest', 'deflect', 'fiery'];
 
 function opt(id, tone, text) {
   return { id, tone, text, effects: TONES[tone].effects };
@@ -541,6 +543,8 @@ export function pressConference(ctx) {
 
 function finalize(state, iv) {
   const choice = state.choices?.[iv.id] || null;
+  const live = normalizeLive(choice?.live);
+  if (live) return finalizeLive(iv, live);
   const answers = choice?.answers || {};
   const walked = iv.questions.some((q) => q.gate && answers[q.id] && answers[q.id].startsWith('walk'));
   const sum = {};
@@ -576,6 +580,45 @@ function finalize(state, iv) {
   };
 }
 
+// An interview answered in the player's own words (a live interview with Claude asking). Each
+// answer counts like a picked answer of the same tone, so the effects follow the same rules and
+// the same nightly cap. An answer the wrap-up would not print (quote "") stays on the card but
+// is not quoted anywhere.
+function finalizeLive(iv, live) {
+  const picked = live.turns.filter((t) => t.quote).map((t) => ({ q: t.q, a: t.quote, tone: t.tone, gate: false, live: true }));
+  const toned = picked.filter((p) => p.tone);
+  const sum = {};
+  for (const p of toned) for (const [k, v] of Object.entries(TONES[p.tone].effects)) sum[k] = (sum[k] || 0) + v;
+  const effects = {};
+  for (const [k, v] of Object.entries(sum)) effects[k] = Math.round((v / toned.length) * 10000) / 10000;
+  const tones = toned.map((p) => p.tone);
+  return {
+    ...iv,
+    labels: [SIM],
+    note: SIM_LIVE_NOTE,
+    status: 'answered',
+    live: { at: live.at, turns: live.turns },
+    picked,
+    quotes: picked.map((p) => p.a),
+    tones,
+    effects,
+    mainTone: dominantTone(tones),
+  };
+}
+
+// A saved live interview, checked whenever it is read: at most 8 questions, plain text, known tones.
+export function normalizeLive(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.turns)) return null;
+  const s = (x, n) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const turns = raw.turns.slice(0, 8).map((t) => ({
+    q: s(t?.q, 300),
+    a: s(t?.a, 600),
+    tone: LIVE_TONES.includes(t?.tone) ? t.tone : null,
+    quote: typeof t?.quote === 'string' ? s(t.quote, 400) : s(t?.a, 400),
+  })).filter((t) => t.q && t.a);
+  return turns.length ? { at: s(raw.at, 30), turns } : null;
+}
+
 function dominantTone(tones) {
   if (!tones.length) return null;
   const c = {};
@@ -586,7 +629,27 @@ function dominantTone(tones) {
 export function applyAnswer(state, interviewId, questionId, optionId) {
   const choices = { ...(state.choices || {}) };
   const cur = choices[interviewId] || { answers: {} };
-  choices[interviewId] = { answers: { ...cur.answers, [questionId]: optionId } };
+  choices[interviewId] = { ...cur, answers: { ...(cur.answers || {}), [questionId]: optionId } };
+  return { ...state, choices };
+}
+
+// Saves an interview answered in the player's own words; it takes the place of any set answers
+// picked before (they are kept, and come back if the live answers are removed).
+export function saveLive(state, interviewId, record) {
+  const live = normalizeLive(record);
+  if (!live) return state;
+  const choices = { ...(state.choices || {}) };
+  choices[interviewId] = { answers: {}, ...(choices[interviewId] || {}), live };
+  return { ...state, choices };
+}
+
+export function removeLive(state, interviewId) {
+  const choices = { ...(state.choices || {}) };
+  const cur = choices[interviewId];
+  if (!cur?.live) return state;
+  const { live, ...rest } = cur;
+  if (Object.keys(rest.answers || {}).length) choices[interviewId] = rest;
+  else delete choices[interviewId];
   return { ...state, choices };
 }
 

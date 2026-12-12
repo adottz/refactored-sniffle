@@ -8,6 +8,11 @@ as the player becomes better known.
 It is a fan-made companion. It is not made by or connected with EA Sports, UEFA, any broadcaster, any
 outlet or anyone named in it. **Everything about your player is simulated and labelled as such.**
 
+Two optional features use Claude: reading your post-match screens into the match form, and live
+interviews where Claude asks the questions and you answer in your own words. Both run on the Claude usage of
+whoever opens the page and ask permission the first time (see [Claude in the companion](#claude-in-the-companion)).
+Everything else works without them.
+
 The page opens on a sample career (a made-up player, Adrián Peralta) so you can see it working. Start your
 own from Home or Career.
 
@@ -17,22 +22,39 @@ own from Home or Career.
    type, e.g. 67 or 90+3), assists, cards and any moments worth sharing. Kick-off time is optional. Left
    empty, European, international and weekday games are taken as evening kick-offs, and other weekend
    games as afternoon ones.
+   - **Fill it in from your screens**: take pictures of the game's post-match screens (the result, Match
+     Facts and Player Performance) and tap Read with Claude. Claude fills in what the
+     screens show and lists what is left to add by hand, such as the date. Check the form before you log the
+     match: Claude can misread a number.
+   - **More numbers** (optional, also filled in from the screens): your shots on target, expected goals,
+     passes and pass accuracy, key passes, dribbles, tackles, interceptions, possession won and lost,
+     distance, fouls and offsides; the Match Facts for both teams; and any other number the screens show
+     ("Crosses: 3"). The studio graphics, the match reports and Stats use them.
 2. **Matchday** shows the media day in order, from the day before to the next morning: the
    press conference, the pre-match interview, the match, flash interviews, the press conference after the
-   game, the mixed zone, the studio shows, the papers and the posts.
+   game, the mixed zone, the studio shows, the papers and the posts. Your numbers from the game's screens
+   sit under the score.
 3. **Interviews** wait for your answers. Each question offers a few answers in different tones; what you
    pick is quoted in the papers and moves fan mood and fame a little. Walking past the reporters is allowed.
+   Or answer live, in your own words: Claude plays the reporter, asks about the game you logged and follows
+   up on what you say (two to five questions, depending on the interview). The papers and shows then quote
+   your answers.
 4. **Shows** are transcripts of simulated episodes. Pundits predict, disagree and later come back to what
    they said.
 5. **Feed** is the reaction by platform (X, Instagram, TikTok, YouTube, Reddit). You can post as your player.
    Reach depends on your following on that platform, whether the kind of post suits the result, and how
    often you have posted that day. Celebrating after a defeat can turn fans against you.
-6. **Next fixture** (on Log) gives the build-up before you play. Predictions made then are checked once
+6. **Stats** covers one season or the whole career: totals, your match ratings and your goals and assists
+   game by game (tap or drag across a chart for a game, or open it as a table), bests, competitions,
+   per-game averages from the game's screens, milestones and every season side by side.
+7. **Home** has your fame and followers, this season in five numbers, your last five games, the next round
+   number to aim for and the stories the media have been talking about.
+8. **Next fixture** (on Log) gives the build-up before you play. Predictions made then are checked once
    you log the result.
-7. **Events** (on Log): transfers and loans, interest and bids, call-ups, injuries, awards, contracts,
+9. **Events** (on Log): transfers and loans, interest and bids, call-ups, injuries, awards, contracts,
    sponsorships, the captaincy.
-8. **Media** lists who covers you now and why, plus every real person, outlet and programme the companion
-   uses, with its sources.
+10. **Media** lists who covers you now and why, plus every real person, outlet and programme the companion
+    uses, with its sources.
 
 Fame runs from 0 to 100 through five stages: Unknown prospect, Promising young player (15), Breakout star
 (35), Established international player (55) and Global superstar (75). It decides which media follow you.
@@ -67,6 +89,22 @@ The rules the generator follows:
   El Chiringuito's panellists, for example, are described only by which club they support.
 - Fictional accounts and usernames have no handles and are marked "Fictional account".
 
+## Claude in the companion
+
+- **What it costs**: both features use the Claude usage of the person who opens the page. The first time,
+  Claude asks whether this page may use it. Say no and the features are off for that visit; everything else
+  works as before. Nothing is sent to Claude until you tap Read with Claude or Start the interview.
+- **Pictures** go to Claude only when you tap Read, and the page does not save them. Claude is told to read
+  only what is on screen and to leave out anything it cannot see, never to guess.
+- **Live interviews** are labelled as simulated. The interviewer is the one the interview card already names,
+  shown with "Claude wrote these questions live, and they were never asked". Claude is told only the facts of
+  your logged career. A question that mentions a rumour, a source, an exclusive, a private conversation or an
+  accusation is not shown, and the interview's planned question is used instead. Your answers are quoted in
+  your own words, tidied for print; an answer that accuses a real, named person of wrongdoing is not quoted.
+  You can remove your answers later.
+- **When it cannot answer** (busy, usage limit reached, no connection), the page says so, keeps your pictures
+  and answers, and lets you try again, use a planned question, or save the answers you typed.
+
 ## How the matchday follows the rules
 
 The running order uses the rules that could be verified, and each step shows where it comes from:
@@ -84,10 +122,10 @@ invent access beyond that.
 
 ## Research and its limits
 
-The registry (`registry/*.json`) was checked on 10 December 2026. It holds 50 people, 32 outlets,
-16 programmes, 20 clubs, 7 national media scenes (England, Spain, Germany, France, Italy, the United States,
-the Dominican Republic), UEFA's three club competitions and 133 sources. Notes with links are in
-`research/notes.md`.
+The registry (`registry/*.json`) was checked on 10 and 11 December 2026. It holds 50 people, 32 outlets,
+16 programmes, 96 clubs (every club in the 2026-27 Premier League, LaLiga, Bundesliga, Serie A and Ligue 1),
+7 national media scenes (England, Spain, Germany, France, Italy, the United States, the Dominican Republic),
+UEFA's three club competitions and 146 sources. Notes with links are in `research/notes.md`.
 
 - Every fact comes from web searches. Direct page fetches were blocked in the environment it was built in,
   so most facts rest on search results that summarise the cited page. The notes mark items that have only
@@ -132,6 +170,12 @@ node build.mjs                  # writes dist/index.html, one self-contained pag
 - `src/engine/` is plain JavaScript with no DOM. The same career always gives the same coverage (seeded
   by the career and each entry), and adding a later match does not change the coverage of earlier ones.
 - `src/ui/` draws the page. Views are functions that return HTML, so the tests can draw them without a browser.
+- `src/engine/ai.js` holds what the page asks Claude and how the answers are taken in (the screen reader's
+  prompt and its mapping onto the match form, the interviewer's rules, the question check, the wrap-up).
+  `tests/ai.test.js` checks them with no model. `src/ui/ai.js` makes the calls and turns every refusal or
+  error into a plain message; the published page declares the `sample` capability with images for it.
+- `src/engine/stats.js` checks and stores the numbers from the game's screens and works out totals, bests,
+  milestones and averages for Stats and Home.
 - `src/ui/store.js` saves the career: one document for the career and one collection per season in the
   viewer's private space, written only where something changed, with a copy on the device. `tests/store.test.js`
   runs it against `tests/fake-db.js`, a stand-in that follows the platform's path, size and access rules.

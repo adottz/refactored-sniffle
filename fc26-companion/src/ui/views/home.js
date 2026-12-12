@@ -1,11 +1,99 @@
-// Home: the stadium (fame), followers, what needs the owner now, the stories around the player,
-// and which media follow the career and why.
-import { REG } from '../../engine/registry.js';
+// Home: the stadium (fame), followers, this season in five numbers, the last five games, what
+// needs the owner now, the next round number to aim for, the stories around the player, and
+// which media follow the career and why.
+import { REG, findClubByName } from '../../engine/registry.js';
 import { stageOf } from '../../engine/fame.js';
+import { result } from '../../engine/career.js';
+import { totals, nextTarget } from '../../engine/stats.js';
 import { esc, compact, signed, fmtDay, shortDate, plural } from '../util.js';
 import { bundleTitle, emptyState } from './common.js';
 
 const PLAT = [['instagram', 'Instagram'], ['x', 'X'], ['tiktok', 'TikTok']];
+const RESULT_WORD = { W: 'Won', D: 'Drew', L: 'Lost' };
+
+// This season (the latest with a game in it) in five numbers, in the hero's colours.
+function seasonStrip(app, matches) {
+  const played = matches.filter((b) => b.match.played);
+  if (!played.length) return '';
+  const season = played[played.length - 1].season;
+  const t = totals(played.filter((b) => b.season === season).map((b) => b.match), app.state.player.position);
+  const cell = (v, l) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+  return `<section class="strip" aria-label="${esc(season)} so far">
+  <div class="strip-in">
+    <p class="kicker">${esc(season)} so far</p>
+    <div class="nums5">${cell(t.apps, t.apps === 1 ? 'game' : 'games')}${cell(t.goals, t.goals === 1 ? 'goal' : 'goals')}${cell(t.assists, t.assists === 1 ? 'assist' : 'assists')}${cell(t.rating != null ? t.rating.toFixed(2) : '–', 'avg rating')}${cell(t.motm, 'POTM')}</div>
+  </div>
+  <button class="btn kit sm" data-act="tab" data-tab="stats">All stats</button>
+</section>`;
+}
+
+// The last five games, newest first: the result, your score first, the opponent's short name, home
+// or away and the date, then your goals (G), assists (A) and match rating.
+function formGuide(matches) {
+  const last = matches.filter((b) => b.match.played).slice(-5).reverse();
+  if (!last.length) return '';
+  const rows = last.map((b) => {
+    const m = b.match;
+    const r = result(m);
+    const ga = [m.goals.length ? `${m.goals.length}G` : '', m.assists.length ? `${m.assists.length}A` : ''].filter(Boolean).join(' ');
+    const said = [`${RESULT_WORD[r]} ${bundleTitle(b)}, ${shortDate(b.date)}`, m.goals.length ? plural(m.goals.length, 'goal') : '', m.assists.length ? plural(m.assists.length, 'assist') : '', m.rating != null ? `rated ${m.rating.toFixed(1)}` : ''].filter(Boolean).join(', ');
+    return `<li><button class="fg r-${r}" data-act="open-bundle" data-id="${esc(b.id)}" aria-label="${esc(said)}">
+      <i aria-hidden="true">${r}</i><b class="sc" aria-hidden="true">${m.score[0]}-${m.score[1]}</b><span class="opp" aria-hidden="true"><b>${esc(findClubByName(m.opponent)?.short || m.opponent)}</b><small>${m.home ? 'Home' : 'Away'} · ${esc(shortDate(b.date))}</small></span><em aria-hidden="true">${ga}</em><strong aria-hidden="true">${m.rating != null ? m.rating.toFixed(1) : '–'}</strong></button></li>`;
+  }).join('');
+  return `<p class="muted small">Newest first, with your goals (G), assists (A) and match rating.</p><ol class="form-guide" aria-label="Your last ${plural(last.length, 'game')}, newest first">${rows}</ol>`;
+}
+
+// Why each story is running, from the facts the story was built on.
+const BID_LINE = { interest: (c) => `${c}: interest reported`, bid: (c) => `${c} have made a bid`, rejected: (c) => `A bid from ${c} was turned down`, accepted: (c) => `A bid from ${c} was accepted` };
+const WHY = {
+  'hat-trick': (f) => `${f.goals} goals in one game`,
+  'record-age': () => 'A Champions League hat-trick this young',
+  'first-goal': () => 'Your first goal',
+  'first-ucl-goal': () => 'Your first Champions League goal',
+  breakout: () => 'Young and climbing the fame stages',
+  'elite-young': () => 'A big night on a big stage at 21 or under',
+  overhyped: () => 'A quiet game while the hype runs ahead',
+  'big-game': () => 'Goals and big displays against top sides',
+  drought: (f) => `${f.matches} games without a goal`,
+  slump: (f) => `Average rating ${Number(f.avg).toFixed(1)} over the last five games`,
+  'hot-streak': (f) => `A goal or an assist in ${f.matches} games running`,
+  'new-club': (f) => `${plural(f.games, 'game')} since joining ${f.club}`,
+  'transfer-saga': (f) => (BID_LINE[f.status] || BID_LINE.interest)(f.club),
+  'national-wave': () => 'Your country is following every game',
+  comeback: () => 'Back from injury',
+  derby: (f) => f.name,
+  'red-card': () => 'Sent off',
+};
+
+// This season's stories, newest first, each once: what the media have been talking about.
+function recentStories(matches) {
+  const season = matches[matches.length - 1]?.season;
+  const seen = new Set();
+  const out = [];
+  for (const b of matches.filter((x) => x.season === season).reverse()) {
+    for (const st of b.stories || []) {
+      if (seen.has(st.type)) continue;
+      seen.add(st.type);
+      out.push({ st, b });
+    }
+  }
+  return out.slice(0, 4);
+}
+
+// The next round number, with a meter from the last one.
+function targetHtml(app, matches) {
+  const ms = matches.map((b) => b.match);
+  const t = totals(ms, app.state.player.position);
+  const nt = nextTarget(t);
+  if (!nt || !t.apps) return '';
+  const cur = nt.n - nt.left;
+  const pct = Math.max(0, Math.min(100, ((cur - nt.from) / (nt.n - nt.from)) * 100));
+  return `<div class="target">
+    <p><b>${nt.left} more ${nt.left === 1 ? nt.what.replace(/s$/, '') : nt.what}</b> for ${nt.n} career ${nt.what}</p>
+    <div class="meter" role="img" aria-label="${cur} of ${nt.n} ${nt.what}"><i style="width:${pct.toFixed(1)}%"></i></div>
+    <p class="muted small">${cur} so far${nt.from ? `, ${nt.from} reached` : ''}.</p>
+  </div>`;
+}
 
 export function homeView(app) {
   const { world, state } = app;
@@ -19,6 +107,7 @@ export function homeView(app) {
   const prevHist = fs.history.length >= 2 ? fs.history[fs.history.length - 2] : world.startFame.followers;
   const pending = world.bundles.flatMap((b) => b.interviews.filter((i) => i.status === 'pending' || i.status === 'partial').map((i) => ({ i, b }))).reverse();
   const up = state.upcoming;
+  const ai = app.ai;
 
   const followers = PLAT.map(([k, label]) => {
     const now = fs.followers[k] || 0;
@@ -29,21 +118,24 @@ export function homeView(app) {
   const needs = [];
   if (pending.length) {
     const { i, b } = pending[0];
-    needs.push(`<li><div><b>${plural(pending.length, 'interview')} waiting</b><span>${esc(i.title)}, ${esc(shortDate(b.date))}</span></div><button class="btn" data-act="goto-iv" data-iv="${esc(i.id)}">Answer</button></li>`);
+    needs.push(`<li><div><b>${plural(pending.length, 'interview')} waiting</b><span>${esc(i.title)}, ${esc(shortDate(b.date))}${ai?.canLive() ? '. Pick answers, or answer live in your own words.' : ''}</span></div><button class="btn" data-act="goto-iv" data-iv="${esc(i.id)}">Answer</button></li>`);
   }
   if (up?.date) needs.push(`<li><div><b>Next: ${esc(up.opponent || 'Opponent')}</b><span>${esc(fmtDay(up.date))} · what the media are saying before it</span></div><button class="btn" data-act="preview">Preview</button></li>`);
   else needs.push('<li><div><b>No next fixture set</b><span>Add it to see the build-up coverage before you play.</span></div><button class="btn ghost" data-act="tab" data-tab="log" data-mode="upcoming">Add fixture</button></li>');
-  needs.push('<li><div><b>Played a game?</b><span>Log it and the coverage appears on Matchday.</span></div><button class="btn ghost" data-act="tab" data-tab="log" data-mode="match">Log match</button></li>');
+  needs.push(`<li><div><b>Played a game?</b><span>${ai?.canRead() ? 'Take pictures of the post-match screens and Claude fills in the form.' : 'Log it and the coverage appears on Matchday.'}</span></div><button class="btn ghost" data-act="tab" data-tab="log" data-mode="match">Log match</button></li>`);
 
-  const stories = (lastMatch?.stories || []).slice(0, 4).map((s) => `<li><span class="bar"><i style="width:${Math.round((s.intensity || 0.5) * 100)}%"></i></span><b>${esc(s.title)}</b></li>`).join('');
+  const stories = recentStories(matches).map(({ st, b }) => {
+    const why = WHY[st.type]?.(st.facts || {}) || '';
+    return `<li><button class="story" data-act="open-bundle" data-id="${esc(b.id)}"><b>${esc(st.title)}${st.intensity >= 0.8 ? ' <span class="tag-big">Big story</span>' : ''}</b>${why ? `<span>${esc(why)}</span>` : ''}<small>${b === lastMatch ? 'After your last game' : `After ${esc(bundleTitle(b))}`}, ${esc(shortDate(b.date))}</small></button></li>`;
+  }).join('');
   const eco = world.ecosystem;
   const reasons = (eco.reasons || []).map((r) => `<li>${esc(r)}</li>`).join('');
-
-  const seasons = world.seasonStats.slice().reverse().map((s) => `<tr><td>${esc(s.season)}</td><td class="num">${s.apps}</td><td class="num">${s.goals}</td><td class="num">${s.assists}</td><td class="num">${s.avgRating != null ? s.avgRating.toFixed(2) : '–'}</td><td class="num">${s.motm}</td></tr>`).join('');
 
   const latest = last ? `<div class="latest">
     <div><span class="kicker">Latest</span><h3>${esc(bundleTitle(last))}</h3><p>${esc(fmtDay(last.date))} · ${plural(last.episodes.length, 'show')} · ${plural(last.articles.length, 'article')} · ${plural(last.social.length, 'post')}</p></div>
     <button class="btn" data-act="open-bundle" data-id="${esc(last.id)}">Open matchday</button></div>` : '';
+  const form = formGuide(matches);
+  const target = targetHtml(app, matches);
 
   return `
 <section class="hero">
@@ -55,25 +147,23 @@ export function homeView(app) {
   <div class="fig stand" data-fig="stadium" role="img" aria-label="Stadium: fame ${Math.round(fs.fame)} of 100, stage ${esc(stage.name)}"></div>
   <div class="fols">${followers}</div>
 </section>
+${seasonStrip(app, matches)}
 ${state.sample && app.ui?.loadError ? `<div class="sample" role="alert">${esc(app.ui.loadError)}</div>` : ''}
 ${state.sample ? `<div class="sample">This is a sample career with a made-up player, so you can see the companion working. <button class="btn sm" data-act="tab" data-tab="career">Start your own</button></div>` : ''}
 <section class="band two">
   <div class="panel"><h2>Next for you</h2><ul class="needs">${needs.join('')}</ul>${latest}</div>
-  <div class="panel"><h2>Stories around you</h2>${stories ? `<ul class="stories">${stories}</ul>` : '<p class="muted">Stories start once you log games.</p>'}
+  <div class="panel"><h2>Form</h2>${form || '<p class="muted">Your last five games show here once you log them.</p>'}${target}</div>
+</section>
+<section class="band two">
+  <div class="panel"><h2>Stories around you</h2>${stories ? `<p class="muted small">What the media have talked about this season, newest first. Tap one for that matchday.</p><ul class="stories">${stories}</ul>` : `<p class="muted">${matches.length ? 'No stories yet this season. They come from first goals, streaks and droughts, big nights against top sides, derbies, injuries and transfer talk.' : 'Stories start once you log games.'}</p>`}
     <h3>Who covers you, and why</h3><ul class="reasons">${reasons}</ul>
     <button class="btn ghost sm" data-act="tab" data-tab="media">See the media registry</button></div>
-</section>
-<section class="band">
   <div class="panel"><h2>Fame over time</h2>
     ${fs.history.length >= 2 ? '<div class="fig chart" data-fig="fame" role="img" aria-label="Fame after each logged game and event"></div>' : '<p class="muted">The chart starts after your second entry.</p>'}
     <p class="muted small">Fame (0 to 100) decides which media follow you and how fast followers grow. It rises with big nights, big clubs and big competitions, and fades slowly when you are out of the side.</p>
   </div>
 </section>
-<section class="band">
-  <div class="panel"><h2>By season</h2>
-  ${seasons ? `<div class="scroll"><table class="nums"><thead><tr><th>Season</th><th>Games</th><th>Goals</th><th>Assists</th><th>Avg rating</th><th>POTM</th></tr></thead><tbody>${seasons}</tbody></table></div>` : emptyState('No games yet', 'Log your first match and the season table fills in.')}
-  </div>
-</section>`;
+${matches.length ? '' : `<section class="band">${emptyState('No games yet', 'Log your first match and your season, form and milestones fill in here.', '<button class="btn" data-act="tab" data-tab="log" data-mode="match">Log a match</button>')}</section>`}`;
 }
 
 export function fameFigure(app) {

@@ -80,7 +80,8 @@ export function stadium(W, H, { fame, stages, seed }) {
 // Fame after every logged game and event, with the stage thresholds as quiet rules.
 export function fameChart(W, H, { points, stages }) {
   if (points.length < 2) return '';
-  const m = { l: 8, r: W < 520 ? 92 : 132, t: 12, b: 26 };
+  // The right margin holds the stage names, the longest being "International 55".
+  const m = { l: 8, r: W < 520 ? 110 : 132, t: 12, b: 26 };
   const iw = W - m.l - m.r;
   const ih = H - m.t - m.b;
   const x = (i) => m.l + (iw * i) / (points.length - 1);
@@ -101,6 +102,104 @@ export function fameChart(W, H, { points, stages }) {
   out.push(`<text x="${m.l}" y="${H - 6}" font-size="13" fill="var(--muted)">${esc(first.label)}</text>`);
   out.push(`<text x="${m.l + iw}" y="${H - 6}" font-size="13" fill="var(--muted)" text-anchor="end">${esc(last.label)}</text>`);
   return out.join('');
+}
+
+// The Stats charts. Each returns the SVG body and its marks: where each game (or season) sits, and
+// the lines its tooltip shows (the page's hover layer moves the crosshair and the tooltip).
+
+// Match ratings, one point per rated game: a 2px line, Player of the Match games as yellow dots,
+// the average as a dashed reference line named at its end, the last rating at the end of the line.
+export function ratingChart(W, H, { points, avg }) {
+  const n = points.length;
+  if (n < 2) return { svg: '', marks: [] };
+  const lo = Math.max(0, Math.min(5, Math.floor(Math.min(...points.map((p) => p.v))) - 1));
+  const hi = 10;
+  const m = { l: 28, r: 74, t: 14, b: 26 };
+  const iw = W - m.l - m.r;
+  const ih = H - m.t - m.b;
+  const x = (i) => m.l + (iw * i) / (n - 1);
+  const y = (v) => m.t + ih * (1 - (v - lo) / (hi - lo));
+  const out = [];
+  const step = ih / (hi - lo) < 20 ? 2 : 1;
+  for (let v = hi; v >= lo; v -= step) {
+    out.push(`<line x1="${m.l}" x2="${m.l + iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/>`);
+    out.push(`<text x="${m.l - 8}" y="${y(v) + 4}" font-size="13" fill="var(--muted)" text-anchor="end">${v}</text>`);
+  }
+  out.push(`<line class="xhair" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--line2)" stroke-width="1" opacity="0"/>`);
+  if (avg != null) {
+    out.push(`<line x1="${m.l}" x2="${m.l + iw}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/>`);
+  }
+  const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join('');
+  out.push(`<path d="${d}" fill="none" stroke="var(--pitch-ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
+  points.forEach((p, i) => {
+    if (p.motm) out.push(`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="5" fill="var(--kit)" stroke="var(--card)" stroke-width="2"/>`);
+    else if (n <= 24 || i === n - 1) out.push(`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" fill="var(--pitch-ink)" stroke="var(--card)" stroke-width="2"/>`);
+  });
+  out.push('<circle class="hot" cx="0" cy="0" r="7" fill="none" stroke="var(--ink)" stroke-width="2" opacity="0"/>');
+  // End labels: the last rating beside its point, the average beside its line; the last one
+  // gives way when they would touch.
+  const last = points[n - 1];
+  const yl = y(last.v);
+  const ya = avg != null ? y(avg) : null;
+  if (ya != null) out.push(`<text x="${m.l + iw + 8}" y="${(ya + 4).toFixed(1)}" font-size="13" fill="var(--muted)">Avg ${avg.toFixed(2)}</text>`);
+  if (ya == null || Math.abs(yl - ya) >= 16) out.push(`<text x="${m.l + iw + 8}" y="${(yl + 5).toFixed(1)}" font-size="15" font-weight="700" fill="var(--ink)">${last.v.toFixed(1)}</text>`);
+  out.push(`<text x="${m.l}" y="${H - 6}" font-size="13" fill="var(--muted)">${esc(points[0].label)}</text>`);
+  out.push(`<text x="${m.l + iw}" y="${H - 6}" font-size="13" fill="var(--muted)" text-anchor="end">${esc(last.label)}</text>`);
+  const half = n > 1 ? iw / (n - 1) / 2 : iw / 2;
+  return { svg: out.join(''), marks: points.map((p, i) => ({ x: x(i), y: y(p.v), x0: x(i) - half, x1: x(i) + half, tip: p.tip })) };
+}
+
+// A column with a 4px rounded data-end and a square foot on the baseline.
+function column(x0, w, yb, yt, fill) {
+  const h = yb - yt;
+  if (h <= 0.5) return '';
+  const r = Math.min(4, w / 2, h);
+  return `<path d="M${x0.toFixed(1)} ${yb.toFixed(1)}V${(yt + r).toFixed(1)}A${r} ${r} 0 0 1 ${(x0 + r).toFixed(1)} ${yt.toFixed(1)}H${(x0 + w - r).toFixed(1)}A${r} ${r} 0 0 1 ${(x0 + w).toFixed(1)} ${(yt + r).toFixed(1)}V${yb.toFixed(1)}Z" fill="${fill}"/>`;
+}
+
+// Goals and assists stacked in one column per game (or season): goals on the baseline, assists on
+// top after a 2px gap, columns at most 24px wide; the highest total is labelled on its cap.
+export function contribChart(W, H, { bars }) {
+  const n = bars.length;
+  if (!n) return { svg: '', marks: [] };
+  const max = Math.max(3, ...bars.map((b) => b.g + b.a));
+  const m = { l: 28, r: 10, t: 20, b: 26 };
+  const iw = W - m.l - m.r;
+  const ih = H - m.t - m.b;
+  const band = iw / n;
+  const bw = Math.max(2, Math.min(24, band * 0.7));
+  const y = (v) => m.t + ih * (1 - v / max);
+  const out = [];
+  const step = Math.max(1, Math.ceil(max / 4));
+  for (let v = 0; v <= max; v += step) {
+    out.push(`<line x1="${m.l}" x2="${m.l + iw}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? 'var(--line)' : 'var(--line2)'}" stroke-width="1"/>`);
+    out.push(`<text x="${m.l - 8}" y="${y(v) + 4}" font-size="13" fill="var(--muted)" text-anchor="end">${v}</text>`);
+  }
+  out.push(`<rect class="hotband" x="0" y="${m.t}" width="0" height="${ih}" fill="var(--card2)" opacity="0"/>`);
+  let top = -1;
+  bars.forEach((b, i) => { if (top < 0 || b.g + b.a > bars[top].g + bars[top].a) top = i; });
+  const marks = [];
+  bars.forEach((b, i) => {
+    const cx = m.l + band * (i + 0.5);
+    const x0 = cx - bw / 2;
+    const base = y(0);
+    const yg = y(b.g);
+    if (b.g && b.a) out.push(`<rect x="${x0.toFixed(1)}" y="${yg.toFixed(1)}" width="${bw.toFixed(1)}" height="${(base - yg).toFixed(1)}" fill="var(--c-goals)"/>`);
+    else if (b.g) out.push(column(x0, bw, base, yg, 'var(--c-goals)'));
+    if (b.a) out.push(column(x0, bw, b.g ? yg - 2 : base, y(b.g + b.a), 'var(--c-assists)'));
+    marks.push({ x: cx, y: y(b.g + b.a), x0: m.l + band * i, x1: m.l + band * (i + 1), tip: b.tip });
+  });
+  const tb = bars[top];
+  if (tb && tb.g + tb.a > 0) out.push(`<text x="${(m.l + band * (top + 0.5)).toFixed(1)}" y="${(y(tb.g + tb.a) - 6).toFixed(1)}" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">${tb.g + tb.a}</text>`);
+  // Under the columns: every label when they fit, else the first and the last.
+  const fits = band >= 44;
+  bars.forEach((b, i) => {
+    if (!fits && i !== 0 && i !== n - 1) return;
+    const anchor = fits ? 'middle' : i === 0 ? 'start' : 'end';
+    const tx = fits ? m.l + band * (i + 0.5) : i === 0 ? m.l : m.l + iw;
+    out.push(`<text x="${tx.toFixed(1)}" y="${H - 6}" font-size="13" fill="var(--muted)" text-anchor="${anchor}">${esc(b.label)}</text>`);
+  });
+  return { svg: out.join(''), marks };
 }
 
 // A half pitch seen from above, goal at the top; the ball's route for the logged goal type.
@@ -165,6 +264,7 @@ export const ICONS = {
   shows: '<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 21h6M10 3l2 3 2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',
   feed: '<path d="M4 5h16v10H9l-5 4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   log: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  stats: '<path d="M4 20h16M7 20v-6M12 20V6M17 20v-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   media: '<path d="M5 4h11l3 3v13H5Z M8 10h8M8 14h8M8 18h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   career: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7" fill="none" stroke="currentColor" stroke-width="2"/>',
 };

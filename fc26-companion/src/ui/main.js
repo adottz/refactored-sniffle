@@ -4,11 +4,13 @@
 import sampleCareer from '../../tests/fixtures/career-dortmund-madrid.json' with { type: 'json' };
 import { buildWorld, previewUpcoming } from '../engine/world.js';
 import { newCareer, normalizeMatch, normalizeEvent, migrate, validateState, makeClub, parseMinute, minuteLabel, canGoToExtraTime, isOwnSide } from '../engine/career.js';
-import { applyAnswer } from '../engine/interviews.js';
+import { applyAnswer, saveLive, removeLive } from '../engine/interviews.js';
+import { statInputProblems, statProblems } from '../engine/stats.js';
 import { POST_TYPES } from '../engine/social.js';
 import { REG } from '../engine/registry.js';
 import { createStore } from './store.js';
-import { stadium, fameChart, icon } from './pictures.js';
+import { createAi } from './ai.js';
+import { stadium, fameChart, ratingChart, contribChart, icon } from './pictures.js';
 import { esc, today, newId, plural } from './util.js';
 import { homeView, fameFigure } from './views/home.js';
 import { matchdayView } from './views/matchday.js';
@@ -17,10 +19,11 @@ import { feedView } from './views/feed.js';
 import { logView, stageOf, pensApply } from './views/log.js';
 import { mediaView } from './views/media.js';
 import { careerView } from './views/career.js';
+import { statsView, statsFigures } from './views/stats.js';
 
 {
-  const TABS = ['home', 'matchday', 'shows', 'feed', 'log', 'media', 'career'];
-  const NAV = [['home', 'Home'], ['matchday', 'Matchday'], ['shows', 'Shows'], ['feed', 'Feed'], ['log', 'Log']];
+  const TABS = ['home', 'matchday', 'shows', 'feed', 'log', 'stats', 'media', 'career'];
+  const NAV = [['home', 'Home'], ['matchday', 'Matchday'], ['shows', 'Shows'], ['feed', 'Feed'], ['stats', 'Stats'], ['log', 'Log']];
   const SIDE = [...NAV, ['media', 'Media'], ['career', 'Career']];
   const main = document.getElementById('main');
   const sampleState = () => ({ ...JSON.parse(JSON.stringify(sampleCareer)), sample: true });
@@ -29,11 +32,12 @@ import { careerView } from './views/career.js';
   const app = {
     state: null,
     world: null,
-    ui: { tab: 'home', bundleId: null, preview: false, episodeId: null, showProgram: '', showBundle: '', feedPlatform: 'all', feedBundle: '', feedLimit: 60, logMode: 'match', mediaTab: 'now', mediaQuery: '', open: new Set(), confirmDelete: '', formErrors: [] },
+    ui: { tab: 'home', bundleId: null, preview: false, episodeId: null, showProgram: '', showBundle: '', feedPlatform: 'all', feedBundle: '', feedLimit: 60, logMode: 'match', mediaTab: 'now', mediaQuery: '', open: new Set(), confirmDelete: '', formErrors: [], reading: null, statsSeason: '', confirmLive: '' },
     drafts: {},
     status: { mode: 'memory', text: 'Loading your career…', kind: 'busy' },
     caps: { downloads: null },
     pv: undefined,
+    focusNext: '',
     previewData() {
       if (this.pv === undefined) this.pv = previewUpcoming(this.world);
       return this.pv;
@@ -56,6 +60,35 @@ import { careerView } from './views/career.js';
     if (st) { st.textContent = s.text; st.className = `status s-${s.kind}`; }
   }
   const store = createStore((s) => { app.status = s; paintStatus(); });
+
+  // A short confirmation above the tab bar, read out by screen readers; it goes after a few seconds.
+  let toastTimer = null;
+  function toast(text) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; el.textContent = ''; }, 5000);
+  }
+
+  // Claude, for the screenshot reader and live interviews. Shown only once the platform says it
+  // can be used here; the screens that offer it are drawn again then.
+  app.ai = createAi(app, {
+    // Only once something is on screen, so an early answer never draws the sample over the career.
+    changed: () => { if (app.drawn) render(); },
+    focus: (id) => { app.focusNext = id; },
+    scrollTo: (id) => scrollToEl(id),
+    busyText: (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; },
+    saveLive: (id, record) => {
+      const typed = app.drafts.live;
+      app.state = saveLive(app.state, id, record);
+      app.drafts.live = null;
+      app.ui.open.add(`${id}:t`);
+      if (commit()) toast('Interview saved. The papers and shows now quote your answers.');
+      else { app.drafts.live = typed; render(); } // not saved: the answers stay on screen
+    },
+  });
 
   // ---------- drafts ----------
   const lastDate = () => {
@@ -131,6 +164,7 @@ import { careerView } from './views/career.js';
         case 'shows': return showsView(app);
         case 'feed': return feedView(app);
         case 'log': return logView(app);
+        case 'stats': return statsView(app);
         case 'media': return mediaView(app);
         case 'career': return careerView(app);
         default: return homeView(app);
@@ -151,12 +185,82 @@ import { careerView } from './views/career.js';
     const H = Math.round(el.clientHeight);
     if (!W || !H) return;
     let inner = '';
-    if (el.dataset.fig === 'stadium') inner = stadium(W, H, { fame: app.world.fame.fame, stages: REG.fame.stages, seed: app.state.player.name });
-    else if (el.dataset.fig === 'fame') inner = fameChart(W, H, fameFigure(app));
-    el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${inner}</svg>`;
+    let marks = null;
+    const kind = el.dataset.fig;
+    if (kind === 'stadium') inner = stadium(W, H, { fame: app.world.fame.fame, stages: REG.fame.stages, seed: app.state.player.name });
+    else if (kind === 'fame') inner = fameChart(W, H, fameFigure(app));
+    else if (kind === 'ratings' || kind === 'contrib') {
+      const f = statsFigures(app);
+      const out = kind === 'ratings' ? ratingChart(W, H, f.ratings) : contribChart(W, H, f.contrib);
+      inner = out.svg;
+      marks = out.marks;
+    }
+    el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${inner}</svg>${marks ? '<div class="tip" hidden></div>' : ''}`;
+    if (marks) wireChart(el, marks);
+  }
+
+  // The hover layer of a Stats chart: the pointer (or a finger dragged across) and the arrow keys
+  // pick the nearest game; a crosshair or band marks it, and the tooltip gives its numbers.
+  function wireChart(el, marks) {
+    el.marks = marks;
+    if (el.dataset.wired) return;
+    el.dataset.wired = '1';
+    const show = (i) => {
+      const ms = el.marks;
+      if (!ms?.length) return;
+      const k = Math.max(0, Math.min(ms.length - 1, i));
+      const mk = ms[k];
+      el.cur = k;
+      const svg = el.querySelector('svg');
+      const hair = svg?.querySelector('.xhair');
+      const band = svg?.querySelector('.hotband');
+      const hot = svg?.querySelector('.hot');
+      if (hair) { hair.setAttribute('x1', mk.x); hair.setAttribute('x2', mk.x); hair.setAttribute('opacity', '1'); }
+      if (band) { band.setAttribute('x', mk.x0); band.setAttribute('width', Math.max(0, mk.x1 - mk.x0)); band.setAttribute('opacity', '0.6'); }
+      if (hot && Number(hot.getAttribute('r'))) { hot.setAttribute('cx', mk.x); hot.setAttribute('cy', mk.y); hot.setAttribute('opacity', '1'); }
+      const tip = el.querySelector('.tip');
+      if (!tip) return;
+      tip.replaceChildren(...mk.tip.map((line, j) => {
+        const s = document.createElement(j ? 'span' : 'b');
+        s.textContent = line;
+        return s;
+      }));
+      tip.hidden = false;
+      // The tooltip sits above the game's mark, or below it when there is no room, never on it.
+      const w = tip.offsetWidth;
+      const h = tip.offsetHeight;
+      const left = Math.max(0, Math.min(el.clientWidth - w, mk.x - w / 2));
+      const above = mk.y - h - 14;
+      tip.style.left = `${left}px`;
+      tip.style.top = `${above >= 0 ? above : Math.min(mk.y + 14, el.clientHeight - h)}px`;
+    };
+    const hide = () => {
+      el.querySelector('.tip')?.setAttribute('hidden', '');
+      el.querySelectorAll('.xhair,.hotband,.hot').forEach((x) => x.setAttribute('opacity', '0'));
+    };
+    const nearest = (ev) => {
+      const r = el.getBoundingClientRect();
+      const x = ev.clientX - r.left;
+      let best = 0;
+      el.marks.forEach((mk, i) => { if (Math.abs(mk.x - x) < Math.abs(el.marks[best].x - x)) best = i; });
+      return best;
+    };
+    el.addEventListener('pointermove', (ev) => show(nearest(ev)));
+    el.addEventListener('pointerdown', (ev) => show(nearest(ev)));
+    el.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') hide(); });
+    el.addEventListener('focus', () => show(el.cur ?? el.marks.length - 1));
+    el.addEventListener('blur', hide);
+    el.addEventListener('keydown', (ev) => {
+      const k = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+      if (k) { ev.preventDefault(); show((el.cur ?? el.marks.length - 1) + k); }
+      else if (ev.key === 'Home') { ev.preventDefault(); show(0); }
+      else if (ev.key === 'End') { ev.preventDefault(); show(el.marks.length - 1); }
+      else if (ev.key === 'Escape') hide();
+    });
   }
 
   function render({ top = false } = {}) {
+    app.drawn = true;
     const active = document.activeElement;
     const focusId = active && main.contains(active) ? active.id : null;
     const sel = focusId && 'selectionStart' in active ? [active.selectionStart, active.selectionEnd] : null;
@@ -175,6 +279,15 @@ import { careerView } from './views/career.js';
       if (el) {
         el.focus({ preventScroll: true });
         if (sel && 'setSelectionRange' in el) { try { el.setSelectionRange(sel[0], sel[1]); } catch { /* not a text field */ } }
+      }
+    }
+    // A box that should take the cursor now (the answer box once the next question is in).
+    if (app.focusNext) {
+      const el = document.getElementById(app.focusNext);
+      app.focusNext = '';
+      if (el) {
+        el.focus({ preventScroll: true });
+        el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
     }
   }
@@ -285,14 +398,21 @@ import { careerView } from './views/career.js';
     if (app.state && String(d.opponent || '').trim() && isOwnSide(app.state, { comp: d.comp, opponent: d.opponent, date: d.date })) {
       errs.push(String(d.comp).startsWith('intl') || d.comp === 'world-cup' ? 'The opponent is your own country. Check the opponent.' : 'The opponent is your own club on that date. Check the opponent, or the date of your transfer.');
     }
+    // The optional numbers: a box with something in it that is not a number in range is named.
+    if (played) errs.push(...statInputProblems(d));
     const raw = {
       id: d.id, date: d.date, comp: d.comp, stage, home: d.home !== '0', opponent: d.opponent, oppLevel: d.oppLevel || null,
       score: [s0, s1], ht: d.ht0 !== '' && d.ht0 != null && d.ht1 !== '' && d.ht1 != null ? [d.ht0, d.ht1] : null, pens: hasPens ? [Number(d.pens0), Number(d.pens1)] : null,
       played, started: played && d.started !== false, minutes, position: d.position, rating, shots: d.shots, saves: d.saves,
       yellow: Number(d.yellow || 0), red: !!d.red || Number(d.yellow) === 2, penMissed: d.penMissed, motm: !!d.motm, moments: d.moments || [], kickoff: d.kickoff || '', note: d.note || '',
       goals: goals.map((g) => ({ min: g.min, type: g.type, assist: g.assist })), assists: assists.map((a) => ({ min: a.min, scorer: a.scorer })),
+      stats: d.stats, team: d.team, extra: d.extra,
     };
-    return { errs, match: errs.length ? null : normalizeMatch(raw) };
+    if (errs.length) return { errs, match: null };
+    const match = normalizeMatch(raw);
+    // Numbers that do not fit together ("more shots on target than shots").
+    const clash = statProblems(match);
+    return clash.length ? { errs: clash, match: null } : { errs, match };
   }
 
   const clubFrom = (d, prefix, idKey) => {
@@ -333,6 +453,9 @@ import { careerView } from './views/career.js';
     position: m.position, rating: m.rating ?? '', shots: m.shots ?? '', saves: m.saves ?? '', yellow: String(m.yellow || 0), red: m.red, penMissed: String(m.penMissed || 0),
     motm: m.motm, moments: [...(m.moments || [])], kickoff: m.kickoff || '', note: m.note || '',
     goals: m.goals.map((g) => ({ min: minuteLabel(g), type: g.type, assist: g.assist || '' })), assists: m.assists.map((a) => ({ min: minuteLabel(a), scorer: a.scorer || '' })),
+    stats: Object.fromEntries(Object.entries(m.stats || {}).map(([k, v]) => [k, String(v)])),
+    team: Object.fromEntries(Object.entries(m.team || {}).map(([k, p]) => [k, p.map((v) => (v == null ? '' : String(v)))])),
+    extra: (m.extra || []).map((x) => ({ label: x.label, value: x.value })),
   });
   const clubDraft = (c, prefix, idKey) => (c ? (c.custom ? { [idKey]: 'custom', [`${prefix}Name`]: c.name, [`${prefix}League`]: c.league, [`${prefix}Tier`]: c.tier } : { [idKey]: c.id }) : {});
   const draftFromEvent = (e) => ({ ...e, ...clubDraft(e.to, 'to', 'toId'), ...clubDraft(e.club, 'club', 'clubId'), weeks: e.weeks != null ? String(e.weeks) : undefined, years: e.years != null ? String(e.years) : undefined });
@@ -349,11 +472,17 @@ import { careerView } from './views/career.js';
       // A match logged from the next fixture takes the fixture's id, so its preview stays linked.
       const { errs, match } = matchFromDraft(d.fromUpcoming && app.state.upcoming?.id && !d.id ? { ...d, id: app.state.upcoming.id } : d);
       if (errs.length) { app.ui.formErrors = errs; render(); return; }
+      const editing = !!d.id;
       upsert(app.state.matches, match);
       if (app.state.upcoming?.id === match.id) app.state.upcoming = null;
       app.ui.formErrors = [];
-      if (!commit(() => { app.drafts.match = blankMatch(); })) return;
+      if (!commit(() => { app.drafts.match = blankMatch(); app.ui.reading = null; app.ai.clearFiles(); app.ui.open.delete('f-more'); })) return;
       go('matchday', { bundleId: match.id, preview: false, focusIv: null });
+      const b = app.world.bundles.find((x) => x.id === match.id);
+      if (b) {
+        const waiting = b.interviews.filter((i) => i.status === 'pending' || i.status === 'partial').length;
+        toast(`${editing ? 'Changes saved' : 'Match logged'}: ${plural(b.episodes.length, 'show')}, ${plural(b.articles.length, 'paper')} and ${plural(b.social.length, 'post')}${waiting ? `, and ${plural(waiting, 'interview')} waiting for you` : ''}.`);
+      }
     },
     'f-event': () => {
       const { errs, event } = eventFromDraft(app.drafts.event);
@@ -362,6 +491,7 @@ import { careerView } from './views/career.js';
       app.ui.formErrors = [];
       if (!commit(() => { app.drafts.event = blankEvent(); })) return;
       go('matchday', { bundleId: event.id, preview: false });
+      toast('Logged. Its coverage is below.');
     },
     'f-upcoming': () => {
       const d = app.drafts.upcoming;
@@ -373,6 +503,7 @@ import { careerView } from './views/career.js';
       app.ui.formErrors = [];
       if (!commit()) return;
       go('matchday', { preview: true });
+      toast('Next fixture saved. Here is the build-up.');
     },
     'f-player': () => {
       const d = app.drafts.player;
@@ -480,9 +611,12 @@ import { careerView } from './views/career.js';
       case 'goto-iv': {
         const id = t.dataset.iv;
         const b = app.world.bundles.find((x) => x.interviews.some((i) => i.id === id));
-        if (!b) break;
-        ui.open.add(`${id}:t`);
-        go('matchday', { bundleId: b.id, preview: false, episodeId: null });
+        if (b) {
+          ui.open.add(`${id}:t`);
+          go('matchday', { bundleId: b.id, preview: false, episodeId: null });
+        } else if (app.state.upcoming?.date && app.previewData()?.presser?.id === id) {
+          go('matchday', { preview: true, episodeId: null });
+        } else break;
         scrollToEl(`iv-${id}`);
         break;
       }
@@ -510,7 +644,7 @@ import { careerView } from './views/career.js';
       case 'row-add': {
         const d = app.drafts.match;
         const list = t.dataset.list;
-        d[list] = [...(d[list] || []), list === 'goals' ? { min: '', type: 'other', assist: '' } : { min: '', scorer: '' }];
+        d[list] = [...(d[list] || []), list === 'goals' ? { min: '', type: 'other', assist: '' } : list === 'extra' ? { label: '', value: '' } : { min: '', scorer: '' }];
         render();
         break;
       }
@@ -520,12 +654,25 @@ import { careerView } from './views/career.js';
         render();
         break;
       }
-      case 'clear-draft': app.drafts[t.dataset.form] = t.dataset.form === 'match' ? blankMatch() : blankEvent(); ui.formErrors = []; render(); break;
-      case 'cancel-edit': app.drafts.match = blankMatch(); app.drafts.event = blankEvent(); ui.formErrors = []; render(); break;
+      case 'clear-draft': {
+        app.drafts[t.dataset.form] = t.dataset.form === 'match' ? blankMatch() : blankEvent();
+        if (t.dataset.form === 'match') { ui.reading = null; app.ai.clearFiles(); ui.open.delete('f-more'); }
+        ui.formErrors = [];
+        render();
+        break;
+      }
+      case 'cancel-edit': app.drafts.match = blankMatch(); app.drafts.event = blankEvent(); ui.reading = null; app.ai.clearFiles(); ui.formErrors = []; render(); break;
       case 'edit': {
         if (t.dataset.kind === 'match') {
           const m = app.state.matches.find((x) => x.id === t.dataset.id);
-          if (m) { app.drafts.match = draftFromMatch(normalizeMatch(m)); go('log', { logMode: 'match' }); }
+          if (m) {
+            const nm = normalizeMatch(m);
+            app.drafts.match = draftFromMatch(nm);
+            ui.reading = null;
+            app.ai.clearFiles();
+            if (nm.stats || nm.team || nm.extra) ui.open.add('f-more'); else ui.open.delete('f-more');
+            go('log', { logMode: 'match' });
+          }
         } else {
           const e = app.state.events.find((x) => x.id === t.dataset.id);
           if (e) { app.drafts.event = draftFromEvent(normalizeEvent(e)); go('log', { logMode: 'event' }); }
@@ -588,6 +735,30 @@ import { careerView } from './views/career.js';
         render();
         break;
       }
+      // Claude reading the post-match screens.
+      case 'shot-read': app.ai.read(!!ui.reading); break;
+      case 'shot-stop': app.ai.stopRead(); break;
+      case 'shot-del': app.ai.removeFile(Number(t.dataset.i)); break;
+      case 'shot-clear': app.ai.clearFiles(); ui.reading = null; render(); break;
+      // Live interviews.
+      case 'live-start': ui.open.add(`${t.dataset.iv}:t`); app.ai.liveStart(t.dataset.iv); break;
+      case 'live-send': app.ai.send(); break;
+      case 'live-finish': app.ai.wrap(); break;
+      case 'live-stop': app.ai.stopLive(); break;
+      case 'live-next': app.ai.ask(); break;
+      case 'live-planned': app.ai.usePlanned(); break;
+      case 'live-typed': app.ai.saveAsTyped(); break;
+      case 'live-cancel': app.ai.cancel(!!t.dataset.sure); break;
+      case 'live-keep': app.ai.live.confirm = ''; render(); break;
+      case 'live-remove': {
+        if (ui.confirmLive !== t.dataset.iv) { ui.confirmLive = t.dataset.iv; render(); break; }
+        app.state = removeLive(app.state, t.dataset.iv);
+        ui.confirmLive = '';
+        if (commit()) toast('Your typed answers were removed.');
+        break;
+      }
+      case 'live-remove-keep': ui.confirmLive = ''; render(); break;
+      case 'stats-season': ui.statsSeason = t.dataset.season; render(); break;
       case 'restore-text': restoreFrom(document.getElementById('restore-text')?.value || ''); break;
       case 'confirm-reset': ui.confirmReset = !!t.dataset.on; render(); break;
       case 'reset': {
@@ -620,6 +791,11 @@ import { careerView } from './views/career.js';
     if (!a) return;
     if (a === 'rerender' || a === 'post-type') render();
     else if (a === 'feed-bundle') { app.ui.feedBundle = el.value; app.ui.feedLimit = 60; render(); }
+    else if (a === 'shots') {
+      const files = [...(el.files || [])];
+      el.value = '';
+      if (files.length) app.ai.addFiles(files);
+    }
     else if (a === 'official') { app.state.settings = { ...app.state.settings, officialPosts: el.checked }; commit(); }
     else if (a === 'restore-file') {
       const f = el.files?.[0];
@@ -633,6 +809,7 @@ import { careerView } from './views/career.js';
     const el = ev.target;
     const form = el.closest('form');
     if (form && FORMS[form.id]) { syncForm(form); afterSync(form); return; }
+    if (el.id === 'live-answer' && app.drafts.live) { app.drafts.live.answer = el.value; return; }
     if (el.id === 'media-q') {
       app.ui.mediaQuery = el.value;
       clearTimeout(searchTimer);
@@ -756,6 +933,7 @@ import { careerView } from './views/career.js';
     });
     // Draws again only once something is on screen, so the sample never shows ahead of the career.
     window.claude?.use?.('downloads').then((d) => { app.caps.downloads = !!d; if (drawn && app.ui.tab === 'career') render(); }).catch(() => {});
+    app.ai.start();
     wirePlatformControls();
   }
   window.claude?.hot?.snapshot?.(() => ({ ui: { ...app.ui, open: [...app.ui.open] }, drafts: app.drafts }));

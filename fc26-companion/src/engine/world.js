@@ -278,7 +278,8 @@ function textPass(x, fix) {
   if (Array.isArray(x)) x.forEach((y) => textPass(y, fix));
   else if (x && typeof x === 'object') {
     for (const [k, val] of Object.entries(x)) {
-      if (k === 'state' || k === 'match' || k === 'event' || k === 'eco' || k === 'ecoBefore' || k === 'vars') continue;
+      // live: the player's own answers, shown as typed.
+      if (k === 'state' || k === 'match' || k === 'event' || k === 'eco' || k === 'ecoBefore' || k === 'vars' || k === 'live') continue;
       if (typeof val === 'string' && TEXT_KEYS.has(k)) x[k] = fix(val);
       else if (k === 'body' && Array.isArray(val)) x[k] = val.map((t) => (typeof t === 'string' ? fix(t) : t));
       else if (k === 'quotes' && Array.isArray(val)) x[k] = val.map((t) => fix(t));

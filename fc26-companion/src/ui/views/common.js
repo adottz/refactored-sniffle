@@ -4,8 +4,8 @@ import { REG, person, source, outlet } from '../../engine/registry.js';
 import { toneLabel } from '../../engine/interviews.js';
 import { homeAway } from '../../engine/phrases.js';
 import { result, compInfo } from '../../engine/career.js';
-import { ACCOUNT_PLAYER, FACT } from '../../engine/labels.js';
-import { esc, compact, chips, accountChip, fmtDay, shortDate, PLATFORM_NAMES, sourceLinks } from '../util.js';
+import { ACCOUNT_PLAYER, FACT, SIM_LIVE_NOTE } from '../../engine/labels.js';
+import { esc, compact, chips, accountChip, fmtDay, shortDate, PLATFORM_NAMES, sourceLinks, plural } from '../util.js';
 import { goalDiagram, mediaTile } from '../pictures.js';
 
 const capFirst = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
@@ -114,26 +114,105 @@ export function articleCard(a, app, { full = true } = {}) {
 </article>`;
 }
 
+// A live interview in progress: Claude's questions, the player's answers, the box for the next one.
+function liveSession(iv, app, asker) {
+  const ai = app.ai;
+  const s = app.drafts.live;
+  const L = ai.live;
+  const n = ai.questionsFor(iv);
+  const answered = s.turns.filter((t) => t.a).length;
+  const waiting = s.turns.length > 0 && !s.turns[s.turns.length - 1].a;
+  const k = Math.min(n, L.busy === 'ask' ? s.turns.length + 1 : Math.max(1, s.turns.length));
+  const chat = s.turns.map((t) => `<li class="lq"><span class="who">${esc(asker)}</span><p>${esc(t.q)}</p></li>${t.a ? `<li class="la"><span class="who">You</span><p>${esc(t.a)}</p></li>` : ''}`).join('');
+  const typing = L.busy === 'ask' ? `<li class="lq typing" role="status"><span class="who">${esc(asker)}</span><p>${s.turns.length ? 'Thinking about what you said…' : 'Reading up on your game…'}</p></li>` : '';
+  const box = waiting && !L.busy && L.failed !== 'wrap' ? `<label for="live-answer" class="lbl">Your answer</label><textarea id="live-answer" rows="3" maxlength="600" placeholder="Say it the way you would in front of the cameras">${esc(s.answer || '')}</textarea>` : '';
+  const acts = [];
+  if (L.busy) acts.push('<button type="button" class="btn ghost" data-act="live-stop">Stop</button>');
+  else {
+    if (box) acts.push('<button type="button" class="btn" data-act="live-send">Send answer</button>');
+    if (L.failed === 'ask' || L.failed === 'stopped') {
+      if (ai.fn) acts.push(`<button type="button" class="btn" data-act="live-next">${L.failed === 'stopped' ? 'Ask the question' : 'Try again'}</button>`);
+      acts.push('<button type="button" class="btn ghost" data-act="live-planned">Use a planned question</button>');
+    }
+    if (L.failed === 'wrap') {
+      if (ai.fn) acts.push('<button type="button" class="btn" data-act="live-finish">Try the write-up again</button>');
+      acts.push('<button type="button" class="btn ghost" data-act="live-typed">Save my answers as typed</button>');
+    } else if (answered) acts.push('<button type="button" class="btn ghost" data-act="live-finish">Finish here</button>');
+    acts.push('<button type="button" class="btn ghost" data-act="live-cancel">Cancel</button>');
+  }
+  const confirm = L.confirm === 'cancel' ? `<p class="confirm" role="alert">Throw away your answers to this interview? <button type="button" class="btn sm danger" data-act="live-cancel" data-sure="1">Throw away</button> <button type="button" class="btn sm ghost" data-act="live-keep">Keep going</button></p>` : '';
+  const wrapNote = L.failed === 'wrap' && !L.error ? '<p class="err" role="alert">The write-up was stopped.</p>' : '';
+  return `<div class="live" id="live-panel">
+  <p class="live-head"><b>Live interview</b><span>${L.busy === 'wrap' ? 'Writing it up' : `Question ${k} of ${n}`}</span></p>
+  <ol class="chat">${chat}${typing}</ol>
+  ${L.busy === 'wrap' ? '<p class="busy" role="status">Writing it up: the tone of each answer, and how the papers will quote you…</p>' : ''}
+  ${box}
+  ${L.error ? `<p class="err" role="alert">${esc(L.error)}${L.failed === 'wrap' ? ' Try again, or save your answers as you typed them (they then count with no tone).' : ''}</p>` : wrapNote}
+  ${confirm || `<div class="actions">${acts.join('')}</div>`}
+  <p class="note">${esc(SIM_LIVE_NOTE)} Nothing is saved until the interview is written up.</p>
+</div>`;
+}
+
+// A live interview once saved: each question, the answer as typed, its tone and how it was quoted.
+function liveTranscript(iv, app, asker) {
+  const confirming = app.ui.confirmLive === iv.id;
+  const picked = Object.keys(app.state.choices?.[iv.id]?.answers || {}).length;
+  const rows = iv.live.turns.map((t) => {
+    const quoted = !t.quote ? '<small>Not quoted: the papers would not print this answer.</small>' : t.quote !== t.a ? `<small>Quoted as: “${esc(t.quote)}”</small>` : '';
+    return `<li class="lq"><span class="who">${esc(asker)}</span><p>${esc(t.q)}</p></li><li class="la"><span class="who">You${t.tone ? ` · ${esc(toneLabel(t.tone))}` : ''}</span><p>${esc(t.a)}</p>${quoted}</li>`;
+  }).join('');
+  const remove = confirming
+    ? `<p class="confirm" role="alert">Remove your typed answers? ${picked ? 'The answers you picked before come back.' : 'The set questions come back.'} <button type="button" class="btn sm danger" data-act="live-remove" data-iv="${esc(iv.id)}">Remove</button> <button type="button" class="btn sm ghost" data-act="live-remove-keep">Keep</button></p>`
+    : `<div class="actions"><button type="button" class="btn ghost sm" data-act="live-remove" data-iv="${esc(iv.id)}">Remove my answers</button></div>`;
+  return `<ol class="chat done">${rows}</ol>${remove}`;
+}
+
+// The way in to a live interview, above the set answers.
+function liveCta(iv, app) {
+  const ai = app.ai;
+  if (!ai?.canLive()) return '';
+  const s = app.drafts.live;
+  if (s && s.ivId !== iv.id) return `<div class="live-cta"><p>You have another live interview going.</p><button type="button" class="btn ghost sm" data-act="goto-iv" data-iv="${esc(s.ivId)}">Go back to it</button></div>`;
+  const picked = Object.keys(app.state.choices?.[iv.id]?.answers || {}).length;
+  return `<div class="live-cta">
+  <div><b>Answer in your own words</b><p>Claude plays the reporter: it asks about your real game and follows up on what you say. ${plural(ai.questionsFor(iv), 'question')}; the papers and shows quote your answers.</p></div>
+  <button type="button" class="btn" data-act="live-start" data-iv="${esc(iv.id)}">Start the interview</button>
+  <p class="muted small">Uses your own Claude usage, and the first time Claude asks you to allow it.${picked ? ' The answers you picked stay saved, and come back if you remove the typed ones.' : ''}</p>
+</div>`;
+}
+
 export function interviewCard(iv, app) {
   const who = iv.interviewer ? person(iv.interviewer)?.name : iv.interviewerLabel;
   // Before each question: the real reporter's name, or a short stand-in for unnamed ones.
   const asker = iv.interviewer ? who : iv.kind === 'mixed' || iv.kind === 'presser' ? 'Reporters' : 'Reporter';
   const answers = app.state.choices?.[iv.id]?.answers || {};
   const walked = iv.status === 'walked';
+  const session = app.drafts?.live?.ivId === iv.id && app.ai;
+  const live = !!iv.live && !session;
   const qs = iv.questions.filter((q) => !walked || q.gate).map((q) => {
     const picked = answers[q.id];
     const opts = q.options.map((o) => `<button type="button" class="opt t-${esc(o.tone)}${picked === o.id ? ' on' : ''}" data-act="answer" data-iv="${esc(iv.id)}" data-q="${esc(q.id)}" data-o="${esc(o.id)}" aria-pressed="${picked === o.id}">
       <span class="tone">${esc(toneLabel(o.tone))}</span><span>${esc(o.text)}</span></button>`).join('');
     return `<li class="q"><p class="qtext"><b>${esc(asker)}:</b> ${esc(q.text)}</p><div class="opts">${opts}</div></li>`;
   }).join('');
-  const status = { pending: 'Waiting for your answers', partial: 'Partly answered', answered: 'Answered', walked: 'You walked through' }[iv.status] || iv.status;
-  return `<article class="iv s-${esc(iv.status)}" id="iv-${esc(iv.id)}">
+  const status = session ? 'Live now' : live ? 'Answered in your own words' : { pending: 'Waiting for your answers', partial: 'Partly answered', answered: 'Answered', walked: 'You walked through' }[iv.status] || iv.status;
+  const asked = session || live
+    ? `Asked by ${esc(iv.interviewer ? who : 'a reporter')}${iv.interviewer ? ' <span>(real journalist; Claude wrote these questions live, and they were never asked)</span>' : ''}`
+    : iv.interviewer ? `Asked by ${esc(who)} <span>(real journalist; these questions are simulated)</span>` : esc(who || 'Reporter not named');
+  let body;
+  if (session) body = liveSession(iv, app, asker);
+  else if (live) body = liveTranscript(iv, app, asker);
+  else {
+    const cta = liveCta(iv, app);
+    body = `${cta}${cta ? '<p class="or">Or pick from the set answers:</p>' : ''}<ol class="qs">${qs}</ol>
+  ${walked ? '<p class="why">You walked through, so no questions were asked. Tap “Stop and talk” to change that.</p>' : ''}
+  ${iv.quotes?.length ? `<p class="why">Quoted afterwards: “${esc(iv.quotes[0])}”</p>` : ''}`;
+  }
+  return `<article class="iv s-${esc(iv.status)}${session || live ? ' is-live' : ''}" id="iv-${esc(iv.id)}">
   <header><span class="outlet">${esc(capFirst(iv.outletName || 'Interview'))}</span><span class="kind">${esc(status)}</span>${chips(iv.labels)}</header>
   <h3>${esc(iv.title)}</h3>
-  <p class="byline">${iv.interviewer ? `Asked by ${esc(who)} <span>(real journalist; these questions are simulated)</span>` : esc(who || 'Reporter not named')}</p>
-  <ol class="qs">${qs}</ol>
-  ${walked ? '<p class="why">You walked through, so no questions were asked. Tap “Stop and talk” to change that.</p>' : ''}
-  ${iv.quotes?.length ? `<p class="why">Quoted afterwards: “${esc(iv.quotes[0])}”</p>` : ''}
+  <p class="byline">${asked}</p>
+  ${body}
   <details class="basis"><summary>Why this interview happens</summary><p>${esc(iv.access || '')}</p>${sourceLinks(iv.sources, source)}</details>
   <p class="note">${esc(iv.note || '')}</p>
 </article>`;

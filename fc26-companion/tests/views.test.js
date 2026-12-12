@@ -6,14 +6,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildWorld, previewUpcoming } from '../src/engine/world.js';
 import { GOAL_TYPES, EVENT_TYPES } from '../src/engine/career.js';
-import { homeView } from '../src/ui/views/home.js';
+import { homeView, fameFigure } from '../src/ui/views/home.js';
+import { statsView, statsFigures } from '../src/ui/views/stats.js';
+import { saveLive } from '../src/engine/interviews.js';
+import { liveRecord } from '../src/engine/ai.js';
 import { matchdayView } from '../src/ui/views/matchday.js';
 import { showsView } from '../src/ui/views/shows.js';
 import { feedView } from '../src/ui/views/feed.js';
 import { logView } from '../src/ui/views/log.js';
 import { mediaView } from '../src/ui/views/media.js';
 import { careerView } from '../src/ui/views/career.js';
-import { goalDiagram } from '../src/ui/pictures.js';
+import { goalDiagram, fameChart, ratingChart, contribChart } from '../src/ui/pictures.js';
 import { randomCareer } from './gen.js';
 
 const BAD = /\bundefined\b|\bNaN\b|\[object Object\]/;
@@ -25,7 +28,7 @@ function appFor(state) {
   return {
     state,
     world: buildWorld(state),
-    ui: { tab: 'home', bundleId: null, preview: false, episodeId: null, showProgram: '', showBundle: '', feedPlatform: 'all', feedBundle: '', feedLimit: 60, logMode: 'match', mediaTab: 'now', mediaQuery: '', open: new Set(), confirmDelete: '', formErrors: [] },
+    ui: { tab: 'home', bundleId: null, preview: false, episodeId: null, showProgram: '', showBundle: '', feedPlatform: 'all', feedBundle: '', feedLimit: 60, logMode: 'match', mediaTab: 'now', mediaQuery: '', open: new Set(), confirmDelete: '', formErrors: [], reading: null, statsSeason: '', confirmLive: '' },
     drafts: {
       // A match draft with one goal of every type, so every row of the form is drawn.
       match: { date: '2026-08-16', comp: 'league', home: '1', score0: String(GOAL_TYPES.length), score1: '0', played: true, started: true, minutes: '90', goals: GOAL_TYPES.map((g, i) => ({ min: String(5 + i * 7), type: g.id, assist: '' })), assists: [{ min: '88', scorer: '' }], moments: [], yellow: '0', penMissed: '0', position: state.player.position },
@@ -63,6 +66,18 @@ function drawAll(app) {
   for (const id of ['all', ...world.bundles.map((b) => b.id)]) { ui.feedBundle = id; draw(`feed ${id}`, () => feedView(app)); }
   for (const t of MEDIA_TABS) { ui.mediaTab = t; draw(`media ${t}`, () => mediaView(app)); }
   draw('career', () => careerView(app));
+  // Stats for each season and the whole career, with its charts at a phone's and a tablet's width.
+  const seasons = [...new Set(world.bundles.filter((b) => b.kind === 'match' && b.match.played).map((b) => b.season))];
+  for (const season of [...seasons, 'all', '']) {
+    ui.statsSeason = season;
+    draw(`stats ${season || 'latest'}`, () => statsView(app));
+    for (const W of [320, 700]) {
+      draw(`ratings chart ${season || 'latest'} ${W}`, () => { const f = statsFigures(app); return f.ratings.points.length >= 2 ? ratingChart(W, 240, f.ratings).svg : ''; });
+      draw(`contrib chart ${season || 'latest'} ${W}`, () => contribChart(W, 220, statsFigures(app).contrib).svg);
+    }
+  }
+  ui.statsSeason = '';
+  if (world.fame.history.length >= 2) for (const W of [320, 700]) draw(`fame chart ${W}`, () => fameChart(W, 220, fameFigure(app)));
   for (const mode of ['match', 'upcoming']) { ui.logMode = mode; draw(`log ${mode}`, () => logView(app)); }
   ui.logMode = 'event';
   for (const t of EVENT_TYPES) { app.drafts.event = { type: t.id, date: '2026-08-20' }; draw(`log event ${t.id}`, () => logView(app)); }
@@ -92,6 +107,97 @@ test('every goal type draws a highlight diagram', () => {
 test('every screen of the sample career draws cleanly', () => {
   const state = JSON.parse(readFileSync(new URL('./fixtures/career-dortmund-madrid.json', import.meta.url), 'utf8'));
   assert.ok(checkCareer(state) > 50);
+});
+
+// The page's Claude features as the views see them (src/ui/ai.js), without a model behind them.
+function fakeAi(over = {}) {
+  return {
+    fn: () => {},
+    off: '',
+    imagesOff: '',
+    images: { maxCount: 4, maxInputBytes: 5000000, mediaTypes: ['image/jpeg', 'image/png', 'image/webp'] },
+    reader: { files: [], urls: [], busy: '', error: '' },
+    live: { busy: '', error: '', failed: '', confirm: '' },
+    canRead() { return !!(this.fn && this.images); },
+    canLive() { return !!this.fn; },
+    questionsFor: () => 3,
+    ...over,
+  };
+}
+
+test('the screen reader and live interviews draw cleanly in every state', () => {
+  const state = JSON.parse(readFileSync(new URL('./fixtures/career-dortmund-madrid.json', import.meta.url), 'utf8'));
+  const app = appFor(state);
+  const clean = (name, html) => {
+    assert.equal(typeof html, 'string', `${name} drew nothing`);
+    const m = html.match(BAD);
+    if (m) assert.fail(`${name} shows "${m[0]}": …${html.slice(Math.max(0, m.index - 80), m.index + 40)}…`);
+    return html;
+  };
+  const log = (name) => { app.ui.logMode = 'match'; return clean(name, logView(app)); };
+
+  // The screen reader on Log.
+  app.ai = fakeAi();
+  assert.match(log('reader, empty'), /Fill it in from your screens/);
+  app.ai.reader = { files: [{}, {}], urls: ['blob:a', 'blob:b'], busy: '', error: '' };
+  assert.match(log('reader, two pictures'), /Read with Claude/);
+  app.ai.reader.busy = 'thinking';
+  assert.match(log('reader, reading'), /data-act="shot-stop"/);
+  app.ai.reader.busy = '';
+  app.ai.reader.error = 'Claude could not be reached just now.';
+  assert.match(log('reader, error'), /could not be reached/);
+  app.ai.reader.error = '';
+  app.ui.reading = { filled: ['Score: 3-1', 'Your rating: 8.4'], missing: ['The date of the match (the screens do not show it)'], warnings: ['Check the minute of your second goal.'] };
+  assert.match(log('reader, filled'), /Filled in from your screens[\s\S]*Still to add by hand/);
+  app.ui.reading = { filled: [], missing: [], warnings: [] };
+  assert.match(log('reader, nothing read'), /Nothing could be read/);
+  app.ui.reading = null;
+  app.ai = fakeAi({ images: null, imagesOff: 'Claude cannot take pictures here.' });
+  assert.match(log('reader, pictures off'), /cannot take pictures/);
+  app.ai = fakeAi({ fn: null, off: 'Claude was not allowed for this page.' });
+  assert.match(log('reader, Claude off'), /not allowed/);
+
+  // A live interview on Matchday, from the offer to the saved transcript.
+  const b = app.world.bundles.find((x) => x.interviews.some((i) => i.status === 'pending'));
+  const iv = b.interviews.find((i) => i.status === 'pending');
+  app.ui.bundleId = b.id;
+  const md = (name) => clean(name, matchdayView(app));
+  assert.doesNotMatch(md('live, Claude off'), /Start the interview/);
+  app.ai = fakeAi();
+  assert.match(md('live, offer'), /Start the interview/);
+  app.drafts.live = { ivId: iv.id, turns: [], answer: '' };
+  app.ai.live = { busy: 'ask', error: '', failed: '', confirm: '' };
+  assert.match(md('live, first question coming'), /Reading up on your game/);
+  app.ai.live = { busy: '', error: '', failed: '', confirm: '' };
+  app.drafts.live.turns = [{ q: 'How did the free kick feel?', a: 'Brilliant.' }, { q: 'And the week ahead?', a: '' }];
+  const waiting = md('live, waiting for an answer');
+  assert.match(waiting, /id="live-answer"/);
+  assert.match(waiting, /Finish here/);
+  assert.match(waiting, /Simulated interview/);
+  app.ai.live = { busy: '', error: 'Claude could not be reached just now.', failed: 'ask', confirm: '' };
+  assert.match(md('live, question failed'), /Use a planned question/);
+  app.ai.live = { busy: 'wrap', error: '', failed: '', confirm: '' };
+  assert.match(md('live, writing up'), /Writing it up/);
+  app.ai.live = { busy: '', error: '', failed: 'wrap', confirm: '' };
+  assert.match(md('live, write-up failed'), /Save my answers as typed/);
+  app.ai.live = { busy: '', error: '', failed: '', confirm: 'cancel' };
+  assert.match(md('live, confirm cancel'), /Throw away/);
+  const other = b.interviews.find((i) => i.id !== iv.id && i.status === 'pending');
+  if (other) assert.match(md('live, another interview going'), /another live interview going/);
+
+  // Saved: the transcript, with the tone and how the papers quote it.
+  app.ai.live = { busy: '', error: '', failed: '', confirm: '' };
+  const turns = [{ q: 'How did the free kick feel?', a: 'brilliant, honestly' }, { q: 'And the week ahead?', a: 'one game at a time' }];
+  app.state = saveLive(app.state, iv.id, liveRecord(turns, { answers: [{ tone: 'confident', quote: 'Brilliant, honestly.' }, { tone: 'humble', quote: '' }] }, '2026-12-12T10:00:00Z'));
+  app.drafts.live = null;
+  app.world = buildWorld(app.state);
+  const saved = md('live, saved');
+  assert.match(saved, /Quoted as: “Brilliant, honestly\.”/);
+  assert.match(saved, /Not quoted/);
+  assert.match(saved, /You · Confident/);
+  assert.match(saved, /Remove my answers/);
+  app.ui.confirmLive = iv.id;
+  assert.match(md('live, confirm remove'), /Remove your typed answers\?/);
 });
 
 // FC26_VIEW_CAREERS=100 npm test draws more.

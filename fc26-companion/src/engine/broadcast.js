@@ -11,6 +11,7 @@ import { fill, pickWhere, weekday, addDays, sentenceCase, listJoin, daysBetween,
 import { stageOf } from './fame.js';
 import { addClaim, unrevisited, markRevisited } from './memory.js';
 import { minuteText, typePhrase } from './phrases.js';
+import { graphicRows } from './stats.js';
 
 // A line with nothing to say is dropped (seg filters it out).
 const say = (who, text, extra = {}) => (text ? { who, text: sentenceCase(text), ...extra } : null);
@@ -271,6 +272,8 @@ function statsGraphic(ctx) {
   rows.push(['Goals', m.goals.length], ['Assists', m.assists.length]);
   if (m.shots != null) rows.push(['Shots', m.shots]);
   if (m.saves != null) rows.push(['Saves', m.saves]);
+  // The numbers logged from the game's own screens, when there are some.
+  rows.push(...graphicRows(m, 3));
   return { kind: 'stats', title: `${v.surname} v ${v.opp}`, rows, foot: `Season: ${v.seasonLine.replace(' this season', '')}` };
 }
 

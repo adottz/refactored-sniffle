@@ -2,7 +2,8 @@
 // injury...) or the next fixture. Everything else in the companion is built from these.
 import { REG, clubSortKey, fold } from '../../engine/registry.js';
 import { COMPETITIONS, EURO_STAGES, CUP_STAGES, TOURNAMENT_STAGES, GOAL_TYPES, OPP_LEVELS, EVENT_TYPES, POSITIONS, canGoToExtraTime, clubAt } from '../../engine/career.js';
-import { esc, fmtDay } from '../util.js';
+import { PLAYER_STATS, TEAM_STATS } from '../../engine/stats.js';
+import { esc, fmtDay, plural } from '../util.js';
 import { bundleTitle } from './common.js';
 
 const val = (d, k, def = '') => esc(d?.[k] ?? def);
@@ -67,6 +68,85 @@ export function customClubFields(prefix, d) {
 // Matches kickoffMinutes() in the engine: what an empty time is taken as.
 const KICKOFF_HINT = 'Optional. Sets the feed times, and whether coverage says tonight or today. Left empty, European, international and weekday games are taken as evening kick-offs, and other weekend games as afternoon ones.';
 
+// Above the match form: pictures of the game's post-match screens, read by Claude into the form.
+// Shown only where this view can send pictures to Claude.
+function readerCard(app) {
+  const ai = app.ai;
+  if (!ai?.canRead()) return ai?.off || ai?.imagesOff ? `<p class="ai-off">${esc(ai.off || ai.imagesOff)}</p>` : '';
+  const r = ai.reader;
+  const lim = ai.images;
+  const res = app.ui.reading;
+  const busy = !!r.busy;
+  const full = r.files.length >= lim.maxCount;
+  const thumbs = r.urls.map((u, i) => `<li><img src="${esc(u)}" alt="Picture ${i + 1}"><button type="button" class="x" data-act="shot-del" data-i="${i}" aria-label="Remove picture ${i + 1}"${busy ? ' disabled' : ''}>×</button></li>`).join('');
+  const add = full || busy ? '' : `<li class="add"><label class="btn ${r.files.length ? 'ghost' : ''} file">${r.files.length ? 'Add more' : 'Add pictures'}<input type="file" accept="${esc(lim.mediaTypes.join(','))}" multiple data-act-change="shots"></label></li>`;
+  const result = !res ? '' : res.filled.length ? `<div class="reading" id="reading" tabindex="-1">
+    <h3>Filled in from your screens</h3>
+    <ul class="ticks">${res.filled.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+    ${res.warnings.map((w) => `<p class="warn">${esc(w)}</p>`).join('')}
+    <h3>Still to add by hand</h3>
+    <ul class="todo">${res.missing.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
+    <p class="muted small">Check the form below against your screens before you log the match: Claude can misread a number.</p>
+  </div>` : `<div class="reading" id="reading" tabindex="-1">
+    <h3>Nothing could be read</h3>
+    ${res.warnings.map((w) => `<p class="warn">${esc(w)}</p>`).join('')}
+    <p>Claude found no match numbers in these pictures. Try a sharper picture of the whole screen, taken straight on without glare, then tap Read again. Or fill in the form below by hand.</p>
+  </div>`;
+  return `<section class="panel reader" aria-labelledby="reader-h">
+  <h2 id="reader-h">Fill it in from your screens</h2>
+  <p>After the final whistle, take pictures of the game's result, Match Facts and Player Performance screens. Claude reads them and fills in the form below. Then add what the screens don't show and log the match.</p>
+  <ul class="shots">${thumbs}${add}</ul>
+  <div class="actions">
+    ${r.files.length ? `<button type="button" class="btn" data-act="shot-read"${busy ? ' disabled' : ''}>${res ? 'Read again' : 'Read with Claude'}</button>` : ''}
+    ${busy ? '<button type="button" class="btn ghost" data-act="shot-stop">Stop</button>' : ''}
+    ${r.files.length && !busy ? '<button type="button" class="btn ghost" data-act="shot-clear">Remove pictures</button>' : ''}
+  </div>
+  ${busy ? `<p class="busy" id="read-busy" role="status">${r.busy === 'writing' ? 'Writing down what the screens show…' : 'Claude is reading your screens. This can take up to a minute.'}</p>` : ''}
+  ${r.error ? `<p class="err" role="alert">${esc(r.error)}</p>` : ''}
+  ${result}
+  <p class="muted small">Reading uses your own Claude usage, and the first time Claude asks you to allow it. Pictures are sent only when you tap Read and are not kept. Up to ${plural(lim.maxCount, 'picture')} at a time; fill each one with the screen.</p>
+</section>`;
+}
+
+// The optional numbers from the game's post-match screens: the player's own, the two teams', and
+// anything else worth keeping. All of it feeds the coverage and the Stats screen.
+const STAT_INPUT = (def) => (def.kind === 'dec' || def.kind === 'km' ? 'decimal' : 'numeric');
+const filledIn = (x) => x !== '' && x != null && String(x).trim() !== '';
+export function numbersFilled(d) {
+  const st = Object.values(d.stats || {}).filter(filledIn).length;
+  const tm = Object.values(d.team || {}).filter((p) => Array.isArray(p) && p.some(filledIn)).length;
+  const ex = (Array.isArray(d.extra) ? d.extra : []).filter((x) => filledIn(x?.label) && filledIn(x?.value)).length;
+  return st + tm + ex;
+}
+function moreNumbers(app, d) {
+  const st = d.stats || {};
+  const tm = d.team || {};
+  const extra = Array.isArray(d.extra) ? d.extra : [];
+  const n = numbersFilled(d);
+  const player = PLAYER_STATS.map((def) => field(`st-${def.id}`, def.label, `<input id="st-${def.id}" name="stats.${def.id}" inputmode="${STAT_INPUT(def)}" value="${esc(st[def.id] ?? '')}" maxlength="6" autocomplete="off">`)).join('');
+  const team = TEAM_STATS.map((def) => {
+    const p = Array.isArray(tm[def.id]) ? tm[def.id] : [];
+    return `<div class="pair"><span>${esc(def.label)}</span>
+      <input name="team.${def.id}.0" inputmode="${STAT_INPUT(def)}" value="${esc(p[0] ?? '')}" maxlength="6" autocomplete="off" aria-label="${esc(def.label)}, your team">
+      <input name="team.${def.id}.1" inputmode="${STAT_INPUT(def)}" value="${esc(p[1] ?? '')}" maxlength="6" autocomplete="off" aria-label="${esc(def.label)}, the opponent"></div>`;
+  }).join('');
+  const rows = extra.map((x, i) => `<div class="row2">
+    <input name="extra.${i}.label" value="${esc(x?.label ?? '')}" maxlength="40" placeholder="Name, e.g. Crosses" aria-label="Other number ${i + 1}: name">
+    <input name="extra.${i}.value" value="${esc(x?.value ?? '')}" maxlength="24" placeholder="Value" aria-label="Other number ${i + 1}: value">
+    <button type="button" class="x" data-act="row-del" data-list="extra" data-i="${i}" aria-label="Remove other number ${i + 1}">×</button></div>`).join('');
+  const open = app.ui.open.has('f-more');
+  return `<details class="more" data-id="f-more"${open ? ' open' : ''}>
+  <summary><span class="cond">More numbers</span><small>${n ? `${plural(n, 'number')} filled in` : 'Optional: from the Player Performance and Match Facts screens'}</small></summary>
+  <h3 class="sub">Your numbers</h3>
+  <div class="grid-stats">${player}</div>
+  <h3 class="sub">Match facts</h3>
+  <div class="pairs"><div class="pair head" aria-hidden="true"><span></span><b>Yours</b><b>Theirs</b></div>${team}</div>
+  <h3 class="sub">Anything else <button type="button" class="btn sm" data-act="row-add" data-list="extra">Add a number</button></h3>
+  ${rows || '<p class="muted small">Any other number the screens show, such as crosses or blocks.</p>'}
+  <p class="muted small">Leave out whatever the game doesn't show. Percentages as plain numbers (87), distances in km (10.8).</p>
+</details>`;
+}
+
 function matchForm(app) {
   const d = app.drafts.match;
   const stages = stagesFor(d.comp);
@@ -124,6 +204,7 @@ function matchForm(app) {
   </div>
   <div class="checks">${check('m-red', 'red', 'Straight red card', d.red)}</div>
   </fieldset>
+  ${moreNumbers(app, d)}
   <fieldset><legend>Moments people might share</legend><div class="checks">${moments}</div>
   <small class="muted">Only tick what happened. Most moments don't go viral.</small></fieldset>
   ${field('m-note', 'Note for yourself', `<input id="m-note" name="note" value="${val(d, 'note')}" maxlength="280" placeholder="optional">`)}
@@ -208,6 +289,6 @@ export function logView(app) {
   return `<section class="band narrow">
   <h1 class="page">Log</h1>
   <nav class="seg-tabs" aria-label="What to log">${tabs.map(([k, l]) => `<button class="${mode === k ? 'on' : ''}" data-act="log-mode" data-mode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</nav>
-  ${mode === 'match' ? matchForm(app) : mode === 'event' ? eventForm(app) : upcomingForm(app)}
+  ${mode === 'match' ? readerCard(app) + matchForm(app) : mode === 'event' ? eventForm(app) : upcomingForm(app)}
 </section>${entries(app)}`;
 }

@@ -2,6 +2,8 @@
 // media procedures sit where they happen, with everything the career generated placed around
 // them: shows, interviews, papers, key posts and the live lines from what was logged.
 import { REG, source } from '../../engine/registry.js';
+import { homeAway } from '../../engine/phrases.js';
+import { PLAYER_STATS, TEAM_STATS, hasNumbers, graphicRows } from '../../engine/stats.js';
 import { esc, chips, signed, fmtDay, shortDate, sourceLinks, plural } from '../util.js';
 import { bundleTitle, scoreboard, postCard, articleCard, interviewCard, emptyState } from './common.js';
 
@@ -50,6 +52,38 @@ function rundown(b, app) {
   }).join('')}</ol>`;
 }
 
+const bare = (label) => label.replace(/ \(.*\)$/, '');
+const shown = (def, v) => (def.kind === 'pct' ? `${v}%` : def.kind === 'km' ? `${v} km` : def.kind === 'dec' ? Number(v).toFixed(2) : String(v));
+
+// The numbers logged from the game's screens: the player's own as tiles, the match facts as the
+// broadcast shows them (home side on the left, each split drawn as a thin bar), and the rest.
+// Closed, it still shows the three that matter most for the player's role.
+function numbersCard(b, app) {
+  const m = b.match;
+  if (!hasNumbers(m)) return '';
+  const st = m.stats || {};
+  const tiles = PLAYER_STATS.filter((d) => st[d.id] != null).map((d) => `<div class="tile-n sm"><span>${esc(bare(d.label))}</span><b>${esc(shown(d, st[d.id]))}</b></div>`).join('');
+  const ha = homeAway(m, b.club.short);
+  const t = m.team || {};
+  const facts = TEAM_STATS.filter((d) => t[d.id] && (t[d.id][0] != null || t[d.id][1] != null)).map((d) => {
+    const [ours, theirs] = t[d.id];
+    const [hv, av] = m.home ? [ours, theirs] : [theirs, ours];
+    const both = hv != null && av != null && hv + av > 0;
+    const hp = both ? (hv / (hv + av)) * 100 : 50;
+    const seg = (cls, w) => (w > 0 ? `<i class="${cls}" style="flex-basis:${w.toFixed(1)}%"></i>` : '');
+    return `<li class="fact"><b>${hv == null ? '–' : esc(shown(d, hv))}</b><span>${esc(bare(d.label))}</span><b>${av == null ? '–' : esc(shown(d, av))}</b>${both ? `<div class="split" aria-hidden="true">${seg(m.home ? 'us' : 'them', hp)}${seg(m.home ? 'them' : 'us', 100 - hp)}</div>` : ''}</li>`;
+  }).join('');
+  const extra = (m.extra || []).map((x) => `<div class="tile-n sm"><span>${esc(x.label)}</span><b>${esc(x.value)}</b></div>`).join('');
+  const peek = graphicRows(m, 3).map(([k, v]) => `${k} ${v}`).join(' · ');
+  return `<details class="panel numbers" data-id="nums"${app.ui.open.has('nums') ? ' open' : ''}>
+  <summary><span class="cond">Your numbers</span><small>${esc(peek || 'From the game\'s post-match screens')}</small></summary>
+  ${tiles ? `<div class="tiles-sm">${tiles}</div>` : ''}
+  ${facts ? `<h3>Match facts</h3><ol class="facts"><li class="fact head"><b>${esc(ha.home)}</b><span></span><b>${esc(ha.away)}</b></li>${facts}</ol>` : ''}
+  ${extra ? `<h3>Other numbers</h3><div class="tiles-sm">${extra}</div>` : ''}
+  <p class="muted small">As logged from the game's screens. The studio graphics and match reports use them too.</p>
+</details>`;
+}
+
 const BID_FACT = { interest: 'are reported to be interested. No bid yet.', bid: 'have made a bid.', rejected: 'had a bid turned down.', accepted: 'had a bid accepted. Personal terms come next.' };
 
 function eventView(b, app) {
@@ -95,10 +129,11 @@ export function matchdayView(app) {
 <section class="band md">
   ${scoreboard(b)}
   <p class="delta">Fame ${signed(b.delta.fame, (n) => n.toFixed(1))} · now ${Math.round(b.fameAfter.fame)} (${esc(b.fameAfter.stage.name)})${pend ? ` · <b>${plural(pend, 'interview')} waiting for you</b>` : ''}</p>
+  ${numbersCard(b, app)}
   <div class="counts">
-    <button class="cnt" data-act="tab" data-tab="shows" data-bundle="${esc(b.id)}"><b>${b.episodes.length}</b> shows</button>
-    <button class="cnt" data-act="filter-papers"><b>${b.articles.length}</b> papers</button>
-    <button class="cnt" data-act="tab" data-tab="feed" data-bundle="${esc(b.id)}"><b>${b.social.length}</b> posts</button>
+    <button class="cnt" data-act="tab" data-tab="shows" data-bundle="${esc(b.id)}"><b>${b.episodes.length}</b> ${b.episodes.length === 1 ? 'show' : 'shows'}</button>
+    <button class="cnt" data-act="filter-papers"><b>${b.articles.length}</b> ${b.articles.length === 1 ? 'paper' : 'papers'}</button>
+    <button class="cnt" data-act="tab" data-tab="feed" data-bundle="${esc(b.id)}"><b>${b.social.length}</b> ${b.social.length === 1 ? 'post' : 'posts'}</button>
     <button class="cnt" data-act="post-for" data-bundle="${esc(b.id)}"><b>+</b> post as you</button>
   </div>
   <p class="muted small">${b.timeline.set.key === 'generic' ? 'No media rules specific to this competition were verified, so the running order follows general practice.' : `Media rules used: ${esc(b.timeline.set.name)}.`} Tap a row to open it.</p>

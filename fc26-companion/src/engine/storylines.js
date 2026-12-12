@@ -187,5 +187,5 @@ export function preMatchStorylines(state, m, prevHistory, fsBefore, eventsSoFar)
 
 // The match as the media saw it before kick-off: fixture details only, no result.
 export function preMatchView(m) {
-  return { ...m, goals: [], assists: [], score: [0, 0], ht: null, pens: null, rating: null, motm: false, red: false, redMin: null, yellow: 0, penMissed: 0, moments: [], shots: null, saves: null };
+  return { ...m, goals: [], assists: [], score: [0, 0], ht: null, pens: null, rating: null, motm: false, red: false, redMin: null, yellow: 0, penMissed: 0, moments: [], shots: null, saves: null, stats: undefined, team: undefined, extra: undefined };
 }

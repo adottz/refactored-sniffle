@@ -1,6 +1,7 @@
 // Career state: the player, the club history, matches and events the owner logs after
 // playing FC 26. Everything else in the companion is derived from this.
 import { REG, club as regClub, findClubByName, fold } from './registry.js';
+import { normalizeStats, normalizeTeam, normalizeExtra } from './stats.js';
 import { ageOn, slug, uid, clamp } from './util.js';
 
 export const SCHEMA_VERSION = 1;
@@ -220,7 +221,15 @@ export function normalizeMatch(raw = {}) {
     broadcaster: raw.broadcaster || '',
     kickoff: raw.kickoff || '',
     note: raw.note ? String(raw.note).slice(0, 280) : '',
+    // Numbers from the game's post-match screens, only when some were logged.
+    ...numbersOf(raw, played),
   };
+}
+function numbersOf(raw, played) {
+  const stats = played ? normalizeStats(raw.stats) : null;
+  const team = normalizeTeam(raw.team);
+  const extra = normalizeExtra(raw.extra);
+  return { ...(stats ? { stats } : {}), ...(team ? { team } : {}), ...(extra ? { extra } : {}) };
 }
 
 export function normalizeEvent(raw = {}) {

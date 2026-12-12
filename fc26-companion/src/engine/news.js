@@ -8,6 +8,7 @@ import { result, compInfo, roleGroup, isCleanSheet, winnerGoal, wentToExtraTime 
 import { fill, pickLine, ordinal, clamp, listJoin, cap, sentenceCase, aOrAn } from './util.js';
 import { typePhrase, minuteText, minutePhase, numWord } from './phrases.js';
 import { stageOf } from './fame.js';
+import { statFacts, teamLine } from './stats.js';
 
 // ---------- headline banks: [original, English translation] ----------
 const HL = {
@@ -341,7 +342,10 @@ function reportBody(m, v, stories, quote) {
     : res === 'L'
       ? `${v.club} ${v.resultVs} ${v.opp} in ${v.comp}; ${v.surname} ${m.started ? 'played' : 'came off the bench and played'} ${v.minutes} minutes.`
       : `${v.club} ${v.resultVs} ${v.opp} in ${v.comp}, with ${v.surname} ${m.started ? 'playing' : 'coming off the bench to play'} ${v.minutes} minutes.`;
-  return [lede, goalsParagraph(m, v), storyParagraph(stories, v, m), quote].filter(Boolean);
+  // The numbers from the game's own screens, when they were logged and stand out.
+  const team = teamLine(m, v.club, v.opp);
+  const nums = statFacts(m, v, 2).join(' ');
+  return [lede, team, goalsParagraph(m, v), nums, storyParagraph(stories, v, m), quote].filter(Boolean);
 }
 
 // ---------- ratings ----------
@@ -681,6 +685,10 @@ function analysisHeadlines(m, v, story) {
 function analysisBody(m, v, stories, ctx) {
   const paras = [];
   paras.push(`${v.surname}'s numbers against ${v.opp}: ${v.statLine}. This season: ${v.seasonNumbers}.`);
+  const facts = statFacts(m, v, 3);
+  if (facts.length) paras.push(facts.join(' '));
+  const team = teamLine(m, v.club, v.opp);
+  if (team) paras.push(team);
   const types = [...new Set(m.goals.map((g) => g.type))];
   if (m.goals.length >= 2 && types.length >= 2) paras.push(`The goals came from ${v.typesLine}, which says something about the range of ways ${v.he} can score.`);
   else if (m.goals.length >= 2) paras.push(`${m.goals.length === 2 ? 'Both goals were' : `All ${numWord(m.goals.length)} goals were`} the same kind of finish, ${typePhrase(types[0])}, which tells you where ${v.he} is most dangerous.`);
