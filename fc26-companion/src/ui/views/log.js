@@ -1,10 +1,11 @@
 // Log: the forms the owner fills in after playing. A match, an event (transfer, call-up,
-// injury...) or the next fixture. Everything else in the companion is built from these.
+// injury...) or the calendar of games to come. Everything else in the companion is built from these.
 import { REG, clubSortKey, fold } from '../../engine/registry.js';
-import { COMPETITIONS, EURO_STAGES, CUP_STAGES, TOURNAMENT_STAGES, GOAL_TYPES, OPP_LEVELS, EVENT_TYPES, POSITIONS, canGoToExtraTime, clubAt } from '../../engine/career.js';
+import { COMPETITIONS, EURO_STAGES, CUP_STAGES, TOURNAMENT_STAGES, GOAL_TYPES, OPP_LEVELS, EVENT_TYPES, POSITIONS, canGoToExtraTime, clubAt, seasonOf } from '../../engine/career.js';
 import { PLAYER_STATS, TEAM_STATS } from '../../engine/stats.js';
-import { esc, fmtDay, plural } from '../util.js';
-import { bundleTitle } from './common.js';
+import { upcomingFixtures, pastFixtures, nextFixture } from '../../engine/calendar.js';
+import { esc, fmtDay, fmtDate, plural } from '../util.js';
+import { bundleTitle, compLabel } from './common.js';
 
 const val = (d, k, def = '') => esc(d?.[k] ?? def);
 const sel = (opts, cur) => opts.map(([v, l]) => `<option value="${esc(v)}"${String(cur ?? '') === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('');
@@ -165,7 +166,7 @@ function matchForm(app) {
   const moments = Object.entries(REG.fame.virality.moments).map(([k, m]) => `<label class="ck" for="mo-${k}"><input type="checkbox" id="mo-${k}" name="moments" value="${k}"${(d.moments || []).includes(k) ? ' checked' : ''}> ${esc(m.label)}</label>`).join('');
   return `<form id="f-match" class="form" novalidate>
   ${d.id ? `<p class="editing">Editing the match of ${esc(fmtDay(d.date))}. <button type="button" class="linkish" data-act="cancel-edit">Cancel</button></p>` : ''}
-  ${d.fromUpcoming ? '<p class="editing">Filled in from your next fixture.</p>' : ''}
+  ${calendarHint(app, d)}
   <fieldset><legend>The game</legend>
   <div class="grid2">
     ${field('m-date', 'Date', `<input type="date" id="m-date" name="date" value="${val(d, 'date')}" required>`)}
@@ -253,23 +254,150 @@ function eventForm(app) {
 </form>`;
 }
 
-function upcomingForm(app) {
-  const d = app.drafts.upcoming;
+// ---------- the calendar ----------
+
+// "Liverpool, home · Champions League, League phase · 21:00"
+const VENUE = (f) => (f.home ? 'Home' : 'Away');
+function fixtureLine(app, f) {
+  const comp = compLabel({ comp: f.comp, stage: f.stage }, clubAt(app.state, f.date));
+  return [VENUE(f), f.stage && !['league', 'friendly'].includes(f.comp) ? `${comp}, ${f.stage}` : comp, f.kickoff].filter(Boolean).join(' · ');
+}
+
+// Above the match form: the calendar game this match is, or the one it could be.
+function calendarHint(app, d) {
+  const linked = d.fromFixture ? (app.state.fixtures || []).find((f) => f.id === d.fromFixture) : null;
+  if (linked) return `<p class="editing cal-hint">Logging the game on your calendar: ${esc(linked.opponent)}, ${esc(VENUE(linked).toLowerCase())}, ${esc(fmtDay(linked.date))}. <button type="button" class="linkish" data-act="fix-unlink">Not this game</button></p>`;
+  if (d.id || String(d.opponent || '').trim()) return '';
+  const past = pastFixtures(app.state);
+  const f = past[0] || nextFixture(app.state);
+  if (!f) return '';
+  return `<div class="cal-hint offer"><p>${past.length ? 'Not logged yet' : 'Next on your calendar'}: <b>${esc(f.opponent)}</b>, ${esc(VENUE(f).toLowerCase())}, ${esc(fmtDay(f.date))}</p><button type="button" class="btn sm" data-act="fix-fill" data-id="${esc(f.id)}">Fill in from the calendar</button></div>`;
+}
+
+function fixtureRow(app, f, { next = false, past = false } = {}) {
+  const id = `fx:${f.id}`;
+  const confirming = app.ui.confirmFix === f.id;
+  const day = fmtDate(f.date, { day: 'numeric' });
+  const wd = fmtDate(f.date, { weekday: 'short' });
+  const actions = confirming
+    ? `<span class="confirm">Take ${esc(f.opponent)} off your calendar? <button type="button" class="btn sm danger" data-act="fix-del" data-id="${esc(f.id)}">Remove</button><button type="button" class="btn sm ghost" data-act="fix-del-ask" data-id="">Keep</button></span>`
+    : `${next ? '<button type="button" class="btn sm" data-act="preview">See the build-up</button>' : ''}
+      <button type="button" class="btn sm${past ? '' : ' ghost'}" data-act="tab" data-tab="log" data-mode="match" data-from-fixture="${esc(f.id)}">Log this game</button>
+      <button type="button" class="btn sm ghost" data-act="fix-edit" data-id="${esc(f.id)}">Edit</button>
+      <button type="button" class="btn sm ghost" data-act="fix-del-ask" data-id="${esc(f.id)}">Remove</button>`;
+  return `<li class="fx${next ? ' next' : ''}${past ? ' past' : ''}"><details data-id="${esc(id)}"${app.ui.open.has(id) || confirming ? ' open' : ''}>
+    <summary><span class="fx-d"><b>${esc(day)}</b><span>${esc(wd)}</span></span><span class="fx-m"><b>${esc(f.opponent)}${next ? ' <span class="fx-next">Next</span>' : ''}</b><span>${esc(fixtureLine(app, f))}</span></span><span class="fx-v v-${f.home ? 'h' : 'a'}" aria-hidden="true">${f.home ? 'H' : 'A'}</span></summary>
+    <div class="fx-acts">${actions}</div>
+  </details></li>`;
+}
+
+function calendarList(app) {
+  const ups = upcomingFixtures(app.state);
+  const past = pastFixtures(app.state);
+  if (!ups.length && !past.length) return '';
+  const months = new Map();
+  for (const f of ups) {
+    const k = f.date.slice(0, 7);
+    if (!months.has(k)) months.set(k, []);
+    months.get(k).push(f);
+  }
+  const groups = [...months.entries()].map(([k, list]) => `<div class="cal-m"><h3>${esc(fmtDate(`${k}-01`, { month: 'long', year: 'numeric' }))}</h3><ul class="fixtures">${list.map((f) => fixtureRow(app, f, { next: f === ups[0] })).join('')}</ul></div>`).join('');
+  const pastHtml = past.length ? `<div class="cal-m cal-past"><h3>Played but not logged</h3><p class="muted small">Dated on or before your last logged game. Log ${past.length === 1 ? 'it' : 'them'} for the coverage, or take ${past.length === 1 ? 'it' : 'them'} off.</p><ul class="fixtures">${past.map((f) => fixtureRow(app, f, { past: true })).join('')}</ul></div>` : '';
+  return `<section class="panel cal" aria-labelledby="cal-h">
+  <h2 id="cal-h">Your calendar</h2>
+  <p class="muted">${ups.length ? `${plural(ups.length, 'game')} to come. The next one gets the build-up on Matchday; logging a game takes it off.` : 'No games to come.'} Tap a game for more.</p>
+  ${pastHtml}${groups}
+</section>`;
+}
+
+// The seasons the reader can place dates in: the one being played and the next, and the one before.
+function seasonChoices(app) {
+  const last = [...(app.state.matches || []), ...(app.state.events || [])].map((x) => x.date).sort().pop();
+  const now = seasonOf(last || new Date().toISOString().slice(0, 10));
+  const y = Number(now.slice(0, 4));
+  return [y - 1, y, y + 1].map((x) => `${x}-${String((x + 1) % 100).padStart(2, '0')}`);
+}
+export const defaultSeason = (app) => seasonChoices(app)[1];
+
+const CHECK_WORDS = { opponent: 'the opponent', competition: 'the competition', stage: 'the stage', venue: 'home or away', date: 'the date' };
+function fixReview(app) {
+  const res = app.ui.fixReading;
+  if (!res) return '';
+  const items = res.items || [];
+  const keep = items.filter((x) => x.keep && x.opponent);
+  const rows = items.map((x, i) => {
+    const need = (x.check || []).map((k) => CHECK_WORDS[k]).filter(Boolean);
+    return `<li class="${need.length ? 'chk' : ''}">
+      <label class="ck" for="fxr-${i}"><input type="checkbox" id="fxr-${i}" data-act-change="fixr-keep" data-i="${i}"${x.keep && x.opponent ? ' checked' : ''}${x.opponent ? '' : ' disabled'}>
+        <span><b>${esc(fmtDay(x.date))} · ${x.opponent ? esc(x.opponent) : 'Opponent not read'} (${x.home ? 'H' : 'A'})</b><small>${esc(fixtureLine(app, x))}</small>${need.length ? `<small class="warn">Check ${esc(need.join(', '))}</small>` : ''}</span></label>
+      <button type="button" class="btn sm ghost" data-act="fixr-edit" data-i="${i}">${x.opponent ? 'Edit' : 'Name it'}</button>
+    </li>`;
+  }).join('');
+  return `<div class="reading" id="fix-reading" tabindex="-1">
+    <h3>${items.length ? `Claude found ${plural(items.length, 'game')}` : 'No games could be read'}</h3>
+    ${(res.warnings || []).map((w) => `<p class="warn">${esc(w)}</p>`).join('')}
+    ${items.length ? `<ul class="fxr">${rows}</ul>
+    <p class="muted small">Untick a game to leave it out, or edit one before adding it. A game already on your calendar (the same opponent within three days) is updated, not added twice.</p>
+    <div class="actions"><button type="button" class="btn" data-act="fixr-add"${keep.length ? '' : ' disabled'}>${keep.length ? `Add ${plural(keep.length, 'game')}` : 'Nothing ticked'}</button><button type="button" class="btn ghost" data-act="fixr-clear">Discard</button></div>`
+    : '<p>Try a sharper picture of the whole list, taken straight on without glare, then tap Read again. Or add the games by hand below.</p>'}
+  </div>`;
+}
+
+// Pictures of the game's calendar or fixture list, read by Claude into games to check.
+function fixReaderCard(app) {
+  const ai = app.ai;
+  if (!ai?.canRead()) return ai?.off || ai?.imagesOff ? `<p class="ai-off">${esc(ai.off || ai.imagesOff)}</p>` : '';
+  const r = ai.fixReader;
+  const lim = ai.images;
+  const busy = !!r.busy;
+  const full = r.files.length >= lim.maxCount;
+  const season = app.drafts.fixread?.season || defaultSeason(app);
+  const thumbs = r.urls.map((u, i) => `<li><img src="${esc(u)}" alt="Picture ${i + 1}"><button type="button" class="x" data-act="shot-del" data-reader="fix" data-i="${i}" aria-label="Remove picture ${i + 1}"${busy ? ' disabled' : ''}>×</button></li>`).join('');
+  const add = full || busy ? '' : `<li class="add"><label class="btn ${r.files.length ? 'ghost' : ''} file">${r.files.length ? 'Add more' : 'Add pictures'}<input type="file" accept="${esc(lim.mediaTypes.join(','))}" multiple data-act-change="shots" data-reader="fix"></label></li>`;
+  return `<section class="panel reader" aria-labelledby="fxr-h">
+  <h2 id="fxr-h">Add games from pictures</h2>
+  <p>Take pictures of your calendar or fixture list in the game. A photo of the TV works, and so does a club's fixture graphic. Claude lists the games, and you check them before they go on. Add more any time: a Champions League draw, a cup tie, a game that moved.</p>
+  <form id="f-fixread" class="form slim" novalidate>${field('fxr-season', 'Season of these games', `<select id="fxr-season" name="season">${sel(seasonChoices(app).map((x) => [x, x]), season)}</select>`, 'Dates without a year are placed in this season: July to December in its first year.')}</form>
+  <ul class="shots">${thumbs}${add}</ul>
+  <div class="actions">
+    ${r.files.length ? `<button type="button" class="btn" data-act="shot-read" data-reader="fix"${busy ? ' disabled' : ''}>${app.ui.fixReading ? 'Read again' : 'Read with Claude'}</button>` : ''}
+    ${busy ? '<button type="button" class="btn ghost" data-act="shot-stop" data-reader="fix">Stop</button>' : ''}
+    ${r.files.length && !busy ? '<button type="button" class="btn ghost" data-act="shot-clear" data-reader="fix">Remove pictures</button>' : ''}
+  </div>
+  ${busy ? `<p class="busy" id="fixread-busy" role="status">${r.busy === 'writing' ? 'Writing down the games…' : 'Claude is reading your fixtures. This can take up to a minute.'}</p>` : ''}
+  ${r.error ? `<p class="err" role="alert">${esc(r.error)}</p>` : ''}
+  ${fixReview(app)}
+  <p class="muted small">Reading uses your own Claude usage, and the first time Claude asks you to allow it. Pictures are sent only when you tap Read and are not kept. A crest Claude cannot name with certainty is left for you to name.</p>
+</section>`;
+}
+
+function fixtureForm(app) {
+  const d = app.drafts.fixture;
   const stages = stagesFor(d.comp);
   const datalist = opponentSuggestions(app, d);
-  return `<form id="f-upcoming" class="form" novalidate>
-  <p class="muted">Your next game, before you play it. The build-up coverage appears on Matchday, and when you log the result it's linked to this fixture.</p>
+  const editing = !!d.id;
+  return `<section class="panel" id="fix-form" aria-labelledby="fxf-h">
+  <h2 id="fxf-h">${editing ? 'Edit a game' : d.fromRead != null ? 'Check this game' : 'Add a game by hand'}</h2>
+  <form id="f-fixture" class="form" novalidate>
+  ${editing ? '' : d.fromRead != null ? '<p class="muted">From your pictures: fill in what Claude could not read, check the rest, then add it.</p>' : '<p class="muted">One game at a time: handy mid-season, when the Champions League draw or a cup tie adds games.</p>'}
   <div class="grid2">
     ${field('u-date', 'Date', `<input type="date" id="u-date" name="date" value="${val(d, 'date')}" required>`)}
     ${field('u-comp', 'Competition', `<select id="u-comp" name="comp" data-act-change="rerender">${sel(COMPETITIONS.map((c) => [c.id, c.label]), d.comp)}</select>`)}
-    ${stages.length ? field('u-stage', 'Stage', `<select id="u-stage" name="stage">${sel(stages.map((s) => [s, s]), d.stage || stages[0])}</select>`) : ''}
+    ${stages.length ? field('u-stage', 'Stage', `<select id="u-stage" name="stage">${sel(stages.map((x) => [x, x]), d.stage || stages[0])}</select>`) : ''}
     ${field('u-opp', 'Opponent', `<input id="u-opp" name="opponent" value="${val(d, 'opponent')}" list="u-opp-list" autocomplete="off" maxlength="40" required><datalist id="u-opp-list">${datalist.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`)}
     ${field('u-home', 'Venue', `<select id="u-home" name="home">${sel([['1', 'Home'], ['0', 'Away']], d.home ?? '1')}</select>`)}
     ${field('u-ko', 'Kick-off time', `<input type="time" id="u-ko" name="kickoff" value="${val(d, 'kickoff')}">`, KICKOFF_HINT)}
   </div>
   <div class="errs" role="alert">${(app.ui.formErrors || []).map((e) => `<p>${esc(e)}</p>`).join('')}</div>
-  <div class="actions"><button class="btn" type="submit">Save next fixture</button>${app.state.upcoming ? '<button class="btn ghost" type="button" data-act="clear-upcoming">Remove next fixture</button>' : ''}</div>
-</form>`;
+  <div class="actions"><button class="btn" type="submit">${editing ? 'Save changes' : 'Add to calendar'}</button>${editing || d.fromRead != null ? '<button class="btn ghost" type="button" data-act="fix-cancel">Cancel</button>' : ''}</div>
+  </form>
+</section>`;
+}
+
+function calendarView(app) {
+  const list = calendarList(app);
+  const intro = list ? '' : `<section class="panel cal-empty"><h2>Your calendar is empty</h2><p>Put the season's games here at the start (pictures of the game's calendar are quickest), and add more as they come: the Champions League draw, cup ties. The next game gets its own build-up on Matchday, with a preview show, a press conference and the fans counting down.</p></section>`;
+  return `${list || intro}${fixReaderCard(app)}${fixtureForm(app)}`;
 }
 
 function entries(app) {
@@ -284,11 +412,12 @@ function entries(app) {
 }
 
 export function logView(app) {
-  const mode = ['match', 'event', 'upcoming'].includes(app.ui.logMode) ? app.ui.logMode : 'match';
-  const tabs = [['match', 'Match'], ['event', 'Event'], ['upcoming', 'Next fixture']];
+  const asked = app.ui.logMode === 'upcoming' ? 'calendar' : app.ui.logMode;
+  const mode = ['match', 'event', 'calendar'].includes(asked) ? asked : 'match';
+  const tabs = [['match', 'Match'], ['event', 'Event'], ['calendar', 'Calendar']];
   return `<section class="band narrow">
   <h1 class="page">Log</h1>
   <nav class="seg-tabs" aria-label="What to log">${tabs.map(([k, l]) => `<button class="${mode === k ? 'on' : ''}" data-act="log-mode" data-mode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</nav>
-  ${mode === 'match' ? readerCard(app) + matchForm(app) : mode === 'event' ? eventForm(app) : upcomingForm(app)}
-</section>${entries(app)}`;
+  ${mode === 'match' ? readerCard(app) + matchForm(app) : mode === 'event' ? eventForm(app) : calendarView(app)}
+</section>${mode === 'calendar' ? '' : entries(app)}`;
 }

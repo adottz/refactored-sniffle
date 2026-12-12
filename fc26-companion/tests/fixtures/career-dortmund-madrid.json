@@ -592,14 +592,68 @@
    "caption": "Let the football talk."
   }
  ],
- "upcoming": {
-  "id": "m17",
-  "date": "2027-10-20",
-  "comp": "ucl",
-  "stage": "League phase",
-  "opponent": "Liverpool",
-  "home": true
- },
+ "fixtures": [
+  {
+   "id": "m17",
+   "date": "2027-10-20",
+   "comp": "ucl",
+   "stage": "League phase",
+   "opponent": "Liverpool",
+   "home": true,
+   "kickoff": "21:00",
+   "from": "hand"
+  },
+  {
+   "id": "f-sevilla",
+   "date": "2027-10-24",
+   "comp": "league",
+   "stage": "",
+   "opponent": "Sevilla",
+   "home": false,
+   "kickoff": "21:00",
+   "from": "picture"
+  },
+  {
+   "id": "f-athletic",
+   "date": "2027-10-31",
+   "comp": "league",
+   "stage": "",
+   "opponent": "Athletic",
+   "home": true,
+   "kickoff": "16:15",
+   "from": "picture"
+  },
+  {
+   "id": "f-napoli",
+   "date": "2027-11-03",
+   "comp": "ucl",
+   "stage": "League phase",
+   "opponent": "Napoli",
+   "home": false,
+   "kickoff": "21:00",
+   "from": "picture"
+  },
+  {
+   "id": "f-atletico",
+   "date": "2027-11-07",
+   "comp": "league",
+   "stage": "",
+   "opponent": "Atlético",
+   "home": true,
+   "kickoff": "21:00",
+   "from": "picture"
+  },
+  {
+   "id": "f-valencia",
+   "date": "2027-11-22",
+   "comp": "league",
+   "stage": "",
+   "opponent": "Valencia",
+   "home": false,
+   "kickoff": "18:30",
+   "from": "picture"
+  }
+ ],
  "settings": {
   "officialPosts": true
  }

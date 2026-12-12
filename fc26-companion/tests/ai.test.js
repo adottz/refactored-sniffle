@@ -379,7 +379,7 @@ test('a press conference for the next fixture can be answered live too', () => {
   assert.ok(pv.presser, 'the next fixture has a press conference');
   const ctx = { m: pv.match, v: pv.vars, stories: pv.stories, history: w.state.matches, events: w.state.events };
   const facts = interviewFacts(w.state, ctx, pv.presser);
-  assert.ok(facts.includes('Next game: Real Madrid v Liverpool (at home), UEFA Champions League, League phase, on 2027-10-20.'), facts);
+  assert.ok(facts.includes('Next game: Real Madrid v Liverpool (at home), UEFA Champions League, League phase, on 2027-10-20 at 21:00.'), facts);
   const saved = saveLive(s, 'm17:presser', { at: 'x', turns: [{ q: 'Ready?', a: 'Always ready.', tone: 'confident', quote: 'Always ready.' }] });
   assert.equal(preview(world(saved)).presser.status, 'answered');
 });

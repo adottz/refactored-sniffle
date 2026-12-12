@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildWorld, previewUpcoming } from '../src/engine/world.js';
-import { GOAL_TYPES, EVENT_TYPES } from '../src/engine/career.js';
+import { GOAL_TYPES, EVENT_TYPES, migrate } from '../src/engine/career.js';
+import { nextFixture } from '../src/engine/calendar.js';
 import { homeView, fameFigure } from '../src/ui/views/home.js';
 import { statsView, statsFigures } from '../src/ui/views/stats.js';
 import { saveLive } from '../src/engine/interviews.js';
@@ -33,7 +34,8 @@ function appFor(state) {
       // A match draft with one goal of every type, so every row of the form is drawn.
       match: { date: '2026-08-16', comp: 'league', home: '1', score0: String(GOAL_TYPES.length), score1: '0', played: true, started: true, minutes: '90', goals: GOAL_TYPES.map((g, i) => ({ min: String(5 + i * 7), type: g.id, assist: '' })), assists: [{ min: '88', scorer: '' }], moments: [], yellow: '0', penMissed: '0', position: state.player.position },
       event: { type: 'transfer', date: '2026-08-20' },
-      upcoming: { date: '2026-08-23', comp: 'league', home: '1' },
+      fixture: { date: '2026-08-23', comp: 'league', home: '1' },
+      fixread: {},
       player: { ...state.player, number: String(state.player.number ?? ''), clubId: club.custom ? 'custom' : club.id, clubName: club.custom ? club.name : '', clubLeague: club.league, clubTier: club.tier },
       post: {},
     },
@@ -58,7 +60,7 @@ function drawAll(app) {
   };
   draw('home', () => homeView(app));
   for (const b of world.bundles) { ui.bundleId = b.id; draw(`matchday ${b.id}`, () => matchdayView(app)); }
-  if (app.state.upcoming?.date) { ui.preview = true; draw('matchday preview', () => matchdayView(app)); ui.preview = false; }
+  if (nextFixture(app.state)) { ui.preview = true; draw('matchday preview', () => matchdayView(app)); ui.preview = false; }
   draw('shows', () => showsView(app));
   for (const b of world.bundles) for (const e of b.episodes) { ui.episodeId = e.id; draw(`episode ${e.id}`, () => showsView(app)); }
   if (app.previewData()?.pre) { ui.episodeId = 'preview'; draw('episode preview', () => showsView(app)); }
@@ -78,7 +80,7 @@ function drawAll(app) {
   }
   ui.statsSeason = '';
   if (world.fame.history.length >= 2) for (const W of [320, 700]) draw(`fame chart ${W}`, () => fameChart(W, 220, fameFigure(app)));
-  for (const mode of ['match', 'upcoming']) { ui.logMode = mode; draw(`log ${mode}`, () => logView(app)); }
+  for (const mode of ['match', 'calendar', 'upcoming']) { ui.logMode = mode; draw(`log ${mode}`, () => logView(app)); }
   ui.logMode = 'event';
   for (const t of EVENT_TYPES) { app.drafts.event = { type: t.id, date: '2026-08-20' }; draw(`log event ${t.id}`, () => logView(app)); }
   return out;
@@ -117,6 +119,7 @@ function fakeAi(over = {}) {
     imagesOff: '',
     images: { maxCount: 4, maxInputBytes: 5000000, mediaTypes: ['image/jpeg', 'image/png', 'image/webp'] },
     reader: { files: [], urls: [], busy: '', error: '' },
+    fixReader: { files: [], urls: [], busy: '', error: '' },
     live: { busy: '', error: '', failed: '', confirm: '' },
     reply: { busy: false, error: '' },
     canRead() { return !!(this.fn && this.images); },
@@ -308,3 +311,115 @@ for (let i = 0; i < COUNT; i++) {
     checkCareer(randomCareer(seed, { tidy }));
   });
 }
+
+test('the calendar draws cleanly in every state, and points every screen at the next game', () => {
+  const state = migrate(JSON.parse(readFileSync(new URL('./fixtures/career-dortmund-madrid.json', import.meta.url), 'utf8')));
+  const app = appFor(state);
+  app.ai = fakeAi();
+  const clean = (name, html) => {
+    assert.equal(typeof html, 'string', `${name} drew nothing`);
+    const m = html.match(BAD);
+    if (m) assert.fail(`${name} shows "${m[0]}": …${html.slice(Math.max(0, m.index - 80), m.index + 40)}…`);
+    return html;
+  };
+  const cal = (name) => { app.ui.logMode = 'calendar'; return clean(name, logView(app)); };
+  const redo = () => { app.world = buildWorld(app.state); app.pv = undefined; };
+
+  // The calendar by month, the next game first and marked.
+  let html = cal('calendar');
+  assert.match(html, /Your calendar[\s\S]*6 games to come/);
+  assert.match(html, /October 2027[\s\S]*November 2027/);
+  assert.match(html, /Liverpool <span class="fx-next">Next<\/span>/);
+  assert.match(html, /Home · Champions League, League phase · 21:00/);
+  assert.match(html, /Away · LaLiga · 21:00/, 'Sevilla away, in LaLiga');
+  assert.equal((html.match(/data-act="preview"/g) || []).length, 1, 'only the next game offers the build-up');
+  assert.match(html, /data-from-fixture="f-sevilla"/);
+  assert.doesNotMatch(html, /Logged so far/, 'the list of logged games is left to the other tabs');
+  assert.match(cal('old mode name'), /Your calendar/, 'the old "upcoming" mode opens the calendar');
+  app.ui.logMode = 'upcoming';
+  assert.match(clean('upcoming', logView(app)), /Your calendar/);
+  // Taking a game off asks first.
+  app.ui.confirmFix = 'f-sevilla';
+  assert.match(cal('confirm remove'), /Take Sevilla off your calendar\?[\s\S]*data-act="fix-del" data-id="f-sevilla"/);
+  app.ui.confirmFix = '';
+  // A game dated before the last one logged.
+  app.state.fixtures = [...app.state.fixtures, { id: 'f-getafe', date: '2027-10-05', comp: 'league', stage: '', opponent: 'Getafe', home: true, kickoff: '', from: 'hand' }];
+  redo();
+  html = cal('a game not logged');
+  assert.match(html, /Played but not logged[\s\S]*Getafe/);
+  assert.match(clean('home, not logged', homeView(app)), /1 game on your calendar not logged/);
+  assert.match(clean('match form, not logged', (app.ui.logMode = 'match', logView(app))), /Not logged yet: <b>Getafe<\/b>/);
+  app.state.fixtures = app.state.fixtures.filter((f) => f.id !== 'f-getafe');
+  redo();
+
+  // The pictures: empty, two waiting, reading, an error.
+  html = cal('reader, empty');
+  assert.match(html, /Add games from pictures[\s\S]*Season of these games[\s\S]*Add pictures/);
+  assert.match(html, /uses your own Claude usage/);
+  assert.match(html, /<option value="2027-28" selected>/);
+  app.ai.fixReader = { files: [{}, {}], urls: ['blob:a', 'blob:b'], busy: '', error: '' };
+  assert.match(cal('reader, two pictures'), /data-act="shot-read" data-reader="fix"/);
+  app.ai.fixReader.busy = 'thinking';
+  assert.match(cal('reader, reading'), /id="fixread-busy"[\s\S]*data-act="shot-stop" data-reader="fix"|data-act="shot-stop" data-reader="fix"[\s\S]*id="fixread-busy"/);
+  app.ai.fixReader = { files: [], urls: [], busy: '', error: 'Claude could not be reached just now.' };
+  assert.match(cal('reader, error'), /could not be reached/);
+  app.ai.fixReader.error = '';
+  // What Claude read, waiting to be checked.
+  app.ui.fixReading = {
+    season: '2027-28',
+    warnings: ['Claude noted: The last row was blurred.'],
+    items: [
+      { id: 'read-0', date: '2027-12-01', comp: 'ucl', stage: 'League phase', opponent: 'Napoli', home: true, kickoff: '21:00', from: 'picture', check: [], keep: true },
+      { id: 'read-1', date: '2027-12-05', comp: 'league', stage: '', opponent: '', home: false, kickoff: '', from: 'picture', check: ['opponent', 'competition'], keep: false },
+      { id: 'read-2', date: '2027-12-09', comp: 'league', stage: '', opponent: 'Getafe', home: true, kickoff: '', from: 'picture', check: ['venue'], keep: false },
+    ],
+  };
+  html = cal('review');
+  assert.match(html, /Claude found 3 games/);
+  assert.match(html, /The last row was blurred/);
+  assert.match(html, /Opponent not read \(A\)[\s\S]*Check the opponent, the competition[\s\S]*Name it/);
+  assert.match(html, /Check home or away/);
+  assert.match(html, /id="fxr-1" data-act-change="fixr-keep" data-i="1" disabled/, 'a game without an opponent cannot be ticked');
+  assert.match(html, /Add 1 game/);
+  app.ui.fixReading.items[0].keep = false;
+  assert.match(cal('review, nothing ticked'), /data-act="fixr-add" disabled>Nothing ticked/);
+  app.ui.fixReading = { season: '2027-28', warnings: ['Claude did not find a fixture list in these pictures.'], items: [] };
+  assert.match(cal('review, nothing read'), /No games could be read[\s\S]*did not find a fixture list/);
+  app.ui.fixReading = null;
+  app.ai = fakeAi({ images: null, imagesOff: 'Claude cannot take pictures here.' });
+  assert.match(cal('reader, pictures off'), /cannot take pictures[\s\S]*Add a game by hand/);
+  app.ai = fakeAi();
+
+  // The form: adding, checking a game from a reading, editing.
+  assert.match(cal('form'), /Add a game by hand[\s\S]*Add to calendar/);
+  app.drafts.fixture = { date: '2027-12-05', comp: 'league', home: '0', fromRead: 1, from: 'picture' };
+  assert.match(cal('form, from a reading'), /Check this game[\s\S]*data-act="fix-cancel"/);
+  app.drafts.fixture = { id: 'f-napoli', date: '2027-11-03', comp: 'ucl', stage: 'League phase', opponent: 'Napoli', home: '0', kickoff: '21:00' };
+  html = cal('form, editing');
+  assert.match(html, /Edit a game[\s\S]*Save changes/);
+  assert.match(html, /<option value="League phase" selected>/);
+
+  // The match form offers the next game, and says when it is logging one.
+  app.ui.logMode = 'match';
+  app.drafts.match = { date: '2027-10-16', comp: 'league', home: '1', score0: '0', score1: '0', played: true, started: true, minutes: '90', goals: [], assists: [], moments: [], position: 'ST' };
+  assert.match(clean('match, offer', logView(app)), /Next on your calendar: <b>Liverpool<\/b>, home, Wed 20 Oct[\s\S]*data-act="fix-fill" data-id="m17"/);
+  app.drafts.match = { ...app.drafts.match, opponent: 'Liverpool', fromFixture: 'm17' };
+  assert.match(clean('match, linked', logView(app)), /Logging the game on your calendar: Liverpool, home, Wed 20 Oct[\s\S]*data-act="fix-unlink"/);
+
+  // Home and Matchday.
+  html = clean('home', homeView(app));
+  assert.match(html, /Next: Liverpool \(home\)/);
+  assert.match(html, /Then Sevilla \(A\) 24 Oct, Athletic \(H\) 31 Oct/);
+  app.ui.preview = true;
+  html = clean('matchday preview', matchdayView(app));
+  assert.match(html, /<b>Next<\/b><span>Liverpool<\/span>/);
+  assert.match(html, /data-from-fixture="m17">Log this match/);
+  app.ui.preview = false;
+  // An empty calendar.
+  app.state.fixtures = [];
+  redo();
+  assert.match(cal('empty'), /Your calendar is empty/);
+  assert.match(clean('home, empty calendar', homeView(app)), /No games on your calendar[\s\S]*data-mode="calendar"/);
+  app.ui.preview = true;
+  assert.match(clean('matchday preview, nothing', matchdayView(app)), /No games on your calendar/);
+});

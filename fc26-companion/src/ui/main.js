@@ -3,7 +3,8 @@
 // from the world the engine derives from the career log.
 import sampleCareer from '../../tests/fixtures/career-dortmund-madrid.json' with { type: 'json' };
 import { buildWorld, previewUpcoming } from '../engine/world.js';
-import { newCareer, normalizeMatch, normalizeEvent, migrate, validateState, makeClub, parseMinute, minuteLabel, canGoToExtraTime, isOwnSide } from '../engine/career.js';
+import { newCareer, normalizeMatch, normalizeEvent, normalizeFixture, migrate, validateState, makeClub, parseMinute, minuteLabel, canGoToExtraTime, isOwnSide } from '../engine/career.js';
+import { nextFixture, fixtureFor, mergeFixtures, upcomingFixtures } from '../engine/calendar.js';
 import { applyAnswer, saveLive, removeLive } from '../engine/interviews.js';
 import { statInputProblems, statProblems } from '../engine/stats.js';
 import { POST_TYPES } from '../engine/social.js';
@@ -12,12 +13,12 @@ import { REG } from '../engine/registry.js';
 import { createStore } from './store.js';
 import { createAi } from './ai.js';
 import { stadium, fameChart, ratingChart, contribChart, icon } from './pictures.js';
-import { esc, today, newId, plural } from './util.js';
+import { esc, today, newId, plural, fmtDay } from './util.js';
 import { homeView, fameFigure } from './views/home.js';
 import { matchdayView } from './views/matchday.js';
 import { showsView } from './views/shows.js';
 import { feedView } from './views/feed.js';
-import { logView, stageOf, pensApply } from './views/log.js';
+import { logView, stageOf, pensApply, defaultSeason } from './views/log.js';
 import { mediaView } from './views/media.js';
 import { careerView } from './views/career.js';
 import { statsView, statsFigures } from './views/stats.js';
@@ -27,7 +28,7 @@ import { statsView, statsFigures } from './views/stats.js';
   const NAV = [['home', 'Home'], ['matchday', 'Matchday'], ['shows', 'Shows'], ['feed', 'Feed'], ['stats', 'Stats'], ['log', 'Log']];
   const SIDE = [...NAV, ['media', 'Media'], ['career', 'Career']];
   const main = document.getElementById('main');
-  const sampleState = () => ({ ...JSON.parse(JSON.stringify(sampleCareer)), sample: true });
+  const sampleState = () => migrate({ ...JSON.parse(JSON.stringify(sampleCareer)), sample: true });
   const NOT_READY = 'Your saved career has not answered yet. Starting a new career, restoring a backup or deleting needs it first, so try again in a moment.';
 
   const app = {
@@ -103,10 +104,14 @@ import { statsView, statsFigures } from './views/stats.js';
   };
   const blankMatch = () => ({ date: addDays(lastDate(), app.state?.matches.length ? 4 : 0), comp: 'league', home: '1', score0: '0', score1: '0', played: true, started: true, minutes: '90', goals: [], assists: [], moments: [], yellow: '0', penMissed: '0', position: app.state?.player.position || 'ST' });
   const blankEvent = () => ({ type: 'transfer', date: lastDate() });
-  const blankUpcoming = () => {
-    const u = app.state?.upcoming;
-    return u ? { ...u, home: u.home === false ? '0' : '1' } : { date: addDays(lastDate(), 4), comp: 'league', home: '1' };
+  // A game typed onto the calendar starts a few days after the last one on it.
+  const blankFixture = () => {
+    const ups = app.state ? upcomingFixtures(app.state) : [];
+    return { date: addDays(ups.length ? ups[ups.length - 1].date : lastDate(), 4), comp: 'league', home: '1' };
   };
+  const fixtureDraft = (f, extra = {}) => ({ id: f.id, date: f.date, comp: f.comp, stage: f.stage, opponent: f.opponent, home: f.home ? '1' : '0', kickoff: f.kickoff || '', from: f.from, ...extra });
+  // The match form filled in from a game on the calendar; logging it takes the game off.
+  const matchFromFixture = (f) => ({ ...blankMatch(), date: f.date, comp: f.comp, stage: f.stage, opponent: f.opponent, home: f.home ? '1' : '0', kickoff: f.kickoff || '', fromFixture: f.id });
   const playerDraft = (fresh) => {
     if (fresh) return { name: '', mediaName: '', birthDate: '', pronoun: 'he', nation: 'DO', position: 'ST', number: '9', foot: 'Right', startStatus: 'young', clubId: 'dortmund' };
     const p = app.state.player;
@@ -114,7 +119,7 @@ import { statsView, statsFigures } from './views/stats.js';
     return { ...p, number: String(p.number ?? ''), clubId: c.custom ? 'custom' : c.id, clubName: c.custom ? c.name : '', clubLeague: c.league, clubTier: c.tier };
   };
   function resetDrafts() {
-    app.drafts = { match: blankMatch(), event: blankEvent(), upcoming: blankUpcoming(), player: playerDraft(!!app.state?.sample || app.ui.startOwn), post: {} };
+    app.drafts = { match: blankMatch(), event: blankEvent(), fixture: blankFixture(), fixread: { season: app.state ? defaultSeason(app) : '' }, player: playerDraft(!!app.state?.sample || app.ui.startOwn), post: {} };
   }
 
   // ---------- world ----------
@@ -313,7 +318,7 @@ import { statsView, statsFigures } from './views/stats.js';
   }
 
   // ---------- forms ----------
-  const FORMS = { 'f-match': 'match', 'f-event': 'event', 'f-upcoming': 'upcoming', 'f-player': 'player', 'f-post': 'post', 'f-reply': 'reply' };
+  const FORMS = { 'f-match': 'match', 'f-event': 'event', 'f-fixture': 'fixture', 'f-fixread': 'fixread', 'f-player': 'player', 'f-post': 'post', 'f-reply': 'reply' };
   function setPath(obj, path, value) {
     const parts = path.split('.');
     let o = obj;
@@ -470,12 +475,17 @@ import { statsView, statsFigures } from './views/stats.js';
   const submit = {
     'f-match': () => {
       const d = app.drafts.match;
-      // A match logged from the next fixture takes the fixture's id, so its preview stays linked.
-      const { errs, match } = matchFromDraft(d.fromUpcoming && app.state.upcoming?.id && !d.id ? { ...d, id: app.state.upcoming.id } : d);
+      // A match logged from the calendar takes the game's id, so what was said before it (the
+      // preview's predictions) is remembered after it. One logged without the calendar's button
+      // is matched by its opponent and date.
+      const linked = !d.id && d.fromFixture ? (app.state.fixtures || []).find((f) => f.id === d.fromFixture) : null;
+      let { errs, match } = matchFromDraft(linked ? { ...d, id: linked.id } : d);
       if (errs.length) { app.ui.formErrors = errs; render(); return; }
+      const fx = linked || (!d.id ? fixtureFor(app.state, match) : null);
+      if (fx && !linked) ({ match } = matchFromDraft({ ...d, id: fx.id }));
       const editing = !!d.id;
       upsert(app.state.matches, match);
-      if (app.state.upcoming?.id === match.id) app.state.upcoming = null;
+      if (fx) app.state.fixtures = app.state.fixtures.filter((f) => f.id !== fx.id);
       app.ui.formErrors = [];
       if (!commit(() => { app.drafts.match = blankMatch(); app.ui.reading = null; app.ai.clearFiles(); app.ui.open.delete('f-more'); })) return;
       go('matchday', { bundleId: match.id, preview: false, focusIv: null });
@@ -494,17 +504,32 @@ import { statsView, statsFigures } from './views/stats.js';
       go('matchday', { bundleId: event.id, preview: false });
       toast('Logged. Its coverage is below.');
     },
-    'f-upcoming': () => {
-      const d = app.drafts.upcoming;
+    'f-fixture': () => {
+      const d = app.drafts.fixture;
       const errs = [];
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date || '')) errs.push('Add the date.');
       if (!String(d.opponent || '').trim()) errs.push('Add the opponent.');
+      if (!errs.length && isOwnSide(app.state, { comp: d.comp, opponent: d.opponent, date: d.date })) errs.push('That is your own side. Check the opponent.');
       if (errs.length) { app.ui.formErrors = errs; render(); return; }
-      app.state.upcoming = { id: app.state.upcoming?.id || newId('m'), date: d.date, comp: d.comp, stage: stageOf(d), opponent: String(d.opponent).trim(), home: d.home !== '0', kickoff: d.kickoff || '' };
+      const f = normalizeFixture({ id: d.id || newId('m'), date: d.date, comp: d.comp, stage: stageOf(d), opponent: d.opponent, home: d.home !== '0', kickoff: d.kickoff || '', from: d.from || 'hand' });
+      const list = app.state.fixtures || [];
+      let note;
+      if (d.id && list.some((x) => x.id === d.id)) {
+        app.state.fixtures = list.map((x) => (x.id === d.id ? f : x));
+        note = `Saved: ${f.opponent}, ${fmtDay(f.date)}.`;
+      } else {
+        const out = mergeFixtures(list, [f]);
+        app.state.fixtures = out.list;
+        note = out.updated ? `${f.opponent} was already on your calendar, so that game was updated.` : out.added ? `Added: ${f.opponent} (${f.home ? 'home' : 'away'}), ${fmtDay(f.date)}.` : `${f.opponent} is already on your calendar.`;
+      }
+      // A game checked from a reading is done with there.
+      if (d.fromRead != null && app.ui.fixReading?.items?.[d.fromRead]) app.ui.fixReading.items.splice(d.fromRead, 1);
+      if (app.ui.fixReading && !app.ui.fixReading.items.length) app.ui.fixReading = null;
       app.ui.formErrors = [];
-      if (!commit()) return;
-      go('matchday', { preview: true });
-      toast('Next fixture saved. Here is the build-up.');
+      if (!commit(() => { app.drafts.fixture = blankFixture(); })) return;
+      if (nextFixture(app.state)?.id === f.id) note += ' It is your next game: the build-up is on Matchday.';
+      toast(note);
+      scrollToEl('cal-h');
     },
     'f-player': () => {
       const d = app.drafts.player;
@@ -654,10 +679,8 @@ import { statsView, statsFigures } from './views/stats.js';
         if (t.dataset.bundle && t.dataset.tab === 'shows') { extra.showBundle = t.dataset.bundle; extra.episodeId = null; }
         if (t.dataset.bundle && t.dataset.tab === 'feed') extra.feedBundle = t.dataset.bundle;
         if (t.dataset.tab === 'career' && app.state.sample) { extra.startOwn = true; app.drafts.player = playerDraft(true); }
-        if (t.dataset.fromUpcoming && app.state.upcoming) {
-          const u = app.state.upcoming;
-          app.drafts.match = { ...blankMatch(), date: u.date, comp: u.comp, stage: u.stage, opponent: u.opponent, home: u.home === false ? '0' : '1', kickoff: u.kickoff || '', fromUpcoming: true };
-        }
+        const fromFx = t.dataset.fromFixture && (app.state.fixtures || []).find((f) => f.id === t.dataset.fromFixture);
+        if (fromFx) { app.drafts.match = matchFromFixture(fromFx); ui.reading = null; ui.formErrors = []; }
         go(t.dataset.tab, extra);
         break;
       }
@@ -672,7 +695,7 @@ import { statsView, statsFigures } from './views/stats.js';
         if (b) {
           ui.open.add(`${id}:t`);
           go('matchday', { bundleId: b.id, preview: false, episodeId: null });
-        } else if (app.state.upcoming?.date && app.previewData()?.presser?.id === id) {
+        } else if (nextFixture(app.state) && app.previewData()?.presser?.id === id) {
           go('matchday', { preview: true, episodeId: null });
         } else break;
         scrollToEl(`iv-${id}`);
@@ -764,7 +787,60 @@ import { statsView, statsFigures } from './views/stats.js';
         commit();
         break;
       }
-      case 'clear-upcoming': app.state.upcoming = null; app.drafts.upcoming = blankUpcoming(); commit(); break;
+      // The calendar.
+      case 'fix-fill': {
+        const f = (app.state.fixtures || []).find((x) => x.id === t.dataset.id);
+        if (f) { app.drafts.match = { ...matchFromFixture(f), position: app.drafts.match.position || app.state.player.position }; ui.formErrors = []; render(); }
+        break;
+      }
+      case 'fix-unlink': app.drafts.match = { ...app.drafts.match, fromFixture: null }; render(); break;
+      case 'fix-edit': {
+        const f = (app.state.fixtures || []).find((x) => x.id === t.dataset.id);
+        if (!f) break;
+        app.drafts.fixture = fixtureDraft(f);
+        ui.formErrors = [];
+        ui.logMode = 'calendar';
+        render();
+        scrollToEl('fix-form');
+        break;
+      }
+      case 'fix-cancel': app.drafts.fixture = blankFixture(); ui.formErrors = []; render(); break;
+      case 'fix-del-ask': ui.confirmFix = t.dataset.id; render(); break;
+      case 'fix-del': {
+        const f = (app.state.fixtures || []).find((x) => x.id === t.dataset.id);
+        ui.confirmFix = '';
+        if (!f) { render(); break; }
+        app.state.fixtures = app.state.fixtures.filter((x) => x.id !== f.id);
+        if (app.drafts.fixture?.id === f.id) app.drafts.fixture = blankFixture();
+        if (commit()) toast(`${f.opponent} is off your calendar.`);
+        break;
+      }
+      case 'fixr-edit': {
+        const i = Number(t.dataset.i);
+        const x = ui.fixReading?.items?.[i];
+        if (!x) break;
+        app.drafts.fixture = fixtureDraft(x, { id: undefined, fromRead: i, from: 'picture' });
+        ui.formErrors = [];
+        render();
+        scrollToEl('fix-form');
+        break;
+      }
+      case 'fixr-add': {
+        const items = (ui.fixReading?.items || []).filter((x) => x.keep && x.opponent);
+        if (!items.length) break;
+        const out = mergeFixtures(app.state.fixtures || [], items.map(({ check, keep, id, ...f }) => ({ ...f, id: newId('m') })));
+        app.state.fixtures = out.list;
+        if (!commit(() => { ui.fixReading = null; app.ai.clearFiles('fix'); })) break;
+        toast([
+          out.added ? `${plural(out.added, 'game')} added to your calendar` : 'No new games',
+          out.updated ? `${out.updated} already on it updated` : '',
+          out.same ? `${out.same} already on it` : '',
+          out.dropped ? `${out.dropped} left out (the calendar is full)` : '',
+        ].filter(Boolean).join(', ') + '.');
+        scrollToEl('cal-h');
+        break;
+      }
+      case 'fixr-clear': ui.fixReading = null; render(); break;
       case 'dismiss-notice': app.ui.notice = ''; render(); break;
       // Out of a screen that could not be drawn: forget which game, episode or filter was open,
       // so going back to that tab starts from its list.
@@ -807,10 +883,13 @@ import { statsView, statsFigures } from './views/stats.js';
         break;
       }
       // Claude reading the post-match screens.
-      case 'shot-read': app.ai.read(!!ui.reading); break;
-      case 'shot-stop': app.ai.stopRead(); break;
-      case 'shot-del': app.ai.removeFile(Number(t.dataset.i)); break;
-      case 'shot-clear': app.ai.clearFiles(); ui.reading = null; render(); break;
+      case 'shot-read': if (t.dataset.reader === 'fix') app.ai.readFixtures(!!ui.fixReading); else app.ai.read(!!ui.reading); break;
+      case 'shot-stop': app.ai.stopRead(t.dataset.reader === 'fix' ? 'fix' : 'match'); break;
+      case 'shot-del': app.ai.removeFile(Number(t.dataset.i), t.dataset.reader === 'fix' ? 'fix' : 'match'); break;
+      case 'shot-clear':
+        if (t.dataset.reader === 'fix') { app.ai.clearFiles('fix'); ui.fixReading = null; } else { app.ai.clearFiles(); ui.reading = null; }
+        render();
+        break;
       // Live interviews.
       case 'live-start': ui.open.add(`${t.dataset.iv}:t`); app.ai.liveStart(t.dataset.iv); break;
       case 'live-send': app.ai.send(); break;
@@ -882,7 +961,11 @@ import { statsView, statsFigures } from './views/stats.js';
     else if (a === 'shots') {
       const files = [...(el.files || [])];
       el.value = '';
-      if (files.length) app.ai.addFiles(files);
+      if (files.length) app.ai.addFiles(files, el.dataset.reader === 'fix' ? 'fix' : 'match');
+    }
+    else if (a === 'fixr-keep') {
+      const x = app.ui.fixReading?.items?.[Number(el.dataset.i)];
+      if (x) { x.keep = el.checked && !!x.opponent; render(); }
     }
     else if (a === 'official') { app.state.settings = { ...app.state.settings, officialPosts: el.checked }; commit(); }
     else if (a === 'restore-file') {

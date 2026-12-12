@@ -10,8 +10,9 @@
 import { findClubByName, fold, person, REG } from './registry.js';
 import {
   COMPETITIONS, GOAL_TYPES, clubAt, positionLabel, mediaName, nationInfo, isOwnSide, compInfo, ageAt, seasonOf, roleGroup,
-  computeStats, minuteLabel, result, isEvening, isCleanSheet,
+  computeStats, minuteLabel, result, isEvening, isCleanSheet, EURO_STAGES, CUP_STAGES, TOURNAMENT_STAGES, normalizeFixture,
 } from './career.js';
+import { CALENDAR_MAX, sameSide, sortFixtures, knownClub } from './calendar.js';
 import { seasonNumbers, nationThe } from './phrases.js';
 import { PLAYER_STATS, TEAM_STATS, statValue } from './stats.js';
 import { LIVE_TONES, TONES, TOPICS, DESK_TAGS, PANEL_PICKS, LIVE_MAX_TURNS, END_HOW, WALK_RATED } from './interviews.js';
@@ -239,6 +240,153 @@ export function applyReading(reading, state, draft) {
   if (side && !intl && !findClubByName(d.opponent || '')) missing.push('How strong the opponent is (they are not in the companion\'s list)');
   missing.push('Kick-off time and shareable moments, if you want them');
   return { draft: d, filled, missing, warnings };
+}
+
+// ---------- reading fixtures from pictures ----------
+// The game's calendar or fixture list, a club's fixture graphic, or a photo of the TV: Claude lists
+// the games, and the owner checks them on the Log screen before any goes on the calendar.
+
+// The two years of a season: "2027-28" -> [2027, 2028].
+export function seasonYears(season) {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(season || ''));
+  return m ? [Number(m[1]), Number(m[1]) + 1] : null;
+}
+
+export function fixturesPrompt(state, season) {
+  const club = clubAt(state, '9999-12-31');
+  const nat = nationInfo(state);
+  const years = seasonYears(season) || seasonYears(seasonOf(new Date().toISOString().slice(0, 10)));
+  const clubNames = [...new Set([club.name, club.short])].filter(Boolean).map((n) => `"${n}"`).join(' or ');
+  return [
+    'These pictures show upcoming football games from EA SPORTS FC 26 Player Career mode: the game\'s calendar or fixture list, a schedule screen, or a club\'s fixture graphic. Some may be photos of a TV.',
+    `The player's club is ${clubNames}. Games of the national team, ${nationThe(nat.name)}, count as well.`,
+    `The season is ${years[0]}-${String(years[1] % 100).padStart(2, '0')}: a date from July to December is in ${years[0]}, and from January to June in ${years[1]}, unless the picture shows a year.`,
+    '',
+    'List every game shown that the player\'s club (or the national team) plays. Read only what the pictures show: never add a game, a date or an opponent that is not shown.',
+    'For the opponent, use the name as shown. If only an abbreviation is shown, give it as shown. If only a crest is shown, name the club only if you recognise the crest with certainty; otherwise give null and set sure to false.',
+    'For home or away: a game listed as "v" or "vs", or with the player\'s club first or on the left, is at home; "@" or the player\'s club second is away. Use null if you cannot tell.',
+    '',
+    'Reply with only one JSON object with these fields:',
+    '- fixtures: one entry per game, as {"date": "YYYY-MM-DD", "opponent": "name or null", "home": true, false or null, "competition": "the competition as shown, or null", "stage": "a round or stage as shown, such as League phase or Round of 16, or null", "kickoff": "HH:MM, 24-hour, or null", "sure": true if you read every part of this game clearly}.',
+    '- fc: true if the pictures show football fixtures, false if not.',
+    '- unclear: one short sentence about anything you could not read, or null.',
+    '',
+    'Example of the shape only (made-up values):',
+    JSON.stringify({
+      fc: true,
+      fixtures: [
+        { date: `${years[0]}-10-20`, opponent: 'Opponent FC', home: true, competition: 'League name', stage: null, kickoff: '21:00', sure: true },
+        { date: `${years[0]}-10-24`, opponent: null, home: false, competition: null, stage: null, kickoff: null, sure: false },
+      ],
+      unclear: null,
+    }),
+  ].join('\n');
+}
+
+const STAGE_RULES = [
+  [/league phase|league stage|matchday|\bmd ?\d|group/i, ['League phase', 'Group stage']],
+  [/play-?off/i, ['Knockout play-offs']],
+  [/round of 32|last 32/i, ['Round of 32']],
+  [/round of 16|last 16|\br16\b|eighth/i, ['Round of 16']],
+  [/quarter/i, ['Quarter-finals']],
+  [/semi/i, ['Semi-finals']],
+  [/\bfinal\b/i, ['Final']],
+  [/round|qualif|early/i, ['Early round']],
+];
+export function stagesForComp(comp) {
+  if (['ucl', 'uel', 'uecl'].includes(comp)) return EURO_STAGES;
+  if (comp === 'cup') return CUP_STAGES;
+  if (['intl-tournament', 'world-cup'].includes(comp)) return TOURNAMENT_STAGES;
+  return [];
+}
+// A stage as shown ("Quarter-final", "MD3"), as one of the form's stages for that competition.
+export function mapStage(text, comp) {
+  const list = stagesForComp(comp);
+  if (!list.length || !text || typeof text !== 'string') return '';
+  for (const [re, names] of STAGE_RULES) {
+    if (!re.test(text)) continue;
+    const hit = names.find((n) => list.includes(n));
+    if (hit) return hit;
+  }
+  return '';
+}
+
+const realDate = (y, mo, d) => {
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d;
+};
+// "2027-10-20", or a month and a day ("10-20") placed in the season: the form's date, or ''.
+export function fixtureDate(x, season) {
+  const s = String(x ?? '').trim();
+  let y;
+  let mo;
+  let d;
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
+  if (m) [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  else if ((m = /^-{0,2}(\d{1,2})-(\d{1,2})$/.exec(s))) {
+    const yrs = seasonYears(season);
+    if (!yrs) return '';
+    [mo, d] = [Number(m[1]), Number(m[2])];
+    y = mo >= 7 ? yrs[0] : yrs[1];
+  } else return '';
+  if (!realDate(y, mo, d)) return '';
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+const kickoffOf = (x) => {
+  const m = /^(\d{1,2})[:.h](\d{2})$/.exec(String(x ?? '').trim());
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return '';
+  return `${m[1].padStart(2, '0')}:${m[2]}`;
+};
+
+// Claude's reading as games to check before they go on the calendar. Each keeps what needs a look
+// (`check`): a crest that could not be named, a venue or a competition that was not shown, a date
+// outside the season. A game without an opponent stays unticked until the owner names it.
+export function readFixtures(reading, state, season) {
+  const r = reading && typeof reading === 'object' && !Array.isArray(reading) ? reading : {};
+  const warnings = [];
+  const list = Array.isArray(r.fixtures) ? r.fixtures.slice(0, CALENDAR_MAX) : [];
+  const yrs = seasonYears(season);
+  const out = [];
+  let own = 0;
+  let undated = 0;
+  let outside = 0;
+  for (const raw of list) {
+    const x = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const date = fixtureDate(x.date, season);
+    if (!date) { undated += 1; continue; }
+    let name = cleanName(x.opponent).replace(/^(vs?\.?|@|at)\s+/i, '').replace(/\s*\((h|a|home|away)\)$/i, '').trim();
+    let home = x.home === true || x.home === false ? x.home : null;
+    if (home == null && /^@/.test(cleanName(x.opponent))) home = false;
+    if (/^(null|unknown|tbc|tbd|\?+)$/i.test(name)) name = '';
+    let comp = mapCompetition(x.competition);
+    const nationKnown = name && [...REG.nations.values()].find((n) => fold(n.name) === fold(name));
+    if (!comp && nationKnown) comp = 'intl-comp';
+    const check = [];
+    if (!comp) { comp = 'league'; check.push('competition'); }
+    if (name && isOwnSide(state, { comp, opponent: name, date })) { own += 1; continue; }
+    const known = name && !nationKnown ? knownClub(name) : null;
+    if (known) name = known.short;
+    else if (nationKnown) name = nationKnown.name;
+    const list2 = stagesForComp(comp);
+    let stage = mapStage(x.stage, comp);
+    if (list2.length && !stage) { stage = list2[0]; check.push('stage'); }
+    if (!name) check.push('opponent');
+    else if (x.sure === false) check.push('opponent');
+    if (home == null) check.push('venue');
+    if (yrs && seasonOf(date) !== season) { outside += 1; check.push('date'); }
+    const f = normalizeFixture({ id: `read-${out.length}`, date, comp, stage, opponent: name || '?', home: home !== false, kickoff: kickoffOf(x.kickoff), from: 'picture' });
+    if (!f) continue;
+    if (!name) f.opponent = '';
+    if (name && out.some((o) => o.opponent && sameSide(o.opponent, name) && o.date === date)) continue;
+    out.push({ ...f, check: [...new Set(check)], keep: !!name });
+  }
+  if (r.fc === false && !out.length) warnings.push('Claude did not find a fixture list in these pictures.');
+  if (own) warnings.push(`${own === 1 ? 'One game was' : `${own} games were`} listed against your own club and left out.`);
+  if (undated) warnings.push(`${undated === 1 ? 'One game had' : `${undated} games had`} no date Claude could read, so ${undated === 1 ? 'it was' : 'they were'} left out. Add ${undated === 1 ? 'it' : 'them'} by hand.`);
+  if (outside) warnings.push(`${outside === 1 ? 'One date is' : `${outside} dates are`} outside the ${season} season: check ${outside === 1 ? 'it' : 'them'}.`);
+  if (typeof r.unclear === 'string' && r.unclear.trim()) warnings.push(`Claude noted: ${cleanName(r.unclear, 240)}`);
+  return { fixtures: sortFixtures(out).map((f, i) => ({ ...f, id: `read-${i}` })), warnings };
 }
 
 // ---------- live interviews ----------

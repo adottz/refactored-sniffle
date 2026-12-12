@@ -28,7 +28,7 @@ async function until(fn, ms = 4000) {
 }
 const settled = async (page) => { await until(() => page.sure()); return page.sure(); };
 const same = (a, b) => assert.equal(canon(strip(a)), canon(strip(b)));
-const strip = (s) => ({ ...s, sample: undefined, posts: s.posts || [], replies: s.replies || [], choices: s.choices || {} });
+const strip = (s) => ({ ...s, sample: undefined, posts: s.posts || [], replies: s.replies || [], fixtures: s.fixtures || [], choices: s.choices || {} });
 const ids = (s) => s.matches.map((m) => m.id).sort();
 const shift = (date, days) => new Date(Date.parse(`${date}T12:00:00Z`) + days * 864e5).toISOString().slice(0, 10);
 const addMatch = (s, id, date) => { s.matches.push({ ...structuredClone(s.matches[0]), id, date }); return s; };

@@ -1,12 +1,13 @@
 // Asking Claude from the page, through the platform's "sample" capability: reading the game's
-// post-match screens into the match form, live interviews answered in the player's own words,
-// and reading the player's replies on social media (with the fans' answers to them).
+// post-match screens into the match form, reading fixture lists onto the calendar, live
+// interviews answered in the player's own words, and reading the player's replies on social
+// media (with the fans' answers to them).
 // Every call is made on a tap and spends the viewer's own Claude usage; the first one asks the
 // viewer to allow it. Pictures go to Claude only when the owner taps Read, and are never saved.
 //
 // What can survive a reload of the page lives in app.drafts.live and app.ui.reading (plain data);
 // what cannot (pictures, the controllers that stop a call) lives here.
-import { screenshotPrompt, applyReading, interviewTurns, parseLiveReply, spareAsk, wrapPrompt, liveRecord, planFor, replyPrompt, replyResult } from '../engine/ai.js';
+import { screenshotPrompt, applyReading, interviewTurns, parseLiveReply, spareAsk, wrapPrompt, liveRecord, planFor, replyPrompt, replyResult, fixturesPrompt, readFixtures } from '../engine/ai.js';
 import { readReply, cleanFanLine } from '../engine/threads.js';
 import { REG } from '../engine/registry.js';
 
@@ -26,9 +27,10 @@ export function problemText(e, task) {
   if (code === 'session_expired') return 'Your Claude sign-in has run out. Sign in again, then try again.';
   if (code === 'image_rejected') return 'Claude could not open one of the pictures. Use JPEG, PNG or WebP files under 20 MB, or take the picture again.';
   if (code === 'prompt_too_large') return 'That is too much to send at once. Try fewer pictures.';
-  if (code === 'refused') return task === 'read' ? 'Claude would not read these pictures. Check they are the game\'s post-match screens.' : task === 'reply' ? 'Claude would not read that reply, so it was judged on this device.' : 'Claude would not go on with this. Try a different answer.';
-  if (code === 'empty_completion') return task === 'read' ? 'Claude sent back nothing. Try again with fewer pictures.' : 'Claude sent back nothing.';
-  if (code === 'invalid_json') return task === 'read' ? 'Claude\'s reading came back in a form the app cannot use.' : 'Claude\'s write-up came back in a form the app cannot use.';
+  const pictures = task === 'read' || task === 'fixtures';
+  if (code === 'refused') return task === 'read' ? 'Claude would not read these pictures. Check they are the game\'s post-match screens.' : task === 'fixtures' ? 'Claude would not read these pictures. Check they show your fixtures.' : task === 'reply' ? 'Claude would not read that reply, so it was judged on this device.' : 'Claude would not go on with this. Try a different answer.';
+  if (code === 'empty_completion') return pictures ? 'Claude sent back nothing. Try again with fewer pictures.' : 'Claude sent back nothing.';
+  if (code === 'invalid_json') return pictures ? 'Claude\'s reading came back in a form the app cannot use.' : 'Claude\'s write-up came back in a form the app cannot use.';
   if (['invalid_request', 'transform_error', 'queue_overflow'].includes(code)) {
     console.error('Claude request', e);
     return 'The request to Claude could not be sent.';
@@ -58,7 +60,8 @@ export function createAi(app, hooks) {
     off: '',         // why Claude is off for this visit, once a call has said so
     imagesOff: '',   // why reading pictures is off, once a call has said so
     images: null,    // what pictures this view can send: { maxCount, maxInputBytes, mediaTypes }
-    reader: { files: [], urls: [], busy: '', ctl: null, error: '' },
+    reader: { files: [], urls: [], busy: '', ctl: null, error: '' },    // the post-match screens
+    fixReader: { files: [], urls: [], busy: '', ctl: null, error: '' }, // pictures of fixtures
     live: { busy: '', ctl: null, error: '', failed: '', confirm: '' },
     reply: { busy: false, ctl: null, error: '' },
   };
@@ -110,8 +113,10 @@ export function createAi(app, hooks) {
   // ---------- reading the post-match screens ----------
   ai.canRead = () => !!(ai.fn && ai.images);
 
-  ai.addFiles = async (list) => {
-    const r = ai.reader;
+  const trayOf = (which) => (which === 'fix' ? ai.fixReader : ai.reader);
+
+  ai.addFiles = async (list, which = 'match') => {
+    const r = trayOf(which);
     const lim = ai.images;
     if (!lim) return;
     const picked = [...(list || [])].filter((f) => f && f.size);
@@ -133,8 +138,8 @@ export function createAi(app, hooks) {
     hooks.changed();
   };
 
-  ai.removeFile = (i) => {
-    const r = ai.reader;
+  ai.removeFile = (i, which = 'match') => {
+    const r = trayOf(which);
     if (r.busy || !r.files[i]) return;
     URL.revokeObjectURL(r.urls[i]);
     r.files.splice(i, 1);
@@ -143,8 +148,8 @@ export function createAi(app, hooks) {
     hooks.changed();
   };
 
-  ai.clearFiles = () => {
-    const r = ai.reader;
+  ai.clearFiles = (which = 'match') => {
+    const r = trayOf(which);
     r.ctl?.abort();
     r.urls.forEach((u) => URL.revokeObjectURL(u));
     Object.assign(r, { files: [], urls: [], error: '' });
@@ -190,7 +195,40 @@ export function createAi(app, hooks) {
     }
   };
 
-  ai.stopRead = () => ai.reader.ctl?.abort();
+  ai.stopRead = (which = 'match') => trayOf(which).ctl?.abort();
+
+  // ---------- reading fixtures onto the calendar ----------
+  // Nothing goes on the calendar here: the games wait in app.ui.fixReading for the owner to check.
+  ai.readFixtures = async (again = false) => {
+    const r = ai.fixReader;
+    if (!ai.canRead() || !r.files.length || r.busy) return;
+    const season = app.drafts.fixread?.season || '';
+    const ctl = new AbortController();
+    Object.assign(r, { busy: 'thinking', ctl, error: '' });
+    hooks.changed();
+    try {
+      const reading = await askJson(fixturesPrompt(app.state, season), {
+        images: r.files,
+        signal: ctl.signal,
+        modelTier: 'default',
+        cache: again ? { gcTime: 300000, refresh: true } : { gcTime: 300000 },
+        onText: () => {
+          if (r.busy !== 'thinking') return;
+          r.busy = 'writing';
+          hooks.busyText('fixread-busy', 'Writing down the games…');
+        },
+      });
+      const out = readFixtures(reading, app.state, season);
+      app.ui.fixReading = { season, items: out.fixtures, warnings: out.warnings };
+      hooks.scrollTo('fix-reading');
+    } catch (e) {
+      if (!hide(e)) r.error = problemText(e, 'fixtures');
+    } finally {
+      r.busy = '';
+      r.ctl = null;
+      hooks.changed();
+    }
+  };
 
   // ---------- live interviews ----------
   // The interview and what the interviewer may know about it, wherever it is on screen.

@@ -240,8 +240,8 @@ export function randomCareer(seed, opts = {}) {
   if (opts.tidy) {
     const comp = r.pick(['league', 'league', 'ucl', 'cup']);
     const opponent = r.pick(CLUB_OPPONENTS.filter((o) => !isOwnSide(state, { comp, opponent: o, date: addDays(date, 4) })));
-    state.upcoming = { id: 'next', date: addDays(date, 4), comp, stage: comp === 'ucl' ? 'League phase' : comp === 'cup' ? 'Early round' : '', opponent, home: r.chance(0.5) };
-  } else state.upcoming = { id: 'next', date: addDays(date, 4), comp: r.pick(['league', 'ucl', 'cup', 'intl-comp']), opponent: r.pick(OPPONENTS), home: r.chance(0.5) };
+    state.fixtures = [{ id: 'next', date: addDays(date, 4), comp, stage: comp === 'ucl' ? 'League phase' : comp === 'cup' ? 'Early round' : '', opponent, home: r.chance(0.5) }];
+  } else state.fixtures = [{ id: 'next', date: addDays(date, 4), comp: r.pick(['league', 'ucl', 'cup', 'intl-comp']), opponent: r.pick(OPPONENTS), home: r.chance(0.5) }];
   // Answer about two thirds of the interviews, sometimes walking past.
   const w0 = buildWorld(state);
   for (const b of w0.bundles) {

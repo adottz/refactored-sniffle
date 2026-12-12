@@ -5,6 +5,7 @@ import { REG, findClubByName } from '../../engine/registry.js';
 import { stageOf } from '../../engine/fame.js';
 import { result } from '../../engine/career.js';
 import { totals, nextTarget } from '../../engine/stats.js';
+import { upcomingFixtures, pastFixtures } from '../../engine/calendar.js';
 import { esc, compact, signed, fmtDay, shortDate, plural } from '../util.js';
 import { bundleTitle, emptyState } from './common.js';
 
@@ -106,7 +107,9 @@ export function homeView(app) {
   const lastMatch = matches[matches.length - 1];
   const prevHist = fs.history.length >= 2 ? fs.history[fs.history.length - 2] : world.startFame.followers;
   const pending = world.bundles.flatMap((b) => b.interviews.filter((i) => i.status === 'pending' || i.status === 'partial').map((i) => ({ i, b }))).reverse();
-  const up = state.upcoming;
+  const ahead = upcomingFixtures(state);
+  const up = ahead[0];
+  const unlogged = pastFixtures(state);
   const ai = app.ai;
 
   const followers = PLAT.map(([k, label]) => {
@@ -120,8 +123,13 @@ export function homeView(app) {
     const { i, b } = pending[0];
     needs.push(`<li><div><b>${plural(pending.length, 'interview')} waiting</b><span>${esc(i.title)}, ${esc(shortDate(b.date))}${ai?.canLive() ? '. Pick answers, or answer live in your own words.' : ''}</span></div><button class="btn" data-act="goto-iv" data-iv="${esc(i.id)}">Answer</button></li>`);
   }
-  if (up?.date) needs.push(`<li><div><b>Next: ${esc(up.opponent || 'Opponent')}</b><span>${esc(fmtDay(up.date))} · what the media are saying before it</span></div><button class="btn" data-act="preview">Preview</button></li>`);
-  else needs.push('<li><div><b>No next fixture set</b><span>Add it to see the build-up coverage before you play.</span></div><button class="btn ghost" data-act="tab" data-tab="log" data-mode="upcoming">Add fixture</button></li>');
+  // The calendar: the next game and the two after it; a game it holds from before the last one logged.
+  const vs = (f) => `${f.opponent} (${f.home ? 'H' : 'A'})`;
+  if (unlogged.length) needs.push(`<li><div><b>${plural(unlogged.length, 'game')} on your calendar not logged</b><span>${esc(unlogged.slice(0, 2).map((f) => `${vs(f)}, ${shortDate(f.date)}`).join('; '))}${unlogged.length > 2 ? ' and more' : ''}</span></div><button class="btn ghost" data-act="tab" data-tab="log" data-mode="calendar">Calendar</button></li>`);
+  if (up) {
+    const then = ahead.slice(1, 3).map((f) => `${vs(f)} ${shortDate(f.date)}`).join(', ');
+    needs.push(`<li><div><b>Next: ${esc(up.opponent)} (${up.home ? 'home' : 'away'})</b><span>${esc(fmtDay(up.date))} · what the media are saying before it${then ? `. Then ${esc(then)}` : ''}</span></div><button class="btn" data-act="preview">Preview</button></li>`);
+  } else needs.push(`<li><div><b>No games on your calendar</b><span>Add the season's games from pictures of the game's calendar, or one by one. The next one gets its own build-up.</span></div><button class="btn ghost" data-act="tab" data-tab="log" data-mode="calendar">Add games</button></li>`);
   needs.push(`<li><div><b>Played a game?</b><span>${ai?.canRead() ? 'Take pictures of the post-match screens and Claude fills in the form.' : 'Log it and the coverage appears on Matchday.'}</span></div><button class="btn ghost" data-act="tab" data-tab="log" data-mode="match">Log match</button></li>`);
 
   const stories = recentStories(matches).map(({ st, b }) => {

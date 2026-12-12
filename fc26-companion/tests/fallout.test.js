@@ -216,7 +216,7 @@ test('live on the desk: every answer as the papers would print it, and walking o
 
 test('the next fixture\'s press room hears about it, or is closed after something explosive', () => {
   // The press conference is on for the next fixture (Real Madrid v Liverpool, 2027-10-20).
-  const on = (s) => ({ ...s, choices: { ...s.choices, [`${s.upcoming.id}:presser`]: { answers: {} } } });
+  const on = (s) => ({ ...s, choices: { ...s.choices, [`${s.fixtures[0].id}:presser`]: { answers: {} } } });
   const s = on(saveLive(sample(), 'm16:mixed', live([hot(2, ['coach'], 'The coach got it wrong today.')])));
   const pv = preview(world(s));
   assert.ok(pv.presser.questions[0].id.startsWith('falloutQuote'), 'the first question in the press room is about it');
@@ -224,7 +224,7 @@ test('the next fixture\'s press room hears about it, or is closed after somethin
   // Something explosive at the last club game: no press room. (m16 is an international, so it
   // brings no club ban; m15 was the last club game.)
   const s3 = on(saveLive(sample(), 'm15:mixed', live([hot(3, ['coach'], 'The coach is clueless.')])));
-  s3.upcoming = { ...s3.upcoming, date: '2027-10-15' };
+  s3.fixtures = [{ ...s3.fixtures[0], date: '2027-10-15' }, ...s3.fixtures.slice(1)];
   const pv3 = preview(world(s3));
   assert.equal(pv3.presser, null, 'no press room for the next game');
   assert.ok(pv3.banned);

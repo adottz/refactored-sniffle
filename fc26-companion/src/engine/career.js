@@ -117,7 +117,7 @@ export function newCareer(input = {}) {
     events: [],
     choices: {},
     posts: [],
-    upcoming: null,
+    fixtures: [],
     settings: { officialPosts: true, ...(input.settings || {}) },
   };
 }
@@ -513,7 +513,44 @@ export function migrate(state) {
   s.posts = s.posts || [];
   // The player's replies on social media (engine/threads.js); a broken one is dropped.
   s.replies = (Array.isArray(s.replies) ? s.replies : []).map(normalizeReply).filter(Boolean);
+  s.fixtures = fixturesOf(s);
+  delete s.upcoming;
   s.settings = { officialPosts: true, ...(s.settings || {}) };
   s.club = makeClub(s.club);
   return s;
+}
+
+// ---------- the calendar ----------
+
+// A game on the owner's calendar before it is played (engine/calendar.js): typed in, or read by
+// Claude from pictures of the game's calendar ("picture"). Null without a date or an opponent.
+export function normalizeFixture(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || '')) ? String(raw.date) : '';
+  const opponent = String(raw.opponent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (!date || !opponent) return null;
+  const k = String(raw.kickoff || '').trim();
+  return {
+    id: String(raw.id || uid('m')).slice(0, 80),
+    date,
+    comp: COMPETITIONS.some((c) => c.id === raw.comp) ? raw.comp : 'league',
+    stage: typeof raw.stage === 'string' ? raw.stage.slice(0, 40) : '',
+    opponent,
+    home: raw.home !== false,
+    kickoff: /^([01]\d|2[0-3]):[0-5]\d$/.test(k) ? k : '',
+    from: raw.from === 'picture' ? 'picture' : 'hand',
+  };
+}
+
+export const fixtureOrder = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.kickoff || '').localeCompare(b.kickoff || ''));
+
+// The calendar as saved, with the one "next fixture" of earlier versions moved onto it. A game
+// that has been logged (the match took the fixture's id) is no longer on it.
+function fixturesOf(s) {
+  const list = (Array.isArray(s.fixtures) ? s.fixtures : []).map(normalizeFixture).filter(Boolean);
+  const old = s.upcoming ? normalizeFixture({ ...s.upcoming, id: s.upcoming.id || 'next' }) : null;
+  if (old && !list.some((f) => f.id === old.id)) list.push(old);
+  const logged = new Set(s.matches.map((m) => m.id));
+  const seen = new Set();
+  return list.filter((f) => !logged.has(f.id) && !seen.has(f.id) && seen.add(f.id)).sort(fixtureOrder);
 }

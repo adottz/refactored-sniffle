@@ -18,6 +18,7 @@ import { matchSocial, relayFrontPages, playerPostOutcome } from './social.js';
 import { replyEffects, replyPosts } from './threads.js';
 import { liveCommentary, buildTimeline } from './matchday.js';
 import { incidentsOf, falloutEffects, falloutCoverage, talkFacts, stillTalking } from './fallout.js';
+import { nextFixture } from './calendar.js';
 import { officialClubAccount, FICTIONAL, nationAccount, fanAccount } from './fictional.js';
 import { SIM, ACCOUNT_SIM_POST, ACCOUNT_FICTIONAL, RUMOR, SIM_BROADCAST_NOTE } from './labels.js';
 import { daysBetween, parseDate, pickLine, fill, theyAgree, dayWords } from './util.js';
@@ -451,11 +452,11 @@ function featureEpisode(iv, m) {
   };
 }
 
-// Before the next game: what the media say ahead of a fixture the owner has entered but not played.
+// Before the next game: what the media say ahead of the next game on the owner's calendar.
 export function previewUpcoming(world) {
   const state = world.state;
-  const up = state.upcoming;
-  if (!up || !up.date) return null;
+  const up = nextFixture(state);
+  if (!up) return null;
   const m = preMatchView({ ...up, played: true, started: true, minutes: 90, position: up.position || state.player.position, comp: up.comp || 'league', opponent: up.opponent || 'Opponent', home: up.home !== false });
   const ci = compInfo(m);
   const playerClub = clubAt(state, m.date);

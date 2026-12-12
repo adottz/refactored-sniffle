@@ -10,10 +10,10 @@
 //
 // The private space holds one small collection per season, so every read stays well inside what
 // the store reads whole, however long the career runs:
-//   career                              player, club, settings, next fixture, order of entries
+//   career                              player, club, settings, order of entries
 //   s~<career>~2026-27                  a marker for each season that has entries
 //   s~<career>~2026-27/items/m~<id>     a match; e~ an event, p~ a post, c~ the answers to one interview,
-//                                       r~ a reply on social media
+//                                       r~ a reply on social media, f~ a game on the calendar
 // <career> is the career's own number, so two careers never mix. Deleting everything leaves a
 // small "deleted" note in place of the career, so a copy on another device cannot bring it back.
 
@@ -49,8 +49,8 @@ export function toDocs(state) {
   const docs = new Map();
   docs.set('career', canon({
     cid, version: state.version, seed: state.seed, createdAt: state.createdAt, player: state.player, club: state.club,
-    settings: state.settings || {}, upcoming: state.upcoming || null,
-    order: { m: state.matches.map((x) => x.id), e: state.events.map((x) => x.id), p: (state.posts || []).map((x) => x.id), r: (state.replies || []).map((x) => x.id) },
+    settings: state.settings || {},
+    order: { m: state.matches.map((x) => x.id), e: state.events.map((x) => x.id), p: (state.posts || []).map((x) => x.id), r: (state.replies || []).map((x) => x.id), f: (state.fixtures || []).map((x) => x.id) },
   }));
   const seasonOfEntry = new Map();
   const put = (season, id, body) => {
@@ -64,6 +64,8 @@ export function toDocs(state) {
   for (const p of state.posts || []) put(seasonOfEntry.get(p.ref) || 'undated', `p~${okId(p.id)}`, p);
   for (const r of state.replies || []) put(seasonOfEntry.get(r.ref) || 'undated', `r~${okId(r.id)}`, r);
   for (const [k, v] of Object.entries(state.choices || {})) put(seasonOfEntry.get(String(k).split(':')[0]) || 'undated', `c~${okId(k)}`, { key: k, v });
+  // A game on the calendar goes with the season it is played in.
+  for (const f of state.fixtures || []) put(seasonKey(f.date), `f~${okId(f.id)}`, f);
   return docs;
 }
 
@@ -88,7 +90,7 @@ export function fromDocs(docs) {
     if (d.key) choices[d.key] = d.v;
   }
   const { order, cid, ...rest } = core;
-  return { ...rest, matches: pick('m~', order?.m), events: pick('e~', order?.e), posts: pick('p~', order?.p), replies: pick('r~', order?.r), choices };
+  return { ...rest, matches: pick('m~', order?.m), events: pick('e~', order?.e), posts: pick('p~', order?.p), replies: pick('r~', order?.r), fixtures: pick('f~', order?.f), choices };
 }
 
 // What to write (path -> JSON) and delete (path -> null) to turn `base` into `docs`. Deletes only

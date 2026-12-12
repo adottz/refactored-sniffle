@@ -9,12 +9,14 @@ import { HEAT_WORDS } from '../../engine/interviews.js';
 import { incidentLine } from '../../engine/fallout.js';
 import { SIM } from '../../engine/labels.js';
 import { bundleTitle, scoreboard, postCard, articleCard, interviewCard, emptyState } from './common.js';
+import { nextFixture } from '../../engine/calendar.js';
 
 const KIND = { procedure: 'Media rule', broadcast: 'TV', interview: 'Interview', article: 'Paper', social: 'Social', live: 'Live' };
 
 export function picker(app, current) {
   const list = app.world.bundles.slice().reverse();
-  return `<nav class="picker scroll" aria-label="Choose a game or event">${app.state.upcoming?.date ? `<button class="pick up${app.ui.preview ? ' on' : ''}" data-act="preview"><b>Next</b><span>${esc(app.state.upcoming.opponent || '')}</span></button>` : ''}${list.map((b) => `<button class="pick${!app.ui.preview && current?.id === b.id ? ' on' : ''}" data-act="open-bundle" data-id="${esc(b.id)}"><b>${esc(shortDate(b.date))}</b><span>${esc(bundleTitle(b))}</span></button>`).join('')}</nav>`;
+  const nf = nextFixture(app.state);
+  return `<nav class="picker scroll" aria-label="Choose a game or event">${nf ? `<button class="pick up${app.ui.preview ? ' on' : ''}" data-act="preview"><b>Next</b><span>${esc(nf.opponent)}</span></button>` : ''}${list.map((b) => `<button class="pick${!app.ui.preview && current?.id === b.id ? ' on' : ''}" data-act="open-bundle" data-id="${esc(b.id)}"><b>${esc(shortDate(b.date))}</b><span>${esc(bundleTitle(b))}</span></button>`).join('')}</nav>`;
 }
 
 function itemBody(it, b, app) {
@@ -136,7 +138,7 @@ function eventView(b, app) {
 }
 
 export function previewView(app, pv) {
-  if (!pv) return emptyState('No next fixture', 'Add your next game on the Log screen to see the build-up.');
+  if (!pv) return emptyState('No games on your calendar', 'Add your next games on the Log screen, under Calendar, to see the build-up.');
   const stories = pv.stories.map((s) => `<li><b>${esc(s.title)}</b></li>`).join('');
   return `<div class="board pre"><div class="board-meta">${esc(fmtDay(pv.fixture.date))}${pv.match.stage ? ` · ${esc(pv.match.stage)}` : ''}</div><div class="board-row"><span class="tm">${esc(pv.vars.matchName)}</span></div><div class="board-you">Not played yet</div></div>
   ${stories ? `<h3>What the build-up is about</h3><ul class="stories plain">${stories}</ul>` : ''}
@@ -144,12 +146,12 @@ export function previewView(app, pv) {
   ${pv.presser ? interviewCard(pv.presser, app) : ''}
   ${pv.posts.map((p) => postCard(p, app)).join('')}
   <p class="muted small">Predictions made in the preview are recorded for real once you log this match, and the panel comes back to them.</p>
-  <button class="btn" data-act="tab" data-tab="log" data-mode="match" data-from-upcoming="1">Log this match</button>`;
+  <div class="actions"><button class="btn" data-act="tab" data-tab="log" data-mode="match" data-from-fixture="${esc(pv.fixture.id)}">Log this match</button><button class="btn ghost" data-act="tab" data-tab="log" data-mode="calendar">Calendar</button></div>`;
 }
 
 export function matchdayView(app) {
   const { world, ui } = app;
-  if (!world.bundles.length && !app.state.upcoming?.date) return emptyState('Nothing logged yet', 'Log a match or an event and its media day appears here.', '<button class="btn" data-act="tab" data-tab="log" data-mode="match">Log a match</button>');
+  if (!world.bundles.length && !nextFixture(app.state)) return emptyState('Nothing logged yet', 'Log a match or an event and its media day appears here.', '<button class="btn" data-act="tab" data-tab="log" data-mode="match">Log a match</button>');
   if (ui.preview) return `${picker(app, null)}<section class="band">${previewView(app, app.previewData())}</section>`;
   const b = world.bundles.find((x) => x.id === ui.bundleId) || world.bundles[world.bundles.length - 1];
   if (!b) return `${picker(app, null)}${emptyState('Pick a game', 'Choose a game above.')}`;
