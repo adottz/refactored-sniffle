@@ -21,6 +21,8 @@ import { phoneView, clock, whenListed, newestLine, dayLabel } from '../src/ui/vi
 import { phoneFor, phoneUnread, markRead } from '../src/engine/phone.js';
 import { cabinetFor, BADGE_GROUPS } from '../src/engine/cabinet.js';
 import { cabinetView, trophyShape, nearlyThere, latestBadges } from '../src/ui/views/cabinet.js';
+import { wrappedFor, wrappedSeasons, seasonDone } from '../src/engine/wrapped.js';
+import { wrappedView } from '../src/ui/views/wrapped.js';
 import { fmtDate } from '../src/ui/util.js';
 import { goalDiagram, fameChart, ratingChart, contribChart } from '../src/ui/pictures.js';
 import { randomCareer } from './gen.js';
@@ -66,6 +68,16 @@ function appFor(state) {
       }
       return this.cab;
     },
+    wrapped(season) {
+      const seasons = wrappedSeasons(this.world);
+      const s = seasons.includes(season) ? season : seasons[seasons.length - 1];
+      return s ? wrappedFor(this.state, this.world, s, { cabinet: this.cabinet(), phone: this.phone() }) : null;
+    },
+    wrapReady() {
+      const done = wrappedSeasons(this.world).filter((x) => seasonDone(this.world, x));
+      const s = done[done.length - 1];
+      return s && !(this.state.settings?.wrapSeen || []).includes(s) ? s : '';
+    },
   };
 }
 
@@ -109,6 +121,13 @@ function drawAll(app) {
   for (const [g] of BADGE_GROUPS) ui.open.delete(`bg-${g}`);
   for (const x of app.cabinet().badges) { ui.badge = x.id; draw(`cabinet ${x.id}`, () => cabinetView(app)); }
   Object.assign(ui, { tab: 'home', badge: '' });
+  // Season wrapped: every card of every season, and the latest season when none is chosen.
+  ui.tab = 'wrapped';
+  for (const season of [...wrappedSeasons(world), '']) {
+    const n = app.wrapped(season)?.cards.length || 1;
+    for (let i = 0; i < n; i++) { Object.assign(ui, { wrapSeason: season, wrapCard: i }); draw(`wrapped ${season || 'latest'} ${i}`, () => wrappedView(app)); }
+  }
+  Object.assign(ui, { tab: 'home', wrapSeason: '', wrapCard: 0 });
   // Stats for each season and the whole career, with its charts at a phone's and a tablet's width.
   const seasons = [...new Set(world.bundles.filter((b) => b.kind === 'match' && b.match.played).map((b) => b.season))];
   for (const season of [...seasons, 'all', '']) {
@@ -657,4 +676,76 @@ test('the trophy cabinet: the shelf, silverware by season, nearly there, the bad
   html = clean('empty cabinet', cabinetView(empty));
   assert.match(html, /Your first badges come with your first game/);
   assert.match(html, /<span>Badges<\/span><b>0\/\d+<\/b>/);
+});
+
+test('Season wrapped: one card at a time, the way through them, and where it is offered', () => {
+  const clean = (name, html) => {
+    assert.equal(typeof html, 'string', `${name} drew nothing`);
+    const m = html.match(BAD);
+    if (m) assert.fail(`${name} shows "${m[0]}": …${html.slice(Math.max(0, m.index - 80), m.index + 40)}…`);
+    return html;
+  };
+  const raw = JSON.parse(readFileSync(new URL('./fixtures/career-dortmund-madrid.json', import.meta.url), 'utf8'));
+  const app = appFor(migrate(raw));
+  const w = app.wrapped('2026-27');
+  const at = (i) => { Object.assign(app.ui, { tab: 'wrapped', wrapSeason: '2026-27', wrapCard: i }); return clean(`wrapped ${i}`, wrappedView(app)); };
+  // The first card: a dialog over the page, the season's segments, and no way back yet.
+  let html = at(0);
+  assert.match(html, /^<div class="wrap-story" id="wrap-story" role="dialog" aria-modal="true" aria-label="2026-27 wrapped"><div class="st-frame t-pitch">/);
+  assert.equal((html.match(/<i class="/g) || []).length, w.cards.length, 'a segment for each card');
+  assert.match(html, /<i class="on"><\/i>/);
+  assert.match(html, /<p class="vh">Card 1 of 13\.<\/p>/);
+  assert.match(html, /<p class="st-big">2026-27<\/p>/);
+  assert.match(html, /id="st-prev" data-act="wrap-prev" aria-label="Previous card" aria-describedby="st-card" disabled>/);
+  assert.match(html, /id="st-next" data-act="wrap-next" aria-label="Next card" aria-describedby="st-card">/);
+  assert.match(html, /<button class="st-btn" id="st-save" data-act="wrap-save">Save picture<\/button>/);
+  assert.doesNotMatch(html, /id="st-go"/);
+  // The goals: a bar for each way they went in.
+  html = at(w.cards.findIndex((c) => c.kind === 'goals'));
+  assert.match(html, /<div class="st-frame t-fire">/);
+  assert.match(html, /<ul class="st-bars-chart" aria-label="How the goals went in"><li><span>Header<\/span><i style="width:100%" aria-hidden="true"><\/i><b>3<\/b><\/li>/);
+  // The best game opens it; the media card opens the game everyone talked about.
+  html = at(w.cards.findIndex((c) => c.kind === 'best'));
+  assert.match(html, /<button class="st-btn" id="st-go" data-act="wrap-bundle" data-id="m12">Relive it<\/button>/);
+  html = at(w.cards.findIndex((c) => c.kind === 'media'));
+  assert.match(html, /data-act="wrap-bundle" data-id="[^"]+">See that game<\/button>/);
+  assert.match(html, /<blockquote class="st-quote"><p>“DREIERPACK VON PERALTA”<\/p><span class="tag sim">Simulated headline<\/span><\/blockquote>/);
+  // The last card: the tap zone closes; past the end, the last card stays.
+  html = at(w.cards.length - 1);
+  assert.match(html, /<p class="vh">Card 13 of 13\.<\/p>/);
+  assert.match(html, /id="st-next" data-act="wrap-next" aria-label="Close"/);
+  assert.equal(at(99), html);
+  // Where saving is not possible, no save button.
+  app.caps.downloads = false;
+  assert.doesNotMatch(at(0), /st-save/);
+  app.caps.downloads = null;
+  // The latest season when none is chosen.
+  app.ui.wrapSeason = '';
+  app.ui.wrapCard = 0;
+  assert.match(wrappedView(app), /aria-label="2027-28 wrapped"/);
+
+  // Home offers the finished season until it has been watched; the season strip always has it.
+  app.ui.tab = 'home';
+  html = clean('home', homeView(app));
+  assert.match(html, /<li class="wrap-need"><div><b>Your 2026-27 season, wrapped<\/b>.*?<button class="btn kit" id="wrap-open-need" data-act="wrap-open" data-season="2026-27">Watch<\/button><\/li>/);
+  assert.ok(html.indexOf('wrap-need') < html.indexOf('Played a game?'), 'first in the list');
+  assert.match(html, /id="wrap-open-strip" data-act="wrap-open" data-season="2027-28">Season wrapped<\/button>/);
+  app.state = { ...app.state, settings: { ...app.state.settings, wrapSeen: ['2026-27'] } };
+  html = clean('home seen', homeView(app));
+  assert.doesNotMatch(html, /wrap-need/);
+  assert.match(html, /id="wrap-open-strip"/);
+  // Stats: the chosen season's story, none for the whole career.
+  app.ui.tab = 'stats';
+  app.ui.statsSeason = '2026-27';
+  assert.match(clean('stats', statsView(app)), /<button class="btn kit sm" id="wrap-open-stats" data-act="wrap-open" data-season="2026-27">Watch 2026-27 wrapped<\/button>/);
+  app.ui.statsSeason = 'all';
+  assert.doesNotMatch(statsView(app), /wrap-open-stats/);
+
+  // A career with no game yet: nothing to wrap, and a way back.
+  const empty = appFor(migrate({ ...raw, matches: [], events: [], fixtures: [] }));
+  empty.ui.tab = 'wrapped';
+  html = clean('empty wrapped', wrappedView(empty));
+  assert.match(html, /Nothing to wrap yet/);
+  assert.match(html, /data-act="wrap-close">Back<\/button>/);
+  assert.doesNotMatch(clean('empty home', homeView(empty)), /wrap-need|wrap-open-strip/);
 });

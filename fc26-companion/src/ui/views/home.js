@@ -1,6 +1,7 @@
 // Home: the stadium (fame), followers, this season in five numbers, the last five games, what
-// needs the owner now, the next round number to aim for, the trophy cabinet in brief, the stories
-// around the player, and which media follow the career and why.
+// needs the owner now (a finished season's Season wrapped first), the next round number to aim
+// for, the trophy cabinet in brief, the stories around the player, and which media follow the
+// career and why.
 import { REG, findClubByName } from '../../engine/registry.js';
 import { stageOf } from '../../engine/fame.js';
 import { result } from '../../engine/career.js';
@@ -27,7 +28,7 @@ function seasonStrip(app, matches) {
     <p class="kicker">${esc(season)} so far</p>
     <div class="nums5">${cell(t.apps, t.apps === 1 ? 'game' : 'games')}${cell(t.goals, t.goals === 1 ? 'goal' : 'goals')}${cell(t.assists, t.assists === 1 ? 'assist' : 'assists')}${cell(t.rating != null ? t.rating.toFixed(2) : '–', 'avg rating')}${cell(t.motm, 'POTM')}</div>
   </div>
-  <button class="btn kit sm" data-act="tab" data-tab="stats">All stats</button>
+  <div class="strip-btns"><button class="btn ghost sm" id="wrap-open-strip" data-act="wrap-open" data-season="${esc(season)}">Season wrapped</button><button class="btn kit sm" data-act="tab" data-tab="stats">All stats</button></div>
 </section>`;
 }
 
@@ -122,6 +123,9 @@ export function homeView(app) {
   }).join('');
 
   const needs = [];
+  // A season just finished: its story, offered until it has been watched.
+  const wrapS = app.wrapReady?.();
+  if (wrapS) needs.push(`<li class="wrap-need"><div><b>Your ${esc(wrapS)} season, wrapped</b><span>Your numbers, best game, biggest moments and a few surprises, card by card.</span></div><button class="btn kit" id="wrap-open-need" data-act="wrap-open" data-season="${esc(wrapS)}">Watch</button></li>`);
   if (pending.length) {
     const { i, b } = pending[0];
     needs.push(`<li><div><b>${plural(pending.length, 'interview')} waiting</b><span>${esc(i.title)}, ${esc(shortDate(b.date))}${ai?.canLive() ? '. Pick answers, or answer live in your own words.' : ''}</span></div><button class="btn" data-act="goto-iv" data-iv="${esc(i.id)}">Answer</button></li>`);

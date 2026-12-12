@@ -1,5 +1,5 @@
 // The companion page: state, routing on the hash (#home, #matchday, #shows, #feed, #log,
-// #stats, #phone, #cabinet, #media, #career), saving, and the forms. Views are plain functions that return HTML built
+// #stats, #phone, #cabinet, #wrapped, #media, #career), saving, and the forms. Views are plain functions that return HTML built
 // from the world the engine derives from the career log.
 import sampleCareer from '../../tests/fixtures/career-dortmund-madrid.json' with { type: 'json' };
 import { buildWorld, previewUpcoming } from '../engine/world.js';
@@ -12,6 +12,7 @@ import { normalizeReply, threadOf, answersBack } from '../engine/threads.js';
 import { REG } from '../engine/registry.js';
 import { phoneFor, phoneUnread, markRead, readSince } from '../engine/phone.js';
 import { cabinetFor } from '../engine/cabinet.js';
+import { wrappedFor, wrappedSeasons, seasonDone } from '../engine/wrapped.js';
 import { createStore } from './store.js';
 import { createAi } from './ai.js';
 import { stadium, fameChart, ratingChart, contribChart, icon } from './pictures.js';
@@ -26,9 +27,11 @@ import { careerView } from './views/career.js';
 import { statsView, statsFigures } from './views/stats.js';
 import { phoneView } from './views/phone.js';
 import { cabinetView } from './views/cabinet.js';
+import { wrappedView } from './views/wrapped.js';
+import { cardPicture } from './wrapped-picture.js';
 
 {
-  const TABS = ['home', 'matchday', 'shows', 'feed', 'log', 'stats', 'phone', 'cabinet', 'media', 'career'];
+  const TABS = ['home', 'matchday', 'shows', 'feed', 'log', 'stats', 'phone', 'cabinet', 'wrapped', 'media', 'career'];
   const NAV = [['home', 'Home'], ['matchday', 'Matchday'], ['shows', 'Shows'], ['feed', 'Feed'], ['stats', 'Stats'], ['log', 'Log']];
   const SIDE = [...NAV, ['phone', 'Phone'], ['cabinet', 'Trophies'], ['media', 'Media'], ['career', 'Career']];
   const main = document.getElementById('main');
@@ -38,7 +41,7 @@ import { cabinetView } from './views/cabinet.js';
   const app = {
     state: null,
     world: null,
-    ui: { tab: 'home', bundleId: null, preview: false, episodeId: null, showProgram: '', showBundle: '', feedPlatform: 'all', feedBundle: '', feedLimit: 60, logMode: 'match', mediaTab: 'now', mediaQuery: '', open: new Set(), confirmDelete: '', formErrors: [], reading: null, statsSeason: '', confirmLive: '', badge: '', newBadges: new Set() },
+    ui: { tab: 'home', bundleId: null, preview: false, episodeId: null, showProgram: '', showBundle: '', feedPlatform: 'all', feedBundle: '', feedLimit: 60, logMode: 'match', mediaTab: 'now', mediaQuery: '', open: new Set(), confirmDelete: '', formErrors: [], reading: null, statsSeason: '', confirmLive: '', badge: '', newBadges: new Set(), wrapSeason: '', wrapCard: 0, wrapFrom: '', wrapFromId: '' },
     drafts: {},
     status: { mode: 'memory', text: 'Loading your career…', kind: 'busy' },
     caps: { downloads: null },
@@ -69,6 +72,30 @@ import { cabinetView } from './views/cabinet.js';
       try { cab = cabinetFor(this.state, this.world); } catch (e) { console.error(e); }
       this.cabCache = { world: this.world, cab };
       return cab;
+    },
+    // Season wrapped: a season as story cards (the latest season when none is asked for), worked
+    // out again only when the world, the cabinet or the phone is.
+    wrapCache: null,
+    wrapped(season) {
+      if (!this.world) return null;
+      const seasons = wrappedSeasons(this.world);
+      const s = seasons.includes(season) ? season : seasons[seasons.length - 1];
+      if (!s) return null;
+      const cab = this.cabinet();
+      const phone = this.phone();
+      const c = this.wrapCache;
+      if (c?.world === this.world && c.season === s && c.cab === cab && c.phone === phone) return c.w;
+      let w = null;
+      try { w = wrappedFor(this.state, this.world, s, { cabinet: cab, phone }); } catch (e) { console.error(e); }
+      this.wrapCache = { world: this.world, season: s, cab, phone, w };
+      return w;
+    },
+    // The latest finished season, while it has not been watched: Home offers it.
+    wrapReady() {
+      if (!this.world) return '';
+      const done = wrappedSeasons(this.world).filter((x) => seasonDone(this.world, x));
+      const s = done[done.length - 1];
+      return s && !(this.state.settings?.wrapSeen || []).includes(s) ? s : '';
     },
   };
 
@@ -109,11 +136,14 @@ import { cabinetView } from './views/cabinet.js';
     if (!before || !cab) return;
     const fresh = cab.badges.filter((x) => x.earned && !before.badges.has(x.id));
     const cups = cab.trophies.filter((t) => !before.trophies.has(t.id));
-    if (!fresh.length && !cups.length) return;
+    const ready = app.wrapReady();
+    const wrapNew = ready && !before.done.has(ready);
+    if (!fresh.length && !cups.length && !wrapNew) return;
     for (const x of fresh) app.ui.newBadges.add(x.id);
     const parts = [];
     if (cups.length) parts.push(`Into the trophy cabinet: ${listNames(cups.map((t) => t.name))}.`);
     if (fresh.length) parts.push(`${fresh.length === 1 ? 'New badge' : `${fresh.length} new badges`}: ${listNames(fresh.map((x) => (x.secret ? `${x.name} (secret)` : x.name)))}.`);
+    if (wrapNew) parts.push(`Your ${ready} season is wrapped: watch it from Home.`);
     const note = parts.join(' ');
     queueMicrotask(() => {
       const el = document.getElementById('toast');
@@ -123,7 +153,8 @@ import { cabinetView } from './views/cabinet.js';
   }
   const earnedNow = () => {
     const cab = app.cabinet();
-    return cab ? { badges: new Set(cab.badges.filter((x) => x.earned).map((x) => x.id)), trophies: new Set(cab.trophies.map((t) => t.id)) } : null;
+    const done = new Set(wrappedSeasons(app.world).filter((x) => seasonDone(app.world, x)));
+    return cab ? { badges: new Set(cab.badges.filter((x) => x.earned).map((x) => x.id)), trophies: new Set(cab.trophies.map((t) => t.id)), done } : null;
   };
 
   // Claude, for the screenshot reader and live interviews. Shown only once the platform says it
@@ -226,6 +257,30 @@ import { cabinetView } from './views/cabinet.js';
     keep();
     go('phone');
   }
+  // Season wrapped. A finished season counts as watched once opened, so Home stops offering it.
+  function markWrapSeen(season) {
+    if (!season || !app.world || !seasonDone(app.world, season)) return;
+    const seen = app.state.settings?.wrapSeen || [];
+    if (seen.includes(season)) return;
+    app.state = { ...app.state, settings: { ...app.state.settings, wrapSeen: [...seen, season].sort() } };
+    keep();
+  }
+  // Back to the screen it was opened from, with the focus on the button that opened it.
+  function closeWrap() {
+    const from = app.ui.wrapFrom && app.ui.wrapFrom !== 'wrapped' && TABS.includes(app.ui.wrapFrom) ? app.ui.wrapFrom : 'home';
+    if (app.ui.wrapFromId) app.focusNext = app.ui.wrapFromId;
+    go(from);
+  }
+  // The next card (past the last one, it closes) or the one before.
+  function wrapStep(d) {
+    const w = app.wrapped(app.ui.wrapSeason);
+    if (!w) { closeWrap(); return; }
+    const i = Math.min(app.ui.wrapCard || 0, w.cards.length - 1) + d;
+    if (i >= w.cards.length) { closeWrap(); return; }
+    if (i < 0) return;
+    app.ui.wrapCard = i;
+    render();
+  }
 
   // ---------- rendering ----------
   function navHtml() {
@@ -263,6 +318,7 @@ import { cabinetView } from './views/cabinet.js';
         case 'career': return careerView(app);
         case 'phone': return phoneView(app);
         case 'cabinet': return cabinetView(app);
+        case 'wrapped': return wrappedView(app);
         default: return homeView(app);
       }
     } catch (e) {
@@ -363,9 +419,14 @@ import { cabinetView } from './views/cabinet.js';
     const y = window.scrollY;
     navHtml();
     paintStatus();
-    const banner = app.state.sample && app.ui.tab !== 'home' && app.ui.tab !== 'career' ? '<div class="sample slim">Sample career: nothing you change here is saved. <button class="btn sm" data-act="tab" data-tab="career">Start your own</button></div>' : '';
-    const notice = app.ui.notice ? `<div class="sample notice" role="alert">${esc(app.ui.notice)} <button class="btn sm" data-act="dismiss-notice">OK</button></div>` : '';
+    const banner = app.state.sample && !['home', 'career', 'wrapped'].includes(app.ui.tab) ? '<div class="sample slim">Sample career: nothing you change here is saved. <button class="btn sm" data-act="tab" data-tab="career">Start your own</button></div>' : '';
+    // A notice waits until Season wrapped is closed.
+    const notice = app.ui.notice && app.ui.tab !== 'wrapped' ? `<div class="sample notice" role="alert">${esc(app.ui.notice)} <button class="btn sm" data-act="dismiss-notice">OK</button></div>` : '';
     main.innerHTML = notice + banner + view();
+    // Season wrapped covers the screen: the page behind it is out of reach until it closes.
+    const story = document.getElementById('wrap-story');
+    document.body.classList.toggle('story-on', !!story);
+    for (const el of document.querySelectorAll('header.top, #rail, #tabs, #status-line')) el.inert = !!story;
     figRO.disconnect();
     main.querySelectorAll('[data-fig]').forEach((el) => figRO.observe(el));
     if (top) window.scrollTo(0, 0);
@@ -377,6 +438,9 @@ import { cabinetView } from './views/cabinet.js';
         if (sel && 'setSelectionRange' in el) { try { el.setSelectionRange(sel[0], sel[1]); } catch { /* not a text field */ } }
       }
     }
+    if (story) fitStory();
+    // In Season wrapped the focus stays on the card (on the tap zone that goes on, at first).
+    if (story && !story.contains(document.activeElement)) document.getElementById('st-next')?.focus({ preventScroll: true });
     // A chat just opened or answered: to its first new message, or to its newest.
     if (app.ui.tab === 'phone' && app.ui.phoneJump) {
       const to = app.ui.phoneJump;
@@ -397,13 +461,30 @@ import { cabinetView } from './views/cabinet.js';
     }
     // A box that should take the cursor now (the answer box once the next question is in).
     if (app.focusNext) {
-      const el = document.getElementById(app.focusNext);
+      // (Home's offer of a season goes once the season has been watched: the season strip's
+      // button takes the focus instead.)
+      const el = document.getElementById(app.focusNext) || (app.focusNext === 'wrap-open-need' ? document.getElementById('wrap-open-strip') : null);
       app.focusNext = '';
       if (el) {
         el.focus({ preventScroll: true });
         el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
     }
+  }
+
+  // The big figure of a Season wrapped card on one line: smaller until it fits, and over two lines
+  // only when even the smallest size is too wide (a long club name).
+  function fitStory() {
+    const el = document.querySelector('.st-big');
+    if (!el) return;
+    el.style.fontSize = '';
+    el.classList.remove('wrap');
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && size > 44) {
+      size = Math.max(44, Math.floor(size * 0.92));
+      el.style.fontSize = `${size}px`;
+    }
+    if (el.scrollWidth > el.clientWidth + 1) el.classList.add('wrap');
   }
 
   // Badges marked new stay marked until the cabinet has been seen and left.
@@ -822,6 +903,50 @@ import { cabinetView } from './views/cabinet.js';
         go('cabinet', { badge: t.dataset.id, badgeJump: t.dataset.id });
         break;
       }
+      // Season wrapped.
+      case 'wrap-open': {
+        const season = t.dataset.season || '';
+        markWrapSeen(season);
+        go('wrapped', { wrapSeason: season, wrapCard: 0, wrapFrom: ui.tab === 'wrapped' ? ui.wrapFrom : ui.tab, wrapFromId: t.id || '' });
+        break;
+      }
+      case 'wrap-next': wrapStep(1); break;
+      case 'wrap-prev': wrapStep(-1); break;
+      case 'wrap-close': closeWrap(); break;
+      case 'wrap-bundle': go('matchday', { bundleId: t.dataset.id, preview: false }); break;
+      case 'wrap-save': {
+        const w = app.wrapped(ui.wrapSeason);
+        const c = w?.cards[Math.min(ui.wrapCard || 0, w.cards.length - 1)];
+        if (!c || ui.wrapSaving) break;
+        ui.wrapSaving = true;
+        t.disabled = true;
+        t.textContent = 'Making the picture…';
+        let msg = '';
+        try {
+          const dl = await window.claude?.use?.('downloads');
+          if (!dl) throw Object.assign(new Error('unavailable'), { code: 'unavailable' });
+          const data = await cardPicture(c, { season: w.season, player: app.state.player.name });
+          await dl.save({ filename: `wrapped-${w.season}-${c.kind}.png`, data });
+          msg = 'Picture saved.';
+        } catch (e) {
+          const code = e?.code;
+          if (code === 'declined') msg = 'Not saved.';
+          else if (code === 'rate_limited') msg = 'A save is already waiting for your answer. Try again in a moment.';
+          else if (code === 'host_unavailable') {
+            app.caps.downloads = false;
+            msg = 'This app cannot save pictures. Take a screenshot of the card instead, or open the page in a browser.';
+          } else if (['picture_failed', 'bad_request', 'transform_error', 'too_large', 'rejected_extension', 'extension_not_enabled'].includes(code)) {
+            msg = 'The picture could not be made here. Take a screenshot of the card instead.';
+          } else {
+            app.caps.downloads = false;
+            msg = 'Saving a picture is not available here. Take a screenshot of the card instead.';
+          }
+        }
+        ui.wrapSaving = false;
+        if (ui.tab === 'wrapped') render();
+        toast(msg);
+        break;
+      }
       case 'preview': go('matchday', { preview: true }); break;
       case 'open-episode': go('shows', { episodeId: t.dataset.id }); break;
       case 'open-preview-episode': go('shows', { episodeId: 'preview' }); break;
@@ -1177,6 +1302,31 @@ import { cabinetView } from './views/cabinet.js';
     if (d.dataset.id === 'notes') app.ui.notesShut = !d.open;
   }, true);
 
+  // Season wrapped: the arrow keys go through the cards and Escape closes; on a phone, a swipe
+  // sideways does the same as the arrows, and a swipe down closes.
+  const inStory = () => app.ui.tab === 'wrapped' && !!document.getElementById('wrap-story');
+  window.addEventListener('resize', () => { if (inStory()) fitStory(); });
+  document.addEventListener('keydown', (ev) => {
+    if (!inStory() || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (ev.key === 'ArrowRight') { ev.preventDefault(); wrapStep(1); }
+    else if (ev.key === 'ArrowLeft') { ev.preventDefault(); wrapStep(-1); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); closeWrap(); }
+  });
+  let swipe = null;
+  document.addEventListener('touchstart', (ev) => {
+    swipe = inStory() && ev.touches.length === 1 && ev.target.closest?.('.st-stage') ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null;
+  }, { passive: true });
+  document.addEventListener('touchend', (ev) => {
+    const s0 = swipe;
+    swipe = null;
+    if (!s0 || !inStory() || !ev.changedTouches.length) return;
+    const dx = ev.changedTouches[0].clientX - s0.x;
+    const dy = ev.changedTouches[0].clientY - s0.y;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) wrapStep(dx < 0 ? 1 : -1);
+    else if (dy >= 90 && dy > Math.abs(dx) * 1.5) closeWrap();
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { swipe = null; }, { passive: true });
+
   // ---------- start ----------
   // The career the store found: this device's copy at once (when there is one), then what the
   // account confirms, usually the same career. When it is, the open screen and any form being
@@ -1277,7 +1427,7 @@ import { cabinetView } from './views/cabinet.js';
       first = false;
     });
     // Draws again only once something is on screen, so the sample never shows ahead of the career.
-    window.claude?.use?.('downloads').then((d) => { app.caps.downloads = !!d; if (drawn && app.ui.tab === 'career') render(); }).catch(() => {});
+    window.claude?.use?.('downloads').then((d) => { app.caps.downloads = !!d; if (drawn && ['career', 'wrapped'].includes(app.ui.tab)) render(); }).catch(() => {});
     app.ai.start();
     wirePlatformControls();
   }

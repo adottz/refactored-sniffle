@@ -122,6 +122,7 @@ export function statsView(app) {
   ${picker}
   <div class="kpis">${tiles}</div>
   ${results}
+  ${season ? `<p class="wrap-cta"><button class="btn kit sm" id="wrap-open-stats" data-act="wrap-open" data-season="${esc(season)}">Watch ${esc(season)} wrapped</button></p>` : ''}
   <div class="two">${ratingPanel}${contribPanel}</div>
   ${table}
   <div class="two">${bestPanel}${compTable}</div>
