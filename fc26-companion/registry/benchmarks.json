@@ -1,0 +1,65 @@
+{
+ "verified": "2026-12-10",
+ "about": "Real-world facts the simulation may compare a career against. Pundits and graphics in the simulation cite only these, never other claims about real players.",
+ "uclHatTricks": [
+  {"id": "raul", "name": "Raúl", "years": 18, "days": 113, "club": "Real Madrid", "opponent": "Ferencváros", "date": "1995-10",
+   "fact": "Youngest scorer of a Champions League hat-trick: Raúl, 18 years 113 days (UEFA's figure; Wikipedia gives 114 days), for Real Madrid against Ferencváros in October 1995.",
+   "sources": ["uefa-hattricks", "wiki-ucl-hattricks"]},
+  {"id": "rodrygo", "name": "Rodrygo", "years": 18, "days": 301, "club": "Real Madrid", "opponent": "Galatasaray", "date": "2019-11",
+   "fact": "Rodrygo scored a Champions League hat-trick for Real Madrid against Galatasaray in November 2019, aged 18 years 301 days.",
+   "sources": ["wiki-ucl-hattricks", "sk-young-hattricks"]},
+  {"id": "rooney", "name": "Wayne Rooney", "years": 18, "days": 340, "club": "Manchester United", "opponent": "Fenerbahçe", "date": "2004-09-28", "debut": true,
+   "fact": "Wayne Rooney scored a hat-trick on his Champions League debut, aged 18 years 340 days: Manchester United 6-2 Fenerbahçe, 28 September 2004.",
+   "sources": ["wiki-ucl-hattricks", "sk-young-hattricks", "uefa-hattricks"]},
+  {"id": "haaland", "name": "Erling Haaland", "years": 19, "days": null, "club": "RB Salzburg", "opponent": "Genk", "date": "2019-09", "debut": true,
+   "fact": "Erling Haaland scored a hat-trick on his Champions League debut, for RB Salzburg against Genk in September 2019, aged 19.",
+   "sources": ["sk-young-hattricks", "wiki-ucl-hattricks"]},
+  {"id": "yakubu", "name": "Yakubu", "years": 19, "days": 306, "club": null, "opponent": null, "date": null,
+   "fact": "Yakubu is among the youngest Champions League hat-trick scorers, aged 19 years 306 days.",
+   "sources": ["sk-young-hattricks"]}
+ ],
+ "panellistFacts": [
+  {"person": "micah-richards", "fact": "Made his full England debut in November 2006, aged 18.", "sources": ["sky-richards-debut", "mcfc-richards"]},
+  {"person": "micah-richards", "fact": "Won the Premier League with Manchester City in 2012.", "sources": ["mcfc-richards"]},
+  {"person": "jamie-carragher", "fact": "Made 737 competitive appearances for Liverpool (1997-2013) and won the Champions League in 2005.", "sources": ["lfc-carragher", "wiki-carragher"]},
+  {"person": "thierry-henry", "fact": "Won the 1998 World Cup and Euro 2000 with France and the 2009 Champions League with Barcelona; Arsenal's record scorer.", "sources": ["brit-henry", "pl-hof-henry"]},
+  {"person": "peter-schmeichel", "fact": "Won Euro 1992 with Denmark and the 1999 Champions League with Manchester United.", "sources": ["wiki-schmeichel", "uefa-schmeichel"]},
+  {"person": "nico-cantor", "fact": "Has hosted The Golazo Show, CBS's live whip-around, since joining CBS Sports in October 2020.", "sources": ["ppe-cantor", "rg-cantor"]}
+ ],
+ "deskFacts": [
+  {"fact": "UCL Today's four-person desk is credited in the press with the show's popularity; the panel's on-air chemistry and banter are a big part of it.", "sources": ["svg-2026-ucltoday", "sb-richards-fear"]},
+  {"fact": "Thierry Henry has said the show isn't an act: the panel just talks about the game.", "sources": ["goal-cbs-panel"]},
+  {"fact": "In April 2026 Micah Richards briefly took over the host's introduction from Kate Scott on air.", "sources": ["sb-richards-host"]},
+  {"fact": "Peter Schmeichel and Jamie Carragher broadcast live from Anfield before Liverpool v Galatasaray in March 2026.", "sources": ["sb-schmeichel-anfield"]}
+ ],
+ "followers": [
+  {"id": "yamal-2026", "subject": "Lamine Yamal (born July 2007)", "platform": "instagram",
+   "points": [{"date": "2026-06-08", "value": 43200000, "source": "bolavip-wc-ig"}, {"date": "2026-10-31", "value": 59900000, "source": "modash-yamal"}],
+   "fact": "Lamine Yamal's Instagram went from 43.2M (8 June 2026) to 59.9M (31 October 2026), with about 8M gained during the 2026 World Cup; growth slowed to roughly 0.4% a month after the tournament.",
+   "sources": ["bolavip-wc-ig", "modash-yamal", "hype-yamal", "sportico-yamal"]},
+  {"id": "bellingham-2023", "subject": "Jude Bellingham", "platform": "instagram",
+   "points": [{"date": "2023-06-01", "value": 9900000, "source": "es-bellingham-2023"}, {"date": "2023-06-27", "value": 12800000, "source": "es-bellingham-2023"}, {"date": "2023-09-07", "value": 16800000, "source": "pulse-bellingham-2023"}],
+   "fact": "Jude Bellingham's Instagram rose from about 9.9M to 12.8M in June 2023, around his move to Real Madrid, and reached 16.8M by September 2023.",
+   "sources": ["es-bellingham-2023", "pulse-bellingham-2023"]},
+  {"id": "haaland-wc26", "subject": "Erling Haaland", "platform": "instagram",
+   "fact": "Erling Haaland gained about 22M Instagram followers during Norway's 2026 World Cup run, the biggest gain of the tournament; Instagram's creators blog credits Reels for his growth.",
+   "sources": ["br-haaland-wc", "aj-wc-social", "ig-haaland-reels"]},
+  {"id": "yamal-2025", "subject": "Lamine Yamal", "platform": "all",
+   "fact": "In 2025 Lamine Yamal added about 38.6M followers across platforms (+58%), the biggest gain among players.",
+   "sources": ["fbm-2025-players"]},
+  {"id": "clubs-tiktok-2026", "subject": "Clubs", "platform": "tiktok",
+   "fact": "In 2026 TikTok supplied about 80% of the net Instagram and TikTok gains of the ten fastest-growing clubs (Barcelona +16.4M, 12.1M of it on TikTok; Real Madrid +12.8M, 10.4M on TikTok).",
+   "sources": ["iwf-tiktok-clubs", "iwf-clubs-social", "fbm-roundup"]}
+ ],
+ "engagement": {
+  "owlstat": {"fact": "Median Instagram engagement falls with account size: 4.69% at 100-1K followers, 1.38% at 1K-10K, 0.68% at 10K-50K, then 0.52-0.62% from 50K up (22,646 accounts, Aug-Oct 2026).", "sources": ["owlstat-er"]},
+  "athletes": {"fact": "Athletes with 1M-10M followers had a 5.56% median engagement rate, against 0.17% for publishers (small vendor sample of 69 athlete accounts).", "sources": ["playersells-er"]},
+  "caveat": "Engagement formulas differ between studies, so the companion uses these as shape, not exact values."
+ },
+ "research": [
+  {"id": "quality-over-frequency", "fact": "A study of 10,772 posts by eight football leagues on Facebook, Twitter and Instagram (Romero-Jara et al., 2024) found that content quality matters more than posting frequency for engagement.", "sources": ["romero-jara-2024", "romero-jara-2024-oa"]},
+  {"id": "followers-and-fees", "fact": "Studies link Instagram followers to higher transfer fees; one finds fake followers associated with about 6% higher fees, but only when a transfer happens; in a Bundesliga study only Instagram popularity was significant.", "sources": ["ekonomista-fees", "soulie-fake", "cuni-bundesliga"]},
+  {"id": "rsoccer-threads", "fact": "On r/soccer, match threads open no earlier than 60 minutes before kick-off (a bot also creates them); post-match threads carry line-ups, stats and scorers; goal clips posted instantly draw one-word top comments.", "sources": ["rsoccer-mt-wiki", "rsoccer-meta-2024"]},
+  {"id": "itk-reliability", "fact": "Fan-made reliability tiers for transfer reporters are dated and contradict each other, so the companion rates sources by process (official, staff reporter, aggregator, fan account), never by individual.", "sources": ["barcauniversal-reliability"]}
+ ]
+}

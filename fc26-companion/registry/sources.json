@@ -1,0 +1,1194 @@
+{
+ "checked": "2026-12-12",
+ "method_note": "Sources were checked on 2026-12-10 (the 2026-27 league line-ups on 2026-12-11) through web search run from this project's environment. Direct page fetches are blocked by the environment's network policy, so each fact was confirmed from search results that summarise the cited page, not by opening it. 'single' marks a fact found in one secondary source only.",
+ "sources": [
+  {
+   "id": "pplus-ucltoday",
+   "title": "UCL Today (show page, episodes to Dec 8, 2026)",
+   "publisher": "Paramount+",
+   "url": "https://www.paramountplus.com/shows/ucl-today/",
+   "published": "2026-12-08",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "svg-2026-ucltoday",
+   "title": "CBS Sports 'UEFA Champions League Today' studio show heads to Budapest for final",
+   "publisher": "Sports Video Group",
+   "url": "https://www.sportsvideo.org/2026/05/29/increasingly-popular-cbs-sports-uefa-champions-league-today-studio-show-heads-to-budapest-for-final/",
+   "published": "2026-05-29",
+   "kind": "trade-press"
+  },
+  {
+   "id": "svg-2024-wembley",
+   "title": "UCL Today studio show is pitchside at Wembley",
+   "publisher": "Sports Video Group",
+   "url": "https://www.sportsvideo.org/2024/05/31/uefa-champions-league-final-2024-cbs-sports-ucl-today-studio-show-is-pitchside-at-wembley-stadium/",
+   "published": "2024-05-31",
+   "kind": "trade-press"
+  },
+  {
+   "id": "svg-2025-crossover",
+   "title": "CBS Sports provides one-of-a-kind production for UEFA Champions League crossover event",
+   "publisher": "Sports Video Group",
+   "url": "https://www.sportsvideo.org/2025/12/09/cbs-sports-provides-one-of-a-kind-production-for-uefa-champions-league-crossover-event/",
+   "published": "2025-12-09",
+   "kind": "trade-press"
+  },
+  {
+   "id": "wst-cbs-studio",
+   "title": "Behind-the-scenes look at CBS's Champions League studio",
+   "publisher": "World Soccer Talk",
+   "url": "https://worldsoccertalk.com/tv/behind-the-scenes-look-at-cbss-champions-league-studio/",
+   "kind": "press"
+  },
+  {
+   "id": "wiki-kate-scott",
+   "title": "Kate Scott (British presenter)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kate_Scott_(British_presenter)",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "ringer-kate-scott",
+   "title": "Kate Scott (formerly Abdo) and CBS's Champions League show",
+   "publisher": "The Ringer",
+   "url": "https://www.theringer.com/soccer/2024/10/1/24258871/kate-scott-abdo-cbs-champions-league-show-husband-malik-scott",
+   "published": "2024-10-01",
+   "kind": "press"
+  },
+  {
+   "id": "aa-kate-scott",
+   "title": "Kate Abdo becomes Kate Scott on CBS Champions League Today",
+   "publisher": "Awful Announcing",
+   "url": "https://awfulannouncing.com/cbs/kate-abdo-scott-sports-champions-league-today.html",
+   "published": "2024-09-17",
+   "kind": "press"
+  },
+  {
+   "id": "sb-richards-host",
+   "title": "CBS studio erupts after Micah Richards takes over from Kate Scott as host",
+   "publisher": "SPORTbible",
+   "url": "https://www.sportbible.com/football/football-news/champions-league/micah-richards-cbs-sports-kate-scott-thierry-henry-362802-20260414",
+   "published": "2026-04-14",
+   "kind": "press"
+  },
+  {
+   "id": "sb-schmeichel-anfield",
+   "title": "Peter Schmeichel and Jamie Carragher live from Anfield (CBS)",
+   "publisher": "SPORTbible",
+   "url": "https://www.sportbible.com/football/football-news/champions-league/peter-schmeichel-jamie-carragher-cbs-joke-368500-20260318",
+   "published": "2026-03-18",
+   "kind": "press"
+  },
+  {
+   "id": "sofa-schmeichel",
+   "title": "Sofascore exclusive interview: Peter Schmeichel",
+   "publisher": "Sofascore",
+   "url": "https://www.sofascore.com/news/sofascore-exclusive-interview-peter-schmeichel-part-1",
+   "kind": "interview"
+  },
+  {
+   "id": "ppe-cantor",
+   "title": "Nico Cantor, CBS Sports talent bio",
+   "publisher": "Paramount Press Express",
+   "url": "https://www.paramountpressexpress.com/cbs-sports/talent/?view=nico-cantor",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "rg-cantor",
+   "title": "Nico Cantor opens up on hosting The Golazo Show",
+   "publisher": "RG",
+   "url": "https://rg.org/news/soccer/nico-cantor-opens-up-the-golazo-show",
+   "kind": "press"
+  },
+  {
+   "id": "cbs-cantor-booth",
+   "title": "Andres Cantor gets bucket-list broadcast with first father-son booth",
+   "publisher": "CBS Sports",
+   "url": "https://www.cbssports.com/soccer/news/legendary-andres-cantor-gets-bucket-list-broadcast-with-first-father-son-booth-in-major-u-s-sports",
+   "published": "2025-03",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "icdb-ucltoday-jan26",
+   "title": "CBS UEFA Champions League Today commentators, 28/01/2026",
+   "publisher": "ICDb",
+   "url": "https://icdb.tv/match/294687-CBS-UEFA-Champions-League-Today",
+   "published": "2026-01-28",
+   "kind": "listing"
+  },
+  {
+   "id": "cbs-golazo-network",
+   "title": "CBS Sports Golazo Network: how to watch",
+   "publisher": "CBS Sports",
+   "url": "https://www.cbssports.com/promotions/cbs-sports-golazo-network-how-to-watch-live-stream-a-24-hour-streaming-soccer-channel-online/",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "goal-cbs-panel",
+   "title": "Thierry Henry rubbishes suggestion CBS show is an act",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en/lists/nobody-acting-arsenal-legend-thierry-henry-rubbishes-suggestion-cbs-sports-champions-league-show-kate-scott-micah-richards-jamie-carragher/blt09b29ed0397e1115",
+   "kind": "press"
+  },
+  {
+   "id": "sb-richards-fear",
+   "title": "Micah Richards' 'biggest fear' for the CBS show",
+   "publisher": "SPORTbible",
+   "url": "https://www.sportbible.com/football/football-news/micah-richards-jamie-carragher-thierry-henry-cbs-sports-928665-20240507",
+   "published": "2024-05-07",
+   "kind": "press"
+  },
+  {
+   "id": "uefa-ucl-regs-2627",
+   "title": "Regulations of the UEFA Champions League 2026/27 (reader)",
+   "publisher": "UEFA",
+   "url": "https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27-Online",
+   "published": "2026-07-29",
+   "kind": "regulation"
+  },
+  {
+   "id": "uefa-art79",
+   "title": "Article 79 Media activities on the day before the match (UCL 2026/27)",
+   "publisher": "UEFA",
+   "url": "https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Article-79-Media-activities-on-the-day-before-the-match-Online",
+   "kind": "regulation"
+  },
+  {
+   "id": "uefa-art80",
+   "title": "Article 80 Matchday media activities (UCL 2026/27)",
+   "publisher": "UEFA",
+   "url": "https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Article-80-Matchday-media-activities-Online",
+   "kind": "regulation"
+  },
+  {
+   "id": "uefa-art85",
+   "title": "Article 85 Media facilities (UCL 2026/27)",
+   "publisher": "UEFA",
+   "url": "https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Article-85-Media-facilities-Online",
+   "kind": "regulation"
+  },
+  {
+   "id": "uefa-regs-0910",
+   "title": "Regulations of the UEFA Champions League 2009/10",
+   "publisher": "UEFA",
+   "url": "https://www.uefa.com/MultimediaFiles/Download/Regulations/competitions/UCL/84/52/77/845277_DOWNLOAD.pdf",
+   "kind": "regulation"
+  },
+  {
+   "id": "wmlive-matchsheet",
+   "title": "UCL match sheet: 23 players, 15 officials, 75 minutes",
+   "publisher": "WMLive",
+   "url": "https://wmlive.net/post/klive-uefa-champions-league-match-sheet-23-players-15-officials-75-minutes/",
+   "kind": "press",
+   "single": true
+  },
+  {
+   "id": "uefa-tog",
+   "title": "All you need to know about the UEFA technical observers",
+   "publisher": "UEFA",
+   "url": "https://www.uefa.com/uefachampionsleague/news/029d-1ebc5919370a-12e5f6ca70df-1000--all-you-need-to-know-about-the-uefa-technical-observers-for-the-202526-champions-league-season/",
+   "kind": "official-competition"
+  },
+  {
+   "id": "uefa-potm-2627",
+   "title": "Every 2026/27 UEFA Champions League Player of the Match",
+   "publisher": "UEFA",
+   "url": "https://www.uefa.com/uefachampionsleague/news/02a9-218b8766a6ce-03f12a507d5c-1000--every-2026-27-uefa-champions-league-player-of-the-match/",
+   "kind": "official-competition"
+  },
+  {
+   "id": "uefa-where-to-watch",
+   "title": "UEFA club competitions: where to watch",
+   "publisher": "UEFA",
+   "url": "https://www.uefa.com/news/0253-0d82037aaedd-f371c464f919-1000--where-to-watch-the-games/",
+   "kind": "official-competition"
+  },
+  {
+   "id": "gbn-pl-access",
+   "title": "Clubs able to block dressing room cameras; Premier League media access details",
+   "publisher": "GB News",
+   "url": "https://www.gbnews.com/sport/football/football-clubs-block-dressing-room-camera-premier-league",
+   "kind": "press"
+  },
+  {
+   "id": "gbn-pl-halftime",
+   "title": "Premier League introduces half-time interviews",
+   "publisher": "GB News",
+   "url": "https://www.gbnews.com/sport/football/premier-league-half-time-interviews-2672454149",
+   "kind": "press"
+  },
+  {
+   "id": "laliga-guide-2017",
+   "title": "LaLiga practical guide for players (interview regulation)",
+   "publisher": "LaLiga",
+   "url": "https://assets.laliga.com/assets/201608/22154639guia-practica-jugadores-2017.pdf",
+   "published": "2017",
+   "kind": "regulation"
+  },
+  {
+   "id": "yahoo-ucl-tv-2627",
+   "title": "How to watch Champions League 2026/27",
+   "publisher": "Yahoo Sports",
+   "url": "https://sports.yahoo.com/articles/watch-champions-league-2026-27-070000074.html",
+   "kind": "press"
+  },
+  {
+   "id": "wiki-uk-rights",
+   "title": "Sports broadcasting contracts in the United Kingdom",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Sports_broadcasting_contracts_in_the_United_Kingdom",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "101gg-motd-2627",
+   "title": "BBC confirms Match of the Day line-up for 2026-27",
+   "publisher": "101 Great Goals",
+   "url": "https://www.101greatgoals.com/football/premier-league/bbc-confirms-match-of-the-day-line-up/",
+   "published": "2026-08",
+   "kind": "press"
+  },
+  {
+   "id": "lad-motd-2627",
+   "title": "BBC confirms Match of the Day pundit changes",
+   "publisher": "LADbible",
+   "url": "https://www.ladbible.com/entertainment/tv/match-of-the-day-pundits-bbc-new-confirmed-tv-958671-20260819",
+   "published": "2026-08-19",
+   "kind": "press"
+  },
+  {
+   "id": "goal-ff-cancelled",
+   "title": "BBC cancels Football Focus after 52 years",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en-gb/lists/bbc-cancels-football-focus-after-52-years-as-decision-made-on-alex-scott-s-future/bltfc6d18c8d1469d2a",
+   "published": "2026-04-23",
+   "kind": "press"
+  },
+  {
+   "id": "gbn-ff-final",
+   "title": "Alex Scott determined to end Football Focus on a high",
+   "publisher": "GB News",
+   "url": "https://www.gbnews.com/sport/football/alex-scott-football-focus-determined-axing",
+   "published": "2026-04",
+   "kind": "press"
+  },
+  {
+   "id": "sky-mnf-2627",
+   "title": "Carragher and Neville pick the 2026/27 title winner on Monday Night Football",
+   "publisher": "Sky Sports",
+   "url": "https://www.skysports.com/football/news/11661/13576703/premier-league-season-predictions-jamie-carragher-and-gary-neville-pick-the-title-winner-and-players-to-watch-in-2026-27",
+   "published": "2026-08",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "sb-mnf-opener",
+   "title": "Carragher on the first MNF of 2026/27 with Neville and host Dave Jones",
+   "publisher": "SPORTbible",
+   "url": "https://www.sportbible.com/football/football-news/jamie-carragher-liverpool-sky-sports-mnf-gary-neville-162108-20260824",
+   "published": "2026-08-24",
+   "kind": "press"
+  },
+  {
+   "id": "wiki-mnf",
+   "title": "Monday Night Football (British TV programme)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Monday_Night_Football_(British_TV_programme)",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "sky-solhekol-chief",
+   "title": "Kaveh Solhekol appointed as new Chief Reporter at Sky Sports News",
+   "publisher": "Sky Sports",
+   "url": "https://www.skysports.com/more-sports/news/12538468/kaveh-solhekol-appointed-as-new-chief-reporter-at-sky-sports-news",
+   "published": "2022-02-11",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "sky-wilcox-dec26",
+   "title": "Jason Wilcox leaves Man Utd: key questions answered",
+   "publisher": "Sky Sports",
+   "url": "https://www.skysports.com/football/news/13618720/jason-wilcox-leaves-man-utd-director-of-football-sacked-but-what-now-for-mauricio-pochettino-key-questions-answered",
+   "published": "2026-12-01",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "888-tnt-2627",
+   "title": "TNT Sports presenters and pundits 2026/27",
+   "publisher": "888sport blog",
+   "url": "https://www.888sport.com/blog/football/tnt-sports-presenters-pundits",
+   "kind": "press"
+  },
+  {
+   "id": "fft-tnt",
+   "title": "TNT Sports presenters, pundits and commentators",
+   "publisher": "FourFourTwo",
+   "url": "https://www.fourfourtwo.com/features/tnt-sports-presenters-pundits-commentators",
+   "kind": "press"
+  },
+  {
+   "id": "yahoo-tnt-week",
+   "title": "Who are the commentators and pundits on TNT Sports this week?",
+   "publisher": "Yahoo Sports",
+   "url": "https://sports.yahoo.com/articles/commentators-pundits-tnt-sports-week-154214571.html",
+   "kind": "press",
+   "single": true
+  },
+  {
+   "id": "advtv-tnt-2627",
+   "title": "Over 700 football matches on TNT Sports in 2026/27",
+   "publisher": "Advanced Television",
+   "url": "https://www.advanced-television.com/2026/08/13/over-700-football-matches-on-tnt-sports-in-2026-27-season/",
+   "published": "2026-08-13",
+   "kind": "trade-press"
+  },
+  {
+   "id": "amazon-uk-ucl",
+   "title": "UEFA Champions League on Prime Video in the UK",
+   "publisher": "About Amazon UK",
+   "url": "https://www.aboutamazon.co.uk/news/entertainment/how-to-watch-the-champions-league-on-prime-video",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "amazon-global-ucl",
+   "title": "How to watch UEFA Champions League on Prime Video, 2026-27 schedule",
+   "publisher": "About Amazon",
+   "url": "https://www.aboutamazon.com/news/entertainment/champions-league-prime-video-how-to-watch-schedule",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "svg-espn-wc26",
+   "title": "ESPN announces English- and Spanish-language World Cup 2026 coverage",
+   "publisher": "Sports Video Group",
+   "url": "https://www.sportsvideo.org/2026/06/11/espn-announces-extensive-english-and-spanish-language-world-cup-2026-coverage/",
+   "published": "2026-06-11",
+   "kind": "trade-press"
+  },
+  {
+   "id": "espn-press-wc26",
+   "title": "ESPN to provide expansive news and information coverage of World Cup 2026",
+   "publisher": "ESPN Press Room",
+   "url": "https://espnpressroom.com/press-release/espn-to-provide-expansive-news-and-information-coverage-of-world-cup-2026/",
+   "published": "2026-06",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "espn-press-jan26",
+   "title": "ESPN European soccer spotlight (January 2026)",
+   "publisher": "ESPN Press Room",
+   "url": "https://espnpressroom.com/us/press-releases/2026/01/espn-european-soccer-spotlight-supercopa-de-espana-fa-cup-third-round-bundesliga-return-and-laliga-action/",
+   "published": "2026-01",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "yahoo-athletic-wc",
+   "title": "Laura Williamson on The Athletic's 2026 World Cup coverage",
+   "publisher": "Yahoo Sports / Awful Announcing",
+   "url": "https://sports.yahoo.com/articles/laura-williamson-athletic-comprehensive-2026-120056351.html",
+   "published": "2026",
+   "kind": "press"
+  },
+  {
+   "id": "athletic-fc-podcast",
+   "title": "The Athletic FC Podcast",
+   "publisher": "Apple Podcasts",
+   "url": "https://podcasts.apple.com/il/podcast/the-athletic-fc-podcast/id1488521447",
+   "kind": "listing"
+  },
+  {
+   "id": "ft-wilcox-ornstein",
+   "title": "Jason Wilcox leaves role as Man Utd director of football (Ornstein, Whitwell)",
+   "publisher": "FootballTransfers",
+   "url": "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/12/jason-wilcox-leaves-role-as-man-utd-director-of-football-david-ornstein",
+   "published": "2026-12",
+   "kind": "aggregator"
+  },
+  {
+   "id": "eotk-pearce-sept26",
+   "title": "James Pearce approves of expected Liverpool sporting director hire",
+   "publisher": "Empire of the Kop",
+   "url": "https://www.empireofthekop.com/2026/09/23/james-pearce-approves-of-expected-liverpool-sporting-director-hire/",
+   "published": "2026-09-23",
+   "kind": "aggregator"
+  },
+  {
+   "id": "fichajes-cortegana",
+   "title": "3 options for Real Madrid's defense (citing Mario Cortegana, The Athletic)",
+   "publisher": "Fichajes.net",
+   "url": "https://www.fichajes.net/en/news/3-options-for-real-madrids-defense-20260617.html",
+   "published": "2026-06-17",
+   "kind": "aggregator"
+  },
+  {
+   "id": "elgol-cortegana",
+   "title": "Real Madrid: Vinicius, Mbappe and defending (citing Mario Cortegana)",
+   "publisher": "El Gol Digital",
+   "url": "https://www.elgoldigital.com/futbol/real-madrid-cf/real-madrid-vinicius-mbappe-rivalidad-defensa-valdebebas/",
+   "kind": "aggregator"
+  },
+  {
+   "id": "digg-ballus",
+   "title": "Pol Ballus profile (FC Barcelona writer at The Athletic)",
+   "publisher": "Digg",
+   "url": "https://digg.com/u/polballus",
+   "kind": "aggregator",
+   "single": true
+  },
+  {
+   "id": "telegram-stone",
+   "title": "Repost of BBC Sport piece by Simon Stone",
+   "publisher": "r/reddevils Telegram mirror",
+   "url": "https://t.me/s/r_reddevils/42115",
+   "kind": "aggregator"
+  },
+  {
+   "id": "wiki-mcnulty",
+   "title": "Phil McNulty",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Phil_McNulty",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "jn-mcnulty",
+   "title": "Phil McNulty bylines (2026)",
+   "publisher": "journalist.net",
+   "url": "https://journalist.net/phil.mcnulty",
+   "kind": "listing"
+  },
+  {
+   "id": "jn-mokbel",
+   "title": "Sami Mokbel bylines (BBC Sport, 2026)",
+   "publisher": "journalist.net",
+   "url": "https://journalist.net/sami.mokbel",
+   "kind": "listing"
+  },
+  {
+   "id": "jn-steinberg",
+   "title": "Jacob Steinberg bylines (Guardian, 2026)",
+   "publisher": "journalist.net",
+   "url": "https://journalist.net/jacob.steinberg",
+   "kind": "listing"
+  },
+  {
+   "id": "jn-lowe",
+   "title": "Sid Lowe bylines (Guardian, 2026)",
+   "publisher": "journalist.net",
+   "url": "https://journalist.net/sid.lowe",
+   "kind": "listing"
+  },
+  {
+   "id": "fe-lowe",
+   "title": "How Sid Lowe became the voice of Spanish football in English",
+   "publisher": "Football España",
+   "url": "https://www.football-espana.net/2025/12/19/sid-lowe-interview",
+   "published": "2025-12-19",
+   "kind": "interview"
+  },
+  {
+   "id": "hachette-wilson",
+   "title": "Jonathan Wilson (author page)",
+   "publisher": "Hachette",
+   "url": "https://www.hachette.com.au/jonathan-wilson",
+   "kind": "publisher"
+  },
+  {
+   "id": "muck-wilson",
+   "title": "Jonathan Wilson articles",
+   "publisher": "Muck Rack",
+   "url": "https://muckrack.com/jonawils/articles",
+   "kind": "listing"
+  },
+  {
+   "id": "hola-pedrerol",
+   "title": "Josep Pedrerol signs for Mediaset: El Chiringuito changes home after 13 years",
+   "publisher": "Hola",
+   "url": "https://www.hola.com/actualidad/20260721914019/josep-pedrerol-ficha-mediaset-el-chiringuito-cambia-casa-trece-anos-en-atresmedia/",
+   "published": "2026-07-21",
+   "kind": "press"
+  },
+  {
+   "id": "eldiario-chiringuito",
+   "title": "Mediaset presents El Chiringuito: channels, schedule and debut",
+   "publisher": "elDiario.es (Vertele)",
+   "url": "https://www.eldiario.es/vertele/noticias/mediaset-presenta-el-chiringuito-josep-pedrerol-confirma-cadenas-emision-fija-estreno-anuncia-3-fichajes_1_13417926.html",
+   "published": "2026-08",
+   "kind": "press"
+  },
+  {
+   "id": "wiki-larguero",
+   "title": "El Larguero",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/El_Larguero",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "que-egm-2026",
+   "title": "La SER and El Larguero after the first 2026 EGM wave",
+   "publisher": "Que!",
+   "url": "https://www.que.es/2026/04/16/ser-francino-futbol-cope-egm/",
+   "published": "2026-04-16",
+   "kind": "press"
+  },
+  {
+   "id": "eg-madrid-press",
+   "title": "El Madrid y los periodistas, una guerra interminable",
+   "publisher": "El Generacional",
+   "url": "https://elgeneracionalpost.com/deportes/2026/0924/285104/el-madrid-y-los-periodistas-una-guerra-interminable.html",
+   "published": "2026-09-24",
+   "kind": "press"
+  },
+  {
+   "id": "local-spanish-press",
+   "title": "A foreigner's guide to understanding the Spanish press",
+   "publisher": "The Local Spain",
+   "url": "https://www.thelocal.es/20220126/a-foreigners-guide-to-understanding-the-spanish-press-in-five-minutes",
+   "kind": "press"
+  },
+  {
+   "id": "wiki-marca",
+   "title": "Marca (newspaper)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Marca_(newspaper)",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "dailybriefing-falk",
+   "title": "Christian Falk's Daily Briefing",
+   "publisher": "The Daily Briefing",
+   "url": "https://thedailybriefing.io/p/christian-falk-bayern-liverpool-chelsea-premier-league-bundesliga",
+   "kind": "newsletter"
+  },
+  {
+   "id": "moyens-falk",
+   "title": "Christian Falk (BILD head of football) report",
+   "publisher": "moyens.net",
+   "url": "https://de.moyens.net/fussball/deal-koennte-zustande-kommen-manchester-citys-sehr/",
+   "kind": "aggregator"
+  },
+  {
+   "id": "skyit-calciomercato",
+   "title": "Calciomercato, news e trattative (Calciomercato - L'Originale)",
+   "publisher": "Sky Sport Italia",
+   "url": "https://sport.sky.it/calciomercato/2026/07/04/calciomercato-news-trattative-oggi-4-luglio",
+   "published": "2026-07-04",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "lndf-tanzi",
+   "title": "Avant France-Italie, posez vos questions à Loïc Tanzi (L'Équipe)",
+   "publisher": "Les Nouvelles du Foot",
+   "url": "https://lesnouvellesdufoot.fr/avant-france-italie-posez-vos-questions-a-loic-tanzi/",
+   "published": "2026-10-02",
+   "kind": "aggregator"
+  },
+  {
+   "id": "wiki-romano",
+   "title": "Fabrizio Romano",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Fabrizio_Romano",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "sporza-romano",
+   "title": "Storm rond bedenkelijke post: is transferkoning Fabrizio Romano een gevaarlijke weg ingeslagen?",
+   "publisher": "Sporza",
+   "url": "https://sporza.be/nl/2026/03/04/storm-rond-bedenkelijke-post-en-duistere-verhalen-is-transferkoning-fabrizio-romano-een-gevaarlijke-weg-ingeslagen~1772636080900/",
+   "published": "2026-03-04",
+   "kind": "press"
+  },
+  {
+   "id": "bluewin-kicker",
+   "title": "kicker ranking: Kobel again best Bundesliga goalkeeper",
+   "publisher": "blue News",
+   "url": "https://www.bluewin.ch/en/sport/football/gregor-kobel-best-bundesliga-goalie-again-joel-schmied-also-impresses-3038053.html",
+   "kind": "press"
+  },
+  {
+   "id": "sosfanta-gazzetta",
+   "title": "Le pagelle Gazzetta (Italy ratings)",
+   "publisher": "SOS Fanta",
+   "url": "https://www.sosfanta.com/news/italia-le-pagelle-gazzetta-dimarco-prende-piu-di-retegui-pellegrini-horror-male-bastoni/amp/",
+   "kind": "aggregator"
+  },
+  {
+   "id": "wiki-dr-nt",
+   "title": "Dominican Republic national football team",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Dominican_Republic_national_football_team",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "end-mariano-return",
+   "title": "Mariano regresa a la seleccion de RD luego de mas de una decada",
+   "publisher": "El Nuevo Diario",
+   "url": "https://elnuevodiario.com.do/mariano-regresa-a-la-seleccion-de-rd-luego-de-mas-de-una-decada/",
+   "published": "2025-03",
+   "kind": "press"
+  },
+  {
+   "id": "acento-pr-win",
+   "title": "Dominicanos ganan a Puerto Rico con goles de Mariano Diaz y Junior Firpo",
+   "publisher": "Acento",
+   "url": "https://acento.com.do/deportes/dominicanos-ganan-a-puerto-rico-con-goles-de-mariano-diaz-y-junior-firpo-9474929.html",
+   "published": "2025-03",
+   "kind": "press"
+  },
+  {
+   "id": "eldia-mariano-out",
+   "title": "Mariano Diaz declina convocatoria de la seleccion dominicana",
+   "publisher": "El Día",
+   "url": "https://eldia.com.do/mariano-diaz-decice-salirse-convocatoria-seleccion-rd/",
+   "published": "2025-06",
+   "kind": "press"
+  },
+  {
+   "id": "vavel-dr-cnl",
+   "title": "Dominican Republic results, CONCACAF Nations League 2026-27",
+   "publisher": "VAVEL",
+   "url": "https://www.vavel.com/en-us/data/dominican-republic/results/",
+   "published": "2026-10",
+   "kind": "listing"
+  },
+  {
+   "id": "listin-wc-coverage",
+   "title": "Pio Deportes y CDN anuncian cobertura oficial de la Copa Mundial para RD",
+   "publisher": "Listín Diario",
+   "url": "https://listindiario.com/el-deporte/futbol/20260610/pio-deportes-cdn-anuncian-cobertura-oficial-copa-mundial-fifa-rd_909324.html",
+   "published": "2026-06-10",
+   "kind": "press"
+  },
+  {
+   "id": "cdn-wc-coverage",
+   "title": "Pio Deportes, CDN y CDN Deportes traen el Mundial para RD",
+   "publisher": "CDN Deportes",
+   "url": "https://cdndeportes.com.do/mundial-2026-cdn-pio-deportes-transmision-rd/",
+   "published": "2026-06",
+   "kind": "press"
+  },
+  {
+   "id": "romero-jara-2024",
+   "title": "The more we post, the better? A comparative analysis of fan engagement on social media profiles of football leagues (Romero-Jara, Solanellas, Lopez-Carril, Kolyperas, Anagnostopoulos), International Journal of Sports Marketing and Sponsorship 25(3):578-599, doi:10.1108/IJSMS-12-2023-0252",
+   "publisher": "Emerald",
+   "url": "https://www.emerald.com/ijsms/article/25/3/578/1219856/The-more-we-post-the-better-A-comparative-analysis",
+   "published": "2024",
+   "kind": "academic"
+  },
+  {
+   "id": "romero-jara-2024-oa",
+   "title": "Open-access copy of Romero-Jara et al. (2024)",
+   "publisher": "University of Stirling",
+   "url": "https://dspace.stir.ac.uk/retrieve/8eebd569-4015-4207-8883-db5127c2c864/10-1108_IJSMS-12-2023-0252.pdf",
+   "published": "2024",
+   "kind": "academic"
+  },
+  {
+   "id": "sportico-yamal",
+   "title": "Lamine Yamal poised to be brand sensation after World Cup win",
+   "publisher": "Sportico",
+   "url": "https://www.sportico.com/leagues/soccer/2026/lamine-yamal-spain-world-cup-win-global-brand-1234939458/",
+   "published": "2026-07",
+   "kind": "press"
+  },
+  {
+   "id": "modash-yamal",
+   "title": "lamineyamal Instagram stats",
+   "publisher": "Modash",
+   "url": "https://www.modash.io/find-influencers/instagram/lamineyamal",
+   "published": "2026-10-31",
+   "kind": "analytics"
+  },
+  {
+   "id": "hype-yamal",
+   "title": "@lamineyamal Instagram stats",
+   "publisher": "HypeAuditor",
+   "url": "https://hypeauditor.com/instagram/lamineyamal/",
+   "published": "2026-09",
+   "kind": "analytics"
+  },
+  {
+   "id": "bolavip-wc-ig",
+   "title": "Which World Cup 2026 star has the most Instagram followers?",
+   "publisher": "Bolavip",
+   "url": "https://bolavip.com/en/world-cup/fifa-world-cup-stars-most-instagram-followers-ranking",
+   "published": "2026-06-08",
+   "kind": "press"
+  },
+  {
+   "id": "fbm-2025-players",
+   "title": "Players with the strongest social media follower growth in 2025",
+   "publisher": "Football Benchmark (X post)",
+   "url": "https://x.com/Football_BM/status/2008825946393223403",
+   "published": "2026-01",
+   "kind": "analytics"
+  },
+  {
+   "id": "es-bellingham-2023",
+   "title": "Jude Bellingham scores 1.37m follower boost after move to Real Madrid",
+   "publisher": "Express & Star",
+   "url": "https://www.expressandstar.com/news/dudley/stourbridge/stourbridges-jude-bellingham-scores-137m-follower-boost-after-move-to-real-madrid-5859209",
+   "published": "2023-06",
+   "kind": "press"
+  },
+  {
+   "id": "pulse-bellingham-2023",
+   "title": "Bellingham becomes most followed English footballer on Instagram",
+   "publisher": "Pulse Sports",
+   "url": "https://www.pulsesports.ng/football/story/bellingham-trumps-rashford-to-become-most-followed-english-footballer-on-instagram-2023090718050953570",
+   "published": "2023-09-07",
+   "kind": "press"
+  },
+  {
+   "id": "br-haaland-wc",
+   "title": "Erling Haaland gained 22 million Instagram followers during Norway's World Cup run",
+   "publisher": "Bleacher Report",
+   "url": "https://bleacherreport.com/articles/25454004-erling-haaland-gained-22-million-instagram-followers-during-norways-epic-world-cup-run",
+   "published": "2026-07",
+   "kind": "press"
+  },
+  {
+   "id": "aj-wc-social",
+   "title": "Five football players who rose to social media stardom at the World Cup",
+   "publisher": "Al Jazeera",
+   "url": "https://www.aljazeera.com/sports/2026/7/18/five-football-players-who-rose-to-social-media-stardom-at-the-world-cup",
+   "published": "2026-07-18",
+   "kind": "press"
+  },
+  {
+   "id": "ig-haaland-reels",
+   "title": "How Erling Haaland became the fastest-growing footballer on Instagram using Reels",
+   "publisher": "Instagram (creators blog)",
+   "url": "https://creators.instagram.com/blog/from-the-pitch-to-the-world-erling-haaland",
+   "kind": "platform"
+  },
+  {
+   "id": "iwf-tiktok-clubs",
+   "title": "TikTok dominates club social media growth",
+   "publisher": "Inside World Football",
+   "url": "https://www.insideworldfootball.com/2026/12/02/tiktok-dominates-club-social-media-growth-as-apps-face-content-competition/",
+   "published": "2026-12-02",
+   "kind": "press"
+  },
+  {
+   "id": "iwf-clubs-social",
+   "title": "Barca and Real Madrid lead world's social media, Haaland rows into contention",
+   "publisher": "Inside World Football",
+   "url": "https://www.insideworldfootball.com/2026/11/27/barca-and-real-madrid-lead-worlds-social-media-erling-haaland-rows-into-contention/",
+   "published": "2026-11-27",
+   "kind": "press"
+  },
+  {
+   "id": "fbm-roundup",
+   "title": "Football Benchmark social media roundup",
+   "publisher": "Football Benchmark",
+   "url": "https://footballbenchmark.com/w/football_benchmark_social_media_roundup",
+   "kind": "analytics"
+  },
+  {
+   "id": "wiki-ig-most",
+   "title": "List of most-followed Instagram accounts (updated 14 Nov 2026)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_most-followed_Instagram_accounts",
+   "published": "2026-11-14",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "sc-x-clubs",
+   "title": "Most popular football Twitter accounts for 2024/25",
+   "publisher": "Sportscasting",
+   "url": "https://www.sportscasting.com/uk/news/most-popular-football-twitter-accounts-2024-25/",
+   "kind": "press"
+  },
+  {
+   "id": "owlstat-er",
+   "title": "Instagram engagement rate by follower count: 2026 benchmarks (22,646 accounts)",
+   "publisher": "Owlstat",
+   "url": "https://owlstat.io/instagram-engagement-benchmarks/",
+   "published": "2026-10",
+   "kind": "analytics"
+  },
+  {
+   "id": "playersells-er",
+   "title": "Instagram engagement rate benchmarks, measured not surveyed (athletes vs publishers)",
+   "publisher": "PlayerSells",
+   "url": "https://playersells.com/learn/instagram-engagement-rate-benchmarks-measured-not-surveyed",
+   "kind": "analytics",
+   "single": true
+  },
+  {
+   "id": "ekonomista-fees",
+   "title": "The Economics of Football: transfer fees and social media (hedonic study)",
+   "publisher": "Ekonomista",
+   "url": "https://ekonomista.pte.pl/pdf-219919-139671?filename=The-Economics-of-Football.pdf",
+   "kind": "academic"
+  },
+  {
+   "id": "soulie-fake",
+   "title": "Online popularity, fake followers and soccer players' value (Soulie et al.)",
+   "publisher": "ResearchGate",
+   "url": "https://www.researchgate.net/profile/Nicolas-Soulie/publication/360105751_Online_Popularity_Manipulation_on_Social_Media_Short-term_Benefits_and_Long-term_Costs/links/627a3a812f9ccf58eb3d4289/Online-Popularity-Manipulation-on-Social-Media-Short-term-Benefits-and-Long-term-Costs.pdf",
+   "kind": "academic"
+  },
+  {
+   "id": "cuni-bundesliga",
+   "title": "Social media popularity and Bundesliga player values (thesis)",
+   "publisher": "Charles University",
+   "url": "https://dspace.cuni.cz/bitstream/handle/20.500.11956/126521/130303682.pdf",
+   "kind": "academic"
+  },
+  {
+   "id": "rsoccer-mt-wiki",
+   "title": "r/soccer wiki: match threads (mirror)",
+   "publisher": "Reddit (mirror)",
+   "url": "https://r.datuan.dev/r/soccer/wiki/matchthreads",
+   "kind": "community"
+  },
+  {
+   "id": "rsoccer-meta-2024",
+   "title": "r/soccer meta thread, summer 2024",
+   "publisher": "Reddit (mirror)",
+   "url": "https://pol1.lr.ggtyler.dev/r/soccer/comments/1ee379q/rsoccer_meta_thread_summer_2024/",
+   "published": "2024-07-28",
+   "kind": "community"
+  },
+  {
+   "id": "barcauniversal-reliability",
+   "title": "Transfer rumours/news reliability guide (fan-made)",
+   "publisher": "Barca Universal",
+   "url": "https://barcauniversal.com/reliability-guide/",
+   "kind": "community"
+  },
+  {
+   "id": "ea-fc26-career",
+   "title": "Pitch Notes: FC 26 Career deep dive",
+   "publisher": "EA Sports",
+   "url": "https://www.ea.com/en/games/ea-sports-fc/fc-26/news/pitch-notes-fc26-career-mode-deep-dive",
+   "published": "2025",
+   "kind": "official-game"
+  },
+  {
+   "id": "brit-henry",
+   "title": "Thierry Henry",
+   "publisher": "Britannica",
+   "url": "https://www.britannica.com/biography/Thierry-Henry",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "simplewiki-henry",
+   "title": "Thierry Henry",
+   "publisher": "Simple English Wikipedia",
+   "url": "https://simple.wikipedia.org/wiki/Thierry_Henry",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "pl-hof-henry",
+   "title": "Premier League Hall of Fame: Thierry Henry",
+   "publisher": "Premier League",
+   "url": "https://www.premierleague.com/hall-of-fame/inductees/thierry-henry",
+   "kind": "official-competition"
+  },
+  {
+   "id": "lfc-carragher",
+   "title": "Jamie Carragher in numbers",
+   "publisher": "Liverpool FC",
+   "url": "https://www.liverpoolfc.com/news/first-team/122754-jamie-carragher-in-numbers",
+   "kind": "official-club"
+  },
+  {
+   "id": "wiki-carragher",
+   "title": "Jamie Carragher",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Jamie_Carragher",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "mcfc-richards",
+   "title": "Man City legends: Micah Richards",
+   "publisher": "Manchester City",
+   "url": "https://www.mancity.com/mancitylegends/richards-micah",
+   "kind": "official-club"
+  },
+  {
+   "id": "sky-richards-debut",
+   "title": "What happened to Micah Richards, 10 years on from his England debut",
+   "publisher": "Sky Sports",
+   "url": "https://www.skysports.com/football/news/11065/10658367/what-happened-to-micah-richards-10-years-on-from-defenders-england-debut",
+   "published": "2016-11-15",
+   "kind": "official-broadcaster"
+  },
+  {
+   "id": "wiki-schmeichel",
+   "title": "Peter Schmeichel",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Peter_Schmeichel",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "lex-schmeichel",
+   "title": "Peter Schmeichel",
+   "publisher": "Lex.dk",
+   "url": "https://lex.dk/Peter_Schmeichel",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "uefa-schmeichel",
+   "title": "All hail Peter Schmeichel (EURO '92)",
+   "publisher": "UEFA",
+   "url": "https://www.uefa.com/uefaeuro/history/news/025d-0f6f811b9339-3bdefd2fd076-1000--all-hail-peter-schmeichel/",
+   "kind": "official-competition"
+  },
+  {
+   "id": "wiki-ucl-hattricks",
+   "title": "List of UEFA Champions League hat-tricks",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_UEFA_Champions_League_hat-tricks",
+   "kind": "encyclopedia"
+  },
+  {
+   "id": "uefa-hattricks",
+   "title": "Champions League hat-tricks: the full lowdown",
+   "publisher": "UEFA",
+   "url": "https://www.uefa.com/uefachampionsleague/news/0257-0e99f0d0d91b-eb0f4ba7a8f7-1000--champions-league-hat-tricks-the-full-lowdown/",
+   "kind": "official-competition"
+  },
+  {
+   "id": "sk-young-hattricks",
+   "title": "Ranking the 5 youngest players to score a Champions League hat-trick",
+   "publisher": "Sportskeeda",
+   "url": "https://www.sportskeeda.com/football/ranking-5-youngest-players-score-champions-league-hat-trick-haaland-rooney",
+   "kind": "press"
+  },
+  {
+   "id": "bn-motd-trio",
+   "title": "BBC confirms Cates, Chapman and Logan as MOTD presenters (Match of the Day, Match of the Day 2 and MOTD: Champions League)",
+   "publisher": "Broadcast",
+   "url": "https://www.broadcastnow.co.uk/broadcasting/bbc-confirms-cates-chapman-and-logan-as-motd-presenters/5200805.article",
+   "published": "2025-01",
+   "kind": "trade-press"
+  },
+  {
+   "id": "pl-uk-rights-2029",
+   "title": "Premier League completes sales process for UK live rights and free-to-air highlights (four-year deals to 2028/29: Sky Sports, TNT Sports, BBC highlights)",
+   "publisher": "Premier League",
+   "url": "https://www.premierleague.com/en/news/3807882",
+   "kind": "official-competition"
+  },
+  {
+   "id": "pl-deals-2528",
+   "title": "Premier League broadcast deals for 2025-2028",
+   "publisher": "Premier League",
+   "url": "https://www.premierleague.com/en/news/3703577/premier-league-broadcast-deals-for-2025-2028",
+   "kind": "official-competition"
+  },
+  {
+   "id": "fs-pl-tv-2627",
+   "title": "Where to watch the Premier League in 2026-27: TV broadcasters and highlights (Sky at least 215 live matches; TNT 52 incl. Saturday 12:30 and two midweek rounds)",
+   "publisher": "Flashscore",
+   "url": "https://www.flashscore.co.uk/news/football-premier-league-where-to-watch-the-premier-league-in-2026-27-tv-broadcasters-and-highlights/Aslkj9O6/",
+   "published": "2026",
+   "kind": "press"
+  },
+  {
+   "id": "que-laliga-tv-2627",
+   "title": "Confirmado donde ver LaLiga y la Champions en la temporada 2026/2027: Movistar Plus+ y DAZN mantienen los derechos",
+   "publisher": "Que!",
+   "url": "https://www.que.es/2026/07/21/donde-ver-laliga-2026-2027-movistar-dazn/",
+   "published": "2026-07-21",
+   "kind": "press"
+  },
+  {
+   "id": "roams-laliga-2627",
+   "title": "Movistar Plus+, DAZN, Orange TV, Teledeporte: canales de LaLiga 2026-27",
+   "publisher": "Roams",
+   "url": "https://roams.es/actualidad/telefonia/movistar-plus-dazn-orange-tv-teledeporte-canales-laliga-2026-27/",
+   "published": "2026",
+   "kind": "press"
+  },
+  {
+   "id": "pl-2627-starts",
+   "title": "The 2026/27 Premier League season officially starts",
+   "publisher": "Premier League",
+   "url": "https://www.premierleague.com/en/news/4673099/the-202627-premier-league-season-officially-starts",
+   "kind": "official-competition"
+  },
+  {
+   "id": "nbcs-pl-2627",
+   "title": "Who is in the 2026-27 Premier League: teams, tables, storylines",
+   "publisher": "NBC Sports",
+   "url": "https://www.nbcsports.com/soccer/news/who-is-in-the-2026-27-premier-league-teams-tables-storylines",
+   "kind": "press"
+  },
+  {
+   "id": "fs-es-laliga-2627",
+   "title": "LaLiga EA Sports 2026-27: formato, participantes y equipos en Europa",
+   "publisher": "Flashscore",
+   "url": "https://www.flashscore.es/noticias/futbol-laliga-ea-sports-formato-participantes-equipos-europa/ObZst1qC/",
+   "kind": "press"
+  },
+  {
+   "id": "laliga-ascensos-2627",
+   "title": "LaLiga da la bienvenida a los siete clubes ascendidos para la temporada 2026-27",
+   "publisher": "LaLiga",
+   "url": "https://www.laliga.com/es-AR/noticias/laliga-da-la-bienvenida-a-los-siete-clubes-ascendidos-para-la-temporada-2026-27",
+   "kind": "official-competition"
+  },
+  {
+   "id": "fcb-malaga-2627",
+   "title": "Malaga confirm final 26/27 LaLiga lineup",
+   "publisher": "FC Barcelona",
+   "url": "https://www.fcbarcelona.com/en/news/4523126/malaga-confirm-final-2627-laliga-lineup",
+   "kind": "official-club"
+  },
+  {
+   "id": "fs-de-bl-2627",
+   "title": "Bundesliga 2026/27: alle Teams, Spiele, Termine, TV-Übertragungen",
+   "publisher": "Flashscore",
+   "url": "https://www.flashscore.de/news/fu-ball-bundesliga-bundesliga-2026-27-alle-teams-spiele-termine-tv-ubertragungen/tCoAgss0/",
+   "kind": "press"
+  },
+  {
+   "id": "bl-promoted-2627",
+   "title": "How will Schalke, Elversberg and Paderborn fare after promotion?",
+   "publisher": "Bundesliga",
+   "url": "https://www.bundesliga.com/en/bundesliga/news/how-will-schalke-elversberg-paderborn-fare-promotion-38278",
+   "kind": "official-competition"
+  },
+  {
+   "id": "bl-paderborn-2627",
+   "title": "Welcome back, Paderborn: promotion play-off win over Wolfsburg",
+   "publisher": "Bundesliga",
+   "url": "https://www.bundesliga.com/en/bundesliga/news/welcome-back-paderborn-promotion-play-off-win-37266",
+   "kind": "official-competition"
+  },
+  {
+   "id": "tmw-seriea-2627",
+   "title": "Monza promosso, questo il quadro delle 20 squadre che comporranno la Serie A 2026/27",
+   "publisher": "TuttoMercatoWeb",
+   "url": "https://www.tuttomercatoweb.com/serie-a/monza-promosso-questo-il-quadro-delle-20-squadre-che-comporranno-la-serie-a-2026-27-2239451",
+   "kind": "press"
+  },
+  {
+   "id": "yb-monza-2627",
+   "title": "Monza win promotion and complete Serie A line-up for 2026-27",
+   "publisher": "Yardbarker",
+   "url": "https://www.yardbarker.com/soccer/articles/monza_win_promotion_and_complete_serie_a_line_up_for_2026_27/s1_17344_43899281",
+   "kind": "press"
+  },
+  {
+   "id": "fs-fr-l1-2627",
+   "title": "Ligue 1 2026-27 : toutes les équipes, matchs, dates et diffusions TV",
+   "publisher": "Flashscore",
+   "url": "https://www.flashscore.fr/actualites/football-ligue-1-ligue-1-2026-27-toutes-les-equipes-matchs-dates-et-diffusions-tv/4xcuoKbK/",
+   "kind": "press"
+  },
+  {
+   "id": "l1-promoted-2627",
+   "title": "Promoted pair Troyes and Le Mans prepare for the Ligue 1 challenge",
+   "publisher": "Ligue 1",
+   "url": "https://ligue1.com/en/articles/l1_article_5560-promoted-pair-troyes-and-le-mans-prepare-for-the-ligue-1-challenge",
+   "kind": "official-competition"
+  },
+  {
+   "id": "ap-nice-stays",
+   "title": "Nice stays in Ligue 1 after beating Saint-Etienne in playoff",
+   "publisher": "Fox Sports (AP)",
+   "url": "https://www.foxsports.com/articles/soccer/nice-stays-in-ligue-1-after-beating-saintetienne-in-playoff",
+   "kind": "press"
+  },
+  {
+   "id": "goal-raya-micah",
+   "title": "David Raya picks Micah Richards as his favourite CBS pundit (\"Micah is always quite funny\"), leaving Thierry Henry with his head in his hands",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en/lists/micah-richards-funny-david-raya-thierry-henry-live-cbs-sports-interview-arsenal/blt76aabe63a2effd30",
+   "published": "2024-09-20",
+   "kind": "press"
+  },
+  {
+   "id": "sb-raya-favourite",
+   "title": "David Raya didn't hesitate when CBS Sports panel asked him to pick his favourite pundit",
+   "publisher": "SPORTbible",
+   "url": "https://www.sportbible.com/football/football-news/arsenal/champions-league-david-raya-micah-richards-thierry-henry-272557-20240920",
+   "published": "2024-09-20",
+   "kind": "press"
+  },
+  {
+   "id": "sk-tchouameni-kate",
+   "title": "Real Madrid superstar chooses Kate Abdo as his favourite pundit ahead of Thierry Henry and Jamie Carragher (after the 2-2 draw with Bayern Munich)",
+   "publisher": "Sportskeeda",
+   "url": "https://www.sportskeeda.com/football/news-real-madrid-superstar-chooses-kate-abdo-favourite-pundit-ahead-thierry-henry-jamie-carragher-draw-bayern-munich",
+   "published": "2024-05-01",
+   "kind": "press"
+  },
+  {
+   "id": "sb-enrique-micah",
+   "title": "Luis Enrique names Micah Richards as his favourite member of the CBS panel after PSG beat AC Milan",
+   "publisher": "SPORTbible",
+   "url": "https://www.sportbible.com/football/football-news/micah-richards-psg-luis-enrique-cbs-henry-carragher-381079-20231026",
+   "published": "2023-10-26",
+   "kind": "press"
+  },
+  {
+   "id": "fft-slot-kate",
+   "title": "Liverpool boss Arne Slot picks his favourite pundit in brilliant CBS interview",
+   "publisher": "FourFourTwo",
+   "url": "https://www.fourfourtwo.com/news/liverpool-boss-arne-slot-picks-his-favourite-pundit-in-brilliant-cbs-interview",
+   "kind": "press"
+  },
+  {
+   "id": "yahoo-slot-kate",
+   "title": "Arne Slot silences Jamie Carragher and Micah Richards with 'honest' pick after Liverpool win",
+   "publisher": "Yahoo Sports UK",
+   "url": "https://uk.sports.yahoo.com/news/arne-slot-silences-jamie-carragher-121815545.html",
+   "kind": "press"
+  },
+  {
+   "id": "sb-micah-walkoff",
+   "title": "Micah Richards leaves the CBS studio in mock silence after a joke from Denzel Dumfries, leaving the panel in stitches",
+   "publisher": "SPORTbible",
+   "url": "https://www.sportbible.com/football/football-news/champions-league/denzel-dumfries-micah-richards-inter-milan-cbs-sports-775782-20250501",
+   "published": "2025-05-01",
+   "kind": "press"
+  },
+  {
+   "id": "goal-micah-laugh-leao",
+   "title": "WATCH: Micah Richards cries with laughter as Rafael Leão is baffled by Jamie Carragher's Scouse accent",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en-ae/news/watch-micah-richards-cries-laughter-rafael-leao-baffled-jamie-carragher-scouse-accent-milan-champions-league/bltaaebc975007713f6",
+   "kind": "press"
+  },
+  {
+   "id": "goal-micah-pronunciation",
+   "title": "Micah Richards' bizarre pronunciation of a football legend's name sends Thierry Henry and Kate Scott into hysterics",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en/lists/video-micah-richards-bizarre-pronunciation-football-legend-name-sends-thierry-henry-kate-scott-hysterics-ex-man-city-star-fears-cancelled-cbs-sports/blt7525745eb7381bb1",
+   "kind": "press"
+  },
+  {
+   "id": "goal-cbs-chemistry",
+   "title": "CBS 'Avengers' assemble: Kate Scott, Micah Richards, Thierry Henry and Jamie Carragher and the on-screen chemistry behind the show",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en/lists/cbs-avengers-assemble-micah-richards-kate-scott-style-dig-sky-sports-reunite-champions-league-dream-team-premier-league-coverage/blt8c9f2da63a074dea",
+   "kind": "press"
+  },
+  {
+   "id": "aa-kate-final-intro",
+   "title": "Kate Scott's introduction of Micah Richards before the Champions League final",
+   "publisher": "Awful Announcing",
+   "url": "https://awfulannouncing.com/cbs/kate-scott-micah-richards-champions-league-final-intro.html",
+   "kind": "press"
+  },
+  {
+   "id": "goal-carra-haircut",
+   "title": "Jamie Carragher tears apart Micah Richards over a fresh haircut ('I have not been to Turkey')",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en-qa/lists/jamie-carragher-tears-apart-micah-richards-over-fresh-haircut-ex-man-city-star-claims-i-have-not-been-to-turkey/blt994ed87933a1cd1e",
+   "kind": "press"
+  },
+  {
+   "id": "sb-micah-hosts-2026",
+   "title": "Micah Richards briefly steps in for Kate Scott as host and the CBS studio erupts",
+   "publisher": "SPORTbible",
+   "url": "https://sportbible.com/football/football-news/champions-league/micah-richards-cbs-sports-kate-scott-thierry-henry-362802-20260414",
+   "published": "2026-04-14",
+   "kind": "press"
+  }
+ ]
+}
