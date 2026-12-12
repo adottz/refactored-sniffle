@@ -637,3 +637,88 @@ export function liveRecord(turns, wrap, at, end = null, iv = null) {
 
 // The tone in words, for the screen.
 export const toneWord = (t) => TONES[t]?.label || '';
+
+// ---------- replies on social media ----------
+// The player answers a post or a comment in their own words. Claude reads how the reply comes
+// across (tone, heat, topic) and how a paper could print it, and writes how ordinary fans answer
+// it. Its fan lines go through cleanFanLine (engine/threads.js) before they are kept; anything that
+// breaks the rules is dropped and a line from the app's own bank is used instead.
+const ACCOUNT_KIND_TEXT = {
+  fan: 'a fictional fan account', rival: 'a fictional rival fans\' account', nationfans: 'a fictional account following the player\'s country',
+  supporters: 'a fictional supporters\' group', meme: 'a fictional meme account', itk: 'a fictional transfer-rumour account',
+  creator: 'a fictional football creator', edits: 'a fictional edits account', aggregator: 'a fictional football news account', stats: 'a fictional stats account',
+};
+const whoPosted = (p) => {
+  const a = p.account || {};
+  if (a.official) return `${a.name}'s official account (a simulated post)`;
+  if (a.kind === 'community') return `a thread on ${a.name} (simulated; usernames are invented)`;
+  return `${a.name || 'an account'}, ${ACCOUNT_KIND_TEXT[a.kind] || 'a fictional account'}`;
+};
+const PLATFORM_TEXT = { x: 'X', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', reddit: 'Reddit' };
+export const REPLY_TONE_LIST = ['kind', 'calm', 'banter', 'confident', 'defensive', 'rude', 'abusive'];
+
+// ctx: { b (the game or news the post belongs to), p (the post), comment ({ user, text } or null),
+// text (the reply), answers (whether the one replied to can answer back), fallout (lines still
+// being talked about) }.
+export function replyPrompt(state, ctx) {
+  const { b, p, comment, text } = ctx;
+  const pl = state.player;
+  const surname = mediaName(state);
+  const club = b?.playerClub || b?.club || state.club;
+  const lines = [
+    'This is a football career game (EA Sports FC 26). The player is the user\'s own created footballer, and everyone else in these replies is a fictional fan with an invented username.',
+    `Player: ${pl.name} (called ${surname}), ${pronounText(pl.pronoun)}, plays for ${club?.name || 'their club'}.`,
+  ];
+  const m = b?.match;
+  if (m) {
+    const v = b.vars || {};
+    lines.push(`The game: ${v.fixture || `${club?.short} v ${m.opponent}`}, ${m.date}. ${v.resultPhrase ? `The player's side ${v.resultPhrase}.` : ''}${v.perfLine ? ` The player: ${v.perfLine}.` : ''}`.trim());
+  } else if (b?.event) {
+    const e = EVENT_FACT[b.event.type]?.(b.event);
+    if (e) lines.push(`The news: ${e}`);
+  }
+  lines.push(`Platform: ${PLATFORM_TEXT[p.platform] || 'X'}.`);
+  lines.push(`The post, by ${whoPosted(p)}: "${said(p.title || p.text || '').slice(0, 280)}"`);
+  if (comment) lines.push(`The comment the player answered, by ${comment.user} (an ordinary fan): "${said(comment.text).slice(0, 240)}"`);
+  const talk = (ctx.fallout || []).slice(0, 2);
+  if (talk.length) lines.push(`Still being talked about: ${talk.join(' ')}`);
+  lines.push(`The player's reply: "${said(text).slice(0, 300)}"`);
+  const who = comment ? comment.user : ctx.answers ? p.account?.name : null;
+  lines.push(
+    '',
+    'Return only JSON:',
+    '{"tone": "calm", "heat": 0, "topic": "other", "funny": false, "apology": false, "quote": "...", "back": "...", "fans": ["...", "..."]}',
+    `- tone: exactly one of ${REPLY_TONE_LIST.join(', ')}. kind: warm or grateful; calm: plain; banter: a joke or a cheeky dig; confident: backs themself; defensive: argues with the fan; rude: insults or belittles; abusive: abuse, threats or slurs.`,
+    '- heat: how much noise the reply would make. 0: nothing unusual. 1: lively (banter, a bold claim, a cheeky joke). 2: controversial (arguing with fans, criticising the coach, teammates, the club, the referee or the fans, hinting at a move). 3: explosive (insults, abuse, threats, or accusing anyone of cheating or corruption).',
+    `- topic: what the reply is about, one of ${TOPICS.join(', ')}.`,
+    '- funny: true if most people would laugh. apology: true if the player says sorry.',
+    '- quote: the reply as a newspaper would print it (star out swear words). Use "" if it insults or accuses a real, named person, or is abusive or offensive.',
+    who ? `- back: one reply from ${who}, answering the player the way an ordinary fan would: delighted, embarrassed, cheeky or doubling down.` : '- back: "" (this account does not answer).',
+    '- fans: two to four short replies from other ordinary fans reacting to what the player said, split the way a real reply section splits.',
+    `Rules for back and fans: ordinary fans writing on ${PLATFORM_TEXT[p.platform] || 'X'}. Mention nobody by name except ${surname}: never name or quote other real people (players, coaches, referees, journalists, pundits or presenters). No rumours, no sources, no transfer claims, no exclusives, no private conversations, no accusations. Do not repeat the player's words if they insult or accuse anyone. No @handles, links or hashtags. No slurs or threats. Under 120 characters each. A few emoji are fine.`,
+  );
+  return lines.join('\n');
+}
+
+// What is kept from Claude's reading. Fields it got wrong fall back to `quick` (the device's own
+// reading, engine/threads.js readReply); fan lines that break the rules are dropped.
+// The printed quote is Claude's only when it is no longer than what was typed (give or take the
+// stars), and never when the device found an accusation or a threat in it.
+export function replyResult(out, quick, clean, text = '') {
+  const o = out && typeof out === 'object' ? out : {};
+  const tone = REPLY_TONE_LIST.includes(o.tone) ? o.tone : quick.tone;
+  const heat = Number.isInteger(o.heat) && o.heat >= 0 && o.heat <= 3 ? o.heat : quick.heat;
+  const topic = TOPICS.includes(o.topic) ? o.topic : quick.topic;
+  let quote = quick.quote;
+  if (typeof o.quote === 'string') {
+    const q = said(o.quote).slice(0, 280);
+    quote = !q ? '' : q.length <= said(text).length + 20 ? q : quick.quote;
+  }
+  if (quick.unsafe) quote = '';
+  const res = { tone, heat, topic, funny: o.funny === true, apology: o.apology === true, quote };
+  const back = typeof o.back === 'string' ? clean(o.back) : '';
+  if (back) res.back = back;
+  const fans = (Array.isArray(o.fans) ? o.fans : []).map((x) => clean(x)).filter(Boolean).slice(0, 4);
+  if (fans.length) res.fans = fans;
+  return res;
+}

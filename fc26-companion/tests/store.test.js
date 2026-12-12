@@ -28,7 +28,7 @@ async function until(fn, ms = 4000) {
 }
 const settled = async (page) => { await until(() => page.sure()); return page.sure(); };
 const same = (a, b) => assert.equal(canon(strip(a)), canon(strip(b)));
-const strip = (s) => ({ ...s, sample: undefined, posts: s.posts || [], choices: s.choices || {} });
+const strip = (s) => ({ ...s, sample: undefined, posts: s.posts || [], replies: s.replies || [], choices: s.choices || {} });
 const ids = (s) => s.matches.map((m) => m.id).sort();
 const shift = (date, days) => new Date(Date.parse(`${date}T12:00:00Z`) + days * 864e5).toISOString().slice(0, 10);
 const addMatch = (s, id, date) => { s.matches.push({ ...structuredClone(s.matches[0]), id, date }); return s; };
@@ -37,6 +37,7 @@ const closeAll = (...pages) => pages.forEach((p) => { p.store.close(); p.ctl.dea
 
 test('the career becomes small documents, one collection per season, and comes back the same', () => {
   const s = sample();
+  s.replies = [{ id: 'r-1', ref: 'm06', post: 'm06:s:fan-ft-0', to: null, toUser: 'Fans', toText: 'What a night.', text: 'Thank you!', at: '2026-10-21T23:10:00Z', platform: 'x', tone: 'kind', heat: 0, topic: 'fans', funny: false, apology: false, quote: 'Thank you!', by: 'quick' }];
   const docs = toDocs(s);
   const cid = cidOf(s);
   assert.equal(cid, '20261021');
@@ -48,6 +49,7 @@ test('the career becomes small documents, one collection per season, and comes b
   const where = (id) => paths.find((p) => p.endsWith(`/items/m~${id}`)).split('/')[0];
   for (const k of Object.keys(s.choices)) assert.ok(paths.includes(`${where(k.split(':')[0])}/items/c~${k}`), k);
   for (const p of s.posts) assert.ok(paths.includes(`${where(p.ref)}/items/p~${p.id}`), p.id);
+  assert.ok(paths.includes(`${where('m06')}/items/r~r-1`), 'a reply goes with its game');
   same(fromDocs(docs), s);
   // Equal documents compare equal whatever order their fields come back in.
   assert.equal(canon({ b: 1, a: { d: [1, { y: 1, x: 2 }], c: 2 } }), canon({ a: { c: 2, d: [1, { x: 2, y: 1 }] }, b: 1 }));
@@ -145,9 +147,10 @@ test('a change writes only what it touches; moving or deleting a game moves or d
     ['set', 'career'], ['set', `s~${cid}~2028-29`], ['set', `s~${cid}~2028-29/items/m~m99`],
   ]);
 
-  // m06 has a post and answers; moved a season on, they all move with it.
+  // m06 has a post, a reply and answers; moved a season on, they all move with it.
   const m06 = s.matches.find((m) => m.id === 'm06');
   assert.ok(s.posts.some((p) => p.ref === 'm06'));
+  s.replies = [{ id: 'r-6', ref: 'm06', post: 'm06:s:fan-ft-0', to: null, text: 'Thank you!', tone: 'kind', heat: 0 }];
   const keys = Object.keys(s.choices).filter((k) => k.startsWith('m06:'));
   assert.ok(keys.length);
   m06.date = '2027-08-15';
@@ -155,11 +158,13 @@ test('a change writes only what it touches; moving or deleting a game moves or d
   const after = server.paths('u_owner');
   assert.ok(after.includes(`s~${cid}~2027-28/items/m~m06`));
   assert.ok(!after.includes(`s~${cid}~2026-27/items/m~m06`));
+  assert.ok(after.includes(`s~${cid}~2027-28/items/r~r-6`) && !after.includes(`s~${cid}~2026-27/items/r~r-6`), 'the reply moves with its game');
   for (const k of keys) assert.ok(after.includes(`s~${cid}~2027-28/items/c~${k}`) && !after.includes(`s~${cid}~2026-27/items/c~${k}`), k);
 
-  // Deleting a game the way the app does: the game, its posts and its answers.
+  // Deleting a game the way the app does: the game, its posts, replies and answers.
   s.matches = s.matches.filter((m) => m.id !== 'm06');
   s.posts = s.posts.filter((p) => p.ref !== 'm06');
+  s.replies = (s.replies || []).filter((r) => r.ref !== 'm06');
   for (const k of keys) delete s.choices[k];
   await a.store.save(s);
   assert.ok(!server.paths('u_owner').some((p) => p.includes('m06')));

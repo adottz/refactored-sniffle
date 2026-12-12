@@ -7,6 +7,7 @@ import { newCareer, normalizeMatch, normalizeEvent, migrate, validateState, make
 import { applyAnswer, saveLive, removeLive } from '../engine/interviews.js';
 import { statInputProblems, statProblems } from '../engine/stats.js';
 import { POST_TYPES } from '../engine/social.js';
+import { normalizeReply, threadOf, answersBack } from '../engine/threads.js';
 import { REG } from '../engine/registry.js';
 import { createStore } from './store.js';
 import { createAi } from './ai.js';
@@ -312,7 +313,7 @@ import { statsView, statsFigures } from './views/stats.js';
   }
 
   // ---------- forms ----------
-  const FORMS = { 'f-match': 'match', 'f-event': 'event', 'f-upcoming': 'upcoming', 'f-player': 'player', 'f-post': 'post' };
+  const FORMS = { 'f-match': 'match', 'f-event': 'event', 'f-upcoming': 'upcoming', 'f-player': 'player', 'f-post': 'post', 'f-reply': 'reply' };
   function setPath(obj, path, value) {
     const parts = path.split('.');
     let o = obj;
@@ -533,6 +534,7 @@ import { statsView, statsFigures } from './views/stats.js';
       if (!commit(() => resetDrafts())) return;
       go(fresh ? 'log' : 'home', { logMode: 'match' });
     },
+    'f-reply': () => { sendReply(); },
     'f-post': () => {
       const d = app.drafts.post;
       const ref = d.ref || app.world.bundles[app.world.bundles.length - 1]?.id;
@@ -549,6 +551,62 @@ import { statsView, statsFigures } from './views/stats.js';
       scrollToEl(`post-post:${post.id}`);
     },
   };
+
+  // ---------- replies on social media ----------
+  // The post (and the comment) the reply box is open on, as the screen shows them.
+  function replyTarget() {
+    const t = app.ui.replyTo;
+    const b = t && app.world.bundles.find((x) => x.id === t.bundle);
+    const p = b && b.social.find((x) => x.id === t.post);
+    if (!p) return null;
+    let c = null;
+    if (t.to) {
+      const mine = (app.state.replies || []).filter((r) => r.ref === b.id && r.post === p.id);
+      const walk = (list) => { for (const x of list || []) { if (x.id === t.to) return x; const y = walk(x.replies); if (y) return y; } return null; };
+      c = walk(threadOf(app.state, b, p, mine).comments);
+      if (!c) return null;
+    }
+    return { b, p, c };
+  }
+  const REPLY_TOAST = [
+    (r) => (r.tone === 'kind' ? 'Replied. Fans love it.' : 'Replied.'),
+    () => 'Replied. People are enjoying that one.',
+    () => 'Replied. That one is getting attention: see Matchday for the reaction.',
+    () => 'Replied. That has blown up: the club and the papers have seen it. See Matchday for the fallout.',
+  ];
+  async function sendReply() {
+    const target = replyTarget();
+    const text = String(app.drafts.reply?.text || '').replace(/\s+/g, ' ').trim().slice(0, 280);
+    if (!target) { app.ui.replyTo = null; render(); return; }
+    if (!text) { app.ui.replyError = 'Type your reply first.'; render(); return; }
+    if (app.ai.reply.busy) return;
+    const { b, p, c } = target;
+    app.ui.replyError = '';
+    const rec = {
+      id: newId('r'), ref: b.id, post: p.id, to: c ? c.id : null,
+      toUser: c ? c.user : p.account?.name || '', toText: String(c ? c.text : p.title || p.text || '').slice(0, 240),
+      text, at: new Date().toISOString(), platform: p.platform,
+    };
+    const read = await app.ai.readReply({ b, p, comment: c ? { user: c.user, text: c.text } : null, text, answers: c ? true : answersBack(p.account), fallout: b.talkBefore || [] });
+    if (!read) { render(); return; } // stopped: the reply stays in the box
+    const r = normalizeReply({ ...rec, ...read });
+    app.state.replies = [...(app.state.replies || []), r];
+    const note = app.ai.reply.error ? ` (${app.ai.reply.error})` : '';
+    app.ai.reply.error = '';
+    if (!commit(() => { app.drafts.reply = {}; app.ui.replyTo = null; })) return;
+    toast(REPLY_TOAST[r.heat](r) + note);
+    scrollToEl(`cm-${r.id}`);
+  }
+  function deleteReply(id, sure) {
+    const r = (app.state.replies || []).find((x) => x.id === id);
+    if (!r) return;
+    if (!sure) { app.ui.confirmReplyDel = id; render(); return; }
+    app.ui.confirmReplyDel = '';
+    // A heated reply leaves its mark: hidden, but the screenshots and the fallout stay.
+    if (r.heat >= 2) app.state.replies = app.state.replies.map((x) => (x.id === id ? { ...x, deleted: true } : x));
+    else app.state.replies = app.state.replies.filter((x) => x.id !== id);
+    if (commit()) toast(r.heat >= 2 ? 'Deleted. People had already taken screenshots.' : 'Reply deleted.');
+  }
 
   // ---------- backup ----------
   const backupJson = () => JSON.stringify({ ...app.state, sample: undefined, exportedAt: today(), app: 'fc26-companion' }, null, 1);
@@ -630,6 +688,18 @@ import { statsView, statsFigures } from './views/stats.js';
       case 'show-bundle': ui.showBundle = t.dataset.bundle; render(); break;
       case 'feed-plat': ui.feedPlatform = t.dataset.plat; ui.feedLimit = 60; render(); break;
       case 'feed-more': ui.feedLimit = (ui.feedLimit || 60) + 60; render(); break;
+      case 'notes-more': ui.notesLimit = (ui.notesLimit || 6) + 10; render(); break;
+      case 'goto-post': {
+        // A notification: show its game's feed, open the thread, and go to the post or the reply.
+        ui.feedBundle = t.dataset.bundle;
+        ui.feedPlatform = 'all';
+        ui.feedLimit = 200;
+        if (t.dataset.post) ui.open.add(`th:${t.dataset.post}`);
+        render();
+        const to = t.dataset.to && document.getElementById(`cm-${t.dataset.to}`) ? `cm-${t.dataset.to}` : `post-${t.dataset.post}`;
+        scrollToEl(to);
+        break;
+      }
       case 'post-for': app.drafts.post = { ...app.drafts.post, ref: t.dataset.bundle }; go('feed', { feedBundle: t.dataset.bundle, composeOpen: true }); scrollToEl('compose'); break;
       case 'caption': app.drafts.post = { ...app.drafts.post, caption: t.dataset.text }; render(); break;
       case 'filter-papers': {
@@ -685,6 +755,7 @@ import { statsView, statsFigures } from './views/stats.js';
         if (t.dataset.kind === 'match') app.state.matches = app.state.matches.filter((x) => x.id !== id);
         else app.state.events = app.state.events.filter((x) => x.id !== id);
         app.state.posts = (app.state.posts || []).filter((p) => p.ref !== id);
+        app.state.replies = (app.state.replies || []).filter((r) => r.ref !== id);
         const choices = { ...app.state.choices };
         for (const k of Object.keys(choices)) if (k.startsWith(`${id}:`)) delete choices[k];
         app.state.choices = choices;
@@ -759,6 +830,22 @@ import { statsView, statsFigures } from './views/stats.js';
         break;
       }
       case 'live-remove-keep': ui.confirmLive = ''; render(); break;
+      // Replies on social media.
+      case 'reply-open': {
+        if (app.ai.reply.busy) break;
+        ui.replyTo = { bundle: t.dataset.bundle, post: t.dataset.post, to: t.dataset.to || '' };
+        app.drafts.reply = {};
+        ui.replyError = '';
+        ui.open.add(`th:${t.dataset.post}`);
+        app.focusNext = 'reply-text';
+        render();
+        break;
+      }
+      case 'reply-cancel': ui.replyTo = null; app.drafts.reply = {}; ui.replyError = ''; render(); break;
+      case 'reply-chip': app.drafts.reply = { ...app.drafts.reply, text: t.dataset.text }; app.focusNext = 'reply-text'; render(); break;
+      case 'reply-stop': app.ai.stopReply(); break;
+      case 'reply-del': deleteReply(t.dataset.id, !!t.dataset.sure); break;
+      case 'reply-keep': ui.confirmReplyDel = ''; render(); break;
       case 'stats-season': ui.statsSeason = t.dataset.season; render(); break;
       case 'restore-text': restoreFrom(document.getElementById('restore-text')?.value || ''); break;
       case 'confirm-reset': ui.confirmReset = !!t.dataset.on; render(); break;
@@ -831,6 +918,7 @@ import { statsView, statsFigures } from './views/stats.js';
     if (!(d instanceof HTMLDetailsElement)) return;
     if (d.dataset.id) { if (d.open) app.ui.open.add(d.dataset.id); else app.ui.open.delete(d.dataset.id); }
     if (d.id === 'compose') app.ui.composeOpen = d.open;
+    if (d.dataset.id === 'notes') app.ui.notesShut = !d.open;
   }, true);
 
   // ---------- start ----------

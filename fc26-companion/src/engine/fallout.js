@@ -65,9 +65,11 @@ export function incidentsOf(interviews, replies = []) {
     if (end?.how === 'walkout') out.push({ ...base, kind: 'walkout', heat: end.rated === 'fair' ? 2 : 1, rated: end.rated || 'fair', q: end.q || '', by: end.by || null, topics: [] });
     if (end?.how === 'officer') out.push({ ...base, kind: 'officer', heat: 1, line: end.line || '', topics: [] });
   }
+  // A reply is quoted only as it could be printed (r.quote, "" when it could not); a deleted
+  // one still counts, because people took screenshots.
   for (const r of replies || []) {
     if (!(r.heat >= 2)) continue;
-    out.push({ kind: 'reply', heat: Math.min(3, r.heat), topics: r.topic ? [r.topic] : [], quote: r.text, to: r.toText || '', reply: r.id, funny: false });
+    out.push({ kind: 'reply', heat: Math.min(3, r.heat), topics: r.topic ? [r.topic] : [], quote: r.quote || '', to: r.toText || '', toUser: r.toUser || '', reply: r.id, funny: !!r.funny, deleted: !!r.deleted });
   }
   return out;
 }
@@ -110,6 +112,8 @@ const TOPIC_WORDS = {
   opponent: '{opp}', rival: '{opp}', pundits: 'the pundits', media: 'the media', team: 'the team', self: '', game: '', silly: '', other: '',
 };
 const topicOf = (x) => x.topics.find((t) => TOPIC_WORDS[t]) || null;
+// What a reply was about, in words, when it was not simply a row with fans ("" then).
+const replyAbout = (x, topic, opp) => (topic && topic !== 'fans' && (opp || !TOPIC_WORDS[topic].includes('{opp}')) ? fill(TOPIC_WORDS[topic], { opp }) : '');
 
 // Where the player said it, as a post would put it.
 function whereSaid(x) {
@@ -133,7 +137,7 @@ const FANS = {
   3: ['{He} did NOT just say that.', '{surname} is in serious trouble after this.', 'The club will not let that slide.', 'Someone take {his} phone and {his} microphone.', 'This is going to be everywhere by the morning.', 'I have never seen a player say that in public.'],
   referee: ['{He} will get punished for that.', 'Every word true, but {he} will pay for it.'],
   fans: ['Talking about us like that? Out of order.', 'We sing {his} name every week and this is the thanks.'],
-  coach: ['The coach will not enjoy reading that.', 'That is a conversation for the training ground, not the cameras.'],
+  coach: ['The coach will not enjoy reading that.', 'That is a conversation for the training ground, not for the public.'],
   club: ['Biting the hand that feeds.', 'Bold to say that about the club paying your wages.'],
   teammates: ['Throwing teammates under the bus is never it.', 'Not the way to talk about your teammates.'],
   transfer: ['Agent is already on the phone.', 'So {he} wants out. Noted.'],
@@ -149,9 +153,13 @@ const WALK_FANS = {
   silly: ['Walked out over THAT question 😂', 'The most dramatic exit of the season 😂', 'Not {surname} storming off over a silly question 😭'],
 };
 const REPLY_FANS = {
-  2: ['Log off, {surname} 😭', 'Who is running {his} account?', 'Never argue with fans online. Never.', 'The screenshot is already everywhere.'],
+  2: ['Log off, {surname} 😭', 'Who is running {his} account?', 'The screenshot is already everywhere.', 'The media team will be thrilled 🙃'],
   3: ['{surname} has lost it in the replies.', 'Delete that before the club sees it.', 'The club will be on the phone to {him} tonight.', 'That reply is going to cost {him}.'],
+  // Only when it was a row with fans.
+  argue: ['Never argue with fans online. Never.', 'Arguing with fans now? Come on.'],
 };
+// A reply's fan lines: the heat's, the row's when it was one, and the topic's.
+const replyFans = (x, topic) => [...REPLY_FANS[x.heat >= 3 ? 3 : 2], ...(!topic || topic === 'fans' ? REPLY_FANS.argue : []), ...(topic && FANS[topic] ? FANS[topic] : [])];
 const RIVAL = ['Big words from {surname}. We will see.', 'Lot of talking from {surname} lately.', 'Imagine saying that and then playing us next.', 'Someone screenshot this for later.'];
 const HEADLINES = {
   walkFair: ['{SURNAME} STORMS OUT', 'NO COMMENT: {SURNAME} WALKS', 'MIC DROP: {SURNAME} QUITS INTERVIEW'],
@@ -206,7 +214,7 @@ export function falloutCoverage(ctx, incidents) {
   const taken = new Set();
   const topic = topicOf(main);
   const where = whereSaid(main);
-  const mood = (main.kind === 'walkout' ? WALK_FANS[main.rated] : main.kind === 'reply' ? REPLY_FANS[main.heat] : null);
+  const mood = (main.kind === 'walkout' ? WALK_FANS[main.rated] : main.kind === 'reply' ? replyFans(main, topic) : null);
   const k = top === 3 ? 4 : top === 2 ? 2.2 : 1.2;
 
   // 1. The aggregator relays it. A quote is repeated only as the wrap-up printed it.
@@ -218,7 +226,17 @@ export function falloutCoverage(ctx, incidents) {
       ? `${v.surname} has walked off the UCL Today set mid-interview.`
       : `${v.surname} walked out of ${v.his} interview ${where}${asker}.${quoteQ ? ` The question: "${short(main.q, 120)}"` : ''}`;
   } else if (main.kind === 'reply') {
-    relay = `${v.surname} is arguing with fans in the replies: "${short(main.quote)}"`;
+    // What it was about, unless it was a row with fans (then that is the story).
+    const about = replyAbout(main, topic, opp);
+    if (main.deleted) {
+      relay = main.quote
+        ? `${v.surname} has deleted this reply${about ? ` about ${about}` : ' to a fan'}, but not before the screenshots: "${short(main.quote)}"`
+        : `${v.surname} has deleted a reply${about ? ` about ${about}` : ' to a fan'} that was too strong to print. The screenshots are everywhere.`;
+    } else if (main.quote) {
+      relay = about ? `${v.surname} on ${about}, in the replies: "${short(main.quote)}"` : `${v.surname} is arguing with fans in the replies: "${short(main.quote)}"`;
+    } else {
+      relay = about ? `${v.surname} has caused a storm in the replies with comments about ${about} that are too strong to print.` : `${v.surname} is arguing with fans in the replies. The screenshots are everywhere.`;
+    }
   } else if (main.quote) {
     const on = topic && TOPIC_WORDS[topic] && (opp || !TOPIC_WORDS[topic].includes('{opp}')) ? ` on ${fill(TOPIC_WORDS[topic], { opp })}` : '';
     relay = `${top === 3 ? '🚨 ' : ''}${v.surname}${on} ${where}: "${short(main.quote, 200)}"`;
@@ -239,8 +257,10 @@ export function falloutCoverage(ctx, incidents) {
   ]).filter((t) => opp || !t.includes('{opp}'));
   const nFans = top === 3 ? 3 : top === 2 ? 2 : 1;
   const chosen = [];
+  // The first fan talks about what it was about, when there is a topic to talk about.
+  const lead = top >= 2 && topic && FANS[topic] ? FANS[topic].filter((t) => opp || !t.includes('{opp}')) : [];
   for (let i = 0; i < nFans && chosen.length < fanLines.length; i++) {
-    let t = pick(rng, fanLines);
+    let t = pick(rng, i === 0 && lead.length ? lead : fanLines);
     for (let j = 0; j < 6 && chosen.includes(t); j++) t = pick(rng, fanLines);
     if (chosen.includes(t)) continue;
     chosen.push(t);
@@ -258,7 +278,7 @@ export function falloutCoverage(ctx, incidents) {
   if (top >= 2 || main.funny || main.kind === 'walkout') {
     const memeText = main.kind === 'walkout'
       ? `${v.surname} leaving the interview like: [video]`
-      : main.quote ? `Nobody:\n\n${v.surname} ${where}: "${short(main.quote, 90)}"` : `${v.surname} ${where} tonight: [video]`;
+      : main.quote ? `Nobody:\n\n${v.surname} ${where}: "${short(main.quote, 90)}"` : main.kind === 'reply' ? `${v.surname} typing that reply like: [photo]` : `${v.surname} ${where} tonight: [video]`;
     out.posts.push(post({ id: id('meme'), platform: 'x', phase: 'after', at: 75, rel: 'ft', account: FA.stoppage, text: memeText, media: { kind: 'photo', caption: 'Meme image' }, metrics: metric(rng, FA.stoppage.followers, k * 1.2) }));
     out.posts.push(post({
       id: id('clip'), platform: 'tiktok', phase: 'next', at: 240, rel: 'ft', account: FA.stoppage,
@@ -298,7 +318,9 @@ export function falloutCoverage(ctx, incidents) {
 
   // 7. The tabloid back page (fictional paper).
   if (top >= 2 || (main.kind === 'walkout' && main.rated !== 'silly')) {
-    const key = main.kind === 'walkout' ? `walk${main.rated[0].toUpperCase()}${main.rated.slice(1)}` : main.kind === 'reply' ? 'reply' : topic && HEADLINES[topic] ? topic : 'other';
+    const key = main.kind === 'walkout' ? `walk${main.rated[0].toUpperCase()}${main.rated.slice(1)}`
+      : main.kind === 'reply' ? (replyAbout(main, topic, opp) && HEADLINES[topic] ? topic : 'reply')
+        : topic && HEADLINES[topic] ? topic : 'other';
     const headline = fill(pick(rng, HEADLINES[key] || HEADLINES.other), V);
     const res = m ? result(m) : null;
     const game = m ? `${res === 'W' ? 'the win over' : res === 'D' ? 'the draw with' : 'the defeat to'} ${opp}` : 'the latest news';
@@ -309,8 +331,10 @@ export function falloutCoverage(ctx, incidents) {
       else body.push(`${v.He} left without answering the question.`);
       body.push(main.rated === 'fair' ? 'It was hardly a difficult one.' : 'Clearly the truth hurts.');
     } else if (main.kind === 'reply') {
-      body.push(`${v.name} got into a row with fans online after ${game}.`);
-      body.push(`${v.His} reply: "${short(main.quote, 220)}"`);
+      const about = replyAbout(main, topic, opp);
+      body.push(about ? `${v.name} took to social media after ${game}, and ${v.he} had something to say about ${about}.` : `${v.name} got into a row with fans online after ${game}.`);
+      body.push(main.quote ? `${v.His} reply: "${short(main.quote, 220)}"` : `${v.His} reply cannot be printed here, but the screenshots have been shared thousands of times.`);
+      if (main.deleted) body.push(`${v.He} has since deleted it. Too late.`);
     } else {
       body.push(`${v.name} was in no mood to hold back ${where} after ${game}.`);
       if (main.quote) body.push(`"${short(main.quote, 260)}"`);
@@ -357,7 +381,7 @@ export function falloutCoverage(ctx, incidents) {
 export function incidentLine(x, opp = '') {
   if (x.kind === 'walkout') return x.ivKind === 'panel' ? 'You walked off the UCL Today set.' : `You walked out of the interview ${whereSaid(x)}${x.by === 'TABLOID' ? ' on The Late Whistle' : x.by === 'FUN' ? ' on the Big Game Pod' : ''}.`;
   if (x.kind === 'officer') return 'The club\'s press officer stepped in and ended the interview.';
-  if (x.kind === 'reply') return `Your reply to a fan: “${short(x.quote, 160)}”`;
+  if (x.kind === 'reply') return `Your reply${x.toUser ? ` to ${x.toUser}` : ' to a fan'}${x.quote ? `: “${short(x.quote, 160)}”` : ' (too strong for the papers to print)'}${x.deleted ? ', since deleted' : ''}.`;
   const tp = topicOf(x);
   const about = tp && TOPIC_WORDS[tp] && (opp || !TOPIC_WORDS[tp].includes('{opp}')) ? ` about ${fill(TOPIC_WORDS[tp], { opp })}` : '';
   return x.quote ? `What you said ${whereSaid(x)}${about}: “${short(x.quote, 160)}”` : `What you said ${whereSaid(x)}${about} (too strong to print).`;
@@ -366,9 +390,12 @@ export function incidentLine(x, opp = '') {
 // What reporters may bring up at a later game, in plain sentences (engine/ai.js interview facts).
 export function talkFacts(talk) {
   return talk.map((x) => {
-    const when = `after the game against ${x.opp} on ${x.date}`;
+    const when = x.opp ? `after the game against ${x.opp} on ${x.date}` : `on ${x.date}`;
     if (x.kind === 'walkout') return `${cap1(when)}, the player walked out of an interview${x.ivKind === 'panel' ? ' on the UCL Today desk' : ''}.`;
-    if (x.kind === 'reply') return `${cap1(when)}, the player argued with fans in the replies on social media.`;
+    if (x.kind === 'reply') {
+      const about = replyAbout(x, topicOf(x), x.opp);
+      return `${cap1(when)}, ${about ? `the player's reply on social media about ${about} caused a stir` : 'the player argued with fans in the replies on social media'}${x.quote ? `: "${short(x.quote, 160)}"` : '.'}`;
+    }
     const tp = topicOf(x);
     const about = tp && TOPIC_WORDS[tp] ? ` about ${fill(TOPIC_WORDS[tp], { opp: x.opp })}` : '';
     return `${cap1(when)}, the player's comments${about} caused a stir${x.quote ? `: "${short(x.quote, 160)}"` : '.'}`;

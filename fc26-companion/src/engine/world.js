@@ -15,6 +15,7 @@ import { matchInterviews, featureInterview, pressConference, TOPIC_KEYS, NIGHT_C
 import { ucltPre, ucltHalfTime, ucltPost, golazoCutIns, ukUclCoverage, motd, mnf, espnFc, chiringuito, eventBroadcasts, noteAired } from './broadcast.js';
 import { matchArticles, eventArticles } from './news.js';
 import { matchSocial, relayFrontPages, playerPostOutcome } from './social.js';
+import { replyEffects, replyPosts } from './threads.js';
 import { liveCommentary, buildTimeline } from './matchday.js';
 import { incidentsOf, falloutEffects, falloutCoverage, talkFacts, stillTalking } from './fallout.js';
 import { officialClubAccount, FICTIONAL, nationAccount, fanAccount } from './fictional.js';
@@ -135,20 +136,24 @@ export function buildWorld(rawState) {
         fsNext = applyEffects(fsNext, o.effects);
         return o;
       });
-      // Heated replies on this news: the same fallout as after a game.
-      const incidents = incidentsOf([], (state.replies || []).filter((r) => r.ref === e.id));
+      // The player's replies on this news: heated ones are fallout, as after a game; kind ones
+      // win a little goodwill.
+      const replies = (state.replies || []).filter((r) => r.ref === e.id);
+      const incidents = incidentsOf([], replies);
       fsNext = applyEffects(fsNext, falloutEffects(incidents, fsNext.followers));
+      fsNext = applyEffects(fsNext, replyEffects(replies));
       const fo = falloutCoverage({ state, m: null, v, club: currentClub, bundleId: e.id }, incidents);
       remember(incidents, e.date, '');
       eventsSoFar.push(e);
       const all = [...social, ...ownPosts, ...fo.posts];
+      all.push(...replyPosts({ state, b: { id: e.id, kind: 'event', date: e.date, vars: v, club: currentClub, fameAfter: snapshot(fsNext) }, social: all }, replies));
       articles.push(...fo.articles);
       for (const x of [...articles, ...episodes, ...all]) x.ts = stamp(e.date, 'event', x.at || 0);
       bundles.push({
-        kind: 'event', id: e.id, date: e.date, event: e, club: currentClub, fromClub, eco,
+        kind: 'event', id: e.id, date: e.date, event: e, club: currentClub, fromClub, eco, vars: v,
         fameBefore: snapshot(fs), fameAfter: snapshot(fsNext), delta: { ...res.delta, fame: +(fsNext.fame - fs.fame).toFixed(2) },
         articles, episodes, social: all, interviews: [], stories: [], timeline: null,
-        incidents, notices: fo.notices, trending: fo.trending,
+        incidents, notices: [...fo.notices, ...apologyNotice(e.id, replies, incidents)], trending: fo.trending,
       });
       fs = fsNext;
       continue;
@@ -222,6 +227,7 @@ export function buildWorld(rawState) {
     const replies = (state.replies || []).filter((r) => r.ref === m.id);
     const incidents = incidentsOf(interviews, replies);
     fsAfter = applyEffects(fsAfter, falloutEffects(incidents, fsAfter.followers));
+    fsAfter = applyEffects(fsAfter, replyEffects(replies));
 
     const after = { ...base, stage, fsAfter, fsBefore, interviews, resolvedNow, incidents };
     const on = (name) => ({ ...after, rng: R(name) });
@@ -260,9 +266,11 @@ export function buildWorld(rawState) {
     articles.push(...fo.articles);
     if (incidents.some((x) => x.heat >= 3) && !ci.isIntl) mediaBan = { date: m.date, opp: m.opponent };
     remember(incidents, m.date, m.opponent);
-    const notices = [...fo.notices];
+    const notices = [...fo.notices, ...apologyNotice(m.id, replies, incidents)];
     if (ban) notices.unshift({ id: `${m.id}:f:n-served`, kind: 'served', title: 'Kept away from the media', text: `After your comments at ${ban.opp}, the club kept you away from the written press${presser === null ? ' and the press room' : ''} for this game.`, labels: [SIM] });
     const allSocial = [...social, ...ownPosts, ...fo.posts];
+    // A fan the player answered posts a screenshot of the reply.
+    allSocial.push(...replyPosts({ state, b: { id: m.id, kind: 'match', date: m.date, match: m, vars: v, club, fameAfter: snapshot(fsAfter) }, social: allSocial }, replies));
     const commentary = m.played ? liveCommentary(base) : null;
     const timeline = buildTimeline(base, { episodes, interviews, articles, social: allSocial, commentary });
     const ko = kickoffMinutes(m);
@@ -320,6 +328,13 @@ function textPass(x, fix) {
   }
 }
 const theyPass = (x) => textPass(x, theyAgree);
+
+// Saying sorry in the replies: most people accept it (career simulation; nobody is quoted).
+function apologyNotice(bundleId, replies, incidents) {
+  if (!replies.some((r) => r.apology && !r.deleted)) return [];
+  const stir = incidents.some((x) => x.heat >= 2);
+  return [{ id: `${bundleId}:r:n-apology`, kind: 'apologised', title: 'You apologised', text: stir ? 'Most fans accepted the apology, and the story is starting to die down.' : 'Fans appreciated the apology.', labels: [SIM] }];
+}
 
 function eventVars(state, e, eco, played, fromClub) {
   const season = seasonOf(e.date);

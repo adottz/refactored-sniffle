@@ -463,7 +463,7 @@ function bigClubFor(rng, club) {
   return pool.length ? rng.pick(pool) : null;
 }
 
-function moodOf(m) {
+export function moodOf(m) {
   const res = result(m);
   const g = m.goals.length + m.assists.length;
   const r = m.rating ?? (g ? 7.5 : 6.5);

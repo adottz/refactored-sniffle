@@ -3,6 +3,7 @@
 import { REG, club as regClub, findClubByName, fold } from './registry.js';
 import { normalizeStats, normalizeTeam, normalizeExtra } from './stats.js';
 import { ageOn, slug, uid, clamp } from './util.js';
+import { normalizeReply } from './vocab.js';
 
 export const SCHEMA_VERSION = 1;
 
@@ -510,6 +511,8 @@ export function migrate(state) {
   s.events = (s.events || []).map(normalizeEvent);
   s.choices = s.choices || {};
   s.posts = s.posts || [];
+  // The player's replies on social media (engine/threads.js); a broken one is dropped.
+  s.replies = (Array.isArray(s.replies) ? s.replies : []).map(normalizeReply).filter(Boolean);
   s.settings = { officialPosts: true, ...(s.settings || {}) };
   s.club = makeClub(s.club);
   return s;

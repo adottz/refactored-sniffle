@@ -33,7 +33,7 @@ function itemBody(it, b, app) {
   }
   if (it.kind === 'social') {
     const p = b.social.find((x) => x.id === it.ref);
-    return p ? postCard(p, app) : '';
+    return p ? postCard(p, app, { b, fold: true }) : '';
   }
   return '';
 }
@@ -127,7 +127,7 @@ function eventView(b, app) {
   const all = [
     ...b.episodes.map((x) => ({ ts: x.ts, html: `<div class="card-lite"><b>${esc(x.programName)}</b> ${chips(x.labels)}<p>${esc(x.title)}</p><button class="btn sm" data-act="open-episode" data-id="${esc(x.id)}">Watch the transcript</button></div>` })),
     ...b.articles.map((x) => ({ ts: x.ts, html: articleCard(x, app) })),
-    ...b.social.map((x) => ({ ts: x.ts, html: postCard(x, app) })),
+    ...b.social.map((x) => ({ ts: x.ts, html: postCard(x, app, { b, fold: true }) })),
   ].sort((a, c) => a.ts - c.ts);
   return `<div class="board ev"><div class="board-meta">${esc(fmtDay(b.date))}</div><div class="board-row"><span class="tm">${esc(bundleTitle(b))}</span></div><div class="board-you">${esc(facts.join(' · '))}</div></div>
   <p class="delta">Fame ${signed(b.delta.fame, (n) => n.toFixed(1))} · now ${Math.round(b.fameAfter.fame)} (${esc(b.fameAfter.stage.name)})</p>

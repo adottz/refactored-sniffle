@@ -81,7 +81,9 @@ export function buildTimeline(ctx, parts) {
   for (const ep of parts.episodes) items.push({ id: `${ep.id}:t`, phase: ep.phase === 'event' ? 'after' : ep.phase, at: ep.at, rel: ep.rel, kind: 'broadcast', title: ep.title, ref: ep.id, labels: ep.labels });
   for (const iv of parts.interviews) items.push({ id: `${iv.id}:t`, phase: iv.phase, at: iv.at, rel: iv.rel, kind: 'interview', title: iv.title, ref: iv.id, status: iv.status, labels: iv.labels });
   for (const a of parts.articles) items.push({ id: `${a.id}:t`, phase: a.phase === 'event' ? 'next' : a.phase, at: a.at, rel: a.rel, kind: 'article', title: `${a.outletName}: ${a.headline}`, ref: a.id, labels: a.labels });
-  const keySocial = parts.social.filter((s) => ['club-xi', 'itk', 'ucl-potm', 'reddit-mt', 'reddit-pmt', 'tt-trend', 'meme-x', 'nation'].some((k) => s.id.endsWith(`:s:${k}`)) || s.viral || s.rumor);
+  // Key posts: the line-up, the big threads and memes, anything viral or a rumour, and a fan's
+  // screenshot of the player's reply.
+  const keySocial = parts.social.filter((s) => ['club-xi', 'itk', 'ucl-potm', 'reddit-mt', 'reddit-pmt', 'tt-trend', 'meme-x', 'nation'].some((k) => s.id.endsWith(`:s:${k}`)) || s.viral || s.rumor || s.id.includes(':r:'));
   for (const s of keySocial) items.push({ id: `${s.id}:t`, phase: s.phase, at: s.at, rel: s.rel, kind: 'social', title: socialTitle(s), ref: s.id, labels: s.labels });
   if (parts.commentary) {
     for (const l of parts.commentary.lines.filter((x) => x.kind === 'goal' || x.kind === 'card' || x.kind === 'assist')) {

@@ -7,10 +7,41 @@ import { listJoin } from '../../engine/util.js';
 import { homeAway } from '../../engine/phrases.js';
 import { result, compInfo } from '../../engine/career.js';
 import { ACCOUNT_PLAYER, FACT, SIM_LIVE_NOTE, SIM_PANEL_LIVE_NOTE } from '../../engine/labels.js';
+import { threadOf, canReplyTo, replySuggestions, REPLY_TONE_WORDS, REPLY_MAX } from '../../engine/threads.js';
 import { esc, compact, chips, accountChip, fmtDay, shortDate, PLATFORM_NAMES, sourceLinks, plural } from '../util.js';
 import { goalDiagram, mediaTile } from '../pictures.js';
 
 const capFirst = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+
+// A round picture for an account or a commenter: their initials on a colour drawn from the name
+// (invented accounts have no real picture to show).
+export function avatar(name, { you = false, sm = false } = {}) {
+  const n = String(name || '?').trim() || '?';
+  const words = n.split(/[\s_.\-]+/).filter(Boolean);
+  const ini = n.startsWith('r/') ? 'r/' : words.length > 1 ? `${[...words[0]][0]}${[...words[1]][0]}` : [...n.replace(/[^\p{L}\p{N}]/gu, '') || '?'][0];
+  let h = 2166136261;
+  for (const ch of n) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+  return `<span class="av${sm ? ' sm' : ''}${you ? ' you' : ''}" style="--h:${h % 360}" aria-hidden="true">${esc(ini === 'r/' ? ini : ini.toUpperCase())}</span>`;
+}
+const ICONS = {
+  replies: '<path d="M4 5h16v11H10l-6 4.5Z"/>',
+  comments: '<path d="M4 5h16v11H10l-6 4.5Z"/>',
+  reposts: '<path d="M4 9V7a2 2 0 0 1 2-2h12l-3-3M20 15v2a2 2 0 0 1-2 2H6l3 3"/>',
+  likes: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/>',
+  upvotes: '<path d="M12 4 19.5 12H15v8H9v-8H4.5Z"/>',
+  views: '<path d="M5 20v-8M10 20V5M15 20v-11M20 20v-6"/>',
+};
+// Engagement as each platform lays it out: icon and count, with the word for screen readers.
+const METRIC_ORDER = { x: ['replies', 'reposts', 'likes', 'views'], instagram: ['likes', 'comments', 'views'], tiktok: ['views', 'likes', 'comments'], youtube: ['views', 'likes', 'comments'], reddit: ['likes', 'comments'] };
+function metricsRow(p) {
+  const m = p.metrics || {};
+  const order = METRIC_ORDER[p.platform] || METRIC_ORDER.x;
+  return order.filter((k) => m[k]).map((k) => {
+    const word = k === 'likes' && p.platform === 'reddit' ? 'upvotes' : k;
+    const icon = ICONS[word] || ICONS[k];
+    return `<span class="m m-${word}" title="${esc(`${m[k].toLocaleString('en-GB')} ${word}`)}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">${icon}</svg>${esc(compact(m[k]))}<span class="vh"> ${word}</span></span>`;
+  }).join('');
+}
 const REACH = { viral: 'it travelled well beyond your followers', high: 'more reach than usual for your following', normal: 'a normal reach for your following', low: 'less reach than usual for your following' };
 
 export function speaker(who, app) {
@@ -68,35 +99,119 @@ export function scoreboard(b) {
 </div>`;
 }
 
-export function postCard(p, app) {
+// A post as its platform would show it. With `b` (the game or news it belongs to) it carries its
+// thread: the replies under it, fans answering each other, the player's own replies with the
+// answers to them, and Reply buttons. `fold` (Matchday's running order) folds the thread away.
+export function postCard(p, app, { b = null, fold = false } = {}) {
   const a = p.account || {};
   const you = p.accountLabel === ACCOUNT_PLAYER || a.player;
   const handle = a.handle ? `<span class="handle">${esc(a.handle)}</span>` : '';
   const verified = a.official && a.handle ? '<span class="ver" title="Verified handle in the registry">Verified handle</span>' : '';
   const plat = PLATFORM_NAMES[p.platform] || p.platform;
-  const m = p.metrics || {};
-  const metrics = [
-    m.views ? `${compact(m.views)} views` : '',
-    m.likes ? `${compact(m.likes)} ${p.platform === 'reddit' ? 'upvotes' : 'likes'}` : '',
-    m.reposts ? `${compact(m.reposts)} reposts` : '',
-    m.replies ? `${compact(m.replies)} replies` : '',
-    m.comments ? `${compact(m.comments)} comments` : '',
-  ].filter(Boolean).join(' · ');
   const media = p.media ? `<figure class="tile">${mediaTile(p.media.kind, p.id)}<figcaption>${esc(p.media.caption || p.media.kind)}</figcaption></figure>` : '';
-  const comments = (p.comments || []).slice(0, 3).map((c) => `<li><b>${esc(c.user)}</b> ${esc(c.text)}${c.likes ? `<span>${compact(c.likes)}</span>` : ''}</li>`).join('');
   const viral = p.viral ? '<span class="viral">Going viral</span>' : '';
-  return `<article class="post p-${esc(p.platform)}${you ? ' mine' : ''}" id="post-${esc(p.id)}">
-  <header><span class="plat">${esc(plat)}</span><b class="acct-name">${esc(a.name || '')}</b>${handle}${verified}${accountChip(p.accountLabel)}</header>
+  const thread = b ? threadHtml(p, app, b, fold) : plainComments(p);
+  const metrics = metricsRow(p);
+  return `<article class="post p-${esc(p.platform)}${you ? ' mine' : ''}${p.viral ? ' is-viral' : ''}" id="post-${esc(p.id)}">
+  <header>${avatar(a.name, { you })}<div class="who"><div class="who-1"><b class="acct-name">${esc(a.name || '')}</b>${handle}${verified}</div><div class="who-2"><span class="plat">${esc(plat)}</span>${accountChip(p.accountLabel)}${p.clock ? `<span class="met">${esc(p.clock)}</span>` : ''}</div></div></header>
   ${p.flair ? `<div class="flair">${esc(p.flair)}</div>` : ''}
   ${p.title ? `<h4>${esc(p.title)}</h4>` : ''}
-  ${p.text ? `<p lang="${esc(p.lang || 'en')}">${esc(p.text)}</p>` : ''}
+  ${p.text ? `<p class="ptext" lang="${esc(p.lang || 'en')}">${esc(p.text)}</p>` : ''}
   ${p.translation ? `<p class="tr">Translation: ${esc(p.translation)}</p>` : ''}
   ${media}
-  <footer>${chips(p.labels)}${viral}<span class="met">${esc(metrics)}</span>${p.clock ? `<span class="met">${esc(p.clock)}</span>` : ''}</footer>
-  ${comments ? `<ul class="cmts">${comments}</ul>` : ''}
+  ${metrics ? `<div class="mets">${metrics}</div>` : ''}
+  <footer>${chips(p.labels)}${viral}</footer>
   ${p.communityNote ? `<p class="note">${esc(p.communityNote)}</p>` : ''}
   ${you && p.followerGain != null ? `<p class="note">Your post: ${REACH[p.reach] || (p.viral ? REACH.viral : REACH.normal)}; +${compact(p.followerGain)} followers.</p>` : ''}
+  ${thread}
 </article>`;
+}
+
+// The first comments, as they were before threads (a post with no game to belong to).
+function plainComments(p) {
+  const list = (p.comments || []).slice(0, 3).map((c) => `<li class="cm">${avatar(c.user, { sm: true })}<div class="cm-c"><div class="cm-b"><div class="cm-h"><b>${esc(c.user)}</b></div><p>${esc(c.text)}</p></div></div></li>`).join('');
+  return list ? `<ul class="cmts">${list}</ul>` : '';
+}
+
+const short = (t, n = 90) => (t.length > n ? `${t.slice(0, t.lastIndexOf(' ', n - 1) > 20 ? t.lastIndexOf(' ', n - 1) : n - 1)}…` : t);
+
+// The reply box, under the post or under the comment being answered.
+function replyBox(app, b, p, to) {
+  const d = app.drafts.reply || {};
+  const R = app.ai?.reply || {};
+  const who = to ? to.user : p.account?.name || 'this post';
+  const claude = !!app.ai?.fn;
+  return `<form id="f-reply" class="reply-box">
+    <label for="reply-text" class="lbl">Reply to ${esc(who)}</label>
+    ${to?.text ? `<p class="quoted">${esc(short(to.text))}</p>` : ''}
+    <textarea id="reply-text" name="text" rows="3" maxlength="${REPLY_MAX}" placeholder="Say what you want. People will react."${R.busy ? ' disabled' : ''}>${esc(d.text || '')}</textarea>
+    <div class="suggest">${replySuggestions(p, b).map((x) => `<button type="button" class="chip" data-act="reply-chip" data-text="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <p class="note">Fans, rival supporters and the papers will react. Kind replies win people over; arguing online can become a story, and the club may step in.${claude ? ' Claude reads how your reply comes across and writes the answers to it: this uses your Claude usage.' : ''}</p>
+    ${R.busy ? '<p class="busy" role="status">Posting your reply…</p>' : ''}
+    ${app.ui.replyError ? `<p class="err" role="alert">${esc(app.ui.replyError)}</p>` : ''}
+    <div class="actions">${R.busy ? '<button type="button" class="btn ghost" data-act="reply-stop">Stop</button>' : '<button class="btn" type="submit">Reply</button><button type="button" class="btn ghost" data-act="reply-cancel">Cancel</button>'}</div>
+  </form>`;
+}
+
+function commentItem(c, ctx) {
+  const { app, b, p, can } = ctx;
+  const r = c.reply;
+  const target = app.ui.replyTo;
+  const confirm = r && app.ui.confirmReplyDel === r.id;
+  const head = c.you
+    ? `<b>You</b>${accountChip(ACCOUNT_PLAYER)}${c.lost && r?.toUser ? `<span class="re">Replying to ${esc(r.toUser)}</span>` : ''}`
+    : `<b>${esc(c.user)}</b>${c.flair ? `<span class="fl">${esc(c.flair)}</span>` : ''}${c.back ? '<span class="re">answered you</span>' : ''}`;
+  const pic = avatar(c.you ? app.state.player.name : c.user, { sm: true, you: !!c.you });
+  const body = c.you && r?.deleted ? '<p class="gone">You deleted this reply. The screenshots are still out there.</p>' : `<p>${esc(c.text)}</p>`;
+  const read = c.you && r ? `<span class="heat h${r.heat}">${esc(REPLY_TONE_WORDS[r.tone] || '')} · ${esc(HEAT_WORDS[r.heat])}</span>` : '';
+  const act = [
+    can && !(c.you && r?.deleted) && !c.you ? `<button class="rep" data-act="reply-open" data-bundle="${esc(b.id)}" data-post="${esc(p.id)}" data-to="${esc(c.id)}">Reply</button>` : '',
+    c.you && r && !r.deleted ? `<button class="rep" data-act="reply-del" data-id="${esc(r.id)}">Delete</button>` : '',
+  ].join('');
+  const box = target && target.post === p.id && target.to === c.id ? replyBox(app, b, p, c) : '';
+  const del = confirm ? `<div class="confirm" role="alert"><span>${r.heat >= 2 ? 'Delete it? People already have screenshots, so the reaction stays.' : 'Delete this reply?'}</span><button class="btn sm danger" data-act="reply-del" data-id="${esc(r.id)}" data-sure="1">Delete</button><button class="btn sm ghost" data-act="reply-keep">Keep it</button></div>` : '';
+  const subs = (c.replies || []);
+  const nested = subs.length ? (() => {
+    const list = subs.map((x) => commentItem(x, ctx)).join('');
+    // Long branches fold away unless the player is in them.
+    if (subs.length <= 2 || c.open || c.you) return `<ul class="subs">${list}</ul>`;
+    const key = `cm:${c.id}`;
+    return `<details class="subs-d" data-id="${esc(key)}"${app.ui.open.has(key) ? ' open' : ''}><summary>View ${subs.length} replies</summary><ul class="subs">${list}</ul></details>`;
+  })() : '';
+  const likes = c.likes ? `<span class="m m-likes" title="${esc(`${c.likes.toLocaleString('en-GB')} likes`)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">${ICONS.likes}</svg>${esc(compact(c.likes))}<span class="vh"> likes</span></span>` : '';
+  return `<li class="cm${c.you ? ' you' : ''}${c.back ? ' back' : ''}" id="cm-${esc(c.id)}">
+    ${pic}<div class="cm-c">
+    <div class="cm-b"><div class="cm-h">${head}</div>${body}</div>
+    <div class="cm-m">${likes}${read}${act}</div>
+    ${del}${box}${nested}
+    </div>
+  </li>`;
+}
+
+function threadHtml(p, app, b, compactView) {
+  const can = canReplyTo(p);
+  const mine = (app.state.replies || []).filter((r) => r.ref === b.id && r.post === p.id);
+  const t = threadOf(app.state, b, p, mine);
+  const ctx = { app, b, p, can };
+  const target = app.ui.replyTo;
+  const boxHere = target && target.post === p.id && !target.to;
+  const top = t.comments;
+  const replyBtn = can ? `<button class="rep main" data-act="reply-open" data-bundle="${esc(b.id)}" data-post="${esc(p.id)}">Reply</button>` : '';
+  if (!top.length && !can) return '';
+  const first = compactView ? 0 : 2;
+  const shown = top.slice(0, first).map((c) => commentItem(c, ctx)).join('');
+  const rest = top.slice(first);
+  const key = `th:${p.id}`;
+  const label = p.platform === 'reddit' || p.platform === 'youtube' || p.platform === 'instagram' || p.platform === 'tiktok' ? 'comments' : 'replies';
+  const open = app.ui.open.has(key) || mine.length > 0 || !!(target && target.post === p.id && target.to);
+  const word = rest.length === 1 ? label.replace(/s$/, '') : label;
+  const more = rest.length ? `<details class="more-cm" data-id="${esc(key)}"${open ? ' open' : ''}><summary>${first ? `View ${rest.length} more ${word}` : `${rest.length} ${word}`}</summary><ul class="cmts">${rest.map((c) => commentItem(c, ctx)).join('')}</ul></details>` : '';
+  return `<div class="thread">
+    ${replyBtn ? `<div class="thread-bar">${replyBtn}</div>` : ''}
+    ${boxHere ? replyBox(app, b, p, null) : ''}
+    ${shown ? `<ul class="cmts">${shown}</ul>` : ''}
+    ${more}
+  </div>`;
 }
 
 export function articleCard(a, app, { full = true } = {}) {

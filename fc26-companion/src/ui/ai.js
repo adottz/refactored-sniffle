@@ -1,11 +1,14 @@
 // Asking Claude from the page, through the platform's "sample" capability: reading the game's
-// post-match screens into the match form, and live interviews answered in the player's own words.
+// post-match screens into the match form, live interviews answered in the player's own words,
+// and reading the player's replies on social media (with the fans' answers to them).
 // Every call is made on a tap and spends the viewer's own Claude usage; the first one asks the
 // viewer to allow it. Pictures go to Claude only when the owner taps Read, and are never saved.
 //
 // What can survive a reload of the page lives in app.drafts.live and app.ui.reading (plain data);
 // what cannot (pictures, the controllers that stop a call) lives here.
-import { screenshotPrompt, applyReading, interviewTurns, parseLiveReply, spareAsk, wrapPrompt, liveRecord, planFor } from '../engine/ai.js';
+import { screenshotPrompt, applyReading, interviewTurns, parseLiveReply, spareAsk, wrapPrompt, liveRecord, planFor, replyPrompt, replyResult } from '../engine/ai.js';
+import { readReply, cleanFanLine } from '../engine/threads.js';
+import { REG } from '../engine/registry.js';
 
 // Answers that turn Claude off for the rest of this visit. The page never asks again.
 const HIDE = new Set(['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed']);
@@ -23,7 +26,7 @@ export function problemText(e, task) {
   if (code === 'session_expired') return 'Your Claude sign-in has run out. Sign in again, then try again.';
   if (code === 'image_rejected') return 'Claude could not open one of the pictures. Use JPEG, PNG or WebP files under 20 MB, or take the picture again.';
   if (code === 'prompt_too_large') return 'That is too much to send at once. Try fewer pictures.';
-  if (code === 'refused') return task === 'read' ? 'Claude would not read these pictures. Check they are the game\'s post-match screens.' : 'Claude would not go on with this. Try a different answer.';
+  if (code === 'refused') return task === 'read' ? 'Claude would not read these pictures. Check they are the game\'s post-match screens.' : task === 'reply' ? 'Claude would not read that reply, so it was judged on this device.' : 'Claude would not go on with this. Try a different answer.';
   if (code === 'empty_completion') return task === 'read' ? 'Claude sent back nothing. Try again with fewer pictures.' : 'Claude sent back nothing.';
   if (code === 'invalid_json') return task === 'read' ? 'Claude\'s reading came back in a form the app cannot use.' : 'Claude\'s write-up came back in a form the app cannot use.';
   if (['invalid_request', 'transform_error', 'queue_overflow'].includes(code)) {
@@ -57,6 +60,7 @@ export function createAi(app, hooks) {
     images: null,    // what pictures this view can send: { maxCount, maxInputBytes, mediaTypes }
     reader: { files: [], urls: [], busy: '', ctl: null, error: '' },
     live: { busy: '', ctl: null, error: '', failed: '', confirm: '' },
+    reply: { busy: false, ctl: null, error: '' },
   };
 
   // Turns the feature off when a call says Claude cannot be used here. True when it did.
@@ -351,6 +355,40 @@ export function createAi(app, hooks) {
   };
 
   ai.stopLive = () => ai.live.ctl?.abort();
+
+  // ---------- replies on social media ----------
+  // How a reply comes across, and the fans' answers to it: Claude's reading when Claude can be
+  // used, the device's own otherwise (or when the call fails). Returns null when it was stopped.
+  // ctx: { b, p, comment, text, answers }.
+  const realNames = () => [...REG.people.values()].flatMap((x) => [x.name, x.name.split(/\s+/).slice(-1)[0]]).filter((n) => n && n.length >= 4);
+  ai.readReply = async (ctx) => {
+    const R = ai.reply;
+    const names = [app.state.player.name, app.state.player.mediaName, ctx.b?.club?.name, ctx.b?.club?.short, ctx.b?.match?.opponent].filter(Boolean);
+    // Answering the rival supporters' own post: talk about "fans" is about them.
+    const rival = !ctx.comment && ctx.p?.account?.kind === 'rival';
+    const quick = readReply(ctx.text, { names, opp: ctx.b?.match?.opponent || '', rival });
+    const mapped = (r) => (rival && r.topic === 'fans' ? { ...r, topic: 'rival' } : r);
+    const own = { ...quick, by: 'quick' };
+    delete own.unsafe;
+    if (!ai.fn) return own;
+    const ctl = new AbortController();
+    Object.assign(R, { busy: true, ctl, error: '' });
+    hooks.changed();
+    try {
+      const out = await askJson(replyPrompt(app.state, ctx), { modelTier: 'quick', cache: false, signal: ctl.signal });
+      const banned = realNames();
+      const got = replyResult(out, quick, (x) => cleanFanLine(x, banned), ctx.text);
+      return { ...mapped(got), by: 'claude' };
+    } catch (e) {
+      if (e?.code === 'cancelled') return null;
+      if (!hide(e)) R.error = problemText(e, 'reply');
+      return own;
+    } finally {
+      if (R.ctl === ctl) { R.busy = false; R.ctl = null; }
+      hooks.changed();
+    }
+  };
+  ai.stopReply = () => ai.reply.ctl?.abort();
 
   ai.cancel = (sure = false) => {
     const s = app.drafts.live;

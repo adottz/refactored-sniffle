@@ -29,10 +29,10 @@ export const NIGHT_CAP = { sentiment: [-0.05, 0.04], fame: [-0.5, 0.8], rep: [-0
 export const toneLabel = (t) => TONES[t]?.label || t;
 // The tones an answer in the player's own words can have (walking past is not an answer).
 export const LIVE_TONES = ['humble', 'team', 'confident', 'honest', 'deflect', 'fiery'];
-// What an answer in the player's own words is about, as the wrap-up reads it.
-export const TOPICS = ['game', 'self', 'team', 'coach', 'teammates', 'referee', 'opponent', 'rival', 'fans', 'club', 'transfer', 'media', 'pundits', 'silly', 'other'];
-// How much noise an answer makes: 0 nothing to see, 1 lively, 2 controversial, 3 explosive.
-export const HEAT_WORDS = ['Calm', 'Lively', 'Controversial', 'Explosive'];
+// What an answer in the player's own words is about, as the wrap-up reads it, and how much noise
+// it makes (engine/vocab.js).
+import { TOPICS, HEAT_WORDS } from './vocab.js';
+export { TOPICS, HEAT_WORDS };
 // How the question a player walked out on came across.
 export const WALK_RATED = ['fair', 'provocative', 'silly'];
 // How a live interview ended: the interviewer wrapped up, the player finished it, the player
@@ -279,6 +279,14 @@ const Q = {
       ['deflect', 'That is in the past. I am here to talk about this game.'],
     ]],
   ],
+  falloutReply: [
+    ['Your reply to a fan online made a lot of headlines. Do you regret it?', [
+      ['honest', 'I should not have replied like that. The frustration was real, but the words were wrong.'],
+      ['humble', 'Yes. I reacted when I should have put the phone down. Lesson learned.'],
+      ['fiery', 'No. People say what they want to me every day. Sometimes I answer.'],
+      ['deflect', 'I am staying off my phone for a while. My football can do the talking.'],
+    ]],
+  ],
   falloutQuote: [
     ['What you said after your last game made a lot of headlines. Do you regret it?', [
       ['honest', 'Maybe the words were wrong, but the feeling was real.'],
@@ -388,7 +396,7 @@ const Q = {
 };
 
 // Questions about a running topic rather than tonight's game: not repeated at consecutive games.
-export const TOPIC_KEYS = new Set(['pundits', 'nation', 'hype', 'transfer', 'newClub', 'record', 'falloutWalk', 'falloutQuote']);
+export const TOPIC_KEYS = new Set(['pundits', 'nation', 'hype', 'transfer', 'newClub', 'record', 'falloutWalk', 'falloutQuote', 'falloutReply']);
 
 // cx (from nightCx) describes the night, so questions and answers fit what happened.
 function fits(when, cx) {
@@ -724,7 +732,9 @@ export function panelChat(ctx) {
 // Which follow-up about recent fallout reporters ask, if any.
 function falloutKey(recent) {
   const fb = recent || [];
-  return fb.some((x) => x.kind === 'walkout') ? 'falloutWalk' : fb.some((x) => x.heat >= 2) ? 'falloutQuote' : null;
+  if (fb.some((x) => x.kind === 'walkout')) return 'falloutWalk';
+  if (fb.some((x) => x.heat >= 2 && x.kind !== 'reply')) return 'falloutQuote';
+  return fb.some((x) => x.heat >= 2) ? 'falloutReply' : null;
 }
 function falloutQuestion(recent, rng, cx) {
   const key = falloutKey(recent);

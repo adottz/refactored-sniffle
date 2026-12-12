@@ -118,6 +118,7 @@ function fakeAi(over = {}) {
     images: { maxCount: 4, maxInputBytes: 5000000, mediaTypes: ['image/jpeg', 'image/png', 'image/webp'] },
     reader: { files: [], urls: [], busy: '', error: '' },
     live: { busy: '', error: '', failed: '', confirm: '' },
+    reply: { busy: false, error: '' },
     canRead() { return !!(this.fn && this.images); },
     canLive() { return !!this.fn; },
     planFor: (iv) => LIVE_PLAN[iv.kind] || LIVE_PLAN.flash,
@@ -240,6 +241,62 @@ test('the screen reader and live interviews draw cleanly in every state', () => 
   assert.match(blown, /It has blown up/);
   assert.match(blown, /Disciplinary charge/);
   assert.match(blown, /Club press officer/);
+});
+
+test('reply threads, the reply box and notifications draw cleanly in every state', () => {
+  const state = JSON.parse(readFileSync(new URL('./fixtures/career-dortmund-madrid.json', import.meta.url), 'utf8'));
+  const app = appFor(state);
+  app.ai = fakeAi();
+  app.drafts.reply = {};
+  const clean = (name, html) => {
+    const m = html.match(BAD);
+    if (m) assert.fail(`${name} shows "${m[0]}": …${html.slice(Math.max(0, m.index - 80), m.index + 40)}…`);
+    return html;
+  };
+  app.ui.feedBundle = 'm06';
+  const feed = (name) => clean(name, feedView(app));
+  const plain = feed('feed, no replies');
+  assert.match(plain, /data-act="reply-open" data-bundle="m06" data-post="m06:s:fan-ft-0"/);
+  assert.match(plain, /class="av"/);
+  assert.match(plain, /<span class="vh"> likes<\/span>/);
+  assert.match(plain, /Notifications/);
+  // The box under a post, then under a comment, in each state.
+  app.ui.replyTo = { bundle: 'm06', post: 'm06:s:fan-ft-0', to: '' };
+  const box = feed('reply box');
+  assert.match(box, /id="f-reply"/);
+  assert.match(box, /Reply to Dortmund Faithful/);
+  assert.match(box, /this uses your Claude usage/);
+  app.ai.reply = { busy: true, error: '' };
+  assert.match(feed('reply box, posting'), /Posting your reply[\s\S]*data-act="reply-stop"/);
+  app.ai.reply = { busy: false, error: '' };
+  app.ui.replyError = 'Type your reply first.';
+  assert.match(feed('reply box, error'), /Type your reply first/);
+  app.ui.replyError = '';
+  app.ai = fakeAi({ fn: null });
+  assert.doesNotMatch(feed('reply box, no Claude'), /this uses your Claude usage/);
+  app.ai = fakeAi();
+  app.ui.replyTo = { bundle: 'm06', post: 'm06:s:fan-ft-0', to: 'm06:s:fan-ft-0~0' };
+  assert.match(feed('reply box under a comment'), /Reply to topbins88[\s\S]*class="quoted"/);
+  app.ui.replyTo = null;
+  // Replies saved: a kind one, a heated one, and a deleted one; the delete question.
+  const r = (id, over) => ({ id, ref: 'm06', post: 'm06:s:fan-ft-0', to: null, toUser: 'Dortmund Faithful', toText: '', text: 'Thank you', at: '2026-12-12T10:00:00Z', platform: 'x', tone: 'kind', heat: 0, topic: 'fans', funny: false, apology: false, quote: 'Thank you', by: 'quick', ...over });
+  app.state = { ...app.state, replies: [r('r-v1', {}), r('r-v2', { to: 'm06:s:fan-ft-0~0', toUser: 'topbins88', text: 'Our fans are pathetic', tone: 'rude', heat: 3, quote: 'Our fans are pathetic' }), r('r-v3', { post: 'm06:s:rival', text: 'Gone', heat: 2, tone: 'rude', topic: 'rival', deleted: true })] };
+  app.world = buildWorld(app.state);
+  const saved = feed('feed with replies');
+  assert.match(saved, /id="cm-r-v1"/);
+  assert.match(saved, /class="heat h3">Rude · Explosive/);
+  assert.match(saved, /You deleted this reply/);
+  assert.match(saved, /answered you/);
+  assert.match(saved, /data-act="goto-post"/);
+  app.ui.confirmReplyDel = 'r-v2';
+  assert.match(feed('confirm delete'), /People already have screenshots/);
+  app.ui.confirmReplyDel = '';
+  app.ui.feedBundle = 'all';
+  feed('whole career with replies');
+  app.ui.bundleId = 'm06';
+  const md = clean('matchday with a heated reply', matchdayView(app));
+  assert.match(md, /It has blown up/);
+  assert.match(md, /Your reply to topbins88/);
 });
 
 // FC26_VIEW_CAREERS=100 npm test draws more.

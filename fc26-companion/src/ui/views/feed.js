@@ -1,8 +1,9 @@
 // Social: one feed per platform, for one game or for the whole career, plus a composer for the
 // player's own posts. Real journalists, pundits and presenters never post here.
 import { POST_TYPES } from '../../engine/social.js';
+import { notifications } from '../../engine/notify.js';
 import { esc, PLATFORM_NAMES, shortDate } from '../util.js';
-import { postCard, bundleTitle, emptyState } from './common.js';
+import { postCard, bundleTitle, emptyState, avatar } from './common.js';
 
 const PLATFORMS = ['all', 'x', 'instagram', 'tiktok', 'youtube', 'reddit'];
 
@@ -30,6 +31,34 @@ function composer(app) {
   </form></details>`;
 }
 
+// Small pictures for notifications that have no person behind them.
+const NOTE_ICON = {
+  trending: '<path d="M4 17 10 11l4 4 6-7M15 8h5v5"/>',
+  likes: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/>',
+  own: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/>',
+  milestone: '<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/>',
+};
+
+// The player's notifications: answers to their replies, screenshots, mentions, their own posts,
+// follower milestones and what is trending (engine/notify.js). Each one opens its post.
+function notesPanel(app, sel) {
+  const list = notifications(app.state, app.world, { bundleId: sel?.id || null, limit: 80 });
+  if (!list.length) return '';
+  const n = app.ui.notesLimit || 6;
+  const rows = list.slice(0, n).map((x) => {
+    const pic = x.who ? avatar(x.who, { sm: true }) : `<span class="av sm nt-ic k-${esc(x.kind)}" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18">${NOTE_ICON[x.kind] || NOTE_ICON.trending}</svg></span>`;
+    const body = `${pic}<span class="nt-t"><span>${esc(x.text)}${x.detail ? ` <i>· ${esc(x.detail)}</i>` : ''}</span>${x.quote ? `<small>“${esc(x.quote)}”</small>` : ''}<small class="nt-d">${esc(shortDate(x.date))}${sel ? '' : ` · ${esc(bundleTitle(app.world.bundles.find((b) => b.id === x.bundle)))}`}</small></span>`;
+    return `<li class="nt k-${esc(x.kind)}${x.heat >= 2 ? ' hot' : ''}">${x.post ? `<button type="button" class="nt-b" data-act="goto-post" data-bundle="${esc(x.bundle)}" data-post="${esc(x.post)}" data-to="${esc(x.to || '')}">${body}</button>` : `<div class="nt-b">${body}</div>`}</li>`;
+  }).join('');
+  const open = !app.ui.notesShut;
+  return `<details class="panel notes" data-id="notes"${open ? ' open' : ''}>
+  <summary><span class="cond">Notifications</span><span class="ncount">${list.length > 79 ? '80+' : list.length}</span></summary>
+  <ul class="nlist">${rows}</ul>
+  ${list.length > n ? `<button type="button" class="btn ghost sm" data-act="notes-more">Show more (${list.length - n})</button>` : ''}
+  <p class="muted small">From the simulated feed: fictional accounts only.</p>
+</details>`;
+}
+
 export function feedView(app) {
   const { world, ui } = app;
   if (!world.bundles.length) return emptyState('No posts yet', 'Log a match and the reaction appears here.');
@@ -47,8 +76,9 @@ export function feedView(app) {
   <p class="muted">Club and competition accounts post only plain updates, labelled as simulated. Everyone else here is a fictional account, shown without an @handle so it can't be mistaken for a real one.</p>
   ${composer(app)}
   <div class="feedbar">${which}</div>
+  ${notesPanel(app, sel)}
   ${tabs}
-  ${shown.length ? shown.map(({ p, b }) => `${sel ? '' : `<p class="muted small ctx">${esc(shortDate(b.date))} · ${esc(bundleTitle(b))}</p>`}${postCard({ ...p, clock: p.clock }, app)}`).join('') : emptyState('Nothing here', 'No posts on this platform for this selection.')}
+  ${shown.length ? shown.map(({ p, b }) => `${sel ? '' : `<p class="muted small ctx">${esc(shortDate(b.date))} · ${esc(bundleTitle(b))}</p>`}${postCard({ ...p, clock: p.clock }, app, { b })}`).join('') : emptyState('Nothing here', 'No posts on this platform for this selection.')}
   ${posts.length > shown.length ? `<button class="btn ghost" data-act="feed-more">Show more (${posts.length - shown.length} left)</button>` : ''}
 </section>`;
 }
