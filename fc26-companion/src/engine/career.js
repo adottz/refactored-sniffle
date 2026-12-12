@@ -312,11 +312,13 @@ export function compInfo(m) {
   };
 }
 
+// How strong the opponent was: the strength picked on the form wins (a club can be stronger or
+// weaker in your save than in real life), then a known club's size, then a guess from the competition.
 export function opponentTier(m) {
-  const c = findClubByName(m.opponent);
-  if (c) return c.tier;
   const lvl = OPP_LEVELS.find((o) => o.id === m.oppLevel);
   if (lvl) return lvl.tier;
+  const c = findClubByName(m.opponent);
+  if (c) return c.tier;
   return m.comp === 'ucl' ? 'big' : 'mid';
 }
 export const isTopOpponent = (m) => ['giant', 'elite'].includes(opponentTier(m));

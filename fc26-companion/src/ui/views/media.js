@@ -107,7 +107,7 @@ export function mediaView(app) {
   }
   return `<section class="band narrow">
   <h1 class="page">Media registry</h1>
-  <p class="muted">Real people, outlets and programmes, checked on ${esc(REG.meta?.sourcesChecked ? fmtDate(REG.meta.sourcesChecked) : 'the date shown on each entry')}. Roles are listed only where a source confirms them; where a fact could not be confirmed it is left out or marked, never guessed.</p>
+  <p class="muted">Real people, outlets and programmes, checked on ${esc(REG.meta?.peopleVerified ? fmtDate(REG.meta.peopleVerified) : 'the date shown on each entry')}. Roles are listed only where a source confirms them; where a fact could not be confirmed it is left out or marked, never guessed.</p>
   <nav class="chipsrow scroll" aria-label="Registry section">${TABS.map(([k, l]) => `<button class="chip${tab === k ? ' on' : ''}" data-act="media-tab" data-tab="${k}" aria-pressed="${tab === k}">${l}</button>`).join('')}</nav>
   ${tab !== 'now' ? `<input type="search" id="media-q" class="search" placeholder="Search ${esc(tab)}" value="${esc(app.ui.mediaQuery || '')}" aria-label="Search the registry">` : ''}
   <div class="reglist">${body}</div>

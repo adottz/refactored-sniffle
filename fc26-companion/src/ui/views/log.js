@@ -1,7 +1,7 @@
 // Log: the forms the owner fills in after playing. A match, an event (transfer, call-up,
 // injury...) or the next fixture. Everything else in the companion is built from these.
-import { REG } from '../../engine/registry.js';
-import { COMPETITIONS, EURO_STAGES, CUP_STAGES, TOURNAMENT_STAGES, GOAL_TYPES, OPP_LEVELS, EVENT_TYPES, POSITIONS, canGoToExtraTime } from '../../engine/career.js';
+import { REG, clubSortKey, fold } from '../../engine/registry.js';
+import { COMPETITIONS, EURO_STAGES, CUP_STAGES, TOURNAMENT_STAGES, GOAL_TYPES, OPP_LEVELS, EVENT_TYPES, POSITIONS, canGoToExtraTime, clubAt } from '../../engine/career.js';
 import { esc, fmtDay } from '../util.js';
 import { bundleTitle } from './common.js';
 
@@ -29,9 +29,24 @@ export function pensApply(d) {
   return level && canGoToExtraTime({ comp: d.comp, stage: stageOf(d) });
 }
 
+// Known clubs league by league (in the registry's order), A to Z within each league.
+const LEAGUE_ORDER = [...REG.leagues.keys()];
+const CLUBS_SORTED = [...REG.clubs.values()].sort((a, b) => (LEAGUE_ORDER.indexOf(a.league) - LEAGUE_ORDER.indexOf(b.league)) || clubSortKey(a.name).localeCompare(clubSortKey(b.name)));
+
+// Opponents to suggest while typing: clubs from your own league first, then the rest; never your own club.
+function opponentSuggestions(app, d) {
+  const isIntl = String(d.comp).startsWith('intl') || d.comp === 'world-cup';
+  if (isIntl) return [...REG.nations.values()].map((n) => n.name);
+  const mine = clubAt(app.state, d.date || '9999-12-31');
+  const byName = (a, b) => fold(a.short).localeCompare(fold(b.short));
+  const others = CLUBS_SORTED.filter((c) => c.id !== mine?.id);
+  const home = others.filter((c) => c.league === mine?.league).sort(byName);
+  return [...home, ...others.filter((c) => c.league !== mine?.league)].map((c) => c.short);
+}
+
 export function clubOptions(cur, withCustom = true) {
   const groups = new Map();
-  for (const c of REG.clubs.values()) {
+  for (const c of CLUBS_SORTED) {
     const lg = REG.leagues.get(c.league)?.name || c.league;
     if (!groups.has(lg)) groups.set(lg, []);
     groups.get(lg).push(c);
@@ -56,7 +71,7 @@ function matchForm(app) {
   const d = app.drafts.match;
   const stages = stagesFor(d.comp);
   const isIntl = String(d.comp).startsWith('intl') || d.comp === 'world-cup';
-  const datalist = isIntl ? [...REG.nations.values()].map((n) => n.name) : [...REG.clubs.values()].map((c) => c.short);
+  const datalist = opponentSuggestions(app, d);
   const goals = (d.goals || []).map((g, i) => `<div class="row3">
     <input aria-label="Goal ${i + 1} minute, for example 67 or 90+3" inputmode="tel" name="goals.${i}.min" value="${esc(g.min ?? '')}" placeholder="Min" maxlength="6">
     <select aria-label="Goal ${i + 1} type" name="goals.${i}.type">${sel(GOAL_TYPES.map((t) => [t.id, t.label]), g.type || 'other')}</select>
@@ -160,8 +175,7 @@ function eventForm(app) {
 function upcomingForm(app) {
   const d = app.drafts.upcoming;
   const stages = stagesFor(d.comp);
-  const isIntl = String(d.comp).startsWith('intl') || d.comp === 'world-cup';
-  const datalist = isIntl ? [...REG.nations.values()].map((n) => n.name) : [...REG.clubs.values()].map((c) => c.short);
+  const datalist = opponentSuggestions(app, d);
   return `<form id="f-upcoming" class="form" novalidate>
   <p class="muted">Your next game, before you play it. The build-up coverage appears on Matchday, and when you log the result it's linked to this fixture.</p>
   <div class="grid2">

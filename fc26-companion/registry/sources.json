@@ -1,6 +1,6 @@
 {
- "checked": "2026-12-10",
- "method_note": "Every source was checked on 2026-12-10 through web search run from this project's environment. Direct page fetches are blocked by the environment's network policy, so each fact was confirmed from search results that summarise the cited page, not by opening it. 'single' marks a fact found in one secondary source only.",
+ "checked": "2026-12-11",
+ "method_note": "Sources were checked on 2026-12-10 (the 2026-27 league line-ups on 2026-12-11) through web search run from this project's environment. Direct page fetches are blocked by the environment's network policy, so each fact was confirmed from search results that summarise the cited page, not by opening it. 'single' marks a fact found in one secondary source only.",
  "sources": [
   {
    "id": "pplus-ucltoday",
@@ -1000,6 +1000,97 @@
    "publisher": "Roams",
    "url": "https://roams.es/actualidad/telefonia/movistar-plus-dazn-orange-tv-teledeporte-canales-laliga-2026-27/",
    "published": "2026",
+   "kind": "press"
+  },
+  {
+   "id": "pl-2627-starts",
+   "title": "The 2026/27 Premier League season officially starts",
+   "publisher": "Premier League",
+   "url": "https://www.premierleague.com/en/news/4673099/the-202627-premier-league-season-officially-starts",
+   "kind": "official-competition"
+  },
+  {
+   "id": "nbcs-pl-2627",
+   "title": "Who is in the 2026-27 Premier League: teams, tables, storylines",
+   "publisher": "NBC Sports",
+   "url": "https://www.nbcsports.com/soccer/news/who-is-in-the-2026-27-premier-league-teams-tables-storylines",
+   "kind": "press"
+  },
+  {
+   "id": "fs-es-laliga-2627",
+   "title": "LaLiga EA Sports 2026-27: formato, participantes y equipos en Europa",
+   "publisher": "Flashscore",
+   "url": "https://www.flashscore.es/noticias/futbol-laliga-ea-sports-formato-participantes-equipos-europa/ObZst1qC/",
+   "kind": "press"
+  },
+  {
+   "id": "laliga-ascensos-2627",
+   "title": "LaLiga da la bienvenida a los siete clubes ascendidos para la temporada 2026-27",
+   "publisher": "LaLiga",
+   "url": "https://www.laliga.com/es-AR/noticias/laliga-da-la-bienvenida-a-los-siete-clubes-ascendidos-para-la-temporada-2026-27",
+   "kind": "official-competition"
+  },
+  {
+   "id": "fcb-malaga-2627",
+   "title": "Malaga confirm final 26/27 LaLiga lineup",
+   "publisher": "FC Barcelona",
+   "url": "https://www.fcbarcelona.com/en/news/4523126/malaga-confirm-final-2627-laliga-lineup",
+   "kind": "official-club"
+  },
+  {
+   "id": "fs-de-bl-2627",
+   "title": "Bundesliga 2026/27: alle Teams, Spiele, Termine, TV-Übertragungen",
+   "publisher": "Flashscore",
+   "url": "https://www.flashscore.de/news/fu-ball-bundesliga-bundesliga-2026-27-alle-teams-spiele-termine-tv-ubertragungen/tCoAgss0/",
+   "kind": "press"
+  },
+  {
+   "id": "bl-promoted-2627",
+   "title": "How will Schalke, Elversberg and Paderborn fare after promotion?",
+   "publisher": "Bundesliga",
+   "url": "https://www.bundesliga.com/en/bundesliga/news/how-will-schalke-elversberg-paderborn-fare-promotion-38278",
+   "kind": "official-competition"
+  },
+  {
+   "id": "bl-paderborn-2627",
+   "title": "Welcome back, Paderborn: promotion play-off win over Wolfsburg",
+   "publisher": "Bundesliga",
+   "url": "https://www.bundesliga.com/en/bundesliga/news/welcome-back-paderborn-promotion-play-off-win-37266",
+   "kind": "official-competition"
+  },
+  {
+   "id": "tmw-seriea-2627",
+   "title": "Monza promosso, questo il quadro delle 20 squadre che comporranno la Serie A 2026/27",
+   "publisher": "TuttoMercatoWeb",
+   "url": "https://www.tuttomercatoweb.com/serie-a/monza-promosso-questo-il-quadro-delle-20-squadre-che-comporranno-la-serie-a-2026-27-2239451",
+   "kind": "press"
+  },
+  {
+   "id": "yb-monza-2627",
+   "title": "Monza win promotion and complete Serie A line-up for 2026-27",
+   "publisher": "Yardbarker",
+   "url": "https://www.yardbarker.com/soccer/articles/monza_win_promotion_and_complete_serie_a_line_up_for_2026_27/s1_17344_43899281",
+   "kind": "press"
+  },
+  {
+   "id": "fs-fr-l1-2627",
+   "title": "Ligue 1 2026-27 : toutes les équipes, matchs, dates et diffusions TV",
+   "publisher": "Flashscore",
+   "url": "https://www.flashscore.fr/actualites/football-ligue-1-ligue-1-2026-27-toutes-les-equipes-matchs-dates-et-diffusions-tv/4xcuoKbK/",
+   "kind": "press"
+  },
+  {
+   "id": "l1-promoted-2627",
+   "title": "Promoted pair Troyes and Le Mans prepare for the Ligue 1 challenge",
+   "publisher": "Ligue 1",
+   "url": "https://ligue1.com/en/articles/l1_article_5560-promoted-pair-troyes-and-le-mans-prepare-for-the-ligue-1-challenge",
+   "kind": "official-competition"
+  },
+  {
+   "id": "ap-nice-stays",
+   "title": "Nice stays in Ligue 1 after beating Saint-Etienne in playoff",
+   "publisher": "Fox Sports (AP)",
+   "url": "https://www.foxsports.com/articles/soccer/nice-stays-in-ligue-1-after-beating-saintetienne-in-playoff",
    "kind": "press"
   }
  ]

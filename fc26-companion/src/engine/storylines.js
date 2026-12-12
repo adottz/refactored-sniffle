@@ -2,7 +2,7 @@
 // Each one has a type, an intensity (0-1) and the facts that back it up, so the writing
 // can say why a debate is happening.
 import { computeStats, result, compInfo, isTopOpponent, goalDrought, roleGroup, ageAt, clubAt } from './career.js';
-import { REG, derbyName } from './registry.js';
+import { REG, derbyName, findClubByName } from './registry.js';
 import { stageOf, hypeGap } from './fame.js';
 import { ageCompare, mean, daysBetween } from './util.js';
 
@@ -111,7 +111,7 @@ export function matchStorylines(state, m, history, fsBefore, fsAfter, eventsSoFa
     if (depth >= 0.85 && (g || m.assists.length || stageA >= 3)) add('national-wave', 0.9, {});
   }
 
-  const oppClub = [...REG.clubs.values()].find((c) => c.name.toLowerCase() === m.opponent.toLowerCase() || c.short.toLowerCase() === m.opponent.toLowerCase());
+  const oppClub = findClubByName(m.opponent);
   const derby = oppClub ? derbyName(club.id, oppClub.id) : null;
   if (derby) add('derby', 0.7, { name: derby });
   if (m.red) add('red-card', 0.8, {});
@@ -179,7 +179,7 @@ export function preMatchStorylines(state, m, prevHistory, fsBefore, eventsSoFar)
     const depth = state.player.depth ?? nat?.depth ?? 0.5;
     if (depth >= 0.85) add('national-wave', 0.7, {});
   }
-  const oppClub = [...REG.clubs.values()].find((c) => c.name.toLowerCase() === m.opponent.toLowerCase() || c.short.toLowerCase() === m.opponent.toLowerCase());
+  const oppClub = findClubByName(m.opponent);
   const derby = oppClub ? derbyName(club.id, oppClub.id) : null;
   if (derby) add('derby', 0.7, { name: derby });
   return out.sort((a, b) => b.intensity - a.intensity);

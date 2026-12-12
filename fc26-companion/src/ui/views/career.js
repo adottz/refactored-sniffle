@@ -26,7 +26,7 @@ export function careerForm(app, { first = false } = {}) {
     <div class="fld"><label for="p-foot">Stronger foot</label><select id="p-foot" name="foot">${sel([['Right', 'Right'], ['Left', 'Left'], ['Both', 'Both']], d.foot || 'Right')}</select></div>
     <div class="fld"><label for="p-start">At the start of the career</label><select id="p-start" name="startStatus">${sel(START_STATUS.map((s) => [s.id, s.label]), d.startStatus || 'young')}</select></div>
   </div>
-  <div class="fld"><label for="p-club">Starting club</label><select id="p-club" name="clubId" data-act-change="rerender">${clubOptions(d.clubId || 'dortmund')}</select></div>
+  <div class="fld"><label for="p-club">Starting club</label><select id="p-club" name="clubId" data-act-change="rerender">${clubOptions(d.clubId || 'dortmund')}</select><small>Every 2026-27 club in the Premier League, LaLiga, Bundesliga, Serie A and Ligue 1. For any other club, pick "Another club" at the end of the list.</small></div>
   ${d.clubId === 'custom' ? customClubFields('club', d) : ''}
   <div class="errs" role="alert">${(app.ui.formErrors || []).map((e) => `<p>${esc(e)}</p>`).join('')}</div>
   <div class="actions"><button class="btn" type="submit">${first ? 'Start my career' : 'Save player'}</button></div>

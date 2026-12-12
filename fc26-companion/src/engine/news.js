@@ -151,10 +151,10 @@ const OPP_HL = {
 const OPP_PRESS = ['gazzetta', 'lequipe', 'marca', 'mundo-deportivo', 'bild', 'kicker', 'bbc-sport'];
 // Rivalry names in each paper's language (only the ones in the derby list).
 const DERBY_LOCAL = {
-  es: { 'El Clásico': 'el Clásico', 'the Madrid derby': 'el derbi madrileño' },
-  de: { 'Der Klassiker': 'Klassiker' },
-  it: { 'the Milan derby': 'derby di Milano', "the Derby d'Italia": "Derby d'Italia" },
-  fr: { 'Le Classique': 'le Classique' },
+  es: { 'El Clásico': 'el Clásico', 'the Madrid derby': 'el derbi madrileño', 'the Seville derby': 'el derbi sevillano', 'the Basque derby': 'el derbi vasco', 'the Barcelona derby': 'el derbi barcelonés', 'the Galician derby': 'el derbi gallego' },
+  de: { 'Der Klassiker': 'Klassiker', 'the Revierderby': 'Revierderby', 'the Rhine derby': 'Rheinderby', 'the Nordderby': 'Nordderby' },
+  it: { 'the Milan derby': 'derby di Milano', "the Derby d'Italia": "Derby d'Italia", 'the Rome derby': 'derby della Capitale', 'the Turin derby': 'derby della Mole' },
+  fr: { 'Le Classique': 'le Classique', 'the Derby du Nord': 'le derby du Nord', 'the Olympico': "l'Olympico", "the Côte d'Azur derby": "le derby de la Côte d'Azur", 'the Paris derby': 'le derby parisien', 'the Breton derby': 'le derby breton' },
 };
 
 // The headline a paper would run, from what was logged; null when there is no story.

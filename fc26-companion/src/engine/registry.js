@@ -30,6 +30,7 @@ export const REG = {
     sourcesChecked: sourcesData.checked,
     methodNote: sourcesData.method_note,
     peopleVerified: peopleData.verified,
+    clubsNote: ecoData.clubsNote,
     peopleRules: peopleData.rules,
     reliability: outletsData.reliabilityCategories,
   },
@@ -77,6 +78,15 @@ export function derbyName(clubA, clubB) {
 // Match a typed opponent name to a registry club: its name, short name, id or a listed alias,
 // ignoring case, accents and punctuation ("Atletico", "atlético", "Atleti" all match).
 export const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// Sorting by the club's own name without the letters that only say what kind of club it is
+// ("FC Barcelona" under B, "1. FC Köln" under K, "LOSC Lille" under L).
+const CLUB_PREFIX = new Set(['1', 'fc', 'afc', 'cf', 'sc', 'sv', 'rc', 'rcd', 'ca', 'as', 'ac', 'ss', 'us', 'ogc', 'aj', 'es', 'losc', 'tsg', 'vfb', 'rb', 'fsv']);
+export function clubSortKey(name) {
+  const words = fold(name).split(' ');
+  while (words.length > 1 && CLUB_PREFIX.has(words[0])) words.shift();
+  return words.join(' ');
+}
+
 export function findClubByName(name) {
   if (!name) return null;
   const n = fold(name);
