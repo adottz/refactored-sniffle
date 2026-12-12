@@ -215,6 +215,12 @@ export function applyEvent(prev, e, ctx) {
       fs.rep = clamp(fs.rep + 3, 0, 100);
       spike = 0.03;
       break;
+    case 'trophy':
+      fs.fame = clamp(fs.fame + 3, 0, 100);
+      fs.rep = clamp(fs.rep + 2, 0, 100);
+      fs.sentiment = clamp(fs.sentiment + 0.1, -1, 1);
+      spike = 0.03;
+      break;
     case 'injury':
       fs.fame = clamp(fs.fame - 0.4 * (e.weeks || 1) * (fs.fame / 50), 0, 100);
       fs.sentiment = clamp(fs.sentiment + 0.05, -1, 1);

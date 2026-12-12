@@ -1,6 +1,6 @@
 // Home: the stadium (fame), followers, this season in five numbers, the last five games, what
-// needs the owner now, the next round number to aim for, the stories around the player, and
-// which media follow the career and why.
+// needs the owner now, the next round number to aim for, the trophy cabinet in brief, the stories
+// around the player, and which media follow the career and why.
 import { REG, findClubByName } from '../../engine/registry.js';
 import { stageOf } from '../../engine/fame.js';
 import { result } from '../../engine/career.js';
@@ -10,6 +10,7 @@ import { phoneUnread } from '../../engine/phone.js';
 import { esc, compact, signed, fmtDay, shortDate, plural } from '../util.js';
 import { bundleTitle, emptyState } from './common.js';
 import { newestLine } from './phone.js';
+import { cabinetTeaser } from './cabinet.js';
 
 const PLAT = [['instagram', 'Instagram'], ['x', 'X'], ['tiktok', 'TikTok']];
 const RESULT_WORD = { W: 'Won', D: 'Drew', L: 'Lost' };
@@ -166,7 +167,7 @@ ${state.sample && app.ui?.loadError ? `<div class="sample" role="alert">${esc(ap
 ${state.sample ? `<div class="sample">This is a sample career with a made-up player, so you can see the companion working. <button class="btn sm" data-act="tab" data-tab="career">Start your own</button></div>` : ''}
 <section class="band two">
   <div class="panel"><h2>Next for you</h2><ul class="needs">${needs.join('')}</ul>${latest}</div>
-  <div class="panel"><h2>Form</h2>${form || '<p class="muted">Your last five games show here once you log them.</p>'}${target}</div>
+  <div><div class="panel"><h2>Form</h2>${form || '<p class="muted">Your last five games show here once you log them.</p>'}${target}</div>${cabinetTeaser(app)}</div>
 </section>
 <section class="band two">
   <div class="panel"><h2>Stories around you</h2>${stories ? `<p class="muted small">What the media have talked about this season, newest first. Tap one for that matchday.</p><ul class="stories">${stories}</ul>` : `<p class="muted">${matches.length ? 'No stories yet this season. They come from first goals, streaks and droughts, big nights against top sides, derbies, injuries and transfer talk.' : 'Stories start once you log games.'}</p>`}

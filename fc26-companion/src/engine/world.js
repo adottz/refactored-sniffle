@@ -429,6 +429,12 @@ function eventSocial(ctx) {
   if (e.type === 'award' && official) {
     clubPost(clubAt(state, e.date), 'instagram', 0, `Congratulations, ${v.surname}: ${e.name}.`, 2, { key: 'award', media: { kind: 'photo', caption: 'Award graphic' } });
   }
+  if (e.type === 'trophy') {
+    const club = clubAt(state, e.date);
+    if (official) clubPost(club, 'instagram', 0, `CHAMPIONS 🏆 ${e.name}.`, 4, { key: 'trophy', media: { kind: 'photo', caption: 'Trophy celebration' } });
+    const fan = fanAccount(club);
+    out.push(mk({ id: id('fan-trophy'), platform: 'x', phase: 'event', at: 20, account: fan, text: rng.pick([`${e.name.toUpperCase()} 🏆🏆🏆 What a season.`, `We did it. ${e.name}. I'm not crying, you're crying.`, `${v.surname} with a winner's medal. Told you all at the start of the season.`]), metrics: xm(fan.followers, 3) }));
+  }
   return out;
 }
 

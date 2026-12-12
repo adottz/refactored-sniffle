@@ -819,5 +819,13 @@ export function eventArticles(ctx) {
       headline: `${v.surname} wins ${e.name}`, body: [`${v.name} has been named ${e.name}.`], phase: 'event', at: 0,
     }));
   }
+  if (e.type === 'trophy') {
+    out.push(article({
+      id: `${ctx.bundleId}:trophy`, kind: 'report', outlet: null, outletName: 'Club news', lang: 'en', byline: null,
+      headline: `${v.club} win ${e.name}`,
+      body: [`${v.club} have won ${/^the /i.test(e.name) ? e.name : `the ${e.name}`}.`, `For ${v.surname}: ${v.seasonSummary}.`],
+      phase: 'event', at: 0,
+    }));
+  }
   return out;
 }

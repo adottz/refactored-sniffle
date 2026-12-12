@@ -59,7 +59,7 @@ const BID_TITLE = { interest: 'interest reported', bid: 'bid made', rejected: 'b
 export function bundleTitle(b) {
   if (b.kind === 'event') {
     const e = b.event;
-    const t = { transfer: `Transfer to ${e.to?.short || ''}`, bid: `${e.club?.short || 'Club'}: ${BID_TITLE[e.status] || e.status}`, callup: e.team === 'u21' ? 'Under-21 call-up' : 'National team call-up', award: e.name || 'Award', injury: 'Injury', return: 'Back from injury', contract: 'New contract', sponsor: `Sponsor${e.brand ? `: ${e.brand}` : ''}`, captain: 'Named captain' };
+    const t = { transfer: `Transfer to ${e.to?.short || ''}`, bid: `${e.club?.short || 'Club'}: ${BID_TITLE[e.status] || e.status}`, callup: e.team === 'u21' ? 'Under-21 call-up' : 'National team call-up', award: e.name || 'Award', trophy: e.name || 'Trophy won', injury: 'Injury', return: 'Back from injury', contract: 'New contract', sponsor: `Sponsor${e.brand ? `: ${e.brand}` : ''}`, captain: 'Named captain' };
     return t[e.type] || e.type;
   }
   const m = b.match;

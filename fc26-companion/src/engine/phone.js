@@ -373,6 +373,7 @@ const COACH = {
   captain: ['Captain. Lead the way you trained: first in, last out.'],
   transfer: ['New club, same you. Go and enjoy it.'],
   award: ['{award}. Still the hardest-working kid I ever coached.'],
+  trophy: ['A winner\'s medal. From the cones in the rain to this. Proud of you.', 'Champions. Frame the medal, then go and win another one.'],
   debut: ['Proud of you. Remember where you started.'],
   birthday: ['Happy birthday. Still the hardest-working kid I ever coached.'],
 };
@@ -920,7 +921,7 @@ function eventBeats(ctx) {
   const noon = 12 * 60;
   const club = b.club;
   const vars = phoneVars(state, {
-    club: club.short, award: e.name || 'the award', years: e.years || '', fee: e.fee || '',
+    club: club.short, award: e.name || 'the award', trophy: e.name || 'the trophy', years: e.years || '', fee: e.fee || '',
     bidClub: e.club?.short || e.club?.name || 'the club',
   });
   const fam = (lines, at = noon + rng.int(25, 90)) => beat('news', 'family', at, lines, vars, FAM_REPLIES.base);
@@ -964,6 +965,16 @@ function eventBeats(ctx) {
       one('agent', "{award}. Deserved. And it doesn't hurt at the negotiating table 😉", noon + rng.int(10, 60), AGENT_REPLIES);
       one('coach', pickText(COACH.award, 'coach-award'), noon + rng.int(300, 480), COACH_REPLIES);
       media('award', pickText(MEDIA.award, 'media-award'), noon + rng.int(60, 180));
+      break;
+    case 'trophy':
+      fam(rng.pick([
+        [['sis', 'CHAMPIONS?????'], ['mum', 'CHAMPIONS!!! 🏆😭❤️'], ['dad', 'Remember this feeling. You earned every bit of it.'], { f: 'gran', voice: 29, t: '…champions! I watched the whole thing standing up, my darling…' }],
+        [['mum', '{trophy}!!! 🏆🏆🏆'], ['dad', "I've waited my whole life to see one of us lift a trophy."], ['sis', 'ok you can have the big bedroom when you visit'], ['mum', "Send us a picture with the medal, we're printing it"]],
+      ]));
+      one('mate', rng.pick(['CHAMPIONS 🏆 you are never letting me forget this are you', 'a winner’s medal?? at the party tonight I’m telling everyone I’m your agent']), noon + rng.int(20, 120), MATE_REPLIES);
+      one('agent', 'Trophies change conversations. Enjoy tonight, we talk next week 🏆', noon + rng.int(60, 200), AGENT_REPLIES);
+      one('coach', pickText(COACH.trophy, 'coach-trophy'), noon + rng.int(240, 420), COACH_REPLIES);
+      media('trophy', 'Celebration plans are in your email. Bring a jacket: the bus is open-top 😅', noon + rng.int(60, 180));
       break;
     case 'injury':
       beat('mum', 'mum', noon + rng.int(5, 30), [{ f: 'mum', missed: 2 }, ['mum', 'How bad is it? Do you want me to come? I can be on a plane tomorrow ❤️']], vars, MUM_REPLIES);

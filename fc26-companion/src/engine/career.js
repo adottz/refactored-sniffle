@@ -59,6 +59,7 @@ export const EVENT_TYPES = [
   { id: 'bid', label: 'Transfer interest or bid' },
   { id: 'callup', label: 'National team call-up' },
   { id: 'award', label: 'Award' },
+  { id: 'trophy', label: 'Trophy won' },
   { id: 'injury', label: 'Injury' },
   { id: 'return', label: 'Back from injury' },
   { id: 'contract', label: 'New contract' },
@@ -252,6 +253,10 @@ export function normalizeEvent(raw = {}) {
       break;
     case 'award':
       e.name = String(raw.name || 'Player of the Month').slice(0, 60);
+      break;
+    case 'trophy':
+      // A trophy won with the team that has no final in the log: a league title, a super cup.
+      e.name = String(raw.name || 'League title').trim().slice(0, 60) || 'League title';
       break;
     case 'injury':
       e.weeks = clamp(num(raw.weeks, 2), 0, 52);

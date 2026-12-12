@@ -1,5 +1,5 @@
 // The companion page: state, routing on the hash (#home, #matchday, #shows, #feed, #log,
-// #stats, #phone, #media, #career), saving, and the forms. Views are plain functions that return HTML built
+// #stats, #phone, #cabinet, #media, #career), saving, and the forms. Views are plain functions that return HTML built
 // from the world the engine derives from the career log.
 import sampleCareer from '../../tests/fixtures/career-dortmund-madrid.json' with { type: 'json' };
 import { buildWorld, previewUpcoming } from '../engine/world.js';
@@ -11,6 +11,7 @@ import { POST_TYPES } from '../engine/social.js';
 import { normalizeReply, threadOf, answersBack } from '../engine/threads.js';
 import { REG } from '../engine/registry.js';
 import { phoneFor, phoneUnread, markRead, readSince } from '../engine/phone.js';
+import { cabinetFor } from '../engine/cabinet.js';
 import { createStore } from './store.js';
 import { createAi } from './ai.js';
 import { stadium, fameChart, ratingChart, contribChart, icon } from './pictures.js';
@@ -19,16 +20,17 @@ import { homeView, fameFigure } from './views/home.js';
 import { matchdayView } from './views/matchday.js';
 import { showsView } from './views/shows.js';
 import { feedView } from './views/feed.js';
-import { logView, stageOf, pensApply, defaultSeason } from './views/log.js';
+import { logView, stageOf, pensApply, defaultSeason, trophyIdeas } from './views/log.js';
 import { mediaView } from './views/media.js';
 import { careerView } from './views/career.js';
 import { statsView, statsFigures } from './views/stats.js';
 import { phoneView } from './views/phone.js';
+import { cabinetView } from './views/cabinet.js';
 
 {
-  const TABS = ['home', 'matchday', 'shows', 'feed', 'log', 'stats', 'phone', 'media', 'career'];
+  const TABS = ['home', 'matchday', 'shows', 'feed', 'log', 'stats', 'phone', 'cabinet', 'media', 'career'];
   const NAV = [['home', 'Home'], ['matchday', 'Matchday'], ['shows', 'Shows'], ['feed', 'Feed'], ['stats', 'Stats'], ['log', 'Log']];
-  const SIDE = [...NAV, ['phone', 'Phone'], ['media', 'Media'], ['career', 'Career']];
+  const SIDE = [...NAV, ['phone', 'Phone'], ['cabinet', 'Trophies'], ['media', 'Media'], ['career', 'Career']];
   const main = document.getElementById('main');
   const sampleState = () => migrate({ ...JSON.parse(JSON.stringify(sampleCareer)), sample: true });
   const NOT_READY = 'Your saved career has not answered yet. Starting a new career, restoring a backup or deleting needs it first, so try again in a moment.';
@@ -36,7 +38,7 @@ import { phoneView } from './views/phone.js';
   const app = {
     state: null,
     world: null,
-    ui: { tab: 'home', bundleId: null, preview: false, episodeId: null, showProgram: '', showBundle: '', feedPlatform: 'all', feedBundle: '', feedLimit: 60, logMode: 'match', mediaTab: 'now', mediaQuery: '', open: new Set(), confirmDelete: '', formErrors: [], reading: null, statsSeason: '', confirmLive: '' },
+    ui: { tab: 'home', bundleId: null, preview: false, episodeId: null, showProgram: '', showBundle: '', feedPlatform: 'all', feedBundle: '', feedLimit: 60, logMode: 'match', mediaTab: 'now', mediaQuery: '', open: new Set(), confirmDelete: '', formErrors: [], reading: null, statsSeason: '', confirmLive: '', badge: '', newBadges: new Set() },
     drafts: {},
     status: { mode: 'memory', text: 'Loading your career…', kind: 'busy' },
     caps: { downloads: null },
@@ -57,6 +59,16 @@ import { phoneView } from './views/phone.js';
       try { phone = phoneFor(this.state, this.world); } catch (e) { console.error(e); }
       this.phoneCache = { world: this.world, sig, phone };
       return phone;
+    },
+    // The trophy cabinet and the badges, worked out again only when the world is.
+    cabCache: null,
+    cabinet() {
+      if (!this.world) return null;
+      if (this.cabCache?.world === this.world) return this.cabCache.cab;
+      let cab = null;
+      try { cab = cabinetFor(this.state, this.world); } catch (e) { console.error(e); }
+      this.cabCache = { world: this.world, cab };
+      return cab;
     },
   };
 
@@ -79,14 +91,40 @@ import { phoneView } from './views/phone.js';
 
   // A short confirmation above the tab bar, read out by screen readers; it goes after a few seconds.
   let toastTimer = null;
-  function toast(text) {
+  let toastAt = 0;
+  function toast(text, ms = 5000) {
     const el = document.getElementById('toast');
     if (!el) return;
     el.textContent = text;
     el.hidden = false;
+    toastAt = Date.now();
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; el.textContent = ''; }, 5000);
+    toastTimer = setTimeout(() => { el.hidden = true; el.textContent = ''; }, ms);
   }
+  // Word of a badge or trophy a change has just earned, added to what the change itself says
+  // (its toast comes straight after the change is saved), or on its own.
+  const listNames = (names) => (names.length <= 2 ? names.join(' and ') : `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`);
+  function noteEarned(before) {
+    const cab = app.cabinet();
+    if (!before || !cab) return;
+    const fresh = cab.badges.filter((x) => x.earned && !before.badges.has(x.id));
+    const cups = cab.trophies.filter((t) => !before.trophies.has(t.id));
+    if (!fresh.length && !cups.length) return;
+    for (const x of fresh) app.ui.newBadges.add(x.id);
+    const parts = [];
+    if (cups.length) parts.push(`Into the trophy cabinet: ${listNames(cups.map((t) => t.name))}.`);
+    if (fresh.length) parts.push(`${fresh.length === 1 ? 'New badge' : `${fresh.length} new badges`}: ${listNames(fresh.map((x) => (x.secret ? `${x.name} (secret)` : x.name)))}.`);
+    const note = parts.join(' ');
+    queueMicrotask(() => {
+      const el = document.getElementById('toast');
+      const just = el && !el.hidden && el.textContent && Date.now() - toastAt < 100;
+      toast(just ? `${el.textContent} ${note}` : note, 8000);
+    });
+  }
+  const earnedNow = () => {
+    const cab = app.cabinet();
+    return cab ? { badges: new Set(cab.badges.filter((x) => x.earned).map((x) => x.id)), trophies: new Set(cab.trophies.map((t) => t.id)) } : null;
+  };
 
   // Claude, for the screenshot reader and live interviews. Shown only once the platform says it
   // can be used here; the screens that offer it are drawn again then.
@@ -149,6 +187,9 @@ import { phoneView } from './views/phone.js';
   // applied: the career is then put back as it was, nothing is saved, and the form keeps what was
   // typed so it can be fixed.
   function commit(after) {
+    // What the cabinet held before, for word of anything the change earns. (A new career starts
+    // with nothing in it, so starting one never announces anything.)
+    const before = app.world ? earnedNow() : null;
     try {
       rebuild();
     } catch (e) {
@@ -161,6 +202,7 @@ import { phoneView } from './views/phone.js';
     if (!app.state.sample) store.save(app.state);
     if (after) after();
     render();
+    noteEarned(before);
     return true;
   }
   // Saves a change that leaves the coverage as it is (what has been read on the phone, a quick
@@ -220,6 +262,7 @@ import { phoneView } from './views/phone.js';
         case 'media': return mediaView(app);
         case 'career': return careerView(app);
         case 'phone': return phoneView(app);
+        case 'cabinet': return cabinetView(app);
         default: return homeView(app);
       }
     } catch (e) {
@@ -342,6 +385,16 @@ import { phoneView } from './views/phone.js';
       if (mark) mark.scrollIntoView({ block: 'start' });
       else if (app.ui.phoneThread) window.scrollTo(0, document.documentElement.scrollHeight);
     }
+    // A badge opened from elsewhere: its card on the wall, in the middle of the screen.
+    if (app.ui.tab === 'cabinet' && app.ui.badgeJump) {
+      const id = app.ui.badgeJump;
+      app.ui.badgeJump = '';
+      const el = document.getElementById(`bd-${id}`);
+      if (el) {
+        el.scrollIntoView({ block: 'center' });
+        el.querySelector('button')?.focus({ preventScroll: true });
+      }
+    }
     // A box that should take the cursor now (the answer box once the next question is in).
     if (app.focusNext) {
       const el = document.getElementById(app.focusNext);
@@ -353,7 +406,10 @@ import { phoneView } from './views/phone.js';
     }
   }
 
+  // Badges marked new stay marked until the cabinet has been seen and left.
+  const leaving = (tab) => { if (app.ui.tab === 'cabinet' && tab !== 'cabinet') { app.ui.newBadges.clear(); app.ui.badge = ''; } };
   function go(tab, extra = {}) {
+    leaving(tab);
     Object.assign(app.ui, { formErrors: [], confirmDelete: '' }, extra);
     if (app.ui.tab === tab && `#${tab}` === location.hash) { render({ top: true }); return; }
     app.ui.tab = tab;
@@ -365,6 +421,7 @@ import { phoneView } from './views/phone.js';
     if (!TABS.includes(t)) return;
     // Back to the phone (the browser's back button) finds the chat that was open; the phone's
     // own buttons start at the list of chats.
+    leaving(t);
     app.ui.tab = t;
     render({ top: true });
   });
@@ -505,6 +562,7 @@ import { phoneView } from './views/phone.js';
       raw.fee = d.fee;
     } else if (raw.type === 'callup') { raw.team = d.team || 'senior'; raw.competition = d.competition; }
     else if (raw.type === 'award') raw.name = d.name || 'Player of the Month';
+    else if (raw.type === 'trophy') raw.name = String(d.name || '').trim() && d.name !== 'Player of the Month' ? d.name : trophyIdeas(app.state, d.date)[0];
     else if (raw.type === 'injury') { raw.weeks = d.weeks || 2; raw.detail = d.detail; }
     else if (raw.type === 'contract') raw.years = d.years || 4;
     else if (raw.type === 'sponsor') raw.brand = d.brand;
@@ -739,12 +797,31 @@ import { phoneView } from './views/phone.js';
         if (t.dataset.bundle && t.dataset.tab === 'feed') extra.feedBundle = t.dataset.bundle;
         if (t.dataset.tab === 'career' && app.state.sample) { extra.startOwn = true; app.drafts.player = playerDraft(true); }
         if (t.dataset.tab === 'phone') extra.phoneThread = null;
+        if (t.dataset.etype) app.drafts.event = { ...blankEvent(), type: t.dataset.etype };
         const fromFx = t.dataset.fromFixture && (app.state.fixtures || []).find((f) => f.id === t.dataset.fromFixture);
         if (fromFx) { app.drafts.match = matchFromFixture(fromFx); ui.reading = null; ui.formErrors = []; }
         go(t.dataset.tab, extra);
         break;
       }
       case 'open-bundle': go('matchday', { bundleId: t.dataset.id, preview: false }); break;
+      // A badge on the cabinet's wall: open its card under its row, or close it.
+      case 'badge': {
+        const id = t.dataset.id;
+        ui.badge = ui.badge === id ? '' : id;
+        render();
+        if (ui.badge) {
+          const el = document.getElementById('bd-detail');
+          if (el) el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        } else document.querySelector(`#bd-${CSS.escape(id)} button`)?.focus({ preventScroll: true });
+        break;
+      }
+      // A badge from Matchday or the cabinet's latest list: to its card on the wall.
+      case 'badge-open': {
+        const g = app.cabinet()?.badges.find((x) => x.id === t.dataset.id)?.group;
+        if (g) ui.open.add(`bg-${g}`);
+        go('cabinet', { badge: t.dataset.id, badgeJump: t.dataset.id });
+        break;
+      }
       case 'preview': go('matchday', { preview: true }); break;
       case 'open-episode': go('shows', { episodeId: t.dataset.id }); break;
       case 'open-preview-episode': go('shows', { episodeId: 'preview' }); break;
@@ -1094,6 +1171,8 @@ import { phoneView } from './views/phone.js';
     const d = ev.target;
     if (!(d instanceof HTMLDetailsElement)) return;
     if (d.dataset.id) { if (d.open) app.ui.open.add(d.dataset.id); else app.ui.open.delete(d.dataset.id); }
+    // A badge group shut with a badge's card open in it: the card goes too.
+    if (!d.open && d.classList.contains('bd-group') && d.querySelector('#bd-detail')) app.ui.badge = '';
     if (d.id === 'compose') app.ui.composeOpen = d.open;
     if (d.dataset.id === 'notes') app.ui.notesShut = !d.open;
   }, true);
@@ -1180,7 +1259,7 @@ import { phoneView } from './views/phone.js';
 
   function start(hot = {}) {
     const t = location.hash.slice(1);
-    if (hot.ui) Object.assign(app.ui, hot.ui, { open: new Set(hot.ui.open || []) });
+    if (hot.ui) Object.assign(app.ui, hot.ui, { open: new Set(hot.ui.open || []), newBadges: new Set(Array.isArray(hot.ui.newBadges) ? hot.ui.newBadges : []) });
     if (TABS.includes(t)) app.ui.tab = t;
     app.state = sampleState();
     rebuild();
@@ -1202,7 +1281,7 @@ import { phoneView } from './views/phone.js';
     app.ai.start();
     wirePlatformControls();
   }
-  window.claude?.hot?.snapshot?.(() => ({ ui: { ...app.ui, open: [...app.ui.open] }, drafts: app.drafts }));
+  window.claude?.hot?.snapshot?.(() => ({ ui: { ...app.ui, open: [...app.ui.open], newBadges: [...app.ui.newBadges] }, drafts: app.drafts }));
   if (window.claude?.hot?.ready) window.claude.hot.ready(start);
   else start(window.claude?.hot?.data ?? {});
 }

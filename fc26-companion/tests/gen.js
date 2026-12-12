@@ -215,7 +215,9 @@ export function randomCareer(seed, opts = {}) {
       kickoff: r.chance(0.5) ? `${r.int(12, 21)}:${r.pick(['00', '15', '30', '45'])}` : '',
     });
     if (r.chance(0.18)) {
-      const type = r.pick(['transfer', 'bid', 'callup', 'award', 'injury', 'return', 'contract', 'sponsor', 'captain']);
+      const type0 = r.pick(['transfer', 'bid', 'callup', 'award', 'injury', 'return', 'contract', 'sponsor', 'captain']);
+      // Every other award is a trophy instead, so the random streams stay as they were.
+      const type = type0 === 'award' && state.events.length % 2 ? 'trophy' : type0;
       const target = r.chance(0.8) ? { id: r.pick(CLUB_IDS) } : { name: 'Harbour Town', league: 'other', tier: 'mid' };
       state.events.push({
         id: `e${String(state.events.length + 1).padStart(2, '0')}`,
@@ -228,7 +230,7 @@ export function randomCareer(seed, opts = {}) {
         fee: r.chance(0.5) ? `€${r.int(5, 120)}m` : '',
         team: r.pick(['senior', 'u21']),
         competition: r.chance(0.5) ? 'Nations League' : '',
-        name: 'Player of the Month',
+        name: type === 'trophy' ? 'League title' : 'Player of the Month',
         weeks: r.int(1, 12),
         detail: r.chance(0.5) ? 'hamstring' : '',
         years: r.int(1, 6),
@@ -262,7 +264,8 @@ function tidyEvent(r, date, state) {
   const day = addDays(date, 1);
   const here = clubAt(state, day);
   const others = CLUB_IDS.filter((id) => id !== here?.id);
-  const type = r.pick(['transfer', 'bid', 'bid', 'callup', 'award', 'injury', 'contract', 'sponsor', 'captain']);
+  const type0 = r.pick(['transfer', 'bid', 'bid', 'callup', 'award', 'injury', 'contract', 'sponsor', 'captain']);
+  const type = type0 === 'award' && state.events.length % 2 ? 'trophy' : type0;
   const id = `e${String(state.events.length + 1).padStart(2, '0')}`;
   const target = { id: r.pick(others) };
   const e = { id, date: day, type };
@@ -270,6 +273,7 @@ function tidyEvent(r, date, state) {
   else if (type === 'bid') Object.assign(e, { club: target, status: r.pick(['interest', 'bid', 'rejected', 'accepted']), fee: r.chance(0.5) ? `€${r.int(5, 120)}m` : '' });
   else if (type === 'callup') Object.assign(e, { team: r.pick(['senior', 'u21']), competition: r.chance(0.5) ? 'Nations League' : '' });
   else if (type === 'award') e.name = 'Player of the Month';
+  else if (type === 'trophy') e.name = r.pick(['League title', 'Super Cup']);
   else if (type === 'injury') Object.assign(e, { weeks: r.int(1, 8), detail: r.chance(0.5) ? 'hamstring' : '' });
   else if (type === 'contract') e.years = r.int(1, 6);
   else if (type === 'sponsor') e.brand = 'Northwind Boots';

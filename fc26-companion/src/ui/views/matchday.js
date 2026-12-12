@@ -10,6 +10,7 @@ import { incidentLine } from '../../engine/fallout.js';
 import { SIM } from '../../engine/labels.js';
 import { bundleTitle, scoreboard, postCard, articleCard, interviewCard, emptyState } from './common.js';
 import { nextFixture } from '../../engine/calendar.js';
+import { wonBanner, badgeRow } from './cabinet.js';
 
 const KIND = { procedure: 'Media rule', broadcast: 'TV', interview: 'Interview', article: 'Paper', social: 'Social', live: 'Live' };
 
@@ -133,6 +134,7 @@ function eventView(b, app) {
   ].sort((a, c) => a.ts - c.ts);
   return `<div class="board ev"><div class="board-meta">${esc(fmtDay(b.date))}</div><div class="board-row"><span class="tm">${esc(bundleTitle(b))}</span></div><div class="board-you">${esc(facts.join(' · '))}</div></div>
   <p class="delta">Fame ${signed(b.delta.fame, (n) => n.toFixed(1))} · now ${Math.round(b.fameAfter.fame)} (${esc(b.fameAfter.stage.name)})</p>
+  ${wonBanner(b, app)}${badgeRow(b, app)}
   ${falloutCard(b)}
   ${all.length ? `<div class="stack-list">${all.map((x) => x.html).join('')}</div>` : emptyState('Quiet day', 'Nothing in the registry would cover this yet. Coverage widens as you become better known.')}`;
 }
@@ -161,6 +163,7 @@ export function matchdayView(app) {
 <section class="band md">
   ${scoreboard(b)}
   <p class="delta">Fame ${signed(b.delta.fame, (n) => n.toFixed(1))} · now ${Math.round(b.fameAfter.fame)} (${esc(b.fameAfter.stage.name)})${pend ? ` · <b>${plural(pend, 'interview')} waiting for you</b>` : ''}</p>
+  ${wonBanner(b, app)}${badgeRow(b, app)}
   ${falloutCard(b)}
   ${numbersCard(b, app)}
   <div class="counts">

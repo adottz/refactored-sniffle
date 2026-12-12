@@ -214,6 +214,13 @@ function matchForm(app) {
 </form>`;
 }
 
+// What a trophy logged as news is likely called, from the club the player was at on that date:
+// its league's title, its cup and a super cup, by the names the registry has.
+export function trophyIdeas(state, date) {
+  const lg = REG.leagues.get(clubAt(state, date || '9999-12-31')?.league);
+  return [...new Set([lg && lg.id !== 'other' ? `${lg.name} title` : 'League title', lg?.cup && lg.cup !== 'Domestic cup' ? lg.cup : '', 'Super Cup'].filter(Boolean))];
+}
+
 function eventForm(app) {
   const d = app.drafts.event;
   const t = d.type || 'transfer';
@@ -233,6 +240,13 @@ function eventForm(app) {
       ${field('e-comp', 'For', `<input id="e-comp" name="competition" value="${val(d, 'competition')}" maxlength="60" placeholder="e.g. World Cup qualifiers (optional)">`)}`;
   } else if (t === 'award') {
     extra = field('e-name', 'Award', `<input id="e-name" name="name" value="${val(d, 'name', 'Player of the Month')}" maxlength="60">`);
+  } else if (t === 'trophy') {
+    // Ideas from the league of the club the player was at on the date (the form is drawn again
+    // when the date changes); anything can be typed, and left empty it is the league title.
+    const ideas = trophyIdeas(app.state, d.date);
+    const typed = d.name && d.name !== 'Player of the Month' ? d.name : '';
+    extra = `${field('e-name', 'Trophy', `<input id="e-name" name="name" value="${esc(typed)}" placeholder="${esc(ideas[0])}" maxlength="60" list="trophy-ideas" autocomplete="off"><datalist id="trophy-ideas">${ideas.map((x) => `<option value="${esc(x)}"></option>`).join('')}</datalist>`)}
+      <p class="muted small">Left empty, it is logged as: ${esc(ideas[0])}. A final you log as a match goes in your trophy cabinet by itself, so this is for a league title or anything else you won without logging the final.</p>`;
   } else if (t === 'injury') {
     extra = `${field('e-weeks', 'Weeks out', `<input id="e-weeks" inputmode="numeric" name="weeks" value="${val(d, 'weeks', '2')}">`)}${field('e-detail', 'Injury', `<input id="e-detail" name="detail" value="${val(d, 'detail')}" maxlength="60" placeholder="e.g. hamstring (optional)">`)}`;
   } else if (t === 'contract') {
@@ -244,7 +258,7 @@ function eventForm(app) {
   ${d.id ? `<p class="editing">Editing an event. <button type="button" class="linkish" data-act="cancel-edit">Cancel</button></p>` : ''}
   <div class="grid2">
     ${field('e-type', 'What happened', `<select id="e-type" name="type" data-act-change="rerender">${sel(EVENT_TYPES.map((x) => [x.id, x.label]), t)}</select>`)}
-    ${field('e-date', 'Date', `<input type="date" id="e-date" name="date" value="${val(d, 'date')}" required>`)}
+    ${field('e-date', 'Date', `<input type="date" id="e-date" name="date" value="${val(d, 'date')}" required${t === 'trophy' ? ' data-act-change="rerender"' : ''}>`)}
   </div>
   ${extra}
   ${field('e-note', 'Note for yourself', `<input id="e-note" name="note" value="${val(d, 'note')}" maxlength="280" placeholder="optional">`)}

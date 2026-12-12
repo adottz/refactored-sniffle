@@ -14,11 +14,14 @@ import { liveRecord, LIVE_PLAN } from '../src/engine/ai.js';
 import { matchdayView } from '../src/ui/views/matchday.js';
 import { showsView } from '../src/ui/views/shows.js';
 import { feedView } from '../src/ui/views/feed.js';
-import { logView } from '../src/ui/views/log.js';
+import { logView, trophyIdeas } from '../src/ui/views/log.js';
 import { mediaView } from '../src/ui/views/media.js';
 import { careerView } from '../src/ui/views/career.js';
 import { phoneView, clock, whenListed, newestLine, dayLabel } from '../src/ui/views/phone.js';
 import { phoneFor, phoneUnread, markRead } from '../src/engine/phone.js';
+import { cabinetFor, BADGE_GROUPS } from '../src/engine/cabinet.js';
+import { cabinetView, trophyShape, nearlyThere, latestBadges } from '../src/ui/views/cabinet.js';
+import { fmtDate } from '../src/ui/util.js';
 import { goalDiagram, fameChart, ratingChart, contribChart } from '../src/ui/pictures.js';
 import { randomCareer } from './gen.js';
 
@@ -56,6 +59,13 @@ function appFor(state) {
       }
       return this.ph;
     },
+    cabinet() {
+      if (this.cabWorld !== this.world) {
+        this.cab = cabinetFor(this.state, this.world);
+        this.cabWorld = this.world;
+      }
+      return this.cab;
+    },
   };
 }
 
@@ -91,6 +101,14 @@ function drawAll(app) {
   ui.phoneThread = 'requests';
   draw('phone requests', () => phoneView(app));
   Object.assign(ui, { tab: 'home', phoneThread: null, phoneSince: null });
+  // The trophy cabinet: shut, every group open, and every badge's card in turn.
+  ui.tab = 'cabinet';
+  draw('cabinet', () => cabinetView(app));
+  for (const [g] of BADGE_GROUPS) ui.open.add(`bg-${g}`);
+  draw('cabinet open', () => cabinetView(app));
+  for (const [g] of BADGE_GROUPS) ui.open.delete(`bg-${g}`);
+  for (const x of app.cabinet().badges) { ui.badge = x.id; draw(`cabinet ${x.id}`, () => cabinetView(app)); }
+  Object.assign(ui, { tab: 'home', badge: '' });
   // Stats for each season and the whole career, with its charts at a phone's and a tablet's width.
   const seasons = [...new Set(world.bundles.filter((b) => b.kind === 'match' && b.match.played).map((b) => b.season))];
   for (const season of [...seasons, 'all', '']) {
@@ -526,4 +544,117 @@ test('the phone: its chats, a chat with its new messages and quick replies, the 
   assert.equal(whenListed(at('2026-10-21', 600), now), '21 Oct 2026');
   assert.equal(dayLabel('2027-10-12', '2027'), 'Tue 12 Oct');
   assert.equal(dayLabel('2026-08-29', '2027'), 'Sat 29 Aug 2026');
+});
+
+test('the trophy cabinet: the shelf, silverware by season, nearly there, the badge wall and its secrets, Home and Matchday', () => {
+  const clean = (name, html) => {
+    assert.equal(typeof html, 'string', `${name} drew nothing`);
+    const m = html.match(BAD);
+    if (m) assert.fail(`${name} shows "${m[0]}": …${html.slice(Math.max(0, m.index - 80), m.index + 40)}…`);
+    return html;
+  };
+  const raw = JSON.parse(readFileSync(new URL('./fixtures/career-dortmund-madrid.json', import.meta.url), 'utf8'));
+  const app = appFor(migrate(raw));
+  app.ui.tab = 'cabinet';
+  const cab = app.cabinet();
+  // The sample has no silverware yet: the shelf keeps a space for the first trophy.
+  let html = clean('cabinet', cabinetView(app));
+  assert.match(html, /<h1 class="page">Trophy cabinet<\/h1>/);
+  assert.match(html, /aria-label="The shelf is empty so far"/);
+  assert.match(html, /<b>Your first trophy<\/b>/);
+  assert.match(html, /<li class="slot-note"><p>Win a final and log it, or log a title you won as news, and it stands here\.<\/p><\/li>/);
+  assert.match(html, /data-etype="trophy">Log a trophy<\/button>/);
+  assert.ok(html.includes(`<span>Badges</span><b>${cab.earned}/${cab.total}</b>`));
+  // Nearly there: the next badge of each counted kind, closest first.
+  assert.deepEqual(nearlyThere(cab).map((x) => x.id), ['headers-5', 'goals-25', 'pens-5']);
+  assert.match(html, /<b>1 more header<\/b><span>for Aerial threat<\/span>/);
+  assert.match(html, /<b>10 more goals<\/b><span>for 25 goals<\/span>/);
+  assert.deepEqual(latestBadges(cab).map((x) => x.id), ['cap', 'intl-goal', 'followers-1m']);
+  // The wall: each group shut, with its count and its strip; a secret not found shows no name.
+  for (const [g, label] of BADGE_GROUPS) assert.ok(html.includes(`data-id="bg-${g}">`) && html.includes(`<b>${label}</b>`), `group ${g}`);
+  assert.match(html, /<b>Secret<\/b><span>0 of 9 found<\/span>/);
+  assert.doesNotMatch(html, /Early bath|Get sent off|Walked out/);
+  // A badge's card: under its row, in its group, which opens for it.
+  app.ui.badge = 'hat-trick';
+  html = clean('hat-trick', cabinetView(app));
+  assert.match(html, /<details class="bd-group" data-id="bg-goals" open>/);
+  assert.match(html, /<li class="bd on sel" id="bd-hat-trick">\s*<button class="bd-b" data-act="badge" data-id="hat-trick" aria-expanded="true" aria-controls="bd-detail">/);
+  assert.ok(html.includes(`Earned ${fmtDate('2026-10-21')}, v Inter.`));
+  assert.match(html, /data-act="open-bundle" data-id="m06">Open that matchday<\/button>/);
+  assert.equal(html.match(/id="bd-detail"/g).length, 1);
+  // One still to earn, with how far there is to go.
+  app.ui.badge = 'headers-5';
+  html = clean('headers', cabinetView(app));
+  assert.match(html, /<p>Score 5 headers\.<\/p><div class="meter" role="img" aria-label="4 of 5"><i style="width:80%"><\/i><\/div><p class="muted small">4 of 5 so far: 1 more header\.<\/p>/);
+  // A secret not found yet keeps its secret, even with its card open.
+  app.ui.badge = 'red';
+  html = clean('secret', cabinetView(app));
+  assert.match(html, /<h4>Secret badge<\/h4><p class="bd-hint">Some nights end early\.<\/p><p class="muted small">A secret badge: /);
+  assert.doesNotMatch(html, /Early bath|Get sent off/);
+  app.ui.badge = '';
+  // Home: the cabinet in brief. Stats: the way in.
+  app.ui.tab = 'home';
+  html = clean('home', homeView(app));
+  assert.match(html, /<h2>Trophy cabinet<\/h2>/);
+  assert.ok(html.includes(`<b>0 trophies</b> · <b>${cab.earned} of ${cab.total} badges</b>`));
+  assert.match(html, /Nearly there:<\/span> 1 more header for Aerial threat/);
+  assert.match(clean('stats', statsView(app)), /data-tab="cabinet">Trophies and badges<\/button>/);
+  // Matchday: the badges a game earned, each one a way to its card.
+  app.ui.bundleId = 'm06';
+  html = clean('m06', matchdayView(app));
+  assert.match(html, /<span class="kicker">Badges earned<\/span>/);
+  assert.match(html, /data-act="badge-open" data-id="hat-trick"><span aria-hidden="true">🎩<\/span>Hat-trick<\/button>/);
+  assert.doesNotMatch(html, /class="won"/);
+
+  // A career with silverware: the finals won, a title logged as news, an award, and a treble.
+  const fin = (id, date, comp, opponent, score, extra = {}) => ({ id, date, comp, stage: 'Final', opponent, home: true, score, played: true, started: true, minutes: 90, goals: [], assists: [], rating: 7.5, ...extra });
+  raw.matches.push(
+    fin('mf1', '2027-04-23', 'cup', 'Stuttgart', [1, 1], { pens: [4, 3], minutes: 120, goals: [{ min: 30, type: 'header' }] }),
+    fin('mf2', '2027-05-29', 'ucl', 'PSG', [2, 1], { home: false, goals: [{ min: 88, type: 'volley' }], motm: true }),
+  );
+  raw.events.push({ id: 'et1', date: '2027-05-20', type: 'trophy', name: 'Bundesliga title' }, { id: 'ea1', date: '2027-06-01', type: 'award', name: 'Player of the Season' });
+  const won = appFor(migrate(raw));
+  won.ui.tab = 'cabinet';
+  html = clean('silverware', cabinetView(won));
+  assert.match(html, /aria-label="3 trophies and 1 award, oldest first"/);
+  assert.deepEqual([...html.matchAll(/<span class="slot-cap"><b>([^<]+)<\/b><span>([^<]+)<\/span>/g)].map((m) => `${m[1]} ${m[2]}`), ['DFB-Pokal 2026-27', 'Bundesliga title 2026-27', 'Champions League 2026-27', 'Player of the Season 2026-27', 'The next one Space kept']);
+  assert.match(html, /<h3>2026-27 <span class="tag-gold">The treble<\/span><\/h3>/);
+  assert.match(html, /Beat Stuttgart on penalties \(4-3\) after 1-1 in the final\. You scored\./);
+  assert.match(html, /<h3>Individual awards<\/h3>/);
+  assert.match(html, /<b>Player of the Season<\/b>/);
+  won.ui.bundleId = 'mf2';
+  html = clean('final', matchdayView(won));
+  assert.match(html, /<div class="won">.*<b>Champions League<\/b><span>Dortmund · 2026-27\. It is in your trophy cabinet\.<\/span>/s);
+  assert.match(html, /data-id="treble"><span aria-hidden="true">🍾<\/span>The treble<\/button>/);
+  won.ui.tab = 'home';
+  assert.match(clean('home won', homeView(won)), /<div class="mini-shelf" aria-hidden="true">(<svg class="ta"[^]*?<\/svg>){4}<\/div>/);
+  // Which drawing each kind of trophy gets.
+  const shape = (t) => trophyShape({ from: 'news', ...t });
+  assert.equal(shape({ name: 'Bundesliga title' }), 'plate');
+  assert.equal(shape({ name: 'Premier League' }), 'plate');
+  assert.equal(shape({ name: 'Super Cup' }), 'shield');
+  assert.equal(shape({ name: 'Champions League' }), 'big');
+  assert.equal(shape({ name: 'FA Cup' }), 'cup');
+  assert.equal(shape({ name: 'Copa América' }), 'star');
+  assert.equal(trophyShape({ from: 'final', comp: 'ucl', name: 'Champions League' }), 'big');
+  assert.equal(trophyShape({ from: 'final', comp: 'cup', name: 'DFB-Pokal' }), 'cup');
+  assert.equal(trophyShape({ from: 'final', comp: 'intl-tournament', name: 'International tournament' }), 'star');
+  assert.equal(trophyShape({ kind: 'award', name: 'Player of the Month' }), 'medal');
+  // Logging a trophy: the ideas follow the club on the date, and left empty it is the league title.
+  assert.deepEqual(trophyIdeas(app.state, '2027-05-20'), ['Bundesliga title', 'DFB-Pokal', 'Super Cup']);
+  assert.deepEqual(trophyIdeas(app.state, '2027-10-20'), ['LaLiga title', 'Copa del Rey', 'Super Cup']);
+  Object.assign(app.ui, { tab: 'log', logMode: 'event' });
+  app.drafts.event = { type: 'trophy', date: '2027-05-20' };
+  html = clean('trophy form', logView(app));
+  assert.match(html, /<input id="e-name" name="name" value="" placeholder="Bundesliga title"/);
+  assert.match(html, /<input type="date" id="e-date" name="date" value="2027-05-20" required data-act-change="rerender">/);
+  assert.match(html, /Left empty, it is logged as: Bundesliga title\./);
+  app.drafts.event = { type: 'trophy', date: '2027-10-20', name: 'Super Cup' };
+  assert.match(logView(app), /value="Super Cup" placeholder="LaLiga title"/);
+  // A new career: nothing yet, and the first badges come with the first game.
+  const empty = appFor(migrate({ ...raw, matches: [], events: [], posts: [], replies: [], choices: {}, fixtures: [] }));
+  empty.ui.tab = 'cabinet';
+  html = clean('empty cabinet', cabinetView(empty));
+  assert.match(html, /Your first badges come with your first game/);
+  assert.match(html, /<span>Badges<\/span><b>0\/\d+<\/b>/);
 });

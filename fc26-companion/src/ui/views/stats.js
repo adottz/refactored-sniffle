@@ -108,7 +108,8 @@ export function statsView(app) {
   const allMs = milestones(app.world.state).filter((x) => !season || all.find((b) => b.id === x.matchId)?.season === season).reverse();
   const mile = (x) => `<li><span class="when">${esc(fmtDate(x.date))}</span><b>${esc(x.label)}</b><button class="linkish" data-act="open-bundle" data-id="${esc(x.matchId)}">v ${esc(x.opponent)}${x.detail ? `, ${esc(x.detail)}` : ''}</button></li>`;
   const moreMs = allMs.length > 6 ? `<details class="tview in" data-id="stats-miles"${app.ui.open.has('stats-miles') ? ' open' : ''}><summary>All ${allMs.length} milestones</summary><ol class="miles">${allMs.slice(5).map(mile).join('')}</ol></details>` : '';
-  const milePanel = `<div class="panel"><h2>Milestones${season ? ' this season' : ''}</h2>${allMs.length ? `<ol class="miles">${allMs.slice(0, moreMs ? 5 : allMs.length).map(mile).join('')}</ol>${moreMs}` : `<p class="muted">${season ? 'None yet this season.' : 'None yet.'}</p>`}</div>`;
+  const milePanel = `<div class="panel"><h2>Milestones${season ? ' this season' : ''}</h2>${allMs.length ? `<ol class="miles">${allMs.slice(0, moreMs ? 5 : allMs.length).map(mile).join('')}</ol>${moreMs}` : `<p class="muted">${season ? 'None yet this season.' : 'None yet.'}</p>`}
+    <p class="cab-link"><button class="btn ghost sm" data-act="tab" data-tab="cabinet">Trophies and badges</button></p></div>`;
 
   const bySeason = seasons.slice().reverse().map((s) => {
     const st = totals(all.filter((b) => b.season === s).map((b) => b.match), pos);

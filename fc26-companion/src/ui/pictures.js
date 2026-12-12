@@ -268,5 +268,33 @@ export const ICONS = {
   media: '<path d="M5 4h11l3 3v13H5Z M8 10h8M8 14h8M8 18h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   career: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7" fill="none" stroke="currentColor" stroke-width="2"/>',
   phone: '<rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.3h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  cabinet: '<path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4c0 3 1.5 4.5 3.5 4.8M17 6h3c0 3-1.5 4.5-3.5 4.8M12 14v3M8 21h8l-1-4H9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
 };
 export const icon = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${ICONS[k] || ''}</svg>`;
+
+// Trophies for the cabinet shelf: a cup, a lidded European cup, a silver plate for a league title,
+// a shield for a super cup, a star cup for a national team, a medal for an award, and a dashed
+// outline for the space the next one goes in. Generic shapes, not the design of any real trophy.
+const starPath = (cx, cy, r1, r2) => {
+  let d = '';
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? r2 : r1;
+    const a = (Math.PI / 5) * i - Math.PI / 2;
+    d += `${i ? 'L' : 'M'}${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }
+  return `${d}Z`;
+};
+const PLINTH = (x, w) => `<rect class="w" x="${x}" y="68" width="${w}" height="10" rx="2"/><rect class="wp" x="${32 - 6.5}" y="71.5" width="13" height="3.5" rx="1"/>`;
+const TROPHY_ART = {
+  cup: `${PLINTH(16, 32)}<path class="g3" d="M22 68h20l-3-7H25z"/><rect class="g1" x="29" y="44" width="6" height="17"/><ellipse class="g3" cx="32" cy="50" rx="5" ry="2.4"/>`
+    + '<path class="gs" d="M17 15c-10 0-10 17 3 19M47 15c10 0 10 17-3 19"/><path class="g1" d="M16 11h32v11c0 13-7 22-16 23-9-1-16-10-16-23z"/><rect class="g2" x="15" y="8.5" width="34" height="4" rx="2"/><path class="hl" d="M21.5 16c0 11 2.5 19 6.5 24"/>',
+  big: '<rect class="w" x="13" y="67" width="38" height="11" rx="2"/><rect class="wp" x="25.5" y="71" width="13" height="3.5" rx="1"/><path class="g3" d="M20 67h24l-4-8H24z"/><rect class="g1" x="29" y="44" width="6" height="16"/><ellipse class="g3" cx="32" cy="49" rx="6" ry="2.6"/>'
+    + '<path class="gs" d="M14 26c-11-1-10 16 6 15M50 26c11-1 10 16-6 15"/><path class="g1" d="M14 22h36c0 13-8 22-18 23-10-1-18-10-18-23z"/><path class="g2" d="M15 22c2-8 32-8 34 0z"/><rect class="g1" x="30.5" y="11" width="3" height="5"/><circle class="g1" cx="32" cy="10" r="3.5"/><path class="hl" d="M19 26c1 7 4 12 8 15"/>',
+  plate: '<path class="s3" d="M25 78h14l-3-14h-8z"/><circle class="s1" cx="32" cy="38" r="27"/><circle class="ring" cx="32" cy="38" r="20"/><circle class="s2" cx="32" cy="38" r="8"/><path class="hls" d="M12 31a21 21 0 0 1 16-14"/>',
+  shield: `${PLINTH(18, 28)}<rect class="s3" x="29" y="60" width="6" height="8"/><path class="s1" d="M14 10h36v24c0 17-9 26-18 31-9-5-18-14-18-31z"/><path class="ring" d="M19 15h26v19c0 13-7 20-13 24-6-4-13-11-13-24z"/><path class="g1" d="${starPath(32, 33, 9, 3.8)}"/>`,
+  star: `${PLINTH(17, 30)}<path class="g3" d="M23 68h18l-3-8H26z"/><path class="g1" d="M29 60l1.5-17h3L35 60z"/><path class="g1" d="M17 10h30c0 19-6 31-15 34-9-3-15-15-15-34z"/><rect class="g2" x="16" y="7.5" width="32" height="4" rx="2"/><path class="g2" d="${starPath(32, 24, 7.5, 3.2)}"/><path class="hl" d="M21.5 15c.5 10 3 18 6 23"/>`,
+  medal: `<path class="rb1" d="M21 8h9l7 28h-9z"/><path class="rb2" d="M43 8h-9l-7 28h9z"/><circle class="g1" cx="32" cy="57" r="19"/><circle class="ringg" cx="32" cy="57" r="14"/><path class="g2" d="${starPath(32, 57, 8, 3.4)}"/>`,
+  ghost: '<path class="gh" d="M16 11h32v11c0 13-7 22-16 23-9-1-16-10-16-23zM17 15c-10 0-10 17 3 19M47 15c10 0 10 17-3 19M29 45v16h6V45M22 68h20l-3-7H25zM16 68h32v10H16z"/>',
+};
+export const TROPHY_SHAPES = Object.keys(TROPHY_ART);
+export const trophyArt = (shape, size = 64) => `<svg class="ta" viewBox="0 0 64 80" width="${size}" height="${Math.round(size * 1.25)}" aria-hidden="true" focusable="false">${TROPHY_ART[shape] || TROPHY_ART.cup}</svg>`;
