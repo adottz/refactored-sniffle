@@ -1,5 +1,5 @@
 // The companion page: state, routing on the hash (#home, #matchday, #shows, #feed, #log,
-// #media, #career), saving, and the forms. Views are plain functions that return HTML built
+// #stats, #phone, #media, #career), saving, and the forms. Views are plain functions that return HTML built
 // from the world the engine derives from the career log.
 import sampleCareer from '../../tests/fixtures/career-dortmund-madrid.json' with { type: 'json' };
 import { buildWorld, previewUpcoming } from '../engine/world.js';
@@ -10,6 +10,7 @@ import { statInputProblems, statProblems } from '../engine/stats.js';
 import { POST_TYPES } from '../engine/social.js';
 import { normalizeReply, threadOf, answersBack } from '../engine/threads.js';
 import { REG } from '../engine/registry.js';
+import { phoneFor, phoneUnread, markRead, readSince } from '../engine/phone.js';
 import { createStore } from './store.js';
 import { createAi } from './ai.js';
 import { stadium, fameChart, ratingChart, contribChart, icon } from './pictures.js';
@@ -22,11 +23,12 @@ import { logView, stageOf, pensApply, defaultSeason } from './views/log.js';
 import { mediaView } from './views/media.js';
 import { careerView } from './views/career.js';
 import { statsView, statsFigures } from './views/stats.js';
+import { phoneView } from './views/phone.js';
 
 {
-  const TABS = ['home', 'matchday', 'shows', 'feed', 'log', 'stats', 'media', 'career'];
+  const TABS = ['home', 'matchday', 'shows', 'feed', 'log', 'stats', 'phone', 'media', 'career'];
   const NAV = [['home', 'Home'], ['matchday', 'Matchday'], ['shows', 'Shows'], ['feed', 'Feed'], ['stats', 'Stats'], ['log', 'Log']];
-  const SIDE = [...NAV, ['media', 'Media'], ['career', 'Career']];
+  const SIDE = [...NAV, ['phone', 'Phone'], ['media', 'Media'], ['career', 'Career']];
   const main = document.getElementById('main');
   const sampleState = () => migrate({ ...JSON.parse(JSON.stringify(sampleCareer)), sample: true });
   const NOT_READY = 'Your saved career has not answered yet. Starting a new career, restoring a backup or deleting needs it first, so try again in a moment.';
@@ -43,6 +45,18 @@ import { statsView, statsFigures } from './views/stats.js';
     previewData() {
       if (this.pv === undefined) this.pv = previewUpcoming(this.world);
       return this.pv;
+    },
+    // The phone, worked out again only when the coverage or a quick reply changes.
+    phoneCache: null,
+    phone() {
+      if (!this.world) return null;
+      const c = this.state?.choices || {};
+      const sig = Object.keys(c).filter((k) => k.includes(':phone:')).sort().map((k) => `${k}=${c[k]}`).join('|');
+      if (this.phoneCache?.world === this.world && this.phoneCache.sig === sig) return this.phoneCache.phone;
+      let phone = null;
+      try { phone = phoneFor(this.state, this.world); } catch (e) { console.error(e); }
+      this.phoneCache = { world: this.world, sig, phone };
+      return phone;
     },
   };
 
@@ -149,14 +163,46 @@ import { statsView, statsFigures } from './views/stats.js';
     render();
     return true;
   }
+  // Saves a change that leaves the coverage as it is (what has been read on the phone, a quick
+  // reply there) without working the whole career out again.
+  function keep() {
+    lastGood = JSON.stringify(app.state);
+    if (!app.state.sample) store.save(app.state);
+  }
+  const setPhoneRead = (read) => { app.state = { ...app.state, settings: { ...app.state.settings, phone: read } }; };
+  const phoneNew = () => {
+    const ph = app.phone();
+    return ph ? phoneUnread(ph, app.state.settings?.phone).total : 0;
+  };
+  // Opens a chat: what was new in it is marked, then everything in it counts as read.
+  function openChat(id) {
+    const ph = app.phone();
+    if (!ph?.threads.some((x) => x.id === id)) return;
+    const saved = app.state.settings?.phone;
+    Object.assign(app.ui, { phoneSince: { thread: id, ts: readSince(ph, saved, id) }, phoneThread: id, phoneLimit: 60, phoneJump: 'new' });
+    setPhoneRead(markRead(ph, saved, id));
+    keep();
+    go('phone');
+  }
 
   // ---------- rendering ----------
   function navHtml() {
     const cur = app.ui.tab;
     const pending = app.world ? app.world.bundles.reduce((n, b) => n + b.interviews.filter((i) => i.status === 'pending' || i.status === 'partial').length, 0) : 0;
-    const item = ([k, l]) => `<a href="#${k}" class="nav-${k}${cur === k ? ' on' : ''}"${cur === k ? ' aria-current="page"' : ''}>${icon(k)}<span>${l}</span>${k === 'matchday' && pending ? `<i class="badge">${pending}</i>` : ''}</a>`;
+    const texts = phoneNew();
+    const count = { matchday: pending, phone: texts };
+    const item = ([k, l]) => `<a href="#${k}" class="nav-${k}${cur === k ? ' on' : ''}"${cur === k ? ' aria-current="page"' : ''}${k === 'phone' ? ' data-act="phone-home"' : ''}>${icon(k)}<span>${l}</span>${count[k] ? `<i class="badge">${count[k] > 99 ? '99+' : count[k]}<span class="vh"> new</span></i>` : ''}</a>`;
     document.getElementById('tabs').innerHTML = NAV.map(item).join('');
     document.getElementById('rail').innerHTML = SIDE.map(item).join('');
+    // The phone in the top bar, with how many messages are new.
+    const link = document.getElementById('phone-link');
+    if (link) {
+      link.classList.toggle('on', cur === 'phone');
+      if (cur === 'phone') link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+      link.setAttribute('aria-label', texts ? `Phone, ${plural(texts, 'new message')}` : 'Phone');
+      const badge = link.querySelector('.badge');
+      if (badge) { badge.textContent = texts > 99 ? '99+' : String(texts); badge.hidden = !texts; }
+    }
     const p = app.state.player;
     const stage = app.world?.fame ? REG.fame.stages.filter((s) => s.min <= app.world.fame.fame).pop() : null;
     const club = app.world?.bundles.length ? app.world.bundles.filter((b) => b.kind === 'match').pop()?.playerClub || app.state.club : app.state.club;
@@ -173,6 +219,7 @@ import { statsView, statsFigures } from './views/stats.js';
         case 'stats': return statsView(app);
         case 'media': return mediaView(app);
         case 'career': return careerView(app);
+        case 'phone': return phoneView(app);
         default: return homeView(app);
       }
     } catch (e) {
@@ -287,6 +334,14 @@ import { statsView, statsFigures } from './views/stats.js';
         if (sel && 'setSelectionRange' in el) { try { el.setSelectionRange(sel[0], sel[1]); } catch { /* not a text field */ } }
       }
     }
+    // A chat just opened or answered: to its first new message, or to its newest.
+    if (app.ui.tab === 'phone' && app.ui.phoneJump) {
+      const to = app.ui.phoneJump;
+      app.ui.phoneJump = '';
+      const mark = to === 'new' && document.getElementById('ph-new');
+      if (mark) mark.scrollIntoView({ block: 'start' });
+      else if (app.ui.phoneThread) window.scrollTo(0, document.documentElement.scrollHeight);
+    }
     // A box that should take the cursor now (the answer box once the next question is in).
     if (app.focusNext) {
       const el = document.getElementById(app.focusNext);
@@ -307,7 +362,11 @@ import { statsView, statsFigures } from './views/stats.js';
   }
   window.addEventListener('hashchange', () => {
     const t = location.hash.slice(1);
-    if (TABS.includes(t)) { app.ui.tab = t; render({ top: true }); }
+    if (!TABS.includes(t)) return;
+    // Back to the phone (the browser's back button) finds the chat that was open; the phone's
+    // own buttons start at the list of chats.
+    app.ui.tab = t;
+    render({ top: true });
   });
 
   function scrollToEl(id) {
@@ -679,6 +738,7 @@ import { statsView, statsFigures } from './views/stats.js';
         if (t.dataset.bundle && t.dataset.tab === 'shows') { extra.showBundle = t.dataset.bundle; extra.episodeId = null; }
         if (t.dataset.bundle && t.dataset.tab === 'feed') extra.feedBundle = t.dataset.bundle;
         if (t.dataset.tab === 'career' && app.state.sample) { extra.startOwn = true; app.drafts.player = playerDraft(true); }
+        if (t.dataset.tab === 'phone') extra.phoneThread = null;
         const fromFx = t.dataset.fromFixture && (app.state.fixtures || []).find((f) => f.id === t.dataset.fromFixture);
         if (fromFx) { app.drafts.match = matchFromFixture(fromFx); ui.reading = null; ui.formErrors = []; }
         go(t.dataset.tab, extra);
@@ -926,6 +986,40 @@ import { statsView, statsFigures } from './views/stats.js';
       case 'reply-del': deleteReply(t.dataset.id, !!t.dataset.sure); break;
       case 'reply-keep': ui.confirmReplyDel = ''; render(); break;
       case 'stats-season': ui.statsSeason = t.dataset.season; render(); break;
+      // The phone: the list of chats, a chat, quick replies, message requests.
+      case 'phone-home': ev.preventDefault(); go('phone', { phoneThread: null, phoneJump: '' }); break;
+      case 'ph-open': openChat(t.dataset.id); break;
+      case 'ph-back': go('phone', { phoneThread: null, phoneJump: '' }); break;
+      case 'ph-requests': go('phone', { phoneThread: 'requests', phoneJump: '' }); break;
+      case 'ph-all-read': {
+        const ph = app.phone();
+        if (!ph) break;
+        setPhoneRead(markRead(ph, app.state.settings?.phone));
+        keep();
+        render();
+        toast('All messages marked as read.');
+        break;
+      }
+      case 'ph-more': {
+        // Earlier messages go in above: the page keeps its place.
+        const h = document.documentElement.scrollHeight;
+        ui.phoneLimit = (ui.phoneLimit || 60) + 100;
+        render();
+        window.scrollBy(0, document.documentElement.scrollHeight - h);
+        break;
+      }
+      case 'ph-reply': {
+        const key = String(t.dataset.key || '');
+        const i = Number(t.dataset.i);
+        if (!/^[^:]+:phone:/.test(key) || !Number.isInteger(i)) break;
+        app.state = { ...app.state, choices: { ...(app.state.choices || {}), [key]: i } };
+        const ph = app.phone();
+        if (ph && ui.phoneThread) setPhoneRead(markRead(ph, app.state.settings?.phone, ui.phoneThread));
+        keep();
+        ui.phoneJump = 'end';
+        render();
+        break;
+      }
       case 'restore-text': restoreFrom(document.getElementById('restore-text')?.value || ''); break;
       case 'confirm-reset': ui.confirmReset = !!t.dataset.on; render(); break;
       case 'reset': {

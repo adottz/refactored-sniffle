@@ -267,5 +267,6 @@ export const ICONS = {
   stats: '<path d="M4 20h16M7 20v-6M12 20V6M17 20v-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   media: '<path d="M5 4h11l3 3v13H5Z M8 10h8M8 14h8M8 18h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   career: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7" fill="none" stroke="currentColor" stroke-width="2"/>',
+  phone: '<rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.3h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 };
 export const icon = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${ICONS[k] || ''}</svg>`;

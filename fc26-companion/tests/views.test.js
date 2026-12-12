@@ -17,6 +17,8 @@ import { feedView } from '../src/ui/views/feed.js';
 import { logView } from '../src/ui/views/log.js';
 import { mediaView } from '../src/ui/views/media.js';
 import { careerView } from '../src/ui/views/career.js';
+import { phoneView, clock, whenListed, newestLine, dayLabel } from '../src/ui/views/phone.js';
+import { phoneFor, phoneUnread, markRead } from '../src/engine/phone.js';
 import { goalDiagram, fameChart, ratingChart, contribChart } from '../src/ui/pictures.js';
 import { randomCareer } from './gen.js';
 
@@ -46,6 +48,14 @@ function appFor(state) {
       if (this.pv === undefined) this.pv = previewUpcoming(this.world);
       return this.pv;
     },
+    phone() {
+      if (this.phWorld !== this.world || this.phChoices !== this.state.choices) {
+        this.ph = phoneFor(this.state, this.world);
+        this.phWorld = this.world;
+        this.phChoices = this.state.choices;
+      }
+      return this.ph;
+    },
   };
 }
 
@@ -68,6 +78,19 @@ function drawAll(app) {
   for (const id of ['all', ...world.bundles.map((b) => b.id)]) { ui.feedBundle = id; draw(`feed ${id}`, () => feedView(app)); }
   for (const t of MEDIA_TABS) { ui.mediaTab = t; draw(`media ${t}`, () => mediaView(app)); }
   draw('career', () => careerView(app));
+  // The phone: the chats, each chat with what is new marked, and the message requests.
+  ui.tab = 'phone';
+  ui.phoneThread = null;
+  draw('phone', () => phoneView(app));
+  const ph = app.phone();
+  for (const t of ph.threads) {
+    ui.phoneThread = t.id;
+    ui.phoneSince = { thread: t.id, ts: ph.baseline };
+    draw(`phone ${t.id}`, () => phoneView(app));
+  }
+  ui.phoneThread = 'requests';
+  draw('phone requests', () => phoneView(app));
+  Object.assign(ui, { tab: 'home', phoneThread: null, phoneSince: null });
   // Stats for each season and the whole career, with its charts at a phone's and a tablet's width.
   const seasons = [...new Set(world.bundles.filter((b) => b.kind === 'match' && b.match.played).map((b) => b.season))];
   for (const season of [...seasons, 'all', '']) {
@@ -422,4 +445,85 @@ test('the calendar draws cleanly in every state, and points every screen at the 
   assert.match(clean('home, empty calendar', homeView(app)), /No games on your calendar[\s\S]*data-mode="calendar"/);
   app.ui.preview = true;
   assert.match(clean('matchday preview, nothing', matchdayView(app)), /No games on your calendar/);
+});
+
+test('the phone: its chats, a chat with its new messages and quick replies, the requests, and Home', () => {
+  const state = migrate(JSON.parse(readFileSync(new URL('./fixtures/career-dortmund-madrid.json', import.meta.url), 'utf8')));
+  const app = appFor(state);
+  const clean = (name, html) => {
+    assert.equal(typeof html, 'string', `${name} drew nothing`);
+    const m = html.match(BAD);
+    if (m) assert.fail(`${name} shows "${m[0]}": …${html.slice(Math.max(0, m.index - 80), m.index + 40)}…`);
+    return html;
+  };
+  const ph = app.phone();
+  // The chats, newest first, the new ones counted, every screen labelled as simulation.
+  const list = clean('phone', phoneView(app));
+  assert.deepEqual([...list.matchAll(/data-act="ph-open" data-id="([^"]+)"/g)].map((m) => m[1]), ph.threads.map((t) => t.id));
+  assert.match(list, /CAREER SIMULATION/);
+  assert.match(list, /Simulated messages\. Everyone here is a fictional person/);
+  assert.match(list, /class="ph-n">\d+<span class="vh"> new/);
+  assert.match(list, /data-act="ph-all-read"/);
+  assert.match(list, /data-act="ph-requests"[\s\S]*5\.6k from fans/);
+  assert.match(list, /Familia[\s\S]*?class="ph-pre">(Mamá|Papá|Abuela|Hermanita): /);
+  // The family chat opened with its new messages: the marker, who said what, voice notes, the
+  // game of the day, and the quick replies.
+  const fam = ph.threads.find((t) => t.id === 'family');
+  Object.assign(app.ui, { tab: 'phone', phoneThread: 'family', phoneSince: { thread: 'family', ts: ph.baseline } });
+  const chat = clean('family chat', phoneView(app));
+  assert.match(chat, /id="ph-new"><span>\d+ new messages?</);
+  assert.match(chat, /class="ph-who w-(mum|dad|gran|sis)">/);
+  assert.match(chat, /class="vn-len"><span class="vh">Voice note, <\/span>\d+:\d\d/);
+  assert.match(chat, /data-act="open-bundle" data-id="m16">Matchday: /);
+  assert.ok(fam.reply, 'the family chat has a quick reply waiting');
+  assert.match(chat, new RegExp(`data-act="ph-reply" data-key="${fam.reply.key}" data-i="0"`));
+  assert.match(chat, /Show earlier messages \(\d+\)/, 'a long chat starts at its newest messages');
+  app.ui.phoneLimit = 1000;
+  assert.doesNotMatch(clean('family chat, all of it', phoneView(app)), /Show earlier messages/);
+  app.ui.phoneLimit = 60;
+  // Answering: the reply goes out, the family answers, and the options go.
+  app.state = { ...app.state, choices: { ...app.state.choices, [fam.reply.key]: 0 } };
+  const answered = clean('family chat, answered', phoneView(app));
+  assert.match(answered, new RegExp(`class="bub out[^"]*"><p>${fam.reply.options[0].text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<time>`));
+  assert.doesNotMatch(answered, new RegExp(`data-key="${fam.reply.key}"`));
+  // A one-to-one chat with a missed call; the requests.
+  const mum = ph.threads.find((t) => t.id === 'mum' && t.messages.some((x) => x.kind === 'missed'));
+  if (mum) {
+    app.ui.phoneThread = 'mum';
+    assert.match(clean('Mum', phoneView(app)), /class="ph-call"><span>📞 (Missed call|\d+ missed calls) · \d\d:\d\d/);
+  }
+  app.ui.phoneThread = 'requests';
+  const req = clean('requests', phoneView(app));
+  assert.match(req, /Fictional fans, not real accounts/);
+  assert.equal((req.match(/class="ph-req"/g) || []).length, ph.requests.items.length);
+  // A chat that is not there any more (its game deleted) falls back to the list.
+  app.ui.phoneThread = 'unknown:gone';
+  assert.match(clean('gone', phoneView(app)), /aria-label="Chats, newest first"/);
+  // Home says what is new until it is read.
+  const fresh = phoneUnread(app.phone(), app.state.settings?.phone);
+  assert.ok(clean('home', homeView(app)).includes(`${fresh.total} new messages on your phone</b><span class="clamp2">${newestLine(fresh.newest).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')}</span>`));
+  const famLast = fam.messages.filter((x) => x.from !== 'me').pop();
+  assert.match(newestLine({ ...famLast, threadName: fam.name, group: true }), /^Familia · (Mamá|Papá|Abuela|Hermanita): ./);
+  assert.match(newestLine({ kind: 'voice', secs: 34, threadName: 'Familia', group: true, who: 'Abuela' }), /^Familia · Abuela: 🎤 Voice note \(0:34\)$/);
+  assert.equal(newestLine({ kind: 'missed', calls: 2, threadName: 'Mamá', group: false, who: 'Mamá' }), 'Mamá: 📞 2 missed calls');
+  app.state = { ...app.state, settings: { ...app.state.settings, phone: markRead(app.phone(), app.state.settings?.phone) } };
+  assert.doesNotMatch(homeView(app), /on your phone/);
+  app.ui.phoneThread = null;
+  assert.match(clean('all read', phoneView(app)), /No new messages\./);
+  // Nothing logged yet.
+  const empty = appFor(migrate({ ...state, matches: [], events: [], posts: [], replies: [], choices: {}, fixtures: [] }));
+  empty.ui.tab = 'phone';
+  assert.match(clean('empty phone', phoneView(empty)), /No messages yet/);
+  // The phone's clock and dates.
+  const at = (iso, hm) => Date.UTC(...iso.split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0))) / 60000 + hm;
+  assert.equal(clock(at('2027-10-12', 0)), '00:00');
+  assert.equal(clock(at('2027-10-12', 22 * 60 + 5)), '22:05');
+  const now = at('2027-10-12', 23 * 60);
+  assert.equal(whenListed(at('2027-10-12', 9 * 60 + 30), now), '09:30');
+  assert.equal(whenListed(at('2027-10-11', 600), now), 'Yesterday');
+  assert.equal(whenListed(at('2027-10-08', 600), now), 'Fri');
+  assert.equal(whenListed(at('2027-09-19', 600), now), '19 Sept');
+  assert.equal(whenListed(at('2026-10-21', 600), now), '21 Oct 2026');
+  assert.equal(dayLabel('2027-10-12', '2027'), 'Tue 12 Oct');
+  assert.equal(dayLabel('2026-08-29', '2027'), 'Sat 29 Aug 2026');
 });

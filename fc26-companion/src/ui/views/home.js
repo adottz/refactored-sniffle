@@ -6,8 +6,10 @@ import { stageOf } from '../../engine/fame.js';
 import { result } from '../../engine/career.js';
 import { totals, nextTarget } from '../../engine/stats.js';
 import { upcomingFixtures, pastFixtures } from '../../engine/calendar.js';
+import { phoneUnread } from '../../engine/phone.js';
 import { esc, compact, signed, fmtDay, shortDate, plural } from '../util.js';
 import { bundleTitle, emptyState } from './common.js';
+import { newestLine } from './phone.js';
 
 const PLAT = [['instagram', 'Instagram'], ['x', 'X'], ['tiktok', 'TikTok']];
 const RESULT_WORD = { W: 'Won', D: 'Drew', L: 'Lost' };
@@ -123,6 +125,10 @@ export function homeView(app) {
     const { i, b } = pending[0];
     needs.push(`<li><div><b>${plural(pending.length, 'interview')} waiting</b><span>${esc(i.title)}, ${esc(shortDate(b.date))}${ai?.canLive() ? '. Pick answers, or answer live in your own words.' : ''}</span></div><button class="btn" data-act="goto-iv" data-iv="${esc(i.id)}">Answer</button></li>`);
   }
+  // New texts on the phone, with the newest one.
+  const phone = app.phone?.();
+  const texts = phone ? phoneUnread(phone, state.settings?.phone) : null;
+  if (texts?.total) needs.push(`<li><div><b>${plural(texts.total, 'new message')} on your phone</b><span class="clamp2">${esc(newestLine(texts.newest))}</span></div><button class="btn" data-act="tab" data-tab="phone">Read</button></li>`);
   // The calendar: the next game and the two after it; a game it holds from before the last one logged.
   const vs = (f) => `${f.opponent} (${f.home ? 'H' : 'A'})`;
   if (unlogged.length) needs.push(`<li><div><b>${plural(unlogged.length, 'game')} on your calendar not logged</b><span>${esc(unlogged.slice(0, 2).map((f) => `${vs(f)}, ${shortDate(f.date)}`).join('; '))}${unlogged.length > 2 ? ' and more' : ''}</span></div><button class="btn ghost" data-act="tab" data-tab="log" data-mode="calendar">Calendar</button></li>`);
