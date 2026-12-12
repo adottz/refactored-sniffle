@@ -222,7 +222,8 @@ function quotePool(interviews) {
   const pool = [];
   for (const kind of ['superflash', 'flash', 'mixed', 'radio']) {
     for (const iv of interviews.filter((i) => i.kind === kind)) {
-      if (iv.status === 'walked') pool.push({ walked: true, iv });
+      // A live walk-out is the tabloid's story (engine/fallout.js); the mixed zone walk-through is news here.
+      if (iv.status === 'walked' && !iv.live) pool.push({ walked: true, iv });
       // Each answer keeps its question, so a short answer can be quoted with what was asked.
       const asked = (iv.picked || []).filter((p) => !p.gate);
       if (asked.length) for (const p of asked) pool.push({ q: p.a, ask: p.q, iv });

@@ -3,16 +3,18 @@
 // words. Pure functions, tested in node; the page sends the prompts (src/ui/ai.js).
 //
 // Claude only ever sees the career the owner logged. The interviewer is told the facts of the
-// game and nothing else, never writes as a named real person, and every question is checked
-// before it is shown (cleanQuestion): no rumours, sources, exclusives or accusations.
-import { findClubByName, fold, REG } from './registry.js';
+// game and nothing else. It writes as named real people only on the UCL Today desk, a labelled
+// simulated broadcast, in the roles they have on the show; the awkward questions come only from
+// fictional outlets. Every question is checked before it is shown (cleanQuestion): no rumours,
+// sources, exclusives or accusations.
+import { findClubByName, fold, person, REG } from './registry.js';
 import {
   COMPETITIONS, GOAL_TYPES, clubAt, positionLabel, mediaName, nationInfo, isOwnSide, compInfo, ageAt, seasonOf, roleGroup,
   computeStats, minuteLabel, result, isEvening, isCleanSheet,
 } from './career.js';
 import { seasonNumbers, nationThe } from './phrases.js';
 import { PLAYER_STATS, TEAM_STATS, statValue } from './stats.js';
-import { LIVE_TONES, TONES } from './interviews.js';
+import { LIVE_TONES, TONES, TOPICS, DESK_TAGS, PANEL_PICKS, LIVE_MAX_TURNS, END_HOW, WALK_RATED } from './interviews.js';
 import { listJoin } from './util.js';
 
 // ---------- reading screenshots ----------
@@ -248,9 +250,45 @@ const KIND_TEXT = {
   radio: 'a late-night radio phone-in after the game',
   presser: 'the pre-match press conference, the day before the game, with reporters in the press room',
   feature: 'a long sit-down feature interview for television, the day after the game',
+  panel: 'the UCL Today studio desk on CBS Sports after the game, where the player has joined the panel live on camera',
 };
-// How many questions each kind of interview has: a pitch-side chat is short, a feature is long.
-export const LIVE_QUESTIONS = { superflash: 2, flash: 3, mixed: 3, radio: 3, presser: 4, feature: 5 };
+// How long each kind of interview runs: at least `min` answers before it may end, usually about
+// `usual`, never more than `max`. Within that, the interviewer decides when it has run its course
+// and follows up on anything worth chasing.
+export const LIVE_PLAN = {
+  superflash: { min: 2, usual: 3, max: 6 },
+  flash: { min: 3, usual: 4, max: 8 },
+  mixed: { min: 3, usual: 5, max: 10 },
+  radio: { min: 3, usual: 5, max: 10 },
+  presser: { min: 4, usual: 6, max: 12 },
+  feature: { min: 5, usual: 8, max: 14 },
+  panel: { min: 4, usual: 6, max: 10 },
+};
+export const planFor = (iv) => LIVE_PLAN[iv?.kind] || LIVE_PLAN.flash;
+
+// The reporters who may ask the awkward questions: from fictional outlets only, never a real
+// outlet or a real reporter (real ones ask professional questions).
+export const FICTIONAL_PRESS = {
+  TABLOID: { name: 'The Late Whistle', what: 'a fictional tabloid' },
+  FUN: { name: 'Big Game Pod', what: 'a fictional fan podcast' },
+};
+
+// Who can ask in this interview, by tag: the mixed zone and the press room have several reporters,
+// the UCL Today desk its panel. An interview with one interviewer has no tags.
+export function liveAskers(iv) {
+  if (iv.kind === 'panel') return (iv.panel || []).map((id) => Object.keys(DESK_TAGS).find((t) => DESK_TAGS[t] === id)).filter(Boolean);
+  if (iv.kind === 'mixed' || iv.kind === 'presser') return ['PRESS', 'TABLOID', 'FUN'];
+  return [];
+}
+
+// Who asked, in words for the screen.
+export function askerName(iv, by) {
+  if (iv.kind === 'panel') return person(DESK_TAGS[by] || DESK_TAGS.KATE)?.name || 'The desk';
+  if (FICTIONAL_PRESS[by]) return FICTIONAL_PRESS[by].name;
+  if (iv.interviewer) return person(iv.interviewer)?.name || 'Reporter';
+  return 'Reporter';
+}
+export const askerIsFictional = (iv, by) => iv.kind !== 'panel' && !!FICTIONAL_PRESS[by];
 
 const STATUS_TEXT = { interest: 'are reported to be interested in the player', bid: 'have made a bid for the player', rejected: 'had a bid for the player turned down', accepted: 'have had a bid for the player accepted' };
 const STORY_FACT = {
@@ -340,52 +378,110 @@ export function interviewFacts(state, ctx, iv) {
   if (before && last.length) lines.push(`Recent results, oldest first: ${last.map((x) => `${{ W: 'won', D: 'drew', L: 'lost' }[result(x)]} v ${x.opponent}${x.goals.length ? ` (the player scored ${x.goals.length})` : ''}`).join(', ')}.`);
   const recent = events.filter((e) => e.date <= m.date && daysApart(e.date, m.date) <= 30).map((e) => EVENT_FACT[e.type]?.(e)).filter(Boolean);
   if (recent.length) lines.push(`Recent news about the player, logged in this career: ${recent.join(' ')}`);
+  // What the player said or did at recent games that people are still talking about (engine/fallout.js).
+  const talk = (ctx.fallout || []).slice(0, 3);
+  if (talk.length) lines.push(`Still being talked about, from this career: ${talk.join(' ')}`);
   return lines.join('\n');
 }
 
 const askerText = (iv) => {
-  if (iv.kind === 'presser') return 'reporters in the press room, one question each';
+  if (iv.kind === 'presser') return 'reporters in the press room, one question at a time';
   if (iv.kind === 'mixed') return `reporters from the written press${iv.outletName && iv.outletName !== 'Written press' ? `, starting with ${iv.outletName}` : ''}`;
   return iv.outletName ? `a reporter for ${iv.outletName}` : 'a reporter';
 };
 
+// What every briefing says about facts, real people and the lines never crossed.
+const SAFE = [
+  'What you may use:',
+  '- Only the facts below and what the player says. Invent nothing else: no other results, injuries, transfers, statistics, quotes, records or events.',
+  '- Never present anything as your own information, a source, a rumour, an exclusive or something said in private, and never accuse anyone of anything.',
+  '- Pointed questions are about the player\'s own game, words and attitude. Never insult the player, and never ask about their private life, family, looks or relationships.',
+];
+
 // The standing instructions, sent as the first turn of every call (the model keeps no memory
-// between calls).
+// between calls). The UCL Today desk has its own (panelRules).
 export function interviewRules(state, ctx, iv) {
-  const n = LIVE_QUESTIONS[iv.kind] || 3;
+  if (iv.kind === 'panel') return panelRules(state, ctx, iv);
+  const p = planFor(iv);
   const before = iv.kind === 'presser';
   const afternoon = !before && !isEvening(ctx.m);
+  const many = liveAskers(iv).length > 0;
   return [
     'You write the questions for a SIMULATED football interview in a companion app for EA SPORTS FC 26. The user plays a fictional footballer in the game\'s Player Career mode and answers in their own words. The app labels the interview as a simulation.',
     `The setting: ${KIND_TEXT[iv.kind] || 'an interview after the game'}. The questions come from ${askerText(iv)}.`,
     '',
     'How to ask:',
-    `- ${n} questions in all, one per reply. Reply with the question only: no greeting, no names, no quotation marks, no notes.`,
+    many
+      ? '- One question per reply, starting with the tag of the reporter asking it, then the question only: no greeting, no names, no quotation marks, no notes. Like: [PRESS] What changed at half-time?'
+      : '- One question per reply. Reply with the question only: no greeting, no names, no quotation marks, no notes.',
+    many ? `- The tags: [PRESS] for the ${before ? 'reporters in the room' : 'reporters from the written press'}; [TABLOID] for the reporter from ${FICTIONAL_PRESS.TABLOID.name}, ${FICTIONAL_PRESS.TABLOID.what}; [FUN] for the host of ${FICTIONAL_PRESS.FUN.name}, ${FICTIONAL_PRESS.FUN.what}. Most questions are [PRESS], and [PRESS] asks first. [TABLOID] may ask one or two: cheeky, loaded or provocative, the kind of question that gets a reaction. [FUN] may ask one: light or off the wall (a favourite, a silly what-if, what the player will eat tonight).` : '',
+    `- Usually about ${p.usual} questions, never fewer than ${p.min} or more than ${p.max}. Once the interview has run its course (after at least ${p.min} answers), reply END: and a short sign-off instead of a question, like: END: Thanks for your time.`,
     '- Under 30 words each, in the voice of a working sports reporter: specific, natural, sometimes pointed, never fawning. Cover different ground: a moment in the game, the player\'s own performance, the team, what comes next.',
-    '- After the first question, build on the player\'s last answer: pick up something they said, push back politely, or ask for the detail they left out. Never repeat a question.',
+    '- Follow up the way real reporters do. When the player says something bold, surprising, funny, controversial or vague, chase it: ask what they meant, whether they stand by it, or push back. Otherwise build on their last answer or move on. Never repeat a question.',
+    '- If the player is rude, wild or goes off topic, stay professional yourself: react to what they said as a reporter would, or bring it back to football.',
+    '- If an answer is abusive, or attacks the referee, a teammate, the coach or the club, the club\'s press officer (never named) may stop the interview: reply OFFICER: and the press officer\'s words, like: OFFICER: That is enough for today, thank you.',
     before ? '- The game has not been played: ask about the preparation, the opponent, form and expectations, never about a result.' : '',
     afternoon ? '- It was an afternoon game: say "today", never "tonight".' : '',
     '',
-    'What you may use:',
-    '- Only the facts below and what the player says. Invent nothing else: no other results, injuries, transfers, statistics, quotes, records or events.',
+    ...SAFE,
     '- Do not mention real people (players, coaches, officials, journalists) unless they are named in the facts, and never talk about your own life or opinions.',
-    '- Never present anything as your own information, a source, a rumour, an exclusive or something said in private, and never accuse anyone of anything.',
-    '- If the player is rude, jokes or goes off topic, stay polite and bring it back to football.',
     '',
     'Facts from the player\'s career:',
     interviewFacts(state, ctx, iv),
   ].filter((x) => x !== '').join('\n');
 }
 
+// What each panellist does on the desk: the role they play on the real show (registry, onAir),
+// never their words.
+const DESK_ROLE = {
+  KATE: 'the host: welcomes the guest, keeps it moving, mixes humour with professionalism, and says goodbye',
+  THIERRY: 'asks about the detail: technique, movement and decisions',
+  JAMIE: 'direct and challenging but fair: pushes the player on what could be better',
+  MICAH: 'the joker of the desk, quick to laugh: asks the fun questions, and at some point asks who the player\'s favourite on the desk is',
+  PETER: 'the goalkeeper\'s view: mentality and big nights',
+};
+
+// The UCL Today desk talking to the player. The real presenters appear only inside this labelled
+// simulated broadcast, in the roles they have on the show; they keep it light, never cross the
+// lines above, and never say anything about real people.
+export function panelRules(state, ctx, iv) {
+  const p = planFor(iv);
+  const tags = liveAskers(iv);
+  return [
+    'You run a SIMULATED segment of UCL Today, the CBS Sports Champions League studio show, in a companion app for EA SPORTS FC 26. The user plays a fictional footballer in the game\'s Player Career mode. The player has just joined the desk live after the game and answers in their own words. The app labels the segment as a simulation: nothing in it was said on air.',
+    '',
+    'The desk tonight, by tag:',
+    ...tags.map((t) => `- [${t}] ${person(DESK_TAGS[t])?.name}: ${DESK_ROLE[t]}.`),
+    '',
+    'How to run it:',
+    `- One question per reply, starting with the tag of the panellist asking it, like: [${tags[0]}] Welcome to the desk. How are you feeling?`,
+    '- A question may open with a short reaction from the same panellist to the last answer (a laugh, a "love that"), one sentence at most. The panellists may tease each other lightly; they are warm with the player.',
+    `- ${tags[0] === 'KATE' ? 'Kate asks the first question, and everyone' : 'Everyone'} on the desk asks at least one.`,
+    `- Usually about ${p.usual} questions, never fewer than ${p.min} or more than ${p.max}. Once the chat has run its course (after at least ${p.min} answers), reply END: and the host's short goodbye, like: END: [${tags[0]}] Thank you for joining us.`,
+    '- Under 30 words a question. Light-hearted and warm, as the real desk is with its guests, with real football in it. Follow up when the player says something funny, bold or surprising.',
+    '- Never quote or imitate anything these presenters have really said, no catchphrases, and nothing about their private lives or their real opinions of real players, coaches or clubs.',
+    '',
+    ...SAFE,
+    '- Do not mention any other real people unless they are named in the facts.',
+    '',
+    'Facts from the player\'s career:',
+    interviewFacts(state, ctx, iv),
+  ].join('\n');
+}
+
 // The turns for the next question: the rules, then the interview so far. Questions are the
-// assistant's turns; each answer is a user turn that also asks for the next question.
+// assistant's turns (with the asker's tag, as asked); each answer is a user turn that also says
+// what to do next.
 export function interviewTurns(state, ctx, iv, turns) {
-  const n = LIVE_QUESTIONS[iv.kind] || 3;
+  const p = planFor(iv);
   const asked = turns.filter((t) => t.q);
   const out = [{ role: 'user', content: `${interviewRules(state, ctx, iv)}\n\nAsk your first question.` }];
   asked.forEach((t, i) => {
-    out.push({ role: 'assistant', content: t.q });
-    const next = i + 2 >= n ? 'Ask your last question.' : 'Ask your next question.';
+    out.push({ role: 'assistant', content: t.by ? `[${t.by}] ${t.q}` : t.q });
+    const n = i + 1;
+    const next = n + 1 >= p.max ? 'Ask your last question.'
+      : n >= p.min ? 'Ask your next question, or reply END: if the interview has run its course.'
+        : 'Ask your next question.';
     out.push({ role: 'user', content: `The player answers: ${t.a ? t.a : '(no answer)'}\n\n${next}` });
   });
   return out;
@@ -410,50 +506,133 @@ export function cleanQuestion(text) {
   return t;
 }
 
+// A sign-off or the press officer's words: one short plain line, or '' when it cannot be used.
+function cleanLine(text) {
+  let t = String(text ?? '').replace(/\s+/g, ' ').trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim();
+  if (t.length > 200) t = t.slice(0, 200).replace(/\s+\S*$/, '').trim();
+  return !t || OFF_LIMITS.test(t) ? '' : t;
+}
+
+// The asker's tag at the start of a reply, if it is one of this interview's.
+function takeTag(text, iv) {
+  const askers = liveAskers(iv);
+  const m = /^\s*\**\s*\[([A-Za-z]{3,8})\]\s*\**\s*[:-]?\s*/.exec(text);
+  const tag = m ? m[1].toUpperCase() : null;
+  if (!askers.length) return { by: null, body: m ? text.slice(m[0].length) : text };
+  return { by: tag && askers.includes(tag) ? tag : askers[0], body: m ? text.slice(m[0].length) : text };
+}
+
+export const OFFICER_LINE = 'That is enough for today. Thank you, everyone.';
+
+// Claude's reply, read: the next question (with who asked it), the end of the interview with a
+// sign-off, the press officer stepping in, or nothing usable (the caller then uses a planned
+// question). The interview may only end once it has its minimum of answers; the press officer
+// only steps in after an answer, and never on the UCL Today desk.
+export function parseLiveReply(text, iv, answeredCount) {
+  const raw = String(text ?? '').trim();
+  const stop = /^\**\s*(END|OFFICER)\s*\**\s*[:.-]\s*/i.exec(raw);
+  if (stop) {
+    const kind = stop[1].toUpperCase();
+    const { by, body } = takeTag(raw.slice(stop[0].length), iv);
+    const line = cleanLine(body);
+    if (kind === 'OFFICER') {
+      if (iv.kind === 'panel' || answeredCount < 1) return { type: 'invalid' };
+      return { type: 'officer', line: line || OFFICER_LINE };
+    }
+    if (answeredCount < planFor(iv).min) return { type: 'invalid' };
+    return { type: 'end', line, ...(by ? { by } : {}) };
+  }
+  const { by, body } = takeTag(raw, iv);
+  const q = cleanQuestion(body);
+  if (!q) return { type: 'invalid' };
+  return { type: 'question', q, ...(by ? { by } : {}) };
+}
+
 // When a question cannot be used: the interview's own planned questions, then plain ones.
 const SPARE = {
   presser: ['How are you feeling ahead of the game?', 'What do you expect from the opponent?', 'How is the mood in the squad this week?', 'What would a good result mean for the team?', 'What has the coach asked of you this week?'],
   other: ['How would you sum up your own game?', 'What did the team do well?', 'What will you take from this game?', 'What is next for you and the team?', 'How are you feeling about your season so far?'],
+  panel: [['KATE', 'What will you remember most about tonight?'], ['THIERRY', 'What did you see in their defence that you could exploit?'], ['MICAH', 'How are you going to celebrate tonight?'], ['JAMIE', 'What do you need to improve before the next game?']],
 };
-export function spareQuestion(iv, index, asked = []) {
-  const planned = (iv.questions || []).filter((q) => !q.gate).map((q) => q.text);
-  const spare = iv.kind === 'presser' ? SPARE.presser : SPARE.other;
-  const list = [...planned, ...spare.filter((s) => !planned.includes(s))].filter((q) => !asked.includes(q));
-  return list.length ? list[index % list.length] : spare[index % spare.length];
+// The next spare question and who asks it.
+export function spareAsk(iv, index, asked = []) {
+  const askers = liveAskers(iv);
+  const planned = (iv.questions || []).filter((q) => !q.gate && !q.options?.every((o) => o.tone === 'pick')).map((q) => [q.by || null, q.text]);
+  const plain = iv.kind === 'panel' ? SPARE.panel.filter(([t]) => askers.includes(t)) : (iv.kind === 'presser' ? SPARE.presser : SPARE.other).map((t) => [null, t]);
+  const all = [...planned, ...plain.filter(([, t]) => !planned.some(([, x]) => x === t))];
+  const left = all.filter(([, t]) => !asked.includes(t));
+  const [by, q] = left.length ? left[index % left.length] : plain.length ? plain[index % plain.length] : [null, SPARE.other[index % SPARE.other.length]];
+  const tag = askers.length ? (by && askers.includes(by) ? by : askers[0]) : null;
+  return tag ? { q, by: tag } : { q };
 }
+export const spareQuestion = (iv, index, asked = []) => spareAsk(iv, index, asked).q;
 
 const said = (x) => String(x ?? '').replace(/\s+/g, ' ').trim();
 // The questions that got an answer, in order: what the wrap-up reads and what is saved.
 const answered = (turns) => turns.filter((t) => t.q && said(t.a));
 
+// How a walked-out-on question is rated when there is no write-up to rate it.
+export const walkRatedByTag = (by) => (by === 'TABLOID' ? 'provocative' : by === 'FUN' ? 'silly' : 'fair');
+
 // The end of the interview: how each answer came across (one of the app's tones, which carry the
-// effects on fame and reputation), and each answer as a paper would quote it.
-export function wrapPrompt(turns) {
-  const qa = answered(turns).map((t, i) => `${i + 1}. Q: ${t.q}\n   A: ${t.a}`).join('\n');
+// effects on fame and reputation), each answer as a paper would quote it, how much noise it would
+// make and what it was about (the fallout, engine/fallout.js), a walk-out and, on the UCL Today
+// desk, who the player named as their favourite.
+export function wrapPrompt(turns, end = null, iv = null) {
+  const qa = answered(turns).map((t, i) => `${i + 1}. Q${t.by ? ` (${t.by})` : ''}: ${t.q}\n   A: ${t.a}`).join('\n');
+  const walk = end?.how === 'walkout' && end.q;
+  const panel = iv?.kind === 'panel';
+  const picks = panel ? [...liveAskers(iv), 'ALL'] : [];
+  const shape = ['"answers": [{"tone": "honest", "quote": "...", "heat": 0, "topics": ["game"], "funny": false}]'];
+  if (walk) shape.push('"walkout": "fair"');
+  if (panel) shape.push('"pick": null');
   return [
     'A footballer (a fictional player in a video game career) has just given this simulated interview. For each answer, return:',
     `- tone: exactly one of ${LIVE_TONES.join(', ')}. humble: gives the credit to others; team: puts the team first; confident: backs themself; honest: open about feelings or mistakes; deflect: short, gives little away; fiery: hits back, criticises or picks a fight.`,
-    '- quote: the answer as a newspaper would print it. Fix spelling, capital letters and punctuation and write out text-speak, but keep the player\'s own words and meaning; for a long answer keep its most quotable one or two sentences, word for word. Never add words, claims, names or facts. Use "" only when the answer accuses a real, named person of wrongdoing, is abusive, or has nothing to do with football.',
-    'Reply with only JSON: {"answers": [{"tone": "honest", "quote": "..."}]}, one entry per answer, in order.',
+    '- quote: the answer as a newspaper would print it. Fix spelling, capital letters and punctuation and write out text-speak, but keep the player\'s own words and meaning; for a long answer keep its most quotable one or two sentences, word for word. Never add words, claims, names or facts. Use "" only when the answer accuses a real, named person of wrongdoing, or is abusive or offensive.',
+    '- heat: how much noise the answer would make. 0: nothing unusual. 1: lively (a bold claim, a cheeky joke, mild criticism). 2: controversial (criticises the coach, teammates, the club, the referee or the fans, angles for a transfer, mocks an opponent: the back pages would lead on it). 3: explosive (abusive or insulting, a personal attack, or something a club or league could punish).',
+    `- topics: one to three of ${TOPICS.join(', ')}: what the answer is about.`,
+    '- funny: true when the answer is a joke people would enjoy, otherwise false.',
+    walk ? `The player then walked out instead of answering this question${end.by ? ` (${end.by})` : ''}: "${said(end.q)}". Rate it as "walkout": "fair" (a normal question), "provocative" (loaded, cheeky or pointed) or "silly" (off the wall).` : '',
+    panel ? `This was a chat with the UCL Today desk. Return "pick": who the player named as their favourite on the desk, one of ${picks.join(', ')}, or null if they did not pick.` : '',
+    `Reply with only JSON: {${shape.join(', ')}}, one entry per answer, in order.`,
     '',
-    qa,
-  ].join('\n');
+    qa || '(The player walked out before answering anything.)',
+  ].filter((x) => x !== '').join('\n');
 }
 
-// What is saved for the interview: each question with the player's answer, its tone and quote.
-// A wrap-up that failed or came back short leaves the tone empty (no effect) and quotes the
-// answer as typed.
-export function liveRecord(turns, wrap, at) {
+// What is saved for the interview: each question with who asked it, the player's answer, its tone,
+// quote, heat and topics, and how the interview ended. A wrap-up that failed or came back short
+// leaves the tone and heat empty (no effect) and quotes the answer as typed.
+export function liveRecord(turns, wrap, at, end = null, iv = null) {
   const list = Array.isArray(wrap?.answers) ? wrap.answers : [];
-  return {
+  const rec = {
     at: String(at || '').slice(0, 30),
-    turns: answered(turns).slice(0, 8).map((t, i) => {
+    turns: answered(turns).slice(0, LIVE_MAX_TURNS).map((t, i) => {
       const w = list[i] && typeof list[i] === 'object' ? list[i] : {};
       const tone = LIVE_TONES.includes(w.tone) ? w.tone : null;
       const quote = typeof w.quote === 'string' ? said(w.quote).slice(0, 400) : null;
-      return { q: said(t.q).slice(0, 300), a: said(t.a).slice(0, 600), tone, quote: quote ?? said(t.a).slice(0, 400) };
+      const out = { q: said(t.q).slice(0, 300), a: said(t.a).slice(0, 600), tone, quote: quote ?? said(t.a).slice(0, 400) };
+      if (t.by) out.by = t.by;
+      if (Number.isInteger(w.heat) && w.heat >= 0 && w.heat <= 3) out.heat = w.heat;
+      const topics = Array.isArray(w.topics) ? [...new Set(w.topics.filter((x) => TOPICS.includes(x)))].slice(0, 3) : [];
+      if (topics.length) out.topics = topics;
+      if (w.funny === true) out.funny = true;
+      return out;
     }),
   };
+  if (end && END_HOW.includes(end.how)) {
+    const e = { how: end.how };
+    if (end.line) e.line = said(end.line).slice(0, 200);
+    if (end.by) e.by = end.by;
+    if (end.how === 'walkout') {
+      if (end.q) e.q = said(end.q).slice(0, 300);
+      e.rated = WALK_RATED.includes(wrap?.walkout) ? wrap.walkout : walkRatedByTag(end.by);
+    }
+    rec.end = e;
+  }
+  if (iv?.kind === 'panel' && PANEL_PICKS.includes(wrap?.pick) && liveAskers(iv).concat('ALL').includes(wrap.pick)) rec.pick = wrap.pick;
+  return rec;
 }
 
 // The tone in words, for the screen.

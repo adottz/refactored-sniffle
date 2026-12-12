@@ -2,7 +2,7 @@
 // unlimited access): super-flash and flash after Champions League games, the mixed zone,
 // pre-match press conferences, and occasional feature interviews. Real journalists ask the
 // questions only where the registry allows it; otherwise the reporter is unnamed.
-import { SIM, SIM_INTERVIEW_NOTE, SIM_INTERVIEW_NOTE_UNNAMED, SIM_LIVE_NOTE } from './labels.js';
+import { SIM, SIM_INTERVIEW_NOTE, SIM_INTERVIEW_NOTE_UNNAMED, SIM_LIVE_NOTE, SIM_PANEL_NOTE, SIM_PANEL_LIVE_NOTE } from './labels.js';
 import { canAppear, outlet, person, REG } from './registry.js';
 import { result, compInfo, isDecisive, roleGroup, isCleanSheet, isPointsGame, ageAt } from './career.js';
 import { interviewersFor, mainRightsHolder } from './context.js';
@@ -21,12 +21,32 @@ const TONES = {
   deflect: { label: 'Keep it short', effects: {} },
   fiery: { label: 'Fire back', effects: { fame: 0.6, controversy: 0.12, rep: -0.2, sentiment: -0.01 } },
   walk: { label: 'Walk through without stopping', effects: { sentiment: -0.02 } },
+  // Naming a favourite on the UCL Today desk: a bit of fun, no effect.
+  pick: { label: 'Your pick', effects: {} },
 };
 // The most one night of interviews can change, whatever was said.
 export const NIGHT_CAP = { sentiment: [-0.05, 0.04], fame: [-0.5, 0.8], rep: [-0.5, 0.5], controversy: [-0.1, 0.2] };
 export const toneLabel = (t) => TONES[t]?.label || t;
 // The tones an answer in the player's own words can have (walking past is not an answer).
 export const LIVE_TONES = ['humble', 'team', 'confident', 'honest', 'deflect', 'fiery'];
+// What an answer in the player's own words is about, as the wrap-up reads it.
+export const TOPICS = ['game', 'self', 'team', 'coach', 'teammates', 'referee', 'opponent', 'rival', 'fans', 'club', 'transfer', 'media', 'pundits', 'silly', 'other'];
+// How much noise an answer makes: 0 nothing to see, 1 lively, 2 controversial, 3 explosive.
+export const HEAT_WORDS = ['Calm', 'Lively', 'Controversial', 'Explosive'];
+// How the question a player walked out on came across.
+export const WALK_RATED = ['fair', 'provocative', 'silly'];
+// How a live interview ended: the interviewer wrapped up, the player finished it, the player
+// walked out, or the club's press officer stepped in.
+export const END_HOW = ['natural', 'player', 'walkout', 'officer'];
+// Who asked: a tag per asker in an interview with several (see engine/ai.js).
+const TAG = /^[A-Z]{3,8}$/;
+// The most questions a live interview keeps.
+export const LIVE_MAX_TURNS = 16;
+// The UCL Today desk by the tag its questions carry (a panel chat, below). Peter Schmeichel
+// joins on knockout nights, as on the show.
+export const DESK_TAGS = { KATE: 'kate-scott', THIERRY: 'thierry-henry', JAMIE: 'jamie-carragher', MICAH: 'micah-richards', PETER: 'peter-schmeichel' };
+// Who the player named as their favourite on the desk: one of the desk, or all of them.
+export const PANEL_PICKS = [...Object.keys(DESK_TAGS), 'ALL'];
 
 function opt(id, tone, text) {
   return { id, tone, text, effects: TONES[tone].effects };
@@ -250,6 +270,109 @@ const Q = {
       ['deflect', 'I just want to make them happy.'],
     ]],
   ],
+  // After a walk-out or answers that made headlines at a recent game (engine/fallout.js).
+  falloutWalk: [
+    ['You walked out of an interview after your last game. What happened?', [
+      ['honest', 'I was frustrated and I let it show. I should have stayed and answered.'],
+      ['humble', 'I owe the reporters an apology. It was not my best moment.'],
+      ['fiery', 'I did not like the question. I would do the same again.'],
+      ['deflect', 'That is in the past. I am here to talk about this game.'],
+    ]],
+  ],
+  falloutQuote: [
+    ['What you said after your last game made a lot of headlines. Do you regret it?', [
+      ['honest', 'Maybe the words were wrong, but the feeling was real.'],
+      ['humble', 'Yes. I said things in the heat of the moment that should have stayed inside the dressing room.'],
+      ['fiery', 'No. I meant every word.'],
+      ['deflect', 'I said what I had to say. Now I let my football do the talking.'],
+    ]],
+  ],
+  // UCL Today: the desk talks to the player after a big night (panelChat below). Each bank is
+  // one panellist's kind of question: the host's welcome and goodbye, the technician's detail,
+  // the sceptic's challenge. Light and professional, as the real desk is with its guests.
+  panelOpen: [
+    ['Welcome to the desk. What a night. How are you feeling?', [
+      ['humble', 'Tired, happy and a bit overwhelmed. Thank you for having me.'],
+      ['confident', 'Like I could play another ninety minutes. Nights like this are why I play.'],
+      ['honest', 'Honestly, my legs are gone. But it is the best kind of tired.'],
+      ['deflect', 'Good, good. Happy with the win.', 'win'],
+      ['deflect', 'Good. Happy with my own game, less with the result.', 'notwin'],
+    ]],
+    ['You have come straight from the pitch to join us. Have you had a chance to take it in?', [
+      ['honest', 'Not really. My phone has not stopped buzzing and I have not dared to look at it.'],
+      ['humble', 'Not yet. I just want to get back in there and celebrate with the boys.', 'win'],
+      ['humble', 'Not yet. Right now I am thinking about what we could have done better as a team.', 'notwin'],
+      ['confident', 'I took it in out there. That is where I enjoy it most.'],
+    ]],
+  ],
+  panelTech: [
+    ['Talk me through the goal. What did you see before you shot?', [
+      ['confident', 'I saw the keeper shift his weight early, so I went the other way.'],
+      ['honest', 'Not much, honestly. I just knew I had to hit the target.'],
+      ['humble', 'I saw my teammate\'s run first. The defender followed him and the space opened for me.'],
+    ], ['goal1', 'notpen']],
+    ['The penalty: did you know where it was going before you put the ball down?', [
+      ['confident', 'Before I even picked the ball up. I never change my mind.'],
+      ['honest', 'I changed my mind twice on the walk up. Do not tell the keeper.'],
+      ['deflect', 'I will keep that one to myself. I might need it again.'],
+    ], ['goal1', 'pen']],
+    ['You scored more than once tonight. Which one did you enjoy most?', [
+      ['honest', 'The first, because it settled my nerves.'],
+      ['confident', 'The last one. I had pictured that one before the game.'],
+      ['humble', 'None of them on their own. The win is what I will remember.', 'win'],
+      ['humble', 'None of them, honestly. I would swap them all for a better result.', 'notwin'],
+    ], 'goals2'],
+    ['What were you looking for when you dropped into those pockets between the lines?', [
+      ['confident', 'Their midfielders were slow to turn. Every time I got there, I knew I could face forward.'],
+      ['honest', 'Time on the ball. When I get it there, I can hurt teams.'],
+      ['team', 'The coach asked me to link the play. That is where the team needed me.'],
+    ], ['attacking', 'nogoal']],
+    ['You read the game so well tonight. What were you watching for?', [
+      ['confident', 'Their striker likes to drift onto the shoulder. I stayed a step ahead of him all night.'],
+      ['honest', 'The runners from midfield, mostly. They are the ones who hurt you.'],
+      ['team', 'We defended as a unit. My job was easy with the players around me.'],
+    ], 'def'],
+    ['Talk me through your best save. Were you guessing?', [
+      ['confident', 'No guessing. I had studied where he likes to finish.'],
+      ['honest', 'A little bit, yes. Sometimes a goalkeeper needs the luck.'],
+      ['humble', 'The defenders made him shoot from a hard angle. I just had to stay big.'],
+    ], 'gk'],
+  ],
+  panelChallenge: [
+    ['Where can you still get better? Be honest with us.', [
+      ['honest', 'My decisions in the final third. I still rush things.', 'attacking'],
+      ['honest', 'My passing out from the back. I still play it safe too often.', 'back'],
+      ['humble', 'Everywhere. I am a long way from where I want to be.'],
+      ['confident', 'Doing this every week. If I do, nobody will stop us.'],
+      ['deflect', 'I will leave that to the coach.'],
+    ]],
+    ['I was not sure about you at the start of the season. Have I got it wrong?', [
+      ['confident', 'You have. But I like proving people wrong.'],
+      ['humble', 'You were right to wait. One night does not make a season.'],
+      ['honest', 'Maybe you were right back then. I have worked hard since.'],
+      ['fiery', 'You should watch more of our games.'],
+    ]],
+    ['There was a spell in the second half when you went quiet. What happened there?', [
+      ['honest', 'I ran out of legs for ten minutes. It happens.'],
+      ['team', 'We changed shape and I had a different job for a while.'],
+      ['fiery', 'Quiet? I was still the best player on the pitch.'],
+      ['deflect', 'We won the game. That is what matters.', 'win'],
+    ], 'notgk'],
+  ],
+  panelClose: [
+    ['Before we let you go, a message for the fans who travelled tonight?', [
+      ['humble', 'Thank you. We heard you the whole game.'],
+      ['confident', 'Keep coming. There are more nights like this ahead.'],
+      ['team', 'This one is for you. We felt you behind us.', 'win'],
+      ['team', 'We owe you one. We will make it up to you.', 'notwin'],
+    ], 'away'],
+    ['Before we let you go, what do you want to say to the fans tonight?', [
+      ['humble', 'Thank you. The noise in there tonight was something else.'],
+      ['confident', 'Get used to it. There are more nights like this ahead.'],
+      ['team', 'This one is for you. We felt you behind us.', 'win'],
+      ['team', 'We owe you one. We will make it up to you.', 'notwin'],
+    ], 'home'],
+  ],
   featureBackground: [
     ['Take us back to the beginning. When did you first believe you could play at this level?', [
       ['honest', 'Honestly? Not until quite recently. There were years I was not sure it would happen.'],
@@ -265,7 +388,7 @@ const Q = {
 };
 
 // Questions about a running topic rather than tonight's game: not repeated at consecutive games.
-export const TOPIC_KEYS = new Set(['pundits', 'nation', 'hype', 'transfer', 'newClub', 'record']);
+export const TOPIC_KEYS = new Set(['pundits', 'nation', 'hype', 'transfer', 'newClub', 'record', 'falloutWalk', 'falloutQuote']);
 
 // cx (from nightCx) describes the night, so questions and answers fit what happened.
 function fits(when, cx) {
@@ -390,7 +513,10 @@ export function matchInterviews(ctx) {
       got.forEach((q) => asked.add(q.id));
       qs.push(...got);
     };
-    take(keys[0], keys[0] === 'bigWin' ? 2 : 1);
+    // A walk-out or a controversial answer in the last fortnight: the second question is about it.
+    const fb = falloutKey(ctx.recentFallout);
+    take(keys[0], keys[0] === 'bigWin' && !fb ? 2 : 1);
+    if (fb) take(fb, 1);
     for (const k of keys.slice(1)) {
       if (qs.length >= max) break;
       take(k, 1);
@@ -463,8 +589,13 @@ export function matchInterviews(ctx) {
     }));
   }
 
-  // Mixed zone (written press): offered whenever the player played
-  {
+  // UCL Today: the desk talks to the player of the night
+  const pc = panelChat(ctx);
+  if (pc) out.push(pc);
+
+  // Mixed zone (written press): offered whenever the player played, unless the club has kept
+  // the player away from the press after something explosive (engine/fallout.js).
+  if (!ctx.mediaBan) {
     // Club correspondents cover club games; at internationals only the nation's own writers are there.
     const pool = (ci.isIntl ? (eco.nation.writers || []) : [...eco.people.reporters, ...eco.people.writers]).filter((p) => canAppear(p, 'interviewer'));
     const interviewer = pool.length ? rngFor(state.seed, bundleId, 'mixed-who').pick(pool) : null;
@@ -523,6 +654,83 @@ export function featureInterview(ctx, kind) {
   return null;
 }
 
+// UCL Today: on a big Champions League night the desk talks to the player, as the real show does
+// with players and coaches after games (registry/programs.json, ucl-today guests). The host
+// welcomes and says goodbye, the technician asks about the detail, the sceptic challenges, and
+// Micah Richards asks who the player's favourite on the desk is. The player's answer to that is
+// a pick (no effect on the career); the desk reacts to it on the show (broadcast.js).
+const FAV_QUESTIONS = [
+  'Most important question of the night: who is your favourite on this desk?',
+  'Before you go, I have to ask. Who is your favourite pundit up here? Be honest.',
+];
+const FAV_ANSWERS = [
+  ['KATE', 'Kate. Somebody has to keep you lot in line.'],
+  ['THIERRY', 'Thierry. I grew up trying to copy him in the garden.'],
+  ['JAMIE', 'Jamie, just to see the look on your face, Micah.'],
+  ['MICAH', 'Micah. You asked the question, so I trust you.'],
+  ['PETER', 'Peter. Goalkeepers have to stick together.', 'gk'],
+  ['PETER', 'Peter. I would not dare say anyone else with him sitting there.', 'notgk'],
+  ['ALL', 'All of you. I am not getting into trouble tonight.'],
+];
+// Who sits on the desk tonight, by tag: everyone cleared for simulated broadcasts, with the
+// goalkeeper only on knockout nights.
+export function panelTags(ci) {
+  return Object.entries(DESK_TAGS).filter(([t, id]) => (t !== 'PETER' || ci.knockout) && canAppear(id, 'broadcast')).map(([t]) => t);
+}
+
+export function panelChat(ctx) {
+  const { state, m, bundleId, fsAfter } = ctx;
+  const ci = compInfo(m);
+  if (!ci.isUCL || !m.played) return null;
+  const g = m.goals.length;
+  const goodNight = g >= 2 || (g >= 1 && m.assists.length >= 1) || (m.rating ?? 0) >= 8.3 || m.motm;
+  const stage = stageOf(fsAfter.fame).id;
+  // The desk wants the player of the night: Player of the Match, two goals or more, or a very
+  // good night from someone already well known.
+  if (!(m.motm || g >= 2 || (goodNight && (stage >= 3 || ci.final)))) return null;
+  const tags = panelTags(ci);
+  if (!tags.includes('KATE')) return null;
+  const id = `${bundleId}:panel`;
+  const rng = rngFor(state.seed, id, 'questions');
+  const cx = nightCx(state, m, { good: true });
+  const qs = [];
+  const add = (key, by) => {
+    if (tags.includes(by)) qs.push(...buildQuestions(key, rng, 1, cx).map((q) => ({ ...q, by })));
+  };
+  add('panelOpen', 'KATE');
+  add('panelTech', 'THIERRY');
+  add('panelChallenge', 'JAMIE');
+  if (tags.includes('MICAH')) {
+    const text = rng.pick(FAV_QUESTIONS);
+    const options = FAV_ANSWERS.filter(([t, , when]) => (t === 'ALL' || tags.includes(t)) && fits(when, cx))
+      .map(([t, a]) => ({ id: `pick-${hashQ(a)}`, tone: 'pick', text: a, effects: {}, pick: t }));
+    qs.push({ id: `panelFav-${hashQ(text)}`, text, options, by: 'MICAH' });
+  }
+  add('panelClose', 'KATE');
+  return finalize(state, {
+    id, matchId: m.id, kind: 'panel',
+    title: 'UCL Today: on the desk with the panel',
+    outlet: 'cbs-sports', outletName: 'CBS Sports',
+    interviewer: null,
+    panel: tags.map((t) => DESK_TAGS[t]),
+    interviewerLabel: 'The UCL Today desk',
+    phase: 'after', at: 32, rel: 'ft',
+    access: 'Players and coaches often join the UCL Today desk live after games, and the panel asks the questions. Micah Richards likes to ask guests who their favourite pundit is.',
+    sources: ['pplus-ucltoday', 'goal-raya-micah', 'sb-raya-favourite', 'sk-tchouameni-kate'],
+    questions: qs,
+  });
+}
+
+// Which follow-up about recent fallout reporters ask, if any.
+function falloutKey(recent) {
+  const fb = recent || [];
+  return fb.some((x) => x.kind === 'walkout') ? 'falloutWalk' : fb.some((x) => x.heat >= 2) ? 'falloutQuote' : null;
+}
+function falloutQuestion(recent, rng, cx) {
+  const key = falloutKey(recent);
+  return key ? buildQuestions(key, rng, 1, cx) : [];
+}
+
 export function pressConference(ctx) {
   const { state, m, bundleId } = ctx;
   const rng = rngFor(state.seed, bundleId, 'presser');
@@ -537,7 +745,8 @@ export function pressConference(ctx) {
     phase: 'before', at: -1440,
     access: ci.isUCL ? 'UEFA rules: each club holds a press conference the day before, with the head coach and one player. The club chose you.' : 'The club put you up for the press conference.',
     sources: ci.isUCL ? ['uefa-art79'] : [],
-    questions: buildQuestions('preview', rng, 2, cx),
+    // Something the player said or did recently comes up first (engine/fallout.js).
+    questions: [...falloutQuestion(ctx.recentFallout, rng, cx), ...buildQuestions('preview', rng, 2, cx)],
   });
 }
 
@@ -554,69 +763,96 @@ function finalize(state, iv) {
     if (!a) continue;
     const o = q.options.find((x) => x.id === a);
     if (!o) continue;
-    picked.push({ q: q.text, a: o.text, tone: o.tone, gate: !!q.gate });
+    picked.push({ q: q.text, a: o.text, tone: o.tone, gate: !!q.gate, ...(q.by ? { by: q.by } : {}), ...(o.pick ? { pick: o.pick } : {}) });
     if (q.gate && o.tone !== 'walk') continue; // stopping to talk is not itself an impression
+    if (o.tone === 'pick') continue; // naming a favourite pundit is just for fun
     for (const [k, v] of Object.entries(o.effects)) sum[k] = (sum[k] || 0) + v;
     if (q.gate && o.tone === 'walk') break;
   }
-  const counted = picked.filter((p) => !p.gate || p.tone === 'walk').length;
+  const counted = picked.filter((p) => (!p.gate || p.tone === 'walk') && p.tone !== 'pick').length;
   const effects = {};
   for (const [k, v] of Object.entries(sum)) effects[k] = Math.round((v / counted) * 10000) / 10000;
   // Answering a reporter's question means you stopped, even if "Do you stop?" was skipped.
   const stopped = picked.some((p) => !p.gate);
   const answeredAll = iv.questions.every((q) => answers[q.id] || (walked && !q.gate) || (q.gate && stopped));
-  const quotes = picked.filter((p) => !p.gate).map((p) => p.a);
-  const tones = picked.filter((p) => !p.gate).map((p) => p.tone);
+  const quotes = picked.filter((p) => !p.gate && p.tone !== 'pick').map((p) => p.a);
+  const tones = picked.filter((p) => !p.gate && p.tone !== 'pick').map((p) => p.tone);
   return {
     ...iv,
     labels: [SIM],
-    note: iv.interviewer ? SIM_INTERVIEW_NOTE : SIM_INTERVIEW_NOTE_UNNAMED,
+    note: iv.kind === 'panel' ? SIM_PANEL_NOTE : iv.interviewer ? SIM_INTERVIEW_NOTE : SIM_INTERVIEW_NOTE_UNNAMED,
     status: walked ? 'walked' : answeredAll ? 'answered' : picked.length ? 'partial' : 'pending',
     picked,
     quotes,
     tones,
     effects,
     mainTone: dominantTone(tones),
+    pick: picked.find((p) => p.pick)?.pick || null,
+    walkout: null,
   };
 }
 
 // An interview answered in the player's own words (a live interview with Claude asking). Each
 // answer counts like a picked answer of the same tone, so the effects follow the same rules and
 // the same nightly cap. An answer the wrap-up would not print (quote "") stays on the card but
-// is not quoted anywhere.
+// is not quoted anywhere. How loud each answer was (heat), a walk-out and the press officer
+// stepping in are kept for the fallout (engine/fallout.js), which has its own effects.
 function finalizeLive(iv, live) {
-  const picked = live.turns.filter((t) => t.quote).map((t) => ({ q: t.q, a: t.quote, tone: t.tone, gate: false, live: true }));
+  const picked = live.turns.filter((t) => t.quote).map((t) => ({ q: t.q, a: t.quote, tone: t.tone, gate: false, live: true, ...(t.by ? { by: t.by } : {}), ...(t.heat != null ? { heat: t.heat } : {}) }));
   const toned = picked.filter((p) => p.tone);
   const sum = {};
   for (const p of toned) for (const [k, v] of Object.entries(TONES[p.tone].effects)) sum[k] = (sum[k] || 0) + v;
   const effects = {};
   for (const [k, v] of Object.entries(sum)) effects[k] = Math.round((v / toned.length) * 10000) / 10000;
   const tones = toned.map((p) => p.tone);
+  const walked = live.end?.how === 'walkout';
   return {
     ...iv,
     labels: [SIM],
-    note: SIM_LIVE_NOTE,
-    status: 'answered',
-    live: { at: live.at, turns: live.turns },
+    note: iv.kind === 'panel' ? SIM_PANEL_LIVE_NOTE : SIM_LIVE_NOTE,
+    // Walking out before answering anything is not an answered interview.
+    status: walked && !live.turns.length ? 'walked' : 'answered',
+    live: { at: live.at, turns: live.turns, ...(live.end ? { end: live.end } : {}) },
+    walkout: walked ? { q: live.end.q || '', by: live.end.by || null, rated: live.end.rated || null, after: live.turns.length } : null,
     picked,
     quotes: picked.map((p) => p.a),
     tones,
     effects,
     mainTone: dominantTone(tones),
+    pick: live.pick || null,
   };
 }
 
-// A saved live interview, checked whenever it is read: at most 8 questions, plain text, known tones.
+const clip = (x, n) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+// A saved live interview, checked whenever it is read: at most LIVE_MAX_TURNS questions, plain
+// text, known tones, topics and heat. A walk-out before the first answer is kept (no answers).
 export function normalizeLive(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.turns)) return null;
-  const s = (x, n) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
-  const turns = raw.turns.slice(0, 8).map((t) => ({
-    q: s(t?.q, 300),
-    a: s(t?.a, 600),
-    tone: LIVE_TONES.includes(t?.tone) ? t.tone : null,
-    quote: typeof t?.quote === 'string' ? s(t.quote, 400) : s(t?.a, 400),
-  })).filter((t) => t.q && t.a);
-  return turns.length ? { at: s(raw.at, 30), turns } : null;
+  const turns = raw.turns.slice(0, LIVE_MAX_TURNS).map((t) => {
+    const out = {
+      q: clip(t?.q, 300),
+      a: clip(t?.a, 600),
+      tone: LIVE_TONES.includes(t?.tone) ? t.tone : null,
+      quote: typeof t?.quote === 'string' ? clip(t.quote, 400) : clip(t?.a, 400),
+    };
+    if (typeof t?.by === 'string' && TAG.test(t.by)) out.by = t.by;
+    if (Number.isInteger(t?.heat) && t.heat >= 0 && t.heat <= 3) out.heat = t.heat;
+    const topics = Array.isArray(t?.topics) ? [...new Set(t.topics.filter((x) => TOPICS.includes(x)))].slice(0, 3) : [];
+    if (topics.length) out.topics = topics;
+    if (t?.funny === true) out.funny = true;
+    return out;
+  }).filter((t) => t.q && t.a);
+  const e = raw.end && typeof raw.end === 'object' && END_HOW.includes(raw.end.how) ? raw.end : null;
+  const end = e ? {
+    how: e.how,
+    ...(e.line ? { line: clip(e.line, 200) } : {}),
+    ...(typeof e.by === 'string' && TAG.test(e.by) ? { by: e.by } : {}),
+    ...(e.how === 'walkout' && e.q ? { q: clip(e.q, 300) } : {}),
+    ...(e.how === 'walkout' && WALK_RATED.includes(e.rated) ? { rated: e.rated } : {}),
+  } : null;
+  if (!turns.length && end?.how !== 'walkout') return null;
+  const pick = PANEL_PICKS.includes(raw.pick) ? raw.pick : null;
+  return { at: clip(raw.at, 30), turns, ...(end ? { end } : {}), ...(pick ? { pick } : {}) };
 }
 
 function dominantTone(tones) {

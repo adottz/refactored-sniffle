@@ -1,5 +1,5 @@
 {
- "verified": "2026-12-10",
+ "verified": "2026-12-12",
  "rules": "Real people appear only inside clearly labelled simulations: broadcasts (TV/radio panels), interviews (asking the questions) and bylined simulated coverage. They never get simulated social-media posts. 'sim' says which of those each person may be used for; people whose 2026-27 role could not be confirmed have every sim flag off and appear only in this registry. Social handles are listed only when verified; none of the personal handles could be verified this round, so every 'social' list is empty on purpose.",
  "people": [
   {
@@ -54,7 +54,22 @@
     "ringer-kate-scott",
     "aa-kate-scott",
     "pplus-ucltoday"
-   ]
+   ],
+   "onAir": {
+    "style": [
+     "Mixes humour with professionalism and keeps the desk moving; known for playful introductions of the panel.",
+     "Guests asked to name a favourite pundit have picked her: Aurélien Tchouaméni after Real Madrid's 2-2 draw at Bayern (April 2024: \"I'll go with Kate, ladies first\") and Arne Slot (\"Kate, of course\")."
+    ],
+    "sources": [
+     "goal-cbs-chemistry",
+     "aa-kate-final-intro",
+     "ringer-kate-scott",
+     "sk-tchouameni-kate",
+     "fft-slot-kate",
+     "yahoo-slot-kate"
+    ],
+    "checked": "2026-12-12"
+   }
   },
   {
    "id": "thierry-henry",
@@ -109,7 +124,18 @@
     "simplewiki-henry",
     "pl-hof-henry",
     "pplus-ucltoday"
-   ]
+   ],
+   "onAir": {
+    "style": [
+     "Laughs along and teases back; when David Raya picked Richards as his favourite, Henry put his head in his hands."
+    ],
+    "sources": [
+     "goal-raya-micah",
+     "goal-micah-pronunciation",
+     "goal-cbs-chemistry"
+    ],
+    "checked": "2026-12-12"
+   }
   },
   {
    "id": "jamie-carragher",
@@ -179,7 +205,18 @@
     "wiki-carragher",
     "pplus-ucltoday",
     "sky-mnf-2627"
-   ]
+   ],
+   "onAir": {
+    "style": [
+     "Direct and competitive; trades banter with Richards (his haircut, his clubs) and gets teased about his Scouse accent."
+    ],
+    "sources": [
+     "goal-carra-haircut",
+     "goal-micah-laugh-leao",
+     "goal-cbs-chemistry"
+    ],
+    "checked": "2026-12-12"
+   }
   },
   {
    "id": "micah-richards",
@@ -249,7 +286,26 @@
     "sky-richards-debut",
     "pplus-ucltoday",
     "101gg-motd-2627"
-   ]
+   ],
+   "onAir": {
+    "style": [
+     "The desk's joker: a big laugh, often in fits of laughter on air, and happy to be the joke himself.",
+     "Asks the players and coaches who join the desk who their favourite pundit on the show is.",
+     "Plays up bits: in May 2025 he walked out of the studio in mock silence after a guest's joke, and in April 2026 he briefly took over as host.",
+     "Picked as favourite by David Raya (September 2024: \"Micah is always quite funny\") and by Luis Enrique (October 2023)."
+    ],
+    "sources": [
+     "goal-micah-laugh-leao",
+     "goal-micah-pronunciation",
+     "goal-raya-micah",
+     "sb-raya-favourite",
+     "yahoo-slot-kate",
+     "sb-micah-walkoff",
+     "sb-micah-hosts-2026",
+     "sb-enrique-micah"
+    ],
+    "checked": "2026-12-12"
+   }
   },
   {
    "id": "peter-schmeichel",

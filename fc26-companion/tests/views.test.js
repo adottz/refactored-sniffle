@@ -9,7 +9,7 @@ import { GOAL_TYPES, EVENT_TYPES } from '../src/engine/career.js';
 import { homeView, fameFigure } from '../src/ui/views/home.js';
 import { statsView, statsFigures } from '../src/ui/views/stats.js';
 import { saveLive } from '../src/engine/interviews.js';
-import { liveRecord } from '../src/engine/ai.js';
+import { liveRecord, LIVE_PLAN } from '../src/engine/ai.js';
 import { matchdayView } from '../src/ui/views/matchday.js';
 import { showsView } from '../src/ui/views/shows.js';
 import { feedView } from '../src/ui/views/feed.js';
@@ -120,7 +120,7 @@ function fakeAi(over = {}) {
     live: { busy: '', error: '', failed: '', confirm: '' },
     canRead() { return !!(this.fn && this.images); },
     canLive() { return !!this.fn; },
-    questionsFor: () => 3,
+    planFor: (iv) => LIVE_PLAN[iv.kind] || LIVE_PLAN.flash,
     ...over,
   };
 }
@@ -158,8 +158,8 @@ test('the screen reader and live interviews draw cleanly in every state', () => 
   assert.match(log('reader, Claude off'), /not allowed/);
 
   // A live interview on Matchday, from the offer to the saved transcript.
-  const b = app.world.bundles.find((x) => x.interviews.some((i) => i.status === 'pending'));
-  const iv = b.interviews.find((i) => i.status === 'pending');
+  const b = app.world.bundles.find((x) => x.interviews.some((i) => i.status === 'pending' && i.kind !== 'panel'));
+  const iv = b.interviews.find((i) => i.status === 'pending' && i.kind !== 'panel');
   app.ui.bundleId = b.id;
   const md = (name) => clean(name, matchdayView(app));
   assert.doesNotMatch(md('live, Claude off'), /Start the interview/);
@@ -182,7 +182,20 @@ test('the screen reader and live interviews draw cleanly in every state', () => 
   assert.match(md('live, write-up failed'), /Save my answers as typed/);
   app.ai.live = { busy: '', error: '', failed: '', confirm: 'cancel' };
   assert.match(md('live, confirm cancel'), /Throw away/);
-  const other = b.interviews.find((i) => i.id !== iv.id && i.status === 'pending');
+  // Walking out: the button, the question to be sure, then the end of the chat.
+  app.ai.live = { busy: '', error: '', failed: '', confirm: '' };
+  assert.match(md('live, can walk out'), /data-act="live-walk"/);
+  app.ai.live = { busy: '', error: '', failed: '', confirm: 'walkout' };
+  assert.match(md('live, confirm walk-out'), /It will be news[\s\S]*Stay and answer/);
+  app.ai.live = { busy: 'wrap', error: '', failed: '', confirm: '' };
+  app.drafts.live.end = { how: 'walkout', q: 'And the week ahead?' };
+  app.drafts.live.turns = app.drafts.live.turns.slice(0, 1);
+  assert.match(md('live, walked out'), /You walked out without answering/);
+  app.drafts.live.end = { how: 'officer', line: 'That is enough for today.' };
+  assert.match(md('live, press officer'), /Club press officer[\s\S]*That is enough for today/);
+  app.drafts.live.end = null;
+  app.drafts.live.turns = [{ q: 'How did the free kick feel?', a: 'Brilliant.' }, { q: 'And the week ahead?', a: '' }];
+  const other = b.interviews.find((i) => i.id !== iv.id && i.status === 'pending' && i.kind !== 'panel');
   if (other) assert.match(md('live, another interview going'), /another live interview going/);
 
   // Saved: the transcript, with the tone and how the papers quote it.
@@ -198,6 +211,35 @@ test('the screen reader and live interviews draw cleanly in every state', () => 
   assert.match(saved, /Remove my answers/);
   app.ui.confirmLive = iv.id;
   assert.match(md('live, confirm remove'), /Remove your typed answers\?/);
+  app.ui.confirmLive = '';
+
+  // The UCL Today desk: set questions from each panellist, and the live offer.
+  const pb = app.world.bundles.find((x) => x.interviews.some((i) => i.kind === 'panel'));
+  const panel = pb.interviews.find((i) => i.kind === 'panel');
+  app.ui.bundleId = pb.id;
+  const desk = md('panel, offer');
+  assert.match(desk, /Go on the desk/);
+  assert.match(desk, /<b>Kate Scott:<\/b>/);
+  assert.match(desk, /<b>Micah Richards:<\/b> (Most important question of the night|Before you go, I have to ask)/);
+  assert.match(desk, /With Kate Scott, Thierry Henry, Jamie Carragher and Micah Richards/);
+  app.drafts.live = { ivId: panel.id, turns: [{ q: 'Welcome to the desk!', a: 'Thanks', by: 'KATE' }, { q: 'Who is your favourite?', a: '', by: 'MICAH' }], answer: '' };
+  app.ai.live = { busy: '', error: '', failed: '', confirm: '' };
+  const onDesk = md('panel, live');
+  assert.match(onDesk, /Live on the desk/);
+  assert.match(onDesk, /Walk off the set/);
+  assert.match(onDesk, /class="lq desk"><span class="who">Micah Richards/);
+  app.drafts.live = null;
+  app.ui.bundleId = b.id;
+
+  // Something explosive: the heat on the answer, and what happened next on Matchday.
+  const hot = [{ q: 'Was it a penalty?', a: 'The referee was a joke tonight', by: 'TABLOID' }];
+  app.state = saveLive(app.state, iv.id, liveRecord(hot, { answers: [{ tone: 'fiery', quote: 'The referee was a joke tonight.', heat: 3, topics: ['referee'] }] }, '2026-12-12T10:00:00Z', { how: 'officer', line: 'That is enough.' }, iv));
+  app.world = buildWorld(app.state);
+  const blown = md('live, explosive');
+  assert.match(blown, /class="heat h3">Explosive/);
+  assert.match(blown, /It has blown up/);
+  assert.match(blown, /Disciplinary charge/);
+  assert.match(blown, /Club press officer/);
 });
 
 // FC26_VIEW_CAREERS=100 npm test draws more.

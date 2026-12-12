@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   screenshotPrompt, applyReading, mapCompetition, minuteText, interviewFacts, interviewRules, interviewTurns,
-  cleanQuestion, spareQuestion, wrapPrompt, liveRecord, LIVE_QUESTIONS,
+  cleanQuestion, spareQuestion, spareAsk, wrapPrompt, liveRecord, LIVE_PLAN, planFor, parseLiveReply, liveAskers, askerName,
+  OFFICER_LINE, FICTIONAL_PRESS,
 } from '../src/engine/ai.js';
 import { normalizeLive, saveLive, removeLive, applyAnswer, LIVE_TONES } from '../src/engine/interviews.js';
 import { PLAYER_STATS, TEAM_STATS } from '../src/engine/stats.js';
@@ -165,7 +166,8 @@ test('the interviewer is told the game, the player\'s night and the storylines, 
   const people = [...REG.people.values()].map((p) => p.name);
   const rules = interviewRules(w.state, ctxOf(w, b), iv);
   for (const name of people) assert.ok(!rules.includes(name), `${name} is named in the briefing`);
-  assert.ok(rules.includes('2 questions in all'), 'a super-flash interview is short');
+  assert.ok(rules.includes('never fewer than 2 or more than 6'), 'a super-flash interview is short');
+  assert.ok(!rules.includes('[TABLOID]'), 'one interviewer, so no tags');
   assert.ok(/rumour, an exclusive/.test(rules) && /never accuse anyone/.test(rules));
 });
 
@@ -180,7 +182,7 @@ test('a press conference before the game knows nothing about the result', () => 
   assert.ok(!/Result:|scored 3|9\.6|Player of the Match|hat-trick/.test(facts), facts);
   assert.ok(facts.includes('Recent results, oldest first:'), facts);
   assert.ok(interviewRules(w.state, ctxOf(w, b, true), iv).includes('never about a result'));
-  assert.equal(LIVE_QUESTIONS.presser, 4);
+  assert.equal(LIVE_PLAN.presser.min, 4);
 });
 
 test('an afternoon game is "today" in the questions', () => {
@@ -199,12 +201,60 @@ test('each call carries the briefing and the interview so far, ending on the pla
   const first = interviewTurns(w.state, ctxOf(w, b), iv, []);
   assert.equal(first.length, 1);
   assert.ok(first[0].content.endsWith('Ask your first question.'));
-  const turns = [{ q: 'How did that feel?', a: 'Unreal.' }, { q: 'And the penalty?', a: 'Picked my spot.' }];
+  const turns = [{ q: 'How did that feel?', a: 'Unreal.', by: 'PRESS' }, { q: 'And the penalty?', a: 'Picked my spot.', by: 'TABLOID' }];
   const later = interviewTurns(w.state, ctxOf(w, b), iv, turns);
   assert.deepEqual(later.map((t) => t.role), ['user', 'assistant', 'user', 'assistant', 'user']);
-  assert.equal(later[1].content, 'How did that feel?');
+  assert.equal(later[1].content, '[PRESS] How did that feel?', 'the question goes back with who asked it');
+  assert.equal(later[3].content, '[TABLOID] And the penalty?');
   assert.ok(later[2].content.startsWith('The player answers: Unreal.') && later[2].content.endsWith('Ask your next question.'));
-  assert.ok(later[4].content.endsWith('Ask your last question.'), 'the third of three questions is the last');
+  assert.ok(later[4].content.endsWith('Ask your next question.'), 'not yet the minimum, so it cannot end');
+  // From the minimum on, the interviewer may end it; the last question is announced.
+  const more = (n) => Array.from({ length: n }, (_, i) => ({ q: `Q${i}?`, a: `A${i}.`, by: 'PRESS' }));
+  const atMin = interviewTurns(w.state, ctxOf(w, b), iv, more(planFor(iv).min));
+  assert.ok(atMin.at(-1).content.endsWith('Ask your next question, or reply END: if the interview has run its course.'));
+  const nearMax = interviewTurns(w.state, ctxOf(w, b), iv, more(planFor(iv).max - 1));
+  assert.ok(nearMax.at(-1).content.endsWith('Ask your last question.'));
+});
+
+test('the mixed zone has several reporters, with the awkward questions from fictional outlets only', () => {
+  const w = world(sample());
+  const b = w.bundles.find((x) => x.id === 'm06');
+  const iv = b.interviews.find((i) => i.kind === 'mixed');
+  assert.deepEqual(liveAskers(iv), ['PRESS', 'TABLOID', 'FUN']);
+  const rules = interviewRules(w.state, ctxOf(w, b), iv);
+  assert.ok(rules.includes('[TABLOID] for the reporter from The Late Whistle, a fictional tabloid'));
+  assert.ok(rules.includes('[FUN] for the host of Big Game Pod, a fictional fan podcast'));
+  assert.ok(rules.includes('OFFICER:') && rules.includes('never named'), 'the press officer is never named');
+  for (const p of REG.people.values()) assert.ok(!rules.includes(p.name), `${p.name} is named in the briefing`);
+  for (const o of REG.outlets.values()) assert.ok(o.name === iv.outletName || !rules.includes(`from ${o.name}`), `${o.name} would be asking the awkward questions`);
+  assert.equal(askerName(iv, 'TABLOID'), 'The Late Whistle');
+  assert.equal(askerName(iv, 'FUN'), 'Big Game Pod');
+  assert.ok(Object.values(FICTIONAL_PRESS).every((x) => / fictional /.test(` ${x.what} `)));
+});
+
+test('a reply is read as a question with its asker, the end of the interview, or the press officer', () => {
+  const mixed = { kind: 'mixed', questions: [] };
+  const flash = { kind: 'flash', questions: [] };
+  const panel = { kind: 'panel', panel: ['kate-scott', 'thierry-henry', 'jamie-carragher', 'micah-richards'], questions: [] };
+  assert.deepEqual(parseLiveReply('[TABLOID] Was that celebration aimed at their fans?', mixed, 1), { type: 'question', q: 'Was that celebration aimed at their fans?', by: 'TABLOID' });
+  assert.deepEqual(parseLiveReply('**[fun]** Pizza or pasta tonight?', mixed, 1), { type: 'question', q: 'Pizza or pasta tonight?', by: 'FUN' });
+  assert.deepEqual(parseLiveReply('[SKY] What now?', mixed, 1), { type: 'question', q: 'What now?', by: 'PRESS' }, 'an unknown tag is the press');
+  assert.deepEqual(parseLiveReply('What now?', mixed, 1), { type: 'question', q: 'What now?', by: 'PRESS' });
+  assert.deepEqual(parseLiveReply('[PRESS] What now?', flash, 1), { type: 'question', q: 'What now?' }, 'one interviewer: no tag kept');
+  assert.deepEqual(parseLiveReply('[MICAH] Ha! Who is your favourite on this desk?', panel, 2), { type: 'question', q: 'Ha! Who is your favourite on this desk?', by: 'MICAH' });
+  assert.deepEqual(parseLiveReply('[PETER] Big night?', panel, 2), { type: 'question', q: 'Big night?', by: 'KATE' }, 'not on the desk tonight');
+  // The end: only once the interview has its minimum of answers.
+  assert.deepEqual(parseLiveReply('END: Thanks for your time.', mixed, 2), { type: 'invalid' });
+  assert.deepEqual(parseLiveReply('END: Thanks for your time.', mixed, 3), { type: 'end', line: 'Thanks for your time.', by: 'PRESS' });
+  assert.deepEqual(parseLiveReply('end - "Cheers."', flash, 3), { type: 'end', line: 'Cheers.' });
+  assert.deepEqual(parseLiveReply('END: [KATE] Thank you for joining us.', panel, 4), { type: 'end', line: 'Thank you for joining us.', by: 'KATE' });
+  // The press officer: after an answer, never on the desk; off-limits words are dropped.
+  assert.deepEqual(parseLiveReply('OFFICER: That is enough, thank you.', mixed, 1), { type: 'officer', line: 'That is enough, thank you.' });
+  assert.deepEqual(parseLiveReply('OFFICER: Sources say otherwise.', mixed, 1), { type: 'officer', line: OFFICER_LINE });
+  assert.deepEqual(parseLiveReply('OFFICER: Enough.', mixed, 0), { type: 'invalid' });
+  assert.deepEqual(parseLiveReply('OFFICER: Enough.', panel, 3), { type: 'invalid' });
+  assert.deepEqual(parseLiveReply('[TABLOID] Sources say you want out. True?', mixed, 1), { type: 'invalid' });
+  assert.deepEqual(parseLiveReply('', mixed, 1), { type: 'invalid' });
 });
 
 test('a question is shown only as a plain question, and never with a rumour, a source or an accusation', () => {
@@ -227,6 +277,12 @@ test('a question that cannot be used is replaced by the interview\'s own', () =>
   assert.equal(spareQuestion(iv, 0), 'Planned one?');
   assert.equal(spareQuestion(iv, 0, ['Planned one?']), 'How would you sum up your own game?');
   assert.equal(spareQuestion({ kind: 'presser', questions: [] }, 1), 'What do you expect from the opponent?');
+  assert.deepEqual(spareAsk(iv, 0), { q: 'Planned one?', by: 'PRESS' }, 'in the mixed zone the press asks it');
+  assert.deepEqual(spareAsk({ kind: 'flash', questions: [] }, 0), { q: 'How would you sum up your own game?' });
+  const panel = { kind: 'panel', panel: ['kate-scott', 'thierry-henry', 'micah-richards'], questions: [{ id: 'f', text: 'Who is your favourite?', by: 'MICAH', options: [{ tone: 'pick' }] }, { id: 'o', text: 'How are you?', by: 'KATE', options: [{ tone: 'honest' }] }] };
+  assert.deepEqual(spareAsk(panel, 0), { q: 'How are you?', by: 'KATE' }, 'the favourite question is not reused as a spare');
+  assert.deepEqual(spareAsk(panel, 0, ['How are you?']), { q: 'What will you remember most about tonight?', by: 'KATE' });
+  assert.ok(!spareAsk(panel, 3, ['How are you?']).q.includes('improve'), 'Jamie is not on this desk, so not his spare');
 });
 
 test('the wrap-up reads every answer, and the saved record keeps the player\'s words', () => {
@@ -247,10 +303,21 @@ test('a saved live interview is checked when it is read', () => {
   assert.equal(normalizeLive(null), null);
   assert.equal(normalizeLive({ turns: 'yes' }), null);
   assert.equal(normalizeLive({ turns: [{ q: '', a: 'x' }] }), null);
-  const n = normalizeLive({ at: 5, turns: Array.from({ length: 12 }, (_, i) => ({ q: `Q${i}`, a: `A${i}`, tone: i % 2 ? 'fiery' : 'shouty', quote: i === 3 ? '' : undefined })) });
-  assert.equal(n.turns.length, 8);
+  const n = normalizeLive({ at: 5, turns: Array.from({ length: 20 }, (_, i) => ({ q: `Q${i}`, a: `A${i}`, tone: i % 2 ? 'fiery' : 'shouty', quote: i === 3 ? '' : undefined })) });
+  assert.equal(n.turns.length, 16, 'at most 16 questions are kept');
   assert.deepEqual(n.turns.slice(0, 4).map((t) => [t.tone, t.quote]), [[null, 'A0'], ['fiery', 'A1'], [null, 'A2'], ['fiery', '']]);
   assert.equal(n.at, '5');
+  // Who asked, how loud, what about: only known values.
+  const x = normalizeLive({ turns: [{ q: 'Q', a: 'A', by: 'TABLOID', heat: 3, topics: ['referee', 'aliens', 'referee', 'fans'], funny: 'yes' }, { q: 'Q2', a: 'A2', by: 'tabloid!', heat: 7 }] });
+  assert.deepEqual(x.turns[0], { q: 'Q', a: 'A', tone: null, quote: 'A', by: 'TABLOID', heat: 3, topics: ['referee', 'fans'] });
+  assert.deepEqual(x.turns[1], { q: 'Q2', a: 'A2', tone: null, quote: 'A2' });
+  // How it ended; a walk-out before any answer is kept, nothing else without answers is.
+  const w = normalizeLive({ at: 'x', turns: [], end: { how: 'walkout', q: 'Do you even care?', by: 'TABLOID', rated: 'provocative' } });
+  assert.deepEqual(w, { at: 'x', turns: [], end: { how: 'walkout', by: 'TABLOID', q: 'Do you even care?', rated: 'provocative' } });
+  assert.equal(normalizeLive({ turns: [], end: { how: 'natural' } }), null);
+  assert.equal(normalizeLive({ turns: [{ q: 'Q', a: 'A' }], end: { how: 'teleport' } }).end, undefined);
+  assert.equal(normalizeLive({ turns: [{ q: 'Q', a: 'A' }], pick: 'MICAH' }).pick, 'MICAH');
+  assert.equal(normalizeLive({ turns: [{ q: 'Q', a: 'A' }], pick: 'MUM' }).pick, undefined);
 });
 
 const LIVE = (tone, quote = 'We deserved that, and I told the lads it is only the start.') => ({

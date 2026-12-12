@@ -5,7 +5,7 @@
 //
 // What can survive a reload of the page lives in app.drafts.live and app.ui.reading (plain data);
 // what cannot (pictures, the controllers that stop a call) lives here.
-import { screenshotPrompt, applyReading, interviewTurns, cleanQuestion, spareQuestion, wrapPrompt, liveRecord, LIVE_QUESTIONS } from '../engine/ai.js';
+import { screenshotPrompt, applyReading, interviewTurns, parseLiveReply, spareAsk, wrapPrompt, liveRecord, planFor } from '../engine/ai.js';
 
 // Answers that turn Claude off for the rest of this visit. The page never asks again.
 const HIDE = new Set(['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed']);
@@ -193,26 +193,30 @@ export function createAi(app, hooks) {
   function find(id) {
     const history = app.world.bundles.filter((b) => b.kind === 'match').map((b) => b.match);
     const events = app.world.bundles.filter((b) => b.kind === 'event').map((b) => b.event);
-    const pv = app.state.upcoming?.date ? app.previewData() : null;
-    if (pv?.presser?.id === id) return { iv: pv.presser, ctx: { m: pv.match, v: pv.vars, stories: pv.stories, history, events } };
+    const pv = app.previewData ? app.previewData() : null;
+    if (pv?.presser?.id === id) return { iv: pv.presser, ctx: { m: pv.match, v: pv.vars, stories: pv.stories, history, events, fallout: pv.talk } };
     for (const b of app.world.bundles) {
       const iv = b.interviews.find((x) => x.id === id);
-      if (iv) return { iv, ctx: { m: b.match, v: b.vars, stories: iv.kind === 'presser' ? b.preStories : b.stories, playerClub: b.playerClub, history, events } };
+      if (iv) return { iv, ctx: { m: b.match, v: b.vars, stories: iv.kind === 'presser' ? b.preStories : b.stories, playerClub: b.playerClub, history, events, fallout: b.talkBefore } };
     }
     return null;
   }
-  ai.questionsFor = (iv) => LIVE_QUESTIONS[iv.kind] || 3;
+  ai.planFor = (iv) => planFor(iv);
   ai.canLive = () => !!ai.fn;
+  const now = () => new Date().toISOString();
+  const answeredCount = (s) => s.turns.filter((t) => said(t.a)).length;
 
   ai.liveStart = (id) => {
     if (!ai.fn || ai.live.busy) return;
     if (app.drafts.live && app.drafts.live.ivId !== id) ai.live.ctl?.abort();
-    app.drafts.live = { ivId: id, turns: [], answer: '' };
+    app.drafts.live = { ivId: id, turns: [], answer: '', end: null };
     Object.assign(ai.live, { error: '', failed: '', confirm: '' });
     ai.ask();
   };
 
   // The next question: Claude's, checked; one of the interview's own when Claude's cannot be used.
+  // Claude may instead end the interview (once it has its minimum of answers), or the club's press
+  // officer may step in after an answer.
   ai.ask = async () => {
     const s = app.drafts.live;
     const found = s && find(s.ivId);
@@ -222,10 +226,15 @@ export function createAi(app, hooks) {
     const ctl = new AbortController();
     Object.assign(L, { busy: 'ask', ctl, error: '', failed: '' });
     hooks.changed();
-    let q = null;
+    let next = null;
+    let stop = null;
     try {
       const { text } = await ai.fn(interviewTurns(app.state, found.ctx, found.iv, s.turns), { modelTier: 'quick', cache: false, signal: ctl.signal });
-      q = cleanQuestion(text) || spareQuestion(found.iv, s.turns.length, s.turns.map((t) => t.q));
+      const r = parseLiveReply(text, found.iv, answeredCount(s));
+      if (r.type === 'question') next = { q: r.q, ...(r.by ? { by: r.by } : {}) };
+      else if (r.type === 'end') stop = { how: 'natural', line: r.line, ...(r.by ? { by: r.by } : {}) };
+      else if (r.type === 'officer') stop = { how: 'officer', line: r.line };
+      else next = spareAsk(found.iv, s.turns.length, s.turns.map((t) => t.q));
     } catch (e) {
       // A cancelled interview, or one started since, owns the state now: leave it alone.
       if (L.ctl !== ctl) return;
@@ -234,8 +243,15 @@ export function createAi(app, hooks) {
     } finally {
       if (L.ctl === ctl) { L.busy = ''; L.ctl = null; }
     }
-    if (q && app.drafts.live === s) {
-      s.turns.push({ q, a: '' });
+    if (app.drafts.live !== s) return;
+    if (stop) {
+      s.end = stop;
+      hooks.changed();
+      ai.wrap();
+      return;
+    }
+    if (next) {
+      s.turns.push({ ...next, a: '' });
       hooks.focus('live-answer');
     }
     hooks.changed();
@@ -246,7 +262,7 @@ export function createAi(app, hooks) {
     const s = app.drafts.live;
     const found = s && find(s.ivId);
     if (!found || ai.live.busy) return;
-    s.turns.push({ q: spareQuestion(found.iv, s.turns.length, s.turns.map((t) => t.q)), a: '' });
+    s.turns.push({ ...spareAsk(found.iv, s.turns.length, s.turns.map((t) => t.q)), a: '' });
     Object.assign(ai.live, { error: '', failed: '' });
     hooks.focus('live-answer');
     hooks.changed();
@@ -267,29 +283,51 @@ export function createAi(app, hooks) {
     last.a = text;
     s.answer = '';
     ai.live.error = '';
-    if (s.turns.filter((t) => t.a).length >= ai.questionsFor(found.iv) || !ai.fn) ai.wrap();
+    // The longest this kind of interview runs: the interviewer wraps it up.
+    if (answeredCount(s) >= planFor(found.iv).max) { s.end = { how: 'natural' }; ai.wrap(); }
+    else if (!ai.fn) ai.wrap();
     else ai.ask();
   };
 
-  // The end: how each answer came across, and how the papers would print it. Kept only once saved.
+  // Walking out on the question in front of you. Asked once to be sure: it makes headlines.
+  ai.walkOut = (sure = false) => {
+    const s = app.drafts.live;
+    const found = s && find(s.ivId);
+    if (!found || ai.live.busy) return;
+    const last = s.turns[s.turns.length - 1];
+    if (!last || last.a) return;
+    if (!sure) { ai.live.confirm = 'walkout'; hooks.changed(); return; }
+    ai.live.confirm = '';
+    s.turns.pop();
+    s.answer = '';
+    s.end = { how: 'walkout', q: last.q, ...(last.by ? { by: last.by } : {}) };
+    // Nothing answered: nothing for Claude to write up. The question is rated by who asked it.
+    if (!answeredCount(s)) { hooks.saveLive(s.ivId, liveRecord([], null, now(), s.end, found.iv)); return; }
+    ai.wrap();
+  };
+
+  // The end: how each answer came across, how loud it was, and how the papers would print it.
+  // Kept only once saved.
   ai.wrap = async () => {
     const s = app.drafts.live;
+    const found = s && find(s.ivId);
     if (!s || ai.live.busy) return;
     // An answer typed but not sent counts: Finish means "that's my answer, and that's the end".
     const last = s.turns[s.turns.length - 1];
     if (last && !last.a && said(s.answer)) { last.a = said(s.answer).slice(0, 600); s.answer = ''; }
-    if (!s.turns.some((t) => said(t.a))) { ai.cancel(true); return; }
-    if (!ai.fn) { ai.live.failed = 'wrap'; hooks.changed(); return; }
+    if (!answeredCount(s)) { ai.cancel(true); return; }
+    if (!s.end) s.end = { how: 'player' };
+    if (!ai.fn || !found) { ai.live.failed = 'wrap'; hooks.changed(); return; }
     const L = ai.live;
     const ctl = new AbortController();
-    Object.assign(L, { busy: 'wrap', ctl, error: '', failed: '' });
+    Object.assign(L, { busy: 'wrap', ctl, error: '', failed: '', confirm: '' });
     hooks.changed();
     try {
-      const wrap = await askJson(wrapPrompt(s.turns), { modelTier: 'default', signal: ctl.signal });
+      const wrap = await askJson(wrapPrompt(s.turns, s.end, found.iv), { modelTier: 'default', signal: ctl.signal });
       if (app.drafts.live !== s || L.ctl !== ctl) return;
       L.busy = '';
       L.ctl = null;
-      hooks.saveLive(s.ivId, liveRecord(s.turns, wrap, new Date().toISOString()));
+      hooks.saveLive(s.ivId, liveRecord(s.turns, wrap, now(), s.end, found.iv));
     } catch (e) {
       if (app.drafts.live !== s || L.ctl !== ctl) return;
       L.failed = 'wrap';
@@ -304,11 +342,12 @@ export function createAi(app, hooks) {
     }
   };
 
-  // Saves the answers as typed, with no tone: when the write-up cannot be done.
+  // Saves the answers as typed, with no tone and no heat: when the write-up cannot be done.
   ai.saveAsTyped = () => {
     const s = app.drafts.live;
+    const found = s && find(s.ivId);
     if (!s || ai.live.busy) return;
-    hooks.saveLive(s.ivId, liveRecord(s.turns, null, new Date().toISOString()));
+    hooks.saveLive(s.ivId, liveRecord(s.turns, null, now(), s.end || { how: 'player' }, found?.iv || null));
   };
 
   ai.stopLive = () => ai.live.ctl?.abort();

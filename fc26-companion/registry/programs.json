@@ -1,5 +1,5 @@
 {
- "verified": "2026-12-10",
+ "verified": "2026-12-12",
  "programs": [
   {
    "id": "ucl-today",
@@ -37,7 +37,19 @@
     "svg-2024-wembley",
     "sb-schmeichel-anfield",
     "icdb-ucltoday-jan26"
-   ]
+   ],
+   "guests": {
+    "note": "Players and coaches often join the desk live after games and the panel questions them. Light questions are part of it: Micah Richards regularly asks guests who their favourite pundit on the show is (David Raya picked Richards in September 2024, Luis Enrique picked him in October 2023, Aurélien Tchouaméni picked Kate Scott in April 2024, and Arne Slot picked Kate Scott).",
+    "checked": "2026-12-12",
+    "sources": [
+     "goal-raya-micah",
+     "sb-raya-favourite",
+     "sb-enrique-micah",
+     "sk-tchouameni-kate",
+     "fft-slot-kate",
+     "yahoo-slot-kate"
+    ]
+   }
   },
   {
    "id": "golazo-show",

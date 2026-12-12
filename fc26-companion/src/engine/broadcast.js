@@ -12,6 +12,7 @@ import { stageOf } from './fame.js';
 import { addClaim, unrevisited, markRevisited } from './memory.js';
 import { minuteText, typePhrase } from './phrases.js';
 import { graphicRows } from './stats.js';
+import { DESK_TAGS } from './interviews.js';
 
 // A line with nothing to say is dropped (seg filters it out).
 const say = (who, text, extra = {}) => (text ? { who, text: sentenceCase(text), ...extra } : null);
@@ -569,7 +570,7 @@ export function ucltPost(ctx) {
   }
 
   // On location, with the interview if CBS got one
-  const cbs = interviews.find((i) => i.outlet === 'cbs-sports');
+  const cbs = interviews.find((i) => i.outlet === 'cbs-sports' && i.kind === 'flash');
   if (desk.reporter) {
     const loc = [say(desk.host, `Let us go down to ${firstName(desk.reporter)}.`)];
     loc.push(S(c, desk.reporter, 'whiparound', result(m) === 'L' ? 'sceneLoss' : 'scene'));
@@ -598,6 +599,13 @@ export function ucltPost(ctx) {
     }
   }
 
+  // On the desk: the player joins the panel (an interview of its own, answered on Matchday).
+  const pnl = interviews.find((i) => i.kind === 'panel');
+  if (pnl) {
+    const sd = deskSegment(c, desk, pnl);
+    if (sd) segs.push(sd);
+  }
+
   const rv = revisitSegment(c, desk, resolvedNow);
   if (rv) segs.push(rv);
   const pc = predictionsCheck(c, desk);
@@ -613,6 +621,65 @@ export function ucltPost(ctx) {
     id: `${ctx.bundleId}:uclt-post`, program: 'ucl-today', kind: 'post', title: `UCL Today: ${ctx.v.fixture}`,
     date: m.date, phase: 'after', at: 30, rel: 'ft', cast: Object.values(desk), segments: segs,
   });
+}
+
+// How the desk takes it when the player names a favourite. Original lines in the spirit of the
+// real show's running joke (registry/programs.json, ucl-today guests); no real quote is reused.
+// [who, 'say' | 'act', text]: an 'act' line describes what someone does, with {n} for their name.
+const FAV_REACT = {
+  MICAH: [['MICAH', 'act', '{n} throws both arms in the air, laughing.'], ['MICAH', 'say', 'Correct answer! And I did not even have to pay for that one.'], ['JAMIE', 'say', 'You only ask that question so you can win it.']],
+  KATE: [['KATE', 'say', 'Thank you. A very sensible choice.'], ['MICAH', 'act', '{n} pretends to be heartbroken.'], ['MICAH', 'say', 'I asked the question and everything!']],
+  THIERRY: [['THIERRY', 'act', '{n} smiles and nods.'], ['THIERRY', 'say', 'Clearly a player with taste.'], ['MICAH', 'say', 'Only because you are sitting right there, Thierry!']],
+  JAMIE: [['MICAH', 'act', '{n} is in fits of laughter.'], ['JAMIE', 'say', 'Finally. Someone with a bit of sense.'], ['MICAH', 'say', 'That has never happened before. Never!']],
+  PETER: [['PETER', 'say', 'Good choice. A very good choice.'], ['MICAH', 'act', '{n} cannot stop laughing.']],
+  ALL: [['MICAH', 'say', 'Diplomatic! That is a politician\'s answer.'], ['KATE', 'say', 'Very wise. You will go far.']],
+};
+
+function favReaction(desk, pick) {
+  const on = new Set(Object.values(desk));
+  return (FAV_REACT[pick] || []).map(([tag, how, text]) => {
+    const id = DESK_TAGS[tag];
+    if (!id || !on.has(id)) return null;
+    return how === 'act' ? { who: id, text: fill(text, { n: person(id).name }), act: true } : say(id, text);
+  }).filter(Boolean);
+}
+
+// The panel's conversation with the player, as it went out: each question from whoever asked it,
+// the answer as the papers would quote it, and the desk's reaction to the favourite pick. An
+// answer that could not be aired is skipped, and the host moves the conversation on.
+function deskSegment(c, desk, iv) {
+  const on = new Set(Object.values(desk));
+  const who = (tag) => (DESK_TAGS[tag] && on.has(DESK_TAGS[tag]) ? DESK_TAGS[tag] : desk.host);
+  const lines = [say(desk.host, `${c.v.name} joins us now. Welcome to the desk.`)];
+  if (iv.live) {
+    const turns = iv.live.turns;
+    const favAt = turns.reduce((at, t, i) => (t.by === 'MICAH' && /favou?rite/i.test(t.q) ? i : at), -1);
+    turns.forEach((t, i) => {
+      lines.push(say(who(t.by), t.q, { interview: true }));
+      if (t.quote) lines.push(say('player', t.quote, { interview: true }));
+      else lines.push({ who: desk.host, text: `${person(desk.host).name} moves the conversation on.`, act: true });
+      if (i === favAt && iv.pick) lines.push(...favReaction(desk, iv.pick));
+    });
+    if (favAt < 0 && iv.pick) lines.push(...favReaction(desk, iv.pick));
+    const end = iv.live.end;
+    if (end?.how === 'walkout') {
+      if (end.q) lines.push(say(who(end.by), end.q, { interview: true }));
+      lines.push({ who: desk.host, text: `${c.v.name} takes the earpiece out and leaves the desk.`, act: true }, say(desk.host, 'Well. We will leave it there.'));
+    }
+  } else if (iv.picked.length) {
+    for (const pk of iv.picked) {
+      lines.push(say(who(pk.by), pk.q, { interview: true }));
+      lines.push(say('player', pk.a, { interview: true }));
+      if (pk.pick) lines.push(...favReaction(desk, pk.pick));
+    }
+  } else {
+    lines.push(say('system', 'The desk wants a word with you: answer the panel on the Matchday screen.', { pending: iv.id }));
+  }
+  const walked = iv.live?.end?.how === 'walkout';
+  if ((iv.picked.length || iv.live) && !walked) {
+    lines.push(say(desk.host, result(c.m) === 'W' ? 'Thank you for joining us, and congratulations.' : 'Thank you for joining us. Not the result you wanted, but what a performance.'));
+  }
+  return seg('On the desk', 'panel', lines);
 }
 
 function debate(c0, desk, type, story) {

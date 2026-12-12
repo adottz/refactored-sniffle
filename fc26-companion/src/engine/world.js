@@ -16,6 +16,7 @@ import { ucltPre, ucltHalfTime, ucltPost, golazoCutIns, ukUclCoverage, motd, mnf
 import { matchArticles, eventArticles } from './news.js';
 import { matchSocial, relayFrontPages, playerPostOutcome } from './social.js';
 import { liveCommentary, buildTimeline } from './matchday.js';
+import { incidentsOf, falloutEffects, falloutCoverage, talkFacts, stillTalking } from './fallout.js';
 import { officialClubAccount, FICTIONAL, nationAccount, fanAccount } from './fictional.js';
 import { SIM, ACCOUNT_SIM_POST, ACCOUNT_FICTIONAL, RUMOR, SIM_BROADCAST_NOTE } from './labels.js';
 import { daysBetween, parseDate, pickLine, fill, theyAgree, dayWords } from './util.js';
@@ -104,6 +105,13 @@ export function buildWorld(rawState) {
   let lastPresser = null;
   // Topic questions (critics, home country, new club...) asked at each of the last two games.
   const recentTopics = [];
+  // What the player said or did that people kept talking about (engine/fallout.js), and a media
+  // ban the club imposed after something explosive, served at the next game.
+  const talk = [];
+  let mediaBan = null;
+  const remember = (incidents, date, opp) => {
+    for (const x of incidents) if (x.heat >= 2 || x.kind === 'walkout') talk.push({ date, opp, kind: x.kind, ivKind: x.ivKind || null, heat: x.heat, topics: x.topics, quote: x.quote || '' });
+  };
 
   for (const en of entries) {
     if (en.kind === 'event') {
@@ -127,13 +135,20 @@ export function buildWorld(rawState) {
         fsNext = applyEffects(fsNext, o.effects);
         return o;
       });
+      // Heated replies on this news: the same fallout as after a game.
+      const incidents = incidentsOf([], (state.replies || []).filter((r) => r.ref === e.id));
+      fsNext = applyEffects(fsNext, falloutEffects(incidents, fsNext.followers));
+      const fo = falloutCoverage({ state, m: null, v, club: currentClub, bundleId: e.id }, incidents);
+      remember(incidents, e.date, '');
       eventsSoFar.push(e);
-      const all = [...social, ...ownPosts];
+      const all = [...social, ...ownPosts, ...fo.posts];
+      articles.push(...fo.articles);
       for (const x of [...articles, ...episodes, ...all]) x.ts = stamp(e.date, 'event', x.at || 0);
       bundles.push({
         kind: 'event', id: e.id, date: e.date, event: e, club: currentClub, fromClub, eco,
         fameBefore: snapshot(fs), fameAfter: snapshot(fsNext), delta: { ...res.delta, fame: +(fsNext.fame - fs.fame).toFixed(2) },
         articles, episodes, social: all, interviews: [], stories: [], timeline: null,
+        incidents, notices: fo.notices, trending: fo.trending,
       });
       fs = fsNext;
       continue;
@@ -166,7 +181,11 @@ export function buildWorld(rawState) {
     // spoken: lines said on this matchday, before and after the game, so no one repeats a sentence.
     const common = { state, ci, club, playerClub, used, mem, bundleId: m.id, age, flags, usedPersonal, recentColumns, clubGoalsBefore, appsBefore: played.filter((x) => x.played).length, spoken: new Set() };
     const pre = ucltPre({ ...common, m: mPre, eco: ecoBefore, v: vPre, vars: vPre, stories: preStories, stage: stageOf(fsBefore.fame).id, fsAfter: fsBefore, rng: R('uclt-pre') });
-    const presser = m.played && pressSelected(state, m, fsBefore, preStories, lastPresser) ? pressConference({ ...common, m, rng: R('presser') }) : null;
+    // Still being talked about from the last fortnight; a media ban from last time is served now.
+    const recentTalk = stillTalking(talk, m.date);
+    const ban = mediaBan && !ci.isIntl && daysBetween(mediaBan.date, m.date) <= 30 ? mediaBan : null;
+    if (!ci.isIntl) mediaBan = null;
+    const presser = m.played && !ban && pressSelected(state, m, fsBefore, preStories, lastPresser) ? pressConference({ ...common, m, rng: R('presser'), recentFallout: recentTalk }) : null;
     if (presser) lastPresser = m.date;
 
     // ----- the match: fame, storylines, and the panel's predictions settled -----
@@ -182,7 +201,7 @@ export function buildWorld(rawState) {
     // Reporters bring up the critics while the doubts are fresh (aired in the last three weeks),
     // not at every game until the claim is settled.
     const openDoubts = mem.claims.filter((c) => c.status === 'open' && ['goal-vs-top', 'consistency'].includes(c.test.type) && c.date && daysBetween(c.date, m.date) <= 21).length;
-    const interviews = matchInterviews({ ...base, rng: R('interviews'), fsAfter: fameRes.fs, openDoubts, recentAsked: new Set(recentTopics.flat()) });
+    const interviews = matchInterviews({ ...base, rng: R('interviews'), fsAfter: fameRes.fs, openDoubts, recentAsked: new Set(recentTopics.flat()), recentFallout: recentTalk, mediaBan: !!ban });
     if (m.played) {
       recentTopics.push(interviews.flatMap((iv) => iv.questions.map((q) => q.id)).filter((id) => TOPIC_KEYS.has(id.split('-')[0])));
       if (recentTopics.length > 2) recentTopics.shift();
@@ -199,8 +218,12 @@ export function buildWorld(rawState) {
     }
     if (feature) interviews.push(feature);
     let fsAfter = applyEffects(fameRes.fs, capNight(sumEffects(interviews.map((i) => i.effects))));
+    // What the player said that the world will not let go: its own effects, on top of the tone's.
+    const replies = (state.replies || []).filter((r) => r.ref === m.id);
+    const incidents = incidentsOf(interviews, replies);
+    fsAfter = applyEffects(fsAfter, falloutEffects(incidents, fsAfter.followers));
 
-    const after = { ...base, stage, fsAfter, fsBefore, interviews, resolvedNow };
+    const after = { ...base, stage, fsAfter, fsBefore, interviews, resolvedNow, incidents };
     const on = (name) => ({ ...after, rng: R(name) });
     const episodes = [
       pre,
@@ -233,7 +256,13 @@ export function buildWorld(rawState) {
       fsAfter = applyEffects(fsAfter, o.effects);
       return o;
     });
-    const allSocial = [...social, ...ownPosts];
+    const fo = falloutCoverage({ state, m, v, club, bundleId: m.id }, incidents);
+    articles.push(...fo.articles);
+    if (incidents.some((x) => x.heat >= 3) && !ci.isIntl) mediaBan = { date: m.date, opp: m.opponent };
+    remember(incidents, m.date, m.opponent);
+    const notices = [...fo.notices];
+    if (ban) notices.unshift({ id: `${m.id}:f:n-served`, kind: 'served', title: 'Kept away from the media', text: `After your comments at ${ban.opp}, the club kept you away from the written press${presser === null ? ' and the press room' : ''} for this game.`, labels: [SIM] });
+    const allSocial = [...social, ...ownPosts, ...fo.posts];
     const commentary = m.played ? liveCommentary(base) : null;
     const timeline = buildTimeline(base, { episodes, interviews, articles, social: allSocial, commentary });
     const ko = kickoffMinutes(m);
@@ -244,6 +273,7 @@ export function buildWorld(rawState) {
       fameBefore: snapshot(fsBefore), fameAfter: snapshot(fsAfter),
       delta: { ...fameRes.delta, fame: +(fsAfter.fame - fsBefore.fame).toFixed(2) }, perf: fameRes.perf, exposure: fameRes.exposure,
       episodes, articles, social: allSocial, interviews, commentary, timeline,
+      incidents, notices, trending: fo.trending, talkBefore: talkFacts(recentTalk),
       claimsResolved: resolvedNow.map((c) => ({ ...c })),
       claimsMade: mem.claims.filter((c) => c.matchId === m.id).map((c) => ({ ...c })),
     });
@@ -264,6 +294,8 @@ export function buildWorld(rawState) {
     fame: fs,
     startFame,
     memory: mem,
+    talk,
+    mediaBan,
     used,
     ecosystem: ecosystem(state, lastDate, fs, {}),
     stats: computeStats(played),
@@ -430,7 +462,11 @@ export function previewUpcoming(world) {
   const used = new Map([...(world.used || new Map())].map(([k, x]) => [k, [...x]]));
   const ctx = { state, m, ci, club, eco, v, vars: v, stories, used, mem, bundleId: m.id, age, flags: {}, usedPersonal: new Set(), stage: stageOf(fs.fame).id, fsAfter: fs };
   const pre = ucltPre({ ...ctx, rng: rngFor(state.seed, m.id, 'uclt-pre') });
-  const presser = pressSelected(state, m, fs, stories) ? pressConference({ ...ctx, rng: rngFor(state.seed, m.id, 'presser') }) : null;
+  // What people are still talking about comes up in the press room (engine/fallout.js).
+  const recent = stillTalking(world.talk || [], m.date);
+  // Kept away from the press room after something explosive at the last game.
+  const banned = !!(world.mediaBan && !ci.isIntl && daysBetween(world.mediaBan.date, m.date) <= 30);
+  const presser = !banned && pressSelected(state, m, fs, stories) ? pressConference({ ...ctx, rng: rngFor(state.seed, m.id, 'presser'), recentFallout: recent }) : null;
   const fan = ci.isIntl ? nationAccount(nation) : fanAccount(club);
   const rng = rngFor(state.seed, m.id, 'preview-social');
   const posts = [];
@@ -453,5 +489,5 @@ export function previewUpcoming(world) {
       metrics: { likes: Math.round(na.followers * 0.01 * rng.lognormal(0.5)), reposts: 0, replies: 0, views: 0 },
     });
   }
-  return { fixture: up, match: m, eco, stories, pre, presser, posts, vars: v };
+  return { fixture: up, match: m, eco, stories, pre, presser, posts, vars: v, talk: talkFacts(recent), banned };
 }

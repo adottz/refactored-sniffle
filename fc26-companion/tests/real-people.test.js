@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REG, canAppear } from '../src/engine/registry.js';
-import { SIM, RUMOR, FACT, SIM_BROADCAST_NOTE, SIM_INTERVIEW_NOTE, SIM_INTERVIEW_NOTE_UNNAMED, SIM_ARTICLE_NOTE } from '../src/engine/labels.js';
+import { SIM, RUMOR, FACT, SIM_BROADCAST_NOTE, SIM_INTERVIEW_NOTE, SIM_INTERVIEW_NOTE_UNNAMED, SIM_ARTICLE_NOTE, SIM_LIVE_NOTE, SIM_PANEL_NOTE, SIM_PANEL_LIVE_NOTE } from '../src/engine/labels.js';
 import { compInfo } from '../src/engine/career.js';
 import { sample, variant, world, preview, items } from './helpers.js';
 
@@ -70,7 +70,8 @@ for (const ctx of worlds) {
         }
         for (const seg of item.segments) {
           for (const line of seg.lines) {
-            const ok = line.who === 'player' || (typeof line.who === 'object' && line.who?.fictional) || item.cast.includes(line.who);
+            // 'system' lines are the app's own notes ("waiting for your answers"), spoken by nobody.
+            const ok = line.who === 'player' || line.who === 'system' || (typeof line.who === 'object' && line.who?.fictional) || item.cast.includes(line.who);
             assert.ok(ok, `${item.id}: a line is spoken by ${JSON.stringify(line.who)}, who is not in the cast`);
           }
         }
@@ -79,7 +80,21 @@ for (const ctx of worlds) {
         assert.ok(canAppear(item.byline, 'byline'), `${bundle.id}: ${item.byline} is not cleared for simulated bylines`);
         assert.equal(item.note, SIM_ARTICLE_NOTE, `${item.id}: bylined article without the simulation note`);
       }
-      if (kind === 'interview') {
+      if (kind === 'interview' && item.kind === 'panel') {
+        // The UCL Today desk talking to the player: a simulated broadcast, so every panellist must
+        // be cleared for simulated broadcasts and on the show's verified line-up.
+        const roster = rosterOf('ucl-today');
+        assert.ok(item.panel?.length, `${item.id}: a panel chat without a panel`);
+        for (const id of item.panel) {
+          assert.ok(canAppear(id, 'broadcast'), `${item.id}: ${id} is not cleared for simulated broadcasts`);
+          assert.ok(roster.has(id), `${item.id}: ${id} is not on the UCL Today line-up`);
+        }
+        assert.equal(item.interviewer, null);
+        assert.equal(item.note, item.live ? SIM_PANEL_LIVE_NOTE : SIM_PANEL_NOTE);
+      } else if (kind === 'interview' && item.live) {
+        assert.equal(item.note, SIM_LIVE_NOTE, `${item.id}: a live interview without the live note`);
+        if (item.interviewer) assert.ok(canAppear(item.interviewer, 'interviewer'), `${item.id}: ${item.interviewer} is not cleared to interview`);
+      } else if (kind === 'interview') {
         if (item.interviewer) {
           assert.ok(canAppear(item.interviewer, 'interviewer'), `${item.id}: ${item.interviewer} is not cleared to interview`);
           assert.equal(item.note, SIM_INTERVIEW_NOTE);

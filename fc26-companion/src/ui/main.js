@@ -749,6 +749,7 @@ import { statsView, statsFigures } from './views/stats.js';
       case 'live-planned': app.ai.usePlanned(); break;
       case 'live-typed': app.ai.saveAsTyped(); break;
       case 'live-cancel': app.ai.cancel(!!t.dataset.sure); break;
+      case 'live-walk': app.ai.walkOut(!!t.dataset.sure); break;
       case 'live-keep': app.ai.live.confirm = ''; render(); break;
       case 'live-remove': {
         if (ui.confirmLive !== t.dataset.iv) { ui.confirmLive = t.dataset.iv; render(); break; }

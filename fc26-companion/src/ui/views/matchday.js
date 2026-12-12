@@ -5,6 +5,9 @@ import { REG, source } from '../../engine/registry.js';
 import { homeAway } from '../../engine/phrases.js';
 import { PLAYER_STATS, TEAM_STATS, hasNumbers, graphicRows } from '../../engine/stats.js';
 import { esc, chips, signed, fmtDay, shortDate, sourceLinks, plural } from '../util.js';
+import { HEAT_WORDS } from '../../engine/interviews.js';
+import { incidentLine } from '../../engine/fallout.js';
+import { SIM } from '../../engine/labels.js';
 import { bundleTitle, scoreboard, postCard, articleCard, interviewCard, emptyState } from './common.js';
 
 const KIND = { procedure: 'Media rule', broadcast: 'TV', interview: 'Interview', article: 'Paper', social: 'Social', live: 'Live' };
@@ -84,6 +87,32 @@ function numbersCard(b, app) {
 </details>`;
 }
 
+// What happened after what you said or did: the incidents, how loud they were, and what the club
+// or the disciplinary side did (career simulation, engine/fallout.js).
+export function falloutCard(b) {
+  const inc = b.incidents || [];
+  const notes = b.notices || [];
+  if (!inc.length && !notes.length) return '';
+  const top = Math.max(0, ...inc.map((x) => x.heat));
+  const opp = b.match?.opponent || '';
+  const lines = inc.slice(0, 4).map((x) => `<li><span class="heat h${x.heat}">${esc(HEAT_WORDS[x.heat] || '')}</span><span>${esc(incidentLine(x, opp))}</span></li>`).join('');
+  const ns = notes.map((n) => `<li class="n-${esc(n.kind)}"><b>${esc(n.title)}</b><span>${esc(n.text)}</span></li>`).join('');
+  const f0 = b.fameBefore;
+  const f1 = b.fameAfter;
+  const moves = [
+    ['Controversy', f1.controversy - f0.controversy, (n) => (n * 100).toFixed(0)],
+    ['Fans\' mood', f1.sentiment - f0.sentiment, (n) => (n * 100).toFixed(0)],
+    ['Reputation', f1.rep - f0.rep, (n) => n.toFixed(1)],
+  ].filter(([, d]) => Math.abs(d) >= 0.005).map(([k, d, f]) => `${k} ${signed(d, f)}`).join(' · ');
+  const head = top >= 3 ? 'It has blown up' : top >= 2 ? 'People are talking' : notes.length && !inc.length ? 'Off the pitch' : 'The reaction';
+  return `<section class="panel fallout h${top}" aria-label="${esc(head)}">
+  <div class="fo-head"><h3>${esc(head)}</h3>${chips([SIM])}</div>
+  ${lines ? `<ul class="inc">${lines}</ul>` : ''}
+  ${ns ? `<ul class="notices">${ns}</ul>` : ''}
+  ${moves ? `<p class="muted small">This game, after everything: ${esc(moves)}. Reporters will bring it up for the next two weeks.</p>` : ''}
+</section>`;
+}
+
 const BID_FACT = { interest: 'are reported to be interested. No bid yet.', bid: 'have made a bid.', rejected: 'had a bid turned down.', accepted: 'had a bid accepted. Personal terms come next.' };
 
 function eventView(b, app) {
@@ -102,6 +131,7 @@ function eventView(b, app) {
   ].sort((a, c) => a.ts - c.ts);
   return `<div class="board ev"><div class="board-meta">${esc(fmtDay(b.date))}</div><div class="board-row"><span class="tm">${esc(bundleTitle(b))}</span></div><div class="board-you">${esc(facts.join(' · '))}</div></div>
   <p class="delta">Fame ${signed(b.delta.fame, (n) => n.toFixed(1))} · now ${Math.round(b.fameAfter.fame)} (${esc(b.fameAfter.stage.name)})</p>
+  ${falloutCard(b)}
   ${all.length ? `<div class="stack-list">${all.map((x) => x.html).join('')}</div>` : emptyState('Quiet day', 'Nothing in the registry would cover this yet. Coverage widens as you become better known.')}`;
 }
 
@@ -129,6 +159,7 @@ export function matchdayView(app) {
 <section class="band md">
   ${scoreboard(b)}
   <p class="delta">Fame ${signed(b.delta.fame, (n) => n.toFixed(1))} · now ${Math.round(b.fameAfter.fame)} (${esc(b.fameAfter.stage.name)})${pend ? ` · <b>${plural(pend, 'interview')} waiting for you</b>` : ''}</p>
+  ${falloutCard(b)}
   ${numbersCard(b, app)}
   <div class="counts">
     <button class="cnt" data-act="tab" data-tab="shows" data-bundle="${esc(b.id)}"><b>${b.episodes.length}</b> ${b.episodes.length === 1 ? 'show' : 'shows'}</button>

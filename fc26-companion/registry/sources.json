@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-11",
+ "checked": "2026-12-12",
  "method_note": "Sources were checked on 2026-12-10 (the 2026-27 league line-ups on 2026-12-11) through web search run from this project's environment. Direct page fetches are blocked by the environment's network policy, so each fact was confirmed from search results that summarise the cited page, not by opening it. 'single' marks a fact found in one secondary source only.",
  "sources": [
   {
@@ -1091,6 +1091,103 @@
    "title": "Nice stays in Ligue 1 after beating Saint-Etienne in playoff",
    "publisher": "Fox Sports (AP)",
    "url": "https://www.foxsports.com/articles/soccer/nice-stays-in-ligue-1-after-beating-saintetienne-in-playoff",
+   "kind": "press"
+  },
+  {
+   "id": "goal-raya-micah",
+   "title": "David Raya picks Micah Richards as his favourite CBS pundit (\"Micah is always quite funny\"), leaving Thierry Henry with his head in his hands",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en/lists/micah-richards-funny-david-raya-thierry-henry-live-cbs-sports-interview-arsenal/blt76aabe63a2effd30",
+   "published": "2024-09-20",
+   "kind": "press"
+  },
+  {
+   "id": "sb-raya-favourite",
+   "title": "David Raya didn't hesitate when CBS Sports panel asked him to pick his favourite pundit",
+   "publisher": "SPORTbible",
+   "url": "https://www.sportbible.com/football/football-news/arsenal/champions-league-david-raya-micah-richards-thierry-henry-272557-20240920",
+   "published": "2024-09-20",
+   "kind": "press"
+  },
+  {
+   "id": "sk-tchouameni-kate",
+   "title": "Real Madrid superstar chooses Kate Abdo as his favourite pundit ahead of Thierry Henry and Jamie Carragher (after the 2-2 draw with Bayern Munich)",
+   "publisher": "Sportskeeda",
+   "url": "https://www.sportskeeda.com/football/news-real-madrid-superstar-chooses-kate-abdo-favourite-pundit-ahead-thierry-henry-jamie-carragher-draw-bayern-munich",
+   "published": "2024-05-01",
+   "kind": "press"
+  },
+  {
+   "id": "sb-enrique-micah",
+   "title": "Luis Enrique names Micah Richards as his favourite member of the CBS panel after PSG beat AC Milan",
+   "publisher": "SPORTbible",
+   "url": "https://www.sportbible.com/football/football-news/micah-richards-psg-luis-enrique-cbs-henry-carragher-381079-20231026",
+   "published": "2023-10-26",
+   "kind": "press"
+  },
+  {
+   "id": "fft-slot-kate",
+   "title": "Liverpool boss Arne Slot picks his favourite pundit in brilliant CBS interview",
+   "publisher": "FourFourTwo",
+   "url": "https://www.fourfourtwo.com/news/liverpool-boss-arne-slot-picks-his-favourite-pundit-in-brilliant-cbs-interview",
+   "kind": "press"
+  },
+  {
+   "id": "yahoo-slot-kate",
+   "title": "Arne Slot silences Jamie Carragher and Micah Richards with 'honest' pick after Liverpool win",
+   "publisher": "Yahoo Sports UK",
+   "url": "https://uk.sports.yahoo.com/news/arne-slot-silences-jamie-carragher-121815545.html",
+   "kind": "press"
+  },
+  {
+   "id": "sb-micah-walkoff",
+   "title": "Micah Richards leaves the CBS studio in mock silence after a joke from Denzel Dumfries, leaving the panel in stitches",
+   "publisher": "SPORTbible",
+   "url": "https://www.sportbible.com/football/football-news/champions-league/denzel-dumfries-micah-richards-inter-milan-cbs-sports-775782-20250501",
+   "published": "2025-05-01",
+   "kind": "press"
+  },
+  {
+   "id": "goal-micah-laugh-leao",
+   "title": "WATCH: Micah Richards cries with laughter as Rafael Leão is baffled by Jamie Carragher's Scouse accent",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en-ae/news/watch-micah-richards-cries-laughter-rafael-leao-baffled-jamie-carragher-scouse-accent-milan-champions-league/bltaaebc975007713f6",
+   "kind": "press"
+  },
+  {
+   "id": "goal-micah-pronunciation",
+   "title": "Micah Richards' bizarre pronunciation of a football legend's name sends Thierry Henry and Kate Scott into hysterics",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en/lists/video-micah-richards-bizarre-pronunciation-football-legend-name-sends-thierry-henry-kate-scott-hysterics-ex-man-city-star-fears-cancelled-cbs-sports/blt7525745eb7381bb1",
+   "kind": "press"
+  },
+  {
+   "id": "goal-cbs-chemistry",
+   "title": "CBS 'Avengers' assemble: Kate Scott, Micah Richards, Thierry Henry and Jamie Carragher and the on-screen chemistry behind the show",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en/lists/cbs-avengers-assemble-micah-richards-kate-scott-style-dig-sky-sports-reunite-champions-league-dream-team-premier-league-coverage/blt8c9f2da63a074dea",
+   "kind": "press"
+  },
+  {
+   "id": "aa-kate-final-intro",
+   "title": "Kate Scott's introduction of Micah Richards before the Champions League final",
+   "publisher": "Awful Announcing",
+   "url": "https://awfulannouncing.com/cbs/kate-scott-micah-richards-champions-league-final-intro.html",
+   "kind": "press"
+  },
+  {
+   "id": "goal-carra-haircut",
+   "title": "Jamie Carragher tears apart Micah Richards over a fresh haircut ('I have not been to Turkey')",
+   "publisher": "GOAL",
+   "url": "https://www.goal.com/en-qa/lists/jamie-carragher-tears-apart-micah-richards-over-fresh-haircut-ex-man-city-star-claims-i-have-not-been-to-turkey/blt994ed87933a1cd1e",
+   "kind": "press"
+  },
+  {
+   "id": "sb-micah-hosts-2026",
+   "title": "Micah Richards briefly steps in for Kate Scott as host and the CBS studio erupts",
+   "publisher": "SPORTbible",
+   "url": "https://sportbible.com/football/football-news/champions-league/micah-richards-cbs-sports-kate-scott-thierry-henry-362802-20260414",
+   "published": "2026-04-14",
    "kind": "press"
   }
  ]

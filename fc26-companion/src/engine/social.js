@@ -680,8 +680,9 @@ export function matchSocial(ctx) {
     }
     // What the player said: a sharp answer travels; walking past reporters gets noticed.
     const ivs = ctx.interviews || [];
-    const fired = ivs.flatMap((i) => (i.picked || []).filter((p) => p.tone === 'fiery').map((p) => ({ p, i })))[0];
-    const walkedIv = ivs.find((i) => i.status === 'walked');
+    // Live answers with a heat, and live walk-outs, have their own coverage (engine/fallout.js).
+    const fired = ivs.flatMap((i) => (i.picked || []).filter((p) => p.tone === 'fiery' && !(p.live && p.heat != null)).map((p) => ({ p, i })))[0];
+    const walkedIv = ivs.find((i) => i.status === 'walked' && !i.live);
     if (fired && stage >= 2) {
       const where = fired.i.kind === 'mixed' ? 'after the game' : `to ${fired.i.outletName}`;
       posts.push(mk({ id: id('quote-agg'), platform: 'x', phase: 'after', at: 55, rel: 'ft', account: FA.relayroom, text: `${v.surname} ${where}: "${fired.p.a}"`, metrics: xMetrics(rng, FA.relayroom.followers * 0.3, 2.2 * importanceBase) }));
