@@ -13,9 +13,11 @@ import { REG } from '../engine/registry.js';
 import { phoneFor, phoneUnread, markRead, readSince } from '../engine/phone.js';
 import { cabinetFor } from '../engine/cabinet.js';
 import { wrappedFor, wrappedSeasons, seasonDone } from '../engine/wrapped.js';
+import { valueHistory } from '../engine/value.js';
+import { chantsFor } from '../engine/chant.js';
 import { createStore } from './store.js';
 import { createAi } from './ai.js';
-import { stadium, fameChart, ratingChart, contribChart, icon } from './pictures.js';
+import { stadium, fameChart, ratingChart, contribChart, valueChart, icon } from './pictures.js';
 import { esc, today, newId, plural, fmtDay } from './util.js';
 import { homeView, fameFigure } from './views/home.js';
 import { matchdayView } from './views/matchday.js';
@@ -73,6 +75,25 @@ import { cardPicture } from './wrapped-picture.js';
       this.cabCache = { world: this.world, cab };
       return cab;
     },
+    // The simulated market value and the fans' chants, worked out again only when the world is.
+    valueCache: null,
+    value() {
+      if (!this.world) return null;
+      if (this.valueCache?.world === this.world) return this.valueCache.v;
+      let v = null;
+      try { v = valueHistory(this.state, this.world); } catch (e) { console.error(e); }
+      this.valueCache = { world: this.world, v };
+      return v;
+    },
+    chantCache: null,
+    chants() {
+      if (!this.world) return [];
+      if (this.chantCache?.world === this.world) return this.chantCache.list;
+      let list = [];
+      try { list = chantsFor(this.state, this.world); } catch (e) { console.error(e); }
+      this.chantCache = { world: this.world, list };
+      return list;
+    },
     // Season wrapped: a season as story cards (the latest season when none is asked for), worked
     // out again only when the world, the cabinet or the phone is.
     wrapCache: null,
@@ -86,7 +107,7 @@ import { cardPicture } from './wrapped-picture.js';
       const c = this.wrapCache;
       if (c?.world === this.world && c.season === s && c.cab === cab && c.phone === phone) return c.w;
       let w = null;
-      try { w = wrappedFor(this.state, this.world, s, { cabinet: cab, phone }); } catch (e) { console.error(e); }
+      try { w = wrappedFor(this.state, this.world, s, { cabinet: cab, phone, value: this.value(), chants: this.chants() }); } catch (e) { console.error(e); }
       this.wrapCache = { world: this.world, season: s, cab, phone, w };
       return w;
     },
@@ -341,9 +362,9 @@ import { cardPicture } from './wrapped-picture.js';
     const kind = el.dataset.fig;
     if (kind === 'stadium') inner = stadium(W, H, { fame: app.world.fame.fame, stages: REG.fame.stages, seed: app.state.player.name });
     else if (kind === 'fame') inner = fameChart(W, H, fameFigure(app));
-    else if (kind === 'ratings' || kind === 'contrib') {
+    else if (kind === 'ratings' || kind === 'contrib' || kind === 'value') {
       const f = statsFigures(app);
-      const out = kind === 'ratings' ? ratingChart(W, H, f.ratings) : contribChart(W, H, f.contrib);
+      const out = kind === 'ratings' ? ratingChart(W, H, f.ratings) : kind === 'value' ? valueChart(W, H, f.value) : contribChart(W, H, f.contrib);
       inner = out.svg;
       marks = out.marks;
     }
@@ -885,6 +906,17 @@ import { cardPicture } from './wrapped-picture.js';
         break;
       }
       case 'open-bundle': go('matchday', { bundleId: t.dataset.id, preview: false }); break;
+      // The market value on Home: to its panel on Stats, for the latest season.
+      case 'value-open': app.focusNext = 'value-h'; go('stats', { statsSeason: '' }); break;
+      // The career wire: stop it or start it again, where it is, and remember the choice.
+      case 'wire-pause': {
+        const on = !app.state.settings?.wirePaused;
+        app.state = { ...app.state, settings: { ...app.state.settings, wirePaused: on } };
+        keep();
+        document.getElementById('wire')?.classList.toggle('paused', on);
+        t.setAttribute('aria-pressed', String(on));
+        break;
+      }
       // A badge on the cabinet's wall: open its card under its row, or close it.
       case 'badge': {
         const id = t.dataset.id;
@@ -1301,6 +1333,13 @@ import { cardPicture } from './wrapped-picture.js';
     if (d.id === 'compose') app.ui.composeOpen = d.open;
     if (d.dataset.id === 'notes') app.ui.notesShut = !d.open;
   }, true);
+
+  // The career wire with the keyboard: the belt stops (styles.css) and the item with the focus
+  // comes to the start of the band, so it can be read.
+  main.addEventListener('focusin', (ev) => {
+    const it = ev.target.closest?.('.wire-it');
+    if (it) it.scrollIntoView({ block: 'nearest', inline: 'start' });
+  });
 
   // Season wrapped: the arrow keys go through the cards and Escape closes; on a phone, a swipe
   // sideways does the same as the arrows, and a swipe down closes.

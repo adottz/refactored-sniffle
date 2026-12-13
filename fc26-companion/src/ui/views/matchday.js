@@ -11,6 +11,9 @@ import { SIM } from '../../engine/labels.js';
 import { bundleTitle, scoreboard, postCard, articleCard, interviewCard, emptyState } from './common.js';
 import { nextFixture } from '../../engine/calendar.js';
 import { wonBanner, badgeRow } from './cabinet.js';
+import { chantCard } from './stands.js';
+import { chantAt } from '../../engine/chant.js';
+import { valueAt, money, moneyDelta, VALUE_LABEL } from '../../engine/value.js';
 
 const KIND = { procedure: 'Media rule', broadcast: 'TV', interview: 'Interview', article: 'Paper', social: 'Social', live: 'Live' };
 
@@ -116,6 +119,18 @@ export function falloutCard(b) {
 </section>`;
 }
 
+// The simulated market value after this game or this news, with the change it brought (and why,
+// when the change is the market settling after a transfer fee rather than this entry itself).
+function valueLine(b, app) {
+  const vh = app.value?.();
+  const p = vh ? valueAt(vh, b.id) : null;
+  if (!p) return '';
+  return `<p class="delta mv-d">${VALUE_LABEL}: <b>${esc(money(p.value))}</b> (${esc(moneyDelta(p.delta))})${p.settling ? ` · ${esc(p.why)}` : ''}</p>`;
+}
+
+// A chant the fans first sang at this game.
+const chantHere = (b, app) => chantCard(chantAt(app.chants?.() || [], b.id), { born: true });
+
 const BID_FACT = { interest: 'are reported to be interested. No bid yet.', bid: 'have made a bid.', rejected: 'had a bid turned down.', accepted: 'had a bid accepted. Personal terms come next.' };
 
 function eventView(b, app) {
@@ -134,6 +149,7 @@ function eventView(b, app) {
   ].sort((a, c) => a.ts - c.ts);
   return `<div class="board ev"><div class="board-meta">${esc(fmtDay(b.date))}</div><div class="board-row"><span class="tm">${esc(bundleTitle(b))}</span></div><div class="board-you">${esc(facts.join(' · '))}</div></div>
   <p class="delta">Fame ${signed(b.delta.fame, (n) => n.toFixed(1))} · now ${Math.round(b.fameAfter.fame)} (${esc(b.fameAfter.stage.name)})</p>
+  ${valueLine(b, app)}
   ${wonBanner(b, app)}${badgeRow(b, app)}
   ${falloutCard(b)}
   ${all.length ? `<div class="stack-list">${all.map((x) => x.html).join('')}</div>` : emptyState('Quiet day', 'Nothing in the registry would cover this yet. Coverage widens as you become better known.')}`;
@@ -163,7 +179,9 @@ export function matchdayView(app) {
 <section class="band md">
   ${scoreboard(b)}
   <p class="delta">Fame ${signed(b.delta.fame, (n) => n.toFixed(1))} · now ${Math.round(b.fameAfter.fame)} (${esc(b.fameAfter.stage.name)})${pend ? ` · <b>${plural(pend, 'interview')} waiting for you</b>` : ''}</p>
+  ${valueLine(b, app)}
   ${wonBanner(b, app)}${badgeRow(b, app)}
+  ${chantHere(b, app)}
   ${falloutCard(b)}
   ${numbersCard(b, app)}
   <div class="counts">

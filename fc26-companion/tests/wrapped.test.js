@@ -7,6 +7,8 @@ import { migrate } from '../src/engine/career.js';
 import { saveLive } from '../src/engine/interviews.js';
 import { cabinetFor } from '../src/engine/cabinet.js';
 import { phoneFor } from '../src/engine/phone.js';
+import { valueHistory } from '../src/engine/value.js';
+import { chantsFor } from '../src/engine/chant.js';
 import { wrappedFor, wrappedSeasons, seasonDone, compact } from '../src/engine/wrapped.js';
 import { paintCard, wrapLines, TONES, PIC_W, PIC_H } from '../src/ui/wrapped-picture.js';
 import { sample, variant, world, strings } from './helpers.js';
@@ -17,7 +19,7 @@ const live = (turns, end = null) => ({ at: '2026-12-12T10:00', turns, ...(end ? 
 function wrap(raw, season) {
   const s = migrate(raw);
   const w = world(s);
-  return wrappedFor(s, w, season, { cabinet: cabinetFor(s, w), phone: phoneFor(s, w) });
+  return wrappedFor(s, w, season, { cabinet: cabinetFor(s, w), phone: phoneFor(s, w), value: valueHistory(s, w), chants: chantsFor(s, w) });
 }
 const card = (wr, kind) => wr.cards.find((c) => c.kind === kind);
 const kinds = (wr) => wr.cards.map((c) => c.kind);
@@ -59,7 +61,7 @@ test('the seasons: each one with a game played in it, finished once a later seas
 test('the sample season: the cards in order, with the season\'s own numbers', () => {
   const wr = wrap(sample(), '2026-27');
   assert.equal(wr.done, true);
-  assert.deepEqual(kinds(wr), ['intro', 'games', 'goals', 'assists', 'best', 'opponent', 'moments', 'rating', 'fame', 'media', 'phone', 'badges', 'outro']);
+  assert.deepEqual(kinds(wr), ['intro', 'games', 'goals', 'assists', 'best', 'opponent', 'moments', 'chant', 'rating', 'fame', 'value', 'media', 'phone', 'badges', 'outro']);
   assert.equal(new Set(wr.cards.map((c) => c.id)).size, wr.cards.length, 'each card has its own id');
   for (const c of wr.cards) assert.ok(TONES[c.tone] && c.kicker, `${c.kind} has a tone the screen and the picture know, and a kicker`);
   const intro = card(wr, 'intro');
@@ -90,6 +92,17 @@ test('the sample season: the cards in order, with the season\'s own numbers', ()
   assert.equal(media.big, '252');
   assert.deepEqual(media.quote, { text: 'DREIERPACK VON PERALTA', label: 'Simulated headline' });
   assert.ok(media.bundleId);
+  const chant = card(wr, 'chant');
+  assert.equal(chant.line, 'The Dortmund fans made you a song.');
+  assert.deepEqual(chant.quote.lines, ['Who’s that scoring? Peralta!', 'Who’s that soaring? Peralta!', 'Three past Inter and he wants more,', 'Sing it loud, Dortmund, Peralta’s the name!']);
+  assert.equal(chant.quote.label, 'Simulated chant');
+  assert.equal(chant.sub, 'First sung on 21 Oct. Hat-trick v Inter.');
+  assert.equal(chant.bundleId, 'm06');
+  const value = card(wr, 'value');
+  assert.equal(value.kicker, 'Simulated market value');
+  assert.deepEqual([value.big, value.line], ['€55M', 'Up from €4M at the start of the season.']);
+  assert.deepEqual(value.list.map((x) => [x.text, x.sub]), [['Biggest rise +€18M', 'Hat-trick v Bayern · 10 Mar'], ['Biggest fall −€1M', 'Drew 0-0 v Leverkusen, rated 6.4 · 8 Nov']]);
+  assert.match(value.note, /not a real valuation/);
   assert.equal(card(wr, 'phone').sub, 'Biggest fan: Mamá (22 messages).');
   assert.equal(card(wr, 'badges').line, 'Earned this season.');
   assert.match(card(wr, 'outro').sub, /career simulation/);
@@ -103,6 +116,11 @@ test('a season still going says so, from the first card to the last', () => {
   assert.equal(card(wr, 'intro').sub, 'Real Madrid · Dominican Republic');
   assert.equal(card(wr, 'outro').kicker, 'So far');
   assert.ok(!card(wr, 'assists'), 'fewer than two assists get no card');
+  assert.equal(card(wr, 'chant').line, 'Your country\'s fans made you a song.', 'the club chant came last season: this one is the national team\'s');
+  const value = card(wr, 'value');
+  assert.deepEqual([value.big, value.line, value.list[0].text, value.list[0].sub], ['€100M', 'Up from €55M at the start of the season.', 'Peak €105M', 'Move to Real Madrid (€110m) · 1 Jul']);
+  const none = wrappedFor(migrate(sample()), world(migrate(sample())), '2027-28');
+  assert.ok(!card(none, 'value') && !card(none, 'chant'), 'without the value and the chants, no cards for them');
 });
 
 test('trophies come near the end, after the moments, which never give them away', () => {
@@ -161,9 +179,11 @@ test('random careers: every season wraps, with no programming value in any card'
     const w = world(s);
     const cab = cabinetFor(s, w);
     const phone = phoneFor(s, w);
+    const value = valueHistory(s, w);
+    const chants = chantsFor(s, w);
     const ids = new Set(w.bundles.map((b) => b.id));
     for (const season of wrappedSeasons(w)) {
-      const wr = wrappedFor(s, w, season, { cabinet: cab, phone });
+      const wr = wrappedFor(s, w, season, { cabinet: cab, phone, value, chants });
       assert.ok(wr && wr.cards.length >= 4, `${season} wraps`);
       assert.deepEqual([kinds(wr)[0], kinds(wr).at(-1)], ['intro', 'outro']);
       for (const c of wr.cards) {
@@ -201,7 +221,7 @@ test('a card as a picture: everything inside the frame, nothing over the foot, a
   const seasons = [wrap(sample(), '2026-27'), wrap(sample(), '2027-28'), wrap(withTrophies(), '2026-27'), wrap(withTrouble(), '2026-27')];
   const s = migrate(randomCareer(31337));
   const w = world(s);
-  for (const season of wrappedSeasons(w)) seasons.push(wrappedFor(s, w, season, { cabinet: cabinetFor(s, w), phone: phoneFor(s, w) }));
+  for (const season of wrappedSeasons(w)) seasons.push(wrappedFor(s, w, season, { cabinet: cabinetFor(s, w), phone: phoneFor(s, w), value: valueHistory(s, w), chants: chantsFor(s, w) }));
   for (const wr of seasons) {
     for (const c of wr.cards) {
       const ctx = fakeCtx();
@@ -218,7 +238,9 @@ test('a card as a picture: everything inside the frame, nothing over the foot, a
       }
       if (c.kind !== 'intro') assert.ok(ctx.texts.some((x) => x.t === `${wr.season} WRAPPED`), `${where} names the season`);
       if (c.big != null) assert.ok(ctx.texts.some((x) => x.t === c.big || c.big.includes(x.t)), `${where} shows its number`);
-      if (c.quote) assert.ok(ctx.texts.some((x) => x.t === 'SIMULATED HEADLINE'), `${where} labels the headline`);
+      if (c.quote) assert.ok(ctx.texts.some((x) => x.t === c.quote.label.toUpperCase()) && /^Simulated /.test(c.quote.label), `${where} labels the quote as simulated`);
+      // A chant keeps its lines: each starts a line of its own on the picture.
+      if (c.quote?.lines) for (const ln of c.quote.lines) assert.ok(ctx.texts.some((x) => ln.startsWith(x.t) && x.t.length >= Math.min(ln.length, 8)), `${where}: "${ln}" starts a line`);
     }
   }
 });

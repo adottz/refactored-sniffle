@@ -24,7 +24,9 @@ import { cabinetView, trophyShape, nearlyThere, latestBadges } from '../src/ui/v
 import { wrappedFor, wrappedSeasons, seasonDone } from '../src/engine/wrapped.js';
 import { wrappedView } from '../src/ui/views/wrapped.js';
 import { fmtDate } from '../src/ui/util.js';
-import { goalDiagram, fameChart, ratingChart, contribChart } from '../src/ui/pictures.js';
+import { goalDiagram, fameChart, ratingChart, contribChart, valueChart } from '../src/ui/pictures.js';
+import { valueHistory } from '../src/engine/value.js';
+import { chantsFor } from '../src/engine/chant.js';
 import { randomCareer } from './gen.js';
 
 const BAD = /\bundefined\b|\bNaN\b|\[object Object\]/;
@@ -68,10 +70,24 @@ function appFor(state) {
       }
       return this.cab;
     },
+    value() {
+      if (this.vWorld !== this.world) {
+        this.v = valueHistory(this.state, this.world);
+        this.vWorld = this.world;
+      }
+      return this.v;
+    },
+    chants() {
+      if (this.chWorld !== this.world) {
+        this.ch = chantsFor(this.state, this.world);
+        this.chWorld = this.world;
+      }
+      return this.ch;
+    },
     wrapped(season) {
       const seasons = wrappedSeasons(this.world);
       const s = seasons.includes(season) ? season : seasons[seasons.length - 1];
-      return s ? wrappedFor(this.state, this.world, s, { cabinet: this.cabinet(), phone: this.phone() }) : null;
+      return s ? wrappedFor(this.state, this.world, s, { cabinet: this.cabinet(), phone: this.phone(), value: this.value(), chants: this.chants() }) : null;
     },
     wrapReady() {
       const done = wrappedSeasons(this.world).filter((x) => seasonDone(this.world, x));
@@ -136,6 +152,7 @@ function drawAll(app) {
     for (const W of [320, 700]) {
       draw(`ratings chart ${season || 'latest'} ${W}`, () => { const f = statsFigures(app); return f.ratings.points.length >= 2 ? ratingChart(W, 240, f.ratings).svg : ''; });
       draw(`contrib chart ${season || 'latest'} ${W}`, () => contribChart(W, 220, statsFigures(app).contrib).svg);
+      draw(`value chart ${season || 'latest'} ${W}`, () => valueChart(W, 230, statsFigures(app).value).svg);
     }
   }
   ui.statsSeason = '';
@@ -694,7 +711,7 @@ test('Season wrapped: one card at a time, the way through them, and where it is 
   assert.match(html, /^<div class="wrap-story" id="wrap-story" role="dialog" aria-modal="true" aria-label="2026-27 wrapped"><div class="st-frame t-pitch">/);
   assert.equal((html.match(/<i class="/g) || []).length, w.cards.length, 'a segment for each card');
   assert.match(html, /<i class="on"><\/i>/);
-  assert.match(html, /<p class="vh">Card 1 of 13\.<\/p>/);
+  assert.match(html, /<p class="vh">Card 1 of 15\.<\/p>/);
   assert.match(html, /<p class="st-big">2026-27<\/p>/);
   assert.match(html, /id="st-prev" data-act="wrap-prev" aria-label="Previous card" aria-describedby="st-card" disabled>/);
   assert.match(html, /id="st-next" data-act="wrap-next" aria-label="Next card" aria-describedby="st-card">/);
@@ -712,7 +729,7 @@ test('Season wrapped: one card at a time, the way through them, and where it is 
   assert.match(html, /<blockquote class="st-quote"><p>“DREIERPACK VON PERALTA”<\/p><span class="tag sim">Simulated headline<\/span><\/blockquote>/);
   // The last card: the tap zone closes; past the end, the last card stays.
   html = at(w.cards.length - 1);
-  assert.match(html, /<p class="vh">Card 13 of 13\.<\/p>/);
+  assert.match(html, /<p class="vh">Card 15 of 15\.<\/p>/);
   assert.match(html, /id="st-next" data-act="wrap-next" aria-label="Close"/);
   assert.equal(at(99), html);
   // Where saving is not possible, no save button.
@@ -748,4 +765,95 @@ test('Season wrapped: one card at a time, the way through them, and where it is 
   assert.match(html, /Nothing to wrap yet/);
   assert.match(html, /data-act="wrap-close">Back<\/button>/);
   assert.doesNotMatch(clean('empty home', homeView(empty)), /wrap-need|wrap-open-strip/);
+});
+
+test('market value, the career wire and the chants: Home, Matchday, Stats and the chart', () => {
+  const clean = (name, html) => {
+    assert.equal(typeof html, 'string', `${name} drew nothing`);
+    const m = html.match(BAD);
+    if (m) assert.fail(`${name} shows "${m[0]}": …${html.slice(Math.max(0, m.index - 80), m.index + 40)}…`);
+    return html;
+  };
+  const raw = JSON.parse(readFileSync(new URL('./fixtures/career-dortmund-madrid.json', import.meta.url), 'utf8'));
+  const app = appFor(migrate(raw));
+
+  // Home: the value under the fame line, opening its Stats panel.
+  let html = clean('home', homeView(app));
+  assert.match(html, /<button class="mv" id="mv-open" data-act="value-open"><span>Simulated market value<\/span><b>€100M<\/b><\/button>/);
+  // The wire: labelled simulated; the list once for screen readers and the keyboard, its copies hidden from both.
+  const wire = html.match(/<section class="wire" id="wire"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(wire, 'the wire is on Home');
+  assert.match(wire, /aria-label="Career wire \(simulated\)"/);
+  assert.match(wire, /<p class="wire-tag"><b>Career wire<\/b><small>Simulated<\/small><\/p>/);
+  const lists = wire.match(/<ul[^>]*>[\s\S]*?<\/ul>/g);
+  assert.ok(lists.length >= 2 && lists.length % 2 === 0, 'an even number of lists, so the belt loops');
+  assert.doesNotMatch(lists[0], /aria-hidden|tabindex/);
+  for (const l of lists.slice(1)) {
+    assert.match(l, /^<ul class="wire-copy" aria-hidden="true">/);
+    assert.equal((l.match(/<button/g) || []).length, (l.match(/tabindex="-1"/g) || []).length, 'no copy takes the focus');
+  }
+  assert.match(lists[0], /<button class="wire-it" data-act="open-bundle" data-id="m16"><i>Full time<\/i><span>Dominican Republic 1-1 Panama: Peralta 1 goal, rated 7\.5<\/span><\/button>/);
+  assert.match(lists[0], /<button class="wire-it" data-act="preview"><i>Next<\/i>/);
+  assert.match(wire, /<button class="wire-pause" id="wire-pause" data-act="wire-pause" aria-pressed="false" aria-label="Pause the wire">/);
+  app.state = { ...app.state, settings: { ...app.state.settings, wirePaused: true } };
+  html = clean('home paused', homeView(app));
+  assert.match(html, /<section class="wire paused" id="wire"/);
+  assert.match(html, /aria-pressed="true" aria-label="Pause the wire"/);
+  // The chant at the club the player is at now, or the newest; the other behind a toggle.
+  assert.match(html, /<section class="chant" aria-label="Your chant">/);
+  assert.match(html, /<p class="lyric">Wave the flag and sing it loud,<br>Peralta, Peralta, you make us proud,<br>/);
+  assert.match(html, /Sung by the national team fans since 12 Oct\. First international goal, v Panama\. The fans are fictional/);
+  assert.match(html, /<summary>Your other chant<\/summary>[\s\S]*Who’s that scoring\? Peralta!/);
+
+  // Matchday: the value after the game, and the chant first sung there.
+  app.ui.tab = 'matchday';
+  app.ui.bundleId = 'm06';
+  html = clean('matchday m06', matchdayView(app));
+  assert.match(html, /<p class="delta mv-d">Simulated market value: <b>€16M<\/b> \(\+€7\.1M\)<\/p>/);
+  assert.match(html, /<section class="chant born" aria-label="A new chant">[\s\S]*A new chant in the stands[\s\S]*<span class="tag sim">Simulated chant<\/span>[\s\S]*The Dortmund fans started singing it after this game\. Hat-trick v Inter\./);
+  app.ui.bundleId = 'm07';
+  assert.doesNotMatch(clean('matchday m07', matchdayView(app)), /class="chant/);
+  app.ui.bundleId = 'e04';
+  assert.match(clean('matchday e04', matchdayView(app)), /Simulated market value: <b>€105M<\/b> \(\+€50M\)<\/p>/);
+  // After a fee, a change that is the market settling says so.
+  const getafe = appFor(migrate(randomCareer(31337)));
+  const settling = getafe.value().points.find((p) => p.settling);
+  getafe.ui.bundleId = settling.id;
+  assert.match(clean('matchday settling', matchdayView(getafe)), /\) · Settling after the move to Getafe<\/p>/);
+
+  // Stats: the panel for the season on screen, its tiles, the chart and the table.
+  app.ui.tab = 'stats';
+  app.ui.statsSeason = '';
+  html = clean('stats', statsView(app));
+  assert.match(html, /<h2 id="value-h" tabindex="-1">Simulated market value<\/h2>/);
+  assert.match(html, /Not the game&#39;s figure and not a real valuation\./);
+  assert.match(html, /<span>Now<\/span><b>€100M<\/b><small>\+€45M this season<\/small>/);
+  assert.match(html, /<span>Peak<\/span><b>€105M<\/b><small>Move to Real Madrid \(€110m\) · 1 Jul<\/small>/);
+  assert.match(html, /<span>Biggest fall<\/span><b>−€6M<\/b><small>Lost 2-1 v Arsenal, rated 6\.1 · 15 Sept<\/small>/);
+  assert.match(html, /<div class="fig chart" data-fig="value" tabindex="0" role="group" aria-label="Simulated market value after each game and piece of news, from €55M to €100M\./);
+  const rows = html.match(/<details class="tview in" data-id="value-table">[\s\S]*?<\/details>/)[0].match(/<tr><td/g);
+  assert.equal(rows.length, 5, 'one row for each entry this season');
+  app.ui.statsSeason = '2026-27';
+  assert.match(clean('stats 2026-27', statsView(app)), /<span>End of 26-27<\/span><b>€55M<\/b><small>\+€51M this season<\/small>/);
+  app.ui.statsSeason = 'all';
+  assert.match(clean('stats all', statsView(app)), /<span>Now<\/span><b>€100M<\/b><small>\+€96M since the start<\/small>/);
+  const f = statsFigures(app).value;
+  assert.equal(f.points.length, 21, 'where it started, then every entry');
+  assert.deepEqual([f.points[0].label, f.points[0].v], ['Start', 4]);
+  // The chart: an axis from zero, the peak named, the latest value at the end of the line.
+  app.ui.statsSeason = '';
+  const out = valueChart(360, 230, statsFigures(app).value);
+  assert.equal(out.marks.length, 6);
+  assert.match(out.svg, />Peak €105M<\/text>/);
+  assert.match(out.svg, /font-weight="700" fill="var\(--ink\)">€100M<\/text>/);
+  assert.match(out.svg, />0<\/text>/);
+  assert.deepEqual(out.marks[1].tip, ['€105M', 'Move to Real Madrid (€110m)', '1 Jul · +€50M']);
+  assert.deepEqual(valueChart(360, 230, { points: [{ v: 1, label: 'x', tip: [] }], fmt: String }), { svg: '', marks: [] });
+
+  // A career with nothing logged: the value it starts from, no wire, no chant, no panel.
+  const empty = appFor(migrate({ ...raw, matches: [], events: [], fixtures: [] }));
+  html = clean('empty home', homeView(empty));
+  assert.match(html, /id="mv-open"/);
+  assert.doesNotMatch(html, /id="wire"|class="chant/);
+  assert.doesNotMatch(clean('empty stats', statsView(empty)), /value-h/);
 });

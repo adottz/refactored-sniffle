@@ -1,7 +1,7 @@
-// Home: the stadium (fame), followers, this season in five numbers, the last five games, what
-// needs the owner now (a finished season's Season wrapped first), the next round number to aim
-// for, the trophy cabinet in brief, the stories around the player, and which media follow the
-// career and why.
+// Home: the stadium (fame) with the simulated market value, followers, the career wire (a news
+// ticker), this season in five numbers, the last five games, what needs the owner now (a finished
+// season's Season wrapped first), the next round number to aim for, the trophy cabinet in brief,
+// the fans' chant, the stories around the player, and which media follow the career and why.
 import { REG, findClubByName } from '../../engine/registry.js';
 import { stageOf } from '../../engine/fame.js';
 import { result } from '../../engine/career.js';
@@ -12,6 +12,9 @@ import { esc, compact, signed, fmtDay, shortDate, plural } from '../util.js';
 import { bundleTitle, emptyState } from './common.js';
 import { newestLine } from './phone.js';
 import { cabinetTeaser } from './cabinet.js';
+import { chantCard, homeChant } from './stands.js';
+import { wireItems, WIRE_LABEL, WIRE_NOTE } from '../../engine/ticker.js';
+import { money, moneyDelta, VALUE_LABEL } from '../../engine/value.js';
 
 const PLAT = [['instagram', 'Instagram'], ['x', 'X'], ['tiktok', 'TikTok']];
 const RESULT_WORD = { W: 'Won', D: 'Drew', L: 'Lost' };
@@ -30,6 +33,44 @@ function seasonStrip(app, matches) {
   </div>
   <div class="strip-btns"><button class="btn ghost sm" id="wrap-open-strip" data-act="wrap-open" data-season="${esc(season)}">Season wrapped</button><button class="btn kit sm" data-act="tab" data-tab="stats">All stats</button></div>
 </section>`;
+}
+
+// The career wire: a news ticker under the stadium, made from the career and its simulated
+// coverage. It runs on its own (the pause button stops it, and pointing at it holds it); with
+// reduced motion it stands still and scrolls by hand. The list is in the page once for screen
+// readers and the keyboard; the copies that keep the belt going round are hidden from both.
+const PAUSE = '<svg class="i-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+const PLAY = '<svg class="i-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+function wireBand(app) {
+  let items = [];
+  try {
+    items = wireItems(app.state, app.world, { value: app.value?.(), chants: app.chants?.() || [], cabinet: app.cabinet?.() });
+  } catch (e) { console.error(e); }
+  if (!items.length) return '';
+  const paused = !!app.state.settings?.wirePaused;
+  const attrs = (o = {}) => (o.act === 'open-bundle' ? `data-act="open-bundle" data-id="${esc(o.id)}"`
+    : o.act === 'tab' ? `data-act="tab" data-tab="${esc(o.tab)}"${o.bundle ? ` data-bundle="${esc(o.bundle)}"` : ''}`
+      : o.act === 'preview' ? 'data-act="preview"' : '');
+  const li = (it, hidden) => `<li><button class="wire-it" ${attrs(it.open)}${hidden ? ' tabindex="-1"' : ''}><i>${esc(it.tag)}</i><span>${esc(it.text)}</span></button></li>`;
+  // About how wide the list runs: copies enough to fill a wide screen, at an even reading speed.
+  const px = items.reduce((n, it) => n + it.text.length * 7.6 + it.tag.length * 8 + 70, 0);
+  const k = Math.max(1, Math.ceil(1600 / px));
+  const lists = Array.from({ length: 2 * k }, (_, c) => `<ul${c ? ' class="wire-copy" aria-hidden="true"' : ''}>${items.map((it) => li(it, c > 0)).join('')}</ul>`).join('');
+  return `<section class="wire${paused ? ' paused' : ''}" id="wire" aria-label="${WIRE_LABEL} (simulated)">
+  <p class="wire-tag"><b>${WIRE_LABEL}</b><small>Simulated</small></p>
+  <p class="vh">${esc(WIRE_NOTE)}</p>
+  <div class="wire-view"><div class="wire-belt" style="--wire-dur:${Math.round((k * px) / 60)}s">${lists}</div></div>
+  <button class="wire-pause" id="wire-pause" data-act="wire-pause" aria-pressed="${paused}" aria-label="Pause the wire">${PAUSE}${PLAY}</button>
+</section>`;
+}
+
+// The simulated market value under the fame line, with the change the latest entry brought.
+function valueButton(app) {
+  const vh = app.value?.();
+  if (!vh) return '';
+  const last = vh.points[vh.points.length - 1];
+  const d = last && Math.abs(last.delta) >= 0.025 ? last.delta : 0;
+  return `<button class="mv" id="mv-open" data-act="value-open"><span>${VALUE_LABEL}</span><b>${esc(money(vh.now))}</b>${d ? `<small class="${d > 0 ? 'up' : 'down'}">${esc(moneyDelta(d))}</small>` : ''}</button>`;
 }
 
 // The last five games, newest first: the result, your score first, the opponent's short name, home
@@ -155,6 +196,10 @@ export function homeView(app) {
     <button class="btn" data-act="open-bundle" data-id="${esc(last.id)}">Open matchday</button></div>` : '';
   const form = formGuide(matches);
   const target = targetHtml(app, matches);
+  // The fans' chant at the club the player is at now (or the newest), the others behind a toggle.
+  const chants = app.chants?.() || [];
+  const ch = homeChant(chants, (matches.length ? lastMatch.playerClub : state.club)?.name);
+  const chantHtml = ch ? chantCard(ch, { more: chants.filter((x) => x !== ch).reverse(), open: app.ui?.open?.has('chants-more') }) : '';
 
   return `
 <section class="hero">
@@ -162,16 +207,18 @@ export function homeView(app) {
     <p class="kicker">${esc(state.player.name)} · ${esc((matches.length ? lastMatch.playerClub : state.club).name)}</p>
     <h1>${esc(stage.name)}</h1>
     <p class="fame"><b>${Math.round(fs.fame)}</b> fame of 100${next ? ` · ${Math.ceil(next.min - fs.fame)} to ${esc(next.name)}` : ''}</p>
+    ${valueButton(app)}
   </div>
   <div class="fig stand" data-fig="stadium" role="img" aria-label="Stadium: fame ${Math.round(fs.fame)} of 100, stage ${esc(stage.name)}"></div>
   <div class="fols">${followers}</div>
 </section>
+${wireBand(app)}
 ${seasonStrip(app, matches)}
 ${state.sample && app.ui?.loadError ? `<div class="sample" role="alert">${esc(app.ui.loadError)}</div>` : ''}
 ${state.sample ? `<div class="sample">This is a sample career with a made-up player, so you can see the companion working. <button class="btn sm" data-act="tab" data-tab="career">Start your own</button></div>` : ''}
 <section class="band two">
   <div class="panel"><h2>Next for you</h2><ul class="needs">${needs.join('')}</ul>${latest}</div>
-  <div><div class="panel"><h2>Form</h2>${form || '<p class="muted">Your last five games show here once you log them.</p>'}${target}</div>${cabinetTeaser(app)}</div>
+  <div><div class="panel"><h2>Form</h2>${form || '<p class="muted">Your last five games show here once you log them.</p>'}${target}</div>${cabinetTeaser(app)}${chantHtml}</div>
 </section>
 <section class="band two">
   <div class="panel"><h2>Stories around you</h2>${stories ? `<p class="muted small">What the media have talked about this season, newest first. Tap one for that matchday.</p><ul class="stories">${stories}</ul>` : `<p class="muted">${matches.length ? 'No stories yet this season. They come from first goals, streaks and droughts, big nights against top sides, derbies, injuries and transfer talk.' : 'Stories start once you log games.'}</p>`}

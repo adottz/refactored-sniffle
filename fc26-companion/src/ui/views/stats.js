@@ -1,7 +1,9 @@
 // Stats: the career in numbers, one season at a time or all of it. Totals, the match ratings and
-// goal contributions game by game (each chart has its table), competitions, personal bests, the
-// averages from the game's own screens, milestones, and every season side by side.
-import { roleGroup } from '../../engine/career.js';
+// goal contributions game by game (each chart has its table), the simulated market value,
+// competitions, personal bests, the averages from the game's own screens, milestones, and every
+// season side by side.
+import { roleGroup, seasonOf } from '../../engine/career.js';
+import { valueSpan, money, moneyDelta, VALUE_LABEL, VALUE_NOTE } from '../../engine/value.js';
 import { totals, byCompetition, milestones, bests, statAverages } from '../../engine/stats.js';
 import { esc, fmtDate, shortDate, plural } from '../util.js';
 import { bundleTitle, compLabel, emptyState } from './common.js';
@@ -39,7 +41,20 @@ export function statsFigures(app) {
       const a = ms.reduce((n, b) => n + b.match.assists.length, 0);
       return { g, a, label: short(s), tip: [contribText(g, a), `${s} · ${plural(ms.length, 'game')}`] };
     });
-  return { ratings: { points: ratings, avg: rated }, contrib: { bars, perSeason: !season } };
+  return { ratings: { points: ratings, avg: rated }, contrib: { bars, perSeason: !season }, value: valueFigure(valueOn(app, season), season) };
+}
+
+// The simulated market value over the season on screen (or the whole career).
+function valueOn(app, season) {
+  const vh = app.value?.();
+  if (!vh) return null;
+  return valueSpan(vh, (x) => !season || seasonOf(x.date) === season);
+}
+function valueFigure(span, season) {
+  if (!span) return { points: [], fmt: money };
+  const first = { v: span.from, label: season ? 'Before' : 'Start', tip: [money(span.from), season ? `Before the ${season} season` : 'Where it started'] };
+  const rest = span.points.map((p) => ({ v: p.value, label: shortDate(p.date), tip: [money(p.value), p.why, `${shortDate(p.date)} · ${moneyDelta(p.delta)}`] }));
+  return { points: [first, ...rest], fmt: money };
 }
 
 function tile(label, value, sub = '', sub2 = '') {
@@ -91,6 +106,25 @@ export function statsView(app) {
   const table = `<details class="tview" data-id="stats-table"${app.ui.open.has('stats-table') ? ' open' : ''}><summary>Every game as a table</summary>
     <div class="scroll"><table class="nums"><thead><tr><th>Date</th><th>Game</th><th>Rating</th><th>Goals</th><th>Assists</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 
+  // The simulated market value: four tiles, the chart, and every change as a table.
+  const span = valueOn(app, season);
+  const latestSeason = !season || season === seasons[seasons.length - 1];
+  const vTile = (label, value, sub) => `<div class="tile-n sm"><span>${esc(label)}</span><b>${esc(value)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  const vRows = span ? span.points.slice().reverse().map((p) => `<tr><td class="nw">${esc(shortDate(p.date))}</td><td><button class="linkish" data-act="open-bundle" data-id="${esc(p.id)}">${esc(p.why)}</button></td><td>${esc(money(p.value))}</td><td class="nw">${esc(moneyDelta(p.delta))}</td></tr>`).join('') : '';
+  const valuePanel = span ? `<div class="panel value-panel"><h2 id="value-h" tabindex="-1">${VALUE_LABEL}</h2>
+    <p class="muted small">${esc(VALUE_NOTE)}</p>
+    <div class="tiles-sm v-tiles">
+      ${vTile(latestSeason ? 'Now' : `End of ${short(season)}`, money(span.to), `${moneyDelta(span.change)} ${season ? 'this season' : 'since the start'}`)}
+      ${vTile('Peak', money(span.peak.value), `${span.peak.why} · ${shortDate(span.peak.date)}`)}
+      ${vTile('Biggest rise', span.up ? moneyDelta(span.up.delta) : '–', span.up ? `${span.up.why} · ${shortDate(span.up.date)}` : 'None yet')}
+      ${vTile('Biggest fall', span.down ? moneyDelta(span.down.delta) : '–', span.down ? `${span.down.why} · ${shortDate(span.down.date)}` : 'None yet')}
+    </div>
+    <p class="muted small">After every game and every piece of news${season ? ' this season' : ''}, with the peak in yellow. Tap or drag across the chart for an entry.</p>
+    <div class="fig chart" data-fig="value" tabindex="0" role="group" aria-label="${esc(`${VALUE_LABEL} after each game and piece of news, from ${money(span.from)} to ${money(span.to)}. Use the arrow keys to step through them.`)}"></div>
+    <details class="tview in" data-id="value-table"${app.ui.open.has('value-table') ? ' open' : ''}><summary>Every change as a table</summary>
+      <div class="scroll"><table class="nums"><thead><tr><th>Date</th><th>What happened</th><th>Value</th><th>Change</th></tr></thead><tbody>${vRows}</tbody></table></div></details>
+  </div>` : '';
+
   const comps = byCompetition(ms, pos);
   const compTable = `<div class="panel"><h2>By competition</h2><div class="scroll"><table class="nums"><thead><tr><th>Competition</th><th>Games</th><th>Goals</th><th>Assists</th><th>Rating</th></tr></thead><tbody>
     ${comps.map((c) => `<tr><td>${esc(c.name)}</td><td>${c.apps}</td><td>${c.goals}</td><td>${c.assists}</td><td>${c.rating != null ? c.rating.toFixed(2) : '–'}</td></tr>`).join('')}</tbody></table></div></div>`;
@@ -125,6 +159,7 @@ export function statsView(app) {
   ${season ? `<p class="wrap-cta"><button class="btn kit sm" id="wrap-open-stats" data-act="wrap-open" data-season="${esc(season)}">Watch ${esc(season)} wrapped</button></p>` : ''}
   <div class="two">${ratingPanel}${contribPanel}</div>
   ${table}
+  ${valuePanel}
   <div class="two">${bestPanel}${compTable}</div>
   ${avgPanel}
   <div class="two">${milePanel}${seasonPanel}</div>

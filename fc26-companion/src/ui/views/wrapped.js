@@ -21,7 +21,7 @@ export function cardBody(c) {
     ${bars}
     ${c.list?.length ? `<ul class="st-list">${c.list.map(item).join('')}</ul>` : ''}
     ${c.icons?.length ? `<p class="st-icons" aria-hidden="true">${c.icons.map((x) => `<span>${x}</span>`).join('')}</p>` : ''}
-    ${c.quote ? `<blockquote class="st-quote"><p>“${esc(c.quote.text)}”</p><span class="tag sim">${esc(c.quote.label)}</span></blockquote>` : ''}
+    ${c.quote ? `<blockquote class="st-quote${c.quote.lines ? ' lyric' : ''}"><p>${c.quote.lines ? c.quote.lines.map(esc).join('<br>') : `“${esc(c.quote.text)}”`}</p><span class="tag sim">${esc(c.quote.label)}</span></blockquote>` : ''}
     ${c.sub ? `<p class="st-sub">${esc(c.sub)}</p>` : ''}
     ${c.note ? `<p class="st-note">${esc(c.note)}</p>` : ''}`;
 }

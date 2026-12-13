@@ -868,6 +868,8 @@ body.story-on{overflow:hidden}
 .t-media{background:linear-gradient(160deg,#c2256f 0%,#5c0d3a 100%);--st-accent:#ffd1e6}
 .t-trouble{background:linear-gradient(160deg,#b3261e 0%,#2a0806 100%);--st-accent:#ffb4ab}
 .t-phone{background:linear-gradient(160deg,#0d7d76 0%,#042a27 100%);--st-accent:#99f6e4}
+.t-steel{background:linear-gradient(160deg,#3d5a73 0%,#0e1924 100%);--st-accent:#bfe0ff}
+.t-terrace{background:linear-gradient(160deg,#8a1538 0%,#24050f 100%);--st-accent:#ffc2d1}
 .t-gold{background:radial-gradient(120% 70% at 50% 25%,#6b4e12 0%,#1a1405 70%);--st-ink:#fff4cf;--st-on:#1a1405;--st-soft:rgba(255,244,207,.82);--st-accent:#f2c94c;--st-track:rgba(255,244,207,.3)}
 .st-seg{position:relative;z-index:3;display:flex;gap:4px}
 .st-seg i{flex:1;height:4px;border-radius:2px;background:var(--st-track)}
@@ -914,8 +916,69 @@ body.story-on{overflow:hidden}
 .st-icons{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 0;font-size:26px;line-height:1}
 .st-quote{margin:20px 0 0;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.24)}
 .st-quote p{margin:0 0 10px;font:italic 500 21px/1.3 Barlow,sans-serif}
+.st-quote.lyric p{font-size:19px;line-height:1.4}
 @media (max-height:640px){.st-big{font-size:clamp(64px,22vw,110px);font-size:clamp(64px,22cqi,110px)}.st-line{font-size:20px}.st-list{gap:8px}.st-list b{font-size:17px}}
 .needs li.wrap-need{margin:4px 0 10px;padding:14px;border-radius:14px;background:var(--kit-tint);box-shadow:inset 0 0 0 1.5px var(--kit-line)}
 .needs li.wrap-need+li{box-shadow:none}
 .strip-btns{display:flex;flex-wrap:wrap;gap:8px}
 .wrap-cta{margin:4px 0 22px}
+
+/* the simulated market value: under the fame line on Home, after the fame line on Matchday, and
+   its own panel on Stats */
+.mv{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-height:44px;margin:2px 0 14px;padding:8px 14px;border:0;border-radius:12px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px #1d4a33;color:#e9f1ea;font:500 15px/1.2 Barlow,sans-serif;text-align:left}
+.mv:hover{background:rgba(0,0,0,.32)}
+.mv span{color:#cfe0d5}
+.mv b{font:700 26px/1 "Barlow Condensed",sans-serif;color:var(--kit)}
+.mv small{font-size:14px;font-weight:700}
+.mv small.up,.mv-d .up{color:var(--pitch-ink)}
+.mv small.down,.mv-d .down{color:var(--err-ink)}
+.mv-d{margin-top:-10px}
+.mv-d b{color:var(--ink)}
+.v-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:720px){.v-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.v-tiles small{overflow-wrap:anywhere}
+
+/* the career wire: a news ticker under the stadium, kit yellow on near black */
+.wire{display:flex;align-items:stretch;min-height:48px;background:#040a07;box-shadow:inset 0 1px 0 #1d4a33,inset 0 -1px 0 #1d4a33;overflow:hidden}
+.wire-tag{flex:none;display:flex;flex-direction:column;justify-content:center;margin:0;padding:4px 12px 4px max(12px,env(safe-area-inset-left,0px));background:var(--kit);color:#16120a;line-height:1}
+.wire-tag b{font:700 16px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.wire-tag small{font:700 11px/1.2 Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase;opacity:.8;margin-top:3px}
+.wire-view{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+.wire-belt{display:flex;width:max-content;animation:wire-run var(--wire-dur,40s) linear infinite;will-change:transform}
+.wire-belt ul{display:flex;margin:0;padding:0;list-style:none}
+.wire-belt li{display:flex}
+.wire-it{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 0 0 16px;border:0;background:none;color:var(--ink);font:500 15px/1.2 Barlow,sans-serif;white-space:nowrap}
+.wire-it::after{content:"";width:5px;height:5px;margin-left:16px;border-radius:50%;background:var(--line2)}
+.wire-it i{font:700 12px/1 Barlow,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--kit);padding:4px 6px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--kit-line)}
+.wire-it:hover span{text-decoration:underline;text-underline-offset:3px}
+.wire-it:focus-visible{outline-offset:-3px}
+.wire-pause{flex:none;display:grid;place-items:center;width:48px;padding:0 max(0px,env(safe-area-inset-right,0px)) 0 0;border:0;background:#0a1510;color:var(--ink);box-shadow:-1px 0 0 #1d4a33}
+.wire-pause:hover{background:#12241a}
+.wire .i-play,.wire.paused .i-pause{display:none}
+.wire.paused .i-play{display:block}
+.wire.paused .wire-belt{animation-play-state:paused}
+/* Pointing at it holds it, with a mouse; a finger's tap leaves no hover behind to stop it. */
+@media (hover:hover){.wire:hover .wire-belt{animation-play-state:paused}}
+/* Keyboard users: the belt stops at the start and scrolls to whatever has the focus. */
+.wire-view:focus-within{overflow-x:auto;scrollbar-width:none}
+.wire-view:focus-within .wire-belt{animation:none}
+@keyframes wire-run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){
+  .wire-belt{animation:none}
+  .wire-view{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;mask-image:none}
+  .wire-belt .wire-copy,.wire-pause{display:none}
+}
+
+/* the fans' chant: a terrace card, claret with the words in italic */
+.chant{margin:0 0 20px;padding:18px 18px 14px;border-radius:var(--r);background:linear-gradient(160deg,#4a0f24 0%,#1c060d 100%);box-shadow:inset 0 0 0 1px #6d1f38}
+.md .chant{margin:0 0 16px}
+.chant-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:10px}
+.chant .kicker{margin:0;color:#ffc2d1}
+.chant .lyric{margin:0 0 12px;font:italic 500 18px/1.5 Barlow,sans-serif;color:#fff0f4}
+.chant p.muted{color:#e0b3c0}
+.chant .tview.in summary{color:#ffc2d1}
+.chant-more{padding-top:10px}
+.chant-more+.chant-more{margin-top:10px;box-shadow:0 -1px 0 #6d1f38}
+.chant.born{animation:chant-in .6s ease-out}
+@keyframes chant-in{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.chant.born{animation:none}}

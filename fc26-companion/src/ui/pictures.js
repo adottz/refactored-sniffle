@@ -202,6 +202,60 @@ export function contribChart(W, H, { bars }) {
   return { svg: out.join(''), marks };
 }
 
+// A step for an axis from zero to the top: 1, 2 or 5 times a power of ten, four or five steps.
+function niceStep(max) {
+  const raw = Math.max(max, 1e-6) / 4;
+  const p = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 5, 10].map((k) => k * p).find((st) => st >= raw) || 10 * p;
+}
+
+// The simulated market value after every entry, from where it started: a 2px line on an axis from
+// zero, the peak as a yellow dot named above it when it is not the latest value, the latest value
+// named at the end of the line. fmt writes a value as money.
+export function valueChart(W, H, { points, fmt }) {
+  const n = points.length;
+  if (n < 2) return { svg: '', marks: [] };
+  const max = Math.max(...points.map((p) => p.v));
+  const step = niceStep(max);
+  const top = Math.max(step, Math.ceil(max / step) * step);
+  const m = { l: 50, r: 64, t: 22, b: 26 };
+  const iw = W - m.l - m.r;
+  const ih = H - m.t - m.b;
+  const x = (i) => m.l + (iw * i) / (n - 1);
+  const y = (v) => m.t + ih * (1 - v / top);
+  const out = [];
+  for (let v = 0; v <= top + step / 2; v += step) {
+    out.push(`<line x1="${m.l}" x2="${m.l + iw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v ? 'var(--line)' : 'var(--line2)'}" stroke-width="1"/>`);
+    out.push(`<text x="${m.l - 8}" y="${(y(v) + 4).toFixed(1)}" font-size="13" fill="var(--muted)" text-anchor="end">${v ? esc(fmt(v)) : '0'}</text>`);
+  }
+  out.push(`<line class="xhair" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--line2)" stroke-width="1" opacity="0"/>`);
+  const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join('');
+  out.push(`<path d="${d}L${x(n - 1).toFixed(1)} ${y(0).toFixed(1)}L${x(0).toFixed(1)} ${y(0).toFixed(1)}Z" fill="var(--pitch-ink)" opacity=".08"/>`);
+  out.push(`<path d="${d}" fill="none" stroke="var(--pitch-ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
+  let pk = 0;
+  points.forEach((p, i) => { if (p.v > points[pk].v) pk = i; });
+  points.forEach((p, i) => {
+    if (i === pk && pk !== n - 1) return;
+    if (n <= 24 || i === n - 1) out.push(`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" fill="var(--pitch-ink)" stroke="var(--card)" stroke-width="2"/>`);
+  });
+  if (pk !== n - 1) {
+    const px = x(pk);
+    const py = y(points[pk].v);
+    out.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="var(--kit)" stroke="var(--card)" stroke-width="2"/>`);
+    const label = `Peak ${fmt(points[pk].v)}`;
+    const half = label.length * 3.6;
+    const lx = Math.max(m.l + half, Math.min(m.l + iw - half, px));
+    out.push(`<text x="${lx.toFixed(1)}" y="${(py - 11).toFixed(1)}" font-size="13" font-weight="600" fill="var(--ink)" text-anchor="middle">${esc(label)}</text>`);
+  }
+  out.push('<circle class="hot" cx="0" cy="0" r="7" fill="none" stroke="var(--ink)" stroke-width="2" opacity="0"/>');
+  const last = points[n - 1];
+  out.push(`<text x="${m.l + iw + 8}" y="${(y(last.v) + 5).toFixed(1)}" font-size="15" font-weight="700" fill="var(--ink)">${esc(fmt(last.v))}</text>`);
+  out.push(`<text x="${m.l}" y="${H - 6}" font-size="13" fill="var(--muted)">${esc(points[0].label)}</text>`);
+  out.push(`<text x="${m.l + iw}" y="${H - 6}" font-size="13" fill="var(--muted)" text-anchor="end">${esc(last.label)}</text>`);
+  const half = iw / (n - 1) / 2;
+  return { svg: out.join(''), marks: points.map((p, i) => ({ x: x(i), y: y(p.v), x0: x(i) - half, x1: x(i) + half, tip: p.tip })) };
+}
+
 // A half pitch seen from above, goal at the top; the ball's route for the logged goal type.
 export function goalDiagram(g) {
   const s = g.side === 'left' ? -1 : g.side === 'right' ? 1 : (g.seed || '').length % 2 ? 0.4 : -0.4;

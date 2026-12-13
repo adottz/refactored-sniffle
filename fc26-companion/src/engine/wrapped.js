@@ -6,6 +6,7 @@ import { totals } from './stats.js';
 import { seasonOf, compInfo, roleGroup, GOAL_TYPES } from './career.js';
 import { REG, findClubByName } from './registry.js';
 import { rngFor } from './rng.js';
+import { money, moneyDelta, valueSpan } from './value.js';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
 const dayMonth = (d) => `${Number(d.slice(8, 10))} ${MON[Number(d.slice(5, 7)) - 1]}`;
@@ -62,7 +63,7 @@ const LINES = {
   outroOn: ['To be continued.', 'The season is not over yet.', 'More to come.'],
 };
 
-export function wrappedFor(state, world, season, { cabinet = null, phone = null } = {}) {
+export function wrappedFor(state, world, season, { cabinet = null, phone = null, value = null, chants = null } = {}) {
   const rng = rngFor(state.seed, 'wrapped', season);
   const pick = (k) => rng.pick(LINES[k]);
   const inSeason = world.bundles.filter((b) => (b.kind === 'match' ? b.season : seasonOf(b.date)) === season);
@@ -156,6 +157,19 @@ export function wrappedFor(state, world, season, { cabinet = null, phone = null 
     add({ kind: 'moments', tone: 'night', kicker: 'Moments', big: null, line: 'The ones to remember.', list: moments.map((x) => ({ icon: x.icon, text: x.name, sub: [x.earned.detail, dayMonth(x.earned.date)].filter(Boolean).join(', ') })) });
   }
 
+  // A chant the fans made up this season: the club's first, else the national team's.
+  const sung = (chants || []).filter((x) => seasonOf(x.date) === season).sort((a, b) => (a.team === b.team ? 0 : a.team === 'club' ? -1 : 1));
+  if (sung.length) {
+    const ch = sung[0];
+    const also = sung.slice(1).map((x) => (x.team === 'nation' ? 'one for your country' : `one at ${x.teamShort}`));
+    add({
+      kind: 'chant', tone: 'terrace', kicker: 'From the stands', big: null,
+      line: ch.team === 'nation' ? 'Your country\'s fans made you a song.' : `The ${ch.teamShort} fans made you a song.`,
+      quote: { text: ch.lines.join(' / '), lines: ch.lines, label: 'Simulated chant' },
+      sub: `First sung on ${dayMonth(ch.date)}. ${ch.why}.${also.length ? ` And ${list(also)}.` : ''}`, bundleId: ch.bundleId,
+    });
+  }
+
   // Ratings.
   if (t.ratedGames >= 3) {
     const eights = games.filter((b) => (b.match.rating ?? 0) >= 8).length;
@@ -178,6 +192,22 @@ export function wrappedFor(state, world, season, { cabinet = null, phone = null 
       kind: 'fame', tone: 'kit', kicker: 'Fame', big: signedCompact(gain), unit: 'followers',
       line: f0.stage?.id !== f1.stage?.id ? `From ${f0.stage.name} to ${f1.stage.name}.` : `${f1.stage.name}, all season.`,
       list: plats.map(([k, label]) => ({ text: label, sub: `${signedCompact((f1.followers?.[k] || 0) - (f0.followers?.[k] || 0))} · ${compact(f1.followers?.[k] || 0)} now` })),
+    });
+  }
+
+  // The simulated market value, from before the season's first entry to after its last.
+  const span = value ? valueSpan(value, (x) => seasonOf(x.date) === season) : null;
+  if (span && span.points.length >= 2) {
+    const { from, to, peak, up, down, change } = span;
+    add({
+      kind: 'value', tone: 'steel', kicker: 'Simulated market value', big: money(to),
+      line: Math.abs(change) < 0.025 ? `The same as at the start: ${money(from)}.` : `${change > 0 ? 'Up' : 'Down'} from ${money(from)} at the start of the season.`,
+      list: [
+        peak.value > to ? { icon: '📈', text: `Peak ${money(peak.value)}`, sub: `${peak.why} · ${dayMonth(peak.date)}` } : null,
+        up ? { icon: '⬆️', text: `Biggest rise ${moneyDelta(up.delta)}`, sub: `${up.why} · ${dayMonth(up.date)}` } : null,
+        down ? { icon: '⬇️', text: `Biggest fall ${moneyDelta(down.delta)}`, sub: `${down.why} · ${dayMonth(down.date)}` } : null,
+      ].filter(Boolean),
+      note: 'The companion\'s own estimate, not a real valuation.',
     });
   }
 

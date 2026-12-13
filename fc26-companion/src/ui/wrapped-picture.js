@@ -25,6 +25,8 @@ export const TONES = {
   media: { ...LIGHT, from: '#c2256f', to: '#5c0d3a', accent: '#ffd1e6' },
   trouble: { ...LIGHT, from: '#b3261e', to: '#2a0806', accent: '#ffb4ab' },
   phone: { ...LIGHT, from: '#0d7d76', to: '#042a27', accent: '#99f6e4' },
+  steel: { ...LIGHT, from: '#3d5a73', to: '#0e1924', accent: '#bfe0ff' },
+  terrace: { ...LIGHT, from: '#8a1538', to: '#24050f', accent: '#ffc2d1' },
   gold: { radial: true, from: '#6b4e12', to: '#1a1405', ink: '#fff4cf', soft: 'rgba(255,244,207,0.82)', on: '#1a1405', accent: '#f2c94c' },
 };
 
@@ -112,10 +114,11 @@ const baseline = (top, lh, size) => top + lh / 2 + size * 0.35;
 function blocks(ctx, c, tone, s) {
   const out = [];
   const add = (gap, h, draw) => out.push({ gap: out.length ? gap : 0, h, draw });
+  // A string, or an array of lines (a chant) each wrapped on its own.
   const text = (str, { size, weight = 700, family = TEXT, color = tone.ink, lh = 1.25, spacing = 0, italic = false, width = CW, x = X, upper = false }) => {
     const f = `${italic ? 'italic ' : ''}${weight} ${size}px ${family}`;
     setFont(ctx, f, spacing);
-    const lines = wrapLines(ctx, upper ? String(str).toUpperCase() : str, width);
+    const lines = (Array.isArray(str) ? str : [str]).flatMap((one) => wrapLines(ctx, upper ? String(one).toUpperCase() : one, width));
     const lineH = size * lh;
     return {
       h: lines.length * lineH,
@@ -226,7 +229,7 @@ function blocks(ctx, c, tone, s) {
 
   if (c.quote) {
     const pad = 44 * s;
-    const q = text(`“${c.quote.text}”`, { size: 54 * s, weight: 500, italic: true, lh: 1.3, x: X + pad, width: CW - 2 * pad });
+    const q = text(c.quote.lines || `“${c.quote.text}”`, { size: 54 * s, weight: 500, italic: true, lh: 1.3, x: X + pad, width: CW - 2 * pad });
     const tagSize = 28 * s;
     const tagH = 50 * s;
     add(50 * s, pad + q.h + 24 * s + tagH + pad, (y) => {
