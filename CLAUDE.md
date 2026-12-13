@@ -90,7 +90,8 @@ Recommend paying only when the data can't come from a free permitted source, and
 ## The FC 26 career companion (`fc26-companion/`)
 
 A separate project in this repo: a phone page the owner opens after each game of their EA Sports FC 26 player career.
-It builds simulated media coverage (shows, interviews, papers, social) from the matches they log. Details in
+It builds simulated media coverage (shows, interviews, papers, social) from the matches they log, plus the player's
+phone, a trophy cabinet, Season Wrapped, a simulated market value, a news ticker and fan chants. Dark only. Details in
 `fc26-companion/README.md`.
 - `cd fc26-companion && npm test`, then `node build.mjs`; commit `dist/index.html` with every source or registry change.
 - Real people appear only in labelled simulated broadcasts, as interviewers, or as bylines on simulated articles. Never on
@@ -102,7 +103,16 @@ It builds simulated media coverage (shows, interviews, papers, social) from the 
   (`images: true`); a republish keeps them, so leave the declaration alone unless the saving, header or Claude code
   changes (read_declaration shows it; declare_capabilities replaces the whole map, so send every entry).
 - Careers save per viewer in `data/users/<id>` (`src/ui/store.js`); `tests/store.test.js` checks it against `tests/fake-db.js`.
-- Claude features (screen reader on Log, live interviews): prompts and parsing in `src/engine/ai.js` (`tests/ai.test.js`),
-  calls and error messages in `src/ui/ai.js`. They spend the viewer's own Claude usage and ask consent the first time:
-  say so whenever you describe them. The interviewer rules (no rumours, sources, exclusives, private talk or accusations;
-  `cleanQuestion` drops a question that has them) follow the real-people rules above.
+- Claude features (screen and fixture-list readers on Log, live interviews and the UCL Today desk, reading replies on
+  Feed): prompts and parsing in `src/engine/ai.js` (`tests/ai.test.js`), calls and error messages in `src/ui/ai.js`.
+  They spend the viewer's own Claude usage and ask consent the first time: say so whenever you describe them. The
+  interviewer rules (no rumours, sources, exclusives, private talk or accusations; `cleanQuestion` drops a question that
+  has them) follow the real-people rules above.
+- Consequences (`src/engine/fallout.js`): walk-outs, heated live answers and heated replies set off fan posts, a fictional
+  tabloid (The Late Whistle), club and disciplinary steps and questions at later games. Loaded or silly questions come
+  only from fictional outlets (The Late Whistle, Big Game Pod); real interviewers and the UCL Today desk stay
+  professional. Only fictional accounts react, and club or disciplinary steps never name anyone.
+- One engine and one test file each: `calendar`, `threads` (reply threads; `notify` is tested there too), `phone`,
+  `cabinet`, `wrapped`, `value`, `ticker`, `chant`. Everyone on the phone and every fan who sings is fictional; the
+  market value is the companion's own estimate (never the game's figure or a real valuation); the ticker never carries
+  a rumour. The phone, the chants, the value, the ticker and every Wrapped picture say on screen that they are simulated.
