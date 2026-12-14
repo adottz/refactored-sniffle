@@ -56,7 +56,11 @@ Read this first, then CLAUDE.md. Work on branch `nfl-scout/2026-11-29` (pushed; 
    `--team` to narrow to a roster (badly garbled names need the team). Tested: gianis, jay morant, jamar chase, wemby,
    shay gilgeous, "thai drones" + MEM all resolve.
 
-## Still open
-4. The free Odds API key (the-odds-api.com, 500 credits a month): stored as a network secret via the credential form.
+5. **The Odds API** (owner signed up Dec 14): key saved as a network secret for `api.the-odds-api.com`
+   (x-api-key header). Free plan, 500 credits a month. Tested: NBA player points and NBA spreads both work on the free
+   plan (1 credit each, 4-9 US books). `python -m pickcheck.odds` (see the /pick skill, step 4); 20-minute cache.
+
+## Done from the old list
+4. (done above) The free Odds API key (the-odds-api.com, 500 credits a month): stored as a network secret via the credential form.
    Check that signup doesn't require a card.
 5. Screenshots stand in for X: the owner can send beat-reporter posts as images.

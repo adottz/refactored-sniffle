@@ -42,13 +42,28 @@ python -m pickcheck "<pick>"                          # the verdict at the owner
   0.5 steps, spreads ±1, totals ±1.5). Report them as a short ladder: line → chance.
 - If a run fails, report exactly what failed (player not found, no game, a source down). Don't guess numbers.
 
-## 4. One scout (background, same time as step 3)
+## 4. Prices (inline, The Odds API: free plan, 500 credits a month)
+```
+python -m pickcheck.odds --sport nba --team MEM --player "Ty Jerome" --stat pts --line 21.5 --side over
+python -m pickcheck.odds --sport nfl --team KC --game spreads --side KC        # game markets: spreads / totals / h2h
+python -m pickcheck.odds --credits                                             # free: credits left this month
+```
+- Prints every US book's line and both prices, the line most books post, and the ready-made `--odds "SIDE/OTHER"` string
+  (median price at the owner's line) with the market's no-vig chance.
+- Cost: 1 credit per market per game (all books at once); the event list and `--credits` are free; repeats within
+  20 minutes are cached and free. Never loop over many games or markets without the owner asking.
+- If the owner's line isn't posted, run the model at the line most books post too, and say so.
+- Soccer: only EPL/La Liga game markets are mapped (`--sport epl|laliga --game ...`); soccer player prices come from the
+  scout. If the API fails (no key, out of credits, market not offered), say so and let the scout find prices.
+
+## 5. One scout for news (background, same time as steps 3-4)
 Launch the `scout` agent (`subagent_type: "scout"`; if that type isn't listed yet in this session, use
 `general-purpose` with `model: "haiku"` and paste the instructions from `.claude/agents/scout.md`). Prompt it with:
-today's date, the pick, both teams, the game date/time, and the market. One agent per pick; picks from the same game share
-one. Don't wait idle: run step 3 while it works.
+today's date, the pick, both teams, the game date/time, the market, and either "prices: already have them, skip
+section 3" (when step 4 worked) or "prices: needed". One agent per pick; picks from the same game share one. Don't wait
+idle: run steps 3-4 while it works.
 
-## 5. Fold in the scout's facts
+## 5b. Fold in prices and news
 - Price found → re-run with `--odds "<pick price>/<other side price>"`; quote the market's no-vig chance next to the
   model's. If they differ by 10+ points, say plainly that the model alone hasn't beaten book lines in real-line tests and
   the gap is a warning, not an edge (NFL props especially: Mem0 "RESEARCH FINDING").

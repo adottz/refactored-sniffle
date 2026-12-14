@@ -32,6 +32,9 @@ the closest current players (NBA/NFL) from this season's data; never fix a name 
      pick (picks from the same game can share one). Its job is only facts: (a) news/status for everyone involved, and
      (b) the current line and both sides' prices from 2-3 named books, with times. About 10-15 searches each. Agents
      report facts, not opinions on the pick; the system and the write-up decide.
+   - Prices: `python -m pickcheck.odds --sport nba --team MEM --player "Name" --stat pts --line 21.5 --side over`
+     (The Odds API, free plan, 500 credits a month; 1 credit per market per game, all US books; key is a network
+     secret on the environment, x-api-key header). It prints the `--odds` string to use. The scout then covers news only.
    - When a price comes back, run with `--odds "<pick price>/<other side price>"` so the market's no-vig chance shows
      next to the model's.
    - Confirmed news that changes an input -> re-run with an override and say so:

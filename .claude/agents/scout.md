@@ -20,7 +20,9 @@ What to find:
    quotes a beat reporter's post, report it as "quoted in <outlet>".
 2. Teammates and opponents who change the picture: who is out or questionable on both teams (starters and main rotation
    players only), the starting QB (NFL), starting goalie (NHL), starting pitcher (MLB), confirmed lineup (soccer, if out).
-3. The line: the current line for this exact market and both sides' American prices at 2-3 named sportsbooks
+3. Only if your prompt says "prices: needed" (the main session usually gets prices from The Odds API; if it says
+   "skip section 3", write "Line and prices: skipped (from Odds API)" and spend no searches on it).
+   The line: the current line for this exact market and both sides' American prices at 2-3 named sportsbooks
    (DraftKings, FanDuel, BetMGM, Caesars, Fanatics, bet365, theScore Bet), each with the time you saw
    it. Odds aggregators (e.g. OddsShark, Covers, Action Network, VegasInsider, Rotowire, BettingPros) are fine sources.
    If the line differs by book, list each. If you only find one side's price, say so.
