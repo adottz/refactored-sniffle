@@ -11,6 +11,12 @@ the owner's rules, roster changes and Claude's record by sport: read it once at 
 grading. Garbled or voice-typed names: `python -m pickcheck.findname "<name>" [--team MEM] [--sport nba|nfl]` lists
 the closest current players (NBA/NFL) from this season's data; never fix a name from memory.
 
+**New tools (Dec 14, 2026; README "Market, parlay and tracking tools"):** `--live` on any NBA/NFL/NHL/MLB pick (live
+market, ladder, gap warning; 1 credit), `python -m pickcheck.parlay` for parlays (same-game links, joint chance),
+`pickcheck.splits` (with/without teammates), `pickcheck.scan` (slate: model vs posted lines), `pickcheck.clv` (line
+movement since the pick), `pickcheck.grade` (box-score grading; `--scans` = the real-line record). Credits: 500 a month;
+check with `python -m pickcheck.odds --credits` and say what a step costs before any pull bigger than a few credits.
+
 1. Run it: `python -m pickcheck "<pick as typed>"`. Add `--sport nfl|nba|nhl|mlb|soccer` when the team name is
    ambiguous (Detroit, LA, Kings...), `--date YYYY-MM-DD` for a game that isn't the team's next one.
    Check the parse first with `--parse-only` if the wording is unusual; structured form:

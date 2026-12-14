@@ -1,0 +1,209 @@
+"""Grade picks and scanned lines from the box scores (NBA: sportsdataverse box scores; NFL: nflverse weekly stats).
+
+    python -m pickcheck.grade --sport nba --player "Ty Jerome" --stat pts --line 21.5 --side over --date 2026-12-01
+    python -m pickcheck.grade --scans          # grade every saved slate scan (logs/scans/) and print the REAL-LINE record:
+                                               # model vs market vs blend at the books' own lines (Brier, calibration)
+    python -m pickcheck.grade --picks          # grade every pick logged by --live / the parlay (logs/picks.jsonl)
+
+The scans are the free real-line test the NBA model never had: every line there is a real book line with its no-vig
+price, recorded before the game. Players who didn't play are voided, not counted. Box-score files refresh a few times a
+day, so last night's games usually grade the next morning.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+from datetime import datetime, timedelta, timezone
+
+import numpy as np
+import pandas as pd
+
+from .common import ROOT
+from .findname import score as name_score
+
+COMBOS = {"pra": ("pts", "reb", "ast"), "pr": ("pts", "reb"), "pa": ("pts", "ast"), "ra": ("reb", "ast")}
+NFL_COL = {"pass_yds": "passing_yards", "pass_att": "attempts", "completions": "completions", "rush_yds": "rushing_yards",
+           "rush_att": "carries", "rec_yds": "receiving_yards", "rec": "receptions"}
+_CACHE = {}
+
+
+def _et_date(iso_utc):
+    t = datetime.fromisoformat(iso_utc.replace("Z", "+00:00"))
+    return (t - timedelta(hours=5)).date()          # ET (close enough for game dates: games start after 7 AM ET)
+
+
+def _nba_box():
+    if "nba" not in _CACHE:
+        from .nba import data as D
+        y = D.season_label()
+        _CACHE["nba"] = D.player_box([y - 1, y])
+    return _CACHE["nba"]
+
+
+def _nfl_week():
+    if "nfl" not in _CACHE:
+        from .nfl import data as ND
+        from .nfl import yards as Y
+        from .nfl.props import DATA
+        S = ND.current_season()
+        f = f"{DATA}/stats_player_week_{S}.parquet"
+        Y.fetch(f, f"{Y.BASE}/stats_player/stats_player_week_{S}.parquet")
+        w = pd.read_parquet(f)
+        g = ND.games(max_age_h=6.0)
+        _CACHE["nfl"] = (w, g)
+    return _CACHE["nfl"]
+
+
+def actual(sport, player, stat, date, teams=None):
+    """(value, note). value None = no game / didn't play / not in the data yet."""
+    date = pd.Timestamp(date)
+    if sport == "nba":
+        d = _nba_box()
+        x = d[d.date == date]
+        if teams:
+            x = x[x.team.isin(teams) | x.opp.isin(teams)]
+        if x.empty:
+            return None, f"no NBA box scores for {date:%b %d} yet"
+        sc = x.athlete_display_name.map(lambda n: name_score(player, n))
+        if sc.max() < 0.75:
+            return None, f"{player} not in the {date:%b %d} box scores (didn't play or name mismatch)"
+        r = x.loc[sc.idxmax()]
+        if not r.played:
+            return None, f"{r.athlete_display_name} didn't play ({date:%b %d})"
+        if stat in COMBOS:
+            return float(sum(r[s] for s in COMBOS[stat])), f"{r.athlete_display_name} {r.team} vs {r.opp}, {r['min']:.0f} min"
+        return float(r[stat]), f"{r.athlete_display_name} {r.team} vs {r.opp}, {r['min']:.0f} min"
+    if sport == "nfl":
+        w, g = _nfl_week()
+        gm = g[g.gameday == f"{date:%Y-%m-%d}"]
+        if teams:
+            gm = gm[gm.home_team.isin(teams) | gm.away_team.isin(teams)]
+        if gm.empty:
+            return None, f"no NFL game on {date:%b %d} for those teams"
+        x = w[w.game_id.isin(gm.game_id)]
+        if x.empty:
+            return None, "weekly stats for that game aren't published yet"
+        sc = x.player_display_name.fillna("").map(lambda n: name_score(player, n))
+        if sc.max() < 0.75:
+            return None, f"{player} has no stat line in that game (inactive, or no touches)"
+        r = x.loc[sc.idxmax()]
+        if stat == "atd":
+            return float((r.rushing_tds or 0) + (r.receiving_tds or 0) > 0), f"{r.player_display_name} {r.team}"
+        return float(r[NFL_COL[stat]] or 0), f"{r.player_display_name} {r.team} vs {r.opponent_team}"
+    return None, f"grading not wired for {sport}"
+
+
+def outcome(value, side, line):
+    if value is None:
+        return "void"
+    if value == line:
+        return "push"
+    over = value > line
+    return "won" if (over if side in ("over", "yes") else not over) else "lost"
+
+
+def _teams_from_game(sport, game):
+    from . import teams as T
+    parts = [s.strip() for s in game.split(" @ ")]
+    out = [T.find(sport, s) for s in parts] if sport in T.LEAGUES else []
+    return [t for t in out if t] or None
+
+
+def grade_scans():
+    rows = []
+    for f in sorted(glob.glob(str(ROOT / "logs" / "scans" / "*.json"))):
+        s = json.load(open(f))
+        for r in s["rows"]:
+            date = _et_date(r["start"]) if r.get("start") else _et_date(s["at"])
+            if pd.Timestamp(date) >= pd.Timestamp(datetime.now(timezone.utc).date()):
+                continue                      # not played yet (or still going)
+            v, note = actual(s["sport"], r["player"], r["stat"], date, _teams_from_game(s["sport"], r["game"]))
+            if v is None or v == r["line"]:
+                continue
+            rows.append(dict(sport=s["sport"], date=str(date), player=r["player"], stat=r["stat"], line=r["line"],
+                             y=float(v > r["line"]), model=r["model"], market=r["market"], blend=r["blend"], actual=v))
+    return pd.DataFrame(rows)
+
+
+def _brier(p, y):
+    return float(np.mean((np.asarray(p) - np.asarray(y)) ** 2))
+
+
+def _ll(p, y):
+    p = np.clip(np.asarray(p, float), 1e-4, 1 - 1e-4)
+    y = np.asarray(y, float)
+    return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
+
+
+def record_text(G):
+    if G.empty:
+        return ("No scanned lines can be graded yet (games not played, or box scores not published). "
+                "Run python -m pickcheck.scan before games, then this the next morning.")
+    L = [f"REAL-LINE RECORD  {len(G)} graded book lines ({G.date.min()} to {G.date.max()}; {', '.join(sorted(G.sport.unique()))})",
+         f"  overs hit {G.y.mean():.1%}; the market said {G.market.mean():.1%}, the model {G.model.mean():.1%}",
+         "               Brier    log loss   (lower is better; a coin flip scores 0.250 / 0.693)"]
+    for k in ("model", "market", "blend"):
+        L.append(f"  {k:<10}   {_brier(G[k], G.y):.4f}   {_ll(G[k], G.y):.4f}")
+    L.append("  Calibration (model's over chance -> how often the over hit):")
+    for lo, hi in ((0, .35), (.35, .45), (.45, .55), (.55, .65), (.65, 1.01)):
+        x = G[(G.model >= lo) & (G.model < hi)]
+        if len(x):
+            L.append(f"    {lo:.0%}-{min(hi, 1):.0%}: {len(x):4d} lines, overs hit {x.y.mean():.1%} (model said {x.model.mean():.1%}, market {x.market.mean():.1%})")
+    gap = G[(G.model - G.market).abs() >= 0.10]
+    if len(gap):
+        model_side = np.where(gap.model > gap.market, gap.y, 1 - gap.y)
+        L.append(f"  When model and market were 10+ points apart ({len(gap)} lines): the model's side won {model_side.mean():.1%}")
+    if len(G) < 300:
+        L.append(f"  Small sample: {len(G)} lines. Differences under ~0.005 Brier are noise until there are several hundred.")
+    return "\n".join(L)
+
+
+def grade_picks():
+    p = ROOT / "logs" / "picks.jsonl"
+    if not p.exists():
+        return "no picks logged yet"
+    seen, L = set(), []
+    from .odds import MARKET
+    rev = {sp: {v: k for k, v in m.items()} for sp, m in MARKET.items()}
+    for line in p.read_text().splitlines():
+        pk = json.loads(line)
+        key = (pk["event"], pk["market"], pk["player"], pk["side"], pk["line"])
+        if key in seen or not pk.get("player"):
+            continue
+        seen.add(key)
+        stat = rev.get(pk["sport"], {}).get(pk["market"])
+        if not stat:
+            continue
+        date = _et_date(pk["start"])
+        if pd.Timestamp(date) >= pd.Timestamp(datetime.now(timezone.utc).date()):
+            L.append(f"{pk['pick']}: not played yet")
+            continue
+        v, note = actual(pk["sport"], pk["player"], stat, date, _teams_from_game(pk["sport"], pk["game"]))
+        L.append(f"{pk['pick']}: {outcome(v, pk['side'], pk['line']).upper()} ({v if v is not None else '-'}; {note})")
+    return "\n".join(L) or "nothing to grade"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--sport", choices=["nba", "nfl"])
+    ap.add_argument("--player"); ap.add_argument("--stat"); ap.add_argument("--line", type=float)
+    ap.add_argument("--side", default="over"); ap.add_argument("--date"); ap.add_argument("--team", nargs="*")
+    ap.add_argument("--scans", action="store_true"); ap.add_argument("--picks", action="store_true")
+    a = ap.parse_args(argv)
+    if a.scans:
+        print(record_text(grade_scans()))
+        return
+    if a.picks:
+        print(grade_picks())
+        return
+    if not (a.sport and a.player and a.stat and a.date):
+        ap.error("need --sport --player --stat --date (and --line/--side to get won/lost), or --scans / --picks")
+    v, note = actual(a.sport, a.player, a.stat, a.date, a.team)
+    res = outcome(v, a.side, a.line) if a.line is not None else "-"
+    print(f"{a.player} {a.stat} on {a.date}: {v if v is not None else 'no result'} ({note})" +
+          (f" -> {a.side} {a.line:g}: {res.upper()}" if a.line is not None else ""))
+
+
+if __name__ == "__main__":
+    main()

@@ -60,6 +60,29 @@ Read this first, then CLAUDE.md. Work on branch `nfl-scout/2026-11-29` (pushed; 
    (x-api-key header). Free plan, 500 credits a month. Tested: NBA player points and NBA spreads both work on the free
    plan (1 credit each, 4-9 US books). `python -m pickcheck.odds` (see the /pick skill, step 4); 20-minute cache.
 
+## Built Dec 14, 2026, round 2 (owner: "go crazy on the analytical and data side", parlay day)
+6. `pickcheck/corr.py` + `pickcheck/parlay.py`: same-game links measured from past games (residuals vs pre-game averages,
+   pair blended with league-wide similar pairs, n:30), Gaussian-copula joint chance (verified vs the exact formula),
+   model / market / blend rows, book price-implied chance, chance without the weakest leg.
+7. `--live` on pickcheck (`pickcheck/marketview.py`): market next to the model, ladder at posted lines, even-line,
+   10+ gap warning, off-market books; `pickcheck/odds.py` rewritten around `lookup()` (per-book no-vig median, exchange
+   region, stale-price filter, team matching by identity).
+8. `pickcheck/clv.py`: every fresh price pull is logged (`logs/odds_snapshots.jsonl`), every --live pick too
+   (`logs/picks.jsonl`); `--close` before games, then movement toward/away from each pick.
+9. `pickcheck/scan.py`: model vs every posted line for a slate; saved to `logs/scans/` (committed).
+   First NBA scan (130 lines): model over-chance 2.8 pts below the market on average, -5.3 on 20+ lines (ungraded).
+10. `pickcheck/grade.py`: box-score grading for picks and scans; `--scans` = real-line record (Brier/log loss/calibration).
+    Graded the old Ty Jerome (Dec 1) and Franz Wagner (Nov 28) NOs: all right; NBA record now 7-1 (app + Mem0 updated).
+11. `pickcheck/splits.py`: with/without teammates, opponent defense thirds, rest, venue.
+Research agents (Dec 14): no free NBA prop-line history before this season; Kalshi has NBA player-prop markets with
+price history since Oct 2026 (api.elections.kalshi.com, not on the network allowlist; would need the owner's approval)
+which would allow an ~8-week real-line test now. Published same-game correlation numbers are scarce; ours are measured.
+
+## Next steps (ask first)
+- Grade tonight's scans tomorrow (`python -m pickcheck.grade --scans`) and keep a daily NBA points scan (~10 credits) so
+  the real-line record grows; ~300 credits a month at one scan a day, so skip days or cap with --max-credits.
+- Kalshi history pull for an immediate NBA real-line test (needs the host approved).
+
 ## Done from the old list
 4. (done above) The free Odds API key (the-odds-api.com, 500 credits a month): stored as a network secret via the credential form.
    Check that signup doesn't require a card.

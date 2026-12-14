@@ -69,6 +69,8 @@ def main(argv=None):
     ap.add_argument("--lineup", choices=["start", "bench"], help="news override: confirmed lineup for a soccer player prop")
     ap.add_argument("--source", help="where the news came from (logged with the override)")
     ap.add_argument("--odds", help='price of the pick and of the other side, American, e.g. "-115/-105": adds the market\'s no-vig chance and a blend')
+    ap.add_argument("--live", action="store_true", help="pull the live price (The Odds API: 1 credit, cached 20 min) and show the market next to the model, with a ladder")
+    ap.add_argument("--exchanges", action="store_true", help="with --live: also pull exchange prices (Kalshi, Novig...): +1 credit")
     a = ap.parse_args(argv)
     if a.pick:
         p = parse(a.pick, a.sport)
@@ -106,6 +108,9 @@ def main(argv=None):
     if a.odds:
         from .pricing import market_section
         v.sections.append(("Market (second opinion)", market_section(v.p_decided, a.odds)))
+    elif a.live:
+        from .marketview import market_view
+        v.sections.append(("Market (live, The Odds API)", market_view(p, v, date=a.date, exchanges=a.exchanges)))
     if a.json:
         print(json.dumps(v.to_dict(), indent=1, default=str))
     else:

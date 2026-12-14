@@ -221,6 +221,41 @@ dropped: its free plan stops at the 2024 season.
 
 
 
+## Market, parlay and tracking tools (Dec 14, 2026)
+
+Live prices come from The Odds API (free plan, 500 credits a month; the key is a network secret on the environment).
+One market for one game costs 1 credit and covers every US book; repeats within 20 minutes are cached and free.
+
+| Command | What it does | Cost |
+| --- | --- | --- |
+| `python -m pickcheck "<pick>" --live` | Adds a live-market section: each book's line and prices, the market's no-vig chance (median of the books' own no-vig chances), off-market books, the model's gap in points (10+ flagged), the 0.25 blend, a model-vs-market ladder at the posted lines, and where each side puts the "even" line. `--exchanges` adds Kalshi/Novig-type exchange prices and a fuller ladder. | 1 credit (+1 with exchanges) |
+| `python -m pickcheck.parlay "leg" "leg" "leg" --market --price=+600` | Each leg's model, market and blended chance; how legs from the same game are linked; the chance all legs hit (model / market / blend), the book's price-implied chance, and the chance without the weakest leg. Prices can be typed into a leg: `"Curry over 23.5 points @ -111/-115"`. | 1 credit a leg with `--market` |
+| `python -m pickcheck.corr --sport nba --a "Player:stat" --b "Player:stat"` | The link between two same-game outcomes (also `"game:total"`, `"game MEM:spread"`). | free |
+| `python -m pickcheck.scan --sport nba` (or `nfl`) | Every posted player line for today's games, model vs market at the same line: where they lean the same way, and 10+ point disagreements (warnings). Saved to `logs/scans/` for grading. | 1 credit per game per stat (cap `--max-credits`, default 12) |
+| `python -m pickcheck.clv` (`--close` before games) | Did the market move toward or away from each pick logged with `--live`/`--market`, up to the close? | 1 credit per pick market with `--close` |
+| `python -m pickcheck.grade --scans` / `--picks` / single pick | Grades from box scores. `--scans` prints the real-line record: model vs market vs blend at the books' own lines (Brier, log loss, calibration). | free |
+| `python -m pickcheck.splits --sport nba --player "..." --stat pts --line 19.5 --without "Teammate"` | With/without teammates (current team, this season and last), opponent defense thirds, rest, venue, recent form, hit rate vs the line. Context for the write-up, not a verdict input. | free |
+| `python -m pickcheck.findname "<garbled name>" [--team MEM]` | Closest current players for a voice-typed name. | free |
+| `python -m pickcheck.odds ...` | The raw price table for one market (books, exchanges, ladder). | 1 credit |
+
+**How same-game links are measured** (`pickcheck/corr.py`). Each player's stat is compared with his average over his
+previous games (15 in the NBA, 8 in the NFL; a QB's average uses his starts only), and game results with the closing
+total and spread. The link between two legs is the correlation of those leftovers in games where both happened, from
+the pair's own shared games blended with every similar pair league-wide (same position, similar volume, same
+relationship), weighted n_pair : 30. The joint chance uses a Gaussian copula (checked against the exact two-leg formula:
+within 0.1 points). Typical sizes found: a QB's passing yards and his WR1's receiving yards +0.28 to +0.38; QB passing
+yards and the game total +0.27; a RB's rushing yards and his team covering +0.25; two receivers on one team 0.00;
+NBA teammates' points -0.08 (Brunson/Towns) to +0.11 league-wide; a player's points and the game total +0.26 to +0.32;
+opposing stars' points +0.08; a player's points and threes +0.80. Outside published numbers are scarce; the direction
+matches what exists (QB-WR1 strongest, NBA teammates weak or negative).
+
+**First real-line look at the NBA model** (Dec 14 scan, 130 points lines, not graded yet): the model's over chance
+averaged **2.8 points below** the books' no-vig chance (below on 88 of 130), about 0 for lines under 10, -3.4 for 10-20
+and -5.3 for 20+. So against real lines the NBA model leans under, most of all on high scorers. Whether the model or the
+market is right is what `pickcheck.grade --scans` will show as scans accumulate; until then, read a model under-lean on a
+star as partly this offset. The NFL scan (33 lines) showed no clear lean; its biggest gaps were missing-news cases
+(a player back in a role the data hasn't seen, a receiver just off injured reserve), which is what the warnings are for.
+
 ## The app (Nov 28, 2026)
 
 `app/index.html` is a phone-first page published as a private claude.ai artifact. It has NBA, NFL and Premier League

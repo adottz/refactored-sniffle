@@ -1,6 +1,6 @@
 ---
 name: pick
-description: The owner's whole pick routine. Use whenever the owner sends a pick or bet slip (typed, voice-typed with garbled names, or a screenshot), asks "yes or no" on a player prop, spread or total in any sport, or asks to grade past picks. Resolves the player against current rosters, runs the model at the real line and nearby lines, sends one cheap scout agent for news and prices, writes the YES/NO write-up, logs it to the app, and keeps the Mem0 record current.
+description: The owner's whole pick routine. Use whenever the owner sends a pick, a parlay or a bet slip (typed, voice-typed with garbled names, or a screenshot), asks "yes or no" on a player prop, spread or total in any sport, asks what looks good on today's slate, or asks to grade past picks. Resolves the player against current rosters, runs the model with the live market (ladder, gaps), sends one cheap scout agent for news, analyzes parlays with same-game links, writes the YES/NO write-up, logs it to the app, tracks line movement, and keeps the Mem0 record current.
 ---
 
 # /pick — one pick, start to finish
@@ -9,6 +9,11 @@ CLAUDE.md has the full rules (verdict format, write-up voice, overrides, data ru
 them. Budget matters: the owner is on a phone with tight usage, so do each step once, run the model inline, and use
 exactly one `scout` agent per pick (picks from the same game share one). Never launch research workflows or extra agents
 unless the owner asks.
+
+## Slate questions ("what looks good today?", building parlay legs)
+`python -m pickcheck.scan --sport nba` (points; 1 credit per game, cap 12) or `--sport nfl` (4 credits per game). It lists
+where model and market lean the same way and 10+ point disagreements (warnings). Present it as data, not picks; the owner
+chooses. Scans are saved to logs/scans/ and graded the next morning with `pickcheck.grade --scans`.
 
 ## 0. Memory (first pick of a chat only)
 `mcp__Mem0__get_memories` (page_size 20) once. It holds the owner's rules, roster changes, and Claude's record by sport.
@@ -31,46 +36,58 @@ python -m pickcheck.findname --team MEM --sport nba                     # whole 
 - Soccer, NHL and MLB: pickcheck's own parser matches names; if it fails, say so and ask.
 - A player on a team you didn't expect: trust the data, and add it to the Mem0 roster memory (step 8).
 
-## 3. Find the game and run the model (inline)
+## 3. Find the game, run the model with the live market (inline)
 ```
 python -m pickcheck "<pick>" --parse-only            # check the read: player, stat, side, line, game
-python -m pickcheck "<pick>"                          # the verdict at the owner's line
+python -m pickcheck "<pick>" --live                   # verdict + live market (1 credit, cached 20 min)
+python -m pickcheck "<pick>" --live --exchanges       # + Kalshi/Novig ladder when the line isn't posted or the gap is big (+1 credit)
 ```
-- Add `--sport` when the team name is ambiguous, `--date YYYY-MM-DD` when it isn't the team's next game.
-- **Nearby lines:** books post different numbers, so also run one step either side of the owner's line
-  (NBA points/PRA ±1, rebounds/assists/threes ±1, NFL yards ±5 (passing ±10), receptions/attempts ±1, soccer and NHL
-  0.5 steps, spreads ±1, totals ±1.5). Report them as a short ladder: line → chance.
+- `--live` shows each book's line and prices, the market's no-vig chance (median of the books), off-market books, the
+  model's gap in points (10+ is flagged as a warning), the 0.25 blend, a model-vs-market **ladder** at the posted lines
+  (this replaces running nearby lines by hand) and where each side puts the "even" line. It also logs the pick for
+  line-movement tracking. Add `--sport` when the team name is ambiguous, `--date YYYY-MM-DD` for a later game.
+- No `--live` for soccer player props (not mapped): the scout finds those prices.
+- If the owner's line isn't posted, quote the market between the posted lines (shown) and the most-posted line.
 - If a run fails, report exactly what failed (player not found, no game, a source down). Don't guess numbers.
+- NBA: against real lines the model averages ~2.8 points under the market on overs, more on stars (Mem0 "FINDING",
+  ungraded). When the model says NO on a star's over, say part of that is this known lean.
 
-## 4. Prices (inline, The Odds API: free plan, 500 credits a month)
+## 4. Context tools (free; use what the pick needs)
 ```
-python -m pickcheck.odds --sport nba --team MEM --player "Ty Jerome" --stat pts --line 21.5 --side over
-python -m pickcheck.odds --sport nfl --team KC --game spreads --side KC        # game markets: spreads / totals / h2h
+python -m pickcheck.splits --sport nba --player "Cedric Coward" --stat pts --line 19.5 --without "Ty Jerome"
+python -m pickcheck.splits --sport nfl --player "DK Metcalf" --stat rec_yds --line 45.5 --without "Aaron Rodgers"
+python -m pickcheck.odds --sport nba --team MEM --player "..." --stat pts      # the raw price table if needed (1 credit)
 python -m pickcheck.odds --credits                                             # free: credits left this month
 ```
-- Prints every US book's line and both prices, the line most books post, and the ready-made `--odds "SIDE/OTHER"` string
-  (median price at the owner's line) with the market's no-vig chance.
-- Cost: 1 credit per market per game (all books at once); the event list and `--credits` are free; repeats within
-  20 minutes are cached and free. Never loop over many games or markets without the owner asking.
-- If the owner's line isn't posted, run the model at the line most books post too, and say so.
-- Soccer: only EPL/La Liga game markets are mapped (`--sport epl|laliga --game ...`); soccer player prices come from the
-  scout. If the API fails (no key, out of credits, market not offered), say so and let the scout find prices.
+- Use splits when a teammate is out or doubtful (with/without), and for the write-up's form context (opponent defense
+  thirds, rest, home/away). Samples are small: quote games counts; never let a split override the verdict.
 
-## 5. One scout for news (background, same time as steps 3-4)
+## 5. One scout for news (background, same time as step 3)
 Launch the `scout` agent (`subagent_type: "scout"`; if that type isn't listed yet in this session, use
 `general-purpose` with `model: "haiku"` and paste the instructions from `.claude/agents/scout.md`). Prompt it with:
 today's date, the pick, both teams, the game date/time, the market, and either "prices: already have them, skip
-section 3" (when step 4 worked) or "prices: needed". One agent per pick; picks from the same game share one. Don't wait
-idle: run steps 3-4 while it works.
+section 3" (when --live worked) or "prices: needed". One agent per pick; picks from the same game share one. Don't wait
+idle: run step 3 while it works.
 
 ## 5b. Fold in prices and news
-- Price found → re-run with `--odds "<pick price>/<other side price>"`; quote the market's no-vig chance next to the
-  model's. If they differ by 10+ points, say plainly that the model alone hasn't beaten book lines in real-line tests and
-  the gap is a warning, not an edge (NFL props especially: Mem0 "RESEARCH FINDING").
+- Price from the scout only (no --live) → re-run with `--odds "<pick price>/<other side price>"`. Either way quote the
+  market's no-vig chance next to the model's. If they differ by 10+ points, say plainly that the model alone hasn't
+  beaten book lines in real-line tests and the gap is a warning, not an edge (Mem0 "RESEARCH FINDING").
 - Confirmed news that changes an input → re-run with the override and `--source "<outlet, time>"`:
   `--out "Name, Name"`, `--minutes 24` (NBA), `--qb "PIT=Name"` (NFL game picks), `--lineup start|bench` (soccer).
 - Unconfirmed/narrative news → a short "News (unverified)" line; it does not change the verdict.
 - Screenshots the owner sends of X posts count as sources ("owner's screenshot of <reporter>, <time>").
+
+## 5c. Parlays (any time the owner combines legs)
+```
+python -m pickcheck.parlay "leg 1" "leg 2" "leg 3" --market --price=+600
+python -m pickcheck.parlay "Curry over 23.5 points @ -111/-115" "Steelers +6 vs Jaguars @ -110/-110"   # prices typed in
+```
+- Gives each leg's model / market / blend chance, the measured link between legs from the same game (and whether, as
+  bet, they help or work against each other), the chance all legs hit, the book's price-implied chance, and the chance
+  without the weakest leg. Quote the market and blend rows as the realistic ones. Each leg still gets its own verdict
+  and write-up; the parlay section goes after the verdict list.
+- Same-game legs that work against each other (e.g. a WR under with his team covering) are worth flagging plainly.
 
 ## 6. Reply (CLAUDE.md step 3 is the rulebook)
 Several picks: a one-line verdict list first (`YES 63% — Name over 21.5 pts`), then each write-up.
@@ -93,9 +110,15 @@ all picks in the message. Doc id like `dec14-jerome-pts`. Fields:
 If the owner says which picks they actually bet, put "bet" in the note. Overrides were logged to
 `logs/overrides.jsonl` by pickcheck: commit and push it on the working branch with any other changes.
 
+## 7b. Before games: closing snapshot (when picks were checked earlier the same day)
+`python -m pickcheck.clv --close` within ~3 hours of the start pulls a fresh snapshot for every logged pick (1 credit per
+pick market), then reports whether the market moved toward or away from each pick. Mention it in the follow-up.
+
 ## 8. Grading and the running record (when results are in, or the owner asks "how did we do")
-1. Find the result in a box score or reliable recap (not ESPN). NBA/NFL: the system's own box-score data after it
-   refreshes is best.
+1. `python -m pickcheck.grade --sport nba --player "..." --stat pts --line 21.5 --side over --date YYYY-MM-DD` (NBA/NFL,
+   from the system's box scores; `--picks` grades everything logged by --live). Other sports: a reliable recap (not ESPN).
+   `python -m pickcheck.grade --scans` updates the real-line record from saved slate scans: report it when asked how
+   the model is doing against real lines.
 2. `ArtifactData update` each play: `result` (won/lost/push/void), `graded_at`, and `note` with the stat line and source.
 3. Update the sport's Mem0 record memory (`mcp__Mem0__search_memories` "CLAUDE RECORD - <SPORT>", then
    `mcp__Mem0__update_memory` with the new totals). Keep YES and NO calls counted separately, and the bets the owner
