@@ -71,6 +71,8 @@ class Leg:
         self.market_note = ""
         self.cleg = None
         self.sign = 1
+        self.player = None
+        self.date = None
 
     @property
     def sport(self):
@@ -79,6 +81,7 @@ class Leg:
     def run(self, date=None):
         if self.err:
             return
+        self.date = date
         try:
             self.v = dispatch(self.p, date)
         except SystemExit as e:
@@ -91,6 +94,8 @@ class Leg:
         m = GAME_RE.search(self.v.game or "")
         self.teams = (m.group(1), m.group(2)) if m else None
         p = self.p
+        from .marketview import canonical_player
+        self.player = canonical_player(self.v.pick, p.get("player")) if p.get("market") == "prop" else None
         side = (p.get("side") or "").lower()
         if p["market"] == "prop":
             self.sign = -1 if side in ("under", "no") else 1
@@ -101,7 +106,7 @@ class Leg:
         if self.sport in ("nba", "nfl") and self.teams:
             try:
                 if p["market"] == "prop":
-                    self.cleg = C.player_leg(self.sport, p["player"], p["stat"], teams=list(self.teams))
+                    self.cleg = C.player_leg(self.sport, self.player, p["stat"], teams=list(self.teams))
                 elif p["market"] in C.GAME_VARS:
                     self.cleg = C.game_leg(p["market"], p.get("team"))
             except Exception as e:
@@ -122,13 +127,14 @@ class Leg:
             return
         from . import odds as O
         p = self.p
+        kw = dict(opp=self.teams[0], date=getattr(self, "date", None))       # both teams + date pin the right game
         try:
             if p["market"] == "prop":
-                res = O.lookup(self.sport, self.teams[1], player=p["player"], stat=p["stat"], side=p.get("side", "over"), line=p.get("line"))
+                res = O.lookup(self.sport, self.teams[1], player=self.player, stat=p["stat"], side=p.get("side", "over"), line=p.get("line"), **kw)
             elif p["market"] == "total":
-                res = O.lookup(self.sport, self.teams[1], game="total", side=p.get("side", "over"), line=p.get("line"))
+                res = O.lookup(self.sport, self.teams[1], game="total", side=p.get("side", "over"), line=p.get("line"), **kw)
             elif p["market"] in ("spread", "moneyline"):
-                res = O.lookup(self.sport, self.teams[1], game=p["market"], side=p.get("team"), line=p.get("line"))
+                res = O.lookup(self.sport, self.teams[1], game=p["market"], side=p.get("team"), line=p.get("line"), **kw)
             else:
                 self.market_note = "no market pull for this market type"
                 return
@@ -174,16 +180,24 @@ def analyze(legs, price=None):
             if a.cleg is None or b.cleg is None:
                 links.append((i, j, 0.0, dict(relation="same game, no measured link (treated as independent)")))
                 continue
-            r, info = C.pair_r(a.sport, a.cleg, b.cleg)
+            ca, cb = a.cleg, b.cleg
+            if ca.get("kind") == "player" and cb.get("kind") == "player" and ca["pid"] == cb["pid"] and ca["stat"] == cb["stat"]:
+                r, info = 0.999, dict(relation="same player, same stat (one number decides both legs)")
+            else:
+                try:
+                    r, info = C.pair_r(a.sport, ca, cb)
+                except Exception as e:      # a data problem in the links must not sink the whole parlay
+                    r, info = 0.0, dict(relation=f"same game, link couldn't be measured ({type(e).__name__}): treated as independent")
             R[i, j] = R[j, i] = r
             links.append((i, j, r, info))
     signs = [L.sign for L in ok]
     out = dict(legs=ok, links=links, R=R)
-    have_all = all(L.market is not None for L in ok)
+    if k == 0:
+        return out
     for label, ps in (("model", [L.model for L in ok]),
                       ("market", [L.market for L in ok]),
                       ("blend", [L.blended for L in ok])):
-        if any(p is None for p in ps) or (label == "blend" and not have_all and not any(L.market is not None for L in ok)):
+        if any(p is None or p != p for p in ps) or (label == "blend" and not any(L.market is not None for L in ok)):
             out[label] = None
             continue
         indep = float(np.prod(ps))
@@ -219,6 +233,9 @@ def render(legs, res):
                      "model alone doesn't beat books: re-check news and inputs before trusting the model here.")
     ok = res["legs"]
     num = {id(x): n for n, x in enumerate(legs, 1)}          # leg numbers as listed above (errored legs included)
+    if not ok:
+        L.append("No leg could be checked, so there is nothing to combine. Fix the legs above (name, line, sport) and rerun.")
+        return "\n".join(L)
     if res["links"]:
         L.append("SAME-GAME LINKS (how these outcomes moved together in past games)")
         for i, j, r, info in res["links"]:

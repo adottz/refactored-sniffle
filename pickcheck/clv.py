@@ -20,7 +20,7 @@ import statistics
 from datetime import datetime, timedelta, timezone
 
 from .common import ROOT, american_to_prob
-from .findname import score as name_score
+from .findname import same_person
 from .pricing import devig
 
 PICKS_LOG = ROOT / "logs" / "picks.jsonl"
@@ -74,7 +74,7 @@ def _side_rows(snap, pk):
                 out.append((r["book"], r["point"], r["price"], other[0]["price"]))
         return out
     want_player = pk["player"]
-    cand = rows if not want_player else [r for r in rows if r["player"] and name_score(want_player, r["player"]) >= 0.75]
+    cand = rows if not want_player else [r for r in rows if r["player"] and same_person(want_player, r["player"])]
     over_names = ("over", "yes")
     for r in cand:
         if r["name"].lower() not in over_names:
@@ -151,7 +151,9 @@ def report(since=None):
         dc = (b["chance"] - a["chance"]) if a["chance"] is not None and b["chance"] is not None else None
         when = "close" if closed else f"latest ({last['at'][5:16].replace('T', ' ')} UTC)"
         line_txt = f"line {a['line']:g} -> {b['line']:g}" if a["line"] is not None and b["line"] is not None else "line n/a"
-        ch_txt = f"your side at {pk['line']:g}: {a['chance']:.1%} -> {b['chance']:.1%} ({dc * 100:+.1f} pts)" if dc is not None else "chance at your line: n/a"
+        at_txt = f"at {pk['line']:g}" if pk.get("line") is not None else "(moneyline)"
+        ch_txt = (f"your side {at_txt}: {a['chance']:.1%} -> {b['chance']:.1%} ({dc * 100:+.1f} pts)" if dc is not None
+                  else "chance at your line: n/a")
         toward = (dc is not None and dc > 0.005) or (mv is not None and mv > 0)
         away = (dc is not None and dc < -0.005) or (mv is not None and mv < 0)
         verdict = "moved TOWARD the pick" if toward and not away else ("moved AWAY from the pick" if away and not toward else "flat / mixed")

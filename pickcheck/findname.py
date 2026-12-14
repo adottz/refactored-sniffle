@@ -53,8 +53,9 @@ def _clean(s):
 
 
 def _skeleton(w):
-    """Rough sound key for one word: fold look-alike consonants (voice typing swaps these), drop vowels and h/w/y."""
-    w = w.translate(str.maketrans("cgjkqszvfbpdt", "kkkkkssfffppt"))
+    """Rough sound key for one word: fold look-alike consonants (voice typing swaps these), drop vowels and h/w/y.
+    c g j k q -> k, s z -> s, v f -> f, b p -> p, d t -> t."""
+    w = w.translate(str.maketrans("cgjkqszvfbpdt", "kkkkkssffpptt"))
     return re.sub(r"(.)\1+", r"\1", w[:1] + re.sub(r"[aeiouhwy]", "", w[1:]))
 
 
@@ -73,6 +74,38 @@ def score(q, name):
     full = difflib.SequenceMatcher(None, " ".join(qt), " ".join(nt)).ratio()
     words = sum(max(_tok(a, b) for b in nt) for a in qt) / len(qt)
     return max(full, words)
+
+
+def same_person(q, name):
+    """Strict check used before trusting a match (grading, prices, links, splits): the last names must agree
+    (spelling 0.85+) and the first names must start alike and be close (0.8+) or one a short form of the other
+    (Steph/Stephen, Nic/Nicolas, Ja/Jay). Stops a shared first or last name from passing: Aaron Rodgers is not
+    Aaron Jones, LeBron James is not Bronny James, Mikal Bridges is not Miles Bridges, Nikola Jokic is not Nikola Jovic.
+    Voice-garbled names go through `python -m pickcheck.findname` first, not this check."""
+    qt, nt = _clean(q), _clean(name)
+    if not qt or not nt:
+        return False
+    if difflib.SequenceMatcher(None, qt[-1], nt[-1]).ratio() < 0.85:
+        return False
+    if len(qt) == 1 or len(nt) == 1:          # one name only: the last-name check above is all there is
+        return True
+    qf, nf = "".join(qt[:-1]), "".join(nt[:-1])
+    if qf[0] != nf[0]:
+        return False
+    return (qf.startswith(nf) or nf.startswith(qf) or difflib.SequenceMatcher(None, qf, nf).ratio() >= 0.8)
+
+
+def best_match(q, names):
+    """Index of the best-scoring name that also passes same_person, or None (names: a pandas Series or list)."""
+    best, best_s = None, -1.0
+    items = names.items() if hasattr(names, "items") else enumerate(names)
+    for i, n in items:
+        if not isinstance(n, str) or not n:
+            continue
+        s = score(q, n)
+        if s > best_s and same_person(q, n):
+            best, best_s = i, s
+    return best
 
 
 def main(argv=None):

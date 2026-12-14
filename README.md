@@ -247,7 +247,17 @@ within 0.1 points). Typical sizes found: a QB's passing yards and his WR1's rece
 yards and the game total +0.27; a RB's rushing yards and his team covering +0.25; two receivers on one team 0.00;
 NBA teammates' points -0.08 (Brunson/Towns) to +0.11 league-wide; a player's points and the game total +0.26 to +0.32;
 opposing stars' points +0.08; a player's points and threes +0.80. Outside published numbers are scarce; the direction
-matches what exists (QB-WR1 strongest, NBA teammates weak or negative).
+matches what exists (QB-WR1 strongest, NBA teammates weak or negative). Two legs on the same player's same stat
+(over 23.5 and over 28.5 points) are treated as one number deciding both.
+
+**Checked by an independent review (Dec 14).** Fixed: names must agree on the last name and first name (a shared first
+name, "Aaron Rodgers" vs "Aaron Jones", no longer passes when grading or pricing); games are found by both teams'
+identity and the date ("NE" used to match "Tennessee"); prices are averaged in chance space (-105 and +100 give -102,
+not "-2"); the books' consensus no longer mixes in exchange quotes; a failed live pull can't cost the verdict; the same
+line scanned twice is graded once. Known limits: NBA links to game totals and spreads are measured on 2024-25 and
+2025-26 (the free closing-line file stops in January 2026), so this season's games don't feed those pairs; the stale
+price filter checks the vig, not how old a quote is; legs whose links can't be squared with each other are rescaled
+rather than solved exactly.
 
 **First real-line look at the NBA model** (Dec 14 scan, 130 points lines, not graded yet): the model's over chance
 averaged **2.8 points below** the books' no-vig chance (below on 88 of 130), about 0 for lines under 10, -3.4 for 10-20

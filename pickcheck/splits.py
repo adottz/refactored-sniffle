@@ -17,7 +17,7 @@ import argparse
 import numpy as np
 import pandas as pd
 
-from .findname import score as name_score
+from .findname import best_match
 
 NBA_COMBOS = {"pra": ("pts", "reb", "ast"), "pr": ("pts", "reb"), "pa": ("pts", "ast"), "ra": ("reb", "ast")}
 NFL_COL = {"pass_yds": "passing_yards", "pass_att": "attempts", "completions": "completions", "rush_yds": "rushing_yards",
@@ -25,8 +25,8 @@ NFL_COL = {"pass_yds": "passing_yards", "pass_att": "attempts", "completions": "
 
 
 def _best(names, q):
-    sc = names.map(lambda n: name_score(q, n))
-    return sc.idxmax() if len(sc) and sc.max() >= 0.75 else None
+    """Index of the row whose name is this player (strict: a shared first or last name alone never matches)."""
+    return best_match(q, names)
 
 
 def _rate(x, line):

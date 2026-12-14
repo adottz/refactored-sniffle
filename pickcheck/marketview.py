@@ -43,8 +43,17 @@ def _model_at(p, line, date):
     q["line"] = line
     try:
         return dispatch(q, date).p_decided
-    except BaseException:
+    except (Exception, SystemExit):
         return None
+
+
+def canonical_player(pick_text, fallback=None):
+    """The player's name as the model resolved it ('Steph Curry' typed -> 'Stephen Curry' in the verdict's pick)."""
+    m = re.match(r"^(.*?)\s+(?:over|under)\s+[\d.]+", pick_text or "", re.I)
+    if m:
+        return m.group(1).strip()
+    m = re.match(r"^(.*?)\s+anytime", pick_text or "", re.I)
+    return m.group(1).strip() if m else fallback
 
 
 def market_view(p, v, date=None, exchanges=False):
@@ -54,16 +63,17 @@ def market_view(p, v, date=None, exchanges=False):
     m = GAME_RE.search(v.game or "")
     if not m:
         return [("Market", "couldn't tell which game this is, so no price was pulled")]
-    home = m.group(2)
+    away, home = m.group(1), m.group(2)
     sport, mk, side, line = p.get("sport"), p.get("market"), (p.get("side") or "over"), p.get("line")
     if sport not in ("nba", "nfl", "nhl", "mlb"):
         return [("Market", f"live prices are wired for NBA, NFL, NHL and MLB; not {sport}")]
+    kw = dict(exchanges=exchanges, opp=away, date=date)          # both teams + date pin the right game
     if mk == "prop":
-        res = O.lookup(sport, home, player=p["player"], stat=p["stat"], side=side, line=line, exchanges=exchanges)
+        res = O.lookup(sport, home, player=canonical_player(v.pick, p["player"]), stat=p["stat"], side=side, line=line, **kw)
     elif mk in ("spread", "moneyline"):
-        res = O.lookup(sport, home, game=mk, side=p.get("team"), line=line, exchanges=exchanges)
+        res = O.lookup(sport, home, game=mk, side=p.get("team"), line=line, **kw)
     elif mk == "total":
-        res = O.lookup(sport, home, game="total", side=side, line=line, exchanges=exchanges)
+        res = O.lookup(sport, home, game="total", side=side, line=line, **kw)
     else:
         return [("Market", f"no live price wired for {mk}")]
     if not res["ok"]:
@@ -81,7 +91,7 @@ def market_view(p, v, date=None, exchanges=False):
     rows.append(("Books", books or "none with both sides"))
     pm = v.p_decided
     if fair is None:
-        rows.append(("Market's chance", f"not available at {line:g} ({how})"))
+        rows.append(("Market's chance", f"not available{f' at {line:g}' if line is not None else ''} ({how})"))
     else:
         a = res.get("at_line") or {}
         rng = f"; books range {a['low']:.1%}-{a['high']:.1%}" if a and a.get("line") == line else ""
@@ -100,6 +110,7 @@ def market_view(p, v, date=None, exchanges=False):
 
     # ladder: model vs market at the posted lines nearest the owner's line (props, totals and spreads)
     lad = res.get("ladder") or {}
+    srcs = res.get("ladder_src") or {}
     if mk != "moneyline" and line is not None and lad:
         near = sorted(lad, key=lambda l: abs(l - line))[:5]
         cells, mpts, kpts = [], [], []
@@ -108,12 +119,13 @@ def market_view(p, v, date=None, exchanges=False):
             pmk = lad[ln]
             if pmod is None:
                 continue
-            cells.append(f"{ln:g}: {pmod:.0%} / {pmk:.0%}")
+            cells.append(f"{ln:g}{'*' if srcs.get(ln) == 'exchanges' else ''}: {pmod:.0%} / {pmk:.0%}")
             over_side = side in ("over", "yes") or mk == "spread"
             mpts.append((ln, pmod if over_side else 1 - pmod))
             kpts.append((ln, pmk if over_side else 1 - pmk))
         if cells:
-            rows.append(("Ladder (model / market)", " · ".join(cells)))
+            star = " (* = exchange quotes only)" if any(srcs.get(ln) == "exchanges" for ln in near) else ""
+            rows.append(("Ladder (model / market)", " · ".join(cells) + star))
         if mk != "spread":
             em, ek = _even_line(mpts), _even_line(kpts)
             if em is not None or ek is not None:

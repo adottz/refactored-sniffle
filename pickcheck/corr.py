@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 from .common import path
-from .findname import score as name_score
+from .findname import best_match
 
 K_SHRINK = 30
 NBA_STATS = ["pts", "reb", "ast", "fg3", "stl", "blk", "tov", "pra", "pr", "pa", "ra"]
@@ -143,10 +143,10 @@ def player_leg(sport, name, stat, teams=None):
     cur = cand.sort_values("date").groupby("pid").tail(1)
     if cur.empty:
         return None
-    sc = cur.name.map(lambda n: name_score(name, n))
-    best = cur.loc[sc.idxmax()]
-    if sc.max() < 0.75:
+    i = best_match(name, cur.name)          # strict: a near-name (Aaron Jones for Aaron Rodgers) never passes
+    if i is None:
         return None
+    best = cur.loc[i]
     hist = P[P.pid == best.pid].sort_values("date")
     if sport == "nfl" and best.pos == "QB" and (hist.pass_att >= 15).sum() >= 2:
         hist = hist[hist.pass_att >= 15]          # a QB leg assumes he starts: relief cameos would understate him
@@ -238,7 +238,7 @@ def pair_r(sport, A, B):
         r_pool, n_pool = _r(m.a, m.b)
         r_pair, n_pair = float("nan"), 0
     r = _shrink(r_pair, n_pair, r_pool)
-    return float(np.clip(r, -0.9, 0.9)), dict(relation=rel, r_pair=r_pair, n_pair=n_pair, r_pool=r_pool, n_pool=n_pool)
+    return float(np.clip(r, -0.95, 0.95)), dict(relation=rel, r_pair=r_pair, n_pair=n_pair, r_pool=r_pool, n_pool=n_pool)
 
 
 # ---------------------------------------------------------------- joint chance
@@ -256,7 +256,13 @@ def joint_chance(ps, signs, R, n=400_000, seed=11):
     better) and -1 on a low one (under), R = correlation of the outcomes. Gaussian copula, Monte Carlo."""
     from scipy.stats import norm
     k = len(ps)
-    R = nearest_psd(np.asarray(R, float))
+    ps = np.asarray(ps, float)
+    if k == 0 or not np.all(np.isfinite(ps)) or np.any((ps < 0) | (ps > 1)):
+        raise ValueError(f"leg chances must be numbers between 0 and 1, got {list(ps)}")
+    R = np.asarray(R, float)
+    if np.allclose(R, np.eye(k)):
+        return float(np.prod(ps))            # no links: the exact product, no simulation noise
+    R = nearest_psd(R)
     Z = np.random.default_rng(seed).standard_normal((n, k)) @ np.linalg.cholesky(R).T
     c = norm.ppf(1 - np.asarray(ps, float))
     wins = (Z * np.asarray(signs, float)) > c

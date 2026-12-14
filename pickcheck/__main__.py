@@ -110,7 +110,11 @@ def main(argv=None):
         v.sections.append(("Market (second opinion)", market_section(v.p_decided, a.odds)))
     elif a.live:
         from .marketview import market_view
-        v.sections.append(("Market (live, The Odds API)", market_view(p, v, date=a.date, exchanges=a.exchanges)))
+        try:                                   # a failed price pull must never cost the verdict itself
+            mv = market_view(p, v, date=a.date, exchanges=a.exchanges)
+        except Exception as e:
+            mv = [("Market", f"live price check failed ({type(e).__name__}: {str(e)[:160]}); the verdict above stands without it")]
+        v.sections.append(("Market (live, The Odds API)", mv))
     if a.json:
         print(json.dumps(v.to_dict(), indent=1, default=str))
     else:

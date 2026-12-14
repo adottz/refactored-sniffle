@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 from .common import ROOT
-from .findname import score as name_score
+from .findname import best_match
 
 COMBOS = {"pra": ("pts", "reb", "ast"), "pr": ("pts", "reb"), "pa": ("pts", "ast"), "ra": ("reb", "ast")}
 NFL_COL = {"pass_yds": "passing_yards", "pass_att": "attempts", "completions": "completions", "rush_yds": "rushing_yards",
@@ -65,10 +65,10 @@ def actual(sport, player, stat, date, teams=None):
             x = x[x.team.isin(teams) | x.opp.isin(teams)]
         if x.empty:
             return None, f"no NBA box scores for {date:%b %d} yet"
-        sc = x.athlete_display_name.map(lambda n: name_score(player, n))
-        if sc.max() < 0.75:
+        i = best_match(player, x.athlete_display_name)
+        if i is None:
             return None, f"{player} not in the {date:%b %d} box scores (didn't play or name mismatch)"
-        r = x.loc[sc.idxmax()]
+        r = x.loc[i]
         if not r.played:
             return None, f"{r.athlete_display_name} didn't play ({date:%b %d})"
         if stat in COMBOS:
@@ -84,10 +84,10 @@ def actual(sport, player, stat, date, teams=None):
         x = w[w.game_id.isin(gm.game_id)]
         if x.empty:
             return None, "weekly stats for that game aren't published yet"
-        sc = x.player_display_name.fillna("").map(lambda n: name_score(player, n))
-        if sc.max() < 0.75:
+        i = best_match(player, x.player_display_name)
+        if i is None:
             return None, f"{player} has no stat line in that game (inactive, or no touches)"
-        r = x.loc[sc.idxmax()]
+        r = x.loc[i]
         if stat == "atd":
             return float((r.rushing_tds or 0) + (r.receiving_tds or 0) > 0), f"{r.player_display_name} {r.team}"
         return float(r[NFL_COL[stat]] or 0), f"{r.player_display_name} {r.team} vs {r.opponent_team}"
@@ -110,14 +110,26 @@ def _teams_from_game(sport, game):
     return [t for t in out if t] or None
 
 
+def _finished(start_iso=None, et_date=None):
+    """A game counts as finished 4 hours after its start (or, with no start time, the day after its ET date)."""
+    now = datetime.now(timezone.utc)
+    if start_iso:
+        return now >= datetime.fromisoformat(start_iso.replace("Z", "+00:00")) + timedelta(hours=4)
+    return (now - timedelta(hours=5)).date() > et_date
+
+
 def grade_scans():
-    rows = []
-    for f in sorted(glob.glob(str(ROOT / "logs" / "scans" / "*.json"))):
+    rows, seen = [], set()
+    for f in sorted(glob.glob(str(ROOT / "logs" / "scans" / "*.json"))):      # oldest first: the earliest scan of a line counts
         s = json.load(open(f))
         for r in s["rows"]:
             date = _et_date(r["start"]) if r.get("start") else _et_date(s["at"])
-            if pd.Timestamp(date) >= pd.Timestamp(datetime.now(timezone.utc).date()):
+            if not _finished(r.get("start"), date):
                 continue                      # not played yet (or still going)
+            key = (s["sport"], str(date), r["player"], r["stat"], r["line"])
+            if key in seen:                   # the same line scanned twice counts once
+                continue
+            seen.add(key)
             v, note = actual(s["sport"], r["player"], r["stat"], date, _teams_from_game(s["sport"], r["game"]))
             if v is None or v == r["line"]:
                 continue
@@ -176,8 +188,8 @@ def grade_picks():
         if not stat:
             continue
         date = _et_date(pk["start"])
-        if pd.Timestamp(date) >= pd.Timestamp(datetime.now(timezone.utc).date()):
-            L.append(f"{pk['pick']}: not played yet")
+        if not _finished(pk["start"]):
+            L.append(f"{pk['pick']}: not finished yet")
             continue
         v, note = actual(pk["sport"], pk["player"], stat, date, _teams_from_game(pk["sport"], pk["game"]))
         L.append(f"{pk['pick']}: {outcome(v, pk['side'], pk['line']).upper()} ({v if v is not None else '-'}; {note})")

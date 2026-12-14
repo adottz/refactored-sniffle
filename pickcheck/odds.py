@@ -23,11 +23,11 @@ import json
 import statistics
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from . import teams
 from .common import ROOT, _session, american_to_prob, path
-from .findname import score as name_score
+from .findname import best_match
 from .pricing import devig
 
 API = "https://api.the-odds-api.com/v4"
@@ -108,18 +108,34 @@ def events(sport):
     return ev
 
 
-def find_event(sport, team):
-    lg = sport if sport in teams.LEAGUES else None
-    ab = teams.find(lg, team) if lg else None
+def _abbr(sport, name):
+    return teams.find(sport, name) if (sport in teams.LEAGUES and name) else None
+
+
+def _start(e):
+    return datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00"))
+
+
+def find_event(sport, team, opp=None, date=None):
+    """The game for `team` (and `opp` when given), matched by team identity, never by substring ('NE' is inside
+    'Tennessee'). With `date` (YYYY-MM-DD, ET) the game on that date; otherwise the next one that hasn't started
+    (or the one in progress when nothing is upcoming)."""
+    want = {x for x in (_abbr(sport, team), _abbr(sport, opp)) if x}
     hits = []
     for e in events(sport):
-        both = f"{e['home_team']} {e['away_team']}".lower()
-        if team.lower() in both:
+        if want:
+            if want <= {_abbr(sport, e["home_team"]), _abbr(sport, e["away_team"])}:
+                hits.append(e)
+        elif team.strip().lower() in (e["home_team"].lower(), e["away_team"].lower()):
             hits.append(e)
-        elif lg and ab and ab in (teams.find(lg, e["home_team"]), teams.find(lg, e["away_team"])):
-            hits.append(e)
-    hits.sort(key=lambda e: e["commence_time"])
-    return hits[0] if hits else None
+    if not hits and not want and len(team.strip()) >= 4:          # soccer names without a table: "Man City"
+        hits = [e for e in events(sport) if team.strip().lower() in f"{e['home_team']} {e['away_team']}".lower()]
+    if date:
+        hits = [e for e in hits if (_start(e) - timedelta(hours=5)).date().isoformat() == str(date)[:10]]
+    hits.sort(key=_start)
+    now = datetime.now(timezone.utc)
+    upcoming = [e for e in hits if _start(e) > now]
+    return (upcoming or hits or [None])[0]
 
 
 def _snapshot(sport, ev, market, d):
@@ -152,9 +168,32 @@ def _fair(sp, op):
     return devig(american_to_prob(sp), american_to_prob(op))
 
 
-def lookup(sport, team, player=None, stat=None, game=None, side="over", line=None, exchanges=False, event=None):
+def _devig_n(probs):
+    """Power-method no-vig chances for n outcomes (3-way soccer moneyline): find k with sum(p^k) = 1."""
+    lo, hi = 0.5, 3.0
+    for _ in range(80):
+        k = (lo + hi) / 2
+        lo, hi = (k, hi) if sum(p ** k for p in probs) > 1 else (lo, k)
+    return [p ** k for p in probs]
+
+
+def to_american(p):
+    """Chance -> American price (the median of prices is taken in chance space: -105 and +100 average to -102,
+    not to the impossible '-2')."""
+    p = min(max(float(p), 1e-4), 1 - 1e-4)
+    return int(round(-100 * p / (1 - p))) if p >= 0.5 else int(round(100 * (1 - p) / p))
+
+
+ONE_SIDED_MARKETS = ("player_anytime_td", "player_goal_scorer_anytime")
+
+
+def lookup(sport, team, player=None, stat=None, game=None, side="over", line=None, exchanges=False, event=None,
+           opp=None, date=None):
     """Structured market for one leg. game: 'spread'/'total'/'moneyline' (or the API's names); otherwise a player prop.
-    Returns dict(ok, error, event, market, rows, common_line, target_line, at_line, outliers, credits_left)."""
+    team/opp: the game's teams (opp optional); date: YYYY-MM-DD (ET) when it isn't the next game.
+    Returns dict(ok, error, event, market, rows, common_line, target_line, at_line, ladder, ladder_src, outliers,
+    credits_left). Consensus, the ladder's book lines and the price string use sportsbooks only; exchanges are kept
+    separate (fair_exchanges) and fill ladder lines no book posts (marked)."""
     out = dict(ok=False, error=None, rows=[], outliers=[], credits_left=None, at_line=None)
     if game:
         market = GAME_MARKET.get(game)
@@ -166,9 +205,14 @@ def lookup(sport, team, player=None, stat=None, game=None, side="over", line=Non
         if not market:
             out["error"] = f"no Odds API market mapped for {sport} '{stat}'"
             return out
-    ev = event or find_event(sport, team)
+    try:
+        ev = event or find_event(sport, team, opp, date)
+    except Exception as e:                   # network or API trouble: report it, never crash the caller
+        out["error"] = f"couldn't list games on The Odds API ({type(e).__name__}: {str(e)[:120]})"
+        return out
     if not ev:
-        out["error"] = f"no upcoming {sport.upper()} game found for '{team}' on The Odds API"
+        out["error"] = f"no {sport.upper()} game found for '{team}'" + (f" vs '{opp}'" if opp else "") + \
+                       (f" on {date}" if date else "") + " on The Odds API"
         return out
     out["event"] = dict(id=ev["id"], home=ev["home_team"], away=ev["away_team"], start=ev["commence_time"])
     out["market"] = market
@@ -176,8 +220,8 @@ def lookup(sport, team, player=None, stat=None, game=None, side="over", line=Non
     try:
         d, left, fresh = _get(f"{API}/sports/{SPORT[sport]}/events/{ev['id']}/odds",
                               {"regions": regions, "markets": market, "oddsFormat": "american"})
-    except RuntimeError as e:
-        out["error"] = str(e)
+    except Exception as e:
+        out["error"] = str(e) if isinstance(e, RuntimeError) else f"price pull failed ({type(e).__name__}: {str(e)[:120]})"
         return out
     if fresh:
         _snapshot(sport, ev, market, d)
@@ -191,9 +235,15 @@ def lookup(sport, team, player=None, stat=None, game=None, side="over", line=Non
             if market in ("h2h", "spreads"):
                 mine = [o for o in outs if _same_team(sport, side, o["name"])]
                 other = [o for o in outs if o not in mine]
-                if mine and other:
+                if mine and len(other) == 1:
                     rows.append(dict(book=b["title"], updated=upd, line=mine[0].get("point"), sp=mine[0]["price"],
                                      op=other[0]["price"], label=mine[0]["name"]))
+                elif mine and len(other) == 2 and market == "h2h":       # 3-way (soccer: win / draw / win)
+                    probs = [american_to_prob(o["price"]) for o in [mine[0]] + other]
+                    ok3 = 0.97 <= sum(probs) <= 1.25
+                    rows.append(dict(book=b["title"], updated=upd, line=None, sp=mine[0]["price"], op=None,
+                                     label=mine[0]["name"] + " (3-way)", fair=_devig_n(probs)[0] if ok3 else None,
+                                     stale=not ok3))
             elif market == "totals":
                 ov = [o for o in outs if o["name"].lower() == "over"]; un = [o for o in outs if o["name"].lower() == "under"]
                 for o in ov:
@@ -205,9 +255,11 @@ def lookup(sport, team, player=None, stat=None, game=None, side="over", line=Non
                 by_player = {}
                 for o in outs:
                     by_player.setdefault(o.get("description", ""), []).append(o)
-                best = max(by_player, key=lambda n: name_score(player, n), default=None)
-                if best is None or name_score(player, best) < 0.75:
+                names = list(by_player)
+                i = best_match(player, names)          # strict: a near-name (Aaron Jones for Aaron Rodgers) never passes
+                if i is None:
                     continue
+                best = names[i]
                 for o in by_player[best]:
                     if o["name"].lower() not in ("over", "yes"):
                         continue
@@ -221,6 +273,8 @@ def lookup(sport, team, player=None, stat=None, game=None, side="over", line=Non
                                      op=t["price"] if t else None, label=f"{best} {s['name']}"))
     for r in rows:
         r["exchange"] = r["book"] in EXCHANGES
+        if "fair" in r:                        # 3-way rows come priced
+            continue
         r["fair"] = None
         r["stale"] = False
         if r["op"] is not None:
@@ -237,28 +291,41 @@ def lookup(sport, team, player=None, stat=None, game=None, side="over", line=Non
         else:
             out["error"] = f"no {market} prices posted yet for this game"
         return out
-    lines = [r["line"] for r in rows if r["line"] is not None and not r["exchange"]] or \
-            [r["line"] for r in rows if r["line"] is not None]
+    books = [r for r in rows if not r["exchange"]]
+    exch = [r for r in rows if r["exchange"]]
+    lines = [r["line"] for r in books if r["line"] is not None] or [r["line"] for r in exch if r["line"] is not None]
     out["common_line"] = statistics.mode(lines) if lines else None
-    target = line if line is not None else out["common_line"]
-    if market in ("spreads",) and line is not None:
-        target = line
+    if market in ONE_SIDED_MARKETS or market == "h2h":
+        target = None                          # yes/no and moneyline markets have no line
+    else:
+        target = line if line is not None else out["common_line"]
     out["target_line"] = target
-    at = [r for r in rows if (r["line"] == target or target is None) and r["fair"] is not None]
-    if at:
-        fairs = [r["fair"] for r in at]
+    at = [r for r in books if (target is None or r["line"] == target) and r["fair"] is not None]
+    at_ex = [r for r in exch if (target is None or r["line"] == target) and r["fair"] is not None]
+    src = at or at_ex                          # sportsbooks first; exchanges only when no book posts this line
+    if src:
+        fairs = [r["fair"] for r in src]
         med = statistics.median(fairs)
-        ex = [r["fair"] for r in at if r["exchange"]]
-        out["at_line"] = dict(line=target, n_books=len(at), fair=med,
-                              sp=int(statistics.median([r["sp"] for r in at])), op=int(statistics.median([r["op"] for r in at])),
-                              fair_exchanges=statistics.median(ex) if ex else None, low=min(fairs), high=max(fairs))
+        two = [r for r in src if r["op"] is not None]
+        out["at_line"] = dict(line=target, n_books=len(src), fair=med, source="books" if at else "exchanges",
+                              sp=to_american(statistics.median(american_to_prob(r["sp"]) for r in two)) if two else None,
+                              op=to_american(statistics.median(american_to_prob(r["op"]) for r in two)) if two else None,
+                              fair_exchanges=statistics.median(r["fair"] for r in at_ex) if at_ex else None,
+                              low=min(fairs), high=max(fairs))
         out["outliers"] = [r for r in at if abs(r["fair"] - med) >= 0.04]
-    out["outliers"] += [r for r in rows if lines and not r["exchange"] and r["line"] is not None and r["line"] != out["common_line"]]
-    ladder = {}
+    out["outliers"] += [r for r in books if r["line"] is not None and out["common_line"] is not None and r["line"] != out["common_line"]]
+    lad_b, lad_x = {}, {}
     for r in rows:
         if r["fair"] is not None and r["line"] is not None:
-            ladder.setdefault(r["line"], []).append(r["fair"])
-    out["ladder"] = {ln: statistics.median(v) for ln, v in sorted(ladder.items())}
+            (lad_x if r["exchange"] else lad_b).setdefault(r["line"], []).append(r["fair"])
+    ladder = {ln: statistics.median(v) for ln, v in lad_b.items()}
+    src_of = {ln: "books" for ln in ladder}
+    for ln, v in lad_x.items():                # exchange prices only fill lines no sportsbook posts
+        if ln not in ladder:
+            ladder[ln] = statistics.median(v)
+            src_of[ln] = "exchanges"
+    out["ladder"] = dict(sorted(ladder.items()))
+    out["ladder_src"] = src_of
     out["ok"] = True
     return out
 
@@ -284,22 +351,27 @@ def render(res, spreads=False):
         ex = " (exchange)" if r["exchange"] else ""
         L.append(f"  {r['book']:<16} {ln:>6}  {_fmt(r['sp']):>5} / {_fmt(r['op']):>9}   no-vig {fair}   (updated {r['updated'][11:16]} UTC){ex}")
     if res.get("common_line") is not None:
-        n = sum(1 for r in res["rows"] if r["line"] == res["common_line"])
-        L.append(f"MOST BOOKS  line {res['common_line']:g} ({n} of {len(res['rows'])} books)")
+        nb = [r for r in res["rows"] if not r["exchange"]]
+        n = sum(1 for r in nb if r["line"] == res["common_line"])
+        L.append(f"MOST BOOKS  line {res['common_line']:g} ({n} of {len(nb)} sportsbooks)")
     a = res.get("at_line")
     if a:
-        ex = f"; exchanges {a['fair_exchanges']:.1%}" if a.get("fair_exchanges") is not None else ""
+        ex = f"; exchanges {a['fair_exchanges']:.1%}" if a.get("fair_exchanges") is not None and a.get("source") == "books" else ""
         where = f"at {a['line']:g}" if a["line"] is not None else ""
-        L.append(f"MARKET CHANCE  {a['fair']:.1%} (median no-vig of {a['n_books']} books {where}; range {a['low']:.1%}-{a['high']:.1%}{ex})")
-        L.append(f"FOR PICKCHECK  --odds \"{_fmt(a['sp'])}/{_fmt(a['op'])}\"")
+        who = "sportsbooks" if a.get("source") == "books" else "exchange quotes (no sportsbook posts this line)"
+        L.append(f"MARKET CHANCE  {a['fair']:.1%} (median no-vig of {a['n_books']} {who} {where}; range {a['low']:.1%}-{a['high']:.1%}{ex})")
+        if a.get("sp") is not None and a.get("op") is not None:
+            L.append(f"FOR PICKCHECK  --odds \"{_fmt(a['sp'])}/{_fmt(a['op'])}\"  (median prices, taken in chance space)")
     elif res.get("target_line") is not None:
         L.append(f"No book posts {res['target_line']:g} with both sides; see the lines above.")
     offs = {r["book"] for r in res["outliers"]}
     if offs:
         L.append(f"OFF-MARKET  {', '.join(sorted(offs))} (different line, or 4+ points away from the other books)")
     lad = res.get("ladder") or {}
+    srcs = res.get("ladder_src") or {}
     if len(lad) >= 3:
-        L.append("MARKET LADDER  " + "  ".join(f"{ln:g}: {p:.0%}" for ln, p in lad.items()) + "   (no-vig chance of the pick side at each line)")
+        L.append("MARKET LADDER  " + "  ".join(f"{ln:g}{'*' if srcs.get(ln) == 'exchanges' else ''}: {p:.0%}" for ln, p in lad.items())
+                 + "   (no-vig chance of the pick side at each line; * = exchange quotes only)")
     L.append(f"Credits left: {res['credits_left'] if res['credits_left'] is not None else 'cached answer (no credit used)'}")
     return "\n".join(L)
 
