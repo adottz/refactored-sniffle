@@ -43,18 +43,20 @@ Read this first, then CLAUDE.md. Work on branch `nfl-scout/2026-11-29` (pushed; 
 - Dec 1: Ty Jerome (MEM) over 21.5 points vs PHI. **NO**: the model gave 52.7% vs the market's 50.3%.
 - Threes over 2.5 and assists over 5.5 were also NO.
 
-## Next steps the owner liked (not built yet; ask before building)
-1. Use the Mem0 memory connector (already connected) to store the owner's rules, roster changes and Claude's running
-   record by sport, so new chats don't start blank.
-2. A `/pick` skill (`.claude/skills/pick/SKILL.md`) holding the whole routine:
-   - match a garbled name to a current roster;
-   - find the game;
-   - run the model at the real line and nearby lines;
-   - one news/price agent;
-   - the write-up;
-   - log it.
-3. A saved scout agent (`.claude/agents/`) on Haiku: web search only, about 10 searches, a fixed output (status,
-   minutes news, line and prices at 2-3 books).
+## Built Dec 14, 2026 (owner asked for next steps 1-3)
+1. **Mem0 memory**: 9 memories stored (owner profile, verdict rules, account/money rules, the NFL no-edge finding,
+   roster changes, record for NFL / NBA / soccer, where things live). Read once per chat; update after grading.
+2. **`/pick` skill** (`.claude/skills/pick/SKILL.md`): the whole routine, from reading the slip and resolving names
+   through the model at the line and nearby lines, one scout, the write-up, logging to the app, and grading + Mem0 record.
+3. **`scout` agent** (`.claude/agents/scout.md`): Haiku, WebSearch only, ~10 searches, fixed report. Tested on
+   Ty Jerome (MEM) Dec 14: correct status (Out, hamstring, ~3 weeks, Grizzlies Dec 10), honest "no line found".
+   A new agent type may only appear after a session restart; until then the skill says to run `general-purpose` on
+   Haiku with the scout instructions.
+4. **`python -m pickcheck.findname`**: fuzzy + sound-alike name matching against this season's NBA/NFL players, with
+   `--team` to narrow to a roster (badly garbled names need the team). Tested: gianis, jay morant, jamar chase, wemby,
+   shay gilgeous, "thai drones" + MEM all resolve.
+
+## Still open
 4. The free Odds API key (the-odds-api.com, 500 credits a month): stored as a network secret via the credential form.
    Check that signup doesn't require a card.
 5. Screenshots stand in for X: the owner can send beat-reporter posts as images.

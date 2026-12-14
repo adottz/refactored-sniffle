@@ -6,6 +6,11 @@ the data doesn't support.
 
 ## When a pick comes in
 
+**Use the `/pick` skill (`.claude/skills/pick/SKILL.md`): it runs this whole section in order.** Mem0 (connector) holds
+the owner's rules, roster changes and Claude's record by sport: read it once at the start of a chat, update it after
+grading. Garbled or voice-typed names: `python -m pickcheck.findname "<name>" [--team MEM] [--sport nba|nfl]` lists
+the closest current players (NBA/NFL) from this season's data; never fix a name from memory.
+
 1. Run it: `python -m pickcheck "<pick as typed>"`. Add `--sport nfl|nba|nhl|mlb|soccer` when the team name is
    ambiguous (Detroit, LA, Kings...), `--date YYYY-MM-DD` for a game that isn't the team's next one.
    Check the parse first with `--parse-only` if the wording is unusual; structured form:
@@ -22,6 +27,7 @@ the data doesn't support.
    both teams: injuries, game-time decisions, minutes limits, starting lineup changes, starting QB / goalie / pitcher.
    Prefer official team/league sources and established beat reporters. X, Instagram, TikTok and Reddit can't be opened
    here; screenshots the owner sends can.
+   - The agent is the saved `scout` agent (`.claude/agents/scout.md`: Haiku, web search only, fixed report format).
    - **Every pick gets its own background agent (owner, Nov 30, 2026).** Several picks: launch them in parallel, one per
      pick (picks from the same game can share one). Its job is only facts: (a) news/status for everyone involved, and
      (b) the current line and both sides' prices from 2-3 named books, with times. About 10-15 searches each. Agents
