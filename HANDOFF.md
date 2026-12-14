@@ -78,6 +78,10 @@ Research agents (Dec 14): no free NBA prop-line history before this season; Kals
 price history since Oct 2026 (api.elections.kalshi.com, not on the network allowlist; would need the owner's approval)
 which would allow an ~8-week real-line test now. Published same-game correlation numbers are scarce; ours are measured.
 
+Known model blind spot (found by the Dec 14 NFL scan): two-way players listed at a defensive position (Travis Hunter,
+JAX, listed CB; 2+ catches in 3 of 12 games in 2026) get near-zero receiving chances (1% for over 1.5 catches vs the
+market's 58%). Don't trust the model's receiving numbers for them; say so in the write-up.
+
 ## Next steps (ask first)
 - Grade tonight's scans tomorrow (`python -m pickcheck.grade --scans`) and keep a daily NBA points scan (~10 credits) so
   the real-line record grows; ~300 credits a month at one scan a day, so skip days or cap with --max-credits.

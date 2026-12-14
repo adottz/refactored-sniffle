@@ -214,7 +214,11 @@ def render(legs, res):
         L.append(f"       model {x.model:.1%} ({x.v.verdict})   {mk}   blend {x.blended:.1%}")
         if fails:
             L.append(f"       FAILS A CHECK: {fails[0]}")
+        if x.market is not None and abs(x.model - x.market) >= 0.10:
+            L.append(f"       WARNING: model and market {abs(x.model - x.market) * 100:.0f} points apart. Real-line tests found the "
+                     "model alone doesn't beat books: re-check news and inputs before trusting the model here.")
     ok = res["legs"]
+    num = {id(x): n for n, x in enumerate(legs, 1)}          # leg numbers as listed above (errored legs included)
     if res["links"]:
         L.append("SAME-GAME LINKS (how these outcomes moved together in past games)")
         for i, j, r, info in res["links"]:
@@ -225,10 +229,11 @@ def render(legs, res):
             if "n_pool" in info:
                 own = f"their own {info['n_pair']} games r {info['r_pair']:+.2f}; " if info.get("n_pair") else ""
                 detail = f" ({own}similar pairs r {info['r_pool']:+.2f} over {info['n_pool']:,})"
-            L.append(f"  legs {i + 1}+{j + 1}: {info['relation']}, r {r:+.2f}{detail} -> as bet, they {effect}")
+            L.append(f"  legs {num[id(a)]}+{num[id(b)]}: {info['relation']}, r {r:+.2f}{detail} -> as bet, they {effect}")
     else:
         L.append("SAME-GAME LINKS  none (every leg is from a different game: treated as independent)")
-    L.append("CHANCE ALL LEGS HIT")
+    L.append("CHANCE ALL LEGS HIT" + (f" (only the {len(ok)} legs that could be checked: the real parlay's chance is lower)"
+                                      if len(ok) < len(legs) else ""))
     for label, name in (("model", "Model"), ("market", "Market (no-vig)"), ("blend", "Blend (0.25 model)")):
         v = res.get(label)
         if v:
@@ -240,7 +245,7 @@ def render(legs, res):
         L.append(f"  Book's parlay price implies {res['price_implied']:.1%} (its margin included)")
     if res.get("drop_weakest"):
         w, pj = res["drop_weakest"]
-        L.append(f"  Without the weakest leg (#{w + 1} {ok[w].v.pick}): {pj:.1%}")
+        L.append(f"  Without the weakest leg (#{num[id(ok[w])]} {ok[w].v.pick}): {pj:.1%}")
     L.append("READ THIS WAY: real-line tests found the market at least as good as the model, so the market and blend rows are")
     L.append("the realistic ones; a 10+ point model-vs-market gap on a leg is a warning, not an edge.")
     return "\n".join(L)
