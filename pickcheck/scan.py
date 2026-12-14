@@ -17,15 +17,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 import sys
 from datetime import datetime, timedelta, timezone
 
 from . import odds as O
+from . import teams as T
 from .common import ROOT, american_to_prob
 from .pricing import blend, devig
 
 GAP_WARN = 0.10
+GAME_RE = re.compile(r"\b([A-Z]{2,4}) @ ([A-Z]{2,4})\b")
 
 
 def _snapshot_multi(sport, ev, d):
@@ -83,12 +86,13 @@ def scan(sport, stats, hours=24.0, max_credits=12, date=None):
     rows, skipped, notes, spent, left = [], [], [], 0, None
     for ev in sorted(evs, key=lambda e: e["commence_time"]):
         cost = len(markets)
-        if spent + cost > max_credits:
-            notes.append(f"stopped before {ev['away_team']} @ {ev['home_team']}: credit cap {max_credits} reached")
-            break
+        url = f"{O.API}/sports/{O.SPORT[sport]}/events/{ev['id']}/odds"
+        params = {"regions": "us", "markets": ",".join(markets), "oddsFormat": "american"}
+        if spent + cost > max_credits and not O.is_cached(url, params):     # cached answers are free
+            notes.append(f"skipped {ev['away_team']} @ {ev['home_team']}: credit cap {max_credits} reached")
+            continue
         try:
-            d, l, fresh = O._get(f"{O.API}/sports/{O.SPORT[sport]}/events/{ev['id']}/odds",
-                                 {"regions": "us", "markets": ",".join(markets), "oddsFormat": "american"})
+            d, l, fresh = O._get(url, params)
         except RuntimeError as e:
             notes.append(f"{ev['away_team']} @ {ev['home_team']}: {e}")
             continue
@@ -98,14 +102,19 @@ def scan(sport, stats, hours=24.0, max_credits=12, date=None):
             _snapshot_multi(sport, dict(id=ev["id"], commence_time=ev["commence_time"], home_team=ev["home_team"],
                                         away_team=ev["away_team"]), d)
         game = f"{ev['away_team']} @ {ev['home_team']}"
+        ev_teams = {T.find(sport, ev["home_team"]), T.find(sport, ev["away_team"])}
         for stat, mk in zip(stats, markets):
             for name, (line, p_mkt, n) in _lines(d, mk).items():
                 if stat == "atd":
                     continue
                 try:
                     v = check_prop(name, stat, "over", line, date=date)
-                except BaseException as e:      # player not in the data, etc.
+                except (Exception, SystemExit) as e:      # player not in the data, etc.
                     skipped.append(f"{name} {stat}: {str(e)[:80]}")
+                    continue
+                gm = GAME_RE.search(v.game or "")
+                if None not in ev_teams and gm and {gm.group(1), gm.group(2)} != ev_teams:
+                    skipped.append(f"{name} {stat}: the model looked at {v.game}, not this game")
                     continue
                 fails = [c.text for c in v.checks if c.level == "fail"]
                 if fails:

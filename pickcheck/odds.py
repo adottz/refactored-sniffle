@@ -54,15 +54,29 @@ def _now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _cache_key(url, params):
+    return (url + "?" + "&".join(f"{k}={v}" for k, v in sorted(dict(params or {}).items()))).replace(API, "")
+
+
+def _cache():
+    try:
+        return json.loads(path("odds", "cache.json").read_text())
+    except Exception:
+        return {}
+
+
+def is_cached(url, params=None, ttl_min=CACHE_MIN):
+    """True when _get would answer from the cache (no credit spent)."""
+    hit = _cache().get(_cache_key(url, params))
+    return bool(hit and time.time() - hit["t"] < ttl_min * 60)
+
+
 def _get(url, params=None, ttl_min=CACHE_MIN):
     """GET with a file cache; returns (json, credits_remaining or None if cached, fresh: bool)."""
     params = dict(params or {})
-    key = (url + "?" + "&".join(f"{k}={v}" for k, v in sorted(params.items()))).replace(API, "")
+    key = _cache_key(url, params)
     cache = path("odds", "cache.json")
-    try:
-        C = json.loads(cache.read_text())
-    except Exception:
-        C = {}
+    C = _cache()
     hit = C.get(key)
     if hit and time.time() - hit["t"] < ttl_min * 60:
         return hit["data"], None, False
