@@ -52,7 +52,7 @@ check with `python -m pickcheck.odds --credits` and say what a step costs before
      does NOT change the verdict.
 3. Reply with the VERDICT line first (YES/NO and the chance), then the sections that drove it:
    projection, the key team or player numbers, form, injuries/checks, and the "how this model has done" record.
-   Keep the record table: it shows how often picks at that confidence actually won.
+   The record table: one line at most in the reply (owner, Dec 15: "drop what's not important").
    **Always explain WHY in plain words (owner's request), for YES and NO alike:**
    - The deciding numbers: projection vs the line (how far apart), and the chance it hits.
    - What pushed it up and what pulled it down (minutes/role, usage trend, matchup/DVP, pace, injuries and vacated
@@ -60,6 +60,13 @@ check with `python -m pickcheck.odds --credits` and say what a step costs before
    - Form context: hit rate vs this line (season / last 10 / last 5), median vs line, consistency.
    - What would flip it (e.g. a teammate ruled out, a different line, a QB change) and the main risk.
    - For a NO, say whether it's "close but short of 60%", "coin flip", or "the data leans the other way".
+   **Write-up depth (owner, Dec 15, 2026: supersedes the length rules below).** Long and data-dense, modeled on the
+   owner's two examples in `docs/writeup_style.md` (read it before writing). For every NBA prop run
+   `python -m pickcheck "<pick>" --live --insights` and build the write-up from its sections: who's out (with/without
+   splits, games missed), the player's profile (points mix, transition, spot-up/catch-and-shoot stand-in, rebound mix),
+   the opponent's defense ranks on what feeds this stat (season and last 10), similar players vs this opponent, splits
+   (home/away with usage), and the FOR/AGAINST talking points. Drop what doesn't move the call (no backtest table, no
+   model internals). Every number from the output, with its sample size.
    **Write-up (owner's request, Nov 30, 2026; every sport, YES and NO):** after the verdict line, a short write-up in a
    sharp bettor's voice, creative in how it's told but factual in every number (owner's example: a Brandon Miller points
    write-up covering minutes after an injury, usage, hit rate in comparable games, pace and opponent ranks, where the line

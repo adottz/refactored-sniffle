@@ -39,7 +39,7 @@ python -m pickcheck.findname --team MEM --sport nba                     # whole 
 ## 3. Find the game, run the model with the live market (inline)
 ```
 python -m pickcheck "<pick>" --parse-only            # check the read: player, stat, side, line, game
-python -m pickcheck "<pick>" --live                   # verdict + live market (1 credit, cached 20 min)
+python -m pickcheck "<pick>" --live --insights        # verdict + live market + write-up data (NBA props; 1-2 credits)
 python -m pickcheck "<pick>" --live --exchanges       # + Kalshi/Novig ladder when the line isn't posted or the gap is big (+1 credit)
 ```
 - `--live` shows each book's line and prices, the market's no-vig chance (median of the books), off-market books, the
@@ -93,14 +93,16 @@ python -m pickcheck.parlay "Curry over 23.5 points @ -111/-115" "Steelers +6 vs 
   and write-up; the parlay section goes after the verdict list.
 - Same-game legs that work against each other (e.g. a WR under with his team covering) are worth flagging plainly.
 
-## 6. Reply (CLAUDE.md step 3 is the rulebook)
+## 6. Reply (CLAUDE.md step 3 is the rulebook; `docs/writeup_style.md` is the target style)
 Several picks: a one-line verdict list first (`YES 63% — Name over 21.5 pts`), then each write-up.
 Each pick:
 1. **VERDICT** — YES/NO and the chance (YES needs 60%+). For a NO: "close but short of 60%", "coin flip", or "the data
    leans the other way".
-2. **Write-up** — sharp bettor's voice, every number factual: projection vs line, role/minutes and news, form vs this line
-   (season / last 10 / last 5 with sample sizes, median vs line), matchup and pace, the market's chance if a price came
-   back, the nearby-line ladder.
+2. **Write-up** — long and data-dense like the owner's examples in `docs/writeup_style.md`: thesis first; who's out
+   with with/without splits (game by game, this season first, games missed); the opponent's ranks on what feeds this
+   stat (season and last 10) tied to the player's profile (transition, spot-up, rebound mix); similar players vs this
+   opponent with names and averages; season/L10/L5 and home/away (with usage); model vs market (and the ladder). All
+   from `--insights`; nothing invented; sample sizes everywhere. Bullets are fine. No backtest table, no internals.
 3. **Against:** the best case for the other side. **Flips if:** what would change it.
 4. The "how this model has done" record table from the run.
 Never: EV, +EV, "value", hype, or splits that use the player's own in-game minutes/usage.

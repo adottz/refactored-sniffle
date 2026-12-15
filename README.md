@@ -266,6 +266,31 @@ market is right is what `pickcheck.grade --scans` will show as scans accumulate;
 star as partly this offset. The NFL scan (33 lines) showed no clear lean; its biggest gaps were missing-news cases
 (a player back in a role the data hasn't seen, a receiver just off injured reserve), which is what the warnings are for.
 
+## Write-up data for NBA props: `--insights` (Dec 15, 2026)
+
+`python -m pickcheck "<pick>" --insights` (or `python -m pickcheck.nba.insights "<pick>"`) adds what a detailed write-up
+is built from, all knowable before tip-off (`pickcheck/nba/insights.py`):
+
+- **Who's out:** every teammate on the official injury report (status, reason, games missed in a row) and the player's
+  with/without split for each, this season first (games, average, median, hit rate vs the line, minutes, usage%, shots,
+  the last games' numbers), plus "without all of them".
+- **Player profile** (play-by-play): where his points come from (threes, inside 10 ft, mid-range, free throws,
+  transition, spot-up jumpers as a catch-and-shoot stand-in, share assisted), threes (corner share, spot-up share), and
+  his rebound mix (offensive/defensive, per 36, share of his team's).
+- **Opponent defense**, season and last 10, ranked 1 = allows the most: points, defensive rating, pace, what it allows to
+  his position, fast-break and transition points, paint points, shots and FG% inside 10 ft, threes and 3P% (above the
+  break, corners), spot-up jumpers made and their share, free throws, assists, offensive rebounds, and for rebound props
+  the opponent's own missed shots and missed threes (the rebound chances). Each metric knows which way it pushes the stat.
+- **Similar players vs this opponent** this season (same position, similar average): how many cleared this line, how
+  many beat their own average, the best and worst games.
+- **Splits:** season, last 10, last 5, home and away with usage, and **talking points** ranked by strength x sample size,
+  each tagged FOR or AGAINST the pick (both sides always shown).
+
+Checked against the owner's two example write-ups (Dec 15): Vassell 13/25 over 11.5 at 11.9 a game, 3/4 without Fox on
+13 shots, Cleveland 2nd-most points and transition points allowed over the last 10, 9.9 at home vs 14.5 on the road;
+Henderson 7/7 over 2.5 rebounds without Lillard (6 and 5 in two), 3/3 without Holiday: all reproduced from our data.
+Style guide: `docs/writeup_style.md`.
+
 ## NBA blowout risk from the book's spread (Dec 15, 2026)
 
 Found by a blind test (Wendell Carter Jr. over 7.5 rebounds, Dec 14: the model said NO at 58%, he had 7 in 26 minutes
