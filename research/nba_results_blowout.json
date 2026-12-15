@@ -1,0 +1,72 @@
+{
+ "results": {
+  "A current (model margin, pooled)": {
+   "mae_gain_x1000": [
+    0.0,
+    0.0
+   ],
+   "blowout_mae_gain_x1000": [
+    0.0,
+    0.0
+   ]
+  },
+  "B model margin, starter/bench": {
+   "mae_gain_x1000": [
+    3.33,
+    1.62
+   ],
+   "blowout_mae_gain_x1000": [
+    9.2,
+    4.5
+   ]
+  },
+  "C market spread, starter/bench": {
+   "mae_gain_x1000": [
+    7.94,
+    7.5
+   ],
+   "blowout_mae_gain_x1000": [
+    21.8,
+    26.5
+   ]
+  },
+  "D C + starter blowout kink": {
+   "mae_gain_x1000": [
+    8.91,
+    8.31
+   ],
+   "blowout_mae_gain_x1000": [
+    24.7,
+    27.6
+   ]
+  }
+ },
+ "final": {
+  "variant": "D C + starter blowout kink",
+  "cols": [
+   "st",
+   "miss_min",
+   "back1",
+   "back2",
+   "role_up",
+   "role_down",
+   "blow_dev",
+   "st_mabs",
+   "bn_mabs",
+   "st_kink"
+  ],
+  "coef": [
+   0.717,
+   0.0424,
+   -3.252,
+   -0.9904,
+   2.346,
+   -2.826,
+   0.105,
+   -0.0319,
+   0.0809,
+   -0.0852
+  ],
+  "const": -1.1432
+ }
+}

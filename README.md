@@ -266,6 +266,25 @@ market is right is what `pickcheck.grade --scans` will show as scans accumulate;
 star as partly this offset. The NFL scan (33 lines) showed no clear lean; its biggest gaps were missing-news cases
 (a player back in a role the data hasn't seen, a receiver just off injured reserve), which is what the warnings are for.
 
+## NBA blowout risk from the book's spread (Dec 15, 2026)
+
+Found by a blind test (Wendell Carter Jr. over 7.5 rebounds, Dec 14: the model said NO at 58%, he had 7 in 26 minutes
+in a 32-point win). The minutes model's blowout term used the game model's own margin, pooled for starters and bench,
+and came out ~0 (starters lose minutes in blowouts, the bench gains, so they cancel). `research/nba_tests8_blowout.py`
+tested the book's closing spread instead, starters and bench apart, with an extra drop for starters past an 8-point
+spread. Fit on one season, scored on the other, both directions (33,500 player-games with closing spreads):
+
+| Version | Minutes MAE gain (x1000) | On games that became 20+ blowouts |
+| --- | --- | --- |
+| Model margin, starters/bench apart | +3.3 / +1.6 | +9.2 / +4.5 |
+| Book spread, starters/bench apart | +7.9 / +7.5 | +21.8 / +26.5 |
+| **Book spread + starter kink (live)** | **+8.9 / +8.3** | **+24.7 / +27.6** |
+
+Live size: a starter loses about 0.5 minutes at a 10-point spread and 1 minute at 14.5; bench players gain about as
+much. `--live` pulls the spread itself (1 more credit); `--spread "ORL -9.5"` sets it for past games or tests; without
+one the game model's margin stands in and the report says so. It shades minutes, it can't foresee a 32-point night.
+The props calibration was fit before this change; the shift is small (Carter's chance moved 59% -> 56% at -14.5).
+
 ## The app (Nov 28, 2026)
 
 `app/index.html` is a phone-first page published as a private claude.ai artifact. It has NBA, NFL and Premier League

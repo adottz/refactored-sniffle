@@ -71,6 +71,8 @@ def main(argv=None):
     ap.add_argument("--odds", help='price of the pick and of the other side, American, e.g. "-115/-105": adds the market\'s no-vig chance and a blend')
     ap.add_argument("--live", action="store_true", help="pull the live price (The Odds API: 1 credit, cached 20 min) and show the market next to the model, with a ladder")
     ap.add_argument("--exchanges", action="store_true", help="with --live: also pull exchange prices (Kalshi, Novig...): +1 credit")
+    ap.add_argument("--spread", help='the book\'s spread for an NBA prop\'s game, e.g. "ORL -9.5" (blowout risk in the minutes); '
+                                     "--live pulls it automatically")
     a = ap.parse_args(argv)
     if a.pick:
         p = parse(a.pick, a.sport)
@@ -93,7 +95,28 @@ def main(argv=None):
         OVERRIDES["qb"] = dict(x.split("=", 1) for x in a.qb.split(";") if "=" in x)
     if a.lineup:
         OVERRIDES["lineup"] = a.lineup
+    if a.spread:
+        import re as _re
+        from . import teams as _T
+        m = _re.match(r"\s*([A-Za-z .]+?)\s*([+-]?\d+(?:\.\d+)?)\s*$", a.spread)
+        ab = _T.find(p.get("sport") or "nba", m.group(1)) if m else None
+        if not ab:
+            raise SystemExit(f"couldn't read --spread '{a.spread}' (use a team and its line, e.g. \"ORL -9.5\")")
+        OVERRIDES["spread"] = {ab: float(m.group(2))}
     v = dispatch(p, a.date)
+    if a.live and not a.spread and p.get("sport") == "nba" and p.get("market") == "prop":
+        # blowout risk uses the book's spread: pull it (1 credit, cached 20 min) and re-run with it
+        try:
+            import re as _re
+            from . import odds as _O
+            gm = _re.search(r"\b([A-Z]{2,4}) @ ([A-Z]{2,4})\b", v.game or "")
+            if gm:
+                sp = _O.lookup("nba", gm.group(2), game="spread", side=gm.group(2), opp=gm.group(1), date=a.date)
+                if sp["ok"] and sp.get("common_line") is not None:
+                    OVERRIDES["spread"] = {gm.group(2): float(sp["common_line"])}
+                    v = dispatch(p, a.date)
+        except Exception:
+            pass                            # no spread: the model's own margin stands in (the report says which)
     used = bool(a.out or a.minutes is not None or a.qb or a.lineup)
     if used:
         v.sections.insert(0, ("News overrides", [("Applied", "; ".join(filter(None, [f"out: {a.out}" if a.out else "", f"minutes: {a.minutes:g}" if a.minutes is not None else "",

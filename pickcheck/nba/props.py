@@ -374,13 +374,27 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
             tm_ = E.tb[(E.tb.game_id == lg_.game_id) & (E.tb.team == team)]
             if len(tm_) and abs(float(tm_.margin.iloc[0])) >= 20:
                 blow_dev = float(lg_["min"] - P_["min"].iloc[-11:-1].mean())
+        # blowout risk (research/nba_tests8_blowout.py): the book's spread, starters and bench apart, beat the game
+        # model's margin in both directions; without a posted spread the model's own margin stands in
+        mkt = (OVERRIDES.get("spread") or {})
+        spread_src = "model margin (no market spread given)"
+        mabs = abs(exp_margin) if exp_margin is not None else 0.0
+        if team in mkt:
+            mabs, spread_src = abs(float(mkt[team])), f"market spread {team} {float(mkt[team]):+g}"
+        elif opp in mkt:
+            mabs, spread_src = abs(float(mkt[opp])), f"market spread {opp} {float(mkt[opp]):+g}"
         feats = dict(st=float(starter), absm=abs(exp_margin) if exp_margin is not None else 0.0, miss_min=miss_min, back1=back1, back2=back2,
-                     role_up=role_up, role_down=role_down, blow_dev=blow_dev)
+                     role_up=role_up, role_down=role_down, blow_dev=blow_dev,
+                     st_mabs=float(starter) * mabs, bn_mabs=(1.0 - float(starter)) * mabs,
+                     st_kink=float(starter) * max(mabs - 8.0, 0.0))
         pred = xm["const"] + sum(c * feats[k] for k, c in zip(xm["cols"], xm["coef"]))
         min_adj = pred - E.K["min_bias"]
         mflags = feats
         parts = []
-        if exp_margin is not None:
+        if "st_mabs" in xm["cols"]:
+            bl = sum(xm["coef"][xm["cols"].index(k)] * feats[k] for k in ("st_mabs", "bn_mabs", "st_kink"))
+            parts.append(f"blowout risk from {spread_src} -> {bl:+.1f}")
+        elif exp_margin is not None:
             parts.append(f"expected margin {exp_margin:+.1f}")
         if miss_min:
             parts.append(f"teammates out {miss_min:.0f} min/g -> {xm['coef'][xm['cols'].index('miss_min')] * miss_min:+.1f}")

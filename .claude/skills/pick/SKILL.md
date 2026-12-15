@@ -46,6 +46,10 @@ python -m pickcheck "<pick>" --live --exchanges       # + Kalshi/Novig ladder wh
   model's gap in points (10+ is flagged as a warning), the 0.25 blend, a model-vs-market **ladder** at the posted lines
   (this replaces running nearby lines by hand) and where each side puts the "even" line. It also logs the pick for
   line-movement tracking. Add `--sport` when the team name is ambiguous, `--date YYYY-MM-DD` for a later game.
+- NBA props: `--live` also pulls the game's spread for blowout risk in the minutes (+1 credit). For a past game or a
+  blind test, pass it yourself: `--spread "ORL -9.5"` (without one, the model's own margin stands in).
+- Blind tests of past games (owner's rule): run with `--date`, never look at the result before the verdict, keep
+  news to pre-game reports, log the pick as a TEST (kept apart from the record).
 - No `--live` for soccer player props (not mapped): the scout finds those prices.
 - If the owner's line isn't posted, quote the market between the posted lines (shown) and the most-posted line.
 - If a run fails, report exactly what failed (player not found, no game, a source down). Don't guess numbers.
