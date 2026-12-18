@@ -1,0 +1,357 @@
+{
+ "results": {
+  "D baseline": {
+   "gain_x1000_fit25_to_26": 0.0,
+   "gain_x1000_fit26_to_25": 0.0,
+   "gain20_x1000": [
+    0.0,
+    0.0
+   ],
+   "passes": false,
+   "coefs": {
+    "fit2025": {
+     "st": 0.6147,
+     "miss_min": 0.0453,
+     "back1": -2.7943,
+     "back2": -1.0637,
+     "role_up": 2.1364,
+     "role_down": -2.7356,
+     "blow_dev": 0.1119,
+     "st_mabs": -0.0451,
+     "bn_mabs": 0.0655,
+     "st_kink": -0.0469,
+     "const": -1.0739
+    },
+    "fit2026": {
+     "st": 0.4276,
+     "miss_min": 0.0343,
+     "back1": -3.8571,
+     "back2": -1.2979,
+     "role_up": 1.9458,
+     "role_down": -2.399,
+     "blow_dev": 0.0978,
+     "st_mabs": -0.015,
+     "bn_mabs": 0.0466,
+     "st_kink": -0.1057,
+     "const": -0.7517
+    }
+   }
+  },
+  "M1 same/other position": {
+   "gain_x1000_fit25_to_26": 0.06,
+   "gain_x1000_fit26_to_25": 1.46,
+   "gain20_x1000": [
+    -1.19,
+    3.01
+   ],
+   "passes": true,
+   "coefs": {
+    "fit2025": {
+     "st": 0.6289,
+     "miss_same": 0.0554,
+     "miss_other": 0.0395,
+     "back1": -2.8016,
+     "back2": -1.0732,
+     "role_up": 2.1183,
+     "role_down": -2.7423,
+     "blow_dev": 0.1119,
+     "st_mabs": -0.0443,
+     "bn_mabs": 0.0663,
+     "st_kink": -0.0476,
+     "const": -1.0887
+    },
+    "fit2026": {
+     "st": 0.4244,
+     "miss_same": 0.0387,
+     "miss_other": 0.0318,
+     "back1": -3.8579,
+     "back2": -1.3009,
+     "role_up": 1.9465,
+     "role_down": -2.4021,
+     "blow_dev": 0.0974,
+     "st_mabs": -0.015,
+     "bn_mabs": 0.046,
+     "st_kink": -0.1055,
+     "const": -0.7483
+    }
+   }
+  },
+  "M2 missing starters/bench": {
+   "gain_x1000_fit25_to_26": 4.42,
+   "gain_x1000_fit26_to_25": 6.25,
+   "gain20_x1000": [
+    14.68,
+    18.56
+   ],
+   "passes": true,
+   "coefs": {
+    "fit2025": {
+     "st": 0.6475,
+     "miss_st": 0.0597,
+     "miss_bn": 0.028,
+     "back1": -2.8163,
+     "back2": -1.0752,
+     "role_up": 2.0684,
+     "role_down": -2.6753,
+     "blow_dev": 0.1078,
+     "st_mabs": -0.0521,
+     "bn_mabs": 0.0559,
+     "st_kink": -0.0507,
+     "const": -0.9302
+    },
+    "fit2026": {
+     "st": 0.4382,
+     "miss_st": 0.0523,
+     "miss_bn": 0.0253,
+     "back1": -3.8676,
+     "back2": -1.2947,
+     "role_up": 1.918,
+     "role_down": -2.3869,
+     "blow_dev": 0.0978,
+     "st_mabs": -0.0155,
+     "bn_mabs": 0.045,
+     "st_kink": -0.1073,
+     "const": -0.7022
+    }
+   }
+  },
+  "M3 same-pos x own starter status": {
+   "gain_x1000_fit25_to_26": -0.81,
+   "gain_x1000_fit26_to_25": 0.56,
+   "gain20_x1000": [
+    -5.5,
+    2.15
+   ],
+   "passes": false,
+   "coefs": {
+    "fit2025": {
+     "st": 0.7635,
+     "st_same": 0.0467,
+     "bn_same": 0.0637,
+     "miss_other": 0.0394,
+     "back1": -2.8024,
+     "back2": -1.0735,
+     "role_up": 2.1392,
+     "role_down": -2.7467,
+     "blow_dev": 0.1122,
+     "st_mabs": -0.0445,
+     "bn_mabs": 0.0669,
+     "st_kink": -0.048,
+     "const": -1.1593
+    },
+    "fit2026": {
+     "st": 0.3318,
+     "st_same": 0.0464,
+     "bn_same": 0.0305,
+     "miss_other": 0.0319,
+     "back1": -3.8528,
+     "back2": -1.3004,
+     "role_up": 1.9493,
+     "role_down": -2.4014,
+     "blow_dev": 0.0976,
+     "st_mabs": -0.0139,
+     "bn_mabs": 0.0463,
+     "st_kink": -0.1064,
+     "const": -0.7058
+    }
+   }
+  },
+  "M4 same/other x missing starter/bench (M1+M2)": {
+   "gain_x1000_fit25_to_26": 5.53,
+   "gain_x1000_fit26_to_25": 8.85,
+   "gain20_x1000": [
+    16.47,
+    24.18
+   ],
+   "passes": true,
+   "coefs": {
+    "fit2025": {
+     "st": 0.6599,
+     "same_st": 0.0768,
+     "same_bn": 0.0317,
+     "oth_st": 0.0498,
+     "oth_bn": 0.0258,
+     "back1": -2.8265,
+     "back2": -1.0822,
+     "role_up": 2.0322,
+     "role_down": -2.6922,
+     "blow_dev": 0.1077,
+     "st_mabs": -0.0509,
+     "bn_mabs": 0.0563,
+     "st_kink": -0.0519,
+     "const": -0.9393
+    },
+    "fit2026": {
+     "st": 0.4336,
+     "same_st": 0.0714,
+     "same_bn": 0.0257,
+     "oth_st": 0.0431,
+     "oth_bn": 0.025,
+     "back1": -3.8664,
+     "back2": -1.2999,
+     "role_up": 1.9241,
+     "role_down": -2.3917,
+     "blow_dev": 0.097,
+     "st_mabs": -0.0158,
+     "bn_mabs": 0.0444,
+     "st_kink": -0.1064,
+     "const": -0.6973
+    }
+   }
+  },
+  "M1+M2 additive (same,other,st)": {
+   "gain_x1000_fit25_to_26": 4.67,
+   "gain_x1000_fit26_to_25": 8.41,
+   "gain20_x1000": [
+    14.15,
+    23.16
+   ],
+   "passes": true,
+   "coefs": {
+    "fit2025": {
+     "st": 0.6629,
+     "miss_same": 0.0384,
+     "miss_other": 0.0216,
+     "miss_st": 0.0321,
+     "back1": -2.8243,
+     "back2": -1.0853,
+     "role_up": 2.0484,
+     "role_down": -2.6817,
+     "blow_dev": 0.1078,
+     "st_mabs": -0.0514,
+     "bn_mabs": 0.0566,
+     "st_kink": -0.0515,
+     "const": -0.9441
+    },
+    "fit2026": {
+     "st": 0.4343,
+     "miss_same": 0.0307,
+     "miss_other": 0.0218,
+     "miss_st": 0.0276,
+     "back1": -3.8688,
+     "back2": -1.2985,
+     "role_up": 1.9183,
+     "role_down": -2.3908,
+     "blow_dev": 0.0973,
+     "st_mabs": -0.0156,
+     "bn_mabs": 0.0443,
+     "st_kink": -0.1071,
+     "const": -0.6969
+    }
+   }
+  },
+  "M2+M1 additive (st,bn,same)": {
+   "gain_x1000_fit25_to_26": 4.67,
+   "gain_x1000_fit26_to_25": 8.41,
+   "gain20_x1000": [
+    14.15,
+    23.16
+   ],
+   "passes": true,
+   "coefs": {
+    "fit2025": {
+     "st": 0.6629,
+     "miss_st": 0.0537,
+     "miss_bn": 0.0216,
+     "miss_same": 0.0168,
+     "back1": -2.8243,
+     "back2": -1.0853,
+     "role_up": 2.0484,
+     "role_down": -2.6817,
+     "blow_dev": 0.1078,
+     "st_mabs": -0.0514,
+     "bn_mabs": 0.0566,
+     "st_kink": -0.0515,
+     "const": -0.9441
+    },
+    "fit2026": {
+     "st": 0.4343,
+     "miss_st": 0.0495,
+     "miss_bn": 0.0218,
+     "miss_same": 0.0088,
+     "back1": -3.8688,
+     "back2": -1.2985,
+     "role_up": 1.9183,
+     "role_down": -2.3908,
+     "blow_dev": 0.0973,
+     "st_mabs": -0.0156,
+     "bn_mabs": 0.0443,
+     "st_kink": -0.1071,
+     "const": -0.6969
+    }
+   }
+  },
+  "M2 on top of M1": [
+   4.61,
+   6.95
+  ],
+  "M1 on top of M2": [
+   0.25,
+   2.16
+  ]
+ },
+ "final": {
+  "variant": "M4 same/other x missing starter/bench (M1+M2)",
+  "cols": [
+   "st",
+   "same_st",
+   "same_bn",
+   "oth_st",
+   "oth_bn",
+   "back1",
+   "back2",
+   "role_up",
+   "role_down",
+   "blow_dev",
+   "st_mabs",
+   "bn_mabs",
+   "st_kink"
+  ],
+  "coef": [
+   0.7366,
+   0.0855,
+   0.031,
+   0.0561,
+   0.0217,
+   -3.2943,
+   -1.0149,
+   2.2274,
+   -2.7929,
+   0.1002,
+   -0.0373,
+   0.0683,
+   -0.0979
+  ],
+  "const": -0.9801
+ },
+ "final_m2": {
+  "variant": "M2",
+  "cols": [
+   "st",
+   "miss_st",
+   "miss_bn",
+   "back1",
+   "back2",
+   "role_up",
+   "role_down",
+   "blow_dev",
+   "st_mabs",
+   "bn_mabs",
+   "st_kink"
+  ],
+  "coef": [
+   0.7309,
+   0.0668,
+   0.0252,
+   -3.2933,
+   -1.0132,
+   2.2449,
+   -2.7866,
+   0.1006,
+   -0.0379,
+   0.0686,
+   -0.0972
+  ],
+  "const": -0.9783
+ }
+}

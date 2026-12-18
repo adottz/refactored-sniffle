@@ -340,7 +340,7 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     # teammates out and blowout risk (only applied if validation showed they help; see calibration/nba_props.json)
     from . import game as G
     pw, pst = _memo(("pwalk", str(E.date.date())), lambda: G.player_walk(E.d))
-    miss = []
+    miss, miss_split = [], dict(same_st=0.0, same_bn=0.0, oth_st=0.0, oth_bn=0.0)
     for q, s in pst.items():
         if pd.isna(q) or q == pid or s.get("team") != team or s["md"] <= 0 or s["date"] is None:
             continue
@@ -348,7 +348,13 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
             continue
         nm = E.last.loc[q].athlete_display_name if q in E.last.index else None
         if nm and (inj.get((team, D.norm(nm)), (None,))[0] in ("Out", "Doubtful") or is_out(nm)):
-            miss.append((nm, s["mn"] / s["md"]))
+            m_ = s["mn"] / s["md"]
+            miss.append((nm, m_))
+            # who is missing (research/nba_tests12_posmin.py): his last played game's starter flag, and whether he
+            # plays this player's position group (G/F/C)
+            q_pos = E.last.loc[q].pos if q in E.last.index else None
+            q_st = float((E.pst.get(q) or {}).get("ls", 0.0) or 0.0) >= 0.5
+            miss_split[("same" if q_pos == pr.pos else "oth") + ("_st" if q_st else "_bn")] += m_
     miss_min = sum(m for _, m in miss)
     exp_margin = None
     Cx = None
@@ -386,7 +392,7 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
         feats = dict(st=float(starter), absm=abs(exp_margin) if exp_margin is not None else 0.0, miss_min=miss_min, back1=back1, back2=back2,
                      role_up=role_up, role_down=role_down, blow_dev=blow_dev,
                      st_mabs=float(starter) * mabs, bn_mabs=(1.0 - float(starter)) * mabs,
-                     st_kink=float(starter) * max(mabs - 8.0, 0.0))
+                     st_kink=float(starter) * max(mabs - 8.0, 0.0), **miss_split)
         pred = xm["const"] + sum(c * feats[k] for k, c in zip(xm["cols"], xm["coef"]))
         min_adj = pred - E.K["min_bias"]
         mflags = feats
@@ -396,8 +402,14 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
             parts.append(f"blowout risk from {spread_src} -> {bl:+.1f}")
         elif exp_margin is not None:
             parts.append(f"expected margin {exp_margin:+.1f}")
-        if miss_min:
-            parts.append(f"teammates out {miss_min:.0f} min/g -> {xm['coef'][xm['cols'].index('miss_min')] * miss_min:+.1f}")
+        mkeys = [k for k in ("miss_min", "same_st", "same_bn", "oth_st", "oth_bn") if k in xm["cols"]]
+        if miss_min and mkeys:
+            eff = sum(xm["coef"][xm["cols"].index(k)] * feats[k] for k in mkeys)
+            if "same_st" in mkeys:
+                st_m = miss_split["same_st"] + miss_split["oth_st"]; same_m = miss_split["same_st"] + miss_split["same_bn"]
+                parts.append(f"teammates out {miss_min:.0f} min/g ({st_m:.0f} of it starters', {same_m:.0f} at his position) -> {eff:+.1f}")
+            else:
+                parts.append(f"teammates out {miss_min:.0f} min/g -> {eff:+.1f}")
         for k, lab in (("back1", "first game back after 3+ missed games"), ("back2", "second game back"), ("role_up", "moved into the starting lineup"),
                        ("role_down", "moved to the bench")):
             if feats[k]:
@@ -489,7 +501,7 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     rk = sorted(allow, key=lambda t: -allow[t]).index(opp) + 1 if opp in allow else None
     proj = [
         ("Projected minutes", f"{rec['min_proj'] + E.K['min_bias'] + min_adj:.1f} (recent-weighted {rec['min_proj']:.1f}" + (", " + "; ".join(notes) if notes else "") + f"; his typical miss ±{K2['min_sd']:.1f})"),
-        (f"Rate per 36 min", f"{rate36:.1f} {LABEL[stat]} (shrunk toward the {rec['pos']} average)"),
+        ("Rate per 36 min", f"{rate36:.1f} {LABEL[stat]} (shrunk toward the {rec['pos']} average)"),
         (f"Opponent factor, all positions ({opp})", f"x{fac:.2f}: {opp} allows {abs(fac - 1):.0%} {'more' if fac >= 1 else 'less'} than average" + (f" (rank {rk} of 30 most allowed)" if rk else "")),
         ("Projection", f"mean {sm.mean():.1f}, median {np.median(sm):g}; 10th-90th percentile {np.percentile(sm, 10):g}-{np.percentile(sm, 90):g}"),
         (f"Chance {side} {line:g}", f"{w:.1%}" + (" (after calibration)" if ab else "")),

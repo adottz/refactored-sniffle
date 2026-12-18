@@ -1038,7 +1038,10 @@
   "minutes": {
    "cols": [
     "st",
-    "miss_min",
+    "same_st",
+    "same_bn",
+    "oth_st",
+    "oth_bn",
     "back1",
     "back2",
     "role_up",
@@ -1049,19 +1052,22 @@
     "st_kink"
    ],
    "coef": [
-    0.717,
-    0.0424,
-    -3.252,
-    -0.9904,
-    2.346,
-    -2.826,
-    0.105,
-    -0.0319,
-    0.0809,
-    -0.0852
+    0.7366,
+    0.0855,
+    0.031,
+    0.0561,
+    0.0217,
+    -3.2943,
+    -1.0149,
+    2.2274,
+    -2.7929,
+    0.1002,
+    -0.0373,
+    0.0683,
+    -0.0979
    ],
-   "const": -1.1432,
-   "note": "minutes residual regression, batch 7 + blowout risk from the market spread (starters and bench apart, starter kink past 8): beat the model-margin version in both directions (MAE x1000 +8.9 / +8.3; on 20+ blowouts +24.7 / +27.6); research/nba_tests8_blowout.py, Dec 15 2026. Without a posted spread the game model's |margin| stands in."
+   "const": -0.9801,
+   "note": "variant D + who is missing (research/nba_tests12_posmin.py, Dec 18 2026): missing teammates' minutes split by their last game's starter flag and whether they play this player's position group. Out of sample vs D, minutes MAE x1000: +5.5 / +8.9 overall, +16.5 / +24.2 when 20+ teammate minutes are missing; starter-vs-bench alone (M2) +4.4 / +6.3 and the position split adds +1.1 / +2.6 on top of it in both directions."
   },
   "minutes_v1": {
    "cols": [
@@ -1141,6 +1147,34 @@
      ]
     }
    }
+  },
+  "minutes_v2": {
+   "cols": [
+    "st",
+    "miss_min",
+    "back1",
+    "back2",
+    "role_up",
+    "role_down",
+    "blow_dev",
+    "st_mabs",
+    "bn_mabs",
+    "st_kink"
+   ],
+   "coef": [
+    0.717,
+    0.0424,
+    -3.252,
+    -0.9904,
+    2.346,
+    -2.826,
+    0.105,
+    -0.0319,
+    0.0809,
+    -0.0852
+   ],
+   "const": -1.1432,
+   "note": "minutes residual regression, batch 7 + blowout risk from the market spread (starters and bench apart, starter kink past 8): beat the model-margin version in both directions (MAE x1000 +8.9 / +8.3; on 20+ blowouts +24.7 / +27.6); research/nba_tests8_blowout.py, Dec 15 2026. Without a posted spread the game model's |margin| stands in."
   }
  }
 }

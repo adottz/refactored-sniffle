@@ -1,0 +1,11 @@
+[
+ {"sport": "nfl", "game": "ATL @ WAS", "team": "ATL", "text": "Falcons placed QB Michael Penix Jr. on injured reserve; Andy Dalton is expected to start.", "source": "Atlanta Journal-Constitution", "date": "2026-12-09", "kind": "report"},
+ {"sport": "nfl", "game": "ATL @ WAS", "team": "WAS", "text": "WR Dyami Brown (knee) did not practice on the Commanders' Week 15 report.", "source": "commanders.com injury report", "date": "2026-12-16", "kind": "official"},
+ {"sport": "nfl", "game": "NE @ KC", "team": "NE", "text": "Drake Maye (fractured right fibula) is ruled out for Monday; he travels with the team. Tommy DeVito makes his fourth straight start.", "source": "TSN / Canadian Press; Boston Globe", "date": "2026-12-16", "kind": "report"},
+ {"sport": "nfl", "game": "NE @ KC", "team": "KC", "text": "Patrick Mahomes pulled a hamstring late in the 30-20 loss to Cincinnati, stayed in, and is reported as expected to play. No official designation yet (Monday game).", "source": "News Tribune NFL injury roundup", "date": "2026-12-14", "kind": "report"},
+ {"sport": "nfl", "game": "NYJ @ ARI", "team": "ARI", "text": "Coach Mike LaFleur: Kedon Slovis starts Sunday; Carson Beck (back spasms) is the backup.", "source": "Arizona Sports", "date": "2026-12-16", "kind": "report"},
+ {"sport": "nfl", "game": "NYJ @ ARI", "team": "ARI", "text": "RB Jeremiyah Love is on injured reserve (ankle).", "source": "Arizona Sports", "date": "2026-12-16", "kind": "report"},
+ {"sport": "nfl", "game": "NYJ @ ARI", "team": "NYJ", "text": "WR Adonai Mitchell (hip) was limited in Wednesday's practice.", "source": "newyorkjets.com injury report", "date": "2026-12-16", "kind": "official"},
+ {"sport": "nfl", "game": "MIA @ GB", "team": "GB", "text": "G Aaron Banks (elbow/shoulder) and DT Warren Brinson (groin) were limited Wednesday.", "source": "packers.com injury report", "date": "2026-12-16", "kind": "official"},
+ {"sport": "nfl", "game": "SEA @ PHI", "team": "PHI", "text": "Tuesday's estimated report: C Drew Kendall (knee/heel), WR Darius Cooper (knee), CB Riq Woolen (quad) and CB Kelee Ringo (hamstring) did not practice; LB Jeremiah Trotter Jr. is in the concussion protocol.", "source": "PhillyVoice; philadelphiaeagles.com", "date": "2026-12-15", "kind": "report"}
+]

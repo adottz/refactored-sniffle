@@ -1,0 +1,516 @@
+"""Pickcheck Pro: the one JSON behind the Pro app (app/pro/data.json) - tonight's NBA slate and the NFL weekend.
+
+    python -m pickcheck.pro                  # NBA: spreads/totals for every game (2 credits) + points, rebounds and assists
+                                             #      lines (1 credit per stat per game), the model at every line, write-up
+                                             #      cards, who gains from tonight's injuries, the defense board;
+                                             # NFL: this week's games, implied totals, weather, starters, injuries (free);
+                                             # the real-line record, Claude's record and the research lab
+    python -m pickcheck.pro --stats pts      # fewer credits
+    python -m pickcheck.pro --cards 0        # no write-up cards (fast); --cards 30 builds them for the first 30 lines
+    python -m pickcheck.pro --max-credits 0  # no new pulls: only what is cached (lines are cached 20 minutes)
+
+Chances and counts only (owner's rule: no EV, no value or price talk). Every number carries its sample.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import statistics
+import sys
+import time
+import datetime as dt
+from zoneinfo import ZoneInfo
+
+import numpy as np
+import pandas as pd
+
+from . import odds as O
+from . import teams as T
+from .common import OVERRIDES, ROOT, today_et
+
+ET = ZoneInfo("America/New_York")
+OUT = ROOT / "app" / "pro" / "data.json"
+NBA_STATS = ["pts", "reb", "ast"]
+COMBO = {"pra": ["pts", "reb", "ast"], "pr": ["pts", "reb"], "pa": ["pts", "ast"], "ra": ["reb", "ast"]}
+
+
+def _r(x, n=1):
+    try:
+        x = float(x)
+    except (TypeError, ValueError):
+        return None
+    return round(x, n) if np.isfinite(x) else None
+
+
+def _et(iso):
+    return pd.Timestamp(iso).tz_convert(ET)
+
+
+def _first_last(n):
+    if n and "," in n:
+        last, first = n.split(",", 1)
+        return f"{first.strip()} {last.strip()}"
+    return n
+
+
+# ================================================================ NBA
+def nba_game_lines(pull=True):
+    """{event id: dict(home, away, spread_home, total, books)}: one featured-markets call for every game (2 credits, cached)."""
+    url = f"{O.API}/sports/{O.SPORT['nba']}/odds"
+    params = {"regions": "us", "markets": "spreads,totals", "oddsFormat": "american"}
+    if not pull and not O.is_cached(url, params):
+        return {}, None
+    d, left, _ = O._get(url, params)
+    out = {}
+    for ev in d or []:
+        sp, tot = [], []
+        for b in ev.get("bookmakers", []):
+            if b.get("title") in O.EXCHANGES:
+                continue
+            for m in b.get("markets", []):
+                for o in m.get("outcomes", []):
+                    if o.get("point") is None:
+                        continue
+                    if m["key"] == "spreads" and o["name"] == ev["home_team"]:
+                        sp.append(float(o["point"]))
+                    elif m["key"] == "totals" and o["name"].lower() == "over":
+                        tot.append(float(o["point"]))
+        out[ev["id"]] = dict(home=ev["home_team"], away=ev["away_team"], start=ev["commence_time"],
+                             spread_home=statistics.median(sp) if sp else None, total=statistics.median(tot) if tot else None,
+                             books=max(len(sp), len(tot)))
+    return out, left
+
+
+def nba_injuries(date):
+    """Official report rows for one date by team abbreviation, and the report's name (e.g. Injury-Report_2026-12-18_03_30AM)."""
+    from .nba import data as D
+    from .nba.check import _full_names
+    url, rows = D.latest_injury_report()
+    names = {D.norm(full): ab for ab, full in _full_names().items()}
+    mdY = date.strftime("%m/%d/%Y")
+    out = {}
+    for r in rows:
+        if r.get("game_date") != mdY:
+            continue
+        ab = names.get(D.norm(r.get("team")), r.get("team"))
+        if r.get("status") == "NOT YET SUBMITTED":
+            out.setdefault(ab, []).append(dict(player=None, status="NOT YET SUBMITTED", reason="", gl=False))
+            continue
+        rs = r.get("reason") or ""
+        out.setdefault(ab, []).append(dict(player=_first_last(r["player"]), status=r["status"],
+                                           reason=rs.replace("Injury/Illness - ", ""), gl=rs.startswith("G League")))
+    return out, (url.rsplit("/", 1)[-1].replace(".pdf", "") if url else None)
+
+
+def _report_time(src):
+    """'Injury-Report_2026-12-18_03_30AM' -> 'Dec 18, 3:30 AM ET'."""
+    try:
+        _, d, t = src.split("_", 2)
+        x = dt.datetime.strptime(f"{d} {t}", "%Y-%m-%d %I_%M%p")
+        return x.strftime("%b %-d, %-I:%M %p ET")
+    except Exception:
+        return src
+
+
+NBA_DEF = [("points allowed per game", "Points allowed", "pts"), ("defensive rating (points allowed per 100 possessions)", "Def rating", "pts"),
+           ("pace (possessions per game)", "Pace", "all"), ("FG% allowed", "FG% allowed", "pts"), ("3P% allowed", "3P% allowed", "fg3"),
+           ("threes attempted against per game", "3PA against", "fg3"), ("paint points allowed per game", "Paint points allowed", "pts"),
+           ("transition points allowed per game (play-by-play)", "Transition points allowed", "pts"),
+           ("assists allowed per game", "Assists allowed", "ast"), ("offensive rebounds allowed per game", "Off. rebounds allowed", "reb"),
+           ("missed shots per game (rebound chances)", "Their own missed shots", "reb"), ("turnovers forced per game", "Turnovers forced", "all")]
+
+
+def nba_defense(date, season):
+    """{team: {label: dict(v, r, v10, r10)}}: season and last-10 values with ranks (1 = allows the most / highest)."""
+    from .nba import insights as IN
+    g = IN.team_games(season)
+    g = g[g.date < pd.Timestamp(date)]
+    S, L = {}, {}
+    for t, x in g.groupby("team"):
+        m = IN._team_metrics(x); m.update(IN._opp_own(x)); S[t] = m
+        y = x.sort_values("date").tail(10)
+        m2 = IN._team_metrics(y); m2.update(IN._opp_own(y)); L[t] = m2
+
+    def ranks(src, key):
+        vals = {t: v.get(key) for t, v in src.items() if v.get(key) is not None and np.isfinite(v.get(key))}
+        order = sorted(vals, key=lambda t: -vals[t])
+        return {t: i + 1 for i, t in enumerate(order)}, (float(np.mean(list(vals.values()))) if vals else None)
+    out, league = {}, {}
+    for key, lab, _ in NBA_DEF:
+        rs, lg = ranks(S, key); r10, lg10 = ranks(L, key)
+        league[lab] = dict(v=_r(lg, 3), v10=_r(lg10, 3))
+        for t in S:
+            out.setdefault(t, {})[lab] = dict(v=_r(S[t].get(key), 3), r=rs.get(t), v10=_r(L[t].get(key), 3), r10=r10.get(t))
+    games = {t: int(len(x)) for t, x in g.groupby("team")}
+    return out, league, games
+
+
+def nba_impact(box, season, team, outs):
+    """For each Out/Doubtful player who is a regular (18+ min, 3+ games): his teammates this season with him vs without him."""
+    from .nba import data as D
+    d = box[(box.season == season) & (box.team == team)]
+    res = []
+    for nm in outs:
+        cand = d[d.athlete_display_name.map(D.norm) == D.norm(nm)]
+        if cand.empty:
+            continue
+        pid = cand.pid.iloc[0]
+        mine = d[(d.pid == pid) & d.played]
+        if len(mine) < 3 or mine["min"].mean() < 18:
+            continue
+        played = set(mine.game_id)
+        first = mine.date.min()
+        team_games = set(d[d.date >= first].game_id)
+        without = team_games - played
+        item = dict(out=nm, min=_r(mine["min"].mean()), pts=_r(mine.pts.mean()), reb=_r(mine.reb.mean()), ast=_r(mine.ast.mean()),
+                    n_with=len(played), n_without=len(without), gainers=[])
+        if len(without) < 2:
+            item["note"] = f"he has missed only {len(without)} of the team's games since his first one this season: no sample"
+            res.append(item)
+            continue
+        rows = []
+        for q, x in d[(d.date >= first) & d.played].groupby("pid"):
+            if q == pid:
+                continue
+            w, wo = x[x.game_id.isin(played)], x[x.game_id.isin(without)]
+            if len(w) < 3 or len(wo) < 2 or x["min"].mean() < 10:
+                continue
+            f = lambda z, c: _r(z[c].mean())
+            rows.append(dict(player=x.athlete_display_name.iloc[-1], n_with=len(w), n_without=len(wo),
+                             **{k: [f(w, k), f(wo, k)] for k in ("min", "pts", "reb", "ast", "fg3")}))
+        rows.sort(key=lambda r: -((r["min"][1] - r["min"][0]) + (r["pts"][1] - r["pts"][0])))
+        item["gainers"] = rows[:6]
+        res.append(item)
+    return res
+
+
+def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None):
+    from .nba import data as D
+    from .nba import props as PR
+    from .nba import insights as INS
+    from .scan import scan
+    date = today_et()
+    season = D.season_label(date)
+    if reuse:                       # lines from the last build (no credits): games keep their spreads/totals
+        lines = {g["id"]: dict(home=g["home_name"], away=g["away_name"], start=g["start"], spread_home=g["spread_home"],
+                               total=g["total"], books=g.get("books")) for g in reuse["games"]}
+        left = reuse.get("credits_left")
+    else:
+        lines, left = nba_game_lines(pull and max_credits >= 2)
+    log(f"NBA: {len(lines)} games with spreads/totals")
+    inj, src = nba_injuries(date)
+    spreads = {}
+    for eid, gl in lines.items():
+        h, a = T.find("nba", gl["home"]), T.find("nba", gl["away"])
+        if gl.get("spread_home") is not None and h and a:
+            spreads[eid] = {h: gl["spread_home"], a: -gl["spread_home"]}
+    props, E_ref = [], {}
+
+    def on_row(row, v, cap):
+        r = dict(row, verdict=v.verdict, chance=_r(v.p_decided, 4))
+        if cap:
+            stat = row["stat"]
+            sm = cap["sims"][stat]
+            E = cap["E"]; E_ref["E"] = E
+            pid = cap["pid"]
+            P = E.d[(E.d.pid == pid) & E.d.played].sort_values("date")
+            val = (P[stat] if stat in P else sum(P[c] for c in COMBO[stat])).astype(float)
+            cur = val[P.season == season]
+            st = cap.get("status") or (None, "")
+            r.update(name=cap["name"], pid=int(pid), team=cap["team"], opp=cap["opp"], pos=cap["pos"], home=bool(cap.get("home")),
+                     starter=bool(cap.get("starter")), status=st[0], status_reason=st[1] if len(st) > 1 else "",
+                     mean=_r(np.mean(sm)), median=_r(np.median(sm)), p10=_r(np.percentile(sm, 10)), p90=_r(np.percentile(sm, 90)),
+                     min_proj=_r(np.mean(cap["mins"])), notes=list(cap.get("notes") or []),
+                     last10=[_r(x, 0) for x in val.tail(10).tolist()], last10_opp=P.opp.tail(10).tolist(),
+                     season_n=int(len(cur)), season_hits=int((cur > row["line"]).sum()), season_avg=_r(cur.mean()) if len(cur) else None,
+                     env=[k for k in (cap.get("env") or {})])
+        props.append(r)
+    if reuse:
+        props = [dict(r) for r in reuse["props"]]
+        res = dict(skipped=reuse.get("skipped", []), credits_left=left, file=reuse.get("scan_file"))
+        log(f"NBA: reusing {len(props)} lines from the last build ({reuse.get('scan_file')})")
+    else:
+        res = scan("nba", stats, hours=_hours_left_today(), max_credits=(max_credits - 2 if pull else 0), spreads=spreads, on_row=on_row)
+        log(f"NBA: {len(props)} lines checked, {len(res['skipped'])} skipped, {res['credits_spent']} credits; saved {res['file']}")
+    # games
+    games = {}
+    for eid, gl in sorted(lines.items(), key=lambda kv: kv[1]["start"]):
+        h, a = T.find("nba", gl["home"]), T.find("nba", gl["away"])
+        if _et(gl["start"]).date() != date:
+            continue
+        sh, tot = gl.get("spread_home"), gl.get("total")
+        games[eid] = dict(id=eid, home=h, away=a, home_name=gl["home"], away_name=gl["away"], start=gl["start"],
+                          tip=_et(gl["start"]).strftime("%-I:%M %p"), spread_home=sh, total=tot, books=gl.get("books"),
+                          implied={h: _r(tot / 2 - sh / 2), a: _r(tot / 2 + sh / 2)} if (sh is not None and tot is not None) else None,
+                          injuries={h: inj.get(h, []), a: inj.get(a, [])})
+    # defense board and pace
+    dfn, league, gp = nba_defense(date, season)
+    for gm in games.values():
+        gm["defense"] = {t: dfn.get(t, {}) for t in (gm["home"], gm["away"])}
+        pc = {t: (dfn.get(t, {}).get("Pace") or {}).get("v") for t in (gm["home"], gm["away"])}
+        lgp = (league.get("Pace") or {}).get("v")
+        if None not in pc.values() and lgp:
+            gm["pace"] = dict(pc, expected=_r(sum(pc.values()) - lgp), league=_r(lgp))
+    # injury impact (needs the engine's box; reuse the scan's)
+    E = E_ref.get("E") or PR.Engine()
+    for gm in games.values():
+        gm["impact"] = []
+        for t in (gm["away"], gm["home"]):
+            outs = [x["player"] for x in gm["injuries"].get(t, []) if x["player"] and not x["gl"] and x["status"] in ("Out", "Doubtful")]
+            for it in nba_impact(E.d, season, t, outs):
+                it["team"] = t
+                gm["impact"].append(it)
+    # link props to games
+    by_teams = {frozenset((g["home"], g["away"])): eid for eid, g in games.items()}
+    for r in props:
+        r["game_id"] = by_teams.get(frozenset((r.get("team"), r.get("opp"))))
+    # write-up cards
+    cards = {}
+    order = sorted(props, key=lambda r: (-(r.get("min_proj") or 0), r["stat"]))
+    todo = order if n_cards is None else order[:n_cards]
+    t0 = time.time()
+    for i, r in enumerate(todo):
+        key = f"{r.get('name') or r['player']}|{r['stat']}"
+        if key in cards:
+            continue
+        eid = r.get("game_id")
+        had, prev = "spread" in OVERRIDES, OVERRIDES.get("spread")
+        if eid in spreads:
+            OVERRIDES["spread"] = spreads[eid]
+        try:
+            I = INS.build(r.get("name") or r["player"], r["stat"], "over", r["line"])
+            cards[key] = dict(sections=[[t, [[a, b] for a, b in rows]] for t, rows in INS.sections(I)])
+        except (Exception, SystemExit) as e:
+            cards[key] = dict(error=f"{type(e).__name__}: {str(e)[:160]}")
+        finally:
+            if had:
+                OVERRIDES["spread"] = prev
+            else:
+                OVERRIDES.pop("spread", None)
+        if (i + 1) % 20 == 0:
+            log(f"  cards {i + 1}/{len(todo)} ({time.time() - t0:.0f}s)")
+    return dict(date=str(date), season=season, injury_report=dict(file=src, time=_report_time(src) if src else None),
+                games=list(games.values()), props=props, cards=cards, defense=dict(teams=dfn, league=league, games=gp,
+                                                                                     metrics=[[lab, stat] for _, lab, stat in NBA_DEF]),
+                skipped=res["skipped"], credits_left=res.get("credits_left") or left, scan_file=res["file"])
+
+
+def _hours_left_today():
+    now = dt.datetime.now(ET)
+    end = (now + dt.timedelta(days=1)).replace(hour=6, minute=0, second=0, microsecond=0)   # late tips run past midnight ET
+    return max((end - now).total_seconds() / 3600, 0.5)
+
+
+# ================================================================ NFL
+NFL_DEF = [("points allowed per game", "Points allowed"), ("pass yards allowed per game", "Pass yards allowed"),
+           ("EPA per dropback allowed", "EPA/dropback allowed"), ("deep completion % allowed (air yards 15+)", "Deep completion % allowed"),
+           ("sack + QB-hit rate per dropback (pressure)", "Pressure rate"), ("rush yards allowed per game", "Rush yards allowed"),
+           ("yards per carry allowed", "Yards/carry allowed"), ("explosive run rate allowed (10+ yds)", "10+ yd run rate allowed")]
+
+
+def nfl_board(log=print):
+    from .nfl import insights as NI
+    from .nfl import weather as W
+    today = pd.Timestamp(today_et())
+    g = NI._games().copy()
+    g["gd"] = pd.to_datetime(g.gameday)
+    S = int(g[g.gd >= today].season.min())
+    up = g[(g.season == S) & (g.gd >= today) & (g.game_type == "REG")]
+    if up.empty:
+        return None
+    wk = int(up.week.min())
+    G = up[up.week == wk].sort_values(["gd", "gametime"])
+    pg = NI.pgames(S)
+    pg = pg[pg.date < today]
+    dg = NI.defense_games(S)
+    dg = dg[dg.date < today]
+    met, lm = {}, {}
+    for t, x in dg[dg.game_id.str.startswith(str(S))].groupby("defteam"):
+        met[t] = NI._team_metrics(x)
+        lm[t] = NI._team_metrics(x.sort_values("date").tail(4))
+    rank = {}
+    for key, lab in NFL_DEF:
+        for src, tag in ((met, "r"), (lm, "r4")):
+            vals = {t: m.get(key) for t, m in src.items() if m.get(key) is not None and np.isfinite(m.get(key))}
+            for i, t in enumerate(sorted(vals, key=lambda t: -vals[t])):
+                rank.setdefault(t, {}).setdefault(lab, {})[tag] = i + 1
+    try:
+        inj = pd.read_parquet(ROOT / "data" / "nfl" / f"injuries_{S}.parquet")
+        inj = inj[(inj.week == wk) & (inj.season_type == "REG")]
+    except Exception:
+        inj = pd.DataFrame()
+    games = []
+    for r in G.itertuples():
+        kick = pd.Timestamp(f"{r.gameday} {r.gametime}").tz_localize(ET)
+        sl, tl = (None if pd.isna(r.spread_line) else float(r.spread_line)), (None if pd.isna(r.total_line) else float(r.total_line))
+        roof = W.roof_type(r.home_team, r.roof)
+        wx = W.forecast(r.home_team, kick) if roof != "indoors" else None
+        qbs = {}
+        for t in (r.away_team, r.home_team):
+            last = pg[pg.team == t].sort_values("date")
+            if len(last):
+                lg = last[last.game_id == last.game_id.iloc[-1]]
+                q = lg[lg.position == "QB"].sort_values("attempts", ascending=False)
+                qbs[t] = q.player_display_name.iloc[0] if len(q) else None
+        injs = {}
+        for t in (r.away_team, r.home_team):
+            x = inj[inj.team == t] if len(inj) else inj
+            rows = []
+            for y in x.itertuples() if len(x) else []:
+                st = y.report_status if isinstance(y.report_status, str) else None
+                pr = y.practice_status if isinstance(y.practice_status, str) else None
+                if not st and not (pr and y.position in ("QB", "RB", "WR", "TE") and "Did Not" in pr):
+                    continue
+                rows.append(dict(player=y.full_name, pos=y.position, status=st or "", practice=pr or "",
+                                 injury=y.report_primary_injury if isinstance(y.report_primary_injury, str) else
+                                 (y.practice_primary_injury if isinstance(y.practice_primary_injury, str) else "")))
+            rows.sort(key=lambda z: ({"Out": 0, "Doubtful": 1, "Questionable": 2}.get(z["status"], 3), z["pos"] not in ("QB", "RB", "WR", "TE")))
+            injs[t] = rows
+        defense = {t: {lab: dict(v=_r(met.get(t, {}).get(key), 3), r=rank.get(t, {}).get(lab, {}).get("r"),
+                                 v4=_r(lm.get(t, {}).get(key), 3), r4=rank.get(t, {}).get(lab, {}).get("r4"))
+                       for key, lab in NFL_DEF} for t in (r.away_team, r.home_team)}
+        games.append(dict(id=r.game_id, away=r.away_team, home=r.home_team, kick=kick.isoformat(), when=kick.strftime("%a %-I:%M %p"),
+                          spread_home=sl, total=tl,
+                          implied={r.home_team: _r(tl / 2 + sl / 2), r.away_team: _r(tl / 2 - sl / 2)} if (sl is not None and tl is not None) else None,
+                          roof=roof, weather=W.describe(wx, roof) if roof != "indoors" else "indoors",
+                          wind=_r((wx or {}).get("wind")) if wx and not wx.get("error") else None, qbs=qbs, injuries=injs, defense=defense,
+                          games_played={t: int(len(dg[(dg.defteam == t) & dg.game_id.str.startswith(str(S))])) for t in (r.away_team, r.home_team)}))
+    log(f"NFL: week {wk}, {len(games)} games")
+    return dict(season=S, week=wk, games=games, metrics=[lab for _, lab in NFL_DEF])
+
+
+# ================================================================ record and lab
+def record():
+    from .grade import grade_scans, _brier
+    G = grade_scans()
+    out = dict(lines=0)
+    if not G.empty:
+        def summ(x):
+            gap = x[(x.model - x.market).abs() >= 0.10]
+            ms = np.where(gap.model > gap.market, gap.y, 1 - gap.y)
+            return dict(n=int(len(x)), overs=_r(x.y.mean(), 3), model=_r(_brier(x.model, x.y), 4), market=_r(_brier(x.market, x.y), 4),
+                        blend=_r(_brier(x.blend, x.y), 4), gap_n=int(len(gap)), gap_model_won=int(ms.sum()) if len(gap) else 0,
+                        said_model=_r(x.model.mean(), 3), said_market=_r(x.market.mean(), 3))
+        out = dict(lines=int(len(G)), first=str(G.date.min()), last=str(G.date.max()), all=summ(G),
+                   by_sport={k: summ(x) for k, x in G.groupby("sport")}, by_stat={k: summ(x) for k, x in G.groupby("stat") if len(x) >= 5},
+                   buckets=[dict(lo=lo, hi=min(hi, 1.0), n=int(len(x)), hit=_r(x.y.mean(), 3), model=_r(x.model.mean(), 3), market=_r(x.market.mean(), 3))
+                            for lo, hi in ((0, .35), (.35, .45), (.45, .55), (.55, .65), (.65, 1.01))
+                            for x in [G[(G.model >= lo) & (G.model < hi)]] if len(x)])
+    plays = []
+    p = ROOT / "logs" / "plays_snapshot.json"
+    if p.exists():
+        plays = json.loads(p.read_text())
+    graded = [x for x in plays if x.get("result") in ("won", "lost") and "TEST" not in (x.get("pick") or "")]
+    def right(x):
+        return (x["verdict"] == "YES") == (x["result"] == "won")
+    by = {}
+    for x in graded:
+        s = by.setdefault(x.get("sport", "?"), dict(right=0, wrong=0, exp=0.0, hit=0, n_chance=0))
+        s["right" if right(x) else "wrong"] += 1
+        if x.get("chance") is not None and x.get("side") in ("over", "yes"):
+            s["exp"] += x["chance"]          # the stated chance that the pick, as written, hits
+            s["hit"] += int(x["result"] == "won"); s["n_chance"] += 1
+    for s in by.values():
+        s["exp"] = _r(s["exp"], 1)
+    out["verdicts"] = by
+    out["plays"] = sorted(plays, key=lambda x: x.get("at", ""), reverse=True)
+    return out
+
+
+def lab():
+    """What was tested and what it did, newest first (from the research result files)."""
+    R = []
+    def load(f):
+        try:
+            return json.load(open(ROOT / "research" / f))
+        except Exception:
+            return None
+    x = load("nba_results_posmin.json")
+    if x:
+        verdict = {"M4": "live", "M2": "passed; M4 (adds the position split) went live", "M1": "noise-level in one direction",
+                   "M3": "failed"}
+        for name, r in (x.get("results") or {}).items():
+            if not isinstance(r, dict) or name.startswith("D ") or "additive" in name:
+                continue
+            R.append(dict(date="2026-12-18", sport="NBA", area="minutes", name=f"who is missing: {name}", unit="minutes error x1000",
+                          gains=[r.get("gain_x1000_fit25_to_26"), r.get("gain_x1000_fit26_to_25")], sub=r.get("gain20_x1000"),
+                          result=verdict.get(name.split()[0], "passed" if r.get("passes") else "failed")))
+    x = load("nba_results_onlive.json")
+    if x:
+        for t in x.get("tests", []):
+            R.append(dict(date="2026-12-18", sport="NBA", area=t["stat"], name=t["feature"], unit="log-lik x1e4 per row",
+                          gains=t["gain_live"], bare=t.get("gain_bare"),
+                          result="live" if t["passed_on_live"] and not t["feature"].startswith("diag") else "failed"))
+    x = load("nba_results_vacated.json")
+    if x:
+        lab_ = {"V1": "vacated shots", "V1s": "vacated shots, same position", "V1x": "vacated shots x his usage", "V2": "vacated assists",
+                "V2s": "vacated assists, same position", "V3": "vacated rebounds", "V3s": "vacated rebounds, same position",
+                "V4": "vacated threes", "V4s": "vacated threes, same position"}
+        for t in x.get("tests", []):
+            R.append(dict(date="2026-12-18", sport="NBA", area=t.get("stat"), name=f"teammates out: {lab_.get(t['cand'], t['cand'])}",
+                          unit="log-lik x1e4 per row", gains=t.get("gain"),
+                          result="passed, not adopted (best of 9 tries; not re-checked with the new assist feature)" if t.get("passed") else "failed"))
+    x = load("nfl_results_style.json")
+    if x:
+        for t in x.get("single", []):
+            if "primary" not in (t.get("variant") or ""):
+                continue
+            R.append(dict(date="2026-12-18", sport="NFL", area=t.get("market"), name=t.get("idea") or t.get("cand"), unit="Brier x1e4",
+                          gains=[t.get("gain_a"), t.get("gain_b")],
+                          result="failed (strength had the wrong sign; the opponent number alone explains it)" if t.get("passes") else "failed"))
+    x = load("nba_results_blowout.json")
+    if x:
+        R.append(dict(date="2026-12-15", sport="NBA", area="minutes", name="blowout risk from the book's spread (starters and bench apart)",
+                      gains=[8.9, 8.3], sub=[24.7, 27.6], result="live"))
+    return R
+
+
+def news():
+    p = ROOT / "logs" / "news"
+    out = []
+    for f in sorted(glob.glob(str(p / "*.json"))):
+        try:
+            out += json.load(open(f))
+        except Exception:
+            pass
+    return out
+
+
+# ================================================================ main
+def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False):
+    t0 = time.time()
+    data = dict(built=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                built_et=dt.datetime.now(ET).strftime("%a %b %-d, %-I:%M %p ET"))
+    prev = json.loads(OUT.read_text())["nba"] if (reuse_lines and OUT.exists()) else None
+    data["nba"] = nba_board(stats or NBA_STATS, max_credits, n_cards, pull=max_credits > 0, log=log, reuse=prev)
+    if prev:
+        data["nba"]["lines_built"] = prev.get("lines_built") or json.loads(OUT.read_text()).get("built_et")
+    try:
+        data["nfl"] = nfl_board(log=log)
+    except Exception as e:
+        data["nfl"] = dict(error=f"{type(e).__name__}: {str(e)[:200]}")
+    data["record"] = record()
+    data["lab"] = lab()
+    data["news"] = news()
+    data["credits_left"] = data["nba"].get("credits_left")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(data, separators=(",", ":"), default=str))
+    log(f"wrote {OUT} ({OUT.stat().st_size / 1024:.0f} KB) in {time.time() - t0:.0f}s")
+    return data
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--stats", default=",".join(NBA_STATS))
+    ap.add_argument("--max-credits", type=int, default=60)
+    ap.add_argument("--cards", type=int, default=None, help="write-up cards for the first N lines (by projected minutes); default all")
+    ap.add_argument("--reuse-lines", action="store_true", help="keep the lines and model chances from the last build (no credits); "
+                                                                    "rebuild games, injuries, cards, defense, NFL, record and lab")
+    a = ap.parse_args(argv)
+    build(a.stats.split(","), a.max_credits, a.cards, reuse_lines=a.reuse_lines)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -419,6 +419,8 @@ def build(player, stat, side, line, date=None):
         q = names.get(nm)
         if q:
             listed.append((q[1], st, reason))
+            if str(reason).startswith("G League"):     # two-way / assignment: listed Out every night, not an injury absence
+                continue
             recent = ub[(ub.pid == q[0]) & (ub.team == team)].tail(10)
             if st in ("Out", "Doubtful", "Questionable") and len(recent) and recent["min"].mean() >= 12:
                 mates.append((q[0], q[1]))
@@ -451,8 +453,12 @@ def sections(I):
     S = []
     side, line, stat = I["side"], I["line"], I["stat"]
     rows = []
+    gl = [nm for nm, st, reason in I["listed"] if str(reason).startswith("G League")]
     for nm, st, reason in I["listed"]:
-        rows.append((nm, f"{st}" + (f" ({reason})" if reason else "")))
+        if nm not in gl:
+            rows.append((nm, f"{st}" + (f" ({reason})" if reason else "")))
+    if gl:
+        rows.append(("G League / two-way (listed out every night)", ", ".join(gl)))
     for r in I["ww"]:
         w, wo = r["with_"], r["without"]
         miss = ("missed the last game" if r["streak"] == 1 else f"missed the last {r['streak']} games") if r["streak"] else "played the last game"

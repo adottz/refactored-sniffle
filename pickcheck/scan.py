@@ -72,9 +72,15 @@ def _lines(d, market):
     return out
 
 
-def scan(sport, stats, hours=24.0, max_credits=12, date=None):
+def scan(sport, stats, hours=24.0, max_credits=12, date=None, spreads=None, on_row=None):
+    """spreads: {event id: {team abbr: line}} - the book's spread per game, used by the NBA minutes model (blowout risk);
+    on_row(row, verdict, capture): called for every checked line; capture is the NBA model's internals (projection
+    simulations, minutes, notes) for that check, None for NFL. Both are optional (the Pro board uses them)."""
+    from .common import OVERRIDES
+    PRm = None
     if sport == "nba":
         from .nba.props import check_prop
+        from .nba import props as PRm
     elif sport == "nfl":
         from .nfl.props import check_prop
     else:
@@ -103,26 +109,44 @@ def scan(sport, stats, hours=24.0, max_credits=12, date=None):
                                         away_team=ev["away_team"]), d)
         game = f"{ev['away_team']} @ {ev['home_team']}"
         ev_teams = {T.find(sport, ev["home_team"]), T.find(sport, ev["away_team"])}
-        for stat, mk in zip(stats, markets):
-            for name, (line, p_mkt, n) in _lines(d, mk).items():
-                if stat == "atd":
-                    continue
-                try:
-                    v = check_prop(name, stat, "over", line, date=date)
-                except (Exception, SystemExit) as e:      # player not in the data, etc.
-                    skipped.append(f"{name} {stat}: {str(e)[:80]}")
-                    continue
-                gm = GAME_RE.search(v.game or "")
-                if None not in ev_teams and gm and {gm.group(1), gm.group(2)} != ev_teams:
-                    skipped.append(f"{name} {stat}: the model looked at {v.game}, not this game")
-                    continue
-                fails = [c.text for c in v.checks if c.level == "fail"]
-                if fails:
-                    skipped.append(f"{name} {stat} {line:g}: {fails[0][:90]}")
-                    continue
-                p_mod = v.p_decided
-                rows.append(dict(game=game, start=ev["commence_time"], player=name, stat=stat, line=line, books=n, market=p_mkt, model=p_mod,
-                                 blend=blend(p_mod, p_mkt), gap=p_mod - p_mkt))
+        had_spread, prev_spread = "spread" in OVERRIDES, OVERRIDES.get("spread")
+        if spreads and spreads.get(ev["id"]):
+            OVERRIDES["spread"] = spreads[ev["id"]]
+        try:
+            for stat, mk in zip(stats, markets):
+                for name, (line, p_mkt, n) in _lines(d, mk).items():
+                    if stat == "atd":
+                        continue
+                    if on_row is not None and PRm is not None:
+                        PRm.CAPTURE = {}
+                    try:
+                        v = check_prop(name, stat, "over", line, date=date)
+                        cap = dict(PRm.CAPTURE) if (on_row is not None and PRm is not None and PRm.CAPTURE) else None
+                    except (Exception, SystemExit) as e:      # player not in the data, etc.
+                        skipped.append(f"{name} {stat}: {str(e)[:80]}")
+                        continue
+                    finally:
+                        if PRm is not None:
+                            PRm.CAPTURE = None
+                    gm = GAME_RE.search(v.game or "")
+                    if None not in ev_teams and gm and {gm.group(1), gm.group(2)} != ev_teams:
+                        skipped.append(f"{name} {stat}: the model looked at {v.game}, not this game")
+                        continue
+                    fails = [c.text for c in v.checks if c.level == "fail"]
+                    if fails:
+                        skipped.append(f"{name} {stat} {line:g}: {fails[0][:90]}")
+                        continue
+                    p_mod = v.p_decided
+                    row = dict(game=game, start=ev["commence_time"], player=name, stat=stat, line=line, books=n, market=p_mkt, model=p_mod,
+                               blend=blend(p_mod, p_mkt), gap=p_mod - p_mkt)
+                    rows.append(row)
+                    if on_row is not None:
+                        on_row(row, v, cap)
+        finally:
+            if had_spread:
+                OVERRIDES["spread"] = prev_spread
+            else:
+                OVERRIDES.pop("spread", None)
     out = dict(sport=sport, at=now.isoformat(timespec="seconds"), rows=rows, skipped=skipped, notes=notes,
                credits_spent=spent, credits_left=left)
     p = ROOT / "logs" / "scans" / f"{sport}_{now:%Y%m%d_%H%M}.json"      # committed: graded later by pickcheck.grade

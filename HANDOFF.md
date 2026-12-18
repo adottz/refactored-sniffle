@@ -1,4 +1,4 @@
-# Handoff (Dec 14, 2026)
+# Handoff (Dec 18, 2026)
 
 Read this first, then CLAUDE.md. Work on branch `nfl-scout/2026-11-29` (pushed; not yet merged to main).
 
@@ -82,9 +82,36 @@ Known model blind spot (found by the Dec 14 NFL scan): two-way players listed at
 JAX, listed CB; 2+ catches in 3 of 12 games in 2026) get near-zero receiving chances (1% for over 1.5 catches vs the
 market's 58%). Don't trust the model's receiving numbers for them; say so in the write-up.
 
+## Built Dec 15, 2026
+- Blind test (Wendell Carter Jr. over 7.5 reb, Dec 14): the model said NO at 58.2% and was right. It led to the
+  blowout-risk fix: the book's spread, starters and bench apart (README).
+- `--insights`: detailed write-up data in the owner's style (`docs/writeup_style.md`).
+- DEN@POR checks: Jokic, Braun and Clingan, all NO coin flips.
+
+## Built Dec 18, 2026 (owner: "go crazy ... build a crazy app ... add like 100 agents")
+- **Agents (31 today):**
+  - 27 news scouts (12 NBA, 15 NFL). The search index had almost nothing current, and the scouts used up the session's
+    web-search budget. The official NBA injury report PDF beat them, so only 9 sourced NFL items were kept
+    (`logs/news/`).
+  - NFL write-up builder, reviewed by a code-review agent.
+  - 5 research agents: environment features; vacated usage; minutes by position; NFL style; one re-test I ran myself on
+    the live model.
+- **Real-line record:** 158 lines, and the market beat the model (README "Dec 18").
+- **Dec 15 picks graded:** Vassell W, Henderson W, Clingan W, Braun W, Jokic L. The NBA verdict record is now 8-5 (all
+  NO). The stated chances were honest: about 5.2 overs expected, 5 hit. App db and Mem0 updated.
+- **Live model changes:** minutes by who is missing (M4), A1 (assists), P1 (points). Not adopted: vacated usage, the
+  NFL style interactions.
+- **Fixes:** the injury report parser (Team column); the NFL insights leak and its QB with/without; G League players in
+  the splits.
+- **Pickcheck Pro** (`python -m pickcheck.pro`, `app/pro/`): the nightly board artifact. Its link is in Mem0's system
+  memory.
+- **NFL:** this weekend is **Week 15**, not 16. The scout prompts said 16; nflverse and the team sites say 15.
+
 ## Next steps (ask first)
-- Grade tonight's scans tomorrow (`python -m pickcheck.grade --scans`) and keep a daily NBA points scan (~10 credits) so
-  the real-line record grows; ~300 credits a month at one scan a day, so skip days or cap with --max-credits.
+- Grade tonight's Pro scan tomorrow (`python -m pickcheck.grade --scans`: 463 more NBA lines across points, rebounds
+  and assists). It is the first real test of the Dec 18 model changes at real lines.
+- A full Pro build is ~38 credits. About 430 credits are left this month, so a daily build doesn't fit. Points only
+  (`--stats pts`, about 14 credits) does fit on most nights.
 - Kalshi history pull for an immediate NBA real-line test (needs the host approved).
 
 ## Done from the old list

@@ -1,0 +1,149 @@
+{
+ "rows": {
+  "2025": 20444,
+  "2026": 20917
+ },
+ "env_in_base": false,
+ "leak": {
+  "brute_force_vac_fga_max_abs_diff_25_games": 1.7763568394002505e-15,
+  "vacated_players_all_not_played": true
+ },
+ "tests": [
+  {
+   "cand": "V1",
+   "stat": "pts",
+   "gain": [
+    3.15,
+    -2.88
+   ],
+   "strength": [
+    0.0453,
+    0.1536
+   ],
+   "strength_both": 0.0973,
+   "coverage": 0.628,
+   "passed": false
+  },
+  {
+   "cand": "V1s",
+   "stat": "pts",
+   "gain": [
+    0.73,
+    -3.59
+   ],
+   "strength": [
+    0.0215,
+    0.2307
+   ],
+   "strength_both": 0.1231,
+   "coverage": 0.327,
+   "passed": false
+  },
+  {
+   "cand": "V1x",
+   "stat": "pts",
+   "gain": [
+    4.34,
+    -1.18
+   ],
+   "strength": [
+    0.0605,
+    0.1413
+   ],
+   "strength_both": 0.0973,
+   "coverage": 0.628,
+   "passed": false
+  },
+  {
+   "cand": "V3",
+   "stat": "reb",
+   "gain": [
+    -0.22,
+    0.47
+   ],
+   "strength": [
+    0.0525,
+    0.0181
+   ],
+   "strength_both": 0.0363,
+   "coverage": 0.628,
+   "passed": false
+  },
+  {
+   "cand": "V3s",
+   "stat": "reb",
+   "gain": [
+    -1.64,
+    -1.67
+   ],
+   "strength": [
+    0.1029,
+    -0.0831
+   ],
+   "strength_both": 0.0173,
+   "coverage": 0.327,
+   "passed": false
+  },
+  {
+   "cand": "V4",
+   "stat": "fg3",
+   "gain": [
+    -0.44,
+    1.71
+   ],
+   "strength": [
+    0.1691,
+    0.0709
+   ],
+   "strength_both": 0.122,
+   "coverage": 0.598,
+   "passed": false
+  },
+  {
+   "cand": "V4s",
+   "stat": "fg3",
+   "gain": [
+    0.05,
+    0.28
+   ],
+   "strength": [
+    0.1013,
+    0.0604
+   ],
+   "strength_both": 0.0816,
+   "coverage": 0.313,
+   "passed": false
+  },
+  {
+   "cand": "V2",
+   "stat": "ast",
+   "gain": [
+    2.55,
+    -0.09
+   ],
+   "strength": [
+    0.0734,
+    0.1511
+   ],
+   "strength_both": 0.1117,
+   "coverage": 0.626,
+   "passed": false
+  },
+  {
+   "cand": "V2s",
+   "stat": "ast",
+   "gain": [
+    2.44,
+    1.71
+   ],
+   "strength": [
+    0.1813,
+    0.2138
+   ],
+   "strength_both": 0.1978,
+   "coverage": 0.326,
+   "passed": true
+  }
+ ],
+ "joint": []
+}

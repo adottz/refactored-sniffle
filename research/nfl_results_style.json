@@ -1,0 +1,704 @@
+{
+ "single": [
+  {
+   "market": "recyd",
+   "gain_a": 0.86,
+   "gain_b": 1.15,
+   "b_a": -0.185,
+   "b_b": -0.144,
+   "n": 6016,
+   "n_active": 5486,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": true,
+   "cand": "S1",
+   "idea": "Deep-target share x opp deep completion % allowed",
+   "variant": "normalized product (primary)"
+  },
+  {
+   "market": "rec",
+   "gain_a": -0.72,
+   "gain_b": 0.72,
+   "b_a": -0.241,
+   "b_b": -0.126,
+   "n": 6016,
+   "n_active": 5486,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S1",
+   "idea": "Deep-target share x opp deep completion % allowed",
+   "variant": "normalized product (primary)"
+  },
+  {
+   "market": "recyd",
+   "gain_a": 0.34,
+   "gain_b": 0.1,
+   "b_a": -0.184,
+   "b_b": -0.26,
+   "n": 6016,
+   "n_active": 3361,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S1",
+   "idea": "Deep-target share x opp deep completion % allowed",
+   "variant": "centered (pure interaction)"
+  },
+  {
+   "market": "rec",
+   "gain_a": -1.64,
+   "gain_b": -0.69,
+   "b_a": -0.591,
+   "b_b": 0.465,
+   "n": 6016,
+   "n_active": 3361,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S1",
+   "idea": "Deep-target share x opp deep completion % allowed",
+   "variant": "centered (pure interaction)"
+  },
+  {
+   "market": "recyd",
+   "gain_a": 0.65,
+   "gain_b": 1.02,
+   "b_a": -0.181,
+   "b_b": -0.144,
+   "n": 6016,
+   "n_active": 5560,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": true,
+   "cand": "S1",
+   "idea": "Deep-target share x opp deep completion % allowed",
+   "variant": "opponent term only (control)"
+  },
+  {
+   "market": "rec",
+   "gain_a": -0.5,
+   "gain_b": 1.5,
+   "b_a": -0.444,
+   "b_b": -0.239,
+   "n": 6016,
+   "n_active": 5560,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S1",
+   "idea": "Deep-target share x opp deep completion % allowed",
+   "variant": "opponent term only (control)"
+  },
+  {
+   "market": "recyd",
+   "gain_a": -2.85,
+   "gain_b": -1.25,
+   "b_a": -0.281,
+   "b_b": 0.143,
+   "n": 6597,
+   "n_active": 5836,
+   "coverage": 0.849,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S2",
+   "idea": "YAC per reception x opp YAC allowed per completion",
+   "variant": "normalized product (primary)"
+  },
+  {
+   "market": "recyd",
+   "gain_a": -1.56,
+   "gain_b": 0.67,
+   "b_a": 1.62,
+   "b_b": 0.25,
+   "n": 6597,
+   "n_active": 2200,
+   "coverage": 0.849,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S2",
+   "idea": "YAC per reception x opp YAC allowed per completion",
+   "variant": "centered (pure interaction)"
+  },
+  {
+   "market": "recyd",
+   "gain_a": -4.56,
+   "gain_b": -1.59,
+   "b_a": -0.399,
+   "b_b": 0.139,
+   "n": 6597,
+   "n_active": 5922,
+   "coverage": 0.849,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S2",
+   "idea": "YAC per reception x opp YAC allowed per completion",
+   "variant": "opponent term only (control)"
+  },
+  {
+   "market": "passyd",
+   "gain_a": -2.2,
+   "gain_b": 12.94,
+   "b_a": -0.323,
+   "b_b": -0.134,
+   "n": 1597,
+   "n_active": 1488,
+   "coverage": 0.921,
+   "n_rows_market": 1734,
+   "passes": false,
+   "cand": "S3",
+   "idea": "QB deep-attempt share x opp deep completion % allowed",
+   "variant": "normalized product (primary)"
+  },
+  {
+   "market": "passyd",
+   "gain_a": 3.05,
+   "gain_b": 3.75,
+   "b_a": -1.067,
+   "b_b": -1.033,
+   "n": 1597,
+   "n_active": 610,
+   "coverage": 0.921,
+   "n_rows_market": 1734,
+   "passes": true,
+   "cand": "S3",
+   "idea": "QB deep-attempt share x opp deep completion % allowed",
+   "variant": "centered (pure interaction)"
+  },
+  {
+   "market": "passyd",
+   "gain_a": -3.37,
+   "gain_b": 10.86,
+   "b_a": -0.315,
+   "b_b": -0.118,
+   "n": 1597,
+   "n_active": 1485,
+   "coverage": 0.921,
+   "n_rows_market": 1734,
+   "passes": false,
+   "cand": "S3",
+   "idea": "QB deep-attempt share x opp deep completion % allowed",
+   "variant": "opponent term only (control)"
+  },
+  {
+   "market": "rushyd",
+   "gain_a": 0.17,
+   "gain_b": -0.12,
+   "b_a": 0.013,
+   "b_b": 0.066,
+   "n": 2866,
+   "n_active": 2721,
+   "coverage": 0.739,
+   "n_rows_market": 3876,
+   "passes": false,
+   "cand": "S4",
+   "idea": "Explosive-run rate x opp 10+ yd run rate allowed",
+   "variant": "normalized product (primary)"
+  },
+  {
+   "market": "rushyd",
+   "gain_a": -19.77,
+   "gain_b": -14.58,
+   "b_a": -1.157,
+   "b_b": 1.027,
+   "n": 2866,
+   "n_active": 1744,
+   "coverage": 0.739,
+   "n_rows_market": 3876,
+   "passes": false,
+   "cand": "S4",
+   "idea": "Explosive-run rate x opp 10+ yd run rate allowed",
+   "variant": "centered (pure interaction)"
+  },
+  {
+   "market": "rushyd",
+   "gain_a": -1.04,
+   "gain_b": 0.14,
+   "b_a": 0.122,
+   "b_b": 0.013,
+   "n": 2866,
+   "n_active": 2734,
+   "coverage": 0.739,
+   "n_rows_market": 3876,
+   "passes": false,
+   "cand": "S4",
+   "idea": "Explosive-run rate x opp 10+ yd run rate allowed",
+   "variant": "opponent term only (control)"
+  },
+  {
+   "market": "recyd",
+   "gain_a": -2.36,
+   "gain_b": -8.73,
+   "b_a": -0.256,
+   "b_b": 1.483,
+   "n": 6016,
+   "n_active": 4651,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S5",
+   "idea": "Short-target share (air<8) x opp short completion % allowed",
+   "variant": "normalized product (primary)"
+  },
+  {
+   "market": "rec",
+   "gain_a": -1.51,
+   "gain_b": -2.75,
+   "b_a": -0.596,
+   "b_b": 1.011,
+   "n": 6016,
+   "n_active": 4651,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S5",
+   "idea": "Short-target share (air<8) x opp short completion % allowed",
+   "variant": "normalized product (primary)"
+  },
+  {
+   "market": "recyd",
+   "gain_a": 1.17,
+   "gain_b": 0.68,
+   "b_a": 1.62,
+   "b_b": 1.62,
+   "n": 6016,
+   "n_active": 438,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": true,
+   "cand": "S5",
+   "idea": "Short-target share (air<8) x opp short completion % allowed",
+   "variant": "centered (pure interaction)"
+  },
+  {
+   "market": "rec",
+   "gain_a": -0.02,
+   "gain_b": -0.04,
+   "b_a": -0.057,
+   "b_b": 1.62,
+   "n": 6016,
+   "n_active": 438,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S5",
+   "idea": "Short-target share (air<8) x opp short completion % allowed",
+   "variant": "centered (pure interaction)"
+  },
+  {
+   "market": "recyd",
+   "gain_a": -2.81,
+   "gain_b": -8.54,
+   "b_a": -0.328,
+   "b_b": 1.402,
+   "n": 6016,
+   "n_active": 4696,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S5",
+   "idea": "Short-target share (air<8) x opp short completion % allowed",
+   "variant": "opponent term only (control)"
+  },
+  {
+   "market": "rec",
+   "gain_a": -1.2,
+   "gain_b": -3.39,
+   "b_a": -0.7,
+   "b_b": 1.136,
+   "n": 6016,
+   "n_active": 4696,
+   "coverage": 0.774,
+   "n_rows_market": 7773,
+   "passes": false,
+   "cand": "S5",
+   "idea": "Short-target share (air<8) x opp short completion % allowed",
+   "variant": "opponent term only (control)"
+  }
+ ],
+ "joint": {
+  "S1_opp+interaction_recyd": {
+   "market": "recyd",
+   "rows": 6016,
+   "tests": {
+    "test2024-2025": {
+     "gain_all": 0.87,
+     "coefs": {
+      "fo_S1": -0.181,
+      "fc_S1": -0.2
+     },
+     "drop_one": {
+      "fo_S1": 0.53,
+      "fc_S1": 0.22
+     }
+    },
+    "test2022-2023": {
+     "gain_all": 1.12,
+     "coefs": {
+      "fo_S1": -0.129,
+      "fc_S1": -0.215
+     },
+     "drop_one": {
+      "fo_S1": 1.02,
+      "fc_S1": 0.1
+     }
+    }
+   },
+   "active": {
+    "fo_S1": 5965,
+    "fc_S1": 5469
+   }
+  },
+  "S2_opp+interaction_recyd": {
+   "market": "recyd",
+   "rows": 6597,
+   "tests": {
+    "test2024-2025": {
+     "gain_all": -8.0,
+     "coefs": {
+      "fo_S2": -0.365,
+      "fc_S2": 2.317
+     },
+     "drop_one": {
+      "fo_S2": -4.49,
+      "fc_S2": -3.45
+     }
+    },
+    "test2022-2023": {
+     "gain_all": -1.13,
+     "coefs": {
+      "fo_S2": 0.142,
+      "fc_S2": 0.186
+     },
+     "drop_one": {
+      "fo_S2": -1.8,
+      "fc_S2": 0.46
+     }
+    }
+   },
+   "active": {
+    "fo_S2": 6554,
+    "fc_S2": 5505
+   }
+  },
+  "S3_opp+interaction_passyd": {
+   "market": "passyd",
+   "rows": 1597,
+   "tests": {
+    "test2024-2025": {
+     "gain_all": -0.05,
+     "coefs": {
+      "fo_S3": -0.305,
+      "fc_S3": -0.848
+     },
+     "drop_one": {
+      "fo_S3": -3.1,
+      "fc_S3": 3.34
+     }
+    },
+    "test2022-2023": {
+     "gain_all": 13.66,
+     "coefs": {
+      "fo_S3": -0.113,
+      "fc_S3": -1.04
+     },
+     "drop_one": {
+      "fo_S3": 9.91,
+      "fc_S3": 2.79
+     }
+    }
+   },
+   "active": {
+    "fo_S3": 1587,
+    "fc_S3": 1365
+   }
+  },
+  "S4_opp+interaction_rushyd": {
+   "market": "rushyd",
+   "rows": 2866,
+   "tests": {
+    "test2024-2025": {
+     "gain_all": -18.42,
+     "coefs": {
+      "fo_S4": 0.085,
+      "fc_S4": -1.125
+     },
+     "drop_one": {
+      "fo_S4": 1.35,
+      "fc_S4": -17.39
+     }
+    },
+    "test2022-2023": {
+     "gain_all": -14.59,
+     "coefs": {
+      "fo_S4": 0.02,
+      "fc_S4": 1.043
+     },
+     "drop_one": {
+      "fo_S4": -0.01,
+      "fc_S4": -14.73
+     }
+    }
+   },
+   "active": {
+    "fo_S4": 2861,
+    "fc_S4": 2671
+   }
+  },
+  "S5_opp+interaction_recyd": {
+   "market": "recyd",
+   "rows": 6016,
+   "tests": {
+    "test2024-2025": {
+     "gain_all": -0.5,
+     "coefs": {
+      "fo_S5": -0.292,
+      "fc_S5": 3.487
+     },
+     "drop_one": {
+      "fo_S5": -2.51,
+      "fc_S5": 2.31
+     }
+    },
+    "test2022-2023": {
+     "gain_all": -7.13,
+     "coefs": {
+      "fo_S5": 1.355,
+      "fc_S5": 4.862
+     },
+     "drop_one": {
+      "fo_S5": -8.17,
+      "fc_S5": 1.4
+     }
+    }
+   },
+   "active": {
+    "fo_S5": 5874,
+    "fc_S5": 3657
+   }
+  },
+  "S1+live_recyd": {
+   "market": "recyd",
+   "rows": 6016,
+   "tests": {
+    "test2024-2025": {
+     "gain_all": 19.98,
+     "coefs": {
+      "f_snap": 0.431,
+      "f_vac": 0.477,
+      "f_S1": -0.212
+     },
+     "drop_one": {
+      "f_snap": 7.93,
+      "f_vac": 8.91,
+      "f_S1": -0.12
+     }
+    },
+    "test2022-2023": {
+     "gain_all": 26.69,
+     "coefs": {
+      "f_snap": 0.384,
+      "f_vac": 0.407,
+      "f_S1": -0.115
+     },
+     "drop_one": {
+      "f_snap": 12.84,
+      "f_vac": 11.2,
+      "f_S1": 1.26
+     }
+    }
+   },
+   "active": {
+    "f_snap": 5925,
+    "f_vac": 2718,
+    "f_S1": 5959
+   }
+  },
+  "S2+live_recyd": {
+   "market": "recyd",
+   "rows": 6597,
+   "tests": {
+    "test2024-2025": {
+     "gain_all": 17.6,
+     "coefs": {
+      "f_snap": 0.405,
+      "f_vac": 0.476,
+      "f_S2": -0.186
+     },
+     "drop_one": {
+      "f_snap": 9.27,
+      "f_vac": 9.22,
+      "f_S2": -1.82
+     }
+    },
+    "test2022-2023": {
+     "gain_all": 20.74,
+     "coefs": {
+      "f_snap": 0.399,
+      "f_vac": 0.431,
+      "f_S2": 0.254
+     },
+     "drop_one": {
+      "f_snap": 10.75,
+      "f_vac": 10.11,
+      "f_S2": -1.85
+     }
+    }
+   },
+   "active": {
+    "f_snap": 6385,
+    "f_vac": 2912,
+    "f_S2": 6537
+   }
+  },
+  "S4+live_rushyd": {
+   "market": "rushyd",
+   "rows": 2866,
+   "tests": {
+    "test2024-2025": {
+     "gain_all": 36.14,
+     "coefs": {
+      "f_snap": 0.57,
+      "f_vac_car": 0.253,
+      "f_S4": 0.02
+     },
+     "drop_one": {
+      "f_snap": 20.67,
+      "f_vac_car": 9.59,
+      "f_S4": 0.3
+     }
+    },
+    "test2022-2023": {
+     "gain_all": 45.85,
+     "coefs": {
+      "f_snap": 0.456,
+      "f_vac_car": 0.417,
+      "f_S4": 0.098
+     },
+     "drop_one": {
+      "f_snap": 34.65,
+      "f_vac_car": 6.99,
+      "f_S4": 0.02
+     }
+    }
+   },
+   "active": {
+    "f_snap": 2708,
+    "f_vac_car": 830,
+    "f_S4": 2860
+   }
+  },
+  "S5+live_recyd": {
+   "market": "recyd",
+   "rows": 6016,
+   "tests": {
+    "test2024-2025": {
+     "gain_all": 18.62,
+     "coefs": {
+      "f_snap": 0.426,
+      "f_vac": 0.479,
+      "f_S5": -0.203
+     },
+     "drop_one": {
+      "f_snap": 8.97,
+      "f_vac": 10.32,
+      "f_S5": -1.48
+     }
+    },
+    "test2022-2023": {
+     "gain_all": 18.71,
+     "coefs": {
+      "f_snap": 0.388,
+      "f_vac": 0.385,
+      "f_S5": 1.254
+     },
+     "drop_one": {
+      "f_snap": 12.72,
+      "f_vac": 12.01,
+      "f_S5": -6.72
+     }
+    }
+   },
+   "active": {
+    "f_snap": 5925,
+    "f_vac": 2718,
+    "f_S5": 5871
+   }
+  },
+  "S3+live_passyd": {
+   "market": "passyd",
+   "rows": 1597,
+   "tests": {
+    "test2024-2025": {
+     "gain_all": -2.2,
+     "coefs": {
+      "f_S3": -0.323
+     },
+     "drop_one": {
+      "f_S3": -2.2
+     }
+    },
+    "test2022-2023": {
+     "gain_all": 12.94,
+     "coefs": {
+      "f_S3": -0.134
+     },
+     "drop_one": {
+      "f_S3": 12.94
+     }
+    }
+   },
+   "active": {
+    "f_S3": 1587
+   }
+  },
+  "S1+S2+S5+live_recyd": {
+   "market": "recyd",
+   "rows": 6597,
+   "tests": {
+    "test2024-2025": {
+     "gain_all": 14.86,
+     "coefs": {
+      "f_snap": 0.399,
+      "f_vac": 0.477,
+      "f_S1": -0.238,
+      "f_S2": -0.245,
+      "f_S5": -0.242
+     },
+     "drop_one": {
+      "f_snap": 8.77,
+      "f_vac": 8.56,
+      "f_S1": -1.38,
+      "f_S2": -1.54,
+      "f_S5": -2.07
+     }
+    },
+    "test2022-2023": {
+     "gain_all": 16.32,
+     "coefs": {
+      "f_snap": 0.396,
+      "f_vac": 0.378,
+      "f_S1": -0.134,
+      "f_S2": 0.148,
+      "f_S5": 1.271
+     },
+     "drop_one": {
+      "f_snap": 10.64,
+      "f_vac": 11.42,
+      "f_S1": 0.65,
+      "f_S2": -0.43,
+      "f_S5": -5.46
+     }
+    }
+   },
+   "active": {
+    "f_snap": 6385,
+    "f_vac": 2912,
+    "f_S1": 5942,
+    "f_S2": 6537,
+    "f_S5": 5854
+   }
+  }
+ },
+ "notes": {}
+}

@@ -17,6 +17,14 @@ market, ladder, gap warning; 1 credit), `python -m pickcheck.parlay` for parlays
 movement since the pick), `pickcheck.grade` (box-score grading; `--scans` = the real-line record). Credits: 500 a month;
 check with `python -m pickcheck.odds --credits` and say what a step costs before any pull bigger than a few credits.
 
+**Dec 18, 2026 (README "Dec 18" and "Pickcheck Pro"):**
+- The first real-line record (158 lines): the market was sharper than the model, and on NBA points a 10+ point
+  disagreement went the market's way 16 times in 23. Say so whenever they disagree.
+- The minutes model now weighs WHO is missing (starters and same position count more).
+- Two small opponent features are live (assists allowed; transition).
+- `--insights` covers NFL props too.
+- `python -m pickcheck.pro` builds the Pro app's data. It costs about 38 credits on a 12-game NBA night; `--reuse-lines` is free.
+
 1. Run it: `python -m pickcheck "<pick as typed>"`. Add `--sport nfl|nba|nhl|mlb|soccer` when the team name is
    ambiguous (Detroit, LA, Kings...), `--date YYYY-MM-DD` for a game that isn't the team's next one.
    Check the parse first with `--parse-only` if the wording is unusual; structured form:
@@ -61,7 +69,7 @@ check with `python -m pickcheck.odds --credits` and say what a step costs before
    - What would flip it (e.g. a teammate ruled out, a different line, a QB change) and the main risk.
    - For a NO, say whether it's "close but short of 60%", "coin flip", or "the data leans the other way".
    **Write-up depth (owner, Dec 15, 2026: supersedes the length rules below).** Long and data-dense, modeled on the
-   owner's two examples in `docs/writeup_style.md` (read it before writing). For every NBA prop run
+   owner's two examples in `docs/writeup_style.md` (read it before writing). For every NBA or NFL prop run
    `python -m pickcheck "<pick>" --live --insights` and build the write-up from its sections: who's out (with/without
    splits, games missed), the player's profile (points mix, transition, spot-up/catch-and-shoot stand-in, rebound mix),
    the opponent's defense ranks on what feeds this stat (season and last 10), similar players vs this opponent, splits
@@ -117,6 +125,16 @@ Recommend paying only when the data can't come from a free permitted source, and
   player, stat, side, line, result (pending/won/lost/push/void), note, src ("claude" for plays you log), key.
   When the owner sends picks, log each one there (ArtifactData batch) with your verdict, and grade them once results
   are in (box scores or a reliable recap; say where the result came from in `note`).
+
+## Pickcheck Pro (the owner's nightly board)
+
+- A second artifact: `app/pro/index.html` with `app/pro/data.json` beside it. Find the link with the Artifact tool's
+  `list`, or in Mem0's system memory.
+- Rebuild: `python -m pickcheck.pro`, then republish the same file path with `files: {"data.json": "app/pro/data.json"}`.
+  - Use `--reuse-lines` for a free refresh of injuries, cards and the NFL board without new lines.
+- Its tabs: Tonight, game pages with who gains, Props (model vs market, agreement first), player write-up pages,
+  Injuries, Defense, NFL, Record, Lab.
+- It shows chances only. Never add price or value talk to it.
 
 ## Keeping it current
 

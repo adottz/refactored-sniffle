@@ -310,6 +310,78 @@ much. `--live` pulls the spread itself (1 more credit); `--spread "ORL -9.5"` se
 one the game model's margin stands in and the report says so. It shades minutes, it can't foresee a 32-point night.
 The props calibration was fit before this change; the shift is small (Carter's chance moved 59% -> 56% at -14.5).
 
+## Dec 18, 2026: the first real-line record, three model changes, the Pro app
+
+**Real-line record** (`python -m pickcheck.grade --scans`; Dec 14 scan, 158 book lines, graded from box scores):
+
+| | Lines | Brier model | Brier market | Brier blend | Model's side when 10+ apart |
+| --- | --- | --- | --- | --- | --- |
+| All | 158 | 0.256 | 0.246 | 0.246 | 13 of 33 |
+| NBA points | 125 | 0.258 | 0.246 | 0.248 | 7 of 23 |
+| NFL (rec, rec yds, rush yds) | 33 | 0.251 | 0.244 | 0.237 | 6 of 10 |
+
+The market was sharper than the model, and on NBA points a 10+ point disagreement went the market's way 16 times in 23.
+Small sample (Brier gaps under ~0.005 are noise below several hundred lines), and that scan predates the changes below.
+Every `pickcheck.scan` (and every Pro build) adds to it. The grader now breaks the record down by sport and stat.
+
+**Model changes, each tested out of sample in both directions (fit one season, score the other, then swap):**
+
+| Change | Gain | Where |
+| --- | --- | --- |
+| Minutes: WHO is missing. Missing teammates' minutes split by whether they started their last game and whether they play this player's position group (`research/nba_tests12_posmin.py`) | minutes MAE x1000 +5.5 / +8.9; +16.5 / +24.2 when 20+ teammate minutes are missing | `calibration/nba_props.json` extra.minutes (old one kept as minutes_v2) |
+| Assists: opponent's assists allowed per game (A1) | +2.5 / +2.8 (log-lik x1e4/row) | `pickcheck/nba/env.py`, extra.env |
+| Points: transition share x opponent's transition points allowed (P1) | +2.3 / +1.0 | same |
+
+A missing starter's minutes push a teammate's minutes about 2.4x as much as a missing bench player's; same position adds
+a bit more. A1 and P1 were first measured by an agent on a bare base (+9/+10 and +5/+3); re-tested on top of the live
+model (`research/nba_tests10_onlive.py`), most of that turned out to be in DVP and pace already, so the live strengths are
+small (a few percent on the mean).
+
+**Tested and not adopted:**
+- Vacated usage: do a player's per-minute numbers rise when teammates sit (`research/nba_tests11_vacated.py`)? Not for
+  points, rebounds or threes, which fail one direction. Same-position vacated assists passed at +2.4/+1.7, but it was
+  the best of 9 tries and wasn't re-checked with A1, so it isn't adopted. The gain from teammates sitting is in minutes,
+  not per-minute rates.
+- Extra weight on the existing assist opponent factor fails on the live base.
+- NFL player-style x opponent-weakness interactions (`research/nfl_tests_style.py`): deep share x deep completions
+  allowed, YAC x YAC allowed, QB deep share, explosive runs, short targets. None passed; the two "passes" had the wrong
+  sign and the opponent number alone explained them.
+
+**Fixes:**
+- The official NBA injury report parser read "Team" from a reason such as "Not With Team", so every page-1 player lost
+  his team and the automatic injury check could miss him. It now reads the header line only, and keeps wrapped reasons
+  whole. Checked: 133/133 rows, 24/24 teams.
+- NFL write-up data (`pickcheck/nfl/insights.py`, built by an agent, reviewed by another):
+  - a past `--date` no longer sees later games in the implied-total percentiles;
+  - a stale week's own status says it is stale;
+  - a QB is "with" only in games he started.
+- G League / two-way players no longer get with/without splits in the NBA write-up data.
+
+## Pickcheck Pro (Dec 18, 2026)
+
+`app/pro/index.html` + `app/pro/data.json`, published as its own artifact (phone-first). `python -m pickcheck.pro` builds
+the data. It costs 2 credits for every NBA game's spread/total plus 1 per stat per game for the lines (about 38 for
+points, rebounds and assists on a 12-game night), and takes ~6 minutes.
+
+| Tab | What it shows |
+| --- | --- |
+| Tonight | each game: books' spread and total, implied points, expected pace, the regulars out |
+| Game page | the official injury report, **who gains** (teammates' minutes/points/rebounds/assists this season with vs without each out regular), both defenses side by side (season and last 10, ranked), every line in the game |
+| Props | every posted points/rebounds/assists line: the model's and the market's chance on the leaning side, YES at 60%+, a "10+ apart" warning, projection, minutes, last-10 sparkline; filter and sort (model and market agree first) |
+| Player page | the line's numbers plus the full write-up data (who's out, profile, opponent defense, similar players, splits, FOR/AGAINST talking points) |
+| Injuries | the report by game with who gains |
+| Defense | any of 12 metrics as ranked bars for tonight's teams (season or last 10) |
+| NFL | the week's games: line, implied totals, NWS weather, last-game starters, skill-player injuries, defense ranks, sourced news |
+| Record | the real-line record (Brier, calibration, by sport and stat, 10+ apart) and Claude's verdicts |
+| Lab | every test on file, live or not, with both directions' gains |
+
+Each build also saves its scan to `logs/scans/`, so the real-line record grows. Other options:
+- `--reuse-lines`: rebuild everything but the lines, at no credit cost.
+- `--stats pts`: fewer credits.
+- `--cards 0`: skip the write-up cards, which is fast.
+
+Republish the artifact with the same file path and `files: {"data.json": "app/pro/data.json"}`.
+
 ## The app (Nov 28, 2026)
 
 `app/index.html` is a phone-first page published as a private claude.ai artifact. It has NBA, NFL and Premier League

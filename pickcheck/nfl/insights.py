@@ -354,6 +354,11 @@ def team_roles(team, S, pg, tdate):
     return r
 
 
+def _through(x):
+    d = x.date.max() if len(x) else None
+    return str(d.date()) if d is not None and d == d else "no games yet"
+
+
 def with_without(pid, team, stat, line, side, mates, pg, team_game_ids, lo_season, S, tdate):
     mine = pg[(pg.player_id == pid) & (pg.team == team) & (pg.season >= lo_season) & (pg.date < tdate)]
     res = []
@@ -362,6 +367,8 @@ def with_without(pid, team, stat, line, side, mates, pg, team_game_ids, lo_seaso
         if mrow.empty:
             continue
         played = set(mrow.game_id)
+        if role == "QB":                    # started = had the team's most attempts that game; a relief snap isn't 'with him'
+            played = set(pg[(pg.team == team) & (pg.qb_id == mid) & (pg.season >= lo_season) & (pg.date < tdate)].game_id)
         lo = mrow.date.min()
         t = mine[mine.date >= lo]
         w, wo = t[t.game_id.isin(played)], t[~t.game_id.isin(played)]
@@ -511,7 +518,7 @@ def build(player, stat, side, line, date=None):
     total = gm.total_line
     itt = (total + margin) / 2 if total == total and margin == margin else float("nan")
     # where tonight's lines sit among this season's team-games (only games with lines already played)
-    gs = g[(g.season == S) & g.home_score.notna() & g.total_line.notna()]
+    gs = g[(g.season == S) & g.home_score.notna() & g.total_line.notna() & (g.date < tdate)]
     allm = pd.concat([gs.spread_line, -gs.spread_line])
     allitt = pd.concat([(gs.total_line + gs.spread_line) / 2, (gs.total_line - gs.spread_line) / 2])
     game = dict(opp=opp, home=bool(home), date=tdate, week=int(gm.week), spread=margin, total=total, itt=itt, margin=margin,
@@ -545,6 +552,8 @@ def build(player, stat, side, line, date=None):
                 st = "limited in practice"
             if st and r.gsis_id == pid:
                 own_status = f"{st}" + (f" ({r.report_primary_injury})" if isinstance(r.report_primary_injury, str) else "")
+                if cur.empty:
+                    own_status += f" on the week {int(src.week.max())} report (this week's isn't out yet)"
             if st and r.gsis_id != pid and (r.position in ("QB", "RB", "WR", "TE") or st in ("Out", "Doubtful", "Questionable")):
                 inj_rows.append((r.full_name, r.position, st, r.report_primary_injury if isinstance(r.report_primary_injury, str) else ""))
                 if not cur.empty and st in ("Out", "Doubtful", "Questionable", "did not practice"):
@@ -578,7 +587,7 @@ def build(player, stat, side, line, date=None):
         missed = sum(1 for gid in recent4 if gid not in played)
         if mid in listed_ids or missed >= 1:
             mates.append((mid, r["name"], role, (r.tsh if r.pos != "RB" else max(r.csh, r.tsh)), listed_ids.get(mid)))
-    mates.sort(key=lambda t: -(t[3] if t[3] == t[3] else 0))
+    mates.sort(key=lambda t: (t[2] != "QB", -(t[3] if t[3] == t[3] else 0)))
     mates = mates[:6]
     mt = [(m[0], m[1], m[2]) for m in mates]
     ww = with_without(pid, team, stat, line, side, mt, pg, team_gids, S, S, tdate)
@@ -598,7 +607,7 @@ def build(player, stat, side, line, date=None):
     tps = talking_points(stat, line, side, ww, sp, opp_rows, sim, game, pos)
     return dict(name=name, pid=pid, team=team, opp=opp, pos=pos, stat=stat, side=side, line=line, date=tdate, game=game, inj_note=inj_note,
                 inj_rows=inj_rows, own_status=own_status, cur_qb=cur_qb, ww=ww, prof=prof, opp_rows=opp_rows, sim=sim, sp=sp, tps=tps,
-                data_through=str(pg[pg.season == S].date.max().date()), last_game_id=last_gid, n_team_games=len(team_gids))
+                data_through=_through(pg[(pg.season == S) & (pg.date < tdate)]), last_game_id=last_gid, n_team_games=len(team_gids))
 
 
 def sections(I):
@@ -686,7 +695,8 @@ def sections(I):
                 pick.remove(drop)
             pick.append(e)
     pick.sort(key=lambda t: -t[0])
-    rows = [(f"{i + 1}. {'FOR' if sup == mine else 'AGAINST'} the {side}", txt) for i, (sc, txt, sup) in enumerate(pick)]
+    rows = [(f"{i + 1}. {'FOR' if sup == mine else ('AGAINST' if sup == other else 'NEUTRAL')} the {side}", txt)
+            for i, (sc, txt, sup) in enumerate(pick)]
     S.append(("TALKING POINTS (strongest first; sample sizes in each)", rows or [("", "nothing stands out")]))
     S.append(("DATA", [("Through", f"weekly stats and play-by-play through {I['data_through']} ({I['n_team_games']} {I['team']} games this season); "
                         f"injury report: {I['inj_note']}")]))

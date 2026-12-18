@@ -39,7 +39,7 @@ python -m pickcheck.findname --team MEM --sport nba                     # whole 
 ## 3. Find the game, run the model with the live market (inline)
 ```
 python -m pickcheck "<pick>" --parse-only            # check the read: player, stat, side, line, game
-python -m pickcheck "<pick>" --live --insights        # verdict + live market + write-up data (NBA props; 1-2 credits)
+python -m pickcheck "<pick>" --live --insights        # verdict + live market + write-up data (NBA and NFL props; 1-2 credits)
 python -m pickcheck "<pick>" --live --exchanges       # + Kalshi/Novig ladder when the line isn't posted or the gap is big (+1 credit)
 ```
 - `--live` shows each book's line and prices, the market's no-vig chance (median of the books), off-market books, the
