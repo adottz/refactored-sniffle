@@ -154,44 +154,77 @@ def latest_injury_report(now_et=None, hours=8):
 
 
 def parse_injury_report(pdf_bytes):
-    """Rows of the official report: dict(team, player, status, reason, matchup, game_date)."""
+    """Rows of the official report: dict(team, player, status, reason, matchup, game_date).
+
+    Layout (checked on the Dec 2026 PDFs): the column header is printed once, on page 1, and the columns carry over to
+    the later pages. The date, matchup and team are printed only on the first row of their group and carry down. A reason
+    (or a long team name) that wraps is split around its row, half a line above and half below, so every fragment off a
+    row's own line is attached to the nearest row on the page (rows are at least ~22 pt apart, fragments sit ~7 pt off).
+    The header is read from the header line only: a reason such as "Not With Team" must not move the Team column."""
     import pdfplumber
     rows, team, matchup, gdate = [], None, None, None
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
         cols = None
         for page in pdf.pages:
             words = page.extract_words(x_tolerance=1, y_tolerance=2)
-            hdr = {w["text"]: w["x0"] for w in words if w["text"] in ("Game", "Matchup", "Team", "Player", "Current", "Reason")}
-            if {"Matchup", "Team", "Player", "Current", "Reason"} <= set(hdr):
-                cols = dict(matchup=hdr["Matchup"] - 3, team=hdr["Team"] - 3, player=hdr["Player"] - 3, status=hdr["Current"] - 3, reason=hdr["Reason"] - 3)
+            heads = [w for w in words if w["text"] == "Matchup"]
+            top0 = min(w["top"] for w in heads) if heads else None
+            if top0 is not None:
+                hdr = {w["text"]: w["x0"] for w in words if abs(w["top"] - top0) < 2.0}
+                if {"Matchup", "Team", "Player", "Current", "Reason"} <= set(hdr):
+                    cols = dict(matchup=hdr["Matchup"] - 3, team=hdr["Team"] - 3, player=hdr["Player"] - 3,
+                                status=hdr["Current"] - 3, reason=hdr["Reason"] - 3)
             if not cols:
                 continue
             lines = []
-            for w in sorted(words, key=lambda w: w["top"]):
+            for w in sorted(words, key=lambda w: (w["top"], w["x0"])):
+                if top0 is not None and w["top"] < top0 + 2.0:
+                    continue                                   # title and header
                 if lines and abs(w["top"] - lines[-1][0]) < 2.0:
                     lines[-1][1].append(w)
                 else:
                     lines.append([w["top"], [w]])
-            for _, lw in lines:
-                ws = sorted(lw, key=lambda w: w["x0"])
-                txt = lambda a, b: " ".join(w["text"] for w in ws if a <= w["x0"] < b).strip()
-                if any(w["text"] in ("Player", "Injury") and w["top"] < 115 for w in ws):
+            lines = [(t, sorted(ws, key=lambda w: w["x0"])) for t, ws in lines]
+            joined = lambda ws: " ".join(w["text"] for w in ws)
+            lines = [(t, ws) for t, ws in lines
+                     if not re.match(r"Injury Report:", joined(ws)) and not re.fullmatch(r"Page \d+ of \d+", joined(ws))]
+
+            def cut(ws, a, b):
+                return " ".join(w["text"] for w in ws if a <= w["x0"] < b).strip()
+
+            def is_row(ws):
+                if "NOT YET SUBMITTED" in joined(ws).upper():
+                    return True
+                return "," in cut(ws, cols["player"], cols["status"]) and bool(cut(ws, cols["status"], cols["reason"]))
+
+            row_ix = [i for i, (_, ws) in enumerate(lines) if is_row(ws)]
+            if not row_ix:
+                continue
+            extra = {i: [] for i in row_ix}
+            for i, (t, ws) in enumerate(lines):
+                if i in extra:
                     continue
-                gd = txt(0, cols["matchup"] - 60)
+                j = min(row_ix, key=lambda k: (abs(lines[k][0] - t), k))
+                if abs(lines[j][0] - t) <= 12.0:
+                    extra[j].extend(ws)
+            for i in row_ix:
+                t, own = lines[i]
+                ws = sorted(own + extra[i], key=lambda w: (round(w["top"]), w["x0"]))
+                gd = cut(ws, 0, cols["matchup"] - 60)
                 if re.match(r"\d\d/\d\d/\d{4}", gd):
                     gdate = gd[:10]
-                m = txt(cols["matchup"], cols["team"])
+                m = cut(ws, cols["matchup"], cols["team"])
                 if re.match(r"[A-Z]{2,3}@[A-Z]{2,3}", m):
-                    matchup = m
-                tm = txt(cols["team"], cols["player"])
-                if tm and not tm.startswith("Page"):
+                    matchup = m.split()[0]
+                tm = cut(ws, cols["team"], cols["player"])
+                if tm:
                     team = tm
-                pl = txt(cols["player"], cols["status"]); st = txt(cols["status"], cols["reason"]); rs = txt(cols["reason"], 10_000)
-                if "NOT YET SUBMITTED" in (pl + " " + st + " " + rs).upper():
+                pl = cut(own, cols["player"], cols["status"]); st = cut(own, cols["status"], cols["reason"])
+                rs = cut(ws, cols["reason"], 10_000)
+                if "NOT YET SUBMITTED" in joined(own).upper():
                     rows.append(dict(team=team, player=None, status="NOT YET SUBMITTED", reason="", matchup=matchup, game_date=gdate))
                     continue
-                if pl and "," in pl and st:
-                    rows.append(dict(team=team, player=pl, status=st.split()[0], reason=rs, matchup=matchup, game_date=gdate))
+                rows.append(dict(team=team, player=pl, status=st.split()[0], reason=rs, matchup=matchup, game_date=gdate))
     return rows
 
 

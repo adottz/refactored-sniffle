@@ -446,13 +446,23 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
             rate_mult[k] *= m_
             if abs(m_ - 1) >= 0.005 and k in (COMBOS.get(stat) or [stat]):
                 xnotes.append(f"{k} x{m_:.3f} ({ {'vt_fga': 'shot-attempt trend', 'vt_3pa': '3PA trend', 'l5': 'recent assist form', 'opp_missing': 'depleted opponent'}[f_]})")
+    # opponent features that passed on top of this live rate (research/nba_tests10_onlive.py; calibration extra.env)
+    env_spec = (cal.get("extra") or {}).get("env", {}).get("use", {})
+    env_vals = {}
+    if env_spec and any(k in (COMBOS.get(stat) or [stat]) for k in env_spec):
+        from . import env as ENV
+        env_vals = ENV.values(E.d, E.season, E.date, pid, opp)
+        for k, (m_, nts) in ENV.multipliers(env_spec, env_vals).items():
+            rate_mult[k] *= m_
+            if k in (COMBOS.get(stat) or [stat]):
+                xnotes += [f"{k} {t}" for t in nts]
     K2 = dict(E.K, min_sd=XF.player_min_sd(E.d, pid, E.K["min_sd"]))
     rng = np.random.default_rng(11)
     sims, mins = simulate(rec, K2, rng, nsim, min_adj, rate_mult)
     sm = sims[stat]
     if CAPTURE is not None:
         CAPTURE.update(sims=sims, mins=mins, rec=rec, K2=K2, min_adj=min_adj, notes=list(notes), mflags=mflags, miss=list(miss), exp_margin=exp_margin,
-                       rate_mult=dict(rate_mult), dvp=dict(dv), pace=dict(ratio=pace_ratio, exp=pace_exp, team=pace_team), xvals=xvals, xr=xr,
+                       rate_mult=dict(rate_mult), dvp=dict(dv), pace=dict(ratio=pace_ratio, exp=pace_exp, team=pace_team), xvals=xvals, xr=xr, env=env_vals,
                        status=status, checks=list(checks), pid=pid, name=name, team=team, opp=opp, pos=pr.pos, game=g, home=(team == h),
                        starter=starter, E=E, cal=cal, mw=mw)
     over = float((sm > line).mean()); push = float((sm == line).mean()); under = float((sm < line).mean())

@@ -71,8 +71,8 @@ def main(argv=None):
     ap.add_argument("--odds", help='price of the pick and of the other side, American, e.g. "-115/-105": adds the market\'s no-vig chance and a blend')
     ap.add_argument("--live", action="store_true", help="pull the live price (The Odds API: 1 credit, cached 20 min) and show the market next to the model, with a ladder")
     ap.add_argument("--exchanges", action="store_true", help="with --live: also pull exchange prices (Kalshi, Novig...): +1 credit")
-    ap.add_argument("--insights", action="store_true", help="NBA props: add the write-up data (who's out with/without splits, "
-                    "the player's profile, the opponent's defense ranks, similar players vs this opponent, splits, talking points)")
+    ap.add_argument("--insights", action="store_true", help="NBA and NFL props: add the write-up data (who's out with/without "
+                    "splits, the player's profile, the opponent's defense ranks, similar players vs this opponent, splits, talking points)")
     ap.add_argument("--spread", help='the book\'s spread for an NBA prop\'s game, e.g. "ORL -9.5" (blowout risk in the minutes); '
                                      "--live pulls it automatically")
     a = ap.parse_args(argv)
@@ -140,12 +140,15 @@ def main(argv=None):
         except Exception as e:
             mv = [("Market", f"live price check failed ({type(e).__name__}: {str(e)[:160]}); the verdict above stands without it")]
         v.sections.append(("Market (live, The Odds API)", mv))
-    if a.insights and p.get("sport") == "nba" and p.get("market") == "prop":
-        try:
-            from .nba import insights as INS
+    if a.insights and p.get("sport") in ("nba", "nfl") and p.get("market") == "prop":
+        try:                                   # SystemExit too: the builders exit on an unsupported stat; the verdict must still print
+            if p["sport"] == "nba":
+                from .nba import insights as INS
+            else:
+                from .nfl import insights as INS
             I = INS.build(p["player"], p["stat"], p["side"], p["line"], a.date)
             v.sections.extend(INS.sections(I))
-        except Exception as e:
+        except (Exception, SystemExit) as e:
             v.sections.append(("WRITE-UP DATA", [("", f"couldn't build it ({type(e).__name__}: {str(e)[:160]})")]))
     if a.json:
         print(json.dumps(v.to_dict(), indent=1, default=str))

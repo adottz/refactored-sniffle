@@ -166,6 +166,16 @@ def record_text(G):
     if len(gap):
         model_side = np.where(gap.model > gap.market, gap.y, 1 - gap.y)
         L.append(f"  When model and market were 10+ points apart ({len(gap)} lines): the model's side won {model_side.mean():.1%}")
+    for col, title in (("sport", "By sport"), ("stat", "By stat")):
+        parts = [(k, x) for k, x in G.groupby(col) if len(x) >= 5]
+        if len(parts) > 1 or (col == "stat" and parts):
+            L.append(f"  {title} (Brier: model / market / blend; 10+ apart: model's side)")
+            for k, x in sorted(parts, key=lambda kx: -len(kx[1])):
+                gp = x[(x.model - x.market).abs() >= 0.10]
+                ms = np.where(gp.model > gp.market, gp.y, 1 - gp.y)
+                gs = f"; 10+ apart {int(ms.sum())}/{len(gp)}" if len(gp) else ""
+                L.append(f"    {k:<8} {len(x):4d} lines, overs {x.y.mean():.0%}: {_brier(x.model, x.y):.3f} / {_brier(x.market, x.y):.3f} / "
+                         f"{_brier(x.blend, x.y):.3f}{gs}")
     if len(G) < 300:
         L.append(f"  Small sample: {len(G)} lines. Differences under ~0.005 Brier are noise until there are several hundred.")
     return "\n".join(L)
@@ -204,7 +214,10 @@ def main(argv=None):
     ap.add_argument("--scans", action="store_true"); ap.add_argument("--picks", action="store_true")
     a = ap.parse_args(argv)
     if a.scans:
-        print(record_text(grade_scans()))
+        G = grade_scans()
+        if a.sport and not G.empty:
+            G = G[G.sport == a.sport]
+        print(record_text(G))
         return
     if a.picks:
         print(grade_picks())

@@ -1086,6 +1086,61 @@
    ],
    "const": -0.6731,
    "note": "minutes residual (actual - projected) regression; validated drop-one on MAE in both directions (2024-25 <-> 2025-26)"
+  },
+  "env": {
+   "use": {
+    "ast": {
+     "A1": 0.2616
+    },
+    "pts": {
+     "P1": 0.4424
+    }
+   },
+   "note": "opponent features tested ON TOP OF the live rate (DVP, pace, kept extras): A1 = ln(opp assists allowed/league), P1 = transition share x ln(opp transition pts allowed/league); kept because each gained >= +1.0 x1e4 log-lik per row in both directions with the same sign; strengths fit on both seasons (research/nba_tests10_onlive.py, Dec 18 2026). Batch 9 measured them on a bare base (+9/+10, +5/+3); most of that was already in DVP/pace.",
+   "tests": {
+    "A1": {
+     "gain_live": [
+      2.52,
+      2.8
+     ],
+     "b_live": [
+      0.2543,
+      0.2692
+     ],
+     "gain_bare": [
+      9.21,
+      10.07
+     ]
+    },
+    "P1": {
+     "gain_live": [
+      2.3,
+      1.01
+     ],
+     "b_live": [
+      0.3583,
+      0.553
+     ],
+     "gain_bare": [
+      4.91,
+      2.77
+     ]
+    },
+    "Xa": {
+     "gain_live": [
+      0.65,
+      0.38
+     ],
+     "b_live": [
+      0.133,
+      0.1704
+     ],
+     "gain_bare": [
+      5.76,
+      5.2
+     ]
+    }
+   }
   }
  }
 }

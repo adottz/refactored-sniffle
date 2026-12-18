@@ -1,0 +1,116 @@
+{
+ "rows": {
+  "2025": 20444,
+  "2026": 20917
+ },
+ "live_base": {
+  "matchup": {
+   "ast": {
+    "dvp": 0.167,
+    "pace": 0.731,
+    "oos_gain_x1e4": [
+     1.39,
+     6.19
+    ],
+    "used": true
+   },
+   "pts": {
+    "dvp": 0.2,
+    "pace": 0.0,
+    "oos_gain_x1e4": [
+     -3.15,
+     8.88
+    ],
+    "used": true,
+    "note": "DVP only: DVP alone improved both test seasons (+2.2, +8.6); the joint fit with pace failed 2024-25"
+   }
+  },
+  "keep": {
+   "ast": {
+    "l5": 0.113
+   },
+   "pts": {
+    "opp_missing": 0.008,
+    "vt_fga": 0.141
+   }
+  }
+ },
+ "tests": [
+  {
+   "feature": "A1 opp assists allowed",
+   "col": "A1",
+   "stat": "ast",
+   "gain_live": [
+    2.52,
+    2.8
+   ],
+   "b_live": [
+    0.2543,
+    0.2692
+   ],
+   "gain_bare": [
+    9.21,
+    10.07
+   ],
+   "b_bare": [
+    0.4829,
+    0.5183
+   ],
+   "passed_on_live": true,
+   "b_both": 0.2616
+  },
+  {
+   "feature": "P1 transition share x opp transition pts allowed",
+   "col": "P1",
+   "stat": "pts",
+   "gain_live": [
+    2.3,
+    1.01
+   ],
+   "b_live": [
+    0.3583,
+    0.553
+   ],
+   "gain_bare": [
+    4.91,
+    2.77
+   ],
+   "b_bare": [
+    0.5517,
+    0.7956
+   ],
+   "passed_on_live": true,
+   "b_both": 0.4424
+  },
+  {
+   "feature": "diag: extra power on f_ast",
+   "col": "Xa",
+   "stat": "ast",
+   "gain_live": [
+    0.65,
+    0.38
+   ],
+   "b_live": [
+    0.133,
+    0.1704
+   ],
+   "gain_bare": [
+    5.76,
+    5.2
+   ],
+   "b_bare": [
+    0.4703,
+    0.495
+   ],
+   "passed_on_live": false
+  }
+ ],
+ "live_vs_bare_ast": [
+  23.25,
+  18.18
+ ],
+ "live_vs_bare_pts": [
+  20.71,
+  14.28
+ ]
+}
