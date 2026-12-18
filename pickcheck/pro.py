@@ -8,6 +8,7 @@
     python -m pickcheck.pro --stats pts      # fewer credits
     python -m pickcheck.pro --cards 0        # no write-up cards (fast); --cards 30 builds them for the first 30 lines
     python -m pickcheck.pro --max-credits 0  # no new pulls: only what is cached (lines are cached 20 minutes)
+    python -m pickcheck.pro --rerun          # same lines, the model re-run on the newest injury report (free); --reuse-lines keeps the model too
 
 Chances and counts only (owner's rule: no EV, no value or price talk). Every number carries its sample.
 """
@@ -185,7 +186,7 @@ def nba_impact(box, season, team, outs):
     return res
 
 
-def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None):
+def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rerun=False):
     from .nba import data as D
     from .nba import props as PR
     from .nba import insights as INS
@@ -226,7 +227,39 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None):
                      season_n=int(len(cur)), season_hits=int((cur > row["line"]).sum()), season_avg=_r(cur.mean()) if len(cur) else None,
                      env=[k for k in (cap.get("env") or {})])
         props.append(r)
-    if reuse:
+    if reuse and rerun:
+        # same lines and market chances as the last build, the model re-run now (latest injury report, no credits)
+        from .common import OVERRIDES as OV
+        from .pricing import blend
+        skipped = []
+        for old in reuse["props"]:
+            row = {k: old[k] for k in ("game", "start", "player", "stat", "line", "books", "market")}
+            eid = old.get("game_id")
+            had, prev = "spread" in OV, OV.get("spread")
+            if eid in spreads:
+                OV["spread"] = spreads[eid]
+            PR.CAPTURE = {}
+            try:
+                v = PR.check_prop(old.get("name") or old["player"], old["stat"], "over", old["line"])
+                cap = dict(PR.CAPTURE) if PR.CAPTURE else None
+            except (Exception, SystemExit) as e:
+                skipped.append(f"{old['player']} {old['stat']}: {str(e)[:80]}")
+                continue
+            finally:
+                PR.CAPTURE = None
+                if had:
+                    OV["spread"] = prev
+                else:
+                    OV.pop("spread", None)
+            fails = [c.text for c in v.checks if c.level == "fail"]
+            if fails:
+                skipped.append(f"{old['player']} {old['stat']} {old['line']:g}: {fails[0][:90]}")
+                continue
+            row.update(model=v.p_decided, blend=blend(v.p_decided, row["market"]), gap=v.p_decided - row["market"])
+            on_row(row, v, cap)
+        res = dict(skipped=skipped, credits_left=left, file=reuse.get("scan_file"))
+        log(f"NBA: re-ran the model at {len(props)} lines from the last build ({len(skipped)} now skipped, e.g. ruled out)")
+    elif reuse:
         props = [dict(r) for r in reuse["props"]]
         res = dict(skipped=reuse.get("skipped", []), credits_left=left, file=reuse.get("scan_file"))
         log(f"NBA: reusing {len(props)} lines from the last build ({reuse.get('scan_file')})")
@@ -478,12 +511,18 @@ def news():
 
 
 # ================================================================ main
-def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False):
+def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False, rerun=False):
     t0 = time.time()
     data = dict(built=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                 built_et=dt.datetime.now(ET).strftime("%a %b %-d, %-I:%M %p ET"))
-    prev = json.loads(OUT.read_text())["nba"] if (reuse_lines and OUT.exists()) else None
-    data["nba"] = nba_board(stats or NBA_STATS, max_credits, n_cards, pull=max_credits > 0, log=log, reuse=prev)
+    reuse_lines = reuse_lines or rerun
+    if reuse_lines and not OUT.exists():
+        raise SystemExit(f"{OUT} isn't here to reuse. Rebuild with credits, or fetch the published copy first "
+                         "(Artifact tool: read the Pro app's URL with path data.json, then copy it to app/pro/data.json).")
+    prev = json.loads(OUT.read_text())["nba"] if reuse_lines else None
+    if prev and prev.get("date") != str(today_et()):
+        raise SystemExit(f"the saved lines are for {prev.get('date')}, not today: run a full build for today's slate")
+    data["nba"] = nba_board(stats or NBA_STATS, max_credits, n_cards, pull=max_credits > 0, log=log, reuse=prev, rerun=rerun)
     if prev:
         data["nba"]["lines_built"] = prev.get("lines_built") or json.loads(OUT.read_text()).get("built_et")
     try:
@@ -507,8 +546,10 @@ def main(argv=None):
     ap.add_argument("--cards", type=int, default=None, help="write-up cards for the first N lines (by projected minutes); default all")
     ap.add_argument("--reuse-lines", action="store_true", help="keep the lines and model chances from the last build (no credits); "
                                                                     "rebuild games, injuries, cards, defense, NFL, record and lab")
+    ap.add_argument("--rerun", action="store_true", help="the last build's lines and market chances, the model re-run now "
+                                                         "(picks up a newer injury report; no credits)")
     a = ap.parse_args(argv)
-    build(a.stats.split(","), a.max_credits, a.cards, reuse_lines=a.reuse_lines)
+    build(a.stats.split(","), a.max_credits, a.cards, reuse_lines=a.reuse_lines, rerun=a.rerun)
     return 0
 
 
