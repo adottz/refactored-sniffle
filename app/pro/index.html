@@ -161,11 +161,30 @@ function heat(rank, n = 30, good = false) {
 }
 
 /* ---------- tonight ---------- */
+function strips() {
+  const P = D.nba.props || [];
+  const strong = P.map(r => ({r, s: side(r)})).filter(x => x.s.pm >= .6 && x.s.pk >= .6).sort((a, b) => b.s.pb - a.s.pb).slice(0, 8);
+  const seen = new Set(), boost = [];
+  P.slice().sort((a, b) => (a.stat === "pts" ? 0 : 1) - (b.stat === "pts" ? 0 : 1)).forEach(r => {
+    const m = (r.notes || []).join(" ").match(/teammates out [^>]*-> ([+-][0-9.]+)/);
+    const nm = r.name || r.player;
+    if (m && !seen.has(nm)) { seen.add(nm); boost.push({r, b: +m[1]}); }
+  });
+  boost.sort((a, b) => b.b - a.b);
+  const top = boost.filter(x => x.b >= 0.5).slice(0, 8);
+  return `<div class="grid" style="margin-bottom:16px">
+  <div class="card"><b>Model and market both 60%+</b><p class="tiny">the same side by both; strongest first (blend = 25% model, 75% market)</p>
+  ${strong.length ? `<div class="list" style="margin-top:8px">${strong.map(({r, s}) => `<a class="row" href="#p-${propKey(r)}" style="text-decoration:none;color:inherit"><span><b>${esc(r.name || r.player)}</b> <span class="tiny">${esc(r.team || "")}</span><br><span class="small">${s.word} ${num(r.line)} ${esc(STAT[r.stat])}</span></span><span class="small" style="text-align:right">model <b>${pct(s.pm)}</b><br>market <b>${pct(s.pk)}</b></span></a>`).join("")}</div>` : `<p class="muted small">none tonight</p>`}</div>
+  <div class="card"><b>Biggest minutes boosts from tonight's outs</b><p class="tiny">extra minutes the model gives for teammates out (starters and same position count more)</p>
+  ${top.length ? `<div class="list" style="margin-top:8px">${top.map(({r, b}) => `<a class="row" href="#p-${propKey(r)}" style="text-decoration:none;color:inherit"><span><b>${esc(r.name || r.player)}</b> <span class="tiny">${esc(r.team || "")} vs ${esc(r.opp || "")}</span></span><span class="small" style="text-align:right"><b>${b > 0 ? "+" : ""}${num(b)} min</b><br>${num(r.min_proj)} projected</span></a>`).join("")}</div>` : `<p class="muted small">no big boosts</p>`}</div>
+  </div>`;
+}
 function tonight() {
   const G = D.nba.games || [];
   const props = D.nba.props || [];
   const outs = g => [g.away, g.home].map(t => (g.injuries[t] || []).filter(x => x.player && !x.gl && (x.status === "Out" || x.status === "Doubtful")).length).reduce((a, b) => a + b, 0);
   return `<div class="lede"><h2>${G.length} games tonight</h2><p class="muted small">${esc(D.nba.date)} · spreads and totals are the books' median · implied points = what the spread and total imply for each team</p></div>
+  ${strips()}
   <div class="grid">${G.map(g => {
     const fav = g.spread_home == null ? "" : g.spread_home < 0 ? `${esc(g.home)} ${num(g.spread_home)}` : g.spread_home > 0 ? `${esc(g.away)} ${num(-g.spread_home)}` : "pick'em";
     const n = props.filter(r => r.game_id === g.id).length;
