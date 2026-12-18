@@ -105,6 +105,15 @@ market's 58%). Don't trust the model's receiving numbers for them; say so in the
   the splits.
 - **Pickcheck Pro** (`python -m pickcheck.pro`, `app/pro/`): the nightly board artifact. Its link is in Mem0's system
   memory.
+- **Research round 3** (afternoon): rebounding matchups, three-point matchups and schedule fatigue. Nothing adopted.
+  - Most matchup ideas look strong on a bare model but add ~0 on the live one.
+  - 3-in-4 on threes passed once in ~30 tests; it needs a third season.
+- **NFL player lines** for Saturday (SEA@PHI, CHI@BUF): 72 lines with write-up pages in the Pro app, for 8 credits.
+  - 22 of the 72 are 10+ points from the market.
+  - About 422 credits are left.
+- **One-time follow-up:** 6:10 PM ET today, `python -m pickcheck.pro --rerun` and republish (free).
+- **Parent chat (Dec 18):** general-purpose agents were sending status lines to it through the session tools. Agent
+  prompts must now say "never message other sessions" (the /pick skill and scout.md were updated).
 - **NFL:** this weekend is **Week 15**, not 16. The scout prompts said 16; nflverse and the team sites say 15.
 
 ## Next steps (ask first)

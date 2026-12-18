@@ -72,6 +72,9 @@ Launch the `scout` agent (`subagent_type: "scout"`; if that type isn't listed ye
 today's date, the pick, both teams, the game date/time, the market, and either "prices: already have them, skip
 section 3" (when --live worked) or "prices: needed". One agent per pick; picks from the same game share one. Don't wait
 idle: run step 3 while it works.
+A general-purpose agent can reach the session tools: add to its prompt "Report only in your final reply. Never message
+other sessions (no send_message / @parent)." Its status lines otherwise reach the parent chat, which asked for that to
+stop (Dec 18).
 
 ## 5b. Fold in prices and news
 - Price from the scout only (no --live) → re-run with `--odds "<pick price>/<other side price>"`. Either way quote the

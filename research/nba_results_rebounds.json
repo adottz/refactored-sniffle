@@ -1,0 +1,298 @@
+{
+ "rows": {
+  "2025": 20444,
+  "2026": 20917
+ },
+ "live_base": {
+  "matchup": {
+   "dvp": 0.206,
+   "pace": 0.391,
+   "oos_gain_x1e4": [
+    0.5,
+    5.71
+   ],
+   "used": true
+  },
+  "keep": {
+   "opp_missing": 0.006
+  }
+ },
+ "coverage": {
+  "RB1": {
+   "2025": 0.944,
+   "2026": 0.947
+  },
+  "RB2": {
+   "2025": 0.944,
+   "2026": 0.947
+  },
+  "RB3": {
+   "2025": 0.938,
+   "2026": 0.939
+  },
+  "RB3b": {
+   "2025": 0.938,
+   "2026": 0.939
+  },
+  "RB4": {
+   "2025": 0.943,
+   "2026": 0.947
+  },
+  "Xf": {
+   "2025": 1.0,
+   "2026": 1.0
+  }
+ },
+ "RB5": "skipped: player/team box has no height/weight/size column (only position labels G/F/C)",
+ "tests": [
+  {
+   "feature": "RB1 ln opp OREB rate",
+   "col": "RB1",
+   "gain_live": [
+    0.29,
+    -0.6
+   ],
+   "b_live": [
+    -0.0098,
+    -0.0654
+   ],
+   "gain_no_f": [
+    7.99,
+    -3.07
+   ],
+   "b_no_f": [
+    -0.0853,
+    -0.2351
+   ],
+   "gain_bare": [
+    11.64,
+    -5.86
+   ],
+   "b_bare": [
+    -0.0971,
+    -0.2944
+   ],
+   "coverage": {
+    "2025": 0.944,
+    "2026": 0.947
+   },
+   "passed": false,
+   "b_both": -0.0406
+  },
+  {
+   "feature": "RB2 ln opp DREB rate",
+   "col": "RB2",
+   "gain_live": [
+    -0.1,
+    -0.05
+   ],
+   "b_live": [
+    -0.0812,
+    0.0343
+   ],
+   "gain_no_f": [
+    3.72,
+    4.21
+   ],
+   "b_no_f": [
+    -0.7388,
+    -0.6745
+   ],
+   "gain_bare": [
+    6.65,
+    7.49
+   ],
+   "b_bare": [
+    -0.9863,
+    -0.9071
+   ],
+   "coverage": {
+    "2025": 0.944,
+    "2026": 0.947
+   },
+   "passed": false,
+   "b_both": -0.0213
+  },
+  {
+   "feature": "RB3 OREB share x ln opp OREB% allowed",
+   "col": "RB3",
+   "gain_live": [
+    -0.21,
+    0.01
+   ],
+   "b_live": [
+    0.2184,
+    0.0026
+   ],
+   "gain_no_f": [
+    3.48,
+    4.76
+   ],
+   "b_no_f": [
+    1.0407,
+    0.8806
+   ],
+   "gain_bare": [
+    6.34,
+    8.18
+   ],
+   "b_bare": [
+    1.358,
+    1.1856
+   ],
+   "coverage": {
+    "2025": 0.938,
+    "2026": 0.939
+   },
+   "passed": false,
+   "b_both": 0.1067
+  },
+  {
+   "feature": "diag RB3b DREB share x ln opp OREB rate",
+   "col": "RB3b",
+   "gain_live": [
+    0.44,
+    -0.65
+   ],
+   "b_live": [
+    -0.0186,
+    -0.0959
+   ],
+   "gain_no_f": [
+    8.4,
+    -3.25
+   ],
+   "b_no_f": [
+    -0.1173,
+    -0.3214
+   ],
+   "gain_bare": [
+    12.16,
+    -6.09
+   ],
+   "b_bare": [
+    -0.1334,
+    -0.4
+   ],
+   "coverage": {
+    "2025": 0.938,
+    "2026": 0.939
+   },
+   "passed": false,
+   "b_both": -0.0608
+  },
+  {
+   "feature": "diag RB4 opp reb/min allowed to position (season-to-date)",
+   "col": "RB4",
+   "gain_live": [
+    -0.98,
+    -0.78
+   ],
+   "b_live": [
+    -0.0615,
+    0.0698
+   ],
+   "gain_no_f": [
+    10.81,
+    -0.35
+   ],
+   "b_no_f": [
+    0.2086,
+    0.43
+   ],
+   "gain_bare": [
+    27.19,
+    4.92
+   ],
+   "b_bare": [
+    0.3862,
+    0.6372
+   ],
+   "coverage": {
+    "2025": 0.943,
+    "2026": 0.947
+   },
+   "passed": false,
+   "b_both": 0.0152
+  },
+  {
+   "feature": "diag extra power on f_reb",
+   "col": "Xf",
+   "gain_live": [
+    -0.44,
+    -0.4
+   ],
+   "b_live": [
+    -0.0705,
+    0.1153
+   ],
+   "gain_no_f": [
+    25.23,
+    10.81
+   ],
+   "b_no_f": [
+    0.9303,
+    1.116
+   ],
+   "gain_bare": [
+    45.95,
+    21.5
+   ],
+   "b_bare": [
+    1.2989,
+    1.4997
+   ],
+   "coverage": {
+    "2025": 1.0,
+    "2026": 1.0
+   },
+   "passed": false,
+   "b_both": 0.0445
+  }
+ ],
+ "live_vs_bare_reb": [
+  50.19,
+  22.55
+ ],
+ "f_reb_adds_over_live_without_it": [
+  25.67,
+  11.2
+ ],
+ "passers": [],
+ "diag_joint_RB1_RB2_RB3": {
+  "gain": [
+   0.02,
+   -0.35
+  ],
+  "b": [
+   [
+    -0.0118,
+    0.8042,
+    1.2317
+   ],
+   [
+    -0.0657,
+    0.3557,
+    0.4223
+   ]
+  ]
+ },
+ "diag_drop_one": {
+  "RB1": [
+   0.32,
+   -0.69
+  ],
+  "RB2": [
+   -0.1,
+   0.3
+  ],
+  "RB3": [
+   -0.21,
+   0.39
+  ]
+ },
+ "leak_check_nonnull_in_first_games": {
+  "RB1": 169,
+  "RB2": 169
+ }
+}

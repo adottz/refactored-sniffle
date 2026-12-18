@@ -29,6 +29,8 @@ What to find:
 4. Anything else confirmed that changes the inputs: trade, suspension, rest day, travel/back-to-back, weather (NFL/MLB
    outdoor), venue change.
 
+Your final reply is the whole report: never message any other session.
+
 Output exactly this, nothing before or after:
 
 SCOUT REPORT: <pick as given>

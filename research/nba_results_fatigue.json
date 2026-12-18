@@ -1,0 +1,1035 @@
+{
+ "coverage_minutes": {
+  "b2b": {
+   "2025": 0.1788,
+   "2026": 0.166
+  },
+  "g3in4": {
+   "2025": 0.2642,
+   "2026": 0.2407
+  },
+  "rb2b": {
+   "2025": 0.1243,
+   "2026": 0.1155
+  },
+  "pb2b": {
+   "2025": 0.159,
+   "2026": 0.1487
+  },
+  "b2b_sat": {
+   "2025": 0.0198,
+   "2026": 0.0173
+  },
+  "rdiff": {
+   "2025": 0.434,
+   "2026": 0.4538
+  },
+  "starter_share": {
+   "2025": 0.532,
+   "2026": 0.521
+  },
+  "starter_b2b": {
+   "2025": 0.0923,
+   "2026": 0.083
+  }
+ },
+ "coverage_rates": {
+  "b2b": {
+   "2025": 0.1652,
+   "2026": 0.1614
+  },
+  "g3in4": {
+   "2025": 0.2451,
+   "2026": 0.2472
+  },
+  "rb2b": {
+   "2025": 0.1153,
+   "2026": 0.1137
+  },
+  "opp_b2b": {
+   "2025": 0.1691,
+   "2026": 0.1677
+  },
+  "pb2b": {
+   "2025": 0.151,
+   "2026": 0.1468
+  },
+  "b2b_sat": {
+   "2025": 0.0141,
+   "2026": 0.0146
+  },
+  "rdiff": {
+   "2025": 0.4126,
+   "2026": 0.4315
+  }
+ },
+ "raw_resid_groups": {
+  "starter b2b": {
+   "n": 6844,
+   "mean_resid_after_M4": 0.14,
+   "mean_abs_resid": 4.561
+  },
+  "starter rest": {
+   "n": 35126,
+   "mean_resid_after_M4": -0.027,
+   "mean_abs_resid": 4.438
+  },
+  "bench b2b": {
+   "n": 6522,
+   "mean_resid_after_M4": 0.946,
+   "mean_abs_resid": 5.541
+  },
+  "bench rest": {
+   "n": 30886,
+   "mean_resid_after_M4": -0.2,
+   "mean_abs_resid": 5.233
+  },
+  "starter pb2b (played yday)": {
+   "n": 6366,
+   "mean_resid_after_M4": 0.206,
+   "mean_abs_resid": 4.525
+  },
+  "starter b2b_sat (sat yday)": {
+   "n": 478,
+   "mean_resid_after_M4": -0.736,
+   "mean_abs_resid": 5.04
+  },
+  "starter 3in4": {
+   "n": 10620,
+   "mean_resid_after_M4": 0.042,
+   "mean_abs_resid": 4.538
+  },
+  "starter road b2b": {
+   "n": 4885,
+   "mean_resid_after_M4": 0.081,
+   "mean_abs_resid": 4.529
+  }
+ },
+ "minutes": {
+  "F1 b2b (st/bn split)": {
+   "gain_x1000": [
+    3.93,
+    0.53
+   ],
+   "subset_gain_x1000": {
+    "starters on team b2b": [
+     -9.26,
+     -41.43
+    ],
+    "starters who played yday on b2b": [
+     -7.82,
+     -46.47
+    ]
+   },
+   "coefs_fit25": [
+    0.282,
+    0.819
+   ],
+   "coefs_fit26": [
+    -0.51,
+    1.4
+   ],
+   "coefs_both": [
+    0.1701,
+    1.1509
+   ],
+   "coverage": {
+    "st_b2b": 0.0862,
+    "bn_b2b": 0.0822
+   },
+   "passes": true
+  },
+  "F1 b2b pooled": {
+   "gain_x1000": [
+    -1.5,
+    1.37
+   ],
+   "subset_gain_x1000": {
+    "starters on team b2b": [
+     -24.33,
+     17.12
+    ],
+    "starters who played yday on b2b": [
+     -20.94,
+     21.36
+    ]
+   },
+   "coefs_fit25": [
+    0.54
+   ],
+   "coefs_fit26": [
+    0.436
+   ],
+   "coefs_both": [
+    0.6449
+   ],
+   "coverage": {
+    "b2b": 0.1684
+   },
+   "passes": false
+  },
+  "F1p player-played-yday b2b (st/bn)": {
+   "gain_x1000": [
+    2.63,
+    1.83
+   ],
+   "subset_gain_x1000": {
+    "starters on team b2b": [
+     -11.69,
+     -29.38
+    ],
+    "starters who played yday on b2b": [
+     -11.76,
+     -32.18
+    ]
+   },
+   "coefs_fit25": [
+    0.367,
+    0.915
+   ],
+   "coefs_fit26": [
+    -0.379,
+    1.511
+   ],
+   "coefs_both": [
+    0.2486,
+    1.1861
+   ],
+   "coverage": {
+    "st_pb2b": 0.0802,
+    "bn_pb2b": 0.0712
+   },
+   "passes": true
+  },
+  "F1s team b2b, player SAT yday (st/bn)": {
+   "gain_x1000": [
+    0.26,
+    -0.75
+   ],
+   "subset_gain_x1000": {
+    "starters on team b2b": [
+     -0.05,
+     -15.25
+    ],
+    "starters who played yday on b2b": [
+     -0.37,
+     1.58
+    ]
+   },
+   "coefs_fit25": [
+    -0.581,
+    0.053
+   ],
+   "coefs_fit26": [
+    -2.02,
+    0.403
+   ],
+   "coefs_both": [
+    -0.7379,
+    0.6346
+   ],
+   "coverage": {
+    "st_b2b_sat": 0.006,
+    "bn_b2b_sat": 0.011
+   },
+   "passes": false
+  },
+  "F1p+F1s together (st/bn each)": {
+   "gain_x1000": [
+    3.2,
+    0.83
+   ],
+   "subset_gain_x1000": {
+    "starters on team b2b": [
+     -11.71,
+     -46.64
+    ],
+    "starters who played yday on b2b": [
+     -11.89,
+     -32.05
+    ]
+   },
+   "coefs_fit25": [
+    0.358,
+    0.921,
+    -0.541,
+    0.181
+   ],
+   "coefs_fit26": [
+    -0.401,
+    1.533,
+    -2.108,
+    0.624
+   ],
+   "coefs_both": [
+    0.2377,
+    1.2057,
+    -0.7279,
+    0.7898
+   ],
+   "coverage": {
+    "st_pb2b": 0.0802,
+    "bn_pb2b": 0.0712,
+    "st_b2b_sat": 0.006,
+    "bn_b2b_sat": 0.011
+   },
+   "passes": true
+  },
+  "F2 3-in-4 (st/bn split)": {
+   "gain_x1000": [
+    0.46,
+    -0.77
+   ],
+   "subset_gain_x1000": {
+    "starters on team b2b": [
+     -0.53,
+     -25.56
+    ],
+    "starters who played yday on b2b": [
+     -0.4,
+     -26.73
+    ]
+   },
+   "coefs_fit25": [
+    0.048,
+    0.529
+   ],
+   "coefs_fit26": [
+    -0.394,
+    0.384
+   ],
+   "coefs_both": [
+    0.0566,
+    0.5144
+   ],
+   "coverage": {
+    "st_g3in4": 0.1338,
+    "bn_g3in4": 0.1166
+   },
+   "passes": false
+  },
+  "F3 road b2b (st/bn split)": {
+   "gain_x1000": [
+    2.23,
+    -1.79
+   ],
+   "subset_gain_x1000": {
+    "starters on team b2b": [
+     -11.79,
+     -23.27
+    ],
+    "starters who played yday on b2b": [
+     -11.42,
+     -26.31
+    ]
+   },
+   "coefs_fit25": [
+    0.332,
+    0.697
+   ],
+   "coefs_fit26": [
+    -0.439,
+    1.653
+   ],
+   "coefs_both": [
+    0.0935,
+    1.1966
+   ],
+   "coverage": {
+    "st_rb2b": 0.0615,
+    "bn_rb2b": 0.0586
+   },
+   "passes": false
+  },
+  "F5 rest diff (st/bn split)": {
+   "gain_x1000": [
+    1.05,
+    0.7
+   ],
+   "subset_gain_x1000": {
+    "starters on team b2b": [
+     -0.22,
+     7.3
+    ],
+    "starters who played yday on b2b": [
+     -0.27,
+     7.66
+    ]
+   },
+   "coefs_fit25": [
+    -0.023,
+    -0.22
+   ],
+   "coefs_fit26": [
+    -0.065,
+    -0.258
+   ],
+   "coefs_both": [
+    -0.1021,
+    -0.2181
+   ],
+   "coverage": {
+    "st_rdiff": 0.2339,
+    "bn_rdiff": 0.2108
+   },
+   "passes": true
+  },
+  "F5 rest diff pooled": {
+   "gain_x1000": [
+    0.29,
+    -0.29
+   ],
+   "subset_gain_x1000": {
+    "starters on team b2b": [
+     -3.23,
+     14.06
+    ],
+    "starters who played yday on b2b": [
+     -3.0,
+     15.04
+    ]
+   },
+   "coefs_fit25": [
+    -0.115
+   ],
+   "coefs_fit26": [
+    -0.158
+   ],
+   "coefs_both": [
+    -0.1571
+   ],
+   "coverage": {
+    "rdiff": 0.4447
+   },
+   "passes": false
+  }
+ },
+ "minutes_joint": {
+  "members": [
+   "F1 b2b (st/bn split)",
+   "F5 rest diff (st/bn split)"
+  ],
+  "joint_gain": [
+   3.44,
+   -1.06
+  ],
+  "drop_one_adds": {
+   "F1 b2b (st/bn split)": [
+    2.39,
+    -1.76
+   ],
+   "F5 rest diff (st/bn split)": [
+    -0.49,
+    -1.59
+   ]
+  },
+  "coefs_both": {
+   "st_b2b": 0.07,
+   "bn_b2b": 1.1626,
+   "st_rdiff": -0.0892,
+   "bn_rdiff": 0.0104
+  }
+ },
+ "minutes_final": {
+  "F1 b2b (st/bn split)": {
+   "cols": [
+    "st",
+    "same_st",
+    "same_bn",
+    "oth_st",
+    "oth_bn",
+    "back1",
+    "back2",
+    "role_up",
+    "role_down",
+    "blow_dev",
+    "st_mabs",
+    "bn_mabs",
+    "st_kink",
+    "st_b2b",
+    "bn_b2b"
+   ],
+   "coef": [
+    0.889,
+    0.0841,
+    0.0312,
+    0.0551,
+    0.0222,
+    -3.3033,
+    -0.991,
+    2.2322,
+    -2.7822,
+    0.0998,
+    -0.0373,
+    0.0653,
+    -0.0977,
+    0.1701,
+    1.1509
+   ],
+   "const": -1.1618
+  },
+  "F5 rest diff (st/bn split)": {
+   "cols": [
+    "st",
+    "same_st",
+    "same_bn",
+    "oth_st",
+    "oth_bn",
+    "back1",
+    "back2",
+    "role_up",
+    "role_down",
+    "blow_dev",
+    "st_mabs",
+    "bn_mabs",
+    "st_kink",
+    "st_rdiff",
+    "bn_rdiff"
+   ],
+   "coef": [
+    0.7345,
+    0.0853,
+    0.0312,
+    0.0558,
+    0.0219,
+    -3.2938,
+    -1.008,
+    2.2273,
+    -2.7953,
+    0.1,
+    -0.0371,
+    0.0681,
+    -0.0977,
+    -0.1021,
+    -0.2181
+   ],
+   "const": -0.9809
+  }
+ },
+ "rates": [
+  {
+   "cand": "F1 team b2b",
+   "col": "b2b",
+   "stat": "pts",
+   "main": true,
+   "gain": [
+    -0.71,
+    -3.55
+   ],
+   "b": [
+    -0.0032,
+    0.026
+   ],
+   "b_both": 0.0115,
+   "coverage": 0.1633,
+   "passes": false
+  },
+  {
+   "cand": "F1 team b2b",
+   "col": "b2b",
+   "stat": "reb",
+   "main": true,
+   "gain": [
+    0.03,
+    -0.28
+   ],
+   "b": [
+    -0.0005,
+    -0.0091
+   ],
+   "b_both": -0.0047,
+   "coverage": 0.1633,
+   "passes": false
+  },
+  {
+   "cand": "F1 team b2b",
+   "col": "b2b",
+   "stat": "ast",
+   "main": true,
+   "gain": [
+    -0.05,
+    -1.05
+   ],
+   "b": [
+    -0.0006,
+    0.0209
+   ],
+   "b_both": 0.01,
+   "coverage": 0.1633,
+   "passes": false
+  },
+  {
+   "cand": "F1 team b2b",
+   "col": "b2b",
+   "stat": "fg3",
+   "main": true,
+   "gain": [
+    0.28,
+    -0.27
+   ],
+   "b": [
+    0.0061,
+    0.0228
+   ],
+   "b_both": 0.0144,
+   "coverage": 0.1633,
+   "passes": false
+  },
+  {
+   "cand": "F2 3-in-4",
+   "col": "g3in4",
+   "stat": "pts",
+   "main": true,
+   "gain": [
+    0.7,
+    -2.21
+   ],
+   "b": [
+    0.0028,
+    0.0217
+   ],
+   "b_both": 0.0124,
+   "coverage": 0.2461,
+   "passes": false
+  },
+  {
+   "cand": "F2 3-in-4",
+   "col": "g3in4",
+   "stat": "reb",
+   "main": true,
+   "gain": [
+    -2.57,
+    -3.02
+   ],
+   "b": [
+    0.0118,
+    -0.0143
+   ],
+   "b_both": -0.0012,
+   "coverage": 0.2461,
+   "passes": false
+  },
+  {
+   "cand": "F2 3-in-4",
+   "col": "g3in4",
+   "stat": "ast",
+   "main": true,
+   "gain": [
+    0.89,
+    -1.15
+   ],
+   "b": [
+    0.0059,
+    0.0253
+   ],
+   "b_both": 0.0157,
+   "coverage": 0.2461,
+   "passes": false
+  },
+  {
+   "cand": "F2 3-in-4",
+   "col": "g3in4",
+   "stat": "fg3",
+   "main": true,
+   "gain": [
+    2.21,
+    1.31
+   ],
+   "b": [
+    0.0279,
+    0.0361
+   ],
+   "b_both": 0.032,
+   "coverage": 0.2461,
+   "passes": true
+  },
+  {
+   "cand": "F3 road b2b",
+   "col": "rb2b",
+   "stat": "pts",
+   "main": true,
+   "gain": [
+    -1.98,
+    -4.07
+   ],
+   "b": [
+    -0.0103,
+    0.0283
+   ],
+   "b_both": 0.0092,
+   "coverage": 0.1145,
+   "passes": false
+  },
+  {
+   "cand": "F3 road b2b",
+   "col": "rb2b",
+   "stat": "reb",
+   "main": true,
+   "gain": [
+    -0.16,
+    -0.25
+   ],
+   "b": [
+    0.0036,
+    -0.0069
+   ],
+   "b_both": -0.0016,
+   "coverage": 0.1145,
+   "passes": false
+  },
+  {
+   "cand": "F3 road b2b",
+   "col": "rb2b",
+   "stat": "ast",
+   "main": true,
+   "gain": [
+    -0.64,
+    -0.67
+   ],
+   "b": [
+    -0.0116,
+    0.012
+   ],
+   "b_both": 0.0002,
+   "coverage": 0.1145,
+   "passes": false
+  },
+  {
+   "cand": "F3 road b2b",
+   "col": "rb2b",
+   "stat": "fg3",
+   "main": true,
+   "gain": [
+    -0.55,
+    -1.08
+   ],
+   "b": [
+    -0.0101,
+    0.0278
+   ],
+   "b_both": 0.0089,
+   "coverage": 0.1145,
+   "passes": false
+  },
+  {
+   "cand": "F4 opp on b2b",
+   "col": "opp_b2b",
+   "stat": "pts",
+   "main": true,
+   "gain": [
+    2.18,
+    0.56
+   ],
+   "b": [
+    0.0152,
+    0.0247
+   ],
+   "b_both": 0.0199,
+   "coverage": 0.1684,
+   "passes": false
+  },
+  {
+   "cand": "F4 opp on b2b",
+   "col": "opp_b2b",
+   "stat": "ast",
+   "main": true,
+   "gain": [
+    2.9,
+    0.31
+   ],
+   "b": [
+    0.0217,
+    0.0401
+   ],
+   "b_both": 0.0308,
+   "coverage": 0.1684,
+   "passes": false
+  },
+  {
+   "cand": "F5 rest diff",
+   "col": "rdiff",
+   "stat": "pts",
+   "main": true,
+   "gain": [
+    -0.42,
+    -0.02
+   ],
+   "b": [
+    0.0047,
+    -0.0001
+   ],
+   "b_both": 0.0023,
+   "coverage": 0.4221,
+   "passes": false
+  },
+  {
+   "cand": "F5 rest diff",
+   "col": "rdiff",
+   "stat": "reb",
+   "main": true,
+   "gain": [
+    0.21,
+    0.11
+   ],
+   "b": [
+    0.0027,
+    0.0036
+   ],
+   "b_both": 0.0032,
+   "coverage": 0.4221,
+   "passes": false
+  },
+  {
+   "cand": "F5 rest diff",
+   "col": "rdiff",
+   "stat": "ast",
+   "main": true,
+   "gain": [
+    0.03,
+    0.4
+   ],
+   "b": [
+    0.007,
+    0.0037
+   ],
+   "b_both": 0.0054,
+   "coverage": 0.4221,
+   "passes": false
+  },
+  {
+   "cand": "F5 rest diff",
+   "col": "rdiff",
+   "stat": "fg3",
+   "main": true,
+   "gain": [
+    0.02,
+    -0.01
+   ],
+   "b": [
+    0.0007,
+    0.0022
+   ],
+   "b_both": 0.0015,
+   "coverage": 0.4221,
+   "passes": false
+  },
+  {
+   "cand": "diag F1p player played yday + team b2b",
+   "col": "pb2b",
+   "stat": "pts",
+   "main": false,
+   "gain": [
+    -0.4,
+    -2.64
+   ],
+   "b": [
+    -0.0021,
+    0.024
+   ],
+   "b_both": 0.011,
+   "coverage": 0.1489,
+   "passes": false
+  },
+  {
+   "cand": "diag F1p player played yday + team b2b",
+   "col": "pb2b",
+   "stat": "reb",
+   "main": false,
+   "gain": [
+    0.09,
+    -0.57
+   ],
+   "b": [
+    -0.0011,
+    -0.014
+   ],
+   "b_both": -0.0074,
+   "coverage": 0.1489,
+   "passes": false
+  },
+  {
+   "cand": "diag F1p player played yday + team b2b",
+   "col": "pb2b",
+   "stat": "ast",
+   "main": false,
+   "gain": [
+    -0.28,
+    -1.3
+   ],
+   "b": [
+    -0.0031,
+    0.0221
+   ],
+   "b_both": 0.0094,
+   "coverage": 0.1489,
+   "passes": false
+  },
+  {
+   "cand": "diag F1p player played yday + team b2b",
+   "col": "pb2b",
+   "stat": "fg3",
+   "main": false,
+   "gain": [
+    0.4,
+    -0.1
+   ],
+   "b": [
+    0.0096,
+    0.0238
+   ],
+   "b_both": 0.0167,
+   "coverage": 0.1489,
+   "passes": false
+  },
+  {
+   "cand": "diag F1s team b2b, player sat yday",
+   "col": "b2b_sat",
+   "stat": "pts",
+   "main": false,
+   "gain": [
+    -0.56,
+    -1.22
+   ],
+   "b": [
+    -0.0146,
+    0.0467
+   ],
+   "b_both": 0.0173,
+   "coverage": 0.0144,
+   "passes": false
+  },
+  {
+   "cand": "diag F1s team b2b, player sat yday",
+   "col": "b2b_sat",
+   "stat": "reb",
+   "main": false,
+   "gain": [
+    0.13,
+    -0.39
+   ],
+   "b": [
+    0.0056,
+    0.0405
+   ],
+   "b_both": 0.023,
+   "coverage": 0.0144,
+   "passes": false
+  },
+  {
+   "cand": "diag F1s team b2b, player sat yday",
+   "col": "b2b_sat",
+   "stat": "ast",
+   "main": false,
+   "gain": [
+    -0.05,
+    0.07
+   ],
+   "b": [
+    0.0268,
+    0.0082
+   ],
+   "b_both": 0.0172,
+   "coverage": 0.0144,
+   "passes": false
+  },
+  {
+   "cand": "diag F1s team b2b, player sat yday",
+   "col": "b2b_sat",
+   "stat": "fg3",
+   "main": false,
+   "gain": [
+    -0.21,
+    -0.09
+   ],
+   "b": [
+    -0.0379,
+    0.0117
+   ],
+   "b_both": -0.012,
+   "coverage": 0.0144,
+   "passes": false
+  },
+  {
+   "cand": "diag F3 strict (away both nights)",
+   "col": "rb2b_strict",
+   "stat": "pts",
+   "main": false,
+   "gain": [
+    -4.55,
+    -3.03
+   ],
+   "b": [
+    -0.0382,
+    0.0242
+   ],
+   "b_both": -0.0047,
+   "coverage": 0.0522,
+   "passes": false
+  },
+  {
+   "cand": "diag F3 strict (away both nights)",
+   "col": "rb2b_strict",
+   "stat": "reb",
+   "main": false,
+   "gain": [
+    0.0,
+    -0.0
+   ],
+   "b": [
+    -0.0003,
+    0.0
+   ],
+   "b_both": -0.0001,
+   "coverage": 0.0522,
+   "passes": false
+  },
+  {
+   "cand": "diag F3 strict (away both nights)",
+   "col": "rb2b_strict",
+   "stat": "ast",
+   "main": false,
+   "gain": [
+    -0.37,
+    0.39
+   ],
+   "b": [
+    -0.0343,
+    -0.0097
+   ],
+   "b_both": -0.0213,
+   "coverage": 0.0522,
+   "passes": false
+  },
+  {
+   "cand": "diag F3 strict (away both nights)",
+   "col": "rb2b_strict",
+   "stat": "fg3",
+   "main": false,
+   "gain": [
+    -4.31,
+    -2.16
+   ],
+   "b": [
+    -0.0773,
+    0.0332
+   ],
+   "b_both": -0.0179,
+   "coverage": 0.0522,
+   "passes": false
+  }
+ ],
+ "rates_joint": {},
+ "rows": {
+  "minutes": {
+   "2023": 23196,
+   "2024": 22674,
+   "2025": 22925,
+   "2026": 10583
+  },
+  "rates": {
+   "2025": 20444,
+   "2026": 20917
+  }
+ },
+ "leak_check_mismatch": 0
+}

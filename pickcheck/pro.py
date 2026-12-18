@@ -413,6 +413,32 @@ def nfl_board(log=print):
     return dict(season=S, week=wk, games=games, metrics=[lab for _, lab in NFL_DEF])
 
 
+NFL_STATS = ["pass_yds", "rush_yds", "rec_yds", "rec"]
+
+
+def nfl_props(hours, max_credits, n_cards=None, log=print):
+    """Posted NFL player lines for games starting within `hours` (1 credit per stat per game), the model at each, and
+    write-up cards (pickcheck.nfl.insights). The NFL prop model has not beaten book lines: the board leads with agreement."""
+    from .scan import scan
+    from .nfl import insights as NI
+    rows = []
+
+    def on_row(row, v, cap):
+        rows.append(dict(row, verdict=v.verdict, chance=_r(v.p_decided, 4)))
+    res = scan("nfl", NFL_STATS, hours=hours, max_credits=max_credits, on_row=on_row)
+    log(f"NFL props: {len(rows)} lines, {len(res['skipped'])} skipped, {res['credits_spent']} credits; saved {res['file']}")
+    cards = {}
+    for r in (rows if n_cards is None else rows[:n_cards]):
+        key = f"{r['player']}|{r['stat']}"
+        try:
+            I = NI.build(r["player"], r["stat"], "over", r["line"])
+            cards[key] = dict(sections=[[t, [[a, b] for a, b in rr]] for t, rr in NI.sections(I)])
+            r.update(team=I.get("team"), opp=I.get("opp"), pos=I.get("pos"))
+        except (Exception, SystemExit) as e:
+            cards[key] = dict(error=f"{type(e).__name__}: {str(e)[:160]}")
+    return dict(props=rows, cards=cards, skipped=res["skipped"], scan_file=res["file"], credits_left=res.get("credits_left"))
+
+
 # ================================================================ record and lab
 def record():
     from .grade import grade_scans, _brier
@@ -492,6 +518,33 @@ def lab():
             R.append(dict(date="2026-12-18", sport="NFL", area=t.get("market"), name=t.get("idea") or t.get("cand"), unit="Brier x1e4",
                           gains=[t.get("gain_a"), t.get("gain_b")],
                           result="failed (strength had the wrong sign; the opponent number alone explains it)" if t.get("passes") else "failed"))
+    for f, area_default, label in (("nba_results_rebounds.json", "reb", "rebounding matchup"), ("nba_results_threes.json", "fg3", "three-point matchup"),
+                                   ("nba_results_fatigue.json", None, "schedule fatigue")):
+        x = load(f)
+        if not x:
+            continue
+        for t in x.get("tests", []):
+            nm = t.get("feature") or t.get("name") or t.get("cand")
+            if not nm or str(nm).lower().startswith("diag"):
+                continue
+            g = t.get("gain_live") or t.get("gain") or t.get("gains") or [t.get("gain_25to26"), t.get("gain_26to25")]
+            R.append(dict(date="2026-12-18", sport="NBA", area=t.get("stat") or t.get("target") or area_default or "", name=f"{label}: {nm}",
+                          unit=t.get("unit") or ("minutes error x1000" if (t.get("target") == "minutes") else "log-lik x1e4 per row"),
+                          gains=g, bare=t.get("gain_bare"),
+                          result="live" if t.get("live") else ("passed" if (t.get("passed") or t.get("pass")) else "failed")))
+    x = load("nba_results_fatigue.json")
+    if x:
+        for nm, r in (x.get("minutes") or {}).items():
+            if not isinstance(r, dict) or "+" in nm:
+                continue
+            g = r.get("gain_x1000") or r.get("gain") or [r.get("gain_x1000_fit25_to_26"), r.get("gain_x1000_fit26_to_25")]
+            R.append(dict(date="2026-12-18", sport="NBA", area="minutes", name=f"schedule fatigue: {nm}", unit="minutes error x1000", gains=g,
+                          result="failed (fails the joint check; starters on back-to-backs get worse)" if (r.get("passes") or r.get("passed")) else "failed"))
+        for r in x.get("rates") or []:
+            if not r.get("main"):
+                continue
+            R.append(dict(date="2026-12-18", sport="NBA", area=r.get("stat"), name=f"schedule fatigue: {r.get('cand')}", unit="log-lik x1e4 per row",
+                          gains=r.get("gain"), result="passed, not adopted (1 pass in ~30 tests; needs a third season)" if r.get("passes") else "failed"))
     x = load("nba_results_blowout.json")
     if x:
         R.append(dict(date="2026-12-15", sport="NBA", area="minutes", name="blowout risk from the book's spread (starters and bench apart)",
@@ -511,7 +564,7 @@ def news():
 
 
 # ================================================================ main
-def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False, rerun=False):
+def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False, rerun=False, nfl_hours=0.0, nfl_credits=10):
     t0 = time.time()
     data = dict(built=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                 built_et=dt.datetime.now(ET).strftime("%a %b %-d, %-I:%M %p ET"))
@@ -529,6 +582,15 @@ def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False
         data["nfl"] = nfl_board(log=log)
     except Exception as e:
         data["nfl"] = dict(error=f"{type(e).__name__}: {str(e)[:200]}")
+    old_nfl = (json.loads(OUT.read_text()).get("nfl") or {}) if OUT.exists() else {}
+    if nfl_hours > 0 and not data["nfl"].get("error"):
+        try:
+            data["nfl"].update(nfl_props(nfl_hours, nfl_credits, log=log))
+        except Exception as e:
+            data["nfl"]["props_error"] = f"{type(e).__name__}: {str(e)[:200]}"
+    elif old_nfl.get("props") and old_nfl.get("week") == data["nfl"].get("week"):      # keep this week's NFL lines
+        for k in ("props", "cards", "scan_file"):
+            data["nfl"][k] = old_nfl.get(k)
     data["record"] = record()
     data["lab"] = lab()
     data["news"] = news()
@@ -548,8 +610,12 @@ def main(argv=None):
                                                                     "rebuild games, injuries, cards, defense, NFL, record and lab")
     ap.add_argument("--rerun", action="store_true", help="the last build's lines and market chances, the model re-run now "
                                                          "(picks up a newer injury report; no credits)")
+    ap.add_argument("--nfl-props-hours", type=float, default=0.0, help="also pull NFL player lines for games starting within "
+                                                                        "this many hours (1 credit per stat per game; 0 = skip)")
+    ap.add_argument("--nfl-credits", type=int, default=10, help="credit cap for the NFL lines")
     a = ap.parse_args(argv)
-    build(a.stats.split(","), a.max_credits, a.cards, reuse_lines=a.reuse_lines, rerun=a.rerun)
+    build(a.stats.split(","), a.max_credits, a.cards, reuse_lines=a.reuse_lines, rerun=a.rerun,
+          nfl_hours=a.nfl_props_hours, nfl_credits=a.nfl_credits)
     return 0
 
 

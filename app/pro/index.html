@@ -117,7 +117,8 @@ const pct = (p, d = 0) => p == null || isNaN(p) ? "–" : (p * 100).toFixed(d) +
 const num = (x, d = 1) => x == null || isNaN(x) ? "–" : String(+(+x).toFixed(d));
 const sgn = x => x == null ? "–" : (x > 0 ? "+" : "") + num(x);
 const slug = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const STAT = {pts: "points", reb: "rebounds", ast: "assists", fg3: "threes", pra: "pts+reb+ast", pr: "pts+reb", pa: "pts+ast", ra: "reb+ast"};
+const STAT = {pts: "points", reb: "rebounds", ast: "assists", fg3: "threes", pra: "pts+reb+ast", pr: "pts+reb", pa: "pts+ast", ra: "reb+ast",
+  pass_yds: "passing yards", rush_yds: "rushing yards", rec_yds: "receiving yards", rec: "receptions"};
 const ord = n => n == null ? "–" : n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({1: "st", 2: "nd", 3: "rd"}[n % 10] || "th"));
 let D = null;
 const S = {stat: "all", game: "all", q: "", sort: "agree", dview: "v", dmetric: "Points allowed"};
@@ -357,7 +358,42 @@ function nfl() {
       ${dl.map(m => `<div><span>${esc(m)}</span><span>${esc(g.away)} ${heat((g.defense[g.away][m] || {}).r, 32, m === "Pressure rate")} · ${esc(g.home)} ${heat((g.defense[g.home][m] || {}).r, 32, m === "Pressure rate")}</span></div>`).join("")}
     </div></details></div>`;
   }).join("")}</div>
-  <p class="tiny" style="margin-top:10px">Defense ranks: 1st = allows the most (red = soft, green = stingy); pressure rate is the other way round.</p>`;
+  <p class="tiny" style="margin-top:10px">Defense ranks: 1st = allows the most (red = soft, green = stingy); pressure rate is the other way round.</p>
+  ${nflLines(N)}`;
+}
+function nflLines(N) {
+  const agreeKey = r => { const s = side(r); return (s.agree ? 1 : 0) * 10 + s.pb; };
+  const NP = (N.props || []).slice().sort((a, b) => agreeKey(b) - agreeKey(a));
+  if (!NP.length) return `<p class="tiny" style="margin-top:10px">No NFL player lines on this build: they cost Odds API credits, so ask Claude for a game's lines.</p>`;
+  const games = [...new Set(NP.map(r => r.game))];
+  return `<div class="sec"><h3>Player lines</h3><span class="tiny">${NP.length} lines · ${games.map(esc).join(" · ")} · model and market agree first</span></div>
+  <p class="note"><b>NFL props:</b> at real lines the NFL prop model hasn't beaten the books, and here ${NP.filter(r => Math.abs(r.gap) >= .1).length} of ${NP.length} lines are 10+ points apart. Use the write-up data for context and lean on lines where both agree.</p>
+  <div class="list">${NP.map(nflRow).join("")}</div>`;
+}
+function nflRow(r) {
+  const s = side(r);
+  const warn = Math.abs(r.gap || 0) >= 0.10;
+  return `<a class="card tap" href="#n-${slug(r.player + " " + r.stat)}" style="text-decoration:none;color:inherit;display:block">
+  <div class="row"><div><div class="pname">${esc(r.player)}</div><div class="pline">${esc(STAT[r.stat] || r.stat)} ${num(r.line)} · <span class="muted">${esc(r.team || "")}${r.opp ? " vs " + esc(r.opp) : ""}</span></div></div>
+  <span>${s.yes ? `<span class="chip yes">${s.word} ${pct(s.pm)}</span>` : `<span class="chip no">${s.word} ${pct(s.pm)}</span>`}${warn ? ` <span class="chip q">10+ apart</span>` : ""}</span></div>
+  <div class="pv" style="margin-top:6px"><span class="tiny">model</span><div class="bar on"><i style="width:${(s.pm * 100).toFixed(1)}%"></i><span><b></b><b>${pct(s.pm)}</b></span></div>
+  <span class="tiny">market</span><div class="bar m"><i style="width:${(s.pk * 100).toFixed(1)}%"></i><span><b></b><b>${pct(s.pk)}</b></span></div></div></a>`;
+}
+function nflPlayer(k) {
+  const N = D.nfl || {};
+  const r = (N.props || []).find(x => slug(x.player + " " + x.stat) === k);
+  if (!r) return `<a class="back" href="#nfl">← NFL</a><p>Line not found.</p>`;
+  const s = side(r);
+  const card = (N.cards || {})[`${r.player}|${r.stat}`];
+  const secs = card && card.sections ? card.sections.map(([t, rows], i) => `<details class="blk" ${i < 3 || /TALKING/.test(t) ? "open" : ""}><summary>${esc(t)}</summary><div class="kvs">${rows.map(([a, b]) => `<div class="${/FOR the/.test(a) ? "for" : /AGAINST/.test(a) ? "against" : ""}"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("")}</div></details>`).join("") : `<p class="muted small">${card && card.error ? "Write-up data failed: " + esc(card.error) : "No write-up card for this line."}</p>`;
+  const others = (N.props || []).filter(x => x.player === r.player && x.stat !== r.stat);
+  return `<a class="back" href="#nfl">← NFL</a>
+  <div class="lede"><h2>${esc(r.player)} ${esc(STAT[r.stat] || r.stat)} ${num(r.line)}</h2><p class="muted">${esc(r.game)}${r.pos ? " · " + esc(r.pos) : ""}</p></div>
+  <div class="figs"><div class="fig"><div class="big">${pct(s.pm)}</div><div class="lab">${s.word} ${num(r.line)}: the model's chance · ${s.yes ? "YES (60%+)" : "NO (under 60%)"}</div></div>
+  <div class="fig"><div class="big">${pct(s.pk)}</div><div class="lab">the market's no-vig chance (${r.books} books)</div></div></div>
+  <p class="note"><b>NFL props:</b> at real lines the NFL prop model hasn't beaten the books so far${Math.abs(r.gap || 0) >= .1 ? `, and here they are ${Math.round(Math.abs(r.gap) * 100)} points apart` : ""}. Treat the model's number as context; lean on agreement.</p>
+  ${others.length ? `<p class="small" style="margin:10px 0">Also posted: ${others.map(o => `<a href="#n-${slug(o.player + " " + o.stat)}">${esc(STAT[o.stat])} ${num(o.line)}</a>`).join(" · ")}</p>` : ""}
+  <div class="sec"><h3>Write-up data</h3><span class="tiny">game, who's out, his profile, the opponent's defense, similar players, splits, talking points</span></div>${secs}`;
 }
 
 /* ---------- record ---------- */
@@ -408,6 +444,7 @@ function route() {
   let html, tab = h;
   if (h.startsWith("g-")) { html = gameView(h.slice(2)); tab = "tonight"; }
   else if (h.startsWith("p-")) { html = playerView(h.slice(2)); tab = "props"; }
+  else if (h.startsWith("n-")) { html = nflPlayer(h.slice(2)); tab = "nfl"; }
   else html = (views[h] || tonight)();
   M.innerHTML = html;
   document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + (views[tab] ? tab : "tonight")));

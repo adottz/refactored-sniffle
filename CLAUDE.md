@@ -132,6 +132,10 @@ Recommend paying only when the data can't come from a free permitted source, and
   `list`, or in Mem0's system memory.
 - Rebuild: `python -m pickcheck.pro`, then republish the same file path with `files: {"data.json": "app/pro/data.json"}`.
   - Use `--reuse-lines` for a free refresh of injuries, cards and the NFL board without new lines.
+  - Use `--rerun` for a free re-run of the model on the newest injury report, at the same lines. Run it before tip-off.
+  - Add `--nfl-props-hours 34 --nfl-credits 10` for the next NFL games' player lines (1 credit per stat per game).
+- If the container is fresh and `app/pro/data.json` is missing, fetch the published copy first: Artifact `read` with the
+  Pro app's URL and `path: "data.json"`.
 - Its tabs: Tonight, game pages with who gains, Props (model vs market, agreement first), player write-up pages,
   Injuries, Defense, NFL, Record, Lab.
 - It shows chances only. Never add price or value talk to it.

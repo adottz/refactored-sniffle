@@ -346,6 +346,20 @@ small (a few percent on the mean).
 - NFL player-style x opponent-weakness interactions (`research/nfl_tests_style.py`): deep share x deep completions
   allowed, YAC x YAC allowed, QB deep share, explosive runs, short targets. None passed; the two "passes" had the wrong
   sign and the opponent number alone explained them.
+- Round 3, all on top of the live models (Dec 18 afternoon):
+  - Rebounding matchups (`research/nba_tests14_rebounds.py`): the opponent's offensive and defensive rebound rates,
+    OREB share x opponent OREB% allowed, and position rebounds allowed. All about 0 on the live base (best +0.3 / -0.6),
+    though on a bare base they look strong (+6 to +12). The live opponent factor, DVP and pace already carry them.
+  - Three-point matchups (`research/nba_tests15_threes.py`): corner, spot-up and above-the-break share x the opponent's
+    allowance, 3PA rate x 3PA allowed, and 3P% allowed. None passed; the best was spot-up +0.6 / +3.7, which fails one
+    direction.
+  - Schedule fatigue (`research/nba_tests13_fatigue.py`):
+    - Back-to-backs, 3-in-4, road back-to-backs, the opponent on a back-to-back, and rest difference, for minutes and
+      per-minute rates.
+    - The minutes "passes" fail the joint check, and starters on back-to-backs get worse. Only bench players gain on
+      night two (about +1 min), and the model nearly has it already.
+    - One rate pass, 3-in-4 on threes (+2.2 / +1.3), is 1 of about 30 tests. It isn't adopted until a third season
+      confirms it.
 
 **Fixes:**
 - The official NBA injury report parser read "Team" from a reason such as "Not With Team", so every page-1 player lost
@@ -375,8 +389,13 @@ points, rebounds and assists on a 12-game night), and takes ~6 minutes.
 | Record | the real-line record (Brier, calibration, by sport and stat, 10+ apart) and Claude's verdicts |
 | Lab | every test on file, live or not, with both directions' gains |
 
+NFL player lines for the next games: `--nfl-props-hours 34 --nfl-credits 10`, at 1 credit per stat per game for
+passing, rushing and receiving yards and receptions. They come with write-up pages, and the next builds keep that week's
+lines.
+
 Each build also saves its scan to `logs/scans/`, so the real-line record grows. Other options:
 - `--reuse-lines`: rebuild everything but the lines, at no credit cost.
+- `--rerun`: the same lines with the model re-run on the newest injury report, also free.
 - `--stats pts`: fewer credits.
 - `--cards 0`: skip the write-up cards, which is fast.
 
