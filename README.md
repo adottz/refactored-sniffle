@@ -430,6 +430,17 @@ Each build also saves its scan to `logs/scans/`, so the real-line record grows. 
 - `--stats pts`: fewer credits.
 - `--cards 0`: skip the write-up cards, which is fast.
 
+**Daily update (since Dec 19, 2026).** A scheduled task fires at 4:07 PM ET every day into a dedicated cloud session
+("Pickcheck Pro daily runner"), which has this repo attached so it can push. Each run checks credits, then grades
+yesterday's lines and the pending picks in My picks. It builds that day's NBA board within the credit budget:
+- points, rebounds and assists through Dec 31;
+- points only from January on the free plan, unless 1,000+ credits show a paid plan;
+- always 40 credits kept for pick checks in chat.
+
+It then updates the app and pushes the day's scan, so the real-line record keeps growing. Games that tip before about
+4 PM ET (weekend afternoons, Christmas) miss that day's board. Each run uses the owner's Claude plan, roughly a dollar of
+usage at list prices; the odds data is the only real cost.
+
 Republish the artifact with the same file path and all four files, with absolute paths (relative ones fail):
 `files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": "…/players.json", "cards.json": "…/cards.json", "shots.json": "…/shots.json"}`.
 Leave `capabilities` out so they stay as they are. In a fresh container, fetch the four published files first with the

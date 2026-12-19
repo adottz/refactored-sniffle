@@ -141,6 +141,19 @@ Recommend paying only when the data can't come from a free permitted source, and
   - `--rerun`: a free re-run of the model on the newest injury report, at the morning's lines. Run it before tip-off.
   - `--reuse-lines`: a free refresh of injuries, cards and the NFL board, keeping the model's chances.
   - `--nfl-props-hours 34 --nfl-credits 10`: the next NFL games' player lines (1 credit per stat per game).
+- **Daily update (owner, Dec 19, 2026).** The scheduled task "Pickcheck Pro daily board" (`trig_01HYBFszdtNLhjECRKbKoE8m`)
+  fires at 4:07 PM ET every day into the session "Pickcheck Pro daily runner" (`session_01VAHTYVSTVjt1Ero8ePfvpY`).
+  That session has the repo attached with push access to this branch. Each run:
+  - checks credits;
+  - grades yesterday's scans and every pending pick in `picks`;
+  - builds today's NBA board within the credit rules: all three stats through Dec 31; points only from Jan 1 unless 1,000+
+    credits are left (a paid plan); always 40 credits in reserve for the owner's own checks;
+  - updates the app, then commits `logs/` (the day's scan) and pushes.
+
+  A firing before 10 AM ET is a test: setup and grading only, no build. Pull before working here, since the runner pushes
+  daily. The first version (`trig_01QLKNebvULf8vVjhLsCQ6MS`, a fresh session per run) is switched off because fresh
+  scheduled sessions can't push (the git proxy only serves repos attached to the session). The owner plans to buy The
+  Odds API's ~$30/month plan if the free 500 credits don't reset on Jan 1.
 - Fresh container: fetch the four published data files first (Artifact `read`, the URL above,
   `paths: ["data.json", "players.json", "cards.json", "shots.json"]`) and copy them into `app/pro/`.
 - What's in it:
