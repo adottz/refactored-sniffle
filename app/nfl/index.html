@@ -1943,7 +1943,8 @@ async function send(q) {
   await loadCards().catch(() => {});
   let msgs = [{role: "user", content: rules()}, ...prior, {role: "user", content: q}];
   if (msgs.length > 1 && msgs[1].role === "assistant") msgs.splice(1, 1);
-  const opts = {signal: ASK.ctl.signal, modelTier: "default", cache: false, onText: ({text}) => { ans.content = text; const c = $("#chat"); if (c) { const last = c.lastElementChild; if (last) last.outerHTML = turnHTML(ans); } }};
+  const opts = {signal: ASK.ctl.signal, model: "claude-opus-5-5", modelTier: "complex", effort: "high", cache: false,   // owner asked for Opus 5.5 at high effort (Dec 19); modelTier is the fallback if it can't be used
+ onText: ({text}) => { ans.content = text; const c = $("#chat"); if (c) { const last = c.lastElementChild; if (last) last.outerHTML = turnHTML(ans); } }};
   if (TOOLS_OK) opts.tools = TOOLS;
   else {
     const f = findPlayers(q)[0];
