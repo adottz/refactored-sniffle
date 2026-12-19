@@ -123,21 +123,42 @@ Recommend paying only when the data can't come from a free permitted source, and
   `files: {"board.json": "app/board.json"}` (keep `capabilities` as they are).
 - "My plays" lives in the artifact's db, collection `plays`: fields at, sport, pick, game, gameDate, verdict, chance (0-1),
   player, stat, side, line, result (pending/won/lost/push/void), note, src ("claude" for plays you log), key.
-  When the owner sends picks, log each one there (ArtifactData batch) with your verdict, and grade them once results
-  are in (box scores or a reliable recap; say where the result came from in `note`).
+  Since Dec 18, 2026 new plays go to Pickcheck Pro's `picks` instead (below). Its 16 plays were copied there, so the
+  old app's list is history.
 
 ## Pickcheck Pro (the owner's nightly board)
 
-- A second artifact: `app/pro/index.html` with `app/pro/data.json` beside it. Find the link with the Artifact tool's
-  `list`, or in Mem0's system memory.
-- Rebuild: `python -m pickcheck.pro`, then republish the same file path with `files: {"data.json": "app/pro/data.json"}`.
-  - Use `--reuse-lines` for a free refresh of injuries, cards and the NFL board without new lines.
-  - Use `--rerun` for a free re-run of the model on the newest injury report, at the same lines. Run it before tip-off.
-  - Add `--nfl-props-hours 34 --nfl-credits 10` for the next NFL games' player lines (1 credit per stat per game).
-- If the container is fresh and `app/pro/data.json` is missing, fetch the published copy first: Artifact `read` with the
-  Pro app's URL and `path: "data.json"`.
-- Its tabs: Tonight, game pages with who gains, Props (model vs market, agreement first), player write-up pages,
-  Injuries, Defense, NFL, Record, Lab.
+- The artifact https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc: `app/pro/index.html` with three data files beside it
+  (all gitignored):
+  - `data.json`: the board;
+  - `players.json`: each player's simulated distributions and last 15 games;
+  - `cards.json`: write-up data per line.
+- Rebuild: `python -m pickcheck.pro`, then republish the same file path with all three files as ABSOLUTE paths
+  (relative ones fail): `files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": ".../players.json", "cards.json": ".../cards.json"}`.
+  Leave `capabilities` out so they stay as stored: db (rule: `picks` read view, write owner), sample with web search, user.
+  - `--rerun`: a free re-run of the model on the newest injury report, at the morning's lines. Run it before tip-off.
+  - `--reuse-lines`: a free refresh of injuries, cards and the NFL board, keeping the model's chances.
+  - `--nfl-props-hours 34 --nfl-credits 10`: the next NFL games' player lines (1 credit per stat per game).
+- Fresh container: fetch the three published files first (Artifact `read`, the URL above,
+  `paths: ["data.json", "players.json", "cards.json"]`) and copy them into `app/pro/`.
+- What's in it:
+  - Tonight: the 60% bar chart, with real-line hit rates at any bar from `record.pairs`.
+  - Ask: an analyst running on the viewer's Claude, with tools over the app's data, including the slip.
+  - Player line labs: any stat and any line. Pick a side, then add it to the slip, track it, or ask about it.
+  - The slip tray: chance all legs hit if independent, plus a same-game warning. It's kept in the viewer's browser.
+  - My picks, Teams, NFL, Injuries, Defense, Record, Lab.
+- **Log the owner's picks to Pro's My picks** (ArtifactData, collection `picks`), not the old app.
+  - Fields:
+    - sport, date (game date, ET), game, player, team, opp, stat, side, line, pick;
+    - chance: the model's chance for the pick's own side;
+    - market, verdict;
+    - src: `claude` for plays you log, `app` for the owner's taps;
+    - result: pending, won, lost, push or void;
+    - actual, note, at;
+    - test: true for blind tests, which leaves them out of the record.
+  - Doc id: the slug of "date player stat side line"; the 16 old plays keep their old ids.
+  - Grade the next morning from box scores (`python -m pickcheck.grade` or a reliable recap): set result and actual, and
+    say the source in `note`. `result` is the pick as written (won = it hit); the page works out whether the call was right.
 - It shows chances only. Never add price or value talk to it.
 
 ## Keeping it current

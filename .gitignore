@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 app/board.json
 app/pro/data.json
+app/pro/players.json
+app/pro/cards.json

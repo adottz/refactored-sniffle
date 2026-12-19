@@ -111,11 +111,24 @@ Each pick:
 Never: EV, +EV, "value", hype, or splits that use the player's own in-game minutes/usage.
 
 ## 7. Log it (every pick, YES or NO)
-App db (`ArtifactData`, url `https://claude.ai/artifact/1Xomet9cAS1aXCEqWmz1Wt`, collection `plays`), one `batch` for
-all picks in the message. Doc id like `dec14-jerome-pts`. Fields:
-`at` (UTC ISO), `sport` ("NBA"/"NFL"/"Soccer"/"NHL"/"MLB"), `pick`, `game`, `gameDate`, `verdict`, `chance` (0-1),
-`player`, `stat`, `side`, `line`, `result: "pending"`, `note` (projection and the one-line why; market chance if known),
-`src: "claude"`, `key` (`<sport>|<date>|<player>|<stat>|<side>`).
+Pickcheck Pro's My picks: `ArtifactData`, url `https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc`, collection `picks`.
+Log every pick in the message with one `batch` (since Dec 18; the old app's `plays` list is history).
+
+Doc id: the slug of "date player stat side line", e.g. `2026-12-18-jalen-brunson-pts-over-25-5`.
+
+Fields:
+- `at`: UTC ISO time.
+- `sport`: "NBA", "NFL", "Soccer", "NHL" or "MLB".
+- `date`: the game date, ET.
+- `game`, `player`, `team`, `opp`, `stat`, `side`, `line`.
+- `pick`: as the owner wrote it.
+- `chance`: 0-1, for the pick's own side.
+- `market`: the no-vig chance for that side, or null.
+- `verdict`, `result: "pending"`.
+- `note`: the projection and the one-line why.
+- `src: "claude"`.
+- `test: true`: only for blind tests, which stay out of the record.
+
 If the owner says which picks they actually bet, put "bet" in the note. Overrides were logged to
 `logs/overrides.jsonl` by pickcheck: commit and push it on the working branch with any other changes.
 
@@ -128,7 +141,12 @@ pick market), then reports whether the market moved toward or away from each pic
    from the system's box scores; `--picks` grades everything logged by --live). Other sports: a reliable recap (not ESPN).
    `python -m pickcheck.grade --scans` updates the real-line record from saved slate scans: report it when asked how
    the model is doing against real lines.
-2. `ArtifactData update` each play: `result` (won/lost/push/void), `graded_at`, and `note` with the stat line and source.
+2. `ArtifactData update` each pick in Pro's `picks`, the owner's own app-tracked ones (`src: "app"`) included. Set:
+   - `result` (won/lost/push/void), for the pick as written;
+   - `actual` (the stat);
+   - `graded_at`;
+   - `note` with the stat line and its source.
+   The page works out whether each call was right.
 3. Update the sport's Mem0 record memory (`mcp__Mem0__search_memories` "CLAUDE RECORD - <SPORT>", then
    `mcp__Mem0__update_memory` with the new totals). Keep YES and NO calls counted separately, and the bets the owner
    actually placed separately. If no record memory exists for that sport, `add_memory` one (`infer: false`,

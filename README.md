@@ -373,21 +373,32 @@ small (a few percent on the mean).
 
 ## Pickcheck Pro (Dec 18, 2026)
 
-`app/pro/index.html` + `app/pro/data.json`, published as its own artifact (phone-first). `python -m pickcheck.pro` builds
-the data. It costs 2 credits for every NBA game's spread/total plus 1 per stat per game for the lines (about 38 for
-points, rebounds and assists on a 12-game night), and takes ~6 minutes.
+`app/pro/index.html` with three data files beside it, published as its own artifact (phone-first):
+- `data.json`: the board;
+- `players.json`: every player's simulated distributions and last 15 games, for the line lab and the trends;
+- `cards.json`: the write-up data per line, loaded when a player page opens.
+
+`python -m pickcheck.pro` builds all three. It costs 2 credits for every NBA game's spread/total plus 1 per stat per
+game for the lines (about 38 for points, rebounds and assists on a 12-game night), and takes ~6 minutes.
 
 | Tab | What it shows |
 | --- | --- |
-| Tonight | each game: books' spread and total, implied points, expected pace, the regulars out |
+| Tonight | the headline is how many lines have **both the model and the market at 60%+**. Below it, every line tonight on one chance scale (the model's chance for its likelier side) with a draggable bar (55-75%): how many lines clear it, how many the market agrees with, and how the model's sides at that bar have done on graded real lines. Then what changed since the last build (status changes, 5+ point moves), the both-agree list, minutes boosts and the game tiles |
 | Game page | the official injury report, **who gains** (teammates' minutes/points/rebounds/assists this season with vs without each out regular), both defenses side by side (season and last 10, ranked), every line in the game |
-| Props | every posted points/rebounds/assists line: the model's and the market's chance on the leaning side, YES at 60%+, a "10+ apart" warning, projection, minutes, last-10 sparkline; filter and sort (model and market agree first) |
-| Player page | the line's numbers plus the full write-up data (who's out, profile, opponent defense, similar players, splits, FOR/AGAINST talking points) |
+| Props | every posted points/rebounds/assists line: the model's and the market's chance on the leaning side, YES at 60%+, a "10+ apart" warning, projection, minutes, last-10 sparkline; filter and sort (model and market agree first), or only the lines at a bar picked on Tonight |
+| Player page | the **line lab**: any stat, any line, from the player's 40,000 simulated games (with the same calibration as the CLI). Tap a side to pick it, then add it to the slip, track it, or ask Claude about it. Below: game-by-game charts (combined stats stack their parts: points, rebounds, assists), minutes, a news check (web search) and the full write-up data |
+| Slip | a tray at the bottom once a leg is added (NBA from any line lab, NFL at posted lines). It shows the chance all legs hit if independent, the market's for the same when every line is posted, the chance leg by leg, the weakest leg and the chance without it. A warning appears when legs share a game, since those move together. Track all legs, or ask Claude about the slip. Kept in the viewer's browser until 4 hours after each game starts |
+| Ask | an analyst that uses the viewer's Claude with tools over the app's data (find a player, check any line, write-up data, game report, the board, the record, the slip); verdict first, then the write-up, Against and Flips if |
+| My picks | tracked picks (the artifact's database, collection `picks`, only the owner writes): pending ones with their chance now, graded ones with the data's calls right-wrong and hits vs what the chances expected |
 | Injuries | the report by game with who gains |
 | Defense | any of 12 metrics as ranked bars for tonight's teams (season or last 10) |
-| NFL | the week's games: line, implied totals, NWS weather, last-game starters, skill-player injuries, defense ranks, sourced news |
+| NFL | the week's games: line, implied totals, NWS weather, last-game starters, skill-player injuries, defense ranks, sourced news; player lines with their own pages |
 | Record | the real-line record (Brier, calibration, by sport and stat, 10+ apart) and Claude's verdicts |
 | Lab | every test on file, live or not, with both directions' gains |
+
+The first real-line check of the 60% bar (Dec 14, 125 NBA lines): the model's sides at 60%+ hit 11 of 24, when it had
+said 64% on average. Lines where both the model and the market said 60%+ hadn't come up yet in that sample. The chart
+on Tonight recounts this from `record.pairs` (every graded line) on every build.
 
 NFL player lines for the next games: `--nfl-props-hours 34 --nfl-credits 10`, at 1 credit per stat per game for
 passing, rushing and receiving yards and receptions. They come with write-up pages, and the next builds keep that week's
@@ -399,7 +410,10 @@ Each build also saves its scan to `logs/scans/`, so the real-line record grows. 
 - `--stats pts`: fewer credits.
 - `--cards 0`: skip the write-up cards, which is fast.
 
-Republish the artifact with the same file path and `files: {"data.json": "app/pro/data.json"}`.
+Republish the artifact with the same file path and all three files, with absolute paths (relative ones fail):
+`files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": "…/players.json", "cards.json": "…/cards.json"}`.
+Leave `capabilities` out so they stay as they are. In a fresh container, fetch the three published files first with the
+Artifact tool's `read` (`paths: ["data.json", "players.json", "cards.json"]`) and copy them into `app/pro/`.
 
 ## The app (Nov 28, 2026)
 

@@ -1,5 +1,5 @@
 <title>Pickcheck Pro</title>
-<meta name="claude:search" content="A nightly sports analytics board for NBA and NFL player props. Browse tonight's games, every posted points, rebounds and assists line with the model's and the market's chances, the injury report with who gains minutes, defense ranks, the NFL weekend, the system's real-line record and its research lab. Looks like a sports data app with game tiles, probability bars and last-ten-game sparklines.">
+<meta name="claude:search" content="A nightly sports analytics app for NBA and NFL player props. See every line tonight on one chance scale with a draggable 60% bar, check any player's chance at any line in the line lab, build a slip of legs with their combined chance, ask a built-in analyst for a YES or NO write-up, and track picks; plus games, injuries and who gains, team pages, defense ranks, the NFL weekend, the real-line record and the research lab. Looks like a sports data app with a bottom slip tray, histograms, probability bars and a chat.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,32 +14,43 @@
 --fd:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;--fb:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
+html{scroll-padding-top:130px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--fb);overflow-x:clip;-webkit-text-size-adjust:100%}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sf);z-index:30}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-h1,h2,h3{font-family:var(--fd);font-weight:700;line-height:1.05;margin:0;letter-spacing:.2px}
-h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:22px}
+h1,h2,h3,h4{font-family:var(--fd);font-weight:700;line-height:1.05;margin:0;letter-spacing:.2px}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:22px}h4{font-size:19px;margin:10px 0 4px}
 p{margin:.4em 0}a{color:var(--ac)}
+button{font-family:var(--fb)}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--sf);border-bottom:1px solid var(--line)}
-.hd{display:flex;align-items:end;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:6px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:4px}
 .sub{color:var(--ink2);font-size:13px;margin:2px 0 0}
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:0}
+.iconbtn{flex:none;width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--sf);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:20px;height:20px}
+.sbox{padding-bottom:8px;position:relative}
+.sbox input{width:100%}
+.sres{position:absolute;left:max(4vw,16px);right:max(4vw,16px);top:54px;background:var(--sf);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:40;max-height:60vh;overflow:auto}
+.sres a{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line);min-height:44px;align-items:center}
+.sres a:last-child{border-bottom:0}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:none;padding:10px 12px 9px;font:600 15px var(--fb);color:var(--ink2);text-decoration:none;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center}
+.tabs a{flex:none;padding:10px 11px 9px;font:600 15px var(--fb);color:var(--ink2);text-decoration:none;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center;gap:6px}
 .tabs a.on{color:var(--ink);border-color:var(--ac)}
-.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,.tap:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-main{padding-block:18px 60px}
+.tabs a .n{font:600 11px var(--fb);background:var(--acw);color:var(--ac);border-radius:9px;padding:0 6px}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{padding-block:18px 80px}
 .lede{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin:2px 0 14px}
 .lede h2{flex:1 1 320px}
 .muted{color:var(--ink2)}.small{font-size:13px}.tiny{font-size:12px;color:var(--ink3)}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 .card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+a.card{display:block;text-decoration:none;color:inherit}
 .tap{cursor:pointer;transition:border-color .15s}.tap:hover{border-color:var(--ac)}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .chip{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font:600 12px var(--fb);background:var(--sf2);color:var(--ink2);white-space:nowrap}
-.chip.yes{background:var(--yesw);color:var(--yes)}.chip.no{background:var(--sf2);color:var(--ink2)}.chip.out{background:var(--now);color:var(--no)}
-.chip.q{background:var(--wnw);color:var(--wn)}.chip.ac{background:var(--acw);color:var(--ac)}.chip.live{background:var(--yesw);color:var(--yes)}
+.chip.yes{background:var(--yesw);color:var(--yes)}.chip.out{background:var(--now);color:var(--no)}.chip.q{background:var(--wnw);color:var(--wn)}
+.chip.ac{background:var(--acw);color:var(--ac)}.chip.live{background:var(--yesw);color:var(--yes)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--line);vertical-align:1px;margin-right:5px}
 .score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:6px 0 10px}
 .tm{font:700 28px var(--fd);line-height:1}.tm small{display:block;font:500 12px var(--fb);color:var(--ink3);margin-top:2px}
 .tm.r{text-align:right}.at{font:600 13px var(--fb);color:var(--ink3);text-align:center}
@@ -51,11 +62,14 @@ main{padding-block:18px 60px}
 .bar span{position:relative;display:flex;justify-content:space-between;padding:0 8px;font:600 12px/22px var(--fb);color:var(--ink)}
 .bar.on span{color:var(--acx)}
 .fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
-select,input[type=search]{font:16px var(--fb);color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+select,input[type=search],input[type=number],textarea{font:16px var(--fb);color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
 input[type=search]{flex:1 1 180px}
 .seg{display:inline-flex;background:var(--sf2);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg button{font:600 14px var(--fb);border:0;background:transparent;color:var(--ink2);padding:8px 11px;border-radius:7px;min-height:38px;cursor:pointer}
 .seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.btn{font:600 15px var(--fb);border:0;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;background:var(--ac);color:var(--acx)}
+.btn.ghost{background:var(--sf2);color:var(--ink)}.btn.ok{background:var(--yes);color:var(--acx)}.btn:disabled{opacity:.55;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
 .note{background:var(--wnw);color:var(--ink);border-radius:var(--r);padding:10px 12px;font-size:14px;margin:0 0 12px}
 .note b{color:var(--wn)}
 .prop{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 96px;gap:12px;align-items:center}
@@ -65,7 +79,7 @@ input[type=search]{flex:1 1 180px}
 .pv{display:grid;grid-template-columns:62px 1fr;gap:4px 8px;align-items:center;font-size:12px}
 .sec{margin:22px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 details.blk{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);margin:8px 0}
-details.blk>summary{cursor:pointer;padding:12px 14px;font:700 18px var(--fd);list-style:none;min-height:44px;display:flex;justify-content:space-between;align-items:center}
+details.blk>summary{cursor:pointer;padding:12px 14px;font:700 18px var(--fd);list-style:none;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 details.blk>summary::-webkit-details-marker{display:none}
 details.blk>summary::after{content:"+";font:600 20px var(--fb);color:var(--ink3)}details.blk[open]>summary::after{content:"–"}
 .kvs{padding:0 14px 12px;display:grid;gap:7px}
@@ -78,8 +92,8 @@ th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);vertic
 th{font:600 12px var(--fb);color:var(--ink3)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .heat{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:1px 6px;font:600 12px var(--fb)}
-.big{font:700 clamp(40px,7vw,64px)/1 var(--fd)}
-.figs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));margin:12px 0}
+.big{font:700 clamp(38px,7vw,60px)/1 var(--fd)}
+.figs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));margin:12px 0}
 .fig{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 .fig .lab{font-size:13px;color:var(--ink2);margin-top:6px}
 .back{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--fb);color:var(--ac);text-decoration:none;min-height:44px}
@@ -92,129 +106,609 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .gb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 11px var(--fb);z-index:1}
 .gb span b{background:var(--sf);border-radius:4px;padding:0 5px;font-weight:600}
 .gb::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
-@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.big{font-size:38px}.prop{grid-template-columns:minmax(0,1fr) 96px}.prop .pb{grid-column:1/-1;order:3}.tm{font-size:24px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* line lab */
+.llab{border:2px solid var(--ac);border-radius:14px;background:var(--sf);padding:14px;margin:12px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;font:600 14px var(--fb);border:1px solid var(--line);background:var(--sf);color:var(--ink2);border-radius:99px;padding:7px 12px;min-height:40px;cursor:pointer}
+.chips button.on{background:var(--ac);border-color:var(--ac);color:var(--acx)}
+.stepper{display:flex;align-items:center;gap:10px;margin:12px 0 6px}
+.stepper button{width:48px;height:48px;border-radius:24px;border:1px solid var(--line);background:var(--sf2);color:var(--ink);font:700 24px var(--fb);cursor:pointer}
+.stepper .val{flex:1;text-align:center;font:700 40px/1 var(--fd)}
+.odds2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side{border-radius:12px;padding:12px;background:var(--sf2)}
+.side.best{background:var(--acw)}
+.side .big{font-size:44px}
+.ladder{display:grid;gap:4px;margin-top:10px}
+.ladder .lr{display:grid;grid-template-columns:52px 1fr 46px;gap:8px;align-items:center;font-size:13px;cursor:pointer;border-radius:6px}
+.ladder .lr.cur{font-weight:700}
+.svgw svg{width:100%;height:auto;display:block}
+.svgw{max-width:620px}
+/* ask */
+.chat{display:grid;gap:12px;margin-bottom:12px}
+.ub{justify-self:end;max-width:88%;background:var(--ac);color:var(--acx);border-radius:16px 16px 4px 16px;padding:10px 14px;white-space:pre-wrap}
+.ab{background:var(--sf);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:12px 14px;max-width:100%}
+.ab p{margin:.35em 0}.ab ul{margin:.3em 0;padding-left:1.2em}
+.askbar{position:sticky;bottom:0;display:flex;gap:8px;align-items:flex-end;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.askbar textarea{flex:1;resize:none}
+.sugs{display:flex;flex-wrap:wrap;gap:8px}
+.sugs button{font:500 14px var(--fb);border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:99px;padding:8px 12px;min-height:40px;cursor:pointer;text-align:left}
+.srcs a{display:block;font-size:13px;overflow-wrap:anywhere}
+.pk{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.big{font-size:36px}.prop{grid-template-columns:minmax(0,1fr) 96px}.prop .pb{grid-column:1/-1;order:3}.tm{font-size:24px}
+  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink3)}.stack td:empty{display:none}}
+/* parts of a combined stat (pts / reb / ast) */
+:root{--c1:light-dark(#2f6fe4,#7aa7ff);--c2:light-dark(#0f9b8e,#4fd1c0);--c3:light-dark(#d98a00,#f3b544)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;background:var(--sf2);border-radius:99px;padding:4px 10px;font:500 12px var(--fb);color:var(--ink2)}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.delta{display:inline-block;border-radius:99px;padding:0 7px;font:600 12px/20px var(--fb);background:var(--yesw);color:var(--yes);margin-left:6px}
+.delta.dn{background:var(--now);color:var(--no)}
+/* the 60% bar chart on Tonight */
+.gate{padding:16px;margin-bottom:12px}
+.gatesvg{margin-top:12px;min-height:150px}
+.gatesvg svg{display:block;max-width:100%;height:auto;overflow:visible}
+.gctl{display:flex;align-items:center;gap:12px;margin-top:6px}
+.gctl label{flex:none;font:600 14px var(--fb)}
+.gctl input[type=range]{flex:1;accent-color:var(--ac);min-height:44px;margin:0}
+.gfig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:12px}
+.gfig>div{background:var(--sf2);border-radius:12px;padding:10px 12px}
+.gfig b{display:block;font:700 30px/1.05 var(--fd)}
+.gfig span.t{display:block;font-size:12.5px;color:var(--ink2);margin-top:3px}
+.gate .gbtns{margin-top:12px}
+/* line lab: side tiles are the side picker */
+button.side{font:inherit;color:inherit;text-align:left;display:block;width:100%;cursor:pointer;border-radius:12px;padding:12px;background:var(--sf2);border:2px solid transparent;min-height:44px}
+button.side[aria-pressed=true]{background:var(--acw);border-color:var(--ac)}
+button.side .sl{display:block}
+/* rolling digits */
+.roll{display:inline-flex;align-items:flex-end;line-height:1;font-variant-numeric:tabular-nums}
+.roll .d{display:inline-block;height:1em;overflow:hidden}
+.roll .d>span{display:flex;flex-direction:column}
+.roll .d>span>i{font-style:normal;display:block;height:1em;line-height:1;text-align:center}
+.toasts.attop,body.slip-on .toasts.attop{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
+.toasts.attop .toast{align-self:start}
+.chain .cr .nm{font-size:13px;line-height:1.25}
+.chain .cr .nm .tiny{display:block}
+.roll .d>span.go{transition:transform .6s cubic-bezier(.2,1.25,.35,1)}
+/* slip bar, slip sheet, toasts */
+.slipbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--sf);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:8px max(4vw,16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
+.slipbar button{width:100%;max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:8px 16px;min-height:54px;cursor:pointer;font:600 15px/1.2 var(--fb);text-align:left}
+.slipbar .sn{flex:none;background:var(--ac);color:var(--acx);border-radius:99px;min-width:28px;height:28px;display:inline-grid;place-items:center;font:700 14px var(--fb)}
+.slipbar small{display:block;font:500 12px var(--fb);opacity:.75}
+.slipbar .sj{margin-left:auto;font:700 28px/1 var(--fd)}
+@keyframes slipin{from{transform:translateY(110%)}}
+.slipbar.new{animation:slipin .4s cubic-bezier(.2,1,.3,1)}
+body.slip-on main{padding-bottom:120px}
+.scrim{position:fixed;inset:0;z-index:70;background:rgba(6,12,18,.5);opacity:0;transition:opacity .25s}
+.scrim.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;max-height:88vh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.25);padding:6px max(4vw,16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px));transform:translateY(100%);transition:transform .45s cubic-bezier(.2,1,.3,1)}
+.sheet.on{transform:none}
+@media(min-width:760px){.sheet{left:50%;right:auto;width:min(680px,92vw);transform:translate(-50%,100%);padding-inline:24px}.sheet.on{transform:translate(-50%,0)}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:6px auto 12px}
+.sheet h3:focus{outline:none}
+.slipsum{display:flex;align-items:flex-end;gap:14px;margin-top:10px}
+.chain{display:grid;gap:6px;margin-top:12px}
+.chain .cr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center}
+.legs{display:grid;gap:8px;margin-top:12px}
+.leg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:12px}
+.leg.weak{border-color:var(--wn)}
+.leg .x{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--sf2);color:var(--ink2);font:600 20px var(--fb);cursor:pointer}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;width:min(92vw,440px);display:grid;pointer-events:none}
+body.slip-on .toasts{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+.toast{grid-area:1/1;align-self:end;pointer-events:auto;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:18px;padding:10px 12px 10px 16px;min-height:52px;box-shadow:0 12px 32px rgba(0,0,0,.28);font:500 14px/1.35 var(--fb);transition:transform .4s cubic-bezier(.2,1.1,.3,1),opacity .3s;transform-origin:50% 100%}
+.toast button{margin-left:auto;flex:none;font:600 13px var(--fb);background:transparent;color:inherit;border:1px solid currentColor;border-radius:99px;padding:6px 14px;min-height:40px;cursor:pointer}
+.toast.in{opacity:0;transform:translateY(16px) scale(.96)}
+/* footer */
+.foot{border-top:1px solid var(--line);background:var(--sf);padding-block:30px 40px;overflow:hidden}
+body.slip-on .foot{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.fw{font:700 clamp(64px,17vw,176px)/.8 var(--fd);letter-spacing:-.5px;color:var(--ink2);margin:0 0 22px;opacity:.9}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px 24px;margin-bottom:18px}
+.fgrid b{display:block;font:600 13px var(--fb);color:var(--ink3);margin-bottom:2px}
+.fgrid a{display:flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font:500 15px var(--fb)}
+.fstat{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px;color:var(--ink2);margin:0 0 6px}
+.fstat i{width:8px;height:8px;border-radius:50%;background:var(--yes);display:inline-block;margin-right:6px}
+/* motion: views rise in, cards pop in turn, bars grow (all off under reduced motion) */
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes growy{from{transform:scaleY(0)}}
+main.anim>*{animation:fade .28s ease both}
+main.anim .card.tap,main.anim .fig,main.anim .gfig>div{animation:rise .42s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,0) * 32ms)}
+main.anim .bar i{transform-origin:0 50%;animation:grow .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:.08s}
+.gatesvg rect.gtb{transform-box:fill-box;transform-origin:50% 100%}
+main.anim .gatesvg rect.gtb{animation:growy .6s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--j,0) * 14ms)}
+.btn,.card.tap,.chips button,.seg button,.sugs button,button.side{transition:transform .14s ease,border-color .15s,background-color .15s}
+.btn:active,.card.tap:active,.chips button:active,.seg button:active,.sugs button:active,button.side:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
 <header class="top">
   <div class="wrap hd">
     <div><h1>Pickcheck Pro</h1><p class="sub" id="stamp">Loading tonight's board…</p></div>
+    <button class="iconbtn" id="sbtn" aria-label="Search players and teams" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg></button>
   </div>
+  <div class="wrap sbox" id="sbox" hidden><input type="search" id="sq" placeholder="Search a player or team" autocomplete="off" aria-label="Search"><div class="sres" id="sres" hidden></div></div>
   <nav class="tabs wrap" id="tabs" aria-label="Sections">
-    <a href="#tonight">Tonight</a><a href="#props">Props</a><a href="#injuries">Injuries</a><a href="#defense">Defense</a><a href="#nfl">NFL</a><a href="#record">Record</a><a href="#lab">Lab</a>
+    <a href="#tonight">Tonight</a><a href="#ask">Ask</a><a href="#props">Props</a><a href="#teams">Teams</a><a href="#picks">My picks <span class="n" id="pkn" hidden></span></a><a href="#nfl">NFL</a><a href="#injuries">Injuries</a><a href="#defense">Defense</a><a href="#record">Record</a><a href="#lab">Lab</a>
   </nav>
 </header>
 <main class="wrap" id="main">
   <div class="load"><p>Loading the board…</p><div class="prog"><i id="pg"></i></div><p class="tiny" id="pgt"></p></div>
 </main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="fw" aria-hidden="true">Pickcheck</div>
+    <div class="fgrid">
+      <nav aria-label="Tonight"><b>Tonight</b><a href="#tonight">Slate and the 60% bar</a><a href="#props">Every line</a><a href="#injuries">Injury report</a><a href="#defense">Defense board</a></nav>
+      <nav aria-label="Yours"><b>Yours</b><a href="#picks">My picks</a><a href="#ask">Ask Pickcheck</a><a href="#nfl">NFL weekend</a></nav>
+      <nav aria-label="The system"><b>The system</b><a href="#record">Real-line record</a><a href="#lab">Research lab</a><a href="#teams">Team pages</a></nav>
+    </div>
+    <p class="fstat" id="fstat"><span><i></i>Loading…</span></p>
+    <p class="tiny">Chances only. YES needs 60%+. Sources: the official NBA injury report, The Odds API (median no-vig chance across US books), nflverse, the National Weather Service.</p>
+  </div>
+</footer>
+<div class="slipbar" id="slipbar" hidden></div>
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden></section>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
 {
+/* ================= helpers ================= */
 const $ = s => document.querySelector(s);
 const M = $("#main");
-const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const pct = (p, d = 0) => p == null || isNaN(p) ? "–" : (p * 100).toFixed(d) + "%";
 const num = (x, d = 1) => x == null || isNaN(x) ? "–" : String(+(+x).toFixed(d));
-const sgn = x => x == null ? "–" : (x > 0 ? "+" : "") + num(x);
+const sgn = x => x == null || isNaN(x) ? "–" : (x > 0 ? "+" : "") + num(x);
 const slug = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const STAT = {pts: "points", reb: "rebounds", ast: "assists", fg3: "threes", pra: "pts+reb+ast", pr: "pts+reb", pa: "pts+ast", ra: "reb+ast",
-  pass_yds: "passing yards", rush_yds: "rushing yards", rec_yds: "receiving yards", rec: "receptions"};
 const ord = n => n == null ? "–" : n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({1: "st", 2: "nd", 3: "rd"}[n % 10] || "th"));
-let D = null;
+const STAT = {pts: "points", reb: "rebounds", ast: "assists", fg3: "threes", stl: "steals", blk: "blocks", tov: "turnovers",
+  pra: "pts+reb+ast", pr: "pts+reb", pa: "pts+ast", ra: "reb+ast",
+  pass_yds: "passing yards", rush_yds: "rushing yards", rec_yds: "receiving yards", rec: "receptions"};
+const SHORT = {pts: "Pts", reb: "Reb", ast: "Ast", fg3: "3PM", pra: "PRA", pr: "P+R", pa: "P+A", ra: "R+A", stl: "Stl", blk: "Blk", tov: "TO"};
+const LAB_STATS = ["pts", "reb", "ast", "fg3", "pra", "pr", "pa", "ra", "stl", "blk", "tov"];
+const COMBO = {pra: ["pts", "reb", "ast"], pr: ["pts", "reb"], pa: ["pts", "ast"], ra: ["reb", "ast"]};
+const TC = {ATL: "#E03A3E", BOS: "#007A33", BKN: "#000000", CHA: "#1D1160", CHI: "#CE1141", CLE: "#860038", DAL: "#00538C", DEN: "#0E2240",
+  DET: "#C8102E", GS: "#1D428A", HOU: "#CE1141", IND: "#002D62", LAC: "#C8102E", LAL: "#552583", MEM: "#5D76A9", MIA: "#98002E",
+  MIL: "#00471B", MIN: "#0C2340", NO: "#0C2340", NY: "#F58426", OKC: "#007AC1", ORL: "#0077C0", PHI: "#006BB6", PHX: "#1D1160",
+  POR: "#E03A3E", SAC: "#5A2D81", SA: "#C4CED4", TOR: "#CE1141", UTAH: "#753BBD", WSH: "#002B5C"};
+const dot = t => TC[t] ? `<i class="dot" style="background:${TC[t]}"></i>` : "";
+const valOf = (g, stat) => COMBO[stat] ? COMBO[stat].reduce((a, k) => a + (g[k] || 0), 0) : (g[stat] ?? null);
+const logit = p => Math.log(p / (1 - p)), sigm = x => 1 / (1 + Math.exp(-x));
+let D = null, PL = null, CARDS = null, cardsP = null;
+const use = name => (window.claude && typeof window.claude.use === "function") ? window.claude.use(name) : Promise.resolve(null);
 const S = {stat: "all", game: "all", q: "", sort: "agree", dview: "v", dmetric: "Points allowed"};
 try { Object.assign(S, JSON.parse(localStorage.getItem("pro-ui") || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem("pro-ui", JSON.stringify(S)); } catch (e) {} };
 
-/* ---------- helpers ---------- */
 function side(r) {
   const b = r.blend ?? r.model;
   const over = b >= 0.5;
   const pm = over ? r.model : 1 - r.model, pk = over ? r.market : 1 - r.market, pb = over ? r.blend : 1 - r.blend;
   return {over, word: over ? "Over" : "Under", pm, pk, pb, agree: pm >= 0.5 && pk >= 0.5, yes: pm >= 0.6};
 }
-function spark(vals, line) {
-  const v = (vals || []).filter(x => x != null);
-  if (!v.length) return "";
-  const w = 96, h = 34, p = 3, mx = Math.max(...v, line) * 1.08 || 1, n = v.length;
-  const X = i => p + (n === 1 ? (w - 2 * p) / 2 : i * (w - 2 * p) / (n - 1)), Y = y => h - p - (y / mx) * (h - 2 * p);
-  const pts = v.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(" ");
-  const dots = v.map((y, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="2.6" fill="${y > line ? "var(--yes)" : "var(--no)"}"/>`).join("");
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img" aria-label="Last ${n} games vs the line ${line}"><line x1="0" x2="${w}" y1="${Y(line).toFixed(1)}" y2="${Y(line).toFixed(1)}" stroke="var(--ink3)" stroke-dasharray="3 3"/><polyline points="${pts}" fill="none" stroke="var(--ink3)" stroke-width="1.2"/>${dots}</svg>`;
-}
-function pbar(label, p, cls = "") {
-  return `<div class="bar ${cls}"><i style="width:${Math.max(0, Math.min(100, (p || 0) * 100)).toFixed(1)}%"></i><span><b>${esc(label)}</b><b>${pct(p)}</b></span></div>`;
-}
 function stchip(st) {
   if (!st) return "";
-  const c = st === "Out" ? "out" : st === "Doubtful" ? "out" : st === "Questionable" ? "q" : "";
+  const c = st === "Out" || st === "Doubtful" ? "out" : st === "Questionable" ? "q" : "";
   return `<span class="chip ${c}">${esc(st)}</span>`;
 }
-const gameOf = id => (D.nba.games || []).find(g => g.id === id);
-const propKey = r => slug((r.name || r.player) + " " + r.stat);
-const findProp = k => (D.nba.props || []).find(r => propKey(r) === k);
 function heat(rank, n = 30, good = false) {
   if (!rank) return `<span class="heat">–</span>`;
-  const t = (rank - 1) / Math.max(n - 1, 1);           /* 0 = allows the most */
+  const t = (rank - 1) / Math.max(n - 1, 1);
   const a = good ? t : 1 - t;
   const bg = a > .66 ? "var(--yesw)" : a < .34 ? "var(--now)" : "var(--sf2)";
   const fg = a > .66 ? "var(--yes)" : a < .34 ? "var(--no)" : "var(--ink2)";
   return `<span class="heat" style="background:${bg};color:${fg}">${ord(rank)}</span>`;
 }
+const fmtM = (m, v) => v == null ? "–" : /%/.test(m) ? (v * 100).toFixed(1) + "%" : num(v);
+const gameOf = id => (D.nba.games || []).find(g => g.id === id);
+const gameOfTeam = t => (D.nba.games || []).find(g => g.home === t || g.away === t);
+const propKey = r => slug((r.name || r.player) + " " + r.stat);
+const findProp = k => (D.nba.props || []).find(r => propKey(r) === k);
+const playerOf = r => PL && r && r.pid != null ? PL.nba[String(r.pid)] : null;
+const propsOf = name => (D.nba.props || []).filter(r => (r.name || r.player) === name);
 
-/* ---------- tonight ---------- */
+/* ================= rolling digits (a number rolls to its new value) ================= */
+const ROLLV = {};
+function rollHTML(txt, key) {
+  txt = String(txt);
+  return `<span class="roll" data-rk="${esc(key)}" data-rv="${esc(txt)}" role="text" aria-label="${esc(txt)}">${[...txt].map(ch => /\d/.test(ch)
+    ? `<span class="d" aria-hidden="true"><span style="transform:translateY(-${ch}0%)">${"0123456789".split("").map(n => `<i>${n}</i>`).join("")}</span></span>`
+    : `<span aria-hidden="true">${esc(ch)}</span>`).join("")}</span>`;
+}
+function rollAll(root) {
+  (root || document).querySelectorAll(".roll[data-rk]").forEach(el => {
+    const k = el.dataset.rk, v = el.dataset.rv, prev = ROLLV[k];
+    ROLLV[k] = v;
+    if (!prev || prev === v || prev.length !== v.length) return;
+    const pd = [...prev].filter(c => /\d/.test(c)), cols = [...el.querySelectorAll(".d>span")];
+    cols.forEach((c, i) => { c.dataset.to = c.style.transform; c.style.transform = `translateY(-${pd[i] || 0}0%)`; });
+    void el.offsetWidth;
+    cols.forEach((c, i) => { c.classList.add("go"); c.style.transitionDelay = (i * 45) + "ms"; c.style.transform = c.dataset.to; });
+  });
+}
+
+/* ================= toasts (newest in front, older ones peek behind) ================= */
+const TOASTS = [];
+function toast(msg, act, fn) {
+  const box = $("#toasts"); if (!box) return;
+  const el = document.createElement("div"); el.className = "toast in"; el.setAttribute("role", "status");
+  const sp = document.createElement("span"); sp.textContent = msg; el.appendChild(sp);
+  if (act && fn) { const b = document.createElement("button"); b.type = "button"; b.textContent = act; b.onclick = () => { dismiss(el); fn(); }; el.appendChild(b); }
+  box.appendChild(el); TOASTS.unshift(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.remove("in"); layoutToasts(); }));
+  el._t = setTimeout(() => dismiss(el), 3600);
+  while (TOASTS.length > 3) dismiss(TOASTS[TOASTS.length - 1]);
+}
+function dismiss(el) {
+  const i = TOASTS.indexOf(el); if (i < 0) return;
+  TOASTS.splice(i, 1); clearTimeout(el._t);
+  el.style.opacity = "0"; el.style.transform = "translateY(14px) scale(.96)"; el.style.pointerEvents = "none";
+  setTimeout(() => el.remove(), 380); layoutToasts();
+}
+function layoutToasts() {   // at the bottom older toasts peek above the newest; at the top (slip open) they peek below it
+  const dir = $("#toasts").classList.contains("attop") ? 1 : -1;
+  TOASTS.forEach((el, i) => { el.style.zIndex = String(10 - i); el.style.transform = i ? `translateY(${dir * 12 * i}px) scale(${1 - .05 * i})` : ""; el.style.opacity = i ? String(1 - .3 * i) : ""; });
+}
+
+/* ================= slip (legs you're thinking of playing together; kept on this device) ================= */
+let SLIP = [];
+try { const x = JSON.parse(localStorage.getItem("pro-slip") || "null"); if (x && Array.isArray(x.legs)) SLIP = x.legs.filter(l => l && l.id && l.player); } catch (e) {}
+const saveSlip = () => { try { localStorage.setItem("pro-slip", JSON.stringify({legs: SLIP})); } catch (e) {} };
+function pruneSlip() {   // a leg stays until 4 hours after its game starts
+  const n = SLIP.length, now = Date.now();
+  SLIP = SLIP.filter(l => !l.start || new Date(l.start).getTime() + 4 * 3600e3 > now);
+  if (SLIP.length !== n) saveSlip();
+}
+const etDate = iso => { try { return new Date(iso).toLocaleDateString("en-CA", {timeZone: "America/New_York"}); } catch (e) { return String(iso || "").slice(0, 10); } };
+function legNow(L) {   // the model's chance for this leg from tonight's latest build
+  if (L.sport === "NBA") {
+    const r = (D.nba.props || []).find(x => (x.name || x.player) === L.player), P = r && playerOf(r);
+    const posted = postedFor(L.player, L.stat);
+    const mk = posted && +posted.line === +L.line ? (L.side === "over" ? posted.market : 1 - posted.market) : null;
+    if (P && P.dist[L.stat]) { const c = chanceAt(P.dist[L.stat], +L.line, L.stat); return {p: L.side === "over" ? c.over : c.under, mk, gone: false}; }
+    return {p: L.chance, mk, gone: !r};
+  }
+  const r = ((D.nfl || {}).props || []).find(x => x.player === L.player && x.stat === L.stat);
+  if (r && +r.line === +L.line) return {p: L.side === "over" ? r.model : 1 - r.model, mk: L.side === "over" ? r.market : 1 - r.market, gone: false};
+  return {p: L.chance, mk: null, gone: !r};
+}
+function slipStats() {
+  const legs = SLIP.map(L => Object.assign({}, L, legNow(L)));
+  const joint = legs.reduce((a, l) => a * (l.p ?? 0), 1);
+  const mkAll = legs.length && legs.every(l => l.mk != null) ? legs.reduce((a, l) => a * l.mk, 1) : null;
+  const byGame = {}; legs.forEach(l => (byGame[l.game] = byGame[l.game] || []).push(l));
+  const same = Object.entries(byGame).filter(([, L]) => L.length > 1);
+  let weak = null; legs.forEach((l, i) => { if (weak == null || (l.p ?? 0) < (legs[weak].p ?? 0)) weak = i; });
+  const without = legs.length > 1 ? joint / Math.max(legs[weak].p || 1e-9, 1e-9) : null;
+  return {legs, joint, mkAll, same, weak, without};
+}
+function labLeg(P, r) {   // the line lab's chosen side as a slip leg
+  const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat);
+  const sd = LAB.side || (c.over >= c.under ? "over" : "under");
+  const g = gameOf(r.game_id);
+  return {id: slug(`nba ${P.name} ${LAB.stat} ${sd} ${LAB.line}`), sport: "NBA", player: P.name, team: P.team, opp: P.opp, stat: LAB.stat, side: sd, line: LAB.line,
+    chance: sd === "over" ? c.over : c.under, game: g ? `${g.away} @ ${g.home}` : `${P.team} vs ${P.opp}`, game_id: r.game_id, start: r.start, date: D.nba.date};
+}
+function nflLeg(r, sd) {
+  return {id: slug(`nfl ${r.player} ${r.stat} ${sd} ${r.line}`), sport: "NFL", player: r.player, team: r.team, opp: r.opp, stat: r.stat, side: sd, line: r.line,
+    chance: sd === "over" ? r.model : 1 - r.model, game: r.game, start: r.start, date: etDate(r.start)};
+}
+function addLeg(L) {
+  if (SLIP.some(x => x.id === L.id)) { toast("Already in your slip", "Open", openSlip); return; }
+  const dup = SLIP.findIndex(x => x.sport === L.sport && x.player === L.player && x.stat === L.stat);
+  if (dup >= 0) SLIP.splice(dup, 1);   // one leg per player and stat: a new line or side replaces the old one
+  if (SLIP.length >= 10) { toast("A slip holds 10 legs at most"); return; }
+  SLIP.push(L); saveSlip(); renderSlipBar();
+  toast(`Added ${L.player} ${L.side} ${num(L.line)}${SLIP.length > 1 ? ` · all ${SLIP.length} now ${pct(slipStats().joint, 1)}` : ` · ${pct(L.chance, 0)}`}`, "Open", openSlip);
+}
+function renderSlipBar() {
+  const bar = $("#slipbar"); if (!bar || !D) return;
+  const on = SLIP.length > 0 && cur() !== "ask";
+  document.body.classList.toggle("slip-on", on);
+  if (!on) { bar.hidden = true; return; }
+  const st = slipStats(), was = bar.hidden;
+  bar.hidden = false;
+  bar.innerHTML = `<button type="button" id="slipopen" aria-haspopup="dialog"><span class="sn">${SLIP.length}</span><span>Your slip<small>${SLIP.length === 1 ? "1 leg · its chance" : `chance all ${SLIP.length} hit`}</small></span><span class="sj">${rollHTML(pct(st.joint, 1), "bar-joint")}</span><span aria-hidden="true" style="font-size:22px">›</span></button>`;
+  if (was) { bar.classList.remove("new"); void bar.offsetWidth; bar.classList.add("new"); }
+  $("#slipopen").onclick = openSlip;
+  rollAll(bar);
+}
+let SHEET_RET = null;
+function openSlip() {
+  const sh = $("#sheet"), sc = $("#scrim");
+  if (!sh.hidden) return;
+  SHEET_RET = document.activeElement;
+  TOASTS.slice().forEach(dismiss);   // the slip itself shows what the last toast said
+  $("#toasts").classList.add("attop");
+  sh.innerHTML = slipHTML(); sh.hidden = false; sc.hidden = false;
+  void sh.offsetWidth; sh.classList.add("on"); sc.classList.add("on");
+  document.body.style.overflow = "hidden";
+  bindSlip(); rollAll(sh);
+  const h = $("#sheet-h"); if (h) h.focus({preventScroll: true});
+}
+function closeSlip() {
+  const sh = $("#sheet"), sc = $("#scrim");
+  if (sh.hidden) return;
+  sh.classList.remove("on"); sc.classList.remove("on");
+  document.body.style.overflow = "";
+  TOASTS.slice().forEach(dismiss); $("#toasts").classList.remove("attop");
+  setTimeout(() => { if (!sh.classList.contains("on")) { sh.hidden = true; sc.hidden = true; } }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 430);
+  const back = SHEET_RET && SHEET_RET.isConnected ? SHEET_RET : $("#slipopen"); if (back) back.focus({preventScroll: true});
+}
+function refreshSlip() { const sh = $("#sheet"); if (!sh.hidden) { sh.innerHTML = slipHTML(); bindSlip(); rollAll(sh); } renderSlipBar(); }
+function routeSoft() { const h = cur(); if (h.startsWith("p-")) rerenderLab(); else if (h.startsWith("n-") || h === "props" || h.startsWith("g-") || h.startsWith("t-")) route(true); }
+function slipHTML() {
+  const st = slipStats(), n = st.legs.length;
+  const head = `<div class="grab" aria-hidden="true"></div><div class="row"><h3 id="sheet-h" tabindex="-1">Your slip</h3><button type="button" class="iconbtn" data-sclose aria-label="Close the slip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+  if (!n) return head + `<p class="muted" style="margin-top:12px">No legs yet. Open any player, pick a side in the line lab and tap Add to slip.</p><div class="btns" style="margin-top:12px"><button type="button" class="btn ghost" data-sclose>Close</button></div>`;
+  let run = 1;
+  const chain = st.legs.map((l, i) => { run *= (l.p ?? 0); return {l, i, run}; });
+  return head + `
+  <div class="slipsum"><div class="big">${rollHTML(pct(st.joint, 1), "sheet-joint")}</div><p class="small muted" style="margin:0 0 6px">chance ${n === 1 ? "it hits" : `all ${n} hit`}${n > 1 ? ", treating the legs as independent" : ""}${st.mkAll != null ? `<br>market for the same: <b>${pct(st.mkAll, 1)}</b>` : ""}</p></div>
+  ${st.same.length ? `<p class="note"><b>Same game.</b> ${st.same.map(([g, L]) => `${L.length} legs share ${esc(g)}`).join("; ")}. Legs in one game move together, so the real chance can be higher or lower than this product. Ask Claude to run the parlay checker on them.</p>` : ""}
+  ${n > 1 ? `<div class="chain" aria-label="How the chance shrinks leg by leg">${chain.map(({l, i, run}) => `<div class="cr"><span class="nm"><b>${i ? "+ " : ""}${esc(l.player)}</b><span class="tiny">leg ${pct(l.p, 0)}${i ? ` · all ${i + 1} so far` : ""}</span></span><div class="bar ${i === st.weak ? "r" : ""} ${run >= .82 ? "on" : ""}"><i style="width:${(run * 100).toFixed(1)}%"></i><span><b></b><b>${pct(run, 1)}</b></span></div></div>`).join("")}</div>` : ""}
+  <div class="legs">${st.legs.map((l, i) => `<div class="leg ${i === st.weak && n > 1 ? "weak" : ""}"><div><b>${esc(l.player)}</b> <span class="small">${esc(l.side)} ${num(l.line)} ${esc(STAT[l.stat] || l.stat)}</span>
+    <div class="tiny">${esc(l.sport)} · ${esc(l.game || "")}${l.gone ? " · not on tonight's board anymore (chance from when you added it)" : ""}</div>
+    <div class="small" style="margin-top:3px">model <b>${pct(l.p, 1)}</b>${l.mk != null ? ` · market ${pct(l.mk, 1)}` : ""} ${(l.p ?? 0) >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}${i === st.weak && n > 1 ? ` <span class="chip q">weakest</span>` : ""}</div></div>
+    <button type="button" class="x" data-sdel="${esc(l.id)}" aria-label="Remove ${esc(l.player)}">×</button></div>`).join("")}</div>
+  ${st.without != null ? `<p class="small" style="margin-top:10px">Without the weakest leg (${esc(st.legs[st.weak].player)}): <b>${pct(st.without, 1)}</b></p>` : ""}
+  <div class="btns" style="margin-top:14px"><button type="button" class="btn" data-sask>Ask Claude about this slip</button>${DB && CAN_WRITE !== false ? `<button type="button" class="btn ghost" data-strack>Track all legs</button>` : ""}<button type="button" class="btn ghost" data-sclear>Clear</button></div>
+  <p class="tiny" style="margin-top:10px">Chances only. Each leg's chance is recomputed from tonight's latest build when you open this; the slip is kept on this device.</p>`;
+}
+function slipPrompt() {
+  const st = slipStats();
+  return `Check my ${st.legs.length}-leg slip:\n${st.legs.map((l, i) => `${i + 1}. ${l.player} ${l.side} ${num(l.line)} ${STAT[l.stat] || l.stat} (${l.sport})`).join("\n")}\nFor each leg: VERDICT YES or NO with its chance and the main reason. Then the slip as a whole: the chance all hit, the weakest leg, and any same-game links.`;
+}
+function bindSlip() {
+  const sh = $("#sheet");
+  sh.querySelectorAll("[data-sclose]").forEach(b => b.onclick = closeSlip);
+  sh.querySelectorAll("[data-sdel]").forEach(b => b.onclick = () => {
+    const i = SLIP.findIndex(l => l.id === b.dataset.sdel); if (i < 0) return;
+    const [gone] = SLIP.splice(i, 1); saveSlip(); refreshSlip(); routeSoft();
+    toast(`Removed ${gone.player}`, "Undo", () => { SLIP.splice(Math.min(i, SLIP.length), 0, gone); saveSlip(); refreshSlip(); routeSoft(); });
+  });
+  const c = sh.querySelector("[data-sclear]");
+  if (c) c.onclick = () => {
+    if (c.dataset.armed !== "1") { c.dataset.armed = "1"; c.textContent = "Tap again to clear"; setTimeout(() => { if (c.isConnected) { c.dataset.armed = ""; c.textContent = "Clear"; } }, 3000); return; }
+    const old = SLIP.slice(); SLIP = []; saveSlip(); refreshSlip(); routeSoft();
+    toast("Slip cleared", "Undo", () => { SLIP = old; saveSlip(); refreshSlip(); routeSoft(); });
+  };
+  const a = sh.querySelector("[data-sask]"); if (a) a.onclick = () => { ASK.draft = slipPrompt(); closeSlip(); location.hash = "#ask"; };
+  const t = sh.querySelector("[data-strack]"); if (t) t.onclick = () => trackAll(t);
+}
+function pickDoc(l, p, mk) {   // a My picks document (same fields as Claude's logged plays)
+  return {sport: l.sport, date: l.date, game: l.game || "", player: l.player, team: l.team || "", opp: l.opp || "", stat: l.stat, side: l.side, line: +l.line,
+    pick: `${l.player} ${l.side} ${l.line} ${STAT[l.stat] || l.stat}`, chance: Math.round(p * 1000) / 1000, market: mk == null ? null : Math.round(mk * 1000) / 1000,
+    verdict: p >= .6 ? "YES" : "NO", src: "app", result: "pending", at: new Date().toISOString()};
+}
+async function trackAll(btn) {
+  if (!DB) return;
+  btn.disabled = true; btn.textContent = "Saving…";
+  let ok = 0, refused = false;
+  for (const l of slipStats().legs) {
+    try { await DB.collection("picks").doc(slug(`${l.date} ${l.player} ${l.stat} ${l.side} ${l.line}`)).set(pickDoc(l, l.p ?? l.chance, l.mk)); ok++; }
+    catch (e) { if (e && e.code === "invalid_argument") { refused = true; CAN_WRITE = false; break; } }
+  }
+  btn.textContent = ok ? `Tracked ${ok} ✓` : refused ? "View only" : "Couldn't save";
+  toast(ok ? `Tracked ${ok} leg${ok > 1 ? "s" : ""} in My picks` : refused ? "This view can't save picks" : "Couldn't save: try again", ok ? "View" : null, ok ? () => { closeSlip(); location.hash = "#picks"; } : null);
+}
+
+/* ================= the 60% bar chart (every line on the chance scale) ================= */
+let BAR = 60, GATE_W = 0;
+function gateRows() { return (D.nba.props || []).map(r => { const m = Math.max(r.model, 1 - r.model), k = r.model >= .5 ? r.market : 1 - r.market; return {b: Math.floor(m * 100 + 1e-9), m, k}; }); }
+function gateCounts(t) {
+  const R = gateRows(), above = R.filter(x => x.b >= t), both = above.filter(x => x.k * 100 >= t - 1e-9);
+  const pairs = ((D.record || {}).pairs || []).filter(p => p[3] === "nba");
+  const won = p => (p[0] >= .5 ? p[2] : 1 - p[2]);   // did the model's side hit
+  const ga = pairs.filter(p => Math.max(p[0], 1 - p[0]) * 100 >= t - 1e-9);
+  const gb = ga.filter(p => (p[0] >= .5 ? p[1] : 1 - p[1]) * 100 >= t - 1e-9);
+  return {n: R.length, above: above.length, both: both.length, ga: ga.length, gaHit: ga.reduce((a, p) => a + won(p), 0), gaSaid: ga.length ? ga.reduce((a, p) => a + Math.max(p[0], 1 - p[0]), 0) / ga.length : null,
+    gb: gb.length, gbHit: gb.reduce((a, p) => a + won(p), 0), graded: pairs.length};
+}
+function gateTitle(c) { return c.both ? `${c.both} line${c.both > 1 ? "s" : ""} where the model and the market both say ${BAR}%+` : `No line tonight where the model and the market both say ${BAR}%+`; }
+function gateFigs(c) {
+  return `<div><b>${rollHTML(String(c.above), "g-above")}</b><span class="t">lines at ${BAR}%+ by the model, of ${c.n} tonight</span></div>
+  <div><b>${rollHTML(String(c.both), "g-both")}</b><span class="t">where the market also says ${BAR}%+</span></div>
+  ${c.ga ? `<div><b>${c.gaHit}/${c.ga}</b><span class="t">model's ${BAR}%+ sides that hit on graded real lines (it said ${pct(c.gaSaid, 0)} on average)</span></div>` : `<div><b>–</b><span class="t">no graded real lines at ${BAR}%+ yet</span></div>`}
+  ${c.gb ? `<div><b>${c.gbHit}/${c.gb}</b><span class="t">hit when both said ${BAR}%+ on real lines</span></div>` : `<div><b>0</b><span class="t">graded real lines where both said ${BAR}%+ (${c.graded} graded so far)</span></div>`}`;
+}
+function gateHTML() {
+  const c = gateCounts(BAR);
+  return `<div class="card gate" id="gate">
+  <div class="row"><b>Every line tonight on one scale</b><span class="tiny">the model's chance for its likelier side</span></div>
+  <div class="gatesvg" id="gatesvg"></div>
+  <div class="legend" id="glegend">${gateLegend(c)}</div>
+  <div class="gctl"><label for="gbar">Bar <span id="gbv">${BAR}%</span></label><input type="range" id="gbar" min="55" max="75" step="1" value="${BAR}" aria-describedby="gnote"></div>
+  <p class="tiny" id="gnote">YES needs 60%. Slide to see how many lines clear a higher or lower bar, and how lines at that bar have done.</p>
+  <div class="gfig" id="gfigs">${gateFigs(c)}</div>
+  <div class="btns gbtns"><button type="button" class="btn ghost" id="gshow">Show the ${BAR}%+ lines</button></div></div>`;
+}
+function gateLegend(c) { return `<span><i style="background:var(--yes)"></i>model and market ${BAR}%+ · ${c.both}</span><span><i style="background:var(--ac)"></i>model only · ${c.above - c.both}</span><span><i style="background:var(--mk);opacity:.5"></i>under the bar · ${c.n - c.above}</span>`; }
+function drawGate(force) {
+  const el = $("#gatesvg"); if (!el) return;
+  const W = Math.max(260, Math.round(el.clientWidth || 320));
+  if (!force && W === GATE_W && el.firstChild) return;
+  GATE_W = W;
+  const R = gateRows(), lo = 50, hi = Math.min(101, Math.max(81, ...R.map(x => x.b + 2))), nb = hi - lo;
+  const bins = Array.from({length: nb}, () => [0, 0, 0]);   // model and market at the bar, model only, under the bar
+  R.forEach(x => { const i = Math.min(nb - 1, Math.max(0, x.b - lo)); bins[i][x.b >= BAR ? (x.k * 100 >= BAR - 1e-9 ? 0 : 1) : 2]++; });
+  const mxs = Math.max(1, ...bins.map(b => b[0] + b[1] + b[2]));
+  const top = 24, H = 160, ax = 20, bw = W / nb, unit = H / mxs;
+  const col = ["var(--yes)", "var(--ac)", "var(--mk)"];
+  let s = "";
+  bins.forEach((b, i) => { let y = top + H; [0, 1, 2].forEach(c => { if (!b[c]) return; const h = b[c] * unit; y -= h; s += `<rect class="gtb" style="--j:${i}" x="${(i * bw + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(bw - 2, 1).toFixed(1)}" height="${Math.max(h - .6, .6).toFixed(1)}" rx="${Math.min(2.5, bw / 4).toFixed(1)}" fill="${col[c]}" opacity="${c === 2 ? .5 : 1}"/>`; }); });
+  const tx = (BAR - lo) * bw;
+  s += `<line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${top - 2}" y2="${top + H}" stroke="var(--ink)" stroke-width="1.5"/><rect x="${(tx - 22).toFixed(1)}" y="1" width="44" height="19" rx="9.5" fill="var(--ink)"/><text x="${tx.toFixed(1)}" y="14.5" font-size="12" font-weight="700" text-anchor="middle" fill="var(--bg)">${BAR}%</text>`;
+  for (let v = lo; v < hi; v += 10) s += `<text x="${((v - lo) * bw).toFixed(1)}" y="${top + H + 15}" font-size="11" text-anchor="${v === lo ? "start" : "middle"}" fill="var(--ink3)">${v}%</text>`;
+  const c = gateCounts(BAR);
+  el.innerHTML = `<svg width="${W}" height="${top + H + ax}" viewBox="0 0 ${W} ${top + H + ax}" role="img" aria-label="${c.n} lines by the model's chance for its likelier side, from 50% up: ${c.above} at ${BAR}% or more, ${c.both} of them with the market at ${BAR}% or more too">${s}</svg>`;
+}
+const GRO = typeof ResizeObserver === "function" ? new ResizeObserver(() => drawGate()) : null;
+function bindGate() {
+  const g = $("#gbar"); if (!g) return;
+  g.oninput = () => {
+    BAR = +g.value; $("#gbv").textContent = BAR + "%";
+    const c = gateCounts(BAR);
+    drawGate(true);
+    $("#glegend").innerHTML = gateLegend(c);
+    const f = $("#gfigs"); f.innerHTML = gateFigs(c); rollAll(f);
+    const t = $("#gtitle"); if (t) t.textContent = gateTitle(c);
+    const sub = $("#gsub"); if (sub) sub.textContent = `${c.above} clear the bar by the model alone`;
+    $("#gshow").textContent = `Show the ${BAR}%+ lines`;
+  };
+  $("#gshow").onclick = () => { S.minp = BAR; S.stat = "all"; S.game = "all"; S.q = ""; S.sort = "agree"; save(); location.hash = "#props"; };
+  drawGate(true);
+  if (GRO) { GRO.disconnect(); GRO.observe($("#gatesvg")); }
+}
+
+/* ================= distributions (line lab) ================= */
+function chanceAt(pmf, line, stat) {
+  let over = 0, push = 0, tot = 0;
+  for (let k = 0; k < pmf.length; k++) { tot += pmf[k]; if (k > line) over += pmf[k]; else if (k === line) push += pmf[k]; }
+  if (!tot) return null;
+  over /= tot; push /= tot;
+  let under = Math.max(0, 1 - over - push);
+  const ab = PL && PL.calib ? PL.calib[stat] : null;
+  if (ab && push < 0.001 && over > 0 && over < 1) { over = sigm(ab[0] * logit(over) + ab[1]); under = 1 - over; }
+  return {over, under, push};
+}
+function quant(pmf, q) {
+  const tot = pmf.reduce((a, b) => a + b, 0); let c = 0;
+  for (let k = 0; k < pmf.length; k++) { c += pmf[k]; if (c / tot >= q) return k; }
+  return pmf.length - 1;
+}
+const meanOf = pmf => { const t = pmf.reduce((a, b) => a + b, 0); return pmf.reduce((a, v, k) => a + v * k, 0) / (t || 1); };
+
+/* ================= charts ================= */
+function spark(vals, line) {
+  const v = (vals || []).filter(x => x != null);
+  if (!v.length) return `<svg class="spark" viewBox="0 0 96 34"></svg>`;
+  const w = 96, h = 34, p = 3, mx = Math.max(...v, line) * 1.08 || 1, n = v.length;
+  const X = i => p + (n === 1 ? (w - 2 * p) / 2 : i * (w - 2 * p) / (n - 1)), Y = y => h - p - (y / mx) * (h - 2 * p);
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img" aria-label="Last ${n} games vs the line ${line}"><line x1="0" x2="${w}" y1="${Y(line).toFixed(1)}" y2="${Y(line).toFixed(1)}" stroke="var(--ink3)" stroke-dasharray="3 3"/><polyline points="${v.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--ink3)" stroke-width="1.2"/>${v.map((y, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="2.6" fill="${y > line ? "var(--yes)" : "var(--no)"}"/>`).join("")}</svg>`;
+}
+function histo(pmf, line) {
+  const tot = pmf.reduce((a, b) => a + b, 0) || 1;
+  const lo = quant(pmf, .005), hi = Math.max(quant(pmf, .995), lo + 4);
+  const W = 340, H = 130, B = 22, n = hi - lo + 1, bw = W / n;
+  let mx = 0; for (let k = lo; k <= hi; k++) mx = Math.max(mx, (pmf[k] || 0) / tot);
+  let bars = "";
+  for (let k = lo; k <= hi; k++) {
+    const pr = (pmf[k] || 0) / tot, h = mx ? pr / mx * (H - B - 8) : 0;
+    bars += `<rect x="${((k - lo) * bw + 1).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${Math.max(bw - 2, 1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${k > line ? "var(--yes)" : "var(--no)"}" opacity="${k > line ? .85 : .55}"/>`;
+  }
+  const lx = ((line + .5 - lo) * bw).toFixed(1);
+  const step = Math.max(1, Math.ceil(n / 8));
+  let labs = "";
+  for (let k = lo; k <= hi; k += step) labs += `<text x="${((k - lo) * bw + bw / 2).toFixed(1)}" y="${H - 6}" font-size="11" text-anchor="middle" fill="var(--ink3)">${k}</text>`;
+  return `<div class="svgw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected distribution with the line at ${line}">${bars}<line x1="${lx}" x2="${lx}" y1="4" y2="${H - B}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${lx}" y="12" font-size="11" text-anchor="${+lx > W - 40 ? "end" : "start"}" dx="${+lx > W - 40 ? -4 : 4}" fill="var(--ink)">${num(line)}</text>${labs}</svg></div>`;
+}
+const PART = {pts: "var(--c1)", reb: "var(--c2)", ast: "var(--c3)"};
+function trend(games, key, line, label, unit, neutral) {
+  const v = games.map(g => key === "m" ? g.m : valOf(g, key));
+  if (!v.length) return "";
+  const parts = key !== "m" ? COMBO[key] : null;   // a combined stat stacks its parts
+  const W = 340, H = 150, B = 26, top = 14, n = v.length, bw = W / n, mx = Math.max(...v.map(x => x || 0), line || 0) * 1.12 || 1;
+  const sc = (H - B - top) / mx;
+  let bars = "", hits = 0;
+  v.forEach((x, i) => {
+    const x0 = i * bw + 2, w = Math.max(bw - 4, 2), over = line != null && x > line;
+    if (over) hits++;
+    bars += `<rect x="${x0.toFixed(1)}" y="${top}" width="${w.toFixed(1)}" height="${(H - B - top).toFixed(1)}" rx="3" fill="var(--sf2)"/>`;
+    if (parts) {
+      let y = H - B;
+      parts.forEach(p => { const h = (games[i][p] || 0) * sc; if (h <= 0) return; y -= h; bars += `<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(h - .7, .5).toFixed(1)}" fill="${PART[p]}"/>`; });
+    } else {
+      const h = (x || 0) * sc, col = (line == null || neutral) ? "var(--ac)" : (over ? "var(--yes)" : "var(--no)");
+      bars += `<rect x="${x0.toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${col}" opacity=".9"/>`;
+    }
+    const tc = parts && line != null ? (over ? "var(--yes)" : "var(--no)") : "var(--ink2)";
+    bars += `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${(H - B - (x || 0) * sc - 3).toFixed(1)}" font-size="10" font-weight="${parts ? 700 : 400}" text-anchor="middle" fill="${tc}">${x == null ? "" : num(x, 0)}</text>`;
+    if (n <= 15 && i % (n > 10 ? 2 : 1) === 0) bars += `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 8}" font-size="9.5" text-anchor="middle" fill="var(--ink3)">${esc(games[i].o || "")}</text>`;
+  });
+  const ly = line == null ? null : (H - B - line * sc).toFixed(1);
+  return `<div class="card" style="margin-top:10px"><div class="row"><b>${esc(label)}</b><span class="tiny">last ${n}${line != null && !neutral ? ` · ${hits} over` : ""}${line != null ? ` · dashed = ${num(line)}${unit ? " " + esc(unit) : ""}` : ""}</span></div>
+  <div class="svgw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}${line != null && !neutral ? `: over ${num(line)} in ${hits} of the last ${n}` : ""}">${bars}${ly != null ? `<line x1="0" x2="${W}" y1="${ly}" y2="${ly}" stroke="var(--ink)" stroke-dasharray="4 3"/>` : ""}</svg></div>
+  ${parts ? `<div class="legend">${parts.map(p => `<span><i style="background:${PART[p]}"></i>${esc(SHORT[p])}</span>`).join("")}<span>total in green = over ${num(line)}</span></div>` : ""}</div>`;
+}
+
+/* ================= tonight ================= */
+function changesCard() {
+  const C = D.changes;
+  if (!C || (!C.status.length && !C.moves.length && !C.gone.length)) return "";
+  const st = C.status.slice(0, 10), mv = C.moves.slice(0, 8);
+  return `<div class="card" style="margin-bottom:12px;border-color:var(--ac)"><div class="row"><b>What changed since ${esc(C.since || "the last build")}</b><span class="tiny">report ${esc(C.report_before || "–")} → ${esc(C.report_after || "–")}</span></div>
+  ${st.length ? `<div class="list" style="margin-top:8px">${st.map(x => `<div class="row small"><span>${dot(x.team)}<b>${esc(x.player)}</b> <span class="tiny">${esc(x.team)}</span></span><span>${esc(x.before)} → ${stchip(x.after) || esc(x.after)}</span></div>`).join("")}</div>` : `<p class="small muted">No injury status changes.</p>`}
+  ${mv.length ? `<p class="small" style="margin-top:8px"><b>The model moved on ${C.moves.length} line${C.moves.length > 1 ? "s" : ""}</b> (5+ points):</p><div class="list">${mv.map(m => `<a class="row small" style="text-decoration:none;color:inherit" href="#p-${slug(m.player + " " + m.stat)}"><span>${esc(m.player)} <span class="tiny">over ${num(m.line)} ${esc(SHORT[m.stat] || m.stat)}</span></span><span style="white-space:nowrap">${pct(m.before)} → <b>${pct(m.after)}</b><span class="delta ${m.after < m.before ? "dn" : ""}">${sgn(Math.round((m.after - m.before) * 100))}</span></span></a>`).join("")}</div>` : ""}
+  ${C.gone.length ? `<p class="tiny" style="margin-top:8px">${C.gone.length} line${C.gone.length > 1 ? "s" : ""} dropped (player now out or doubtful): ${C.gone.slice(0, 6).map(g => esc(g.player)).join(", ")}${C.gone.length > 6 ? "…" : ""}</p>` : ""}</div>`;
+}
 function strips() {
   const P = D.nba.props || [];
   const strong = P.map(r => ({r, s: side(r)})).filter(x => x.s.pm >= .6 && x.s.pk >= .6).sort((a, b) => b.s.pb - a.s.pb).slice(0, 8);
   const seen = new Set(), boost = [];
-  P.slice().sort((a, b) => (a.stat === "pts" ? 0 : 1) - (b.stat === "pts" ? 0 : 1)).forEach(r => {
-    const m = (r.notes || []).join(" ").match(/teammates out [^>]*-> ([+-][0-9.]+)/);
-    const nm = r.name || r.player;
-    if (m && !seen.has(nm)) { seen.add(nm); boost.push({r, b: +m[1]}); }
+  Object.values(PL ? PL.nba : {}).forEach(p => {
+    const m = (p.notes || []).join(" ").match(/teammates out [^>]*-> ([+-][0-9.]+)/);
+    if (m && !seen.has(p.name)) { seen.add(p.name); boost.push({p, b: +m[1]}); }
   });
   boost.sort((a, b) => b.b - a.b);
   const top = boost.filter(x => x.b >= 0.5).slice(0, 8);
+  const keyOf = p => { const r = propsOf(p.name).sort((a, b) => a.stat === "pts" ? -1 : 1)[0]; return r ? propKey(r) : ""; };
   return `<div class="grid" style="margin-bottom:16px">
-  <div class="card"><b>Model and market both 60%+</b><p class="tiny">the same side by both; strongest first (blend = 25% model, 75% market)</p>
-  ${strong.length ? `<div class="list" style="margin-top:8px">${strong.map(({r, s}) => `<a class="row" href="#p-${propKey(r)}" style="text-decoration:none;color:inherit"><span><b>${esc(r.name || r.player)}</b> <span class="tiny">${esc(r.team || "")}</span><br><span class="small">${s.word} ${num(r.line)} ${esc(STAT[r.stat])}</span></span><span class="small" style="text-align:right">model <b>${pct(s.pm)}</b><br>market <b>${pct(s.pk)}</b></span></a>`).join("")}</div>` : `<p class="muted small">none tonight</p>`}</div>
+  <div class="card"><b>Model and market both 60%+</b><p class="tiny">the same side by both; strongest first</p>
+  ${strong.length ? `<div class="list" style="margin-top:8px">${strong.map(({r, s}) => `<a class="row" href="#p-${propKey(r)}" style="text-decoration:none;color:inherit"><span>${dot(r.team)}<b>${esc(r.name || r.player)}</b><br><span class="small">${s.word} ${num(r.line)} ${esc(STAT[r.stat])}</span></span><span class="small" style="text-align:right">model <b>${pct(s.pm)}</b><br>market <b>${pct(s.pk)}</b></span></a>`).join("")}</div>` : `<p class="muted small">none tonight</p>`}</div>
   <div class="card"><b>Biggest minutes boosts from tonight's outs</b><p class="tiny">extra minutes the model gives for teammates out (starters and same position count more)</p>
-  ${top.length ? `<div class="list" style="margin-top:8px">${top.map(({r, b}) => `<a class="row" href="#p-${propKey(r)}" style="text-decoration:none;color:inherit"><span><b>${esc(r.name || r.player)}</b> <span class="tiny">${esc(r.team || "")} vs ${esc(r.opp || "")}</span></span><span class="small" style="text-align:right"><b>${b > 0 ? "+" : ""}${num(b)} min</b><br>${num(r.min_proj)} projected</span></a>`).join("")}</div>` : `<p class="muted small">no big boosts</p>`}</div>
+  ${!PL ? `<p class="muted small">loading…</p>` : top.length ? `<div class="list" style="margin-top:8px">${top.map(({p, b}) => `<a class="row" href="#p-${keyOf(p)}" style="text-decoration:none;color:inherit"><span>${dot(p.team)}<b>${esc(p.name)}</b> <span class="tiny">${esc(p.team)} vs ${esc(p.opp)}</span></span><span class="small" style="text-align:right"><b>${b > 0 ? "+" : ""}${num(b)} min</b><br>${num(p.min_proj)} projected</span></a>`).join("")}</div>` : `<p class="muted small">no big boosts</p>`}</div>
   </div>`;
 }
 function tonight() {
   const G = D.nba.games || [];
   const props = D.nba.props || [];
-  const outs = g => [g.away, g.home].map(t => (g.injuries[t] || []).filter(x => x.player && !x.gl && (x.status === "Out" || x.status === "Doubtful")).length).reduce((a, b) => a + b, 0);
-  return `<div class="lede"><h2>${G.length} games tonight</h2><p class="muted small">${esc(D.nba.date)} · spreads and totals are the books' median · implied points = what the spread and total imply for each team</p></div>
-  ${strips()}
+  const c = gateCounts(BAR);
+  return `<div class="lede"><h2 id="gtitle">${esc(gateTitle(c))}</h2><p class="muted small"><span id="gsub">${c.above} clear the bar by the model alone</span> · ${G.length} games, ${props.length} lines · ${esc(D.nba.date)} · lines from ${esc(D.nba.lines_built || D.built_et)} · injury report ${esc(D.nba.injury_report.time || "–")}</p></div>
+  ${gateHTML()}
+  ${changesCard()}${strips()}
+  <div class="sec"><h3>${G.length} games tonight</h3><span class="tiny">tap a game for its injury report, who gains and every line</span></div>
   <div class="grid">${G.map(g => {
-    const fav = g.spread_home == null ? "" : g.spread_home < 0 ? `${esc(g.home)} ${num(g.spread_home)}` : g.spread_home > 0 ? `${esc(g.away)} ${num(-g.spread_home)}` : "pick'em";
+    const fav = g.spread_home == null ? "" : g.spread_home < 0 ? `${g.home} ${num(g.spread_home)}` : g.spread_home > 0 ? `${g.away} ${num(-g.spread_home)}` : "pick'em";
     const n = props.filter(r => r.game_id === g.id).length;
     const imp = g.implied || {};
-    const pace = g.pace ? `pace ${num(g.pace.expected)} expected (league ${num(g.pace.league)})` : "";
-    const o = outs(g);
-    const short = n => { const a = String(n).split(" "); return a.length > 1 ? a[0][0] + ". " + a.slice(1).join(" ") : n; };
+    const short = nm => { const a = String(nm).split(" "); return a.length > 1 ? a[0][0] + ". " + a.slice(1).join(" ") : nm; };
+    const o = [g.away, g.home].map(t => (g.injuries[t] || []).filter(x => x.player && !x.gl && (x.status === "Out" || x.status === "Doubtful")).length).reduce((a, b) => a + b, 0);
     const regs = (g.impact || []).map(i => short(i.out));
-    const outTxt = o ? (regs.length ? regs.slice(0, 4).join(", ") + (o > regs.length ? ` +${o - regs.length} more listed` : "") : `${o} listed out or doubtful`) : "nobody listed out";
-    return `<a class="card tap" href="#g-${esc(g.id)}" style="text-decoration:none;color:inherit;display:block">
+    const outTxt = o ? (regs.length ? regs.slice(0, 4).join(", ") + (o > regs.length ? ` +${o - regs.length} more` : "") : `${o} listed out or doubtful`) : "nobody listed out";
+    return `<a class="card tap" href="#g-${esc(g.id)}" style="border-top:4px solid ${TC[g.away] || "var(--line)"};box-shadow:inset 0 4px 0 -0px transparent">
       <div class="row"><span class="chip ac">${esc(g.tip)} ET</span><span class="tiny">${n} lines</span></div>
-      <div class="score"><div class="tm">${esc(g.away)}<small>${esc(g.away_name)}</small></div><div class="at">@</div><div class="tm r">${esc(g.home)}<small>${esc(g.home_name)}</small></div></div>
-      <div class="kv"><span class="muted">Line</span><b>${fav || "–"}${g.total != null ? ` · total ${num(g.total)}` : ""}</b>
+      <div class="score"><div class="tm">${dot(g.away)}${esc(g.away)}<small>${esc(g.away_name)}</small></div><div class="at">@</div><div class="tm r">${esc(g.home)}${dot(g.home).replace("margin-right:5px", "margin-left:5px")}<small>${esc(g.home_name)}</small></div></div>
+      <div class="kv"><span class="muted">Line</span><b>${esc(fav) || "–"}${g.total != null ? ` · total ${num(g.total)}` : ""}</b>
       <span class="muted">Implied</span><b>${esc(g.away)} ${num(imp[g.away])} · ${esc(g.home)} ${num(imp[g.home])}</b>
-      ${pace ? `<span class="muted">Pace</span><span>${esc(pace)}</span>` : ""}
+      ${g.pace ? `<span class="muted">Pace</span><span>${num(g.pace.expected)} expected (league ${num(g.pace.league)})</span>` : ""}
       <span class="muted">Out</span><span>${esc(outTxt)}</span></div></a>`;
   }).join("")}</div>`;
 }
 
-/* ---------- game detail ---------- */
+/* ================= game ================= */
+function impactBlock(g) {
+  const I = (g.impact || []);
+  if (!I.length) return "";
+  return `<div class="sec"><h3>Who gains</h3><span class="tiny">teammates this season with vs without each out regular</span></div>
+  <div class="grid">${I.map(it => `<div class="card"><div class="row"><b>${dot(it.team)}${esc(it.team)}: without ${esc(it.out)}</b><span class="chip out">out</span></div>
+    <p class="tiny">${esc(it.out)} averages ${num(it.min)} min, ${num(it.pts)} pts · played ${it.n_with}, missed ${it.n_without} team games since his first this season</p>
+    ${it.gainers && it.gainers.length ? `<div class="tw"><table><thead><tr><th>Player</th><th class="n">Min</th><th class="n">Pts</th><th class="n">Reb</th><th class="n">Ast</th></tr></thead><tbody>
+    ${it.gainers.map(x => `<tr><td>${esc(x.player)}<br><span class="tiny">${x.n_with} with / ${x.n_without} without</span></td>${["min", "pts", "reb", "ast"].map(k => `<td class="n">${num(x[k][1])}<br><span class="tiny">${sgn(x[k][1] - x[k][0])}</span></td>`).join("")}</tr>`).join("")}
+    </tbody></table></div><p class="tiny">Big number = his average without ${esc(it.out)}; small = change from games with him. Small samples: context only.</p>` : `<p class="muted small">${esc(it.note || "no teammate with enough games both ways")}</p>`}
+  </div>`).join("")}</div>`;
+}
 function gameView(id) {
   const g = gameOf(id);
-  if (!g) return `<p>Game not found.</p>`;
+  if (!g) return `<a class="back" href="#tonight">← Tonight</a><p>Game not found.</p>`;
   const props = (D.nba.props || []).filter(r => r.game_id === id);
   const imp = g.implied || {};
   const injList = t => {
     const L = (g.injuries[t] || []).filter(x => x.player);
     const main = L.filter(x => !x.gl), gl = L.filter(x => x.gl);
-    return `<div class="card"><h3>${esc(t)}</h3>${main.length ? `<div class="list" style="margin-top:8px">${main.map(x => `<div class="row"><span>${esc(x.player)}<br><span class="tiny">${esc(x.reason)}</span></span>${stchip(x.status)}</div>`).join("")}</div>` : `<p class="muted small">No injuries listed.</p>`}
+    return `<div class="card"><div class="row"><h3>${dot(t)}${esc(t)}</h3><a class="small" href="#t-${esc(t)}">team page →</a></div>${main.length ? `<div class="list" style="margin-top:8px">${main.map(x => `<div class="row"><span>${esc(x.player)}<br><span class="tiny">${esc(x.reason)}</span></span>${stchip(x.status)}</div>`).join("")}</div>` : `<p class="muted small">No injuries listed.</p>`}
       ${gl.length ? `<p class="tiny gl" style="margin-top:8px">G League / two-way: ${gl.map(x => esc(x.player)).join(", ")}</p>` : ""}</div>`;
   };
   const metrics = (D.nba.defense.metrics || []).map(m => m[0]);
@@ -228,97 +722,466 @@ function gameView(id) {
   <div class="card tw"><table><thead><tr><th>Metric</th><th class="n">${esc(g.away)}</th><th class="n">${esc(g.home)}</th></tr></thead><tbody>
   ${metrics.map(m => { const a = dfa[m] || {}, h = dfh[m] || {}; return `<tr><td>${esc(m)}</td><td class="n">${fmtM(m, a.v)} ${heat(a.r)}<br><span class="tiny">L10 ${fmtM(m, a.v10)} ${ord(a.r10)}</span></td><td class="n">${fmtM(m, h.v)} ${heat(h.r)}<br><span class="tiny">L10 ${fmtM(m, h.v10)} ${ord(h.r10)}</span></td></tr>`; }).join("")}
   </tbody></table></div>
-  <div class="sec"><h3>Lines in this game</h3><span class="tiny">${props.length} lines · tap one for the full write-up data</span></div>
+  <div class="sec"><h3>Lines in this game</h3><span class="tiny">${props.length} lines · tap one for its line lab and write-up</span></div>
   <div class="list">${props.sort((a, b) => (b.min_proj || 0) - (a.min_proj || 0)).map(propRow).join("")}</div>`;
 }
-function fmtM(m, v) {
-  if (v == null) return "–";
-  return /%/.test(m) ? (v * 100).toFixed(1) + "%" : num(v);
+
+/* ================= teams ================= */
+function teamsView() {
+  const T = D.nba.teams || {};
+  const L = Object.values(T).sort((a, b) => (a.r_net || 99) - (b.r_net || 99));
+  return `<div class="lede"><h2>Tonight's teams</h2><p class="muted small">ranked by net rating (points scored minus allowed per 100 possessions) among all 30</p></div>
+  <div class="grid">${L.map(t => `<a class="card tap" href="#t-${esc(t.team)}"><div class="row"><span class="pname">${dot(t.team)}${esc(t.name)}</span><span class="chip">${t.w}-${t.l}</span></div>
+    <div class="kv small" style="margin-top:6px"><span class="muted">Net rating</span><b>${sgn(t.net)} (${ord(t.r_net)})</b><span class="muted">Last 10</span><span>${t.w10}-${t.n10 - t.w10}, ${sgn(t.margin10)} a game</span><span class="muted">Tonight</span><span>${t.home ? "vs" : "at"} ${esc(t.opp)}</span></div></a>`).join("")}</div>`;
 }
-function impactBlock(g) {
-  const I = (g.impact || []);
-  if (!I.length) return "";
-  return `<div class="sec"><h3>Who gains</h3><span class="tiny">teammates this season with vs without each listed regular (minutes, points, rebounds, assists)</span></div>
-  <div class="grid">${I.map(it => `<div class="card"><div class="row"><b>${esc(it.team)}: without ${esc(it.out)}</b><span class="chip out">out</span></div>
-    <p class="tiny">${esc(it.out)} averages ${num(it.min)} min, ${num(it.pts)} pts · played ${it.n_with}, missed ${it.n_without} team games since his first this season</p>
-    ${it.gainers && it.gainers.length ? `<div class="tw"><table><thead><tr><th>Player</th><th class="n">Min</th><th class="n">Pts</th><th class="n">Reb</th><th class="n">Ast</th></tr></thead><tbody>
-    ${it.gainers.map(x => `<tr><td>${esc(x.player)}<br><span class="tiny">${x.n_with} with / ${x.n_without} without</span></td>${["min", "pts", "reb", "ast"].map(k => `<td class="n">${num(x[k][1])}<br><span class="tiny">${sgn(x[k][1] - x[k][0])}</span></td>`).join("")}</tr>`).join("")}
-    </tbody></table></div><p class="tiny">Big number = his average without ${esc(it.out)}; small = change from games with him. Small samples: treat as context.</p>` : `<p class="muted small">${esc(it.note || "no teammate with enough games both ways")}</p>`}
-  </div>`).join("")}</div>`;
+function teamView(ab) {
+  const t = (D.nba.teams || {})[ab];
+  if (!t) return `<a class="back" href="#teams">← Teams</a><p>Team not found.</p>`;
+  const g = gameOf(t.game_id);
+  const df = (D.nba.defense.teams || {})[ab] || {};
+  const lines = (D.nba.props || []).filter(r => r.team === ab);
+  const metrics = (D.nba.defense.metrics || []).map(m => m[0]);
+  return `<a class="back" href="${g ? "#g-" + esc(g.id) : "#teams"}">← ${g ? esc(g.away + " @ " + g.home) : "Teams"}</a>
+  <div class="lede"><h2>${dot(ab)}${esc(t.name)}</h2><p class="muted">${t.w}-${t.l} · last 10: ${t.w10}-${t.n10 - t.w10} · tonight ${t.home ? "vs" : "at"} ${esc(t.opp)}</p></div>
+  <div class="figs">
+    <div class="fig"><div class="big">${sgn(t.net)}</div><div class="lab">net rating, ${ord(t.r_net)} of 30</div></div>
+    <div class="fig"><div class="big">${num(t.ortg)}</div><div class="lab">offense: points per 100, ${ord(t.r_ortg)}</div></div>
+    <div class="fig"><div class="big">${num(t.drtg)}</div><div class="lab">defense: allowed per 100, ${ord(t.r_drtg)} best</div></div>
+    <div class="fig"><div class="big">${num((df.Pace || {}).v)}</div><div class="lab">pace (possessions), ${ord((df.Pace || {}).r)} fastest</div></div>
+  </div>
+  <div class="card"><b>Last 5</b><div class="list small" style="margin-top:6px">${(t.recent || []).slice().reverse().map(r => `<div class="row"><span>${esc(r.d.slice(5))} vs ${esc(r.o)}</span><span><b style="color:${r.pts > r.opp_pts ? "var(--yes)" : "var(--no)"}">${r.pts > r.opp_pts ? "W" : "L"}</b> ${r.pts}-${r.opp_pts}</span></div>`).join("")}</div></div>
+  <div class="sec"><h3>Rotation</h3><span class="tiny">season minutes vs the last 5 team games (arrows = 3+ minute change); status from tonight's report</span></div>
+  <div class="card tw"><table class="stack"><thead><tr><th>Player</th><th class="n">Min</th><th class="n">Last 5</th><th class="n">Pts</th><th class="n">Reb</th><th class="n">Ast</th></tr></thead><tbody>
+  ${(t.rotation || []).map(p => { const d = (p.min5 ?? 0) - (p.min ?? 0); const arr = d >= 3 ? `<b style="color:var(--yes)">▲</b>` : d <= -3 ? `<b style="color:var(--no)">▼</b>` : ""; return `<tr><td data-l="Player"><b>${esc(p.name)}</b> <span class="tiny">${esc(p.pos)}</span> ${stchip(p.status)}</td><td class="n" data-l="Min">${num(p.min)}</td><td class="n" data-l="Last 5">${num(p.min5)} ${arr}</td><td class="n" data-l="Pts">${num(p.pts)}</td><td class="n" data-l="Reb">${num(p.reb)}</td><td class="n" data-l="Ast">${num(p.ast)}</td></tr>`; }).join("")}
+  </tbody></table></div>
+  <div class="sec"><h3>Defense profile</h3><span class="tiny">rank 1 = allows the most; season / last 10</span></div>
+  <div class="card tw"><table><tbody>${metrics.map(m => { const x = df[m] || {}; return `<tr><td>${esc(m)}</td><td class="n">${fmtM(m, x.v)} ${heat(x.r)}</td><td class="n tiny">L10 ${fmtM(m, x.v10)} ${ord(x.r10)}</td></tr>`; }).join("")}</tbody></table></div>
+  ${lines.length ? `<div class="sec"><h3>Lines tonight</h3><span class="tiny">${lines.length}</span></div><div class="list">${lines.sort((a, b) => (b.min_proj || 0) - (a.min_proj || 0)).map(propRow).join("")}</div>` : ""}`;
 }
 
-/* ---------- props ---------- */
+/* ================= props ================= */
 function propRow(r) {
   const s = side(r);
   const warn = Math.abs(r.gap || 0) >= 0.10;
-  return `<a class="card tap" href="#p-${propKey(r)}" style="text-decoration:none;color:inherit;display:block">
+  const P = playerOf(r);
+  const vals = P ? P.last.slice(-10).map(g => valOf(g, r.stat)) : [];
+  const tracked = isTracked(r.name || r.player, r.stat, r.line);
+  const slipped = SLIP.some(l => l.sport === "NBA" && l.player === (r.name || r.player) && l.stat === r.stat);
+  return `<a class="card tap" href="#p-${propKey(r)}">
   <div class="prop">
-    <div><div class="pname">${esc(r.name || r.player)} ${stchip(r.status)}</div>
+    <div><div class="pname">${dot(r.team)}${esc(r.name || r.player)} ${stchip(r.status)}${tracked ? ` <span class="chip ac">tracked</span>` : ""}${slipped ? ` <span class="chip ac">in slip</span>` : ""}</div>
       <div class="pline">${esc(STAT[r.stat] || r.stat)} ${num(r.line)} · <span class="muted">${esc(r.team || "")} vs ${esc(r.opp || "")}</span></div>
       <div class="tiny">proj ${num(r.mean)} (median ${num(r.median)}) · ${num(r.min_proj)} min · season ${r.season_hits ?? "–"}/${r.season_n ?? "–"} over</div></div>
-    <div class="pb"><div class="pv"><span>${s.word} ${num(r.line)}</span><span>${s.yes ? `<span class="chip yes">YES ${pct(s.pm)}</span>` : `<span class="chip no">NO ${pct(s.pm)}</span>`}${warn ? ` <span class="chip q" title="model and market 10+ points apart">10+ apart</span>` : ""}</span>
+    <div class="pb"><div class="pv"><span>${s.word} ${num(r.line)}</span><span>${s.yes ? `<span class="chip yes">YES ${pct(s.pm)}</span>` : `<span class="chip">NO ${pct(s.pm)}</span>`}${warn ? ` <span class="chip q">10+ apart</span>` : ""}</span>
       <span class="tiny">model</span><div class="bar on"><i style="width:${(s.pm * 100).toFixed(1)}%"></i><span><b></b><b>${pct(s.pm)}</b></span></div>
       <span class="tiny">market</span><div class="bar m"><i style="width:${(s.pk * 100).toFixed(1)}%"></i><span><b></b><b>${pct(s.pk)}</b></span></div></div></div>
-    <div>${spark(r.last10, r.line)}<div class="tiny" style="text-align:center">last ${(r.last10 || []).length}</div></div>
+    <div>${spark(vals, r.line)}<div class="tiny" style="text-align:center">${vals.length ? "last " + vals.length : ""}</div></div>
   </div></a>`;
 }
-function props() {
+function propsView() {
   const P = (D.nba.props || []).slice();
   const G = D.nba.games || [];
   const q = S.q.trim().toLowerCase();
-  let L = P.filter(r => (S.stat === "all" || r.stat === S.stat) && (S.game === "all" || r.game_id === S.game) && (!q || (r.name || r.player).toLowerCase().includes(q) || (r.team || "").toLowerCase() === q || (r.opp || "").toLowerCase() === q));
+  let L = P.filter(r => (S.stat === "all" || r.stat === S.stat) && (S.game === "all" || r.game_id === S.game) && (!S.minp || Math.max(r.model, 1 - r.model) * 100 >= S.minp - 1e-9) && (!q || (r.name || r.player).toLowerCase().includes(q) || (r.team || "").toLowerCase() === q || (r.opp || "").toLowerCase() === q));
   const key = {agree: r => { const s = side(r); return (s.agree ? 1 : 0) * 10 + s.pb; }, gap: r => Math.abs(r.gap || 0), proj: r => r.line ? ((r.mean ?? r.line) - r.line) / r.line : 0, name: null}[S.sort];
   if (key) L.sort((a, b) => key(b) - key(a)); else L.sort((a, b) => (a.name || a.player).localeCompare(b.name || b.player));
   const R = D.record && D.record.all;
-  const yes = L.filter(r => side(r).yes).length;
-  return `<div class="lede"><h2>${L.length} lines${S.stat !== "all" ? " · " + esc(STAT[S.stat]) : ""}</h2><p class="muted small">${yes} with a side at 60%+ by the model · market = median no-vig chance across the books · ${D.nba.props.length} checked</p></div>
-  ${R ? `<p class="note"><b>Read this first.</b> On ${R.n} graded real lines the market was sharper than the model (Brier ${R.market.toFixed(3)} vs ${R.model.toFixed(3)}; lower is better), and when they were 10+ points apart the model's side won ${R.gap_model_won} of ${R.gap_n}. A "10+ apart" flag usually means news the model hasn't seen. Trust lines where both agree.</p>` : ""}
+  const yes = L.filter(r => Math.max(r.model, 1 - r.model) >= .6).length;   // the model's own likelier side, as on Tonight's chart
+  return `<div class="lede"><h2>${L.length} lines${S.stat !== "all" ? " · " + esc(STAT[S.stat]) : ""}</h2><p class="muted small">${yes} with a side at 60%+ by the model · market = median no-vig chance across the books</p></div>
+  ${R ? `<p class="note"><b>Read this first.</b> On ${R.n} graded real lines the market was sharper than the model (Brier ${R.market.toFixed(3)} vs ${R.model.toFixed(3)}), and when they were 10+ points apart the model's side won ${R.gap_model_won} of ${R.gap_n}. Trust lines where both agree; open any line's lab for other lines and stats.</p>` : ""}
   <div class="fl">
-    <div class="seg" role="group" aria-label="Stat">${["all", "pts", "reb", "ast"].map(k => `<button data-stat="${k}" class="${S.stat === k ? "on" : ""}">${k === "all" ? "All" : esc(STAT[k][0].toUpperCase() + STAT[k].slice(1))}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Stat">${["all", "pts", "reb", "ast"].map(k => `<button data-stat="${k}" class="${S.stat === k ? "on" : ""}">${k === "all" ? "All" : esc(SHORT[k])}</button>`).join("")}</div>
     <select id="fgame" aria-label="Game"><option value="all">All games</option>${G.map(g => `<option value="${esc(g.id)}" ${S.game === g.id ? "selected" : ""}>${esc(g.away)} @ ${esc(g.home)}</option>`).join("")}</select>
     <select id="fsort" aria-label="Sort"><option value="agree" ${S.sort === "agree" ? "selected" : ""}>Model and market agree</option><option value="gap" ${S.sort === "gap" ? "selected" : ""}>Biggest disagreement</option><option value="proj" ${S.sort === "proj" ? "selected" : ""}>Projection above the line</option><option value="name" ${S.sort === "name" ? "selected" : ""}>Name</option></select>
-    <input type="search" id="fq" placeholder="Player or team (e.g. NY)" value="${esc(S.q)}" aria-label="Search">
+    <input type="search" id="fq" placeholder="Player or team (e.g. NY)" value="${esc(S.q)}" aria-label="Filter">
+    ${S.minp ? `<button type="button" class="chip ac" id="fminp" style="border:0;min-height:36px;padding:4px 12px;cursor:pointer" aria-label="Clear the ${S.minp}% filter">model ${S.minp}%+ only ✕</button>` : ""}
   </div>
-  <div class="list" id="plist">${L.slice(0, 160).map(propRow).join("")}</div>
-  ${L.length > 160 ? `<p class="tiny">Showing 160 of ${L.length}: narrow it with the filters.</p>` : ""}`;
+  <div class="list">${L.slice(0, 150).map(propRow).join("")}</div>
+  ${L.length > 150 ? `<p class="tiny">Showing 150 of ${L.length}: narrow it with the filters.</p>` : ""}`;
 }
 
-/* ---------- player ---------- */
+/* ================= player (line lab) ================= */
+const LAB = {key: null, stat: null, line: null, side: null};
+function labInit(r, P) {
+  if (LAB.key === propKey(r)) return;
+  LAB.key = propKey(r); LAB.stat = r.stat; LAB.line = r.line; LAB.side = null;
+  ["lab-over", "lab-under", "lab-line"].forEach(k => delete ROLLV[k]);   // a new player's numbers don't roll from the last one's
+}
+function postedFor(name, stat) { return (D.nba.props || []).find(x => (x.name || x.player) === name && x.stat === stat); }
+function labHTML(r, P) {
+  if (!P) return `<div class="llab"><b>Line lab</b><p class="muted small">Loading this player's distributions…</p></div>`;
+  const pmf = P.dist[LAB.stat];
+  if (!pmf) return `<div class="llab"><b>Line lab</b><p class="muted small">No distribution for ${esc(STAT[LAB.stat])}.</p></div>`;
+  const c = chanceAt(pmf, LAB.line, LAB.stat);
+  const best = c.over >= c.under ? "over" : "under", pick = LAB.side || best;
+  const posted = postedFor(P.name, LAB.stat);
+  const mean = meanOf(pmf), med = quant(pmf, .5), p10 = quant(pmf, .1), p90 = quant(pmf, .9);
+  const ladder = []; for (let d = -3; d <= 3; d++) { const L = LAB.line + d; if (L >= 0) ladder.push([L, chanceAt(pmf, L, LAB.stat)]); }
+  const vals = P.last.map(g => valOf(g, LAB.stat));
+  const hit = vals.filter(v => v > LAB.line).length;
+  const l5 = vals.slice(-5), h5 = l5.filter(v => v > LAB.line).length;
+  return `<div class="llab" id="labbox">
+  <div class="row"><b>Line lab</b><span class="tiny">any stat, any line · ${(P.dist.pts ? 40000 : 0).toLocaleString()} simulated games</span></div>
+  <div class="chips" style="margin-top:8px" role="group" aria-label="Stat">${LAB_STATS.filter(k => P.dist[k]).map(k => `<button data-ls="${k}" class="${k === LAB.stat ? "on" : ""}">${esc(SHORT[k])}</button>`).join("")}</div>
+  <div class="stepper"><button data-lstep="-1" aria-label="Lower line">−</button><div class="val">${rollHTML(num(LAB.line), "lab-line")}<div class="tiny">${esc(STAT[LAB.stat])}</div></div><button data-lstep="1" aria-label="Raise line">+</button></div>
+  <div class="odds2" role="group" aria-label="Pick a side">
+    ${["over", "under"].map(sd => { const p = sd === "over" ? c.over : c.under; return `<button type="button" class="side" data-lside="${sd}" aria-pressed="${pick === sd}"><span class="sl tiny">${sd === "over" ? "Over" : "Under"} ${num(LAB.line)}${best === sd ? " · likelier" : ""}</span><span class="sl big">${rollHTML(pct(p), "lab-" + sd)}</span>${p >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}</button>`; }).join("")}
+  </div>
+  <p class="small" style="margin-top:8px">Projection ${num(mean)} (median ${med}; 10th-90th ${p10}-${p90}) · last ${vals.length}: ${hit}/${vals.length} over, last 5: ${h5}/${l5.length}${posted ? ` · <b>book line ${num(posted.line)}</b>: market ${pct(posted.market)} over (${posted.books} books)${posted.line !== LAB.line ? ` <a href="#" data-lset="${posted.line}">use it</a>` : ""}` : " · no book line posted for this stat"}</p>
+  ${histo(pmf, LAB.line)}
+  <div class="ladder">${ladder.map(([L, x]) => `<div class="lr ${L === LAB.line ? "cur" : ""}" data-lset="${L}"><span>o${num(L)}</span><div class="bar ${x.over >= .6 ? "g" : x.under >= .6 ? "r" : ""}"><i style="width:${(x.over * 100).toFixed(1)}%"></i><span><b></b><b>${pct(x.over)}</b></span></div><span class="tiny">u ${pct(x.under)}</span></div>`).join("")}</div>
+  <div class="btns" style="margin-top:12px">${(() => { const L = labLeg(P, r), inSlip = SLIP.some(x => x.id === L.id); return `<button type="button" class="btn ${inSlip ? "ghost" : ""}" data-addslip>${inSlip ? "In your slip ✓" : `Add ${pick} ${num(LAB.line)} to slip`}</button>`; })()}${trackBtn(P, LAB.stat, LAB.line, pick, pick === "over" ? c.over : c.under)}<a class="btn ghost" href="#ask" data-askabout="${esc(P.name)}|${LAB.stat}|${LAB.line}|${pick}" style="text-decoration:none;display:inline-flex;align-items:center">Ask Claude</a></div>
+  </div>`;
+}
 function playerView(k) {
   const r = findProp(k);
   if (!r) return `<a class="back" href="#props">← Props</a><p>Line not found.</p>`;
-  const s = side(r);
+  const P = playerOf(r);
+  labInit(r, P);
   const g = gameOf(r.game_id);
-  const card = (D.nba.cards || {})[`${r.name || r.player}|${r.stat}`];
-  const others = (D.nba.props || []).filter(x => (x.name || x.player) === (r.name || r.player) && x.stat !== r.stat);
-  const secs = card && card.sections ? card.sections.map(([t, rows], i) => `<details class="blk" ${i < 3 || /TALKING/.test(t) ? "open" : ""}><summary>${esc(t)}</summary><div class="kvs">${rows.map(([a, b]) => `<div class="${/FOR the/.test(a) ? "for" : /AGAINST/.test(a) ? "against" : ""}"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("")}</div></details>`).join("") : `<p class="muted small">${card && card.error ? "Write-up data failed: " + esc(card.error) : "No write-up card was built for this line."}</p>`;
+  const name = r.name || r.player;
+  const others = propsOf(name).filter(x => x.stat !== r.stat);
+  const s = side(r);
   return `<a class="back" href="${g ? "#g-" + esc(g.id) : "#props"}">← ${g ? esc(g.away + " @ " + g.home) : "Props"}</a>
-  <div class="lede"><h2>${esc(r.name || r.player)} ${esc(STAT[r.stat] || r.stat)} ${num(r.line)}</h2><p class="muted">${esc(r.team)} ${r.home ? "vs" : "at"} ${esc(r.opp)} · ${esc(r.pos || "")}${r.starter ? ", starter" : ""} ${stchip(r.status)}</p></div>
+  <div class="lede"><h2>${dot(r.team)}${esc(name)}</h2><p class="muted">${esc(r.team)} ${r.home ? "vs" : "at"} ${esc(r.opp)} · ${esc(r.pos || "")}${r.starter ? ", starter" : ""} · <a href="#t-${esc(r.team)}">team</a> ${stchip(r.status)}</p></div>
   <div class="figs">
-    <div class="fig"><div class="big">${pct(s.pm)}</div><div class="lab">${s.word} ${num(r.line)}: the model's chance · ${s.yes ? "YES (60%+)" : "NO (under 60%)"}</div></div>
-    <div class="fig"><div class="big">${pct(s.pk)}</div><div class="lab">the market's no-vig chance (${r.books} books)</div></div>
-    <div class="fig"><div class="big">${num(r.mean)}</div><div class="lab">projection (median ${num(r.median)}; 10th-90th ${num(r.p10)}-${num(r.p90)})</div></div>
-    <div class="fig"><div class="big">${num(r.min_proj)}</div><div class="lab">projected minutes</div></div>
+    <div class="fig"><div class="big">${pct(s.pm)}</div><div class="lab">${s.word} ${num(r.line)} ${esc(STAT[r.stat])}: model · ${s.yes ? "YES" : "NO"}</div></div>
+    <div class="fig"><div class="big">${pct(s.pk)}</div><div class="lab">market no-vig (${r.books} books)</div></div>
+    <div class="fig"><div class="big">${num(r.mean)}</div><div class="lab">projection (median ${num(r.median)})</div></div>
+    <div class="fig"><div class="big">${num(r.min_proj)}</div><div class="lab">projected minutes${P ? `; season ${num(P.season.min)}` : ""}</div></div>
   </div>
-  ${Math.abs(r.gap || 0) >= .1 ? `<p class="note"><b>Model and market are ${Math.round(Math.abs(r.gap) * 100)} points apart.</b> On real lines so far the market has usually been right in these spots: check news, minutes and role first.</p>` : ""}
-  <div class="card"><div class="row" style="align-items:end"><div><b>Last ${(r.last10 || []).length} games</b><p class="tiny">dots above the dashed line went over ${num(r.line)} · season ${r.season_hits}/${r.season_n} over, average ${num(r.season_avg)}</p></div>${spark(r.last10, r.line).replace('class="spark"', 'class="spark" style="width:160px;height:56px"')}</div>
-  <p class="small muted" style="margin-top:6px">${(r.last10 || []).map((v, i) => `${esc((r.last10_opp || [])[i] || "")} ${num(v, 0)}`).join(" · ")}</p>
-  ${r.notes && r.notes.length ? `<p class="small" style="margin-top:6px"><b>Minutes:</b> ${esc(r.notes.join("; "))}</p>` : ""}</div>
-  ${others.length ? `<p class="small" style="margin:10px 0">Also posted: ${others.map(o => `<a href="#p-${propKey(o)}">${esc(STAT[o.stat])} ${num(o.line)}</a>`).join(" · ")}</p>` : ""}
-  <div class="sec"><h3>Write-up data</h3><span class="tiny">who's out, his profile, the opponent's defense, similar players, splits, talking points</span></div>
-  ${secs}`;
+  ${Math.abs(r.gap || 0) >= .1 ? `<p class="note"><b>Model and market are ${Math.round(Math.abs(r.gap) * 100)} points apart.</b> On real lines so far the market has usually won these: check news, minutes and role first.</p>` : ""}
+  ${others.length ? `<p class="small">Book lines: <a href="#p-${propKey(r)}">${esc(SHORT[r.stat])} ${num(r.line)}</a> · ${others.map(o => `<a href="#p-${propKey(o)}">${esc(SHORT[o.stat])} ${num(o.line)}</a>`).join(" · ")}</p>` : ""}
+  <div id="labwrap">${labHTML(r, P)}</div>
+  ${P && P.notes && P.notes.length ? `<p class="small"><b>Minutes:</b> ${esc(P.notes.join("; "))}</p>` : ""}
+  <div id="trends">${P ? trend(P.last, LAB.stat, LAB.line, `${STAT[LAB.stat]}, game by game`) + trend(P.last, "m", r.min_proj, "Minutes, game by game", "projected", true) : ""}</div>
+  <div class="card" style="margin-top:10px" id="newsbox"><div class="row"><b>News check</b><button class="btn ghost" id="newsbtn" data-news="${esc(name)}|${esc(r.team)}|${esc(r.opp)}">Search the news</button></div><p class="tiny" id="newsnote">Searches the web for his latest status (uses your Claude usage).</p><div id="newsout"></div></div>
+  <div class="sec"><h3>Write-up data</h3><span class="tiny">for the ${esc(STAT[r.stat])} ${num(r.line)} line: who's out, profile, opponent defense, similar players, splits, talking points</span></div>
+  <div id="cardsec">${cardSections(CARDS && CARDS.nba[`${name}|${r.stat}`])}</div>`;
+}
+function cardSections(card) {
+  if (!CARDS) return `<p class="muted small">Loading the write-up data…</p>`;
+  if (!card || !card.sections) return `<p class="muted small">${card && card.error ? "Write-up data failed: " + esc(card.error) : "No write-up card for this line."}</p>`;
+  return card.sections.map(([t, rows], i) => `<details class="blk" ${i < 2 || /TALKING/.test(t) ? "open" : ""}><summary>${esc(t)}</summary><div class="kvs">${rows.map(([a, b]) => `<div class="${/FOR the/.test(a) ? "for" : /AGAINST/.test(a) ? "against" : ""}"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("")}</div></details>`).join("");
+}
+function rerenderLab() {
+  const k = (location.hash || "").slice(3);
+  const r = findProp(k); if (!r) return;
+  const P = playerOf(r);
+  const w = $("#labwrap"); if (w) { w.innerHTML = labHTML(r, P); rollAll(w); }
+  const t = $("#trends"); if (t && P) t.innerHTML = trend(P.last, LAB.stat, LAB.line, `${STAT[LAB.stat]}, game by game`) + trend(P.last, "m", r.min_proj, "Minutes, game by game", "projected", true);
+  bindLab();
+}
+function bindLab() {
+  M.querySelectorAll("[data-ls]").forEach(b => b.onclick = () => {
+    LAB.stat = b.dataset.ls;
+    const r = findProp((location.hash || "").slice(3)); const P = r && playerOf(r);
+    const posted = P && postedFor(P.name, LAB.stat);
+    LAB.line = posted ? posted.line : (P && P.dist[LAB.stat] ? quant(P.dist[LAB.stat], .5) - .5 + (quant(P.dist[LAB.stat], .5) === 0 ? 1 : 0) : 0.5);
+    LAB.side = null; delete ROLLV["lab-over"]; delete ROLLV["lab-under"];
+    rerenderLab();
+  });
+  M.querySelectorAll("[data-lstep]").forEach(b => b.onclick = () => { LAB.line = Math.max(0.5, LAB.line + +b.dataset.lstep); rerenderLab(); });
+  M.querySelectorAll("[data-lset]").forEach(b => b.onclick = e => { e.preventDefault(); LAB.line = +b.dataset.lset; rerenderLab(); });
+  M.querySelectorAll("[data-lside]").forEach(b => b.onclick = () => { LAB.side = b.dataset.lside; rerenderLab(); const f = M.querySelector(`[data-lside="${LAB.side}"]`); if (f) f.focus({preventScroll: true}); });
+  const as = M.querySelector("[data-addslip]");
+  if (as) as.onclick = () => { const r = findProp(cur().slice(2)), P = r && playerOf(r); if (!P) return; const L = labLeg(P, r); if (SLIP.some(x => x.id === L.id)) { openSlip(); return; } addLeg(L); rerenderLab(); };
+  M.querySelectorAll("[data-track]").forEach(b => b.onclick = () => trackFromBtn(b));
+  M.querySelectorAll("[data-askabout]").forEach(a => a.onclick = () => { const [n, st, ln, sd] = a.dataset.askabout.split("|"); ASK.draft = `Write up ${n} ${sd} ${ln} ${STAT[st]} tonight. YES or NO?`; });
 }
 
-/* ---------- injuries ---------- */
+/* ================= my picks (db) ================= */
+let DB = null, CAN_WRITE = null, PICKS = [], PSTATE = "off";
+function isTracked(name, stat, line) { return PICKS.some(p => p.date === (D && D.nba.date) && p.player === name && p.stat === stat && +p.line === +line); }
+function trackBtn(P, stat, line, sd, p) {
+  if (!DB || CAN_WRITE === false) return "";
+  const done = PICKS.find(x => x.date === D.nba.date && x.player === P.name && x.stat === stat && +x.line === +line && x.side === sd);
+  return done ? `<span class="chip ac" style="padding:10px 12px">Tracked ${esc(sd)} ✓</span>`
+    : `<button type="button" class="btn ${p >= .6 ? "ok" : "ghost"}" data-track="${esc(P.name)}|${stat}|${line}|${sd}">Track ${esc(sd)} ${num(line)}</button>`;
+}
+async function trackFromBtn(b) {
+  const [name, stat, line, sd] = b.dataset.track.split("|");
+  const r = (D.nba.props || []).find(x => (x.name || x.player) === name);
+  const P = r && playerOf(r);
+  if (!P || !DB) return;
+  const c = chanceAt(P.dist[stat], +line, stat);
+  const ch = sd === "over" ? c.over : c.under;
+  const posted = postedFor(name, stat);
+  const mk = posted && +posted.line === +line ? (sd === "over" ? posted.market : 1 - posted.market) : null;
+  const g = gameOf(r.game_id);
+  const leg = {sport: "NBA", date: D.nba.date, game: g ? `${g.away} @ ${g.home}, ${g.tip} ET` : "", player: name, team: P.team, opp: P.opp, stat, side: sd, line: +line};
+  b.disabled = true; b.textContent = "Saving…";
+  try {
+    await DB.collection("picks").doc(slug(`${leg.date} ${name} ${stat} ${sd} ${line}`)).set(pickDoc(leg, ch, mk));
+    b.textContent = "Tracked ✓";
+    toast(`Tracked ${name} ${sd} ${num(+line)} · ${pct(ch, 1)}`, "View", () => { location.hash = "#picks"; });
+  } catch (e) {
+    b.disabled = false; b.textContent = e && e.code === "invalid_argument" ? "Can't save (view only)" : "Couldn't save, try again";
+    if (e && e.code === "invalid_argument") CAN_WRITE = false;
+  }
+}
+function picksView() {
+  if (!DB) return `<div class="lede"><h2>My picks</h2></div><p class="muted">${PSTATE === "off" ? "Connecting to your picks…" : "Picks are kept in the app's database, which isn't available in this view (open the app in Claude, signed in)."}</p>`;
+  const P = PICKS.slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || String(b.at || "").localeCompare(String(a.at || "")));
+  const isTest = p => p.test === true;
+  const graded = p => p.result === "won" || p.result === "lost";
+  const callRight = p => (p.verdict === "YES") === (p.result === "won");
+  const pend = P.filter(p => p.result === "pending"), done = P.filter(p => graded(p) && !isTest(p)), other = P.filter(p => p.result !== "pending" && !done.includes(p));
+  const right = done.filter(callRight).length;
+  const yesCalls = done.filter(p => p.verdict === "YES"), yesW = yesCalls.filter(p => p.result === "won").length;
+  const withC = done.filter(p => p.chance != null), wc = withC.filter(p => p.result === "won").length;
+  const exp = withC.reduce((a, p) => a + p.chance, 0);
+  const now = p => { const r = (D.nba.props || []).find(x => (x.name || x.player) === p.player); const Pp = r && playerOf(r); if (!Pp || p.date !== D.nba.date || !Pp.dist[p.stat]) return null; const c = chanceAt(Pp.dist[p.stat], +p.line, p.stat); return p.side === "under" ? c.under : c.over; };
+  const row = p => { const n = now(p); return `<div class="card pk"><div><b>${esc(p.pick || `${p.player} ${p.side} ${p.line} ${p.stat}`)}</b><div class="tiny">${esc(p.game || "")} ${p.date ? "· " + esc(p.date) : ""} ${p.src === "app" ? "· tracked here" : "· logged by Claude"}${isTest(p) ? " · test, not bet" : ""}</div>
+    <div class="small">${p.chance != null ? `chance when tracked ${pct(p.chance, 1)}` : ""}${p.market != null ? ` · market ${pct(p.market)}` : ""}${n != null ? ` · <b>now ${pct(n, 1)}</b>` : ""}${p.actual != null ? ` · actual <b>${num(p.actual, 0)}</b>` : ""}</div>
+    ${p.note ? `<div class="tiny">${esc(p.note)}</div>` : ""}</div>
+    <div style="text-align:right">${p.result === "pending" ? `<span class="chip">pending</span>` : `<span class="chip ${p.result === "won" ? "live" : p.result === "lost" ? "out" : ""}">${esc(p.result)}</span>`}<br>${p.verdict ? `<span class="tiny">${esc(p.verdict)}${graded(p) ? (callRight(p) ? " · call right" : " · call wrong") : ""}</span>` : ""}
+    ${p.result === "pending" && CAN_WRITE !== false && p.src === "app" ? `<br><button class="btn ghost" style="min-height:36px;padding:6px 10px;margin-top:6px" data-rm="${esc(p.id)}">Remove</button>` : ""}</div></div>`; };
+  return `<div class="lede"><h2>My picks</h2><p class="muted small">Track any line from its line lab. Claude grades them from the box scores the next morning.${PSTATE === "slow" ? " (still connecting…)" : ""}</p></div>
+  <div class="figs"><div class="fig"><div class="big">${right}-${done.length - right}</div><div class="lab">the data's calls, right-wrong (a NO is right when the pick loses)</div></div>
+  <div class="fig"><div class="big">${yesW}-${yesCalls.length - yesW}</div><div class="lab">picks that won when the data said YES</div></div>
+  <div class="fig"><div class="big">${wc} / ${num(exp)}</div><div class="lab">picks that hit vs what the chances expected (${withC.length} with a chance)</div></div>
+  <div class="fig"><div class="big">${pend.length}</div><div class="lab">pending</div></div></div>
+  ${pend.length ? `<div class="sec"><h3>Pending</h3></div><div class="list">${pend.map(row).join("")}</div>` : `<p class="muted">No pending picks. Open a player and tap Track.</p>`}
+  ${done.length ? `<div class="sec"><h3>Graded</h3></div><div class="list">${done.map(row).join("")}</div>` : ""}
+  ${other.length ? `<div class="sec"><h3>Tests and not taken</h3></div><div class="list">${other.map(row).join("")}</div>` : ""}`;
+}
+function bindPicks() {
+  M.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap to confirm"; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "Remove"; } }, 3000); return; }
+    b.disabled = true;
+    try { await DB.collection("picks").doc(b.dataset.rm).delete(); } catch (e) { b.disabled = false; b.textContent = "Couldn't remove"; }
+  });
+}
+function initDB() {
+  use("user").then(async u => { if (!u) return; try { const o = await u.isOwner(); CAN_WRITE = o ? true : await u.can("data.write"); } catch (e) {} }).catch(() => {});
+  use("db").then(d => {
+    DB = d; if (!DB) { PSTATE = "none"; if (cur() === "picks") route(); return; }
+    PSTATE = "loading";
+    const t = setTimeout(() => { PSTATE = "slow"; if (cur() === "picks") route(); }, 10000);
+    DB.collection("picks").onSnapshot(snap => {
+      clearTimeout(t); PSTATE = snap.metadata.fromCache ? "cached" : "live";
+      PICKS = snap.docs.map(x => Object.assign({id: x.id}, x.data()));
+      const n = PICKS.filter(p => p.result === "pending").length; const el = $("#pkn"); if (el) { el.textContent = n; el.hidden = !n; }
+      const h = cur(); if (h === "picks" || h.startsWith("p-") || h === "props") route(true);
+    }, e => { clearTimeout(t); PSTATE = "error"; if (cur() === "picks") route(); });
+  }).catch(() => {});
+}
+
+/* ================= ask (analyst) ================= */
+let SAMPLE = null, TOOLS_OK = false, SEARCH_OK = false;
+const ASK = {turns: [], busy: false, ctl: null, status: "", draft: ""};
+function findPlayers(q) {
+  q = slug(q).replace(/-/g, " ").trim(); if (!q) return [];
+  const toks = q.split(" ").filter(t => t.length > 1);
+  const out = [], seen = new Set();
+  const score = name => { const n = slug(name).replace(/-/g, " "); if (n === q) return 100; if (n.includes(q)) return 80; const hit = toks.filter(t => n.split(" ").some(w => w.startsWith(t) || (t.length > 3 && w.includes(t)))).length; return hit ? 40 + hit * 10 - (toks.length - hit) * 15 : 0; };
+  (D.nba.props || []).forEach(r => { const nm = r.name || r.player; if (seen.has("n" + nm)) return; const sc = score(nm); if (sc > 30) { seen.add("n" + nm); out.push({sc, sport: "NBA", name: nm, team: r.team, opp: r.opp, game_id: r.game_id}); } });
+  ((D.nfl || {}).props || []).forEach(r => { if (seen.has("f" + r.player)) return; const sc = score(r.player); if (sc > 30) { seen.add("f" + r.player); out.push({sc, sport: "NFL", name: r.player, team: r.team, opp: r.opp, game: r.game}); } });
+  return out.sort((a, b) => b.sc - a.sc).slice(0, 6);
+}
+const NFLSTAT = {"passing yards": "pass_yds", "pass yds": "pass_yds", "rushing yards": "rush_yds", "rush yds": "rush_yds", "receiving yards": "rec_yds", "rec yds": "rec_yds", "receptions": "rec", "catches": "rec"};
+function normStat(s) {
+  s = String(s || "").toLowerCase().trim();
+  const m = {points: "pts", pts: "pts", point: "pts", rebounds: "reb", reb: "reb", boards: "reb", assists: "ast", ast: "ast", threes: "fg3", "3pm": "fg3", "3s": "fg3", "three pointers": "fg3", steals: "stl", stl: "stl", blocks: "blk", blk: "blk", turnovers: "tov", tov: "tov", to: "tov",
+    pra: "pra", "pts+reb+ast": "pra", "points rebounds assists": "pra", "p+r": "pr", pr: "pr", "points rebounds": "pr", "p+a": "pa", pa: "pa", "points assists": "pa", "r+a": "ra", ra: "ra", "rebounds assists": "ra"};
+  return m[s] || NFLSTAT[s] || (STAT[s] ? s : s);
+}
+const TOOLS = [
+  {name: "find_player", description: "Find tonight's players (NBA lines and NFL Saturday lines) by a name or nickname. Returns name, sport, team, opponent and the posted stats. Use first when a name is uncertain.",
+    inputSchema: {type: "object", properties: {query: {type: "string"}}, required: ["query"]},
+    execute(i) { status(`Looking up ${String(i.query || "")}…`); return findPlayers(String(i.query || "")).map(x => Object.assign(x, {posted: (x.sport === "NBA" ? propsOf(x.name) : ((D.nfl || {}).props || []).filter(r => r.player === x.name)).map(r => ({stat: r.stat, line: r.line}))})); }},
+  {name: "check_line", description: "The system's chance for one player prop at ANY line: model chance for over and under, YES/NO (YES needs 60%+), projection (mean, median, 10th-90th), projected minutes, last-15 values with hit counts, season average, status and minutes notes, and the book line with the market's no-vig chance when posted. NBA stats: pts reb ast fg3 stl blk tov pra pr pa ra. NFL (posted lines only): pass_yds rush_yds rec_yds rec.",
+    inputSchema: {type: "object", properties: {player: {type: "string"}, stat: {type: "string"}, line: {type: "number"}, side: {type: "string", enum: ["over", "under"]}}, required: ["player", "stat", "line"]},
+    execute(i) { const stat = normStat(i.stat), line = Number(i.line); status(`Checking ${i.player} ${STAT[stat] || stat} ${line}…`); return checkLine(String(i.player), stat, line, String(i.side || "over")); }},
+  {name: "writeup_data", description: "The full write-up data for a player's posted line: who's out with with/without splits, his profile (points mix, transition, spot-up, rebound mix), the opponent's defense ranks season and last 10, similar players vs this opponent, splits, and FOR/AGAINST talking points with sample sizes. Use it for every write-up.",
+    inputSchema: {type: "object", properties: {player: {type: "string"}, stat: {type: "string"}}, required: ["player", "stat"]},
+    async execute(i) { status(`Reading ${i.player}'s write-up data…`); return await writeupData(String(i.player), normStat(i.stat)); }},
+  {name: "game_report", description: "Tonight's NBA game for a team: tip, spread, total, implied points, pace, the official injury report, who gains (teammates with vs without each out regular), team ratings and records, and both defenses' ranks.",
+    inputSchema: {type: "object", properties: {team: {type: "string", description: "team abbreviation like NY, OKC, GS, or a team name"}}, required: ["team"]},
+    execute(i) { status(`Reading the ${i.team} game…`); return gameReport(String(i.team)); }},
+  {name: "board", description: "Tonight's NBA lines ranked: 'agree' = model and market agree (strongest first), 'gap' = biggest model-market disagreements, 'model' = highest model chance. Optional stat filter (pts, reb, ast) and side filter.",
+    inputSchema: {type: "object", properties: {sort: {type: "string", enum: ["agree", "gap", "model"]}, stat: {type: "string"}, side: {type: "string", enum: ["over", "under", "any"]}, limit: {type: "number"}}},
+    execute(i) { status("Scanning the board…"); return boardList(i); }},
+  {name: "record", description: "How the system has done: the real-line record (model vs market vs blend Brier scores, calibration, how often the model's side won when 10+ points from the market) and Claude's verdict record.",
+    execute() { status("Reading the record…"); const R = D.record || {}; const c = gateCounts(60); return {real_lines: R.all, by_sport: R.by_sport, by_stat: R.by_stat, verdicts: R.verdicts, nba_model_sides_at_60_plus: c.ga ? `${c.gaHit} of ${c.ga} hit (the model said ${pct(c.gaSaid, 0)} on average)` : "none graded yet", note: "Lower Brier is better; a coin flip scores 0.250."}; }},
+  {name: "slip", description: "The owner's current slip in this app (legs they added to play together): each leg with the model's chance now and the market's when the line is the posted one, the chance all legs hit if independent, the weakest leg, and which legs share a game.",
+    execute() { status("Reading your slip…"); const st = slipStats(); if (!st.legs.length) return {legs: [], note: "The slip is empty."};
+      return {legs: st.legs.map(l => ({player: l.player, sport: l.sport, game: l.game, pick: `${l.side} ${l.line} ${l.stat}`, model: +(l.p ?? 0).toFixed(3), market: l.mk == null ? null : +l.mk.toFixed(3)})),
+        all_hit_if_independent: +st.joint.toFixed(4), market_all_hit: st.mkAll == null ? null : +st.mkAll.toFixed(4), weakest: st.legs[st.weak] ? st.legs[st.weak].player : null,
+        same_game: st.same.map(([g, L]) => ({game: g, legs: L.map(l => l.player)})), note: "Same-game legs are linked; the product is only a guide for them."}; }}
+];
+function status(t) { ASK.status = t; const el = $("#askst"); if (el) el.textContent = t; }
+function findOne(name) { const L = findPlayers(name); return L[0] || null; }
+function checkLine(player, stat, line, sd) {
+  const f = findOne(player); if (!f) return {error: `No player matching "${player}" on tonight's board.`};
+  if (f.sport === "NFL") {
+    const r = ((D.nfl || {}).props || []).find(x => x.player === f.name && x.stat === stat);
+    if (!r) return {error: `No posted ${stat} line for ${f.name}. Posted: ${((D.nfl || {}).props || []).filter(x => x.player === f.name).map(x => x.stat + " " + x.line).join(", ")}`};
+    return {player: f.name, sport: "NFL", game: r.game, stat, posted_line: r.line, model_over: r.model, market_over: r.market, books: r.books, note: r.line !== line ? `NFL chances exist only at the posted line ${r.line}` : undefined, caution: "The NFL prop model has not beaten book lines at real lines."};
+  }
+  const r = (D.nba.props || []).find(x => (x.name || x.player) === f.name);
+  const P = playerOf(r);
+  if (!P) return {error: "Player distributions are still loading; try again in a moment."};
+  const pmf = P.dist[stat];
+  if (!pmf) return {error: `No ${stat} distribution. Stats: ${Object.keys(P.dist).join(", ")}`};
+  const c = chanceAt(pmf, line, stat);
+  const posted = postedFor(f.name, stat);
+  const vals = P.last.map(g => valOf(g, stat));
+  const g = gameOf(r.game_id);
+  return {player: f.name, team: P.team, opp: P.opp, game: g ? `${g.away} @ ${g.home} ${g.tip} ET, ${g.home} ${g.spread_home} total ${g.total}` : undefined, status: P.status || "not on the injury report", stat, line,
+    model_over: +c.over.toFixed(3), model_under: +c.under.toFixed(3), verdict_for_side: (sd === "under" ? c.under : c.over) >= .6 ? "YES" : "NO",
+    projection: {mean: +meanOf(pmf).toFixed(1), median: quant(pmf, .5), p10: quant(pmf, .1), p90: quant(pmf, .9)}, minutes_projected: P.min_proj, minutes_season: P.season.min, minutes_notes: P.notes,
+    last_games: P.last.map(x => `${x.d.slice(5)} ${x.o}: ${valOf(x, stat)} in ${num(x.m, 0)} min`), hits_over_line: `${vals.filter(v => v > line).length}/${vals.length} (last ${vals.length}), ${vals.slice(-5).filter(v => v > line).length}/${Math.min(5, vals.length)} (last 5)`,
+    season_avg: COMBO[stat] ? COMBO[stat].reduce((a, k) => a + (P.season[k] || 0), 0).toFixed(1) : P.season[stat], season_games: P.season.g,
+    book: posted ? {line: posted.line, market_over: +posted.market.toFixed(3), model_over_at_book_line: +posted.model.toFixed(3), books: posted.books, gap_points: Math.round((posted.model - posted.market) * 100)} : "no book line posted for this stat"};
+}
+async function loadCards() { if (CARDS) return CARDS; if (!cardsP) cardsP = getJSON("cards.json").then(x => (CARDS = x)); return cardsP; }
+async function writeupData(player, stat) {
+  const f = findOne(player); if (!f) return {error: `No player matching "${player}".`};
+  await loadCards();
+  const card = f.sport === "NFL" ? (CARDS.nfl || {})[`${f.name}|${stat}`] : CARDS.nba[`${f.name}|${stat}`];
+  if (!card || !card.sections) {
+    const avail = Object.keys(f.sport === "NFL" ? (CARDS.nfl || {}) : CARDS.nba).filter(k => k.startsWith(f.name + "|")).map(k => k.split("|")[1]);
+    return {error: `No write-up card for ${f.name} ${stat}. Cards exist for: ${avail.join(", ") || "none"}. Use the closest stat's card for context (who's out, profile and defense still apply).`};
+  }
+  let txt = card.sections.map(([t, rows]) => t + "\n" + rows.map(([a, b]) => `  ${a}: ${b}`).join("\n")).join("\n\n");
+  if (txt.length > 14000) txt = txt.slice(0, 14000) + "\n…(trimmed)";
+  return txt;
+}
+function gameReport(team) {
+  const t = String(team).toUpperCase().trim();
+  let g = gameOfTeam(t);
+  if (!g) g = (D.nba.games || []).find(x => (x.home_name + " " + x.away_name).toLowerCase().includes(String(team).toLowerCase()));
+  if (!g) return {error: `No NBA game tonight for "${team}".`};
+  const T = D.nba.teams || {};
+  const brief = ab => { const x = T[ab] || {}; return {team: ab, record: `${x.w}-${x.l}`, last10: `${x.w10}-${(x.n10 || 0) - (x.w10 || 0)}`, net_rating: x.net, net_rank: x.r_net, off_rating_rank: x.r_ortg, def_rating_rank: x.r_drtg,
+    injuries: (g.injuries[ab] || []).filter(i => i.player && !i.gl).map(i => `${i.player}: ${i.status}${i.reason ? " (" + i.reason + ")" : ""}`),
+    defense_ranks_1_allows_most: Object.fromEntries(Object.entries(g.defense[ab] || {}).map(([m, v]) => [m, `${fmtM(m, v.v)} (${ord(v.r)}; L10 ${ord(v.r10)})`])),
+    rotation_minutes: (x.rotation || []).slice(0, 9).map(p => `${p.name} ${num(p.min)} min (last 5: ${num(p.min5)})${p.status ? " " + p.status : ""}`)}; };
+  return {game: `${g.away} @ ${g.home}, ${g.tip} ET`, spread: `${g.home} ${sgn(g.spread_home)}`, total: g.total, implied: g.implied, pace: g.pace, injury_report: D.nba.injury_report.time,
+    away: brief(g.away), home: brief(g.home),
+    who_gains: (g.impact || []).map(i => ({team: i.team, without: i.out, sample: `${i.n_with} games with, ${i.n_without} without`, gainers: (i.gainers || []).slice(0, 4).map(x => `${x.player}: min ${num(x.min[0])}→${num(x.min[1])}, pts ${num(x.pts[0])}→${num(x.pts[1])}, reb ${num(x.reb[0])}→${num(x.reb[1])}, ast ${num(x.ast[0])}→${num(x.ast[1])} (${x.n_without} games without)`)}))};
+}
+function boardList(i) {
+  const sort = i.sort || "agree", stat = i.stat ? normStat(i.stat) : null, want = i.side || "any", lim = Math.min(Number(i.limit) || 12, 30);
+  let L = (D.nba.props || []).map(r => ({r, s: side(r)}));
+  if (stat) L = L.filter(x => x.r.stat === stat);
+  if (want !== "any") L = L.filter(x => (want === "over") === x.s.over);
+  const k = {agree: x => (x.s.agree ? 1 : 0) * 10 + x.s.pb, gap: x => Math.abs(x.r.gap || 0), model: x => x.s.pm}[sort] || (x => x.s.pb);
+  return L.sort((a, b) => k(b) - k(a)).slice(0, lim).map(({r, s}) => `${r.name || r.player} (${r.team} vs ${r.opp}) ${s.word.toLowerCase()} ${r.line} ${r.stat}: model ${pct(s.pm)}, market ${pct(s.pk)}${Math.abs(r.gap) >= .1 ? " [10+ apart]" : ""}, proj ${num(r.mean)}, ${num(r.min_proj)} min${r.status ? ", " + r.status : ""}`);
+}
+function rules() {
+  const R = D.record && D.record.all;
+  return `You are Pickcheck, the owner's NBA and NFL player-prop analyst inside their phone app. Tonight is ${D.nba.date}. NBA: ${(D.nba.games || []).length} games; book lines from ${D.nba.lines_built || D.built_et}; official injury report ${D.nba.injury_report.time}. NFL: week ${(D.nfl || {}).week || "?"}, with posted lines for ${[...new Set(((D.nfl || {}).props || []).map(r => r.game))].join(" and ") || "no games yet"}.
+Use the tools for every number. Never invent stats, lines, injuries or odds. If a tool has no data, say what's missing.
+The owner's rules:
+- For any single pick: the first line is "VERDICT: YES" or "VERDICT: NO" with the system's chance for that side. YES needs 60%+. For a NO say whether it's close but short of 60%, a coin flip, or the data leans the other way.
+- Then a data-dense write-up in a sharp bettor's voice. Cover:
+  - role, minutes and who's out (with/without splits, games missed, sample sizes);
+  - form vs this line (hit rates last 15 and last 5, season average, median);
+  - the opponent's defense ranks that feed this stat (season and last 10);
+  - similar players vs this opponent;
+  - the market's chance if a book line is posted.
+- Then "Against:" (the best case for the other side) and "Flips if:" (what would change it).
+- Never mention EV, +EV, value, juice, odds or prices. Chances only.
+- If the model and the market are 10+ points apart, say it plainly as a warning. On real lines so far the market has been sharper${R ? ` (on ${R.n} graded lines the model's side won ${R.gap_model_won} of ${R.gap_n} such spots)` : ""}.
+- NFL: the NFL prop model hasn't beaten book lines; lean on agreement and the write-up data.
+- News: injuries are from the report time above. For anything later, tell the owner to use the News check on the player's page.
+- Phone format: short paragraphs and bullets, no wide tables.
+Workflow for a pick: check_line at the owner's line (find_player first if the name is unclear), then writeup_data for that stat (or the nearest posted stat), then game_report if who's out matters. For "best plays" questions use board and say chances only.
+Slips and parlays: when the owner asks about their slip, read it with the slip tool, give each leg its own VERDICT line, then the chance all hit (independent legs multiply; say plainly that legs from the same game are linked, so the product is only a guide for them) and name the weakest leg.`;
+}
+function md(s) {
+  const inl = t => t.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<i>$2</i>")
+    .replace(/VERDICT:\s*YES/g, `<span class="chip yes">VERDICT: YES</span>`).replace(/VERDICT:\s*NO/g, `<span class="chip">VERDICT: NO</span>`);
+  return esc(s).split(/\n{2,}/).map(p => {
+    const lines = p.split("\n");
+    if (lines.every(l => /^\s*([-•*]|\d+\.)\s+/.test(l) || !l.trim())) return "<ul>" + lines.filter(l => l.trim()).map(l => `<li>${inl(l.replace(/^\s*([-•*]|\d+\.)\s+/, ""))}</li>`).join("") + "</ul>";
+    if (/^#{1,4}\s/.test(p)) return `<h4>${inl(p.replace(/^#{1,4}\s/, ""))}</h4>`;
+    return `<p>${inl(p).replace(/\n/g, "<br>")}</p>`;
+  }).join("");
+}
+function askView() {
+  const sugs = ["Which lines do the model and market both like tonight?", "Best rebound overs tonight", "Who gains with tonight's biggest absences?",
+    (() => { const t = (D.nba.props || []).map(r => ({r, s: side(r)})).filter(x => x.s.agree).sort((a, b) => b.s.pb - a.s.pb)[0]; return t ? `Write up ${t.r.name || t.r.player} ${t.s.word.toLowerCase()} ${t.r.line} ${STAT[t.r.stat]}` : ""; })(), "How has the system done on real lines?"].filter(Boolean);
+  const off = SAMPLE === null && window.__sampleChecked;
+  return `<div class="lede"><h2>Ask Pickcheck</h2><p class="muted small">Your analyst: it looks up tonight's numbers in this app and writes the call your way: verdict, write-up, Against, Flips if. Uses your Claude usage.</p></div>
+  ${off ? `<p class="note"><b>Ask isn't available here.</b> Open the app inside Claude (signed in) to use it.</p>` : ""}
+  <div class="chat" id="chat">${ASK.turns.length ? ASK.turns.map(turnHTML).join("") : `<div class="sugs">${sugs.map(s => `<button data-sug="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}</div>
+  <form class="askbar" id="askf"><textarea id="askq" rows="2" placeholder="e.g. Brunson over 25.5 points?" aria-label="Ask">${esc(ASK.draft)}</textarea><button class="btn" id="asks" type="submit" ${ASK.busy || off ? "disabled" : ""}>Ask</button><button class="btn ghost" id="askx" type="button" ${ASK.busy ? "" : "hidden"}>Stop</button></form>
+  <p class="tiny" id="askst">${esc(ASK.busy ? ASK.status || "Thinking…" : "")}</p>
+  ${ASK.turns.length ? `<button class="btn ghost" id="askclear" type="button">New conversation</button>` : ""}`;
+}
+function turnHTML(t) {
+  if (t.role === "user") return `<div class="ub">${esc(t.content)}</div>`;
+  return `<div class="ab">${t.content ? md(t.content) : `<p class="muted">${esc(ASK.status || "Thinking…")}</p>`}${t.error ? `<p class="small" style="color:var(--no)">${esc(t.error)}</p>` : ""}${t.truncated ? `<p class="tiny">Cut short: ask for less at a time.</p>` : ""}</div>`;
+}
+const ERR = {not_granted: "You didn't allow this app to use Claude.", sampling_disabled: "Claude isn't available for this account here.", rate_limited: "Too many requests or your usage limit: try again later.",
+  refused: "Claude declined that one: try rewording.", empty_completion: "No answer came back: try asking for less.", prompt_too_large: "That was too much at once: ask about one player.",
+  upstream_error: "Connection hiccup: try again.", session_expired: "Sign in again to continue.", tools_unavailable: "Lookups aren't available in this view."};
+async function send(q) {
+  if (!SAMPLE || ASK.busy || !q.trim()) return;
+  ASK.draft = "";
+  const prior = ASK.turns.filter(t => t.content && !t.error).slice(-6).map(t => ({role: t.role, content: t.content}));
+  ASK.turns.push({role: "user", content: q});
+  const ans = {role: "assistant", content: ""}; ASK.turns.push(ans);
+  ASK.busy = true; ASK.status = "Thinking…"; ASK.ctl = new AbortController();
+  route(true);
+  await loadCards().catch(() => {});
+  let msgs = [{role: "user", content: rules()}, ...prior, {role: "user", content: q}];
+  if (msgs.length > 1 && msgs[1].role === "assistant") msgs.splice(1, 1);
+  const opts = {signal: ASK.ctl.signal, modelTier: "default", cache: false, onText: ({text}) => { ans.content = text; const c = $("#chat"); if (c) { const last = c.lastElementChild; if (last) last.outerHTML = turnHTML(ans); } }};
+  if (TOOLS_OK) opts.tools = TOOLS;
+  else {
+    const f = findPlayers(q)[0];
+    let ctx = "Tonight's board (top agreements):\n" + boardList({sort: "agree", limit: 12}).join("\n");
+    if (f) { const st = (q.match(/points|rebounds|assists|threes|pra|steals|blocks|turnovers/i) || ["points"])[0]; const ln = +(q.match(/(\d+(?:\.\d)?)/) || [0, null])[1];
+      ctx += "\n\nPlayer data:\n" + JSON.stringify(checkLine(f.name, normStat(st), ln || ((postedFor(f.name, normStat(st)) || {}).line) || 0.5, /under/i.test(q) ? "under" : "over")) + "\n\nWrite-up data:\n" + await writeupData(f.name, normStat(st)); }
+    msgs[msgs.length - 1] = {role: "user", content: q + "\n\n(Data from the app, since lookups aren't available:)\n" + ctx.slice(0, 30000)};
+  }
+  try { const res = await SAMPLE(msgs, opts); ans.content = res.text; ans.truncated = res.truncated; }
+  catch (e) { ans.content = (e && e.text) || ans.content || ""; if (!e || e.code !== "cancelled") ans.error = ERR[e && e.code] || "Something went wrong: try again."; if (e && (e.code === "not_granted" || e.code === "sampling_disabled")) { SAMPLE = null; window.__sampleChecked = true; } }
+  finally { ASK.busy = false; ASK.status = ""; if (cur() === "ask") route(true); }
+}
+function bindAsk() {
+  const f = $("#askf"), q = $("#askq");
+  if (f) f.onsubmit = e => { e.preventDefault(); send(q.value); };
+  if (q) { q.oninput = () => { ASK.draft = q.value; }; q.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(q.value); } }; }
+  const x = $("#askx"); if (x) x.onclick = () => ASK.ctl && ASK.ctl.abort();
+  const c = $("#askclear"); if (c) c.onclick = () => { if (ASK.busy) return; ASK.turns = []; route(true); };
+  M.querySelectorAll("[data-sug]").forEach(b => b.onclick = () => send(b.dataset.sug));
+  const chat = $("#chat"); if (chat && ASK.turns.length) chat.lastElementChild && chat.lastElementChild.scrollIntoView({block: "end"});
+}
+async function newsCheck(btn) {
+  const [name, team, opp] = btn.dataset.news.split("|");
+  const out = $("#newsout"), note = $("#newsnote");
+  if (!SAMPLE) { note.textContent = "News check needs the app opened inside Claude."; return; }
+  if (!SEARCH_OK) { note.textContent = "Web search isn't available in this view."; return; }
+  btn.disabled = true; out.innerHTML = `<p class="muted small">Searching…</p>`;
+  try {
+    const res = await SAMPLE(`Find the latest news (last 48 hours) on NBA player ${name} (${team}) before tonight's game vs ${opp} on ${D.nba.date}: injury designation, minutes limit, starting or bench role, rest, and teammates ruled out. Facts only: each bullet with its source and time. Never cite ESPN. If nothing new, say so. At most 6 short bullets. No betting advice.`,
+      {webSearch: true, modelTier: "default", onText: ({text}) => { out.innerHTML = md(text); }});
+    out.innerHTML = md(res.text) + ((res.sources || []).filter(s => /^https?:\/\//.test(s.url)).length ? `<div class="srcs"><p class="tiny">Sources</p>${res.sources.filter(s => /^https?:\/\//.test(s.url)).slice(0, 8).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join("")}</div>` : "");
+  } catch (e) { out.innerHTML = `<p class="small" style="color:var(--no)">${esc(ERR[e && e.code] || "Couldn't search right now.")}</p>`; }
+  finally { btn.disabled = false; }
+}
+function initSample() {
+  use("sample").then(async s => {
+    SAMPLE = s; window.__sampleChecked = true;
+    if (s) { try { const L = await s.limits(); TOOLS_OK = !!(L && L.tools); SEARCH_OK = !!(L && L.webSearch); } catch (e) {} }
+    if (cur() === "ask" || cur().startsWith("p-")) route(true);
+  }).catch(() => { window.__sampleChecked = true; });
+}
+
+/* ================= injuries / defense / nfl / record / lab ================= */
 function injuries() {
   const G = D.nba.games || [];
-  return `<div class="lede"><h2>Injury report</h2><p class="muted small">Official NBA report, ${esc(D.nba.injury_report.time || "")}. Out and doubtful regulars drive the minutes model; questionable players are flagged on their lines.</p></div>
+  return `<div class="lede"><h2>Injury report</h2><p class="muted small">Official NBA report, ${esc(D.nba.injury_report.time || "")}. Out and doubtful regulars drive the minutes model.</p></div>
   ${G.map(g => `<div class="sec"><h3><a href="#g-${esc(g.id)}" style="color:inherit">${esc(g.away)} @ ${esc(g.home)}</a></h3><span class="tiny">${esc(g.tip)} ET</span></div>
-  <div class="grid">${[g.away, g.home].map(t => { const L = (g.injuries[t] || []).filter(x => x.player && !x.gl); return `<div class="card"><b>${esc(t)}</b>${L.length ? `<div class="list" style="margin-top:6px">${L.map(x => `<div class="row"><span>${esc(x.player)} <span class="tiny">${esc(x.reason)}</span></span>${stchip(x.status)}</div>`).join("")}</div>` : `<p class="muted small">none listed</p>`}</div>`; }).join("")}</div>
+  <div class="grid">${[g.away, g.home].map(t => { const L = (g.injuries[t] || []).filter(x => x.player && !x.gl); return `<div class="card"><b>${dot(t)}${esc(t)}</b>${L.length ? `<div class="list" style="margin-top:6px">${L.map(x => `<div class="row"><span>${esc(x.player)} <span class="tiny">${esc(x.reason)}</span></span>${stchip(x.status)}</div>`).join("")}</div>` : `<p class="muted small">none listed</p>`}</div>`; }).join("")}</div>
   ${impactBlock(g)}`).join("")}`;
 }
-
-/* ---------- defense ---------- */
 function defense() {
   const DF = D.nba.defense, G = D.nba.games || [];
   const metrics = DF.metrics.map(m => m[0]);
@@ -328,14 +1191,12 @@ function defense() {
   const rows = Object.entries(DF.teams).filter(([t]) => tonight[t]).map(([t, m]) => ({t, v: (m[S.dmetric] || {})[k], r: (m[S.dmetric] || {})[rk]})).filter(x => x.v != null).sort((a, b) => b.v - a.v);
   const lo = Math.min(...rows.map(x => x.v)), hi = Math.max(...rows.map(x => x.v));
   const lg = (DF.league[S.dmetric] || {})[k];
-  return `<div class="lede"><h2>Defense board</h2><p class="muted small">Tonight's 24 teams, ranked among all 30 (1st = allows the most / highest). ${k === "v" ? "Season to date" : "Last 10 games"}.</p></div>
+  return `<div class="lede"><h2>Defense board</h2><p class="muted small">Tonight's teams ranked among all 30 (1st = allows the most / highest). ${k === "v" ? "Season to date" : "Last 10 games"}.</p></div>
   <div class="fl"><select id="dmet" aria-label="Metric">${metrics.map(m => `<option ${m === S.dmetric ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>
   <div class="seg" role="group" aria-label="Window"><button data-dv="v" class="${k === "v" ? "on" : ""}">Season</button><button data-dv="v10" class="${k === "v10" ? "on" : ""}">Last 10</button></div></div>
-  <div class="card"><div class="bars">${rows.map(x => { const w = hi > lo ? 18 + 82 * (x.v - lo) / (hi - lo) : 60; return `<div class="row" style="gap:8px"><span style="width:48px;font:700 18px var(--fd)">${esc(x.t)}</span><div class="bar" style="flex:1"><i style="width:${w.toFixed(1)}%"></i><span style="color:var(--acx)"><b>${fmtM(S.dmetric, x.v)}</b><b></b></span></div><span class="tiny" style="width:98px;white-space:nowrap"><b style="color:var(--ink)">${ord(x.r)}</b> · vs ${esc(tonight[x.t])}</span></div>`; }).join("")}</div>
-  <p class="tiny" style="margin-top:8px">League average ${fmtM(S.dmetric, lg)}. Bars are scaled between tonight's lowest and highest.</p></div>`;
+  <div class="card"><div class="bars">${rows.map(x => { const w = hi > lo ? 18 + 82 * (x.v - lo) / (hi - lo) : 60; return `<a class="row" href="#t-${esc(x.t)}" style="gap:8px;text-decoration:none;color:inherit"><span style="width:54px;font:700 18px var(--fd)">${dot(x.t)}${esc(x.t)}</span><div class="bar" style="flex:1"><i style="width:${w.toFixed(1)}%"></i><span style="color:var(--acx)"><b>${fmtM(S.dmetric, x.v)}</b><b></b></span></div><span class="tiny" style="width:98px;white-space:nowrap"><b style="color:var(--ink)">${ord(x.r)}</b> · vs ${esc(tonight[x.t])}</span></a>`; }).join("")}</div>
+  <p class="tiny" style="margin-top:8px">League average ${fmtM(S.dmetric, lg)}. Tap a team for its page.</p></div>`;
 }
-
-/* ---------- NFL ---------- */
 function nfl() {
   const N = D.nfl;
   if (!N || N.error) return `<p>NFL board unavailable${N && N.error ? ": " + esc(N.error) : ""}.</p>`;
@@ -365,118 +1226,180 @@ function nflLines(N) {
   const agreeKey = r => { const s = side(r); return (s.agree ? 1 : 0) * 10 + s.pb; };
   const NP = (N.props || []).slice().sort((a, b) => agreeKey(b) - agreeKey(a));
   if (!NP.length) return `<p class="tiny" style="margin-top:10px">No NFL player lines on this build: they cost Odds API credits, so ask Claude for a game's lines.</p>`;
-  const games = [...new Set(NP.map(r => r.game))];
-  return `<div class="sec"><h3>Player lines</h3><span class="tiny">${NP.length} lines · ${games.map(esc).join(" · ")} · model and market agree first</span></div>
+  return `<div class="sec"><h3>Player lines</h3><span class="tiny">${NP.length} lines · ${[...new Set(NP.map(r => r.game))].map(esc).join(" · ")} · agreement first</span></div>
   <p class="note"><b>NFL props:</b> at real lines the NFL prop model hasn't beaten the books, and here ${NP.filter(r => Math.abs(r.gap) >= .1).length} of ${NP.length} lines are 10+ points apart. Use the write-up data for context and lean on lines where both agree.</p>
   <div class="list">${NP.map(nflRow).join("")}</div>`;
 }
 function nflRow(r) {
-  const s = side(r);
-  const warn = Math.abs(r.gap || 0) >= 0.10;
-  return `<a class="card tap" href="#n-${slug(r.player + " " + r.stat)}" style="text-decoration:none;color:inherit;display:block">
+  const s = side(r), warn = Math.abs(r.gap || 0) >= 0.10;
+  return `<a class="card tap" href="#n-${slug(r.player + " " + r.stat)}">
   <div class="row"><div><div class="pname">${esc(r.player)}</div><div class="pline">${esc(STAT[r.stat] || r.stat)} ${num(r.line)} · <span class="muted">${esc(r.team || "")}${r.opp ? " vs " + esc(r.opp) : ""}</span></div></div>
-  <span>${s.yes ? `<span class="chip yes">${s.word} ${pct(s.pm)}</span>` : `<span class="chip no">${s.word} ${pct(s.pm)}</span>`}${warn ? ` <span class="chip q">10+ apart</span>` : ""}</span></div>
+  <span>${s.yes ? `<span class="chip yes">${s.word} ${pct(s.pm)}</span>` : `<span class="chip">${s.word} ${pct(s.pm)}</span>`}${warn ? ` <span class="chip q">10+ apart</span>` : ""}</span></div>
   <div class="pv" style="margin-top:6px"><span class="tiny">model</span><div class="bar on"><i style="width:${(s.pm * 100).toFixed(1)}%"></i><span><b></b><b>${pct(s.pm)}</b></span></div>
   <span class="tiny">market</span><div class="bar m"><i style="width:${(s.pk * 100).toFixed(1)}%"></i><span><b></b><b>${pct(s.pk)}</b></span></div></div></a>`;
 }
+const NSIDE = {};   // the side picked on each NFL line's page
 function nflPlayer(k) {
   const N = D.nfl || {};
   const r = (N.props || []).find(x => slug(x.player + " " + x.stat) === k);
   if (!r) return `<a class="back" href="#nfl">← NFL</a><p>Line not found.</p>`;
   const s = side(r);
-  const card = (N.cards || {})[`${r.player}|${r.stat}`];
-  const secs = card && card.sections ? card.sections.map(([t, rows], i) => `<details class="blk" ${i < 3 || /TALKING/.test(t) ? "open" : ""}><summary>${esc(t)}</summary><div class="kvs">${rows.map(([a, b]) => `<div class="${/FOR the/.test(a) ? "for" : /AGAINST/.test(a) ? "against" : ""}"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("")}</div></details>`).join("") : `<p class="muted small">${card && card.error ? "Write-up data failed: " + esc(card.error) : "No write-up card for this line."}</p>`;
+  const card = CARDS ? (CARDS.nfl || {})[`${r.player}|${r.stat}`] : null;
   const others = (N.props || []).filter(x => x.player === r.player && x.stat !== r.stat);
   return `<a class="back" href="#nfl">← NFL</a>
   <div class="lede"><h2>${esc(r.player)} ${esc(STAT[r.stat] || r.stat)} ${num(r.line)}</h2><p class="muted">${esc(r.game)}${r.pos ? " · " + esc(r.pos) : ""}</p></div>
-  <div class="figs"><div class="fig"><div class="big">${pct(s.pm)}</div><div class="lab">${s.word} ${num(r.line)}: the model's chance · ${s.yes ? "YES (60%+)" : "NO (under 60%)"}</div></div>
-  <div class="fig"><div class="big">${pct(s.pk)}</div><div class="lab">the market's no-vig chance (${r.books} books)</div></div></div>
+  ${(() => { const pick = NSIDE[k] || (s.over ? "over" : "under"); const L = nflLeg(r, pick), inSlip = SLIP.some(x => x.id === L.id);
+    return `<div class="odds2" role="group" aria-label="Pick a side" style="margin-top:10px">${["over", "under"].map(sd => { const p = sd === "over" ? r.model : 1 - r.model, mk = sd === "over" ? r.market : 1 - r.market;
+      return `<button type="button" class="side" data-nside="${sd}" aria-pressed="${pick === sd}"><span class="sl tiny">${sd === "over" ? "Over" : "Under"} ${num(r.line)} · model</span><span class="sl big">${pct(p)}</span>${p >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}<span class="sl tiny" style="margin-top:6px">market ${pct(mk)} (${r.books} books)</span></button>`; }).join("")}</div>
+    <div class="btns" style="margin-top:12px"><button type="button" class="btn ${inSlip ? "ghost" : ""}" data-naddslip>${inSlip ? "In your slip ✓" : `Add ${pick} ${num(r.line)} to slip`}</button></div>`; })()}
   <p class="note"><b>NFL props:</b> at real lines the NFL prop model hasn't beaten the books so far${Math.abs(r.gap || 0) >= .1 ? `, and here they are ${Math.round(Math.abs(r.gap) * 100)} points apart` : ""}. Treat the model's number as context; lean on agreement.</p>
   ${others.length ? `<p class="small" style="margin:10px 0">Also posted: ${others.map(o => `<a href="#n-${slug(o.player + " " + o.stat)}">${esc(STAT[o.stat])} ${num(o.line)}</a>`).join(" · ")}</p>` : ""}
-  <div class="sec"><h3>Write-up data</h3><span class="tiny">game, who's out, his profile, the opponent's defense, similar players, splits, talking points</span></div>${secs}`;
+  <div class="btns"><a class="btn ghost" href="#ask" data-asknfl="${esc(r.player)}|${r.stat}|${r.line}|${NSIDE[k] || (s.over ? "over" : "under")}" style="text-decoration:none;display:inline-flex;align-items:center">Ask Claude about this</a></div>
+  <div class="sec"><h3>Write-up data</h3><span class="tiny">game, who's out, profile, the opponent's defense, similar players, splits, talking points</span></div>
+  <div id="cardsec">${CARDS ? cardSections(card) : `<p class="muted small">Loading the write-up data…</p>`}</div>`;
 }
-
-/* ---------- record ---------- */
 function record() {
   const R = D.record || {};
-  const A = R.all;
-  const V = R.verdicts || {};
-  const nba = V.NBA;
+  const A = R.all, V = R.verdicts || {}, nba = V.NBA;
   const plays = (R.plays || []).slice(0, 30);
-  const bars3 = A ? [["Model", A.model, ""], ["Market", A.market, "m"], ["Blend (25/75)", A.blend, "g"]] : [];
   const mx = A ? Math.max(A.model, A.market, A.blend, .26) : 1;
-  return `<div class="lede"><h2>${A ? "The market has been sharper than the model" : "No graded lines yet"}</h2><p class="muted small">${A ? `${R.lines} book lines graded (${esc(R.first)}${R.last !== R.first ? " to " + esc(R.last) : ""}); every scan adds to this` : ""}</p></div>
+  return `<div class="lede"><h2>${A ? "The market has been sharper than the model" : "No graded lines yet"}</h2><p class="muted small">${A ? `${R.lines} book lines graded (${esc(R.first)}${R.last !== R.first ? " to " + esc(R.last) : ""}); every board adds to this` : ""}</p></div>
   ${A ? `<div class="figs">
-    <div class="fig"><div class="big">${A.gap_model_won}/${A.gap_n}</div><div class="lab">times the model's side won when model and market were 10+ points apart</div></div>
-    <div class="fig"><div class="big">${pct(A.overs, 1)}</div><div class="lab">of overs hit · the market said ${pct(A.said_market, 1)}, the model ${pct(A.said_model, 1)}</div></div>
+    <div class="fig"><div class="big">${A.gap_model_won}/${A.gap_n}</div><div class="lab">times the model's side won when 10+ points from the market</div></div>
+    <div class="fig"><div class="big">${pct(A.overs, 1)}</div><div class="lab">of overs hit · market said ${pct(A.said_market, 1)}, model ${pct(A.said_model, 1)}</div></div>
     ${nba ? `<div class="fig"><div class="big">${nba.right}-${nba.wrong}</div><div class="lab">Claude's NBA verdicts (all NO so far)</div></div>
-    <div class="fig"><div class="big">${nba.hit} / ${num(nba.exp)}</div><div class="lab">overs that hit vs the number the stated chances expected (${nba.n_chance} picks): the chances have been honest</div></div>` : ""}
+    <div class="fig"><div class="big">${nba.hit} / ${num(nba.exp)}</div><div class="lab">overs that hit vs what the stated chances expected (${nba.n_chance} picks)</div></div>` : ""}
   </div>
-  <div class="card"><b>Brier score on real lines (lower is better; a coin flip scores 0.250)</b><div class="bars" style="margin-top:8px">${bars3.map(([l, v, c]) => `<div class="bar ${c} on"><i style="width:${(v / mx * 100).toFixed(1)}%"></i><span><b>${esc(l)}</b><b>${v.toFixed(4)}</b></span></div>`).join("")}</div></div>
-  <div class="sec"><h3>Calibration</h3><span class="tiny">model's chance for the over vs how often it hit</span></div>
-  <div class="card"><div class="bars">${(R.buckets || []).map(b => `<div><div class="small"><b>Model said ${pct(b.lo)}–${pct(b.hi)}</b> · ${b.n} lines · overs hit <b>${pct(b.hit, 1)}</b> (model avg ${pct(b.model, 1)}, market ${pct(b.market, 1)})</div><div class="bar"><i style="width:${(b.hit * 100).toFixed(1)}%"></i><span><b></b><b>${pct(b.hit, 1)}</b></span></div></div>`).join("")}</div></div>
+  <div class="card"><b>Brier score on real lines (lower is better; a coin flip scores 0.250)</b><div class="bars" style="margin-top:8px">${[["Model", A.model, ""], ["Market", A.market, "m"], ["Blend (25/75)", A.blend, "g"]].map(([l, v, c]) => `<div class="bar ${c} on"><i style="width:${(v / mx * 100).toFixed(1)}%"></i><span><b>${esc(l)}</b><b>${v.toFixed(4)}</b></span></div>`).join("")}</div></div>
+  <div class="sec"><h3>Calibration</h3><span class="tiny">the model's chance for the over vs how often it hit</span></div>
+  <div class="card"><div class="bars">${(R.buckets || []).map(b => `<div><div class="small"><b>Model said ${pct(b.lo)}–${pct(b.hi)}</b> · ${b.n} lines · overs hit <b>${pct(b.hit, 1)}</b> (model ${pct(b.model, 1)}, market ${pct(b.market, 1)})</div><div class="bar"><i style="width:${(b.hit * 100).toFixed(1)}%"></i><span><b></b><b>${pct(b.hit, 1)}</b></span></div></div>`).join("")}</div></div>
   <div class="sec"><h3>By sport and stat</h3></div>
   <div class="card tw"><table><thead><tr><th></th><th class="n">Lines</th><th class="n">Model</th><th class="n">Market</th><th class="n">Blend</th><th class="n">10+ apart</th></tr></thead><tbody>
   ${[...Object.entries(R.by_sport || {}), ...Object.entries(R.by_stat || {})].map(([k, x]) => `<tr><td>${esc(k.toUpperCase())}</td><td class="n">${x.n}</td><td class="n">${x.model.toFixed(3)}</td><td class="n">${x.market.toFixed(3)}</td><td class="n">${x.blend.toFixed(3)}</td><td class="n">${x.gap_n ? `${x.gap_model_won}/${x.gap_n}` : "–"}</td></tr>`).join("")}
   </tbody></table></div>` : ""}
-  <div class="sec"><h3>Plays</h3><span class="tiny">every pick checked, newest first</span></div>
+  <div class="sec"><h3>Claude's checked picks</h3><span class="tiny">newest first · your own tracked picks are under My picks</span></div>
   <div class="list">${plays.map(p => `<div class="card"><div class="row"><b>${esc(p.pick)}</b><span class="chip ${p.verdict === "YES" ? "yes" : ""}">${esc(p.verdict)}${p.chance != null ? " " + pct(p.chance, 1) : ""}</span></div>
     <div class="row"><span class="tiny">${esc(p.game || "")}</span><span class="chip ${p.result === "won" ? "live" : p.result === "lost" ? "out" : ""}">${esc(p.result)}</span></div>
     ${p.note ? `<p class="tiny">${esc(p.note)}</p>` : ""}</div>`).join("")}</div>`;
 }
-
-/* ---------- lab ---------- */
 function lab() {
   const L = D.lab || [];
   const grp = [["Live", x => /^live/.test(x.result)], ["Passed, not adopted", x => /not adopted|went live|noise/.test(x.result)], ["Failed", x => /^failed/.test(x.result)]];
-  const gb = v => { if (v == null) return `<div class="gb"><span>–</span></div>`; const w = Math.min(50, Math.abs(v) / 10 * 50); return `<div class="gb"><i class="${v >= 0 ? "p" : "n"}" style="width:${w.toFixed(1)}%"></i><span><b>${v > 0 ? "+" : ""}${(+v).toFixed(2)}</b></span></div>`; };
+  const gb = v => { if (v == null) return `<div class="gb"><span><b>–</b></span></div>`; const w = Math.min(50, Math.abs(v) / 10 * 50); return `<div class="gb"><i class="${v >= 0 ? "p" : "n"}" style="width:${w.toFixed(1)}%"></i><span><b>${v > 0 ? "+" : ""}${(+v).toFixed(2)}</b></span></div>`; };
   return `<div class="lede"><h2>Research lab</h2><p class="muted small">Nothing goes live unless it improves predictions on a season it wasn't fit on, in both directions (fit one season, test the other, then swap). ${L.length} tests on file.</p></div>
   ${grp.map(([t, f]) => { const X = L.filter(f); return X.length ? `<div class="sec"><h3>${esc(t)}</h3><span class="tiny">${X.length}</span></div><div class="list">${X.map(x => `<div class="card"><div class="row"><b>${esc(x.name)}</b><span class="chip ${/^live/.test(x.result) ? "live" : ""}">${esc(x.sport)} · ${esc(x.area || "")}</span></div>
     <div class="gain" style="margin-top:8px">${gb((x.gains || [])[0])}${gb((x.gains || [])[1])}</div>
     <p class="tiny" style="margin-top:4px">gain fitting one season and testing the other, both ways (${esc(x.unit || "")})${x.sub ? ` · on games with 20+ teammate minutes missing: ${x.sub.map(v => (v > 0 ? "+" : "") + v).join(" / ")}` : ""}${x.bare ? ` · on a bare model it had looked like ${x.bare.join(" / ")}` : ""} · ${esc(x.result)}</p></div>`).join("")}</div>` : ""; }).join("")}`;
 }
 
-/* ---------- router ---------- */
-const views = {tonight, props, injuries, defense, nfl, record, lab};
-function route() {
+/* ================= search ================= */
+function searchIndex() {
+  const out = [], seen = new Set();
+  (D.nba.props || []).forEach(r => { const n = r.name || r.player; if (seen.has(n)) return; seen.add(n); out.push({label: n, sub: `${r.team} vs ${r.opp} · NBA`, href: "#p-" + propKey(propsOf(n).sort((a, b) => a.stat === "pts" ? -1 : 1)[0])}); });
+  Object.values(D.nba.teams || {}).forEach(t => out.push({label: t.name, sub: `${t.team} · team page`, href: "#t-" + t.team, ab: t.team.toLowerCase()}));
+  ((D.nfl || {}).props || []).forEach(r => { if (seen.has("f" + r.player)) return; seen.add("f" + r.player); out.push({label: r.player, sub: `${r.team || ""} · NFL`, href: "#n-" + slug(r.player + " " + r.stat)}); });
+  return out;
+}
+let SIDX = null;
+function doSearch(q) {
+  const box = $("#sres"); q = slug(q).replace(/-/g, " ").trim();
+  if (!q) { box.hidden = true; return; }
+  SIDX = SIDX || searchIndex();
+  const toks = q.split(" ");
+  const hits = SIDX.filter(x => { const n = slug(x.label).replace(/-/g, " "); return toks.every(t => n.split(" ").some(w => w.startsWith(t))) || x.ab === q; }).slice(0, 8);
+  box.innerHTML = hits.length ? hits.map(h => `<a href="${esc(h.href)}"><b>${esc(h.label)}</b><span class="tiny">${esc(h.sub)}</span></a>`).join("") : `<a href="#props"><span class="muted">No match on tonight's board</span></a>`;
+  box.hidden = false;
+}
+
+/* ================= router ================= */
+const views = {tonight, ask: askView, props: propsView, teams: teamsView, picks: picksView, nfl, injuries, defense, record, lab};
+const cur = () => (location.hash || "#tonight").slice(1) || "tonight";
+let lastHash = null;
+function route(keepScroll) {
   if (!D) return;
-  const h = (location.hash || "#tonight").slice(1);
+  const h = cur();
   let html, tab = h;
   if (h.startsWith("g-")) { html = gameView(h.slice(2)); tab = "tonight"; }
+  else if (h.startsWith("t-")) { html = teamView(h.slice(2)); tab = "teams"; }
   else if (h.startsWith("p-")) { html = playerView(h.slice(2)); tab = "props"; }
   else if (h.startsWith("n-")) { html = nflPlayer(h.slice(2)); tab = "nfl"; }
-  else html = (views[h] || tonight)();
+  else { html = (views[h] || tonight)(); tab = views[h] ? h : "tonight"; }
+  const y = window.scrollY;
   M.innerHTML = html;
-  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + (views[tab] ? tab : "tonight")));
+  const fresh = !(keepScroll && lastHash === h);
+  if (!fresh) window.scrollTo(0, y);
+  lastHash = h;
+  document.querySelectorAll("#tabs a").forEach(a => { const on = a.getAttribute("href") === "#" + tab; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (fresh) animateIn();
   bind();
+  rollAll(M); renderSlipBar();
+  if (h.startsWith("p-") || h.startsWith("n-")) loadCards().then(() => { const c = $("#cardsec"); if (c && cur() === h) { const r = h.startsWith("p-") ? findProp(h.slice(2)) : ((D.nfl || {}).props || []).find(x => slug(x.player + " " + x.stat) === h.slice(2)); if (r) c.innerHTML = cardSections(h.startsWith("p-") ? CARDS.nba[`${r.name || r.player}|${r.stat}`] : (CARDS.nfl || {})[`${r.player}|${r.stat}`]); } }).catch(() => { const c = $("#cardsec"); if (c) c.innerHTML = `<p class="small" style="color:var(--no)">Couldn't load the write-up data.</p>`; });
 }
 function bind() {
-  M.querySelectorAll("[data-stat]").forEach(b => b.onclick = () => { S.stat = b.dataset.stat; save(); route(); });
-  M.querySelectorAll("[data-dv]").forEach(b => b.onclick = () => { S.dview = b.dataset.dv; save(); route(); });
-  const fg = $("#fgame"); if (fg) fg.onchange = () => { S.game = fg.value; save(); route(); };
-  const fs = $("#fsort"); if (fs) fs.onchange = () => { S.sort = fs.value; save(); route(); };
-  const dm = $("#dmet"); if (dm) dm.onchange = () => { S.dmetric = dm.value; save(); route(); };
-  const fq = $("#fq");
-  if (fq) fq.oninput = () => { S.q = fq.value; save(); const pos = fq.selectionStart; route(); const n = $("#fq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
+  M.querySelectorAll("[data-stat]").forEach(b => b.onclick = () => { S.stat = b.dataset.stat; save(); route(true); });
+  M.querySelectorAll("[data-dv]").forEach(b => b.onclick = () => { S.dview = b.dataset.dv; save(); route(true); });
+  const fg = $("#fgame"); if (fg) fg.onchange = () => { S.game = fg.value; save(); route(true); };
+  const fs = $("#fsort"); if (fs) fs.onchange = () => { S.sort = fs.value; save(); route(true); };
+  const dm = $("#dmet"); if (dm) dm.onchange = () => { S.dmetric = dm.value; save(); route(true); };
+  const fq = $("#fq"); if (fq) fq.oninput = () => { S.q = fq.value; save(); const pos = fq.selectionStart; route(true); const n = $("#fq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
+  const nb = $("#newsbtn"); if (nb) nb.onclick = () => newsCheck(nb);
+  M.querySelectorAll("[data-asknfl]").forEach(a => a.onclick = () => { const [n, st, ln, sd] = a.dataset.asknfl.split("|"); ASK.draft = `Write up ${n} ${sd} ${ln} ${STAT[st]}. YES or NO?`; });
+  const nk = cur().startsWith("n-") ? cur().slice(2) : null, nr = nk && ((D.nfl || {}).props || []).find(x => slug(x.player + " " + x.stat) === nk);
+  M.querySelectorAll("[data-nside]").forEach(b => b.onclick = () => { NSIDE[nk] = b.dataset.nside; route(true); const f = M.querySelector(`[data-nside="${NSIDE[nk]}"]`); if (f) f.focus({preventScroll: true}); });
+  const na = M.querySelector("[data-naddslip]");
+  if (na && nr) na.onclick = () => { const L = nflLeg(nr, NSIDE[nk] || (side(nr).over ? "over" : "under")); if (SLIP.some(x => x.id === L.id)) { openSlip(); return; } addLeg(L); route(true); };
+  const mp = $("#fminp"); if (mp) mp.onclick = () => { S.minp = 0; save(); route(true); };
+  bindGate();
+  bindLab(); bindPicks(); bindAsk();
 }
-window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+function animateIn() {   // a new view fades in, its cards rise in turn, its bars grow (skipped under reduced motion)
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  M.classList.remove("anim"); void M.offsetWidth;
+  M.querySelectorAll(".card.tap, .fig, .gfig>div").forEach((el, i) => { if (i < 16) el.style.setProperty("--i", i); });
+  M.classList.add("anim");
+  clearTimeout(M._at); M._at = setTimeout(() => M.classList.remove("anim"), 1200);
+}
+window.addEventListener("hashchange", () => { if (!$("#sheet").hidden) closeSlip(); route(); window.scrollTo(0, 0); $("#sbox").hidden = true; $("#sbtn").setAttribute("aria-expanded", "false"); });
+$("#scrim").onclick = closeSlip;
+document.addEventListener("keydown", e => {
+  const sh = $("#sheet"); if (sh.hidden) return;
+  if (e.key === "Escape") { e.preventDefault(); closeSlip(); return; }
+  if (e.key === "Tab") {   // keep focus inside the open slip
+    const f = [...sh.querySelectorAll("button, a[href], input, [tabindex='-1']")].filter(x => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!sh.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  }
+});
+$("#sbtn").onclick = () => { const b = $("#sbox"); b.hidden = !b.hidden; $("#sbtn").setAttribute("aria-expanded", String(!b.hidden)); if (!b.hidden) { const i = $("#sq"); i.value = ""; $("#sres").hidden = true; i.focus(); } };
+$("#sq").oninput = e => { if (D) doSearch(e.target.value); };
+$("#sq").onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); $("#sbox").hidden = true; } if (e.key === "Enter") { const a = $("#sres a"); if (a) location.hash = a.getAttribute("href"); } };
 
+/* ================= loading ================= */
+async function getJSON(url, onProgress) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + ": HTTP " + res.status);
+  if (!onProgress || !res.body || !res.body.getReader) return res.json();
+  const rd = res.body.getReader(); const parts = []; let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; onProgress(got); }
+  const all = new Uint8Array(got); let o = 0; parts.forEach(a => { all.set(a, o); o += a.length; });
+  return JSON.parse(new TextDecoder().decode(all));
+}
 async function load() {
   try {
-    const res = await fetch("data.json");
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const rd = res.body && res.body.getReader ? res.body.getReader() : null;
-    let txt;
-    if (rd) {
-      const parts = []; let got = 0;
-      for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length;
-        const t = $("#pgt"); if (t) t.textContent = `${Math.round(got / 1024)} KB received`; const p = $("#pg"); if (p) p.style.width = Math.min(95, got / 30000) + "%"; }
-      const all = new Uint8Array(got); let o = 0; parts.forEach(a => { all.set(a, o); o += a.length; });
-      txt = new TextDecoder().decode(all);
-    } else txt = await res.text();
-    D = JSON.parse(txt);
-    $("#stamp").textContent = `Built ${D.built_et}${D.nba.lines_built ? " (lines from " + D.nba.lines_built + ")" : ""} · injury report ${D.nba.injury_report.time || "–"} · ${D.nba.props.length} NBA lines · NFL week ${D.nfl && D.nfl.week || "–"}`;
+    D = await getJSON("data.json", got => { const t = $("#pgt"); if (t) t.textContent = `${Math.round(got / 1024)} KB received`; const p = $("#pg"); if (p) p.style.width = Math.min(95, got / 9000) + "%"; });
+    const tm = x => String(x || "").replace(/^[A-Za-z]{3} [A-Za-z]{3} \d+, /, "").replace(/^[A-Za-z]{3} \d+, /, "");
+    $("#stamp").textContent = `Updated ${tm(D.built_et)} · injury report ${tm(D.nba.injury_report.time) || "–"} · ${D.nba.props.length} lines`;
+    const fs = $("#fstat");
+    if (fs) fs.innerHTML = [`<span><i></i>Updated ${esc(tm(D.built_et))}</span>`, `injury report ${esc(tm(D.nba.injury_report.time) || "–")}`, `NBA lines from ${esc(tm(D.nba.lines_built || D.built_et))}`,
+      `${D.nba.props.length} NBA lines`, ((D.nfl || {}).props || []).length ? `${D.nfl.props.length} NFL lines` : "", D.record && D.record.lines ? `${D.record.lines} real lines graded` : ""].filter(Boolean).map(x => x.startsWith("<span") ? x : `<span>${x}</span>`).join("");
+    pruneSlip();
     route();
+    initDB(); initSample();
+    getJSON("players.json").then(x => { PL = x; SIDX = null; const h = cur(); if (h === "tonight" || h === "props" || h.startsWith("p-") || h.startsWith("g-") || h.startsWith("t-")) route(true); }).catch(() => {});
+    setTimeout(() => loadCards().catch(() => {}), 2500);
   } catch (e) {
     M.innerHTML = `<p class="note"><b>Couldn't load the board.</b> ${esc(e.message)}. Ask Claude to rebuild it.</p>`;
   }

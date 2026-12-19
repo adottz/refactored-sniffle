@@ -41,15 +41,46 @@ def _rank(tg, col, team):
     return (int(list(per.index).index(team)) + 1, len(per)) if team in per.index else (None, len(per))
 
 
+_SEASON = {}
+
+
+def _season_data(d, season, date):
+    """Team games and play-by-play transition tallies before `date`, built once per engine and date (a board runs
+    hundreds of checks)."""
+    key = (id(d), season, str(date.date()))
+    if key in _SEASON:
+        return _SEASON[key]
+    out = dict(tg=None, per=None, lg_tr=np.nan, ng=None, err_tg=None, err_pbp=None)
+    try:
+        tg = IN.team_games(season)
+        out["tg"] = tg[tg.date < date]
+    except Exception as e:                       # data source down: no adjustment, say why
+        out["err_tg"] = type(e).__name__
+    try:
+        fg, _ = IN.pbp(season)
+        fg = fg[fg.date < date]
+        rows = d[(d.season == season) & d.played]
+        out["ng"] = rows.groupby("pid").size()
+        x = fg.assign(athlete_id=pd.to_numeric(fg.shooter_player_id, errors="coerce"),
+                      trp=np.where(fg.is_transition, fg.pts, 0))
+        agg = x.groupby(["athlete_id", "game_id"]).agg(fgpts=("pts", "sum"), trp=("trp", "sum")).reset_index()
+        agg = agg[agg.game_id.astype(str).isin(set(rows.game_id.astype(str).unique()))]   # the player-games the model sees
+        out["lg_tr"] = float(agg.trp.sum() / agg.fgpts.sum()) if agg.fgpts.sum() > 0 else np.nan
+        out["per"] = agg.groupby("athlete_id")[["trp", "fgpts"]].sum()
+    except Exception as e:
+        out["err_pbp"] = type(e).__name__
+    _SEASON[key] = out
+    return out
+
+
 def values(d, season, date, pid, opp, athlete_id=None):
     """{"A1": (value, info), "P1": (value, info)} for one player-game. d: the engine's player box (already < date)."""
     out = {}
     date = pd.Timestamp(date)
-    try:
-        tg = IN.team_games(season)
-        tg = tg[tg.date < date]
-    except Exception as e:                       # data source down: no adjustment, say why
-        return {"A1": (0.0, dict(error=f"{type(e).__name__}")), "P1": (0.0, dict(error=f"{type(e).__name__}"))}
+    S = _season_data(d, season, date)
+    if S["tg"] is None:
+        return {"A1": (0.0, dict(error=S["err_tg"])), "P1": (0.0, dict(error=S["err_tg"]))}
+    tg = S["tg"]
     a1, ia = _team_lr(tg, "o_assists", opp)
     if ia and ia.get("per_game") is not None:
         ia["rank"] = _rank(tg, "o_assists", opp)
@@ -58,28 +89,21 @@ def values(d, season, date, pid, opp, athlete_id=None):
     if it and it.get("per_game") is not None:
         it["rank"] = _rank(tg, "tr_pts", opp)
     share, ish = None, None
-    try:
-        fg, _ = IN.pbp(season)
-        fg = fg[fg.date < date]
+    if S["per"] is None:
+        ish = dict(error=S["err_pbp"])
+    else:
         aid = athlete_id
         if aid is None:
             r = d[d.pid == pid]
             aid = r.athlete_id.iloc[-1] if len(r) and "athlete_id" in r else None
-        rows = d[(d.season == season) & d.played]
-        ng = int((rows.pid == pid).sum())
-        x = fg.assign(athlete_id=pd.to_numeric(fg.shooter_player_id, errors="coerce"),
-                      trp=np.where(fg.is_transition, fg.pts, 0))
-        agg = x.groupby(["athlete_id", "game_id"]).agg(fgpts=("pts", "sum"), trp=("trp", "sum")).reset_index()
-        gid = rows.game_id.astype(str).unique()
-        agg = agg[agg.game_id.astype(str).isin(set(gid))]          # league share over the same player-games the model sees
-        lg_tr = float(agg.trp.sum() / agg.fgpts.sum()) if agg.fgpts.sum() > 0 else np.nan
-        me = agg[agg.athlete_id == pd.to_numeric(aid, errors="coerce")] if aid is not None else agg.iloc[0:0]
-        cs, cf = float(me.trp.sum()), float(me.fgpts.sum())
+        ng = int(S["ng"].get(pid, 0)) if S["ng"] is not None else 0
+        aidn = pd.to_numeric(aid, errors="coerce") if aid is not None else None
+        me = S["per"].loc[aidn] if (aidn is not None and aidn in S["per"].index) else None
+        cs, cf = (float(me.trp), float(me.fgpts)) if me is not None else (0.0, 0.0)
+        lg_tr = S["lg_tr"]
         if ng >= MIN_PG and np.isfinite(lg_tr):
             share = (cs + K_PTS * lg_tr) / (cf + K_PTS)
         ish = dict(share=share, raw=(cs / cf if cf > 0 else None), tr_pts=cs, fg_pts=cf, games=ng, league_share=lg_tr)
-    except Exception as e:
-        ish = dict(error=f"{type(e).__name__}")
     p1 = float(share * tr) if share is not None else 0.0
     out["P1"] = (p1, dict(player=ish, opp=it))
     return out

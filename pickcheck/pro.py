@@ -186,10 +186,90 @@ def nba_impact(box, season, team, outs):
     return res
 
 
+DIST_STATS = ["pts", "reb", "ast", "fg3", "stl", "blk", "tov", "pra", "pr", "pa", "ra"]
+BOX = ["pts", "reb", "ast", "fg3", "stl", "blk", "tov"]
+
+
+def _pmf(a):
+    """Simulated counts -> probabilities per 10,000 for 0, 1, 2, ... (tail past 99.95% dropped)."""
+    a = np.asarray(a).astype(int)
+    c = np.bincount(np.clip(a, 0, None))
+    p = c / max(c.sum(), 1)
+    hi = int(np.searchsorted(np.cumsum(p), 0.9995)) + 1
+    return [int(round(x * 10000)) for x in p[:hi + 1]]
+
+
+def _player_entry(cap, season):
+    E = cap["E"]
+    P = E.d[(E.d.pid == cap["pid"]) & E.d.played].sort_values("date")
+    cur = P[P.season == season]
+    st = cap.get("status") or (None, "")
+    last = [dict(d=str(pd.Timestamp(x.date).date()), o=x.opp, m=_r(getattr(x, "min")), **{k: int(getattr(x, k)) for k in BOX})
+            for x in P.tail(15).itertuples()]
+    return dict(pid=int(cap["pid"]), name=cap["name"], team=cap["team"], opp=cap["opp"], pos=cap["pos"], home=bool(cap.get("home")),
+                starter=bool(cap.get("starter")), status=st[0], status_reason=st[1] if len(st) > 1 else "",
+                min_proj=_r(np.mean(cap["mins"])), min_sd=_r(cap["K2"]["min_sd"]), notes=list(cap.get("notes") or []),
+                season=dict(g=int(len(cur)), **{k: _r(cur[k].mean()) for k in ["min"] + BOX}) if len(cur) else dict(g=0),
+                last=last, dist={k: _pmf(cap["sims"][k]) for k in DIST_STATS if k in cap["sims"]})
+
+
+def nba_teams(E, season, date, games):
+    """Team pages for tonight's teams: record, form, ratings (ranked among 30), and the rotation with minutes trends."""
+    from .nba import insights as IN
+    from .nba import data as D
+    g = IN.team_games(season)
+    g = g[g.date < pd.Timestamp(date)]
+    rt = {}
+    for t, x in g.groupby("team"):
+        poss = x.poss.sum()
+        if poss > 0:
+            rt[t] = dict(ortg=x.pts.sum() / poss * 100, drtg=x.opp_pts.sum() / poss * 100)
+            rt[t]["net"] = rt[t]["ortg"] - rt[t]["drtg"]
+    def ranks(key, high_first):
+        order = sorted(rt, key=lambda t: rt[t][key], reverse=high_first)
+        return {t: i + 1 for i, t in enumerate(order)}
+    r_o, r_d, r_n = ranks("ortg", True), ranks("drtg", False), ranks("net", True)
+    out = {}
+    for gm in games:
+        for t, opp in ((gm["home"], gm["away"]), (gm["away"], gm["home"])):
+            x = g[g.team == t].sort_values("date")
+            if x.empty:
+                continue
+            win = x.pts > x.opp_pts
+            l10 = x.tail(10)
+            inj = {D.norm(i["player"]): i for i in gm["injuries"].get(t, []) if i.get("player")}
+            gids = [str(v) for v in x.game_id]
+            b = E.d[(E.d.season == season) & (E.d.team == t)]
+            rot = []
+            for q, y in b.groupby("pid"):
+                if q not in E.last.index or E.last.loc[q].team != t:
+                    continue                                   # traded away since
+                yp = y[y.played]
+                if len(yp) < 3 or yp["min"].mean() < 8:
+                    continue
+                by_g = {str(gid): (float(m) if pl else 0.0) for gid, m, pl in zip(y.game_id, y["min"], y.played)}
+                m5 = [by_g.get(gid, 0.0) for gid in gids[-5:]]
+                nm = yp.athlete_display_name.iloc[-1]
+                i = inj.get(D.norm(nm))
+                rot.append(dict(pid=int(q), name=nm, pos=yp.pos.iloc[-1], g=int(len(yp)), min=_r(yp["min"].mean()), min5=_r(np.mean(m5)),
+                                **{k: _r(yp[k].mean()) for k in ("pts", "reb", "ast", "fg3")},
+                                status=(i or {}).get("status"), reason=(i or {}).get("reason")))
+            rot.sort(key=lambda r: -(r["min"] or 0))
+            out[t] = dict(team=t, name=gm["home_name"] if t == gm["home"] else gm["away_name"], opp=opp, game_id=gm["id"], home=t == gm["home"],
+                          w=int(win.sum()), l=int(len(x) - win.sum()), w10=int((l10.pts > l10.opp_pts).sum()), n10=int(len(l10)),
+                          margin=_r((x.pts - x.opp_pts).mean()), margin10=_r((l10.pts - l10.opp_pts).mean()),
+                          ortg=_r(rt.get(t, {}).get("ortg")), drtg=_r(rt.get(t, {}).get("drtg")), net=_r(rt.get(t, {}).get("net")),
+                          r_ortg=r_o.get(t), r_drtg=r_d.get(t), r_net=r_n.get(t),
+                          recent=[dict(d=str(pd.Timestamp(r.date).date()), o=r.opp, pts=int(r.pts), opp_pts=int(r.opp_pts)) for r in x.tail(5).itertuples()],
+                          rotation=rot[:12])
+    return out
+
+
 def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rerun=False):
     from .nba import data as D
     from .nba import props as PR
     from .nba import insights as INS
+    from .common import load_cal
     from .scan import scan
     date = today_et()
     season = D.season_label(date)
@@ -206,7 +286,7 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
         h, a = T.find("nba", gl["home"]), T.find("nba", gl["away"])
         if gl.get("spread_home") is not None and h and a:
             spreads[eid] = {h: gl["spread_home"], a: -gl["spread_home"]}
-    props, E_ref = [], {}
+    props, E_ref, players = [], {}, {}
 
     def on_row(row, v, cap):
         r = dict(row, verdict=v.verdict, chance=_r(v.p_decided, 4))
@@ -214,18 +294,17 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
             stat = row["stat"]
             sm = cap["sims"][stat]
             E = cap["E"]; E_ref["E"] = E
-            pid = cap["pid"]
-            P = E.d[(E.d.pid == pid) & E.d.played].sort_values("date")
-            val = (P[stat] if stat in P else sum(P[c] for c in COMBO[stat])).astype(float)
-            cur = val[P.season == season]
+            pid = int(cap["pid"])
+            if pid not in players:
+                players[pid] = _player_entry(cap, season)
+            P = E.d[(E.d.pid == cap["pid"]) & E.d.played & (E.d.season == season)]
+            cur = (P[stat] if stat in P else sum(P[c] for c in COMBO[stat])).astype(float)
             st = cap.get("status") or (None, "")
-            r.update(name=cap["name"], pid=int(pid), team=cap["team"], opp=cap["opp"], pos=cap["pos"], home=bool(cap.get("home")),
-                     starter=bool(cap.get("starter")), status=st[0], status_reason=st[1] if len(st) > 1 else "",
+            r.update(name=cap["name"], pid=pid, team=cap["team"], opp=cap["opp"], pos=cap["pos"], home=bool(cap.get("home")),
+                     starter=bool(cap.get("starter")), status=st[0],
                      mean=_r(np.mean(sm)), median=_r(np.median(sm)), p10=_r(np.percentile(sm, 10)), p90=_r(np.percentile(sm, 90)),
-                     min_proj=_r(np.mean(cap["mins"])), notes=list(cap.get("notes") or []),
-                     last10=[_r(x, 0) for x in val.tail(10).tolist()], last10_opp=P.opp.tail(10).tolist(),
-                     season_n=int(len(cur)), season_hits=int((cur > row["line"]).sum()), season_avg=_r(cur.mean()) if len(cur) else None,
-                     env=[k for k in (cap.get("env") or {})])
+                     min_proj=_r(np.mean(cap["mins"])),
+                     season_n=int(len(cur)), season_hits=int((cur > row["line"]).sum()), season_avg=_r(cur.mean()) if len(cur) else None)
         props.append(r)
     if reuse and rerun:
         # same lines and market chances as the last build, the model re-run now (latest injury report, no credits)
@@ -261,6 +340,7 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
         log(f"NBA: re-ran the model at {len(props)} lines from the last build ({len(skipped)} now skipped, e.g. ruled out)")
     elif reuse:
         props = [dict(r) for r in reuse["props"]]
+        players = {int(k): v for k, v in (reuse.get("_players") or {}).items()}
         res = dict(skipped=reuse.get("skipped", []), credits_left=left, file=reuse.get("scan_file"))
         log(f"NBA: reusing {len(props)} lines from the last build ({reuse.get('scan_file')})")
     else:
@@ -294,6 +374,8 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
             for it in nba_impact(E.d, season, t, outs):
                 it["team"] = t
                 gm["impact"].append(it)
+    teams = nba_teams(E, season, date, list(games.values()))
+    log(f"NBA: {len(teams)} team pages, {len(players)} player distributions")
     # link props to games
     by_teams = {frozenset((g["home"], g["away"])): eid for eid, g in games.items()}
     for r in props:
@@ -321,12 +403,46 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
                 OVERRIDES["spread"] = prev
             else:
                 OVERRIDES.pop("spread", None)
-        if (i + 1) % 20 == 0:
+        if (i + 1) % 40 == 0:
             log(f"  cards {i + 1}/{len(todo)} ({time.time() - t0:.0f}s)")
+    cal = load_cal("nba_props")
+    calib = {k: (cal.get("stats", {}).get(k) or {}).get("platt") for k in DIST_STATS}
     return dict(date=str(date), season=season, injury_report=dict(file=src, time=_report_time(src) if src else None),
-                games=list(games.values()), props=props, cards=cards, defense=dict(teams=dfn, league=league, games=gp,
-                                                                                     metrics=[[lab, stat] for _, lab, stat in NBA_DEF]),
+                games=list(games.values()), props=props, cards=cards, players=players, calib=calib, teams=teams,
+                defense=dict(teams=dfn, league=league, games=gp, metrics=[[lab, stat] for _, lab, stat in NBA_DEF]),
                 skipped=res["skipped"], credits_left=res.get("credits_left") or left, scan_file=res["file"])
+
+
+def changes(prev, new):
+    """What moved since the last build of the same day: injury statuses, and the model's chance on the same lines."""
+    if not prev or (prev.get("nba") or {}).get("date") != new["nba"]["date"]:
+        return None
+    pn, nn = prev["nba"], new["nba"]
+
+    def statmap(nb):
+        m = {}
+        for g in nb.get("games", []):
+            for t, L in (g.get("injuries") or {}).items():
+                for x in L:
+                    if x.get("player") and not x.get("gl"):
+                        m[(t, x["player"])] = x["status"]
+        return m
+    a, b = statmap(pn), statmap(nn)
+    st = [dict(team=k[0], player=k[1], before=a.get(k) or "not listed", after=b.get(k) or "not listed")
+          for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+    key = lambda r: (r.get("name") or r["player"], r["stat"], r["line"])
+    pm = {key(r): r for r in pn.get("props", [])}
+    nm = {key(r): r for r in nn.get("props", [])}
+    moves = []
+    for k, r in nm.items():
+        o = pm.get(k)
+        if o and abs(r["model"] - o["model"]) >= 0.05:
+            moves.append(dict(player=k[0], team=r.get("team"), stat=r["stat"], line=r["line"], before=_r(o["model"], 3), after=_r(r["model"], 3),
+                              min_before=o.get("min_proj"), min_after=r.get("min_proj")))
+    moves.sort(key=lambda m: -abs(m["after"] - m["before"]))
+    gone = [dict(player=k[0], team=pm[k].get("team"), stat=k[1], line=k[2]) for k in pm if k not in nm]
+    return dict(since=prev.get("built_et"), report_before=(pn.get("injury_report") or {}).get("time"),
+                report_after=(nn.get("injury_report") or {}).get("time"), status=st, moves=moves[:60], gone=gone[:60])
 
 
 def _hours_left_today():
@@ -455,7 +571,10 @@ def record():
                    by_sport={k: summ(x) for k, x in G.groupby("sport")}, by_stat={k: summ(x) for k, x in G.groupby("stat") if len(x) >= 5},
                    buckets=[dict(lo=lo, hi=min(hi, 1.0), n=int(len(x)), hit=_r(x.y.mean(), 3), model=_r(x.model.mean(), 3), market=_r(x.market.mean(), 3))
                             for lo, hi in ((0, .35), (.35, .45), (.45, .55), (.55, .65), (.65, 1.01))
-                            for x in [G[(G.model >= lo) & (G.model < hi)]] if len(x)])
+                            for x in [G[(G.model >= lo) & (G.model < hi)]] if len(x)],
+                   # every graded line as [model over, market over, over hit, sport]: the app's 60% bar chart reads how
+                   # lines at any bar have done
+                   pairs=[[_r(m, 3), _r(k, 3), int(y), s] for m, k, y, s in zip(G.model, G.market, G.y, G.sport)])
     plays = []
     p = ROOT / "logs" / "plays_snapshot.json"
     if p.exists():
@@ -564,40 +683,60 @@ def news():
 
 
 # ================================================================ main
+OUT_PLAYERS = OUT.parent / "players.json"      # per-player simulated distributions and last-15 games (the line lab, trends)
+OUT_CARDS = OUT.parent / "cards.json"          # write-up data per line (loaded when a player page opens)
+
+
+def _load(p):
+    try:
+        return json.loads(p.read_text())
+    except Exception:
+        return None
+
+
 def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False, rerun=False, nfl_hours=0.0, nfl_credits=10):
     t0 = time.time()
     data = dict(built=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                 built_et=dt.datetime.now(ET).strftime("%a %b %-d, %-I:%M %p ET"))
+    old = _load(OUT) if OUT.exists() else None
+    old_cards = _load(OUT_CARDS) or {}
     reuse_lines = reuse_lines or rerun
-    if reuse_lines and not OUT.exists():
-        raise SystemExit(f"{OUT} isn't here to reuse. Rebuild with credits, or fetch the published copy first "
-                         "(Artifact tool: read the Pro app's URL with path data.json, then copy it to app/pro/data.json).")
-    prev = json.loads(OUT.read_text())["nba"] if reuse_lines else None
+    if reuse_lines and not old:
+        raise SystemExit(f"{OUT} isn't here to reuse. Rebuild with credits, or fetch the published copies first "
+                         "(Artifact tool: read the Pro app's URL with path data.json, players.json and cards.json, into app/pro/).")
+    prev = dict(old["nba"]) if reuse_lines else None
     if prev and prev.get("date") != str(today_et()):
         raise SystemExit(f"the saved lines are for {prev.get('date')}, not today: run a full build for today's slate")
+    if prev and not rerun:
+        prev["_players"] = (_load(OUT_PLAYERS) or {}).get("nba") or {}
     data["nba"] = nba_board(stats or NBA_STATS, max_credits, n_cards, pull=max_credits > 0, log=log, reuse=prev, rerun=rerun)
     if prev:
-        data["nba"]["lines_built"] = prev.get("lines_built") or json.loads(OUT.read_text()).get("built_et")
+        data["nba"]["lines_built"] = prev.get("lines_built") or old.get("built_et")
     try:
         data["nfl"] = nfl_board(log=log)
     except Exception as e:
         data["nfl"] = dict(error=f"{type(e).__name__}: {str(e)[:200]}")
-    old_nfl = (json.loads(OUT.read_text()).get("nfl") or {}) if OUT.exists() else {}
+    old_nfl = (old or {}).get("nfl") or {}
     if nfl_hours > 0 and not data["nfl"].get("error"):
         try:
             data["nfl"].update(nfl_props(nfl_hours, nfl_credits, log=log))
         except Exception as e:
             data["nfl"]["props_error"] = f"{type(e).__name__}: {str(e)[:200]}"
     elif old_nfl.get("props") and old_nfl.get("week") == data["nfl"].get("week"):      # keep this week's NFL lines
-        for k in ("props", "cards", "scan_file"):
-            data["nfl"][k] = old_nfl.get(k)
+        data["nfl"]["props"], data["nfl"]["scan_file"] = old_nfl.get("props"), old_nfl.get("scan_file")
+        data["nfl"]["cards"] = old_cards.get("nfl") or old_nfl.get("cards") or {}
+    data["changes"] = changes(old, data)
     data["record"] = record()
     data["lab"] = lab()
     data["news"] = news()
     data["credits_left"] = data["nba"].get("credits_left")
+    cards = dict(nba=data["nba"].pop("cards", {}), nfl=data["nfl"].pop("cards", {}) if isinstance(data.get("nfl"), dict) else {})
+    players = dict(nba={str(k): v for k, v in data["nba"].pop("players", {}).items()}, calib=data["nba"].get("calib"))
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(data, separators=(",", ":"), default=str))
-    log(f"wrote {OUT} ({OUT.stat().st_size / 1024:.0f} KB) in {time.time() - t0:.0f}s")
+    for path, obj in ((OUT, data), (OUT_PLAYERS, players), (OUT_CARDS, cards)):
+        path.write_text(json.dumps(obj, separators=(",", ":"), default=str))
+    log(f"wrote {OUT.name} ({OUT.stat().st_size / 1024:.0f} KB), {OUT_PLAYERS.name} ({OUT_PLAYERS.stat().st_size / 1024:.0f} KB), "
+        f"{OUT_CARDS.name} ({OUT_CARDS.stat().st_size / 1024:.0f} KB) in {time.time() - t0:.0f}s")
     return data
 
 

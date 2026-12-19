@@ -461,7 +461,7 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     # opponent features that passed on top of this live rate (research/nba_tests10_onlive.py; calibration extra.env)
     env_spec = (cal.get("extra") or {}).get("env", {}).get("use", {})
     env_vals = {}
-    if env_spec and any(k in (COMBOS.get(stat) or [stat]) for k in env_spec):
+    if env_spec:          # always applied, so every check's simulations agree for every stat (the Pro app's line lab)
         from . import env as ENV
         env_vals = ENV.values(E.d, E.season, E.date, pid, opp)
         for k, (m_, nts) in ENV.multipliers(env_spec, env_vals).items():
