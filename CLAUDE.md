@@ -172,6 +172,8 @@ Recommend paying only when the data can't come from a free permitted source, and
     Gaussian copula over `nba.corr`), with the independent number beside it. It also shows the slip without each leg.
     It's kept in the viewer's browser.
   - My picks, Teams, NFL, Injuries, Defense, Record, Lab.
+  - Layout (owner, Dec 19: "space it out"): sub-tabs on player/game/team/NFL pages, folds for the long sections, slim
+    Props rows 40 at a time, 16px text and nothing under 13px. Keep new sections in a fold or a tab, not stacked open.
   - Same-game links measured Dec 18: a player's own stats move together (pts+reb +0.27, ast+reb +0.21, ast+pts
     +0.16). Across players they're small (teammates' ast+pts +0.075, teammates' pts -0.02, opponents within ±0.025).
     Say so when a slip stacks one player's overs.

@@ -11,20 +11,20 @@
 --ac:light-dark(#1d4fd0,#7aa0ff);--acw:light-dark(#e1e8fb,#18284a);--acx:light-dark(#ffffff,#0d1318);
 --yes:light-dark(#0d7747,#3ccf8a);--yesw:light-dark(#daf0e4,#11331f);--no:light-dark(#ad3524,#ff8470);--now:light-dark(#f6e1dc,#3a1c17);
 --wn:light-dark(#8a5900,#f0b450);--wnw:light-dark(#f9edd2,#372a10);--mk:light-dark(#8995a2,#8794a1);
---fd:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;--fb:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px}
+--fd:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;--fb:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--r:14px;--hdh:68px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:130px}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--fb);overflow-x:clip;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip;-webkit-text-size-adjust:100%}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sf);z-index:30}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 h1,h2,h3,h4{font-family:var(--fd);font-weight:700;line-height:1.05;margin:0;letter-spacing:.2px}
-h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:22px}h4{font-size:19px;margin:10px 0 4px}
-p{margin:.4em 0}a{color:var(--ac)}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:clamp(28px,4.4vw,38px)}h3{font-size:24px}h4{font-size:20px;margin:16px 0 6px}
+p{margin:.5em 0}a{color:var(--ac)}
 button{font-family:var(--fb)}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--sf);border-bottom:1px solid var(--line)}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:4px}
-.sub{color:var(--ink2);font-size:13px;margin:2px 0 0}
+.top{position:sticky;top:calc(env(safe-area-inset-top,0px) - var(--hdh));z-index:20;background:var(--sf);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;height:var(--hdh);padding-top:8px;padding-bottom:4px;overflow:hidden}
+.sub{color:var(--ink2);font-size:13px;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{flex:none;width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--sf);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .iconbtn svg{width:20px;height:20px}
 .sbox{padding-bottom:8px;position:relative}
@@ -34,34 +34,34 @@ button{font-family:var(--fb)}
 .sres a:last-child{border-bottom:0}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:none;padding:10px 11px 9px;font:600 15px var(--fb);color:var(--ink2);text-decoration:none;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center;gap:6px}
+.tabs a{flex:none;padding:10px 12px 9px;font:600 15px var(--fb);color:var(--ink2);text-decoration:none;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center;gap:6px}
 .tabs a.on{color:var(--ink);border-color:var(--ac)}
-.tabs a .n{font:600 11px var(--fb);background:var(--acw);color:var(--ac);border-radius:9px;padding:0 6px}
+.tabs a .n{font:600 12px var(--fb);background:var(--acw);color:var(--ac);border-radius:9px;padding:0 7px}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-main{padding-block:18px 80px}
-.lede{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin:2px 0 14px}
-.lede h2{flex:1 1 320px}
-.muted{color:var(--ink2)}.small{font-size:13px}.tiny{font-size:12px;color:var(--ink3)}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
-.card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+main{padding-block:24px 96px}
+.lede{margin:4px 0 24px}
+.lede p{margin:10px 0 0;max-width:60ch}
+.muted{color:var(--ink2)}.small{font-size:14px}.tiny{font-size:13px;color:var(--ink3);line-height:1.45}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 a.card{display:block;text-decoration:none;color:inherit}
 .tap{cursor:pointer;transition:border-color .15s}.tap:hover{border-color:var(--ac)}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.chip{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font:600 12px var(--fb);background:var(--sf2);color:var(--ink2);white-space:nowrap}
+.chip{flex:none;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font:600 13px var(--fb);background:var(--sf2);color:var(--ink2);white-space:nowrap}
 .chip.yes{background:var(--yesw);color:var(--yes)}.chip.out{background:var(--now);color:var(--no)}.chip.q{background:var(--wnw);color:var(--wn)}
 .chip.ac{background:var(--acw);color:var(--ac)}.chip.live{background:var(--yesw);color:var(--yes)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--line);vertical-align:1px;margin-right:5px}
 .score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:6px 0 10px}
-.tm{font:700 28px var(--fd);line-height:1}.tm small{display:block;font:500 12px var(--fb);color:var(--ink3);margin-top:2px}
+.tm{font:700 28px var(--fd);line-height:1}.tm small{display:block;font:500 13px var(--fb);color:var(--ink3);margin-top:3px}
 .tm.r{text-align:right}.at{font:600 13px var(--fb);color:var(--ink3);text-align:center}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}.kv b{font-weight:600}
-.bars{display:grid;gap:5px}
-.bar{position:relative;height:22px;background:var(--sf2);border-radius:6px;overflow:hidden}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.kv b{font-weight:600}
+.bars{display:grid;gap:8px}
+.bar{position:relative;height:24px;background:var(--sf2);border-radius:6px;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--ac);border-radius:6px}
 .bar.m i{background:var(--mk)}.bar.g i{background:var(--yes)}.bar.r i{background:var(--no)}
-.bar span{position:relative;display:flex;justify-content:space-between;padding:0 8px;font:600 12px/22px var(--fb);color:var(--ink)}
+.bar span{position:relative;display:flex;justify-content:space-between;padding:0 9px;font:600 13px/24px var(--fb);color:var(--ink)}
 .bar.on span{color:var(--acx)}
-.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.fl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px}
 select,input[type=search],input[type=number],textarea{font:16px var(--fb);color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
 input[type=search]{flex:1 1 180px}
 .seg{display:inline-flex;background:var(--sf2);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
@@ -69,58 +69,60 @@ input[type=search]{flex:1 1 180px}
 .seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .btn{font:600 15px var(--fb);border:0;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;background:var(--ac);color:var(--acx)}
 .btn.ghost{background:var(--sf2);color:var(--ink)}.btn.ok{background:var(--yes);color:var(--acx)}.btn:disabled{opacity:.55;cursor:default}
-.btns{display:flex;flex-wrap:wrap;gap:8px}
-.note{background:var(--wnw);color:var(--ink);border-radius:var(--r);padding:10px 12px;font-size:14px;margin:0 0 12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.note{background:var(--wnw);color:var(--ink);border-radius:var(--r);padding:14px 16px;font-size:15px;margin:0 0 20px}
 .note b{color:var(--wn)}
 .prop{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 96px;gap:12px;align-items:center}
 .pname{font:700 19px var(--fd);line-height:1.1}.pline{font:600 14px var(--fb)}
 .spark{width:96px;height:34px;display:block}
-.list{display:grid;gap:8px}
+.list{display:grid;gap:12px}
 .pv{display:grid;grid-template-columns:62px 1fr;gap:4px 8px;align-items:center;font-size:12px}
-.sec{margin:22px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-details.blk{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);margin:8px 0}
-details.blk>summary{cursor:pointer;padding:12px 14px;font:700 18px var(--fd);list-style:none;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sec{margin:44px 0 16px}
+.sec h3{font-size:26px}
+.sec>.tiny,.sec>span{display:block;margin-top:5px;font-size:14px;color:var(--ink2)}
+details.blk{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);margin:12px 0}
+details.blk>summary{cursor:pointer;padding:16px 18px;font:700 19px var(--fd);list-style:none;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 details.blk>summary::-webkit-details-marker{display:none}
 details.blk>summary::after{content:"+";font:600 20px var(--fb);color:var(--ink3)}details.blk[open]>summary::after{content:"–"}
-.kvs{padding:0 14px 12px;display:grid;gap:7px}
-.kvs div{display:grid;grid-template-columns:minmax(0,38%) 1fr;gap:10px;font-size:14px;border-top:1px solid var(--line);padding-top:7px}
+.kvs{padding:0 18px 16px;display:grid;gap:0}
+.kvs div{display:grid;grid-template-columns:minmax(0,38%) 1fr;gap:12px;font-size:15px;border-top:1px solid var(--line);padding:11px 0}
 .kvs div span:first-child{color:var(--ink2)}
 .kvs .for span:first-child{color:var(--yes);font-weight:600}.kvs .against span:first-child{color:var(--no);font-weight:600}
 .tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-th{font:600 12px var(--fb);color:var(--ink3)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 13px var(--fb);color:var(--ink3)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.heat{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:1px 6px;font:600 12px var(--fb)}
+.heat{display:inline-block;min-width:36px;text-align:center;border-radius:6px;padding:2px 7px;font:600 13px var(--fb)}
 .big{font:700 clamp(38px,7vw,60px)/1 var(--fd)}
-.figs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));margin:12px 0}
-.fig{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:14px}
-.fig .lab{font-size:13px;color:var(--ink2);margin-top:6px}
+.figs{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));margin:20px 0}
+.fig{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.fig .lab{font-size:14px;color:var(--ink2);margin-top:8px;line-height:1.4}
 .back{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--fb);color:var(--ac);text-decoration:none;min-height:44px}
 .gl{opacity:.75}
 .load{padding:40px 0;color:var(--ink2)}
 .prog{height:6px;background:var(--sf2);border-radius:3px;overflow:hidden;max-width:360px}.prog i{display:block;height:100%;background:var(--ac);width:0}
 .gain{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.gb{position:relative;height:18px;background:var(--sf2);border-radius:4px;overflow:hidden}
+.gb{position:relative;height:22px;background:var(--sf2);border-radius:4px;overflow:hidden}
 .gb i{position:absolute;top:0;bottom:0;left:50%}.gb i.p{background:var(--yes)}.gb i.n{background:var(--no);right:50%;left:auto}
-.gb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 11px var(--fb);z-index:1}
+.gb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 13px var(--fb);z-index:1}
 .gb span b{background:var(--sf);border-radius:4px;padding:0 5px;font-weight:600}
 .gb::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
 /* line lab */
-.llab{border:2px solid var(--ac);border-radius:14px;background:var(--sf);padding:14px;margin:12px 0}
+.llab{border:2px solid var(--ac);border-radius:18px;background:var(--sf);padding:18px;margin:4px 0 18px}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;font:600 14px var(--fb);border:1px solid var(--line);background:var(--sf);color:var(--ink2);border-radius:99px;padding:7px 12px;min-height:40px;cursor:pointer}
 .chips button.on{background:var(--ac);border-color:var(--ac);color:var(--acx)}
-.stepper{display:flex;align-items:center;gap:10px;margin:12px 0 6px}
+.stepper{display:flex;align-items:center;gap:10px;margin:16px 0 12px}
 .stepper button{width:48px;height:48px;border-radius:24px;border:1px solid var(--line);background:var(--sf2);color:var(--ink);font:700 24px var(--fb);cursor:pointer}
 .stepper .val{flex:1;text-align:center;font:700 40px/1 var(--fd)}
-.odds2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.side{border-radius:12px;padding:12px;background:var(--sf2)}
+.odds2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side{border-radius:14px;padding:14px;background:var(--sf2)}
 .side.best{background:var(--acw)}
 .side .big{font-size:44px}
-.ladder{display:grid;gap:4px;margin-top:10px}
-.ladder .lr{display:grid;grid-template-columns:52px 1fr 46px;gap:8px;align-items:center;font-size:13px;cursor:pointer;border-radius:6px}
+.ladder{display:grid;gap:6px;margin-top:18px}
+.ladder .lr{display:grid;grid-template-columns:56px 1fr 50px;gap:10px;align-items:center;font-size:14px;cursor:pointer;border-radius:6px;min-height:30px}
 .ladder .lr.cur{font-weight:700}
 .ladder .lr:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .svgw svg{width:100%;height:auto;display:block}
@@ -143,9 +145,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 /* parts of a combined stat (pts / reb / ast) */
 :root{--c1:light-dark(#2f6fe4,#7aa7ff);--c2:light-dark(#0f9b8e,#4fd1c0);--c3:light-dark(#d98a00,#f3b544)}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
-.legend span{display:inline-flex;align-items:center;gap:6px;background:var(--sf2);border-radius:99px;padding:4px 10px;font:500 12px var(--fb);color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px;background:var(--sf2);border-radius:99px;padding:5px 11px;font:500 13px var(--fb);color:var(--ink2)}
 .legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
-.delta{display:inline-block;border-radius:99px;padding:0 7px;font:600 12px/20px var(--fb);background:var(--yesw);color:var(--yes);margin-left:6px}
+.delta{display:inline-block;border-radius:99px;padding:0 8px;font:600 13px/22px var(--fb);background:var(--yesw);color:var(--yes);margin-left:6px}
 .delta.dn{background:var(--now);color:var(--no)}
 /* the 60% bar chart on Tonight */
 .gate{padding:16px;margin-bottom:12px}
@@ -157,7 +159,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .gfig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:12px}
 .gfig>div{background:var(--sf2);border-radius:12px;padding:10px 12px}
 .gfig b{display:block;font:700 30px/1.05 var(--fd)}
-.gfig span.t{display:block;font-size:12.5px;color:var(--ink2);margin-top:3px}
+.gfig span.t{display:block;font-size:14px;color:var(--ink2);margin-top:6px;line-height:1.4}
 .gate .gbtns{margin-top:12px}
 /* line lab: side tiles are the side picker */
 button.side{font:inherit;color:inherit;text-align:left;display:block;width:100%;cursor:pointer;border-radius:12px;padding:12px;background:var(--sf2);border:2px solid transparent;min-height:44px}
@@ -177,7 +179,7 @@ button.side .sl{display:block}
 .slipbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--sf);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:8px max(4vw,16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
 .slipbar button{width:100%;max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border:0;border-radius:14px;padding:8px 16px;min-height:54px;cursor:pointer;font:600 15px/1.2 var(--fb);text-align:left}
 .slipbar .sn{flex:none;background:var(--ac);color:var(--acx);border-radius:99px;min-width:28px;height:28px;display:inline-grid;place-items:center;font:700 14px var(--fb)}
-.slipbar small{display:block;font:500 12px var(--fb);opacity:.75}
+.slipbar small{display:block;font:500 13px var(--fb);opacity:.75}
 .slipbar .sj{margin-left:auto;font:700 28px/1 var(--fd)}
 @keyframes slipin{from{transform:translateY(110%)}}
 .slipbar.new{animation:slipin .4s cubic-bezier(.2,1,.3,1)}
@@ -225,7 +227,7 @@ body.slip-on .foot{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .sc{scroll-snap-align:start;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;min-height:330px;padding:16px;border-radius:22px;color:#fff;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,.18)}
 .sc>*{position:relative}
 .sc .art{position:absolute;inset:0;width:100%;height:100%;opacity:.13;pointer-events:none}
-.sc .s-tag{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12px var(--fb);opacity:.9}
+.sc .s-tag{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 13px var(--fb);opacity:.9}
 .sc .s-tag span:first-child{background:rgba(255,255,255,.16);border-radius:99px;padding:3px 10px}
 .sc .s-nm{font:700 30px/1 var(--fd);margin-top:6px}
 .sc .s-pk{font:600 17px var(--fb);opacity:.95}
@@ -233,7 +235,7 @@ body.slip-on .foot{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .sc .s-mid p{margin:0;font:500 13px/1.45 var(--fb);opacity:.92}
 .sc .s-mid b{font-weight:700}
 .sc .s-hist svg{display:block;width:100%;height:58px}
-.sc .s-ft{margin-top:auto;font:500 12px var(--fb);opacity:.85}
+.sc .s-ft{margin-top:auto;font:500 13px var(--fb);opacity:.85}
 .spotnav{display:flex;gap:8px;justify-content:flex-end;margin-top:-4px}
 .spotnav button{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font:600 20px var(--fb);cursor:pointer}
 /* game posters */
@@ -242,29 +244,29 @@ body.slip-on .foot{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .poster{position:relative;overflow:hidden;color:#fff;padding:12px 14px 14px;background:linear-gradient(112deg,var(--a) 0 49.6%,var(--h) 50.4% 100%)}
 .poster .art{position:absolute;inset:0;width:100%;height:100%;opacity:.12;pointer-events:none}
 .poster>*{position:relative}
-.poster .pt{display:flex;justify-content:space-between;font:600 12px var(--fb);opacity:.92}
+.poster .pt{display:flex;justify-content:space-between;gap:10px;font:600 13px var(--fb);opacity:.92}
 .poster .pm{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin-top:8px}
 .poster .pm b{font:700 clamp(42px,11vw,60px)/.9 var(--fd);letter-spacing:.5px}
 .poster .pm b:last-child{text-align:right}
 .poster .pm i{font:600 14px var(--fb);font-style:normal;opacity:.8;padding:0 8px 6px}
 .poster .pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;font:500 13px var(--fb);opacity:.92;margin-top:4px}
 .poster .pn span:last-child{text-align:right}
-.poster .pn small{display:block;font:500 12px var(--fb);opacity:.85;margin-top:2px}
+.poster .pn small{display:block;font:500 13px var(--fb);opacity:.85;margin-top:3px}
 .poster.big{border-radius:var(--r);padding:16px 18px 18px;margin:6px 0 14px}
 .poster.big .pm b{font-size:clamp(56px,14vw,96px)}
 .tape{margin:2px 0 10px}
 .tape .tb{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
 .tape .tb i{display:block;height:100%}
-.tape .tl{display:flex;justify-content:space-between;font:600 12px var(--fb);color:var(--ink2);margin-top:4px}
+.tape .tl{display:flex;justify-content:space-between;gap:8px;font:600 13px var(--fb);color:var(--ink2);margin-top:6px}
 /* shot charts */
 .shots{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
 .court svg{display:block;width:100%;height:auto;max-width:520px}
 .court .cap{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
 .zt td,.zt th{padding:6px 6px}
 /* defense heat grid */
-.hg{border-collapse:separate;border-spacing:3px;font-size:12px;width:auto}
+.hg{border-collapse:separate;border-spacing:3px;font-size:13px;width:auto}
 .hg th,.hg td{border:0;padding:0;text-align:center}
-.hg th{font:600 10.5px var(--fb);color:var(--ink3);padding:0 2px 4px;white-space:nowrap}
+.hg th{font:600 13px var(--fb);color:var(--ink3);padding:0 3px 6px;white-space:nowrap}
 .hg td.tn{text-align:left;font:700 15px var(--fd);padding-right:6px;white-space:nowrap}
 .hg td .heat{min-width:30px;display:block;padding:5px 0}
 /* hero art behind Tonight's headline */
@@ -275,24 +277,24 @@ body.slip-on .foot{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .phero{position:relative;overflow:hidden;border-radius:22px;color:#fff;padding:16px 16px 14px;margin:6px 0 14px;box-shadow:0 12px 30px rgba(0,0,0,.16)}
 .phero>*:not(.art){position:relative}
 .phero .art{position:absolute;inset:0;width:100%;height:100%;opacity:.12;pointer-events:none;color:#fff}
-.phero .s-tag{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12px var(--fb);opacity:.92}
+.phero .s-tag{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 13px var(--fb);opacity:.92}
 .phero .s-tag span:first-child{background:rgba(255,255,255,.16);border-radius:99px;padding:3px 10px}
 .ph-n{font:700 clamp(34px,8vw,52px)/1 var(--fd);margin:10px 0 4px;color:#fff}
 .ph-p{font:500 15px var(--fb);opacity:.95}
 .ph-m{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}
 .ph-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 200px}
 .ph-s b{display:block;font:700 30px/1 var(--fd)}
-.ph-s span{font:500 12px var(--fb);opacity:.85}
+.ph-s span{font:500 13px var(--fb);opacity:.85}
 .ph-l{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap}
 .ph-l a{color:#fff;font:600 13px var(--fb);min-height:36px;display:inline-flex;align-items:center}
 .l5{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
-.l5 span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font:700 18px/1 var(--fd);background:rgba(255,255,255,.14)}
+.l5 span{display:grid;place-items:center;width:50px;height:50px;border-radius:12px;font:700 19px/1 var(--fd);background:rgba(255,255,255,.14)}
 .l5 span.w{background:rgba(60,207,138,.9);color:#05140c}
-.l5 span small{font:600 9px var(--fb);opacity:.85;margin-top:-6px}
+.l5 span small{font:600 13px var(--fb);opacity:.85;margin-top:-6px}
 /* chart tips and interactive charts */
 .tip{position:fixed;z-index:90;max-width:min(300px,88vw);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;font:500 13px/1.4 var(--fb);box-shadow:0 10px 28px rgba(0,0,0,.28)}
 .tip b{display:block;font-weight:700}
-.tip .tl2{display:block;font-size:12px;opacity:.82;margin:1px 0 3px}
+.tip .tl2{display:block;font-size:13px;opacity:.82;margin:2px 0 4px}
 .tip a{color:inherit;font-weight:600;text-decoration:underline;display:flex;align-items:center;min-height:30px}
 svg.ih,svg.itr,#mmsvg,#tmsvg,#calsvg,#rotsvg,#pksvg,.court svg,#gatesvg{cursor:crosshair;touch-action:pan-y}
 svg.ih:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}
@@ -315,6 +317,71 @@ main.anim .gatesvg rect.gtb{animation:growy .6s cubic-bezier(.2,.9,.25,1) both;a
 .btn,.card.tap,.chips button,.seg button,.sugs button,button.side{transition:transform .14s ease,border-color .15s,background-color .15s}
 .btn:active,.card.tap:active,.chips button:active,.seg button:active,.sugs button:active,button.side:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== spacing pass (Dec 19): folds, sub-tabs, slim rows ===== */
+details.fold{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px}
+details.fold>summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) 20px;column-gap:14px;row-gap:3px;align-items:center;min-height:62px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"";grid-column:2;grid-row:1/span 2;justify-self:center;width:9px;height:9px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+details.fold[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+details.fold>summary:focus-visible{outline:2px solid var(--ac);outline-offset:-2px;border-radius:var(--r)}
+.fo-t{grid-column:1;font:700 21px/1.15 var(--fd)}
+.fo-s{grid-column:1;font-size:14px;color:var(--ink2);line-height:1.4}
+.fo-b{padding:0 18px 18px}
+.fo-b>:first-child{margin-top:0}
+.pbar{display:flex;gap:4px;background:var(--sf2);border-radius:12px;padding:4px;margin:22px 0 20px;overflow-x:auto;scrollbar-width:none}
+.pbar::-webkit-scrollbar{display:none}
+.pbar button{flex:1 0 auto;font:600 15px var(--fb);border:0;background:transparent;color:var(--ink2);padding:10px 14px;border-radius:9px;min-height:44px;cursor:pointer;white-space:nowrap}
+.pbar button[aria-selected=true]{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.plist{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:3px;align-items:center;padding:14px 16px;min-height:70px;text-decoration:none;color:inherit;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.prow:hover{background:var(--sf2)}
+.pr-n{grid-column:1;font:700 19px/1.15 var(--fd);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pr-n .chip{font-family:var(--fb)}
+.pr-s{grid-column:1;font-size:14px;color:var(--ink2);line-height:1.35}
+.pr-s .warn{color:var(--wn);font-weight:600}
+.pr-r{grid-column:2;grid-row:1/span 2;text-align:right}
+.pr-c{display:block;font:700 30px/1 var(--fd);color:var(--ink)}
+.pr-c.yes{color:var(--yes)}
+.pr-m{display:block;font-size:13px;color:var(--ink3);margin-top:4px;white-space:nowrap}
+.pr-m b{color:var(--yes)}
+.more{display:block;width:100%;margin-top:14px}
+.pcount{font-size:14px;color:var(--ink2);margin:12px 2px 0}
+.fl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 22px}
+.fl2 .seg,.fl2 input[type=search],.fl2 .chip{grid-column:1/-1;justify-self:start}
+.fl2 input[type=search]{justify-self:stretch}
+.fl2 select{width:100%}
+@media(min-width:760px){.fl2{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr)}.fl2 .seg,.fl2 input[type=search]{grid-column:auto}}
+.lede .seg{margin-top:14px}
+.gline{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2);margin-top:12px}
+.gline b{color:var(--ink);font-weight:600}
+.pnote{margin-top:10px}
+.fo-b .sec{margin:26px 0 12px}.fo-b .sec h3{font-size:21px}
+.fo-b .card{background:var(--sf2);border-color:transparent}
+.fo-b .row{flex-wrap:wrap;row-gap:4px}
+.fo-b .row>:last-child{margin-left:auto}
+.llab details.fold{margin:18px 0 0;background:var(--sf2);border-color:transparent}
+.llab details.fold .wif{border-top:0;margin-top:0;padding-top:0}
+.pane>:first-child{margin-top:0}
+.card>.row:first-child:has(>.tiny),.llab>.row:first-child:has(>.tiny){display:block}
+.card>.row:first-child:has(>.tiny)>.tiny{display:block;margin-top:4px;font-size:14px}
+.card>.row:first-child:has(>.tiny)>b{display:block;font:700 20px/1.15 var(--fd)}
+.glist{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.grow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:5px;align-items:center;padding:15px 16px 15px 24px;min-height:72px;text-decoration:none;color:inherit;border-top:1px solid var(--line)}
+.grow:first-child{border-top:0}
+.grow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(var(--ca) 50%,var(--ch) 50%)}
+.grow:hover{background:var(--sf2)}
+.gr-t{font:700 25px/1 var(--fd)}
+.gr-t i{font:500 14px var(--fb);color:var(--ink3);font-style:normal;margin:0 5px;vertical-align:3px}
+.gr-w{font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.gr-s{grid-column:1/-1;font-size:14px;color:var(--ink2)}
+.gr-s b{color:var(--ink);font-weight:600}
+.lab-n{display:block;font-weight:700;font-size:16px;line-height:1.3}
+.lab-n+.chip{margin-top:8px}
+.gr-t.nm{font-size:22px}
+.prow[hidden]{display:none}
+.pnote>summary{cursor:pointer;font-size:14px;color:var(--ac);min-height:32px;display:flex;align-items:center}
+.pnote p{font-size:14px;color:var(--ink2);margin:6px 0 0}
 </style>
 
 <header class="top">
@@ -355,6 +422,7 @@ const $ = s => document.querySelector(s);
 const M = $("#main");
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const pct = (p, d = 0) => p == null || isNaN(p) ? "–" : (p * 100).toFixed(d) + "%";
+const cap = t => { t = String(t ?? ""); return t.charAt(0).toUpperCase() + t.slice(1); };
 const pcx = p => p == null || isNaN(p) ? "–" : p < .005 ? "<1%" : p > .995 ? ">99%" : pct(p);   // never print a flat 0% or 100%
 const num = (x, d = 1) => x == null || isNaN(x) ? "–" : String(+(+x).toFixed(d));
 const sgn = x => x == null || isNaN(x) ? "–" : (x > 0 ? "+" : "") + num(x);
@@ -378,9 +446,36 @@ const valOf = (g, stat) => COMBO[stat] ? COMBO[stat].reduce((a, k) => a + (g[k] 
 const logit = p => Math.log(p / (1 - p)), sigm = x => 1 / (1 + Math.exp(-x));
 let D = null, PL = null, CARDS = null, cardsP = null;
 const use = name => (window.claude && typeof window.claude.use === "function") ? window.claude.use(name) : Promise.resolve(null);
-const S = {stat: "all", game: "all", q: "", sort: "agree", dview: "v", dmetric: "Points allowed"};
+const S = {stat: "all", game: "all", q: "", sort: "agree", dview: "v", dmetric: "Points allowed", pview: "list"};
 try { Object.assign(S, JSON.parse(localStorage.getItem("pro-ui") || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem("pro-ui", JSON.stringify(S)); } catch (e) {} };
+
+/* ================= folds and sub-tabs: long pages show their headlines, the rest opens on tap ================= */
+const FOLD = {}, PANE = {};
+let PLIM = 40;   // props shown before "Show more"
+function fold(id, title, sub, body, open) {   // title, sub and body are HTML the caller escaped; open/closed is kept while the app is open
+  const o = FOLD[id] ?? !!open;
+  return `<details class="fold" data-fold="${esc(id)}"${o ? " open" : ""}><summary><span class="fo-t">${title}</span>${sub ? `<span class="fo-s">${sub}</span>` : ""}</summary><div class="fo-b">${body}</div></details>`;
+}
+function panes(kind, tabs) {   // tabs: [[key, label, html], ...]; one section shows at a time
+  const cur = tabs.some(t => t[0] === PANE[kind]) ? PANE[kind] : tabs[0][0];
+  return `<div class="pbar" role="tablist" aria-label="Sections of this page" data-pkind="${esc(kind)}">${tabs.map(([k, l]) => `<button type="button" role="tab" id="pt-${esc(kind)}-${esc(k)}" aria-controls="pp-${esc(kind)}-${esc(k)}" aria-selected="${k === cur}" tabindex="${k === cur ? 0 : -1}" data-pane="${esc(k)}">${esc(l)}</button>`).join("")}</div>
+  ${tabs.map(([k, , html]) => `<section class="pane" role="tabpanel" id="pp-${esc(kind)}-${esc(k)}" aria-labelledby="pt-${esc(kind)}-${esc(k)}" data-pkind="${esc(kind)}" data-pane="${esc(k)}"${k === cur ? "" : " hidden"}>${html}</section>`).join("")}`;
+}
+function showPane(bar, b) {
+  const kind = bar.dataset.pkind, k = b.dataset.pane; PANE[kind] = k;
+  bar.querySelectorAll("button[data-pane]").forEach(x => { const on = x === b; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
+  M.querySelectorAll(`section.pane[data-pkind="${kind}"]`).forEach(sct => sct.hidden = sct.dataset.pane !== k);
+  hideTip();
+}
+function bindFolds() {
+  M.querySelectorAll("details.fold").forEach(d => d.ontoggle = () => { FOLD[d.dataset.fold] = d.open; });
+  M.querySelectorAll(".pbar").forEach(bar => {
+    const bs = [...bar.querySelectorAll("button[data-pane]")];
+    bs.forEach(b => b.onclick = () => showPane(bar, b));
+    bar.onkeydown = e => { const i = bs.indexOf(document.activeElement); if (i < 0) return; const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (!d) return; e.preventDefault(); const n = bs[(i + d + bs.length) % bs.length]; n.focus(); showPane(bar, n); };
+  });
+}
 
 function side(r) {
   const b = r.blend ?? r.model;
@@ -636,12 +731,10 @@ function gateFigs(c) {
 function gateHTML() {
   const c = gateCounts(BAR);
   return `<div class="card gate" id="gate">
-  <div class="row"><b>Every line tonight on one scale</b><span class="tiny">the model's chance for its likelier side</span></div>
   <div class="gatesvg" id="gatesvg" data-tipzone></div>
-  <p class="tiny" style="margin:2px 0 0">Tap a column to see its lines.</p>
   <div class="legend" id="glegend">${gateLegend(c)}</div>
   <div class="gctl"><label for="gbar">Bar <span id="gbv">${BAR}%</span></label><input type="range" id="gbar" min="55" max="75" step="1" value="${BAR}" aria-describedby="gnote"></div>
-  <p class="tiny" id="gnote">YES needs 60%. Slide to see how many lines clear a higher or lower bar, and how lines at that bar have done.</p>
+  <p class="tiny" id="gnote">YES needs 60%. Slide to try another bar.</p>
   <div class="gfig" id="gfigs">${gateFigs(c)}</div>
   <div class="btns gbtns"><button type="button" class="btn ghost" id="gshow">Show the ${BAR}%+ lines</button></div></div>`;
 }
@@ -679,7 +772,7 @@ function bindGate() {
     $("#gshow").textContent = `Show the ${BAR}%+ lines`;
   };
   g.onchange = () => { const w = $("#spotsec"); if (w) { w.innerHTML = spotlightHTML(); bindSpot(); } };
-  $("#gshow").onclick = () => { S.minp = BAR; S.stat = "all"; S.game = "all"; S.q = ""; S.sort = "agree"; save(); location.hash = "#props"; };
+  $("#gshow").onclick = () => { S.minp = BAR; S.stat = "all"; S.game = "all"; S.q = ""; S.sort = "agree"; S.pview = "list"; PLIM = 40; save(); location.hash = "#props"; };
   drawGate(true);
   if (GRO) { GRO.disconnect(); GRO.observe($("#gatesvg")); }
   bindGateTap();
@@ -1030,10 +1123,10 @@ function scalePMF(pmf, k) {   // same per-minute rate: thin his simulated games 
 function wifHTML(P, pmf) {
   const proj = P.min_proj; if (!proj) return "";
   const key = LAB.key + "|" + LAB.stat, m = WIF.key === key ? WIF.min : Math.round(proj);
-  return `<div class="wif"><div class="row"><b>Minutes what-if</b><span class="tiny">model projects ${num(proj, 0)} min</span></div>
+  return fold("wif", "Minutes what-if", `the model projects ${num(proj, 0)} minutes · try more or fewer`, `<div class="wif">
   <div class="gctl"><label for="wifm"><span id="wifv">${m}</span> min</label><input type="range" id="wifm" min="${Math.max(0, Math.round(proj) - 16)}" max="${Math.min(48, Math.round(proj) + 10)}" step="1" value="${m}"></div>
   <div id="wifout">${wifOut(P, pmf, m)}</div>
-  <p class="tiny" style="margin:4px 0 0">A rough what-if: his per-minute rate stays the same. The full model also moves his usage and the game's pace; ask Claude to re-run it with a minutes limit for the real number.</p></div>`;
+  <p class="tiny" style="margin:10px 0 0">A rough what-if: his per-minute rate stays the same. The full model also moves his usage and the game's pace; ask Claude to re-run it with a minutes limit for the real number.</p></div>`);
 }
 function wifOut(P, pmf, m) {
   const sp = scalePMF(pmf, m / P.min_proj), c = chanceAt(sp, LAB.line, LAB.stat), c0 = chanceAt(pmf, LAB.line, LAB.stat), base = num(P.min_proj, 0);
@@ -1281,7 +1374,7 @@ function histo(pmf, line, games, stat) {   // drag or tap to move the line; arro
     HISTG.push({g, v}); dots += `<circle class="hg2" data-gi="${HISTG.length - 1}" cx="${((c - lo) * bw + bw / 2).toFixed(1)}" cy="${(H - 8 - (dup - 1) * 7).toFixed(1)}" r="3.4" fill="${v > line ? "var(--yes)" : "var(--no)"}" stroke="var(--sf)" stroke-width="1"/>`; });
   return `<div class="svgw" data-tipzone><svg id="lhist" class="ih" viewBox="0 0 ${W} ${H}" data-lo="${lo}" data-bw="${bw.toFixed(4)}" data-base="${base}" tabindex="0" role="slider" aria-label="The line: drag, tap or use the arrow keys" aria-valuemin="0.5" aria-valuemax="${hi + .5}" aria-valuenow="${line}" aria-valuetext="${num(line)}">
     <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>${bars}<g id="hmk"><line x1="${lx}" x2="${lx}" y1="2" y2="${base}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/><text x="${lx}" y="12" font-size="12" font-weight="700" text-anchor="${anc}" fill="var(--ink)" paint-order="stroke" stroke="var(--sf)" stroke-width="4">${num(line)}</text></g>${labs}${dots}</svg></div>
-  <p class="tiny" style="margin:2px 0 0">Drag across the chart (or tap) to move the line; the dots are his real games.</p>`;
+  <p class="tiny" style="margin:4px 0 0">Drag across the chart (or tap) to move the line; the dots are his real games. Chances come from 40,000 simulated games.</p>`;
 }
 const PART = {pts: "var(--c1)", reb: "var(--c2)", ast: "var(--c3)"};
 function trend(games, key, line, label, unit, neutral) {
@@ -1314,16 +1407,17 @@ function trend(games, key, line, label, unit, neutral) {
 }
 
 /* ================= tonight ================= */
-function changesCard() {
+function changesCard() {   // two folds: injury status changes, and lines the model moved
   const C = D.changes;
   if (!C || (!C.status.length && !C.moves.length && !C.gone.length)) return "";
-  const st = C.status.slice(0, 10), mv = C.moves.slice(0, 8);
-  return `<div class="card" style="margin-bottom:12px;border-color:var(--ac)"><div class="row"><b>What changed since ${esc(C.since || "the last build")}</b><span class="tiny">report ${esc(C.report_before || "–")} → ${esc(C.report_after || "–")}</span></div>
-  ${st.length ? `<div class="list" style="margin-top:8px">${st.map(x => `<div class="row small"><span>${dot(x.team)}<b>${esc(x.player)}</b> <span class="tiny">${esc(x.team)}</span></span><span>${esc(x.before)} → ${stchip(x.after) || esc(x.after)}</span></div>`).join("")}</div>` : `<p class="small muted">No injury status changes.</p>`}
-  ${mv.length ? `<p class="small" style="margin-top:8px"><b>The model moved on ${C.moves.length} line${C.moves.length > 1 ? "s" : ""}</b> (5+ points):</p><div class="list">${mv.map(m => `<a class="row small" style="text-decoration:none;color:inherit" href="#p-${slug(m.player + " " + m.stat)}"><span>${esc(m.player)} <span class="tiny">over ${num(m.line)} ${esc(SHORT[m.stat] || m.stat)}</span></span><span style="white-space:nowrap">${pct(m.before)} → <b>${pct(m.after)}</b><span class="delta ${m.after < m.before ? "dn" : ""}">${sgn(Math.round((m.after - m.before) * 100))}</span></span></a>`).join("")}</div>` : ""}
-  ${C.gone.length ? `<p class="tiny" style="margin-top:8px">${C.gone.length} line${C.gone.length > 1 ? "s" : ""} dropped (player now out or doubtful): ${C.gone.slice(0, 6).map(g => esc(g.player)).join(", ")}${C.gone.length > 6 ? "…" : ""}</p>` : ""}</div>`;
+  const st = C.status.slice(0, 12), mv = C.moves.slice(0, 10);
+  const stBody = st.length ? `<div class="list">${st.map(x => `<div class="row"><span>${dot(x.team)}<b>${esc(x.player)}</b> <span class="tiny">${esc(x.team)}</span></span><span class="small" style="white-space:nowrap">${esc(x.before)} → ${stchip(x.after) || esc(x.after)}</span></div>`).join("")}</div>` : `<p class="muted small">No injury status changes.</p>`;
+  const mvBody = `${mv.length ? `<div class="list">${mv.map(m => `<a class="row" style="text-decoration:none;color:inherit" href="#p-${slug(m.player + " " + m.stat)}"><span>${esc(m.player)} <span class="tiny">over ${num(m.line)} ${esc(SHORT[m.stat] || m.stat)}</span></span><span class="small" style="white-space:nowrap">${pct(m.before)} → <b>${pct(m.after)}</b><span class="delta ${m.after < m.before ? "dn" : ""}">${sgn(Math.round((m.after - m.before) * 100))}</span></span></a>`).join("")}</div>` : `<p class="muted small">No line moved 5+ points.</p>`}
+  ${C.gone.length ? `<p class="tiny" style="margin-top:12px">${C.gone.length} line${C.gone.length > 1 ? "s" : ""} dropped (player now out or doubtful): ${C.gone.slice(0, 6).map(g => esc(g.player)).join(", ")}${C.gone.length > 6 ? "…" : ""}</p>` : ""}`;
+  return fold("chg-status", `${C.status.length} injury status change${C.status.length === 1 ? "" : "s"}`, `report ${esc(C.report_before || "–")} → ${esc(C.report_after || "–")}`, stBody)
+    + fold("chg-moves", `The model moved on ${C.moves.length} line${C.moves.length === 1 ? "" : "s"}`, `5+ points since ${esc(C.since || "the last build")}`, mvBody);
 }
-function strips() {
+function strips() {   // the biggest minutes boosts from tonight's outs, as a fold
   const seen = new Set(), boost = [];
   Object.values(PL ? PL.nba : {}).forEach(p => {
     const m = (p.notes || []).join(" ").match(/teammates out [^>]*-> ([+-][0-9.]+)/);
@@ -1332,44 +1426,38 @@ function strips() {
   boost.sort((a, b) => b.b - a.b);
   const top = boost.filter(x => x.b >= 0.5).slice(0, 8);
   const keyOf = p => { const r = propsOf(p.name).sort((a, b) => a.stat === "pts" ? -1 : 1)[0]; return r ? propKey(r) : ""; };
-  return `<div class="grid" style="margin-bottom:16px">
-  <div class="card"><b>Biggest minutes boosts from tonight's outs</b><p class="tiny">extra minutes the model gives for teammates out (starters and same position count more)</p>
-  ${!PL ? `<p class="muted small">loading…</p>` : top.length ? `<div class="list" style="margin-top:8px">${top.map(({p, b}) => `<a class="row" href="#p-${keyOf(p)}" style="text-decoration:none;color:inherit"><span>${dot(p.team)}<b>${esc(p.name)}</b> <span class="tiny">${esc(p.team)} vs ${esc(p.opp)}</span></span><span class="small" style="text-align:right"><b>${b > 0 ? "+" : ""}${num(b)} min</b><br>${num(p.min_proj)} projected</span></a>`).join("")}</div>` : `<p class="muted small">no big boosts</p>`}</div>
-  </div>`;
+  const body = !PL ? `<p class="muted small">loading…</p>` : top.length ? `<div class="list">${top.map(({p, b}) => `<a class="row" href="#p-${keyOf(p)}" style="text-decoration:none;color:inherit"><span>${dot(p.team)}<b>${esc(p.name)}</b> <span class="tiny">${esc(p.team)} vs ${esc(p.opp)}</span></span><span class="small" style="text-align:right;white-space:nowrap"><b>${b > 0 ? "+" : ""}${num(b)} min</b><br><span class="tiny">${num(p.min_proj)} projected</span></span></a>`).join("")}</div>` : `<p class="muted small">No big boosts tonight.</p>`;
+  return fold("boosts", "Biggest minutes boosts", `${top.length ? `${esc(top[0].p.name)} +${num(top[0].b)} min, and ${top.length - 1} more` : "from tonight's outs"} · starters and same position count more`, body);
 }
 function tonight() {
   const G = D.nba.games || [];
   const props = D.nba.props || [];
   const c = gateCounts(BAR);
-  return `<div class="hero">${courtArt("art")}<div class="lede"><h2 id="gtitle">${esc(gateTitle(c))}</h2><p class="muted small"><span id="gsub">${c.above} clear the bar by the model alone</span> · ${G.length} games, ${props.length} lines · ${esc(D.nba.date)} · lines from ${esc(D.nba.lines_built || D.built_et)} · injury report ${esc(D.nba.injury_report.time || "–")}</p></div></div>
+  const moved = changesCard() + strips();
+  return `<div class="hero">${courtArt("art")}<div class="lede"><h2 id="gtitle">${esc(gateTitle(c))}</h2><p class="muted"><span id="gsub">${c.above} clear the bar by the model alone</span> · ${props.length} lines in ${G.length} games</p></div></div>
   <div id="spotsec">${spotlightHTML()}</div>
+  <div class="sec"><h3>Every line on one scale</h3><span>the model's chance for its likelier side · tap a column for its lines</span></div>
   ${gateHTML()}
-  ${changesCard()}${strips()}
-  <div class="sec"><h3>${G.length} games tonight</h3><span class="tiny">tap a game for its injury report, who gains and every line</span></div>
-  <div class="grid">${G.map(g => {
+  ${moved ? `<div class="sec"><h3>What moved</h3><span>since the last update · tap to open</span></div>${moved}` : ""}
+  <div class="sec"><h3>${G.length} games tonight</h3><span>tap a game for its injuries, who gains and every line</span></div>
+  <div class="glist">${G.map(g => {
     const n = props.filter(r => r.game_id === g.id).length;
-    const short = nm => { const a = String(nm).split(" "); return a.length > 1 ? a[0][0] + ". " + a.slice(1).join(" ") : nm; };
     const o = [g.away, g.home].map(t => (g.injuries[t] || []).filter(x => x.player && !x.gl && (x.status === "Out" || x.status === "Doubtful")).length).reduce((a, b) => a + b, 0);
-    const regs = (g.impact || []).map(i => short(i.out));
-    const outTxt = o ? (regs.length ? regs.slice(0, 4).join(", ") + (o > regs.length ? ` +${o - regs.length} more` : "") : `${o} listed out or doubtful`) : "nobody listed out";
-    return `<a class="card tap gtile" href="#g-${esc(g.id)}">${posterHTML(g)}
-      <div class="gb2">${tapeHTML(g)}
-      <div class="kv">${g.pace ? `<span class="muted">Pace</span><span>${num(g.pace.expected)} expected (league ${num(g.pace.league)})</span>` : ""}
-      <span class="muted">Out</span><span>${esc(outTxt)}</span><span class="muted">Lines</span><span>${n} posted</span></div></div></a>`;
+    return `<a class="grow" href="#g-${esc(g.id)}" style="--ca:${TC[g.away] || "var(--ac)"};--ch:${TC[g.home] || "var(--mk)"}">
+      <span class="gr-t">${esc(g.away)}<i>at</i>${esc(g.home)}</span><span class="gr-w">${esc(g.tip)} ET</span>
+      <span class="gr-s">${g.spread_home != null ? `${esc(g.home)} ${sgn(g.spread_home)} · ` : ""}total ${num(g.total)} · <b>${o}</b> out · <b>${n}</b> lines</span></a>`;
   }).join("")}</div>`;
 }
 
 /* ================= game ================= */
-function impactBlock(g) {
+function impactBlock(g) {   // one fold per out regular: how his teammates did with and without him
   const I = (g.impact || []);
   if (!I.length) return "";
-  return `<div class="sec"><h3>Who gains</h3><span class="tiny">teammates this season with vs without each out regular</span></div>
-  <div class="grid">${I.map(it => `<div class="card"><div class="row"><b>${dot(it.team)}${esc(it.team)}: without ${esc(it.out)}</b><span class="chip out">out</span></div>
-    <p class="tiny">${esc(it.out)} averages ${num(it.min)} min, ${num(it.pts)} pts · played ${it.n_with}, missed ${it.n_without} team games since his first this season</p>
-    ${it.gainers && it.gainers.length ? `<div class="tw"><table><thead><tr><th>Player</th><th class="n">Min</th><th class="n">Pts</th><th class="n">Reb</th><th class="n">Ast</th></tr></thead><tbody>
+  return `<div class="sec"><h3>Who gains</h3><span>teammates this season with vs without each out regular · tap one</span></div>
+  ${I.map((it, i) => fold(`imp-${g.id}-${i}`, `${dot(it.team)}${esc(it.team)} without ${esc(it.out)}`, `${esc(it.out)}: ${num(it.min)} min and ${num(it.pts)} points a game · played ${it.n_with}, missed ${it.n_without}`,
+    it.gainers && it.gainers.length ? `<div class="tw"><table><thead><tr><th>Player</th><th class="n">Min</th><th class="n">Pts</th><th class="n">Reb</th><th class="n">Ast</th></tr></thead><tbody>
     ${it.gainers.map(x => `<tr><td>${esc(x.player)}<br><span class="tiny">${x.n_with} with / ${x.n_without} without</span></td>${["min", "pts", "reb", "ast"].map(k => `<td class="n">${num(x[k][1])}<br><span class="tiny">${sgn(x[k][1] - x[k][0])}</span></td>`).join("")}</tr>`).join("")}
-    </tbody></table></div><p class="tiny">Big number = his average without ${esc(it.out)}; small = change from games with him. Small samples: context only.</p>` : `<p class="muted small">${esc(it.note || "no teammate with enough games both ways")}</p>`}
-  </div>`).join("")}</div>`;
+    </tbody></table></div><p class="tiny" style="margin-top:10px">Big number = his average without ${esc(it.out)}; small = change from games with him. Small samples: context only.</p>` : `<p class="muted small">${esc(it.note || "no teammate with enough games both ways")}</p>`)).join("")}`;
 }
 function gameView(id) {
   const g = gameOf(id);
@@ -1379,35 +1467,35 @@ function gameView(id) {
   const injList = t => {
     const L = (g.injuries[t] || []).filter(x => x.player);
     const main = L.filter(x => !x.gl), gl = L.filter(x => x.gl);
-    return `<div class="card"><div class="row"><h3>${dot(t)}${esc(t)}</h3><a class="small" href="#t-${esc(t)}">team page →</a></div>${main.length ? `<div class="list" style="margin-top:8px">${main.map(x => `<div class="row"><span>${esc(x.player)}<br><span class="tiny">${esc(x.reason)}</span></span>${stchip(x.status)}</div>`).join("")}</div>` : `<p class="muted small">No injuries listed.</p>`}
-      ${gl.length ? `<p class="tiny gl" style="margin-top:8px">G League / two-way: ${gl.map(x => esc(x.player)).join(", ")}</p>` : ""}</div>`;
+    return `<div class="card"><div class="row"><h3>${dot(t)}${esc(t)}</h3><a class="small" href="#t-${esc(t)}">team page →</a></div>${main.length ? `<div class="list" style="margin-top:12px">${main.map(x => `<div class="row"><span>${esc(x.player)} <span class="tiny">${esc(x.reason)}</span></span>${stchip(x.status)}</div>`).join("")}</div>` : `<p class="muted small">No injuries listed.</p>`}
+      ${gl.length ? `<p class="tiny gl" style="margin-top:12px">G League / two-way: ${gl.map(x => esc(x.player)).join(", ")}</p>` : ""}</div>`;
   };
   const metrics = (D.nba.defense.metrics || []).map(m => m[0]);
   const dfa = g.defense[g.away] || {}, dfh = g.defense[g.home] || {};
+  const lines = props.sort((a, b) => (b.min_proj || 0) - (a.min_proj || 0));
+  const nOut = [g.away, g.home].map(t => (g.injuries[t] || []).filter(x => x.player && !x.gl && (x.status === "Out" || x.status === "Doubtful")).length).reduce((a, b) => a + b, 0);
   return `<a class="back" href="#tonight">← Tonight</a>
   <h2 class="sr-only">${esc(g.away_name)} at ${esc(g.home_name)}</h2>
   ${posterHTML(g, true)}${tapeHTML(g)}
-  <p class="muted small">${g.spread_home != null ? `${esc(g.home)} ${sgn(g.spread_home)}` : "no spread"} · total ${num(g.total)} · implied ${esc(g.away)} ${num(imp[g.away])}, ${esc(g.home)} ${num(imp[g.home])}${g.pace ? ` · pace ${num(g.pace.expected)} expected` : ""}</p>
-  <div class="sec"><h3>Injury report</h3><span class="tiny">official NBA report, ${esc(D.nba.injury_report.time || "")}</span></div>
-  <div class="grid">${injList(g.away)}${injList(g.home)}</div>
-  ${impactBlock(g)}
-  <div class="sec"><h3>Defense, side by side</h3><span class="tiny">rank 1 = allows the most (highest); season / last 10</span></div>
-  <div class="card tw"><table><thead><tr><th>Metric</th><th class="n">${esc(g.away)}</th><th class="n">${esc(g.home)}</th></tr></thead><tbody>
+  <p class="muted small" style="margin-top:12px">${g.spread_home != null ? `${esc(g.home)} ${sgn(g.spread_home)}` : "no spread"} · total ${num(g.total)}${g.pace ? ` · pace ${num(g.pace.expected)} expected (league ${num(g.pace.league)})` : ""}</p>
+  ${panes("game", [
+    ["lines", `Lines ${lines.length}`, `${mmHTML(lines, "Model vs market, every line in this game")}${lines.length ? plistMore(lines, "g-" + g.id) : `<p class="muted">No lines posted for this game.</p>`}`],
+    ["injuries", `Injuries ${nOut}`, `<p class="tiny" style="margin:0 0 14px">Official NBA report, ${esc(D.nba.injury_report.time || "")}.</p><div class="grid">${injList(g.away)}${injList(g.home)}</div>${impactBlock(g)}`],
+    ["defense", "Defense", `<p class="tiny" style="margin:0 0 14px">Rank 1 = allows the most (highest); season, then last 10.</p><div class="card tw"><table><thead><tr><th>Metric</th><th class="n">${esc(g.away)}</th><th class="n">${esc(g.home)}</th></tr></thead><tbody>
   ${metrics.map(m => { const a = dfa[m] || {}, h = dfh[m] || {}; return `<tr><td>${esc(m)}</td><td class="n">${fmtM(m, a.v)} ${heat(a.r)}<br><span class="tiny">L10 ${fmtM(m, a.v10)} ${ord(a.r10)}</span></td><td class="n">${fmtM(m, h.v)} ${heat(h.r)}<br><span class="tiny">L10 ${fmtM(m, h.v10)} ${ord(h.r10)}</span></td></tr>`; }).join("")}
-  </tbody></table></div>
-  <div class="sec"><h3>Lines in this game</h3><span class="tiny">${props.length} lines · tap one for its line lab and write-up</span></div>
-  ${mmHTML(props, "Model vs market, every line in this game")}
-  <div class="list">${props.sort((a, b) => (b.min_proj || 0) - (a.min_proj || 0)).map(propRow).join("")}</div>`;
+  </tbody></table></div>`]])}`;
 }
 
 /* ================= teams ================= */
 function teamsView() {
   const T = D.nba.teams || {};
   const L = Object.values(T).sort((a, b) => (a.r_net || 99) - (b.r_net || 99));
-  return `<div class="lede"><h2>Tonight's teams</h2><p class="muted small">ranked by net rating (points scored minus allowed per 100 possessions) among all 30</p></div>
+  return `<div class="lede"><h2>Tonight's teams</h2><p class="muted">${L.length} teams play tonight: on one map, then ranked by net rating among all 30.</p></div>
   ${teamMapHTML()}
-  <div class="grid">${L.map(t => `<a class="card tap" href="#t-${esc(t.team)}"><div class="row"><span class="pname">${dot(t.team)}${esc(t.name)}</span><span class="chip">${t.w}-${t.l}</span></div>
-    <div class="kv small" style="margin-top:6px"><span class="muted">Net rating</span><b>${sgn(t.net)} (${ord(t.r_net)})</b><span class="muted">Last 10</span><span>${t.w10}-${t.n10 - t.w10}, ${sgn(t.margin10)} a game</span><span class="muted">Tonight</span><span>${t.home ? "vs" : "at"} ${esc(t.opp)}</span></div></a>`).join("")}</div>`;
+  <div class="sec"><h3>Ranked by net rating</h3><span>points scored minus allowed per 100 possessions · tap a team</span></div>
+  <div class="glist">${L.map(t => `<a class="grow" href="#t-${esc(t.team)}" style="--ca:${TC[t.team] || "var(--ac)"};--ch:${TC[t.team] || "var(--ac)"}">
+    <span class="gr-t nm">${esc(t.name)}</span><span class="gr-w">${t.w}-${t.l}</span>
+    <span class="gr-s">net <b>${sgn(t.net)}</b> (${ord(t.r_net)}) · last 10: ${t.w10}-${t.n10 - t.w10}, ${sgn(t.margin10)} a game · ${t.home ? "vs" : "at"} ${esc(t.opp)}</span></a>`).join("")}</div>`;
 }
 function teamView(ab) {
   const t = (D.nba.teams || {})[ab];
@@ -1429,35 +1517,29 @@ function teamView(ab) {
     <div class="fig"><div class="big">${num(t.drtg)}</div><div class="lab">defense: allowed per 100, ${ord(t.r_drtg)} best</div></div>
     <div class="fig"><div class="big">${num((df.Pace || {}).v)}</div><div class="lab">pace (possessions), ${ord((df.Pace || {}).r)} fastest</div></div>
   </div>
-  <div class="card"><b>Last 5</b><div class="list small" style="margin-top:6px">${(t.recent || []).slice().reverse().map(r => `<div class="row"><span>${esc(r.d.slice(5))} vs ${esc(r.o)}</span><span><b style="color:${r.pts > r.opp_pts ? "var(--yes)" : "var(--no)"}">${r.pts > r.opp_pts ? "W" : "L"}</b> ${r.pts}-${r.opp_pts}</span></div>`).join("")}</div></div>
-  <div class="sec"><h3>Rotation</h3><span class="tiny">season minutes vs the last 5 team games (arrows = 3+ minute change); status from tonight's report</span></div>
-  ${rotHTML(t)}
-  <div class="card tw"><table class="stack"><thead><tr><th>Player</th><th class="n">Min</th><th class="n">Last 5</th><th class="n">Pts</th><th class="n">Reb</th><th class="n">Ast</th></tr></thead><tbody>
+  ${panes("team", [
+    ["rotation", "Rotation", `${rotHTML(t)}${fold("rot-" + ab, "Rotation table", "season and last-5 minutes, points, rebounds, assists · arrows = 3+ minute change", `<div class="tw"><table class="stack"><thead><tr><th>Player</th><th class="n">Min</th><th class="n">Last 5</th><th class="n">Pts</th><th class="n">Reb</th><th class="n">Ast</th></tr></thead><tbody>
   ${(t.rotation || []).map(p => { const d = (p.min5 ?? 0) - (p.min ?? 0); const arr = d >= 3 ? `<b style="color:var(--yes)">▲</b>` : d <= -3 ? `<b style="color:var(--no)">▼</b>` : ""; return `<tr><td data-l="Player"><b>${esc(p.name)}</b> <span class="tiny">${esc(p.pos)}</span> ${stchip(p.status)}</td><td class="n" data-l="Min">${num(p.min)}</td><td class="n" data-l="Last 5">${num(p.min5)} ${arr}</td><td class="n" data-l="Pts">${num(p.pts)}</td><td class="n" data-l="Reb">${num(p.reb)}</td><td class="n" data-l="Ast">${num(p.ast)}</td></tr>`; }).join("")}
-  </tbody></table></div>
-  <div class="sec"><h3>Defense profile</h3><span class="tiny">rank 1 = allows the most; season / last 10</span></div>
-  <div class="card tw"><table><tbody>${metrics.map(m => { const x = df[m] || {}; return `<tr><td>${esc(m)}</td><td class="n">${fmtM(m, x.v)} ${heat(x.r)}</td><td class="n tiny">L10 ${fmtM(m, x.v10)} ${ord(x.r10)}</td></tr>`; }).join("")}</tbody></table></div>
-  ${lines.length ? `<div class="sec"><h3>Lines tonight</h3><span class="tiny">${lines.length}</span></div><div class="list">${lines.sort((a, b) => (b.min_proj || 0) - (a.min_proj || 0)).map(propRow).join("")}</div>` : ""}`;
+  </tbody></table></div>`)}`],
+    ["games", "Last 5", `<div class="card"><b>Last 5</b><div class="list" style="margin-top:12px">${(t.recent || []).slice().reverse().map(r => `<div class="row"><span>${esc(r.d.slice(5))} vs ${esc(r.o)}</span><span><b style="color:${r.pts > r.opp_pts ? "var(--yes)" : "var(--no)"}">${r.pts > r.opp_pts ? "W" : "L"}</b> ${r.pts}-${r.opp_pts}</span></div>`).join("")}</div></div>`],
+    ["defense", "Defense", `<p class="tiny" style="margin:0 0 14px">Rank 1 = allows the most; season, then last 10.</p><div class="card tw"><table><tbody>${metrics.map(m => { const x = df[m] || {}; return `<tr><td>${esc(m)}</td><td class="n">${fmtM(m, x.v)} ${heat(x.r)}</td><td class="n tiny">L10 ${fmtM(m, x.v10)} ${ord(x.r10)}</td></tr>`; }).join("")}</tbody></table></div>`],
+    ...(lines.length ? [["lines", `Lines ${lines.length}`, plistMore(lines.sort((a, b) => (b.min_proj || 0) - (a.min_proj || 0)), "t-" + ab)]] : [])])}`;
 }
 
 /* ================= props ================= */
-function propRow(r) {
-  const s = side(r);
-  const warn = Math.abs(r.gap || 0) >= 0.10;
-  const P = playerOf(r);
-  const vals = P ? P.last.slice(-10).map(g => valOf(g, r.stat)) : [];
-  const tracked = isTracked(r.name || r.player, r.stat, r.line);
-  const slipped = SLIP.some(l => l.sport === "NBA" && l.player === (r.name || r.player) && l.stat === r.stat);
-  return `<a class="card tap" href="#p-${propKey(r)}">
-  <div class="prop">
-    <div><div class="pname">${dot(r.team)}${esc(r.name || r.player)} ${stchip(r.status)}${tracked ? ` <span class="chip ac">tracked</span>` : ""}${slipped ? ` <span class="chip ac">in slip</span>` : ""}</div>
-      <div class="pline">${esc(STAT[r.stat] || r.stat)} ${num(r.line)} · <span class="muted">${esc(r.team || "")} vs ${esc(r.opp || "")}</span></div>
-      <div class="tiny">proj ${num(r.mean)} (median ${num(r.median)}) · ${num(r.min_proj)} min · season ${r.season_hits ?? "–"}/${r.season_n ?? "–"} over</div></div>
-    <div class="pb"><div class="pv"><span>${s.word} ${num(r.line)}</span><span>${s.yes ? `<span class="chip yes">YES ${pct(s.pm)}</span>` : `<span class="chip">NO ${pct(s.pm)}</span>`}${warn ? ` <span class="chip q">10+ apart</span>` : ""}</span>
-      <span class="tiny">model</span><div class="bar on"><i style="width:${(s.pm * 100).toFixed(1)}%"></i><span><b></b><b>${pct(s.pm)}</b></span></div>
-      <span class="tiny">market</span><div class="bar m"><i style="width:${(s.pk * 100).toFixed(1)}%"></i><span><b></b><b>${pct(s.pk)}</b></span></div></div></div>
-    <div>${spark(vals, r.line)}<div class="tiny" style="text-align:center">${vals.length ? "last " + vals.length : ""}</div></div>
-  </div></a>`;
+function plistMore(rows, id, n = 15) {   // the first n rows, then a button that shows the rest in place
+  if (rows.length <= n + 3) return `<div class="plist">${rows.map(propRow).join("")}</div>`;
+  return `<div class="plist" id="pl-${esc(id)}">${rows.map((r, i) => i < n ? propRow(r) : propRow(r).replace('<a class="prow"', '<a class="prow" hidden')).join("")}</div>
+  <button type="button" class="btn ghost more" data-plall="pl-${esc(id)}">Show all ${rows.length} lines</button>`;
+}
+function propRow(r) {   // one slim row: who and which line on the left, the model's chance (and the market's) on the right
+  const s = side(r), warn = Math.abs(r.gap || 0) >= 0.10, name = r.name || r.player;
+  const tracked = isTracked(name, r.stat, r.line);
+  const slipped = SLIP.some(l => l.sport === "NBA" && l.player === name && l.stat === r.stat);
+  return `<a class="prow" href="#p-${propKey(r)}">
+    <span class="pr-n">${dot(r.team)}${esc(name)}${["Questionable", "Doubtful", "Out"].includes(r.status) ? " " + stchip(r.status) : ""}${tracked ? ` <span class="chip ac">tracked</span>` : ""}${slipped ? ` <span class="chip ac">in slip</span>` : ""}</span>
+    <span class="pr-s">${s.word} ${num(r.line)} ${esc(STAT[r.stat] || r.stat)} · ${esc(r.team || "")} vs ${esc(r.opp || "")}${warn ? ` · <span class="warn">${Math.round(Math.abs(r.gap) * 100)} points apart</span>` : ""}</span>
+    <span class="pr-r"><span class="pr-c ${s.yes ? "yes" : ""}">${pct(s.pm)}</span><span class="pr-m">${s.yes ? "<b>YES</b> · " : ""}market ${pct(s.pk)}</span></span></a>`;
 }
 function propsView() {
   const P = (D.nba.props || []).slice();
@@ -1466,27 +1548,27 @@ function propsView() {
   let L = P.filter(r => (S.stat === "all" || r.stat === S.stat) && (S.game === "all" || r.game_id === S.game) && (!S.minp || Math.max(r.model, 1 - r.model) * 100 >= S.minp - 1e-9) && (!q || (r.name || r.player).toLowerCase().includes(q) || (r.team || "").toLowerCase() === q || (r.opp || "").toLowerCase() === q));
   const key = {agree: r => { const s = side(r); return (s.agree ? 1 : 0) * 10 + s.pb; }, gap: r => Math.abs(r.gap || 0), proj: r => r.line ? ((r.mean ?? r.line) - r.line) / r.line : 0, name: null}[S.sort];
   if (key) L.sort((a, b) => key(b) - key(a)); else L.sort((a, b) => (a.name || a.player).localeCompare(b.name || b.player));
-  const R = D.record && D.record.all;
   const yes = L.filter(r => Math.max(r.model, 1 - r.model) >= .6).length;   // the model's own likelier side, as on Tonight's chart
-  return `<div class="lede"><h2>${L.length} lines${S.stat !== "all" ? " · " + esc(STAT[S.stat]) : ""}</h2><p class="muted small">${yes} with a side at 60%+ by the model · market = median no-vig chance across the books</p></div>
-  ${R ? `<p class="note"><b>Read this first.</b> On ${R.n} graded real lines the market was sharper than the model (Brier ${R.market.toFixed(3)} vs ${R.model.toFixed(3)}), and when they were 10+ points apart the model's side won ${R.gap_model_won} of ${R.gap_n}. Trust lines where both agree; open any line's lab for other lines and stats.</p>` : ""}
-  <div class="fl">
+  const map = S.pview === "map", shown = L.slice(0, PLIM);
+  return `<div class="lede"><h2>${L.length} lines${S.stat !== "all" ? " · " + esc(STAT[S.stat]) : ""}</h2><p class="muted">${yes} with a side at 60%+ by the model. On real lines so far the market has been sharper, so lean on lines where both agree.</p>
+  <div class="seg" role="group" aria-label="View"><button data-pview="list" class="${map ? "" : "on"}" aria-pressed="${!map}">List</button><button data-pview="map" class="${map ? "on" : ""}" aria-pressed="${map}">Map</button></div></div>
+  <div class="fl2">
     <div class="seg" role="group" aria-label="Stat">${["all", "pts", "reb", "ast"].map(k => `<button data-stat="${k}" class="${S.stat === k ? "on" : ""}">${k === "all" ? "All" : esc(SHORT[k])}</button>`).join("")}</div>
     <select id="fgame" aria-label="Game"><option value="all">All games</option>${G.map(g => `<option value="${esc(g.id)}" ${S.game === g.id ? "selected" : ""}>${esc(g.away)} @ ${esc(g.home)}</option>`).join("")}</select>
-    <select id="fsort" aria-label="Sort"><option value="agree" ${S.sort === "agree" ? "selected" : ""}>Model and market agree</option><option value="gap" ${S.sort === "gap" ? "selected" : ""}>Biggest disagreement</option><option value="proj" ${S.sort === "proj" ? "selected" : ""}>Projection above the line</option><option value="name" ${S.sort === "name" ? "selected" : ""}>Name</option></select>
+    <select id="fsort" aria-label="Sort"><option value="agree" ${S.sort === "agree" ? "selected" : ""}>Both agree first</option><option value="gap" ${S.sort === "gap" ? "selected" : ""}>Biggest disagreement</option><option value="proj" ${S.sort === "proj" ? "selected" : ""}>Projection over the line</option><option value="name" ${S.sort === "name" ? "selected" : ""}>Name</option></select>
     <input type="search" id="fq" placeholder="Player or team (e.g. NY)" value="${esc(S.q)}" aria-label="Filter">
-    ${S.minp ? `<button type="button" class="chip ac" id="fminp" style="border:0;min-height:36px;padding:4px 12px;cursor:pointer" aria-label="Clear the ${S.minp}% filter">model ${S.minp}%+ only ✕</button>` : ""}
+    ${S.minp ? `<button type="button" class="chip ac" id="fminp" style="border:0;min-height:40px;padding:6px 14px;cursor:pointer" aria-label="Clear the ${S.minp}% filter">model ${S.minp}%+ only ✕</button>` : ""}
   </div>
-  ${mmHTML(L)}
-  <div class="list">${L.slice(0, 150).map(propRow).join("")}</div>
-  ${L.length > 150 ? `<p class="tiny">Showing 150 of ${L.length}: narrow it with the filters.</p>` : ""}`;
+  ${map ? (mmHTML(L) || `<p class="muted">Too few lines for the map.</p>`) : L.length ? `<div class="plist">${shown.map(propRow).join("")}</div>
+  <p class="pcount">Showing ${shown.length} of ${L.length}. The number is the model's chance for its likelier side; market = the median no-vig chance across the books.</p>
+  ${L.length > shown.length ? `<button type="button" class="btn ghost more" id="pmore">Show ${Math.min(40, L.length - shown.length)} more</button>` : ""}` : `<p class="muted">No lines match.</p>`}`;
 }
 
 /* ================= player (line lab) ================= */
 const LAB = {key: null, stat: null, line: null, side: null};
 function labInit(r, P) {
   if (LAB.key === propKey(r)) return;
-  LAB.key = propKey(r); LAB.stat = r.stat; LAB.line = r.line; LAB.side = null;
+  LAB.key = propKey(r); LAB.stat = r.stat; LAB.line = r.line; LAB.side = null; PANE.player = "lab";   // a new player opens on his lab
   ["lab-over", "lab-under", "lab-line"].forEach(k => delete ROLLV[k]);   // a new player's numbers don't roll from the last one's
 }
 function postedFor(name, stat) { return (D.nba.props || []).find(x => (x.name || x.player) === name && x.stat === stat); }
@@ -1512,8 +1594,7 @@ function labHTML(r, P) {
   const mean = meanOf(pmf), med = quant(pmf, .5), p10 = quant(pmf, .1), p90 = quant(pmf, .9);
   const ladder = []; for (let d = -3; d <= 3; d++) { const L = LAB.line + d; if (L >= 0) ladder.push([L, chanceAt(pmf, L, LAB.stat)]); }
   return `<div class="llab" id="labbox">
-  <div class="row"><b>Line lab</b><span class="tiny">any stat, any line · ${(P.dist.pts ? 40000 : 0).toLocaleString()} simulated games</span></div>
-  <div class="chips" style="margin-top:8px" role="group" aria-label="Stat">${LAB_STATS.filter(k => P.dist[k]).map(k => `<button data-ls="${k}" class="${k === LAB.stat ? "on" : ""}">${esc(SHORT[k])}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Stat">${LAB_STATS.filter(k => P.dist[k]).map(k => `<button data-ls="${k}" class="${k === LAB.stat ? "on" : ""}">${esc(SHORT[k])}</button>`).join("")}</div>
   <div id="labtop">${labTopHTML(P)}</div>
   <p class="small" style="margin-top:8px" id="labsum">${labSumHTML(P)}</p>
   ${histo(pmf, LAB.line, P.last, LAB.stat)}
@@ -1544,14 +1625,11 @@ function playerView(k) {
   </div>
   ${Math.abs(r.gap || 0) >= .1 ? `<p class="note"><b>Model and market are ${Math.round(Math.abs(r.gap) * 100)} points apart.</b> On real lines so far the market has usually won these: check news, minutes and role first.</p>` : ""}
   ${others.length ? `<p class="small">Book lines: <a href="#p-${propKey(r)}">${esc(SHORT[r.stat])} ${num(r.line)}</a> · ${others.map(o => `<a href="#p-${propKey(o)}">${esc(SHORT[o.stat])} ${num(o.line)}</a>`).join(" · ")}</p>` : ""}
-  <div id="labwrap">${labHTML(r, P)}</div>
-  ${P && P.notes && P.notes.length ? `<p class="small"><b>Minutes:</b> ${esc(P.notes.join("; "))}</p>` : ""}
-  <div id="trends">${P ? trend(P.last, LAB.stat, LAB.line, `${STAT[LAB.stat]}, game by game`) + trend(P.last, "m", r.min_proj, "Minutes, game by game", "projected", true) : ""}</div>
-  <div class="sec"><h3>Shot chart</h3><span class="tiny">where he shoots and how he hits vs the league, and what ${esc(r.opp)} gives up by zone</span></div>
-  <div id="shotsec">${shotSection(r)}</div>
-  <div class="card" style="margin-top:10px" id="newsbox"><div class="row"><b>News check</b><button class="btn ghost" id="newsbtn" data-news="${esc(name)}|${esc(r.team)}|${esc(r.opp)}">Search the news</button></div><p class="tiny" id="newsnote">Searches the web for his latest status (uses your Claude usage).</p><div id="newsout"></div></div>
-  <div class="sec"><h3>Write-up data</h3><span class="tiny">for the ${esc(STAT[r.stat])} ${num(r.line)} line: who's out, profile, opponent defense, similar players, splits, talking points</span></div>
-  <div id="cardsec">${cardSections(CARDS && CARDS.nba[`${name}|${r.stat}`])}</div>`;
+  ${panes("player", [
+    ["lab", "Line lab", `<div id="labwrap">${labHTML(r, P)}</div>`],
+    ["games", "Games", `${P && P.notes && P.notes.length ? fold("mins", "How the model set his minutes", `${num(r.min_proj, 0)} projected · season ${num(P.season.min, 0)}`, `<p class="small" style="margin:0">${esc(P.notes.join("; "))}</p>`) : ""}<div id="trends">${P ? trend(P.last, LAB.stat, LAB.line, `${cap(STAT[LAB.stat])}, game by game`) + trend(P.last, "m", r.min_proj, "Minutes, game by game", "projected", true) : ""}</div>`],
+    ["shots", "Shots", `<p class="tiny" style="margin:0 0 14px">Where he shoots and how he hits vs the league, and what ${esc(r.opp)} gives up by zone.</p><div id="shotsec">${shotSection(r)}</div>`],
+    ["writeup", "Write-up", `<div class="card" id="newsbox"><div class="row"><b>News check</b><button class="btn ghost" id="newsbtn" data-news="${esc(name)}|${esc(r.team)}|${esc(r.opp)}">Search the news</button></div><p class="tiny" id="newsnote">Searches the web for his latest status (uses your Claude usage).</p><div id="newsout"></div></div><p class="tiny" style="margin:22px 0 10px">Write-up data for the ${esc(STAT[r.stat])} ${num(r.line)} line: who's out, profile, opponent defense, similar players, splits, talking points.</p><div id="cardsec">${cardSections(CARDS && CARDS.nba[`${name}|${r.stat}`])}</div>`]])}`;
 }
 function cardSections(card) {
   if (!CARDS) return `<p class="muted small">Loading the write-up data…</p>`;
@@ -1563,7 +1641,7 @@ function rerenderLab() {
   const r = findProp(k); if (!r) return;
   const P = playerOf(r);
   const w = $("#labwrap"); if (w) { w.innerHTML = labHTML(r, P); rollAll(w); }
-  const t = $("#trends"); if (t && P) t.innerHTML = trend(P.last, LAB.stat, LAB.line, `${STAT[LAB.stat]}, game by game`) + trend(P.last, "m", r.min_proj, "Minutes, game by game", "projected", true);
+  const t = $("#trends"); if (t && P) t.innerHTML = trend(P.last, LAB.stat, LAB.line, `${cap(STAT[LAB.stat])}, game by game`) + trend(P.last, "m", r.min_proj, "Minutes, game by game", "projected", true);
   bindLab();
 }
 function bindLab() {
@@ -1584,7 +1662,7 @@ function bindLab() {
   M.querySelectorAll("[data-track]").forEach(b => b.onclick = () => trackFromBtn(b));
   M.querySelectorAll("[data-card]").forEach(b => b.onclick = () => openCard("line"));
   M.querySelectorAll("[data-askabout]").forEach(a => a.onclick = () => { const [n, st, ln, sd] = a.dataset.askabout.split("|"); ASK.draft = `Write up ${n} ${sd} ${ln} ${STAT[st]} tonight. YES or NO?`; });
-  bindHist(); bindWif(); bindTrends();
+  bindHist(); bindWif(); bindTrends(); bindFolds();
 }
 
 /* ================= my picks (db) ================= */
@@ -1631,7 +1709,7 @@ function picksView() {
   const now = p => { const r = (D.nba.props || []).find(x => (x.name || x.player) === p.player); const Pp = r && playerOf(r); if (!Pp || p.date !== D.nba.date || !Pp.dist[p.stat]) return null; const c = chanceAt(Pp.dist[p.stat], +p.line, p.stat); return p.side === "under" ? c.under : c.over; };
   const row = p => { const n = now(p); return `<div class="card pk"><div><b>${esc(p.pick || `${p.player} ${p.side} ${p.line} ${p.stat}`)}</b><div class="tiny">${esc(p.game || "")} ${p.date ? "· " + esc(p.date) : ""} ${p.src === "app" ? "· tracked here" : "· logged by Claude"}${isTest(p) ? " · test, not bet" : ""}</div>
     <div class="small">${p.chance != null ? `chance when tracked ${pct(p.chance, 1)}` : ""}${p.market != null ? ` · market ${pct(p.market)}` : ""}${n != null ? ` · <b>now ${pct(n, 1)}</b>` : ""}${p.actual != null ? ` · actual <b>${num(p.actual, 0)}</b>` : ""}</div>
-    ${p.note ? `<div class="tiny">${esc(p.note)}</div>` : ""}</div>
+    ${p.note ? `<details class="pnote"><summary>Note</summary><p>${esc(p.note)}</p></details>` : ""}</div>
     <div style="text-align:right">${p.result === "pending" ? `<span class="chip">pending</span>` : `<span class="chip ${p.result === "won" ? "live" : p.result === "lost" ? "out" : ""}">${esc(p.result)}</span>`}<br>${p.verdict ? `<span class="tiny">${esc(p.verdict)}${graded(p) ? (callRight(p) ? " · call right" : " · call wrong") : ""}</span>` : ""}
     ${p.result === "pending" && CAN_WRITE !== false && p.src === "app" ? `<br><button class="btn ghost" style="min-height:36px;padding:6px 10px;margin-top:6px" data-rm="${esc(p.id)}">Remove</button>` : ""}</div></div>`; };
   return `<div class="lede"><h2>My picks</h2><p class="muted small">Track any line from its line lab. Claude grades them from the box scores the next morning.${PSTATE === "slow" ? " (still connecting…)" : ""}</p></div>
@@ -1878,12 +1956,17 @@ function initSample() {
 }
 
 /* ================= injuries / defense / nfl / record / lab ================= */
-function injuries() {
+function injuries() {   // one fold per game: who's out in the summary, the lists and who gains inside
   const G = D.nba.games || [];
-  return `<div class="lede"><h2>Injury report</h2><p class="muted small">Official NBA report, ${esc(D.nba.injury_report.time || "")}. Out and doubtful regulars drive the minutes model.</p></div>
-  ${G.map(g => `<div class="sec"><h3><a href="#g-${esc(g.id)}" style="color:inherit">${esc(g.away)} @ ${esc(g.home)}</a></h3><span class="tiny">${esc(g.tip)} ET</span></div>
-  <div class="grid">${[g.away, g.home].map(t => { const L = (g.injuries[t] || []).filter(x => x.player && !x.gl); return `<div class="card"><b>${dot(t)}${esc(t)}</b>${L.length ? `<div class="list" style="margin-top:6px">${L.map(x => `<div class="row"><span>${esc(x.player)} <span class="tiny">${esc(x.reason)}</span></span>${stchip(x.status)}</div>`).join("")}</div>` : `<p class="muted small">none listed</p>`}</div>`; }).join("")}</div>
-  ${impactBlock(g)}`).join("")}`;
+  const listed = (g, t) => (g.injuries[t] || []).filter(x => x.player && !x.gl);
+  return `<div class="lede"><h2>Injury report</h2><p class="muted">Official NBA report, ${esc(D.nba.injury_report.time || "")}. Out and doubtful regulars drive the minutes model. Tap a game.</p></div>
+  ${G.map(g => {
+    const all = [g.away, g.home].flatMap(t => listed(g, t)), out = all.filter(x => x.status === "Out" || x.status === "Doubtful"), q = all.filter(x => x.status === "Questionable");
+    const sub = `${esc(g.tip)} ET · ${out.length ? `${out.length} out or doubtful: ${out.slice(0, 3).map(x => esc(shortName(x.player))).join(", ")}${out.length > 3 ? "…" : ""}` : "nobody out"}${q.length ? ` · ${q.length} questionable` : ""}`;
+    const body = `<div class="grid">${[g.away, g.home].map(t => { const L = listed(g, t); return `<div><b>${dot(t)}${esc(t)}</b>${L.length ? `<div class="list" style="margin-top:10px">${L.map(x => `<div class="row"><span>${esc(x.player)} <span class="tiny">${esc(x.reason)}</span></span>${stchip(x.status)}</div>`).join("")}</div>` : `<p class="muted small">none listed</p>`}</div>`; }).join("")}</div>
+    ${impactBlock(g)}<p style="margin:16px 0 0"><a href="#g-${esc(g.id)}">Open the game page →</a></p>`;
+    return fold(`inj-${g.id}`, `${esc(g.away)} @ ${esc(g.home)}`, sub, body);
+  }).join("")}`;
 }
 function defense() {
   const DF = D.nba.defense, G = D.nba.games || [];
@@ -1904,8 +1987,9 @@ function defense() {
 function nfl() {
   const N = D.nfl;
   if (!N || N.error) return `<p>NFL board unavailable${N && N.error ? ": " + esc(N.error) : ""}.</p>`;
-  return `<div class="lede"><h2>NFL week ${N.week}</h2><p class="muted small">Lines from nflverse (books' consensus); weather from the National Weather Service; starters = most attempts in each team's last game; injuries from the official report.</p></div>
-  <div class="grid">${N.games.map(g => {
+  const NPn = (N.props || []).length;
+  return `<div class="lede"><h2>NFL week ${N.week}</h2><p class="muted">Lines from nflverse (books' consensus), weather from the National Weather Service, injuries from the official report.</p></div>
+  ${panes("nfl", [["games", `Games ${N.games.length}`, `<div class="grid">${N.games.map(g => {
     const fav = g.spread_home == null ? "" : g.spread_home > 0 ? `${g.home} -${num(g.spread_home)}` : g.spread_home < 0 ? `${g.away} -${num(-g.spread_home)}` : "pick'em";
     const imp = g.implied || {};
     const windy = g.wind != null && g.wind >= 15;
@@ -1917,32 +2001,29 @@ function nfl() {
       <div class="pm"><b>${esc(g.away)}</b><i>at</i><b>${esc(g.home)}</b></div>
       <div class="pn"><span>${esc(g.qbs[g.away] || "")}</span><span>${esc(g.qbs[g.home] || "")}</span></div></div>
     <div class="gb2">${imp[g.away] != null && imp[g.home] != null ? `<div class="tape"><div class="tb" role="img" aria-label="implied points: ${esc(g.away)} ${num(imp[g.away])}, ${esc(g.home)} ${num(imp[g.home])}"><i style="width:${(imp[g.away] / (imp[g.away] + imp[g.home]) * 100).toFixed(1)}%;background:${NFLC[g.away] || "var(--ac)"}"></i><i style="flex:1;background:${NFLC[g.home] || "var(--mk)"}"></i></div><div class="tl"><span>${esc(g.away)} ${num(imp[g.away])}</span><span>implied points</span><span>${esc(g.home)} ${num(imp[g.home])}</span></div></div>` : ""}
-    <div class="kv"><span class="muted">Roof</span><span>${esc(g.roof || "–")}</span>
-    <span class="muted">Weather</span><span class="small">${esc((g.weather || "").replace(/ \(National Weather Service.*$/, ""))}</span></div>
-    ${nw.length ? `<div class="list" style="margin-top:10px">${nw.map(x => `<p class="small" style="margin:0"><span class="chip ${x.kind === "official" ? "live" : ""}">${esc(x.team)}</span> ${esc(x.text)} <span class="tiny">${esc(x.source)}, ${esc(x.date)}</span></p>`).join("")}</div>` : ""}
-    <details class="blk" style="margin-top:10px"><summary>Injuries and defense</summary><div class="kvs">
+    <p class="small muted" style="margin:12px 0 0">${esc((g.weather || "").replace(/ \(National Weather Service.*$/, "") || g.roof || "")}</p>
+    <details class="blk" style="margin-top:14px"><summary>Injuries, defense${nw.length ? " and news" : ""}</summary>${nw.length ? `<div class="list" style="padding:0 18px 12px">${nw.map(x => `<p class="small" style="margin:0"><span class="chip ${x.kind === "official" ? "live" : ""}">${esc(x.team)}</span> ${esc(x.text)} <span class="tiny">${esc(x.source)}, ${esc(x.date)}</span></p>`).join("")}</div>` : ""}<div class="kvs">
       ${[g.away, g.home].map(t => `<div><span>${esc(t)} skill players</span><span>${inj(t).map(x => `${esc(x.player)} (${esc(x.pos)}) ${x.status ? stchip(x.status) : `<span class="chip">${esc(x.practice.replace(" in Practice", "").replace("Participation", "").trim())}</span>`}`).join("<br>") || "none listed"}</span></div>`).join("")}
       ${dl.map(m => `<div><span>${esc(m)}</span><span>${esc(g.away)} ${heat((g.defense[g.away][m] || {}).r, 32, m === "Pressure rate")} · ${esc(g.home)} ${heat((g.defense[g.home][m] || {}).r, 32, m === "Pressure rate")}</span></div>`).join("")}
     </div></details></div></div>`;
   }).join("")}</div>
-  <p class="tiny" style="margin-top:10px">Defense ranks: 1st = allows the most (green = soft, red = stingy); pressure rate is the other way round.</p>
-  ${nflLines(N)}`;
+  <p class="tiny" style="margin-top:14px">Defense ranks: 1st = allows the most (green = soft, red = stingy); pressure rate is the other way round.</p>`],
+    ["lines", `Player lines ${NPn}`, nflLines(N)]])}`;
 }
 function nflLines(N) {
   const agreeKey = r => { const s = side(r); return (s.agree ? 1 : 0) * 10 + s.pb; };
   const NP = (N.props || []).slice().sort((a, b) => agreeKey(b) - agreeKey(a));
   if (!NP.length) return `<p class="tiny" style="margin-top:10px">No NFL player lines on this build: they cost Odds API credits, so ask Claude for a game's lines.</p>`;
-  return `<div class="sec"><h3>Player lines</h3><span class="tiny">${NP.length} lines · ${[...new Set(NP.map(r => r.game))].map(esc).join(" · ")} · agreement first</span></div>
-  <p class="note"><b>NFL props:</b> at real lines the NFL prop model hasn't beaten the books, and here ${NP.filter(r => Math.abs(r.gap) >= .1).length} of ${NP.length} lines are 10+ points apart. Use the write-up data for context and lean on lines where both agree.</p>
-  <div class="list">${NP.map(nflRow).join("")}</div>`;
+  return `<p class="note"><b>NFL props:</b> at real lines the NFL prop model hasn't beaten the books, and here ${NP.filter(r => Math.abs(r.gap) >= .1).length} of ${NP.length} lines are 10+ points apart. Lean on lines where both agree.</p>
+  <p class="tiny" style="margin:0 0 12px">${[...new Set(NP.map(r => r.game))].map(esc).join(" · ")} · agreement first</p>
+  <div class="plist">${NP.map(nflRow).join("")}</div>`;
 }
-function nflRow(r) {
+function nflRow(r) {   // the same slim row as the NBA props
   const s = side(r), warn = Math.abs(r.gap || 0) >= 0.10;
-  return `<a class="card tap" href="#n-${slug(r.player + " " + r.stat)}">
-  <div class="row"><div><div class="pname">${esc(r.player)}</div><div class="pline">${esc(STAT[r.stat] || r.stat)} ${num(r.line)} · <span class="muted">${esc(r.team || "")}${r.opp ? " vs " + esc(r.opp) : ""}</span></div></div>
-  <span>${s.yes ? `<span class="chip yes">${s.word} ${pct(s.pm)}</span>` : `<span class="chip">${s.word} ${pct(s.pm)}</span>`}${warn ? ` <span class="chip q">10+ apart</span>` : ""}</span></div>
-  <div class="pv" style="margin-top:6px"><span class="tiny">model</span><div class="bar on"><i style="width:${(s.pm * 100).toFixed(1)}%"></i><span><b></b><b>${pct(s.pm)}</b></span></div>
-  <span class="tiny">market</span><div class="bar m"><i style="width:${(s.pk * 100).toFixed(1)}%"></i><span><b></b><b>${pct(s.pk)}</b></span></div></div></a>`;
+  return `<a class="prow" href="#n-${slug(r.player + " " + r.stat)}">
+    <span class="pr-n">${esc(r.player)}</span>
+    <span class="pr-s">${s.word} ${num(r.line)} ${esc(STAT[r.stat] || r.stat)} · ${esc(r.team || "")}${r.opp ? " vs " + esc(r.opp) : ""}${warn ? ` · <span class="warn">${Math.round(Math.abs(r.gap) * 100)} points apart</span>` : ""}</span>
+    <span class="pr-r"><span class="pr-c ${s.yes ? "yes" : ""}">${pct(s.pm)}</span><span class="pr-m">${s.yes ? "<b>YES</b> · " : ""}market ${pct(s.pk)}</span></span></a>`;
 }
 const NSIDE = {};   // the side picked on each NFL line's page
 function nflPlayer(k) {
@@ -1989,24 +2070,22 @@ function record() {
   <div class="card"><b>Brier score on real lines (lower is better; a coin flip scores 0.250)</b><div class="bars" style="margin-top:8px">${[["Model", A.model, ""], ["Market", A.market, "m"], ["Blend (25/75)", A.blend, "g"]].map(([l, v, c]) => `<div class="bar ${c} on"><i style="width:${(v / mx * 100).toFixed(1)}%"></i><span><b>${esc(l)}</b><b>${v.toFixed(4)}</b></span></div>`).join("")}</div></div>
   <div class="sec"><h3>Calibration</h3><span class="tiny">the model's chance for the over vs how often it hit</span></div>
   ${(R.buckets || []).length ? `<div class="card" style="margin-bottom:10px" data-tipzone><div class="svgw">${calibSVG(R.buckets)}</div><div class="legend"><span><i style="background:var(--ac)"></i>model (size = lines)</span><span><i style="background:none;border:2px solid var(--mk)"></i>market on the same lines</span><span>on the dashed line = honest chances</span></div></div>` : ""}
-  <div class="card"><div class="bars">${(R.buckets || []).map(b => `<div><div class="small"><b>Model said ${pct(b.lo)}–${pct(b.hi)}</b> · ${b.n} lines · overs hit <b>${pct(b.hit, 1)}</b> (model ${pct(b.model, 1)}, market ${pct(b.market, 1)})</div><div class="bar"><i style="width:${(b.hit * 100).toFixed(1)}%"></i><span><b></b><b>${pct(b.hit, 1)}</b></span></div></div>`).join("")}</div></div>
-  <div class="sec"><h3>By sport and stat</h3></div>
-  <div class="card tw"><table><thead><tr><th></th><th class="n">Lines</th><th class="n">Model</th><th class="n">Market</th><th class="n">Blend</th><th class="n">10+ apart</th></tr></thead><tbody>
+  ${fold("rec-bars", "Calibration as bars", "each bucket: what the model said and how often overs hit", `<div class="bars">${(R.buckets || []).map(b => `<div><div class="small"><b>Model said ${pct(b.lo)}–${pct(b.hi)}</b> · ${b.n} lines · overs hit <b>${pct(b.hit, 1)}</b> (model ${pct(b.model, 1)}, market ${pct(b.market, 1)})</div><div class="bar"><i style="width:${(b.hit * 100).toFixed(1)}%"></i><span><b></b><b>${pct(b.hit, 1)}</b></span></div></div>`).join("")}</div>`)}
+  ${fold("rec-table", "By sport and stat", "Brier scores for the model, the market and the blend; 10+ apart", `<div class="tw"><table><thead><tr><th></th><th class="n">Lines</th><th class="n">Model</th><th class="n">Market</th><th class="n">Blend</th><th class="n">10+ apart</th></tr></thead><tbody>
   ${[...Object.entries(R.by_sport || {}), ...Object.entries(R.by_stat || {})].map(([k, x]) => `<tr><td>${esc(k.toUpperCase())}</td><td class="n">${x.n}</td><td class="n">${x.model.toFixed(3)}</td><td class="n">${x.market.toFixed(3)}</td><td class="n">${x.blend.toFixed(3)}</td><td class="n">${x.gap_n ? `${x.gap_model_won}/${x.gap_n}` : "–"}</td></tr>`).join("")}
-  </tbody></table></div>` : ""}
-  <div class="sec"><h3>Claude's checked picks</h3><span class="tiny">newest first · your own tracked picks are under My picks</span></div>
-  <div class="list">${plays.map(p => `<div class="card"><div class="row"><b>${esc(p.pick)}</b><span class="chip ${p.verdict === "YES" ? "yes" : ""}">${esc(p.verdict)}${p.chance != null ? " " + pct(p.chance, 1) : ""}</span></div>
+  </tbody></table></div>`)}` : ""}
+  ${fold("rec-plays", `Claude's checked picks · ${plays.length}`, "newest first · your own tracked picks are under My picks", `<div class="list">${plays.map(p => `<div class="card"><div class="row"><b>${esc(p.pick)}</b><span class="chip ${p.verdict === "YES" ? "yes" : ""}">${esc(p.verdict)}${p.chance != null ? " " + pct(p.chance, 1) : ""}</span></div>
     <div class="row"><span class="tiny">${esc(p.game || "")}</span><span class="chip ${p.result === "won" ? "live" : p.result === "lost" ? "out" : ""}">${esc(p.result)}</span></div>
-    ${p.note ? `<p class="tiny">${esc(p.note)}</p>` : ""}</div>`).join("")}</div>`;
+    ${p.note ? `<details class="pnote"><summary>Note</summary><p>${esc(p.note)}</p></details>` : ""}</div>`).join("")}</div>`)}`;
 }
 function lab() {
   const L = D.lab || [];
   const grp = [["Live", x => /^live/.test(x.result)], ["Passed, not adopted", x => /not adopted|went live|noise/.test(x.result)], ["Failed", x => /^failed/.test(x.result)]];
   const gb = v => { if (v == null) return `<div class="gb"><span><b>–</b></span></div>`; const w = Math.min(50, Math.abs(v) / 10 * 50); return `<div class="gb"><i class="${v >= 0 ? "p" : "n"}" style="width:${w.toFixed(1)}%"></i><span><b>${v > 0 ? "+" : ""}${(+v).toFixed(2)}</b></span></div>`; };
   return `<div class="lede"><h2>Research lab</h2><p class="muted small">Nothing goes live unless it improves predictions on a season it wasn't fit on, in both directions (fit one season, test the other, then swap). ${L.length} tests on file.</p></div>
-  ${grp.map(([t, f]) => { const X = L.filter(f); return X.length ? `<div class="sec"><h3>${esc(t)}</h3><span class="tiny">${X.length}</span></div><div class="list">${X.map(x => `<div class="card"><div class="row"><b>${esc(x.name)}</b><span class="chip ${/^live/.test(x.result) ? "live" : ""}">${esc(x.sport)} · ${esc(x.area || "")}</span></div>
+  ${grp.map(([t, f], gi) => { const X = L.filter(f); return X.length ? fold(`lab-${gi}`, `${esc(t)} · ${X.length}`, gi === 0 ? "in the model now" : gi === 1 ? "helped, but not enough to switch on" : "made predictions worse or no better", `<div class="list">${X.map(x => `<div class="card"><b class="lab-n">${esc(x.name)}</b><span class="chip ${/^live/.test(x.result) ? "live" : ""}">${esc(x.sport)} · ${esc(x.area || "")}</span>
     <div class="gain" style="margin-top:8px">${gb((x.gains || [])[0])}${gb((x.gains || [])[1])}</div>
-    <p class="tiny" style="margin-top:4px">gain fitting one season and testing the other, both ways (${esc(x.unit || "")})${x.sub ? ` · on games with 20+ teammate minutes missing: ${x.sub.map(v => (v > 0 ? "+" : "") + v).join(" / ")}` : ""}${x.bare ? ` · on a bare model it had looked like ${x.bare.join(" / ")}` : ""} · ${esc(x.result)}</p></div>`).join("")}</div>` : ""; }).join("")}`;
+    <p class="tiny" style="margin-top:4px">gain fitting one season and testing the other, both ways (${esc(x.unit || "")})${x.sub ? ` · on games with 20+ teammate minutes missing: ${x.sub.map(v => (v > 0 ? "+" : "") + v).join(" / ")}` : ""}${x.bare ? ` · on a bare model it had looked like ${x.bare.join(" / ")}` : ""} · ${esc(x.result)}</p></div>`).join("")}</div>`, gi === 0) : ""; }).join("")}`;
 }
 
 /* ================= search ================= */
@@ -2054,21 +2133,24 @@ function route(keepScroll) {
   if (h.startsWith("p-") || h.startsWith("n-")) loadCards().then(() => { const c = $("#cardsec"); if (c && cur() === h) { const r = h.startsWith("p-") ? findProp(h.slice(2)) : ((D.nfl || {}).props || []).find(x => slug(x.player + " " + x.stat) === h.slice(2)); if (r) c.innerHTML = cardSections(h.startsWith("p-") ? CARDS.nba[`${r.name || r.player}|${r.stat}`] : (CARDS.nfl || {})[`${r.player}|${r.stat}`]); } }).catch(() => { const c = $("#cardsec"); if (c) c.innerHTML = `<p class="small" style="color:var(--no)">Couldn't load the write-up data.</p>`; });
 }
 function bind() {
-  M.querySelectorAll("[data-stat]").forEach(b => b.onclick = () => { S.stat = b.dataset.stat; save(); route(true); });
+  M.querySelectorAll("[data-stat]").forEach(b => b.onclick = () => { S.stat = b.dataset.stat; PLIM = 40; save(); route(true); });
+  M.querySelectorAll("[data-pview]").forEach(b => b.onclick = () => { S.pview = b.dataset.pview; save(); route(true); });
+  const pm = $("#pmore"); if (pm) pm.onclick = () => { PLIM += 40; route(true); };
+  M.querySelectorAll("[data-plall]").forEach(b => b.onclick = () => { const L = document.getElementById(b.dataset.plall); if (L) L.querySelectorAll(".prow[hidden]").forEach(x => x.hidden = false); b.remove(); });
   M.querySelectorAll("[data-dv]").forEach(b => b.onclick = () => { S.dview = b.dataset.dv; save(); route(true); });
-  const fg = $("#fgame"); if (fg) fg.onchange = () => { S.game = fg.value; save(); route(true); };
-  const fs = $("#fsort"); if (fs) fs.onchange = () => { S.sort = fs.value; save(); route(true); };
+  const fg = $("#fgame"); if (fg) fg.onchange = () => { S.game = fg.value; PLIM = 40; save(); route(true); };
+  const fs = $("#fsort"); if (fs) fs.onchange = () => { S.sort = fs.value; PLIM = 40; save(); route(true); };
   const dm = $("#dmet"); if (dm) dm.onchange = () => { S.dmetric = dm.value; save(); route(true); };
-  const fq = $("#fq"); if (fq) fq.oninput = () => { S.q = fq.value; save(); const pos = fq.selectionStart; route(true); const n = $("#fq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
+  const fq = $("#fq"); if (fq) fq.oninput = () => { S.q = fq.value; PLIM = 40; save(); const pos = fq.selectionStart; route(true); const n = $("#fq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
   const nb = $("#newsbtn"); if (nb) nb.onclick = () => newsCheck(nb);
   M.querySelectorAll("[data-asknfl]").forEach(a => a.onclick = () => { const [n, st, ln, sd] = a.dataset.asknfl.split("|"); ASK.draft = `Write up ${n} ${sd} ${ln} ${STAT[st]}. YES or NO?`; });
   const nk = cur().startsWith("n-") ? cur().slice(2) : null, nr = nk && ((D.nfl || {}).props || []).find(x => slug(x.player + " " + x.stat) === nk);
   M.querySelectorAll("[data-nside]").forEach(b => b.onclick = () => { NSIDE[nk] = b.dataset.nside; route(true); const f = M.querySelector(`[data-nside="${NSIDE[nk]}"]`); if (f) f.focus({preventScroll: true}); });
   const na = M.querySelector("[data-naddslip]");
   if (na && nr) na.onclick = () => { const L = nflLeg(nr, NSIDE[nk] || (side(nr).over ? "over" : "under")); if (SLIP.some(x => x.id === L.id)) { openSlip(); return; } addLeg(L); route(true); };
-  const mp = $("#fminp"); if (mp) mp.onclick = () => { S.minp = 0; save(); route(true); };
+  const mp = $("#fminp"); if (mp) mp.onclick = () => { S.minp = 0; PLIM = 40; save(); route(true); };
   bindGate();
-  bindSpot(); bindShots(); bindMM(); bindTeamMap(); bindRot(); bindRecordTips(); bindHeatTips();
+  bindFolds(); bindSpot(); bindShots(); bindMM(); bindTeamMap(); bindRot(); bindRecordTips(); bindHeatTips();
   bindLab(); bindPicks(); bindAsk();
 }
 function animateIn() {   // a new view fades in, its cards rise in turn, its bars grow (skipped under reduced motion)
