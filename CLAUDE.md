@@ -191,6 +191,18 @@ Recommend paying only when the data can't come from a free permitted source, and
     say the source in `note`. `result` is the pick as written (won = it hit); the page works out whether the call was right.
 - It shows chances only. Never add price or value talk to it.
 
+## Pickcheck NFL (the owner's NFL app, Dec 19, 2026)
+
+- The artifact https://claude.ai/artifact/QTmN2rGfXxAfPmcdoS3kam: `app/nfl/index.html` with `data.json`,
+  `players.json` and `cards.json` beside it (gitignored). Same layout as Pro, NFL data. The page is its own copy of
+  the Pro page: change both when a feature should reach both.
+- Rebuild: `python -m pickcheck.pro_nfl --hours H --credits N` (fresh lines for games starting within H hours, 1 credit
+  per stat per game, 4 per game) or `--reuse-lines` (free, the newest NFL scan). Then republish the same file path
+  with the three files as ABSOLUTE paths and leave `capabilities` out: db (`picks` read view, write owner), sample with
+  web search, user, downloads. Commit the new `logs/scans/nfl_*.json`.
+- Not on the daily runner yet: build it when the owner asks for a game (it isn't free: 4 credits a game).
+- Log the owner's NFL picks to this app's `picks` (same fields as Pro, sport `NFL`).
+
 ## Keeping it current
 
 - Data refreshes itself (current seasons every few hours; finished games cached forever).

@@ -7,3 +7,6 @@ app/pro/data.json
 app/pro/players.json
 app/pro/cards.json
 app/pro/shots.json
+app/nfl/data.json
+app/nfl/players.json
+app/nfl/cards.json

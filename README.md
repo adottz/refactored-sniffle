@@ -447,6 +447,41 @@ Republish the artifact with the same file path and all four files, with absolute
 Leave `capabilities` out so they stay as they are. In a fresh container, fetch the four published files first with the
 Artifact tool's `read` (`paths: ["data.json", "players.json", "cards.json", "shots.json"]`) and copy them into `app/pro/`.
 
+## Pickcheck NFL (Dec 19, 2026)
+
+The owner asked for an NFL app with the same layout as Pickcheck Pro, for the Bears at Bills Saturday game. It is a
+separate artifact, https://claude.ai/artifact/QTmN2rGfXxAfPmcdoS3kam: `app/nfl/index.html` with `data.json`,
+`players.json` and `cards.json` beside it (all three gitignored). The page started as a copy of `app/pro/index.html`, so
+the NBA app the daily runner republishes can't break from NFL changes. Keep the two in step by hand when a feature
+should reach both.
+
+`python -m pickcheck.pro_nfl --hours 3 --credits 8` builds it: this week's games from `pro.nfl_board` (spread, total,
+implied points, NWS weather, roof, last-game QBs, the injury report, defense ranks), fresh posted lines for the games
+starting within `--hours` (1 credit per stat per game for passing, rushing and receiving yards and receptions: 4 per
+game), the model at every line with its 40,000 simulations captured, and the write-up cards. `--reuse-lines` re-runs the
+newest saved NFL scan for free. About 4 minutes for one game.
+
+What carries over from Pro, in NFL terms:
+- **Line lab** on every player page, for the markets his position has: QB passing yards, attempts, completions,
+  rushing yards and carries; RB rushing yards, carries, receiving yards and receptions; WR and TE receiving yards and
+  receptions. Yardage histograms are binned (2, 5 or 10 yards a bar, edges on the line); the stepper and arrow keys move
+  10 passing yards, 5 rushing or receiving yards, or 1 for counts. The model's own calibration is applied per player
+  (the RB rushing-yards and carries Platt fits are the ones the model uses; the rest are raw).
+- Game-by-game charts of the stat and of the volume that feeds it (targets, carries or attempts, with the projection),
+  and a fold with the projection inputs, game script, opponent factor and the tested adjustments.
+- Game pages with the weather and QBs, team pages with record, points for and against (ranks of 32), last 5 and the
+  skill players' targets plus carries (season vs last 3), the defense board on the 8 NFL metrics (season and last 4
+  games; pressure rate counts as the defense's strength), the slip, Ask (NFL tools and rules), My picks (its own
+  `picks` database, sport `NFL`), the NFL real-line record and the NFL lab entries.
+- Spread shown as the book's line (home -3 = favored by 3); nflverse's `spread_line` is the home margin, so the
+  builder flips it.
+
+**Same-game links, NFL (Dec 19 board, 780 pairs).** Every posted line is linked (the NBA builder's 24 most decisive
+lines would leave the QBs out). A QB's passing yards and a teammate's receiving yards +0.26 on average (Allen and
+Kincaid +0.39, Williams and Odunze +0.31); passing yards and a teammate's receptions +0.21; passing yards and his own
+team's rushing yards -0.20 (Allen and Cook -0.33); a receiver's catches and yards +0.77; two teammates' receiving yards
+about 0; opponents within ±0.06.
+
 ## The app (Nov 28, 2026)
 
 `app/index.html` is a phone-first page published as a private claude.ai artifact. It has NBA, NFL and Premier League
