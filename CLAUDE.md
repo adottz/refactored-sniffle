@@ -151,8 +151,8 @@ Recommend paying only when the data can't come from a free permitted source, and
   - updates the app, then commits `logs/` (the day's scan) and pushes.
 
   A firing before 10 AM ET is a test: setup and grading only, no build. Pull before working here, since the runner pushes
-  daily. The first version (`trig_01QLKNebvULf8vVjhLsCQ6MS`, a fresh session per run) is switched off because fresh
-  scheduled sessions can't push (the git proxy only serves repos attached to the session). The owner plans to buy The
+  daily. A first version that started a fresh session per run was deleted: fresh scheduled sessions can't push (the git
+  proxy only serves repos attached to the session). The owner plans to buy The
   Odds API's ~$30/month plan if the free 500 credits don't reset on Jan 1.
 - Fresh container: fetch the four published data files first (Artifact `read`, the URL above,
   `paths: ["data.json", "players.json", "cards.json", "shots.json"]`) and copy them into `app/pro/`.
