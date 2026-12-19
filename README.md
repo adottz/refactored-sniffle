@@ -373,31 +373,48 @@ small (a few percent on the mean).
 
 ## Pickcheck Pro (Dec 18, 2026)
 
-`app/pro/index.html` with three data files beside it, published as its own artifact (phone-first):
-- `data.json`: the board;
+`app/pro/index.html` with four data files beside it, published as its own artifact (phone-first):
+- `data.json`: the board, plus `nba.corr`, the same-game links the slip uses (below);
 - `players.json`: every player's simulated distributions and last 15 games, for the line lab and the trends;
 - `cards.json`: the write-up data per line, loaded when a player page opens;
 - `shots.json`: shot charts. It holds each board player's shots this season (zones, plus the last 300 as dots), every
   defense's FG% allowed by zone with ranks, and the league's zones. All from play-by-play shot locations.
 
 `python -m pickcheck.pro` builds all four. It costs 2 credits for every NBA game's spread/total plus 1 per stat per
-game for the lines (about 38 for points, rebounds and assists on a 12-game night), and takes ~6 minutes.
+game for the lines (about 38 for points, rebounds and assists on a 12-game night), and takes ~8 minutes (about 2 of
+them measuring the slip's same-game links).
 
 | Tab | What it shows |
 | --- | --- |
 | Tonight | the headline is how many lines have **both the model and the market at 60%+**. Below it, every line tonight on one chance scale (the model's chance for its likelier side) with a draggable bar (55-75%): how many lines clear it, how many the market agrees with, and how the model's sides at that bar have done on graded real lines. Then what changed since the last build (status changes, 5+ point moves), the both-agree list, minutes boosts and the game tiles |
 | Visuals (Dec 18 night) | team-colored spotlight cards for the lines where the model and the market both say 60%+ (swipe; each with a chance ring, the simulated distribution and last-10 hits); matchup posters for every NBA and NFL game with implied points side by side; player and team heroes in team colors; **court shot charts** (his zones vs the league with made/missed dots, and the opponent's FG% allowed by zone with ranks); a defense heat grid (every metric, every team tonight); a calibration chart on Record; **share images** (a PNG card for any line or the slip, saved with the downloads capability or by pressing and holding) |
-| Game page | the official injury report, **who gains** (teammates' minutes/points/rebounds/assists this season with vs without each out regular), both defenses side by side (season and last 10, ranked), every line in the game |
+| Interactive (Dec 19) | **every chart answers a tap** (hover on a computer). The line lab's histogram is a slider: drag across it (or tap, or use the arrow keys) and the line, the bars, his last-15 dots, both chances and the summary move live; tap a bar for that outcome's share of the 40,000 games, a dot for that game's box score; the nearby-lines ladder sets the line too (keyboard as well). **Minutes what-if**: a slider from 16 below to 10 above his projected minutes scales the simulated games at the same per-minute rate (fewer minutes thin them, more add a Poisson of extra production) and shows both sides' chance with the change from the model's minutes; it's a rough guide, since the full model also moves usage and pace. Taps also open: the game behind any game-by-game bar, the lines in any column of the 60% chart (with links), his FG% and shot share in any court zone with what the opponent allows there (rank of 30), a calibration bubble, a defense heat-grid cell. New charts: **model vs market** (every line's chance of the over, model across and market up; shaded where both say 60%+; tap a dot, then open its lab) on Props and every game page; **tonight's teams** on an offense/defense map with lines joining opponents; each team's **rotation minutes** (season vs the last 5 team games, Out and Doubtful struck through); **My picks: chance vs result** (graded picks by their stated chance, won and lost rows, YES filled). Chances under 0.5% or over 99.5% read <1% and >99% |
+| Game page | the official injury report, **who gains** (teammates' minutes/points/rebounds/assists this season with vs without each out regular), both defenses side by side (season and last 10, ranked), the model-vs-market map for the game's lines, every line in the game |
+| Teams | tonight's teams ranked by net rating, with the offense/defense map; each team page has its record, last 5, rotation minutes chart and table, defense profile and tonight's lines |
 | Props | every posted points/rebounds/assists line: the model's and the market's chance on the leaning side, YES at 60%+, a "10+ apart" warning, projection, minutes, last-10 sparkline; filter and sort (model and market agree first), or only the lines at a bar picked on Tonight |
 | Player page | the **line lab**: any stat, any line, from the player's 40,000 simulated games (with the same calibration as the CLI). Tap a side to pick it, then add it to the slip, track it, or ask Claude about it. Below: game-by-game charts (combined stats stack their parts: points, rebounds, assists), minutes, a news check (web search) and the full write-up data |
-| Slip | a tray at the bottom once a leg is added (NBA from any line lab, NFL at posted lines). It shows the chance all legs hit if independent, the market's for the same when every line is posted, the chance leg by leg, the weakest leg and the chance without it. A warning appears when legs share a game, since those move together. Track all legs, or ask Claude about the slip. Kept in the viewer's browser until 4 hours after each game starts |
+| Slip | a tray at the bottom once a leg is added (NBA from any line lab, NFL at posted lines). When NBA legs share a game, the chance all hit **counts their same-game links** (simulated together, below), with the independent number beside it; otherwise it's the product. Also: the market's chance for the same when every line is posted, the chance leg by leg, the slip without each leg, and the weakest leg (the one whose removal helps most). Each link is shown signed for the sides picked (hit together, pull apart, barely linked) with a bar. Track all legs, or ask Claude about the slip. Kept in the viewer's browser until 4 hours after each game starts |
 | Ask | an analyst that uses the viewer's Claude with tools over the app's data (find a player, check any line, write-up data, game report, the board, the record, the slip); verdict first, then the write-up, Against and Flips if |
-| My picks | tracked picks (the artifact's database, collection `picks`, only the owner writes): pending ones with their chance now, graded ones with the data's calls right-wrong and hits vs what the chances expected |
+| My picks | tracked picks (the artifact's database, collection `picks`, only the owner writes): pending ones with their chance now, graded ones with the data's calls right-wrong and hits vs what the chances expected, and the chance-vs-result dot chart |
 | Injuries | the report by game with who gains |
 | Defense | any of 12 metrics as ranked bars for tonight's teams (season or last 10) |
 | NFL | the week's games: line, implied totals, NWS weather, last-game starters, skill-player injuries, defense ranks, sourced news; player lines with their own pages |
 | Record | the real-line record (Brier, calibration, by sport and stat, 10+ apart) and Claude's verdicts |
 | Lab | every test on file, live or not, with both directions' gains |
+
+**Same-game links (Dec 19).** Each build runs `slip_corr` in `pickcheck/pro.py`: for every game, the 24 lines furthest
+from 50% get pairwise links from `pickcheck.corr.pair_r`, the parlay checker's measure (residual correlations from past
+games, shrunk toward the pooled pairs). Any other same-game pair uses the pooled average for its relationship and stats.
+They are saved in `data.json` as `nba.corr`. The slip then draws the legs together (a Gaussian copula: 60,000 draws with
+a fixed seed, so a slip always shows the same number), flipping a link's sign for each under leg. On the Dec 18 board
+(3,312 measured pairs in 12 games):
+- **The same player's stats move together:** points and rebounds +0.27, assists and rebounds +0.21, assists and points
+  +0.16.
+- **Across players the links are small:** a teammate's assists and points +0.075, two teammates' points -0.02 (they
+  share the shots), and every opponent pair within ±0.025.
+- 19% of all pairs reach |r| 0.1 or more; the extremes were +0.55 and -0.35.
+
+So two overs on one player lift a slip the most. Mixing an over with an under on the same player cuts it.
 
 The first real-line check of the 60% bar (Dec 14, 125 NBA lines): the model's sides at 60%+ hit 11 of 24, when it had
 said 64% on average. Lines where both the model and the market said 60%+ hadn't come up yet in that sample. The chart
@@ -415,7 +432,7 @@ Each build also saves its scan to `logs/scans/`, so the real-line record grows. 
 
 Republish the artifact with the same file path and all four files, with absolute paths (relative ones fail):
 `files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": "…/players.json", "cards.json": "…/cards.json", "shots.json": "…/shots.json"}`.
-Leave `capabilities` out so they stay as they are. In a fresh container, fetch the three published files first with the
+Leave `capabilities` out so they stay as they are. In a fresh container, fetch the four published files first with the
 Artifact tool's `read` (`paths: ["data.json", "players.json", "cards.json", "shots.json"]`) and copy them into `app/pro/`.
 
 ## The app (Nov 28, 2026)

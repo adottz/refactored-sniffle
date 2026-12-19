@@ -130,7 +130,7 @@ Recommend paying only when the data can't come from a free permitted source, and
 
 - The artifact https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc: `app/pro/index.html` with four data files beside it
   (all gitignored):
-  - `data.json`: the board;
+  - `data.json`: the board, plus `nba.corr` (same-game links for the slip, from `slip_corr`; adds ~2 minutes to a build);
   - `players.json`: each player's simulated distributions and last 15 games;
   - `cards.json`: write-up data per line;
   - `shots.json`: shot charts (board players' shots this season, each defense's zones allowed, league zones).
@@ -141,7 +141,7 @@ Recommend paying only when the data can't come from a free permitted source, and
   - `--rerun`: a free re-run of the model on the newest injury report, at the morning's lines. Run it before tip-off.
   - `--reuse-lines`: a free refresh of injuries, cards and the NFL board, keeping the model's chances.
   - `--nfl-props-hours 34 --nfl-credits 10`: the next NFL games' player lines (1 credit per stat per game).
-- Fresh container: fetch the three published files first (Artifact `read`, the URL above,
+- Fresh container: fetch the four published data files first (Artifact `read`, the URL above,
   `paths: ["data.json", "players.json", "cards.json", "shots.json"]`) and copy them into `app/pro/`.
 - What's in it:
   - Tonight: swipeable team-colored cards of the lines where model and market both say 60%+, the 60% bar chart (with
@@ -149,9 +149,19 @@ Recommend paying only when the data can't come from a free permitted source, and
   - Player pages: a team-colored hero with the chance ring, court shot charts (his zones vs the league, the opponent's
     zones allowed) and an Image button that draws a share card (PNG).
   - Ask: an analyst running on the viewer's Claude, with tools over the app's data, including the slip.
-  - Player line labs: any stat and any line. Pick a side, then add it to the slip, track it, or ask about it.
-  - The slip tray: chance all legs hit if independent, plus a same-game warning. It's kept in the viewer's browser.
+  - Player line labs: any stat and any line. Drag the line across the histogram (or tap, or use arrow keys). Pick a
+    side, then add it to the slip, track it, or ask about it. A minutes what-if slider rescales the simulated games at
+    the same per-minute rate. It's a rough guide, not the model: for the real number, re-run with `--minutes`.
+  - Every chart answers a tap (hover on a computer): game-by-game bars, the 60% chart's columns, court zones,
+    calibration bubbles, heat-grid cells. Model-vs-market scatter on Props and game pages; an offense/defense map on
+    Teams; rotation minutes (season vs last 5) on team pages; chance vs result on My picks.
+  - The slip tray: the chance all legs hit. When NBA legs share a game it counts their measured same-game links (a
+    Gaussian copula over `nba.corr`), with the independent number beside it. It also shows the slip without each leg.
+    It's kept in the viewer's browser.
   - My picks, Teams, NFL, Injuries, Defense, Record, Lab.
+  - Same-game links measured Dec 18: a player's own stats move together (pts+reb +0.27, ast+reb +0.21, ast+pts
+    +0.16). Across players they're small (teammates' ast+pts +0.075, teammates' pts -0.02, opponents within ±0.025).
+    Say so when a slip stacks one player's overs.
 - **Log the owner's picks to Pro's My picks** (ArtifactData, collection `picks`), not the old app.
   - Fields:
     - sport, date (game date, ET), game, player, team, opp, stat, side, line, pick;

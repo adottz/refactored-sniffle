@@ -751,6 +751,52 @@ def shot_charts(season, pids, date, log=print):
     return dict(season=season, through=str(x.game_date.max())[:10] if len(x) else None, league=league, teams=teams, players=players)
 
 
+def slip_corr(props, k_top=24, log=print):
+    """Same-game links for the app's slip, measured the way pickcheck.parlay does (pickcheck.corr.pair_r).
+
+    For each game, take its k_top most decisive lines (furthest from 50%) and store their pairwise correlations
+    (the 'stat higher' direction). A same-game pair outside that set falls back to the pooled average for its
+    relationship and stats (teammates / opponents / same player), so every same-game pair gets a number.
+    """
+    from . import corr as C
+    C.tables("nba")
+    t0, games, pool = time.time(), {}, {}
+    by_game = {}
+    for r in props:
+        by_game.setdefault(r.get("game_id"), []).append(r)
+    for gid, rows in by_game.items():
+        if not gid:
+            continue
+        rows = sorted(rows, key=lambda r: -abs((r.get("blend") if r.get("blend") is not None else r["model"]) - .5))[:k_top]
+        legs, keys = [], []
+        for r in rows:
+            name = r.get("name") or r["player"]
+            try:
+                L = C.player_leg("nba", name, r["stat"], teams=[r.get("team"), r.get("opp")])
+            except Exception:
+                L = None
+            if L is not None and L.get("exp") == L.get("exp"):
+                legs.append(L); keys.append(f"{name}|{r['stat']}")
+        tri = []
+        for i in range(len(legs)):
+            for j in range(i + 1, len(legs)):
+                try:
+                    rr, _ = C.pair_r("nba", legs[i], legs[j])
+                except Exception:
+                    rr = float("nan")
+                ok = rr == rr
+                tri.append(_r(rr, 3) if ok else None)
+                if ok:
+                    a, b = legs[i], legs[j]
+                    rel = "same" if a["pid"] == b["pid"] else "team" if a["team"] == b["team"] else "opp"
+                    s1, s2 = sorted((a["stat"], b["stat"]))
+                    pool.setdefault(f"{rel}|{s1}|{s2}", []).append(rr)
+        games[gid] = dict(keys=keys, r=tri)
+    pooled = {k: _r(float(np.mean(v)), 3) for k, v in pool.items() if len(v) >= 3}
+    log(f"slip links: {sum(len(g['r']) for g in games.values())} pairs in {len(games)} games in {time.time() - t0:.0f}s")
+    return dict(games=games, pooled=pooled)
+
+
 def _load(p):
     try:
         return json.loads(p.read_text())
@@ -789,6 +835,11 @@ def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False
     elif old_nfl.get("props") and old_nfl.get("week") == data["nfl"].get("week"):      # keep this week's NFL lines
         data["nfl"]["props"], data["nfl"]["scan_file"] = old_nfl.get("props"), old_nfl.get("scan_file")
         data["nfl"]["cards"] = old_cards.get("nfl") or old_nfl.get("cards") or {}
+    try:                                  # same-game links for the slip (the board doesn't depend on them)
+        data["nba"]["corr"] = slip_corr(data["nba"].get("props") or [], log=log)
+    except Exception as e:
+        data["nba"]["corr"] = dict(error=f"{type(e).__name__}: {str(e)[:200]}")
+        log(f"slip links failed: {data['nba']['corr']['error']}")
     data["changes"] = changes(old, data)
     data["record"] = record()
     data["lab"] = lab()

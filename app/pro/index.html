@@ -1,5 +1,5 @@
 <title>Pickcheck Pro</title>
-<meta name="claude:search" content="A nightly sports analytics app for NBA and NFL player props. Swipe team-colored cards of the lines where the model and the market agree, see every line on one chance scale, check any player's chance at any line, read court shot charts against the opponent's defense, build a slip with its combined chance, save share images, ask an analyst for YES or NO, and track picks. Looks like a bold sports app with matchup posters, rings, histograms and heat grids.">
+<meta name="claude:search" content="A nightly sports analytics app for NBA and NFL player props. Swipe team-colored cards of the lines where the model and the market agree, drag the line across any player's simulated games, try a minutes what-if, tap any chart for its numbers, compare model and market on a scatter map, read court shot charts against the opponent's defense, build a slip whose chance counts same-game links, ask an analyst for YES or NO, and track picks. Bold sports look: matchup posters, rings, heat grids.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,8 +122,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .ladder{display:grid;gap:4px;margin-top:10px}
 .ladder .lr{display:grid;grid-template-columns:52px 1fr 46px;gap:8px;align-items:center;font-size:13px;cursor:pointer;border-radius:6px}
 .ladder .lr.cur{font-weight:700}
+.ladder .lr:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .svgw svg{width:100%;height:auto;display:block}
 .svgw{max-width:620px}
+#mmsvg,#tmsvg,#rotsvg{max-width:520px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* ask */
 .chat{display:grid;gap:12px;margin-bottom:12px}
@@ -190,6 +192,14 @@ body.slip-on main{padding-bottom:120px}
 .slipsum{display:flex;align-items:flex-end;gap:14px;margin-top:10px}
 .chain{display:grid;gap:6px;margin-top:12px}
 .chain .cr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center}
+/* slip: same-game link rows (a bar from -0.5 to +0.5 around the center line) */
+.lk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:7px 0 8px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.3}
+.lk-r{white-space:nowrap;text-align:right;color:var(--ink2)}
+.lk-r.up b{color:var(--yes)}
+.lk-r.dn b{color:var(--no)}
+.lk-bar{grid-column:1/-1;position:relative;height:6px;border-radius:99px;background:var(--sf2);margin-top:2px}
+.lk-bar::after{content:"";position:absolute;left:calc(50% - .75px);top:-3px;bottom:-3px;width:1.5px;background:var(--ink3)}
+.lk-bar i{position:absolute;top:0;bottom:0;border-radius:99px}
 .legs{display:grid;gap:8px;margin-top:12px}
 .leg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:12px}
 .leg.weak{border-color:var(--wn)}
@@ -279,6 +289,17 @@ body.slip-on .foot{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .l5 span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font:700 18px/1 var(--fd);background:rgba(255,255,255,.14)}
 .l5 span.w{background:rgba(60,207,138,.9);color:#05140c}
 .l5 span small{font:600 9px var(--fb);opacity:.85;margin-top:-6px}
+/* chart tips and interactive charts */
+.tip{position:fixed;z-index:90;max-width:min(300px,88vw);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;font:500 13px/1.4 var(--fb);box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.tip b{display:block;font-weight:700}
+.tip .tl2{display:block;font-size:12px;opacity:.82;margin:1px 0 3px}
+.tip a{color:inherit;font-weight:600;text-decoration:underline;display:flex;align-items:center;min-height:30px}
+svg.ih,svg.itr,#mmsvg,#tmsvg,#calsvg,#rotsvg,#pksvg,.court svg,#gatesvg{cursor:crosshair;touch-action:pan-y}
+svg.ih:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}
+.wif{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.wif .side .sl{display:block}
+.wif .delta{margin:4px 0 0}
+.wif .delta.eq{background:var(--sf);color:var(--ink3);font-weight:500}
 /* share card */
 .cardimg{display:block;width:100%;max-width:440px;height:auto;border-radius:16px;margin:10px auto;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 /* motion: views rise in, cards pop in turn, bars grow (all off under reduced motion) */
@@ -325,6 +346,7 @@ main.anim .gatesvg rect.gtb{animation:growy .6s cubic-bezier(.2,.9,.25,1) both;a
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden></section>
 <div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="tip" id="tip" role="status" hidden></div>
 
 <script>
 {
@@ -333,6 +355,7 @@ const $ = s => document.querySelector(s);
 const M = $("#main");
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const pct = (p, d = 0) => p == null || isNaN(p) ? "–" : (p * 100).toFixed(d) + "%";
+const pcx = p => p == null || isNaN(p) ? "–" : p < .005 ? "<1%" : p > .995 ? ">99%" : pct(p);   // never print a flat 0% or 100%
 const num = (x, d = 1) => x == null || isNaN(x) ? "–" : String(+(+x).toFixed(d));
 const sgn = x => x == null || isNaN(x) ? "–" : (x > 0 ? "+" : "") + num(x);
 const slug = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -451,15 +474,30 @@ function legNow(L) {   // the model's chance for this leg from tonight's latest 
   if (r && +r.line === +L.line) return {p: L.side === "over" ? r.model : 1 - r.model, mk: L.side === "over" ? r.market : 1 - r.market, gone: false};
   return {p: L.chance, mk: null, gone: !r};
 }
+const LINKM = new Map();   // simulated linked chances, by legs and their chances (fixed seed, so a repeat gives the same number)
+function hasLinks(legs) { for (let i = 0; i < legs.length; i++) for (let j = i + 1; j < legs.length; j++) if (legR(legs[i], legs[j]) != null) return true; return false; }
+function allChance(legs) {   // the chance every leg hits: with the same-game links when two legs share an NBA game, else the plain product
+  const ind = legs.reduce((a, l) => a * (l.p ?? 0), 1);
+  if (legs.length < 2 || !hasLinks(legs)) return {p: ind, linked: false};
+  const key = legs.map(l => `${l.id}:${(l.p ?? 0).toFixed(4)}`).join(",");
+  if (!LINKM.has(key)) { if (LINKM.size > 300) LINKM.clear(); LINKM.set(key, linkedChance(legs)); }
+  const v = LINKM.get(key);
+  return v == null ? {p: ind, linked: false} : {p: v, linked: true};
+}
 function slipStats() {
-  const legs = SLIP.map(L => Object.assign({}, L, legNow(L)));
+  const legs = SLIP.map(L => Object.assign({}, L, legNow(L))), n = legs.length;
   const joint = legs.reduce((a, l) => a * (l.p ?? 0), 1);
-  const mkAll = legs.length && legs.every(l => l.mk != null) ? legs.reduce((a, l) => a * l.mk, 1) : null;
+  const mkAll = n && legs.every(l => l.mk != null) ? legs.reduce((a, l) => a * l.mk, 1) : null;
   const byGame = {}; legs.forEach(l => (byGame[l.game] = byGame[l.game] || []).push(l));
   const same = Object.entries(byGame).filter(([, L]) => L.length > 1);
-  let weak = null; legs.forEach((l, i) => { if (weak == null || (l.p ?? 0) < (legs[weak].p ?? 0)) weak = i; });
-  const without = legs.length > 1 ? joint / Math.max(legs[weak].p || 1e-9, 1e-9) : null;
-  return {legs, joint, mkAll, same, weak, without};
+  const links = []; legs.forEach((a, i) => legs.forEach((b, j) => { if (j > i) { const r = legR(a, b); if (r != null) links.push({i, j, r}); } }));
+  const all = allChance(legs), linked = all.linked ? all.p : null;
+  const drop = n > 1 ? legs.map((_, i) => allChance(legs.filter((x, j) => j !== i)).p) : null;   // the slip without each leg
+  let weak = null;   // the leg whose removal helps most (with no links, simply the lowest chance)
+  if (drop) drop.forEach((v, i) => { if (weak == null || v > drop[weak] + 1e-12) weak = i; });
+  else if (n) weak = 0;
+  let prev = 1; const chain = legs.map((l, i) => { const run = Math.min(prev, i === n - 1 ? all.p : allChance(legs.slice(0, i + 1)).p); prev = run; return {l, i, run}; });
+  return {legs, joint, mkAll, same, weak, without: drop ? drop[weak] : null, drop, chain, links, linked, best: linked ?? joint};
 }
 function labLeg(P, r) {   // the line lab's chosen side as a slip leg
   const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat);
@@ -478,7 +516,7 @@ function addLeg(L) {
   if (dup >= 0) SLIP.splice(dup, 1);   // one leg per player and stat: a new line or side replaces the old one
   if (SLIP.length >= 10) { toast("A slip holds 10 legs at most"); return; }
   SLIP.push(L); saveSlip(); renderSlipBar();
-  toast(`Added ${L.player} ${L.side} ${num(L.line)}${SLIP.length > 1 ? ` · all ${SLIP.length} now ${pct(slipStats().joint, 1)}` : ` · ${pct(L.chance, 0)}`}`, "Open", openSlip);
+  toast(`Added ${L.player} ${L.side} ${num(L.line)}${SLIP.length > 1 ? ` · all ${SLIP.length} now ${pct(slipStats().best, 1)}` : ` · ${pct(L.chance, 0)}`}`, "Open", openSlip);
 }
 function renderSlipBar() {
   const bar = $("#slipbar"); if (!bar || !D) return;
@@ -487,7 +525,7 @@ function renderSlipBar() {
   if (!on) { bar.hidden = true; return; }
   const st = slipStats(), was = bar.hidden;
   bar.hidden = false;
-  bar.innerHTML = `<button type="button" id="slipopen" aria-haspopup="dialog"><span class="sn">${SLIP.length}</span><span>Your slip<small>${SLIP.length === 1 ? "1 leg · its chance" : `chance all ${SLIP.length} hit`}</small></span><span class="sj">${rollHTML(pct(st.joint, 1), "bar-joint")}</span><span aria-hidden="true" style="font-size:22px">›</span></button>`;
+  bar.innerHTML = `<button type="button" id="slipopen" aria-haspopup="dialog"><span class="sn">${SLIP.length}</span><span>Your slip<small>${SLIP.length === 1 ? "1 leg · its chance" : `chance all ${SLIP.length} hit`}</small></span><span class="sj">${rollHTML(pct(st.best, 1), "bar-joint")}</span><span aria-hidden="true" style="font-size:22px">›</span></button>`;
   if (was) { bar.classList.remove("new"); void bar.offsetWidth; bar.classList.add("new"); }
   $("#slipopen").onclick = openSlip;
   rollAll(bar);
@@ -520,17 +558,20 @@ function slipHTML() {
   const st = slipStats(), n = st.legs.length;
   const head = `<div class="grab" aria-hidden="true"></div><div class="row"><h3 id="sheet-h" tabindex="-1">Your slip</h3><button type="button" class="iconbtn" data-sclose aria-label="Close the slip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   if (!n) return head + `<p class="muted" style="margin-top:12px">No legs yet. Open any player, pick a side in the line lab and tap Add to slip.</p><div class="btns" style="margin-top:12px"><button type="button" class="btn ghost" data-sclose>Close</button></div>`;
-  let run = 1;
-  const chain = st.legs.map((l, i) => { run *= (l.p ?? 0); return {l, i, run}; });
+  const pairName = (a, b) => a.player === b.player
+    ? `<b>${esc(a.player)}</b> ${esc(a.side)} ${esc(SHORT[a.stat] || a.stat)} + ${esc(b.side)} ${esc(SHORT[b.stat] || b.stat)}`
+    : `<b>${esc(a.player)}</b> ${esc(a.side)} ${esc(SHORT[a.stat] || a.stat)} + <b>${esc(b.player)}</b> ${esc(b.side)} ${esc(SHORT[b.stat] || b.stat)}`;
+  const linkRow = ({i, j, r}) => { const a = st.legs[i], b = st.legs[j], rr = r * (a.side === "under" ? -1 : 1) * (b.side === "under" ? -1 : 1), w = Math.min(Math.abs(rr) / .5, 1) * 50;
+    return `<div class="lk"><span class="lk-n">${pairName(a, b)}</span><span class="lk-r ${Math.abs(rr) < .05 ? "" : rr > 0 ? "up" : "dn"}"><b>${Math.abs(rr) < .005 ? "" : rr > 0 ? "+" : "−"}${Math.abs(rr).toFixed(2)}</b> ${Math.abs(rr) < .05 ? "barely linked" : rr > 0 ? "hit together" : "pull apart"}</span><span class="lk-bar" aria-hidden="true"><i style="left:${(rr < 0 ? 50 - w : 50).toFixed(1)}%;width:${Math.max(w, .8).toFixed(1)}%;background:${rr < -.05 ? "var(--no)" : rr > .05 ? "var(--yes)" : "var(--ink3)"}"></i></span></div>`; };
   return head + `
-  <div class="slipsum"><div class="big">${rollHTML(pct(st.joint, 1), "sheet-joint")}</div><p class="small muted" style="margin:0 0 6px">chance ${n === 1 ? "it hits" : `all ${n} hit`}${n > 1 ? ", treating the legs as independent" : ""}${st.mkAll != null ? `<br>market for the same: <b>${pct(st.mkAll, 1)}</b>` : ""}</p></div>
-  ${st.same.length ? `<p class="note"><b>Same game.</b> ${st.same.map(([g, L]) => `${L.length} legs share ${esc(g)}`).join("; ")}. Legs in one game move together, so the real chance can be higher or lower than this product. Ask Claude to run the parlay checker on them.</p>` : ""}
-  ${n > 1 ? `<div class="chain" aria-label="How the chance shrinks leg by leg">${chain.map(({l, i, run}) => `<div class="cr"><span class="nm"><b>${i ? "+ " : ""}${esc(l.player)}</b><span class="tiny">leg ${pct(l.p, 0)}${i ? ` · all ${i + 1} so far` : ""}</span></span><div class="bar ${i === st.weak ? "r" : ""} ${run >= .82 ? "on" : ""}"><i style="width:${(run * 100).toFixed(1)}%"></i><span><b></b><b>${pct(run, 1)}</b></span></div></div>`).join("")}</div>` : ""}
+  <div class="slipsum"><div class="big">${rollHTML(pct(st.best, 1), "sheet-joint")}</div><p class="small muted" style="margin:0 0 6px">chance ${n === 1 ? "it hits" : `all ${n} hit`}${st.linked != null ? `, with the same-game links<br>independent legs would be ${pct(st.joint, 1)}` : n > 1 ? ", treating the legs as independent" : ""}${st.mkAll != null ? `<br>market for the same: <b>${pct(st.mkAll, 1)}</b>` : ""}</p></div>
+  ${st.links.length ? `<div class="card" style="margin-top:8px"><b>Same-game links</b><p class="tiny" style="margin:2px 0 6px">how these legs' stats moved together in past games (the same player, teammates, opponents), measured like the parlay checker; the sign already counts overs and unders</p>${st.links.map(linkRow).join("")}<p class="tiny" style="margin:8px 0 0">${st.linked != null ? `With the links: <b>${pct(st.linked, 1)}</b> vs ${pct(st.joint, 1)} if independent. ` : ""}A positive link helps a slip (when one hits, the other tends to); a negative one hurts it.</p></div>` : st.same.length ? `<p class="note"><b>Same game.</b> ${st.same.map(([g, L]) => `${L.length} legs share ${esc(g)}`).join("; ")}. No measured link for these: treated as independent.</p>` : ""}
+  ${n > 1 ? `<div class="chain" aria-label="How the chance shrinks leg by leg${st.linked != null ? ", with the same-game links" : ""}"><div class="cr" aria-hidden="true"><span class="tiny">leg by leg</span><span class="tiny">chance all so far hit${st.linked != null ? ", with links" : ""}</span></div>${st.chain.map(({l, i, run}) => `<div class="cr"><span class="nm"><b>${i ? "+ " : ""}${esc(l.player)}</b><span class="tiny">${esc(l.side)} ${num(l.line)} ${esc(SHORT[l.stat] || l.stat)} · leg ${pct(l.p, 0)}</span></span><div class="bar ${i === st.weak ? "r" : ""} ${run >= .82 ? "on" : ""}"><i style="width:${(run * 100).toFixed(1)}%"></i><span><b></b><b>${pct(run, 1)}</b></span></div></div>`).join("")}</div>` : ""}
   <div class="legs">${st.legs.map((l, i) => `<div class="leg ${i === st.weak && n > 1 ? "weak" : ""}"><div><b>${esc(l.player)}</b> <span class="small">${esc(l.side)} ${num(l.line)} ${esc(STAT[l.stat] || l.stat)}</span>
     <div class="tiny">${esc(l.sport)} · ${esc(l.game || "")}${l.gone ? " · not on tonight's board anymore (chance from when you added it)" : ""}</div>
-    <div class="small" style="margin-top:3px">model <b>${pct(l.p, 1)}</b>${l.mk != null ? ` · market ${pct(l.mk, 1)}` : ""} ${(l.p ?? 0) >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}${i === st.weak && n > 1 ? ` <span class="chip q">weakest</span>` : ""}</div></div>
+    <div class="small" style="margin-top:3px">model <b>${pct(l.p, 1)}</b>${l.mk != null ? ` · market ${pct(l.mk, 1)}` : ""} ${(l.p ?? 0) >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}${i === st.weak && n > 1 ? ` <span class="chip q">weakest</span>` : ""}</div>${st.drop ? `<div class="tiny" style="margin-top:2px">the slip without it: <b>${pct(st.drop[i], 1)}</b></div>` : ""}</div>
     <button type="button" class="x" data-sdel="${esc(l.id)}" aria-label="Remove ${esc(l.player)}">×</button></div>`).join("")}</div>
-  ${st.without != null ? `<p class="small" style="margin-top:10px">Without the weakest leg (${esc(st.legs[st.weak].player)}): <b>${pct(st.without, 1)}</b></p>` : ""}
+  ${st.without != null ? `<p class="small" style="margin-top:10px">Without the weakest leg (${esc(st.legs[st.weak].player)} ${esc(st.legs[st.weak].side)} ${num(st.legs[st.weak].line)} ${esc(SHORT[st.legs[st.weak].stat] || st.legs[st.weak].stat)}): <b>${pct(st.without, 1)}</b>${st.linked != null ? ", links included" : ""}</p>` : ""}
   <div class="btns" style="margin-top:14px"><button type="button" class="btn" data-sask>Ask Claude about this slip</button>${DB && CAN_WRITE !== false ? `<button type="button" class="btn ghost" data-strack>Track all legs</button>` : ""}<button type="button" class="btn ghost" data-scard>Image</button><button type="button" class="btn ghost" data-sclear>Clear</button></div>
   <p class="tiny" style="margin-top:10px">Chances only. Each leg's chance is recomputed from tonight's latest build when you open this; the slip is kept on this device.</p>`;
 }
@@ -596,7 +637,8 @@ function gateHTML() {
   const c = gateCounts(BAR);
   return `<div class="card gate" id="gate">
   <div class="row"><b>Every line tonight on one scale</b><span class="tiny">the model's chance for its likelier side</span></div>
-  <div class="gatesvg" id="gatesvg"></div>
+  <div class="gatesvg" id="gatesvg" data-tipzone></div>
+  <p class="tiny" style="margin:2px 0 0">Tap a column to see its lines.</p>
   <div class="legend" id="glegend">${gateLegend(c)}</div>
   <div class="gctl"><label for="gbar">Bar <span id="gbv">${BAR}%</span></label><input type="range" id="gbar" min="55" max="75" step="1" value="${BAR}" aria-describedby="gnote"></div>
   <p class="tiny" id="gnote">YES needs 60%. Slide to see how many lines clear a higher or lower bar, and how lines at that bar have done.</p>
@@ -621,7 +663,7 @@ function drawGate(force) {
   s += `<line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${top - 2}" y2="${top + H}" stroke="var(--ink)" stroke-width="1.5"/><rect x="${(tx - 22).toFixed(1)}" y="1" width="44" height="19" rx="9.5" fill="var(--ink)"/><text x="${tx.toFixed(1)}" y="14.5" font-size="12" font-weight="700" text-anchor="middle" fill="var(--bg)">${BAR}%</text>`;
   for (let v = lo; v < hi; v += 10) s += `<text x="${((v - lo) * bw).toFixed(1)}" y="${top + H + 15}" font-size="11" text-anchor="${v === lo ? "start" : "middle"}" fill="var(--ink3)">${v}%</text>`;
   const c = gateCounts(BAR);
-  el.innerHTML = `<svg width="${W}" height="${top + H + ax}" viewBox="0 0 ${W} ${top + H + ax}" role="img" aria-label="${c.n} lines by the model's chance for its likelier side, from 50% up: ${c.above} at ${BAR}% or more, ${c.both} of them with the market at ${BAR}% or more too">${s}</svg>`;
+  el.innerHTML = `<svg data-bw="${bw.toFixed(4)}" width="${W}" height="${top + H + ax}" viewBox="0 0 ${W} ${top + H + ax}" role="img" aria-label="${c.n} lines by the model's chance for its likelier side, from 50% up: ${c.above} at ${BAR}% or more, ${c.both} of them with the market at ${BAR}% or more too">${s}</svg>`;
 }
 const GRO = typeof ResizeObserver === "function" ? new ResizeObserver(() => drawGate()) : null;
 function bindGate() {
@@ -640,6 +682,7 @@ function bindGate() {
   $("#gshow").onclick = () => { S.minp = BAR; S.stat = "all"; S.game = "all"; S.q = ""; S.sort = "agree"; save(); location.hash = "#props"; };
   drawGate(true);
   if (GRO) { GRO.disconnect(); GRO.observe($("#gatesvg")); }
+  bindGateTap();
 }
 
 /* ================= team colors, court art, rings ================= */
@@ -740,7 +783,7 @@ function shotDots(list) {
   return list.map(v => { const m = v & 1, q = v >> 1, x = Math.floor(q / 53) * 10, y = (q % 53 - 5 + 5.25) * 10;
     return m ? `<circle cx="${x}" cy="${y.toFixed(1)}" r="5.5" fill="var(--yes)" fill-opacity=".85"/>` : `<circle cx="${x}" cy="${y.toFixed(1)}" r="4.6" fill="none" stroke="var(--no)" stroke-width="2.2" stroke-opacity=".7"/>`; }).join("");
 }
-function courtSVG(fills, labels, dots, title) {   // feet x10; the baseline at the top, the hoop at (250, 52.5)
+function courtSVG(fills, labels, dots, title, which) {   // feet x10; the baseline at the top, the hoop at (250, 52.5)
   const F = z => `fill="${fills[z][0]}" fill-opacity="${fills[z][1].toFixed(2)}"`;
   const pos = {rim: [250, 78, "middle"], paint: [250, 172, "middle"], mid: [116, 232, "middle"], c3l: [6, 172, "start"], c3r: [494, 172, "end"], ab3: [250, 322, "middle"]};
   let s = `<rect x="0" y="0" width="500" height="363" ${F("ab3")}/><rect x="0" y="0" width="30" height="142" ${F("c3l")}/><rect x="470" y="0" width="30" height="142" ${F("c3r")}/><path d="M30 0V142A237.5 237.5 0 0 0 470 142V0Z" ${F("mid")}/><rect x="170" y="0" width="160" height="190" ${F("paint")}/><circle cx="250" cy="52.5" r="40" ${F("rim")}/>`;
@@ -748,7 +791,7 @@ function courtSVG(fills, labels, dots, title) {   // feet x10; the baseline at t
   s += `<g fill="none" stroke="var(--ink3)" stroke-width="2.4" opacity=".8"><rect x="1" y="1" width="498" height="361"/><rect x="170" y="0" width="160" height="190"/><circle cx="250" cy="190" r="60"/><path d="M30 0V142A237.5 237.5 0 0 0 470 142V0"/><path d="M210 52.5A40 40 0 0 0 290 52.5"/><path d="M220 40H280"/><circle cx="250" cy="52.5" r="7.5"/></g>`;
   if (labels) s += labels.map(([z, a, b]) => { const [x, y, an] = pos[z], small = z === "c3l" || z === "c3r";
     return `<text x="${x}" y="${y}" text-anchor="${an}" paint-order="stroke" stroke="var(--sf)" stroke-width="6" stroke-linejoin="round"><tspan font-size="${small ? 24 : 30}" font-weight="700" fill="var(--ink)">${esc(a)}</tspan><tspan x="${x}" dy="${small ? 20 : 23}" font-size="${small ? 15 : 18}" fill="var(--ink2)">${esc(b)}</tspan></text>`; }).join("");
-  return `<svg viewBox="0 0 500 363" role="img" aria-label="${esc(title)}">${s}</svg>`;
+  return `<svg viewBox="0 0 500 363" data-court="${which || "me"}" role="img" aria-label="${esc(title)}. Tap a zone for its numbers.">${s}</svg>`;
 }
 function shotSection(r) {
   if (!SHOTS) return `<p class="muted small">Loading shot charts…</p>`;
@@ -764,10 +807,11 @@ function shotSection(r) {
   const read = `Most of his shots come ${ZP[top]} (${pct(tn / tot)} of ${tot}), where he makes ${pct(tm / tn)} (league ${pct(L[top].fg)}).${o ? ` ${esc(r.opp)} allows ${pct(o.fg)} there, the ${ord(o.r)} highest of 30.` : ""}`;
   return `<p class="small" style="margin:4px 0 8px">${read}</p>
   <div class="seg" role="group" aria-label="Chart"><button type="button" data-shotv="z" class="${SHOTV === "z" ? "on" : ""}">Zones</button><button type="button" data-shotv="s" class="${SHOTV === "s" ? "on" : ""}">Every shot</button></div>
-  <div class="shots">
+  <p class="tiny" style="margin:6px 0 0">Tap any zone for its numbers.</p>
+  <div class="shots" data-tipzone>
     <div class="card court"><div class="cap"><b>${esc(name)}</b><span class="tiny">${me.n} shots in ${me.g} games${SHOTV === "s" ? ` · last ${me.s.length}: filled = made` : ""}</span></div>
-      ${courtSVG(SHOTV === "s" ? Object.fromEntries(SZ.map(z => [z, ["var(--mk)", .07]])) : mine, SHOTV === "s" ? null : myLab, SHOTV === "s" ? shotDots(me.s) : "", `${name}'s shots by zone`)}</div>
-    ${opLab ? `<div class="card court"><div class="cap"><b>What ${esc(r.opp)} gives up</b><span class="tiny">FG% allowed by zone, ${opp.games} games</span></div>${courtSVG(theirs, opLab, "", `${r.opp} field goal percentage allowed by zone`)}</div>` : ""}
+      ${courtSVG(SHOTV === "s" ? Object.fromEntries(SZ.map(z => [z, ["var(--mk)", .07]])) : mine, SHOTV === "s" ? null : myLab, SHOTV === "s" ? shotDots(me.s) : "", `${name}'s shots by zone`, "me")}</div>
+    ${opLab ? `<div class="card court"><div class="cap"><b>What ${esc(r.opp)} gives up</b><span class="tiny">FG% allowed by zone, ${opp.games} games</span></div>${courtSVG(theirs, opLab, "", `${r.opp} field goal percentage allowed by zone`, "opp")}</div>` : ""}
   </div>
   <div class="legend"><span><i style="background:var(--yes)"></i>better than the league for the shooter</span><span><i style="background:var(--no)"></i>worse</span><span><i style="background:var(--mk);opacity:.4"></i>under 10 shots</span></div>
   <div class="card tw" style="margin-top:10px"><table class="zt"><thead><tr><th>Zone</th><th class="n">His shots</th><th class="n">His FG%</th><th class="n">League</th>${opp ? `<th class="n">${esc(r.opp)} allows</th>` : ""}</tr></thead><tbody>
@@ -777,6 +821,7 @@ function shotSection(r) {
 }
 function bindShots() {
   M.querySelectorAll("[data-shotv]").forEach(b => b.onclick = () => { SHOTV = b.dataset.shotv; const r = findProp(cur().slice(2)), el = $("#shotsec"); if (r && el) { el.innerHTML = shotSection(r); bindShots(); } });
+  bindShotTaps();
 }
 
 /* ================= defense heat grid ================= */
@@ -785,8 +830,8 @@ function heatGrid(k) {
   const DF = D.nba.defense, metrics = DF.metrics.map(m => m[0]), rk = k === "v" ? "r" : "r10";
   const teams = []; (D.nba.games || []).forEach(g => teams.push(g.away, g.home));
   return `<div class="sec"><h3>Every defense, every metric</h3><span class="tiny">rank among 30, ${k === "v" ? "season" : "last 10"} · green = gives up the most (for turnovers forced: forces the fewest) · tap a team</span></div>
-  <div class="card tw"><table class="hg"><thead><tr><th></th>${metrics.map(m => `<th title="${esc(m)}">${esc(DAB[m] || m)}</th>`).join("")}</tr></thead><tbody>
-  ${teams.map(t => `<tr><td class="tn"><a href="#t-${esc(t)}" style="color:inherit;text-decoration:none">${dot(t)}${esc(t)}</a></td>${metrics.map(m => `<td>${heat(((DF.teams[t] || {})[m] || {})[rk], 30, m === "Turnovers forced")}</td>`).join("")}</tr>`).join("")}
+  <div class="card tw" data-tipzone><table class="hg"><thead><tr><th></th>${metrics.map(m => `<th title="${esc(m)}">${esc(DAB[m] || m)}</th>`).join("")}</tr></thead><tbody>
+  ${teams.map(t => `<tr><td class="tn"><a href="#t-${esc(t)}" style="color:inherit;text-decoration:none">${dot(t)}${esc(t)}</a></td>${metrics.map(m => `<td data-t="${esc(t)}" data-m="${esc(m)}">${heat(((DF.teams[t] || {})[m] || {})[rk], 30, m === "Turnovers forced")}</td>`).join("")}</tr>`).join("")}
   </tbody></table></div>`;
 }
 
@@ -853,8 +898,8 @@ function drawSlipCard() {
   const [cv, x] = cardBase(st.legs[0].team);
   cHead(x, dayLabel());
   cText(x, `MY SLIP · ${st.legs.length} LEG${st.legs.length > 1 ? "S" : ""}`, 64, 176, "700 60px 'Barlow Condensed', 'Arial Narrow', sans-serif", "#fff");
-  cText(x, pct(st.joint, 1), 64, 350, "700 180px 'Barlow Condensed', 'Arial Narrow', sans-serif", "#fff");
-  cText(x, st.legs.length > 1 ? `chance all ${st.legs.length} hit${st.mkAll != null ? ` · market ${pct(st.mkAll, 1)}` : ""}` : `chance it hits${st.mkAll != null ? ` · market ${pct(st.mkAll, 1)}` : ""}`, 64, 410, "500 34px Inter", "rgba(255,255,255,.85)");
+  cText(x, pct(st.best, 1), 64, 350, "700 180px 'Barlow Condensed', 'Arial Narrow', sans-serif", "#fff");
+  cText(x, st.legs.length > 1 ? `chance all ${st.legs.length} hit${st.linked != null ? " (same-game links)" : ""}${st.mkAll != null ? ` · market ${pct(st.mkAll, 1)}` : ""}` : `chance it hits${st.mkAll != null ? ` · market ${pct(st.mkAll, 1)}` : ""}`, 64, 410, "500 34px Inter", "rgba(255,255,255,.85)", "left", 952);
   const legs = st.legs.slice(0, 7), rowH = Math.min(legs.length <= 3 ? 170 : 118, 700 / legs.length), big = legs.length <= 3;
   legs.forEach((l, i) => {
     const y = 500 + i * rowH;
@@ -867,9 +912,10 @@ function drawSlipCard() {
   });
   if (st.legs.length > legs.length) cText(x, `+ ${st.legs.length - legs.length} more`, 64, 500 + legs.length * rowH, "500 28px Inter", "rgba(255,255,255,.75)");
   if (st.legs.length > 1 && st.weak != null) cText(x, `Weakest leg: ${st.legs[st.weak].player} (${pct(st.legs[st.weak].p, 0)}) · without it ${pct(st.without, 1)}`, 64, Math.min(1180, 520 + legs.length * rowH + 20), "500 30px Inter", "rgba(255,255,255,.85)", "left", 952);
-  if (st.same.length) cText(x, "Some legs share a game: they move together, so treat the product as a guide.", 64, 1236, "500 26px Inter", "rgba(255,255,255,.78)", "left", 952);
-  cFoot(x, "Model chances, legs multiplied as independent · pickcheck");
-  return [cv, `slip-${D.nba.date}.png`, `My slip, ${st.legs.length} legs: chance all hit ${pct(st.joint, 1)}`];
+  if (st.linked != null) cText(x, `Same-game links included: independent legs would be ${pct(st.joint, 1)}.`, 64, 1236, "500 26px Inter", "rgba(255,255,255,.78)", "left", 952);
+  else if (st.same.length) cText(x, "Some legs share a game: they move together, so treat the product as a guide.", 64, 1236, "500 26px Inter", "rgba(255,255,255,.78)", "left", 952);
+  cFoot(x, st.linked != null ? "Model chances, same-game links measured on past games · pickcheck" : "Model chances, legs multiplied as independent · pickcheck");
+  return [cv, `slip-${D.nba.date}.png`, `My slip, ${st.legs.length} legs: chance all hit ${pct(st.best, 1)}${st.linked != null ? " with the same-game links" : ""}`];
 }
 async function openCard(kind) {
   await fontsReady();
@@ -900,6 +946,295 @@ async function openCard(kind) {
   }).catch(() => {});
 }
 
+/* ================= one floating tip for every chart ================= */
+function showTip(html, x, y) {
+  const el = $("#tip"); el.innerHTML = html; el.hidden = false;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = Math.min(Math.max(8, x - w / 2), innerWidth - w - 8) + "px";
+  el.style.top = (y - h - 14 < 8 ? Math.min(innerHeight - h - 8, y + 18) : y - h - 14) + "px";
+}
+function hideTip() { const el = $("#tip"); if (el) el.hidden = true; }
+document.addEventListener("pointerdown", e => { const el = $("#tip"); if (el && !el.hidden && !el.contains(e.target) && !(e.target.closest && e.target.closest("[data-tipzone]"))) hideTip(); }, true);
+window.addEventListener("scroll", hideTip, {passive: true});
+document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip(); });
+const svgPt = (svg, e) => { const m = svg.getScreenCTM(); if (!m) return {x: 0, y: 0}; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse()); };
+function onChart(el, fn) {   // tap (touch or pen) and hover (mouse) both inspect; fn(event) shows the tip
+  if (!el) return;
+  el.onpointerup = e => { if (e.pointerType !== "mouse" || e.button === 0) fn(e); };
+  el.onpointermove = e => { if (e.pointerType === "mouse") fn(e); };
+  el.onpointerleave = e => { if (e.pointerType === "mouse") hideTip(); };
+}
+
+/* ================= line lab: drag the line on the histogram ================= */
+function labLive() {   // while dragging: move the marker and refresh the numbers without rebuilding the chart
+  const r = findProp(cur().slice(2)), P = r && playerOf(r), svg = $("#lhist"); if (!P || !svg) return;
+  const lo = +svg.dataset.lo, bw = +svg.dataset.bw, W = svg.viewBox.baseVal.width || 340, xn = Math.max(1, Math.min(W - 1, (LAB.line + .5 - lo) * bw)), x = xn.toFixed(1);
+  const mk = $("#hmk"); if (mk) { const l = mk.querySelector("line"), t = mk.querySelector("text"); l.setAttribute("x1", x); l.setAttribute("x2", x); t.setAttribute("x", x); t.setAttribute("text-anchor", xn < 18 ? "start" : xn > W - 18 ? "end" : "middle"); t.textContent = num(LAB.line); }
+  svg.querySelectorAll("rect.hb").forEach(b => { const on = +b.dataset.k > LAB.line; b.setAttribute("fill", on ? "var(--yes)" : "var(--no)"); b.setAttribute("opacity", on ? .85 : .55); });
+  svg.querySelectorAll("circle.hg2").forEach(d => { const h = HISTG[+d.dataset.gi]; if (h) d.setAttribute("fill", h.v > LAB.line ? "var(--yes)" : "var(--no)"); });
+  svg.setAttribute("aria-valuenow", LAB.line); svg.setAttribute("aria-valuetext", num(LAB.line));
+  const top = $("#labtop"); if (top) { top.innerHTML = labTopHTML(P); rollAll(top); bindLabTop(); }
+  const sum = $("#labsum"); if (sum) sum.innerHTML = labSumHTML(P);
+}
+function bindLabTop() {
+  M.querySelectorAll("#labtop [data-lstep]").forEach(b => b.onclick = () => { LAB.line = Math.max(0.5, LAB.line + +b.dataset.lstep); rerenderLab(); });
+  M.querySelectorAll("#labtop [data-lside]").forEach(b => b.onclick = () => { LAB.side = b.dataset.lside; rerenderLab(); const f = M.querySelector(`[data-lside="${LAB.side}"]`); if (f) f.focus({preventScroll: true}); });
+}
+function bindHist() {
+  const svg = $("#lhist"); if (!svg) return;
+  const lo = +svg.dataset.lo, bw = +svg.dataset.bw, base = +svg.dataset.base;
+  const lineAt = x => Math.max(0.5, Math.round(x / bw + lo - 1) + 0.5);
+  let drag = false, moved = false, sx = 0;
+  const gameTip = (e, p) => { let best = null, bd = 1e9; svg.querySelectorAll("circle.hg2").forEach(d => { const dx = +d.getAttribute("cx") - p.x, dy = +d.getAttribute("cy") - p.y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = d; } });
+    if (!best || bd > 400) return false;
+    const h = HISTG[+best.dataset.gi], g = h.g;
+    showTip(`<b>${esc(g.d.slice(5))} vs ${esc(g.o)}: ${num(h.v, 0)} ${esc(STAT[LAB.stat] || LAB.stat)}</b><span class="tl2">${num(g.m, 0)} min · ${g.pts} pts · ${g.reb} reb · ${g.ast} ast · ${g.fg3} threes</span>${h.v > LAB.line ? "over" : "under"} ${num(LAB.line)}`, e.clientX, e.clientY); return true; };
+  const barTip = (e, p) => { const k = Math.max(lo, Math.floor(p.x / bw) + lo), P = playerOf(findProp(cur().slice(2))); if (!P) return;
+    const pmf = P.dist[LAB.stat], tot = pmf.reduce((a, b) => a + b, 0) || 1; let ge = 0; for (let i = k; i < pmf.length; i++) ge += pmf[i];
+    showTip(`<b>${k} ${esc(STAT[LAB.stat] || LAB.stat)}: ${pct((pmf[k] || 0) / tot, 1)}</b> of his simulated games<span class="tl2">${k} or more: ${pct(ge / tot, 1)} · ${k - 1} or fewer: ${pct(1 - ge / tot, 1)}</span>`, e.clientX, e.clientY); };
+  svg.onpointerdown = e => { const p = svgPt(svg, e); if (p.y > base + 18) return; drag = true; moved = false; sx = e.clientX; try { svg.setPointerCapture(e.pointerId); } catch (x) {} };
+  svg.onpointermove = e => {
+    const p = svgPt(svg, e);
+    if (drag) { if (Math.abs(e.clientX - sx) > 4) moved = true; if (moved) { const L = lineAt(p.x); if (L !== LAB.line) { LAB.line = L; labLive(); } showTip(`<b>line ${num(LAB.line)}</b>`, e.clientX, e.clientY); } }
+    else if (e.pointerType === "mouse") { if (p.y > base + 18) { if (!gameTip(e, p)) hideTip(); } else barTip(e, p); }
+  };
+  svg.onpointerup = e => {
+    const p = svgPt(svg, e);
+    if (!drag) { if (p.y > base + 18) gameTip(e, p); return; }
+    drag = false;
+    if (!moved) { LAB.line = lineAt(p.x); rerenderLab(); barTip(e, p); return; }
+    hideTip(); rerenderLab();
+  };
+  svg.onpointercancel = () => { drag = false; };
+  svg.onpointerleave = e => { if (e.pointerType === "mouse" && !drag) hideTip(); };
+  svg.onkeydown = e => { const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if (!d) return; e.preventDefault(); LAB.line = Math.max(.5, LAB.line + d); rerenderLab(); const s2 = $("#lhist"); if (s2) s2.focus({preventScroll: true}); };
+}
+
+/* ================= minutes what-if ================= */
+const WIF = {key: null, min: null};
+function scalePMF(pmf, k) {   // same per-minute rate: thin his simulated games (fewer minutes) or add a Poisson of extra production (more)
+  const tot = pmf.reduce((a, b) => a + b, 0) || 1, n = pmf.length;
+  if (Math.abs(k - 1) < .02) return pmf.map(v => v / tot);
+  if (k <= 0) return [1];
+  if (k < 1) {
+    const out = new Array(n).fill(0);
+    for (let i = 0; i < n; i++) { const p = pmf[i] / tot; if (!p) continue; let b = Math.pow(1 - k, i); for (let j = 0; j <= i; j++) { out[j] += p * b; b = b * (i - j) / (j + 1) * k / (1 - k); } }
+    return out;
+  }
+  const mu = meanOf(pmf) * (k - 1), m = Math.min(400, Math.ceil(mu + 6 * Math.sqrt(mu) + 8)), pois = []; let q = Math.exp(-mu);
+  for (let j = 0; j < m; j++) { pois.push(q); q = q * mu / (j + 1); }
+  const out = new Array(n + m).fill(0);
+  for (let i = 0; i < n; i++) { const p = pmf[i] / tot; if (!p) continue; for (let j = 0; j < m; j++) out[i + j] += p * pois[j]; }
+  return out;
+}
+function wifHTML(P, pmf) {
+  const proj = P.min_proj; if (!proj) return "";
+  const key = LAB.key + "|" + LAB.stat, m = WIF.key === key ? WIF.min : Math.round(proj);
+  return `<div class="wif"><div class="row"><b>Minutes what-if</b><span class="tiny">model projects ${num(proj, 0)} min</span></div>
+  <div class="gctl"><label for="wifm"><span id="wifv">${m}</span> min</label><input type="range" id="wifm" min="${Math.max(0, Math.round(proj) - 16)}" max="${Math.min(48, Math.round(proj) + 10)}" step="1" value="${m}"></div>
+  <div id="wifout">${wifOut(P, pmf, m)}</div>
+  <p class="tiny" style="margin:4px 0 0">A rough what-if: his per-minute rate stays the same. The full model also moves his usage and the game's pace; ask Claude to re-run it with a minutes limit for the real number.</p></div>`;
+}
+function wifOut(P, pmf, m) {
+  const sp = scalePMF(pmf, m / P.min_proj), c = chanceAt(sp, LAB.line, LAB.stat), c0 = chanceAt(pmf, LAB.line, LAB.stat), base = num(P.min_proj, 0);
+  const d = x => { const v = Math.round(x * 100); return v ? `<span class="delta ${v < 0 ? "dn" : ""}">${v > 0 ? "+" : "−"}${Math.abs(v)} vs ${base} min</span>` : `<span class="delta eq">the model's minutes</span>`; };
+  return `<div class="odds2" style="margin-top:6px">${["over", "under"].map(sd => `<div class="side"><span class="sl tiny">${sd === "over" ? "Over" : "Under"} ${num(LAB.line)} · ${m} min</span><span class="sl big">${pcx(c[sd])}</span>${d(c[sd] - c0[sd])}</div>`).join("")}</div>
+  <p class="small" style="margin:6px 0 0">Projection at ${m} minutes: <b>${num(meanOf(sp))}</b> ${esc(STAT[LAB.stat] || LAB.stat)} (model: ${num(meanOf(pmf))} at ${base})</p>`;
+}
+function bindWif() {
+  const s = $("#wifm"); if (!s) return;
+  s.oninput = () => { const r = findProp(cur().slice(2)), P = r && playerOf(r); if (!P) return; WIF.key = LAB.key + "|" + LAB.stat; WIF.min = +s.value; $("#wifv").textContent = s.value; $("#wifout").innerHTML = wifOut(P, P.dist[LAB.stat], +s.value); };
+}
+
+/* ================= trend charts: tap a game ================= */
+const TRG = {};
+function bindTrends() {
+  M.querySelectorAll("svg.itr").forEach(svg => {
+    const games = TRG[svg.id], bw = +svg.dataset.bw, key = svg.dataset.key, line = svg.dataset.line === "" ? null : +svg.dataset.line, hl = svg.querySelector(".thl");
+    onChart(svg, e => { const p = svgPt(svg, e), i = Math.min(games.length - 1, Math.max(0, Math.floor(p.x / bw))), g = games[i]; if (!g) return;
+      if (hl) { hl.setAttribute("x", (i * bw + .5).toFixed(1)); hl.setAttribute("width", (bw - 1).toFixed(1)); hl.setAttribute("opacity", ".12"); }
+      const v = key === "m" ? g.m : valOf(g, key);
+      showTip(`<b>${esc(g.d.slice(5))} vs ${esc(g.o)}: ${key === "m" ? num(v, 0) + " min" : num(v, 0) + " " + esc(STAT[key] || key)}</b><span class="tl2">${num(g.m, 0)} min · ${g.pts} pts · ${g.reb} reb · ${g.ast} ast · ${g.fg3} threes · ${g.stl ?? 0} stl · ${g.blk ?? 0} blk</span>${line != null && key !== "m" ? `${v > line ? "over" : "under"} ${num(line)}` : ""}`, e.clientX, e.clientY); });
+  });
+}
+
+/* ================= the 60% chart: tap a column ================= */
+function bindGateTap() {
+  const box = $("#gatesvg"); if (!box) return;
+  onChart(box, e => { const svg = box.querySelector("svg"); if (!svg) return; const p = svgPt(svg, e), lo = 50, bw = +svg.dataset.bw, b = lo + Math.floor(p.x / bw);
+    const rows = (D.nba.props || []).filter(r => Math.floor(Math.max(r.model, 1 - r.model) * 100 + 1e-9) === b).sort((x, y) => side(y).pk - side(x).pk);
+    if (!rows.length) { hideTip(); return; }
+    showTip(`<b>${b}% to ${b + 1}%: ${rows.length} line${rows.length > 1 ? "s" : ""}</b>${rows.slice(0, 7).map(r => { const s = side(r); return `<a href="#p-${propKey(r)}">${esc(r.name || r.player)} ${s.word.toLowerCase()} ${num(r.line)} ${esc(SHORT[r.stat] || r.stat)}</a><span class="tl2">model ${pct(Math.max(r.model, 1 - r.model))} · market ${pct(r.model >= .5 ? r.market : 1 - r.market)}</span>`; }).join("")}${rows.length > 7 ? `<span class="tl2">+${rows.length - 7} more</span>` : ""}`, e.clientX, e.clientY); });
+}
+
+/* ================= shot charts: tap a zone ================= */
+function zoneAt(x, y) {   // the same zones as the build (feet x10, baseline at the top)
+  const X = x / 10, Y = y / 10 - 5.25, d = Math.hypot(X - 25, Y);
+  if (d < 4) return "rim";
+  if (Math.abs(X - 25) < 8 && Y < 13.75) return "paint";
+  if ((Y <= 8.95 && X > 3 && X < 47) || (Y > 8.95 && d < 23.75)) return "mid";
+  if (Y <= 8.95) return X <= 3 ? "c3l" : "c3r";
+  return "ab3";
+}
+function bindShotTaps() {
+  M.querySelectorAll(".court svg[data-court]").forEach(svg => onChart(svg, e => {
+    const r = findProp(cur().slice(2)); if (!r || !SHOTS || !SHOTS.players) return;
+    const me = SHOTS.players[String(r.pid)], L = SHOTS.league, opp = (SHOTS.teams || {})[r.opp], p = svgPt(svg, e), z = zoneAt(p.x, p.y); if (!me) return;
+    const tot = SZ.reduce((a, q) => a + me.z[q][0], 0) || 1, [n, m] = me.z[z], o = opp && opp[z];
+    showTip(svg.dataset.court === "me"
+      ? `<b>${esc(ZN[z])}: ${n ? pct(m / n) : "–"} on ${n} shots</b><span class="tl2">${pct(n / tot)} of his shots · league ${pct(L[z].fg)}</span>${o ? `${esc(r.opp)} allows ${pct(o.fg)} here (${ord(o.r)} most of 30)` : ""}`
+      : `<b>${esc(ZN[z])}: ${esc(r.opp)} allows ${pct(o.fg)}</b><span class="tl2">${ord(o.r)} highest of 30 · league ${pct(L[z].fg)}</span>${pct(o.share)} of shots against them come from here (league ${pct(L[z].share)})`, e.clientX, e.clientY);
+  }));
+}
+
+/* ================= model vs market map (Props) ================= */
+let MMP = [];
+function mmHTML(L, title) {
+  if (L.length < 3) return "";
+  return `<div class="card" style="margin-bottom:12px" data-tipzone><div class="row"><b>${esc(title || "Model vs market, every line in this list")}</b><span class="tiny">chance of the over · tap a dot</span></div>
+  <div class="svgw" id="mmw">${mmSVG(L)}</div>
+  <div class="legend">${[["pts", "var(--c1)"], ["reb", "var(--c2)"], ["ast", "var(--c3)"]].map(([k, c]) => `<span><i style="background:${c}"></i>${esc(SHORT[k])}</span>`).join("")}<span><i style="background:var(--yesw);border:1px solid var(--yes)"></i>both 60%+ on one side</span><span>off the diagonal = they disagree</span></div></div>`;
+}
+function mmSVG(L) {
+  const W = 340, H = 300, Lm = 40, Bm = 34, T = 8, R = 8, lo = .15, hi = .85, cl = v => Math.max(lo, Math.min(hi, v));
+  const sx = v => Lm + (cl(v) - lo) / (hi - lo) * (W - Lm - R), sy = v => H - Bm - (cl(v) - lo) / (hi - lo) * (H - Bm - T);
+  let s = `<rect x="${Lm}" y="${T}" width="${W - Lm - R}" height="${H - Bm - T}" fill="var(--sf2)" opacity=".45" rx="6"/>`;
+  s += `<rect x="${sx(.6)}" y="${sy(hi)}" width="${sx(hi) - sx(.6)}" height="${sy(.6) - sy(hi)}" fill="var(--yesw)"/><rect x="${sx(lo)}" y="${sy(.4)}" width="${sx(.4) - sx(lo)}" height="${sy(lo) - sy(.4)}" fill="var(--yesw)"/>`;
+  s += `<polygon points="${sx(lo)},${sy(lo + .1)} ${sx(hi - .1)},${sy(hi)} ${sx(hi)},${sy(hi)} ${sx(hi)},${sy(hi - .1)} ${sx(lo + .1)},${sy(lo)} ${sx(lo)},${sy(lo)}" fill="var(--ac)" opacity=".06"/>`;
+  s += `<line x1="${sx(lo)}" y1="${sy(lo)}" x2="${sx(hi)}" y2="${sy(hi)}" stroke="var(--ink3)" stroke-dasharray="5 4"/>`;
+  [.2, .35, .5, .65, .8].forEach(v => { s += `<text x="${sx(v)}" y="${H - Bm + 15}" font-size="10" text-anchor="middle" fill="var(--ink3)">${pct(v)}</text><text x="${Lm - 6}" y="${(sy(v) + 3.5).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--ink3)">${pct(v)}</text>`; });
+  s += `<text x="${(Lm + W - R) / 2}" y="${H - 4}" font-size="11" text-anchor="middle" fill="var(--ink2)">model</text><text x="12" y="${(T + H - Bm) / 2}" font-size="11" text-anchor="middle" fill="var(--ink2)" transform="rotate(-90 12 ${(T + H - Bm) / 2})">market</text>`;
+  const col = {pts: "var(--c1)", reb: "var(--c2)", ast: "var(--c3)"};
+  MMP = L.map(r => ({r, x: sx(r.model), y: sy(r.market)}));
+  s += MMP.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="${col[p.r.stat] || "var(--mk)"}" fill-opacity=".75" stroke="var(--sf)" stroke-width=".8"/>`).join("");
+  s += `<circle id="mmsel" r="8" fill="none" stroke="var(--ink)" stroke-width="2" opacity="0"/>`;
+  return `<svg id="mmsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L.length} lines: the model's chance of the over against the market's">${s}</svg>`;
+}
+function bindMM() {
+  const svg = $("#mmsvg"); if (!svg) return;
+  onChart(svg, e => { const p = svgPt(svg, e); let best = null, bd = 1e9; MMP.forEach(q => { const d = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (d < bd) { bd = d; best = q; } });
+    const sel = $("#mmsel"); if (!best || bd > 260) { if (sel) sel.setAttribute("opacity", "0"); hideTip(); return; }
+    if (sel) { sel.setAttribute("cx", best.x.toFixed(1)); sel.setAttribute("cy", best.y.toFixed(1)); sel.setAttribute("opacity", "1"); }
+    const r = best.r, s = side(r), gap = Math.round(Math.abs(r.gap ?? (r.model - r.market)) * 100);
+    const say = gap >= 10 ? `${gap} points apart: on real lines so far the market has usually won these`
+      : s.pm >= .6 && s.pk >= .6 ? `Both say ${s.word.toLowerCase()} at 60%+ (${gap ? `${gap} point${gap === 1 ? "" : "s"} apart` : "they agree"})`
+      : `${s.word} is the likelier side: model ${pct(s.pm)}, market ${pct(s.pk)} (${gap ? `${gap} point${gap === 1 ? "" : "s"} apart` : "they agree"})`;
+    showTip(`<b>${esc(r.name || r.player)} · ${esc(STAT[r.stat] || r.stat)} ${num(r.line)}</b><span class="tl2">${esc(r.team)} vs ${esc(r.opp)} · chance of the over: model ${pct(r.model)}, market ${pct(r.market)}</span>${say}<a href="#p-${propKey(r)}">Open its line lab</a>`, e.clientX, e.clientY); });
+}
+
+/* ================= team page: rotation minutes, season vs last 5 ================= */
+const shortName = n => { const p = String(n || "").split(" "), s = p.length > 1 ? p[0][0] + ". " + p.slice(1).join(" ") : String(n || ""); return s.length > 18 ? s.slice(0, 17) + "…" : s; };
+let ROTP = [];
+function rotHTML(t) {
+  const R = (t.rotation || []).filter(p => p.min != null).slice(0, 13); if (R.length < 3) return "";
+  const W = 340, rh = 22, T = 10, Lm = 112, Rm = 14, H = T + R.length * rh + 24, mx = Math.max(36, ...R.map(p => Math.max(p.min || 0, p.min5 || 0))) + 2;
+  const sx = v => Lm + Math.max(0, v) / mx * (W - Lm - Rm);
+  let s = "";
+  const ticks = [0, 10, 20, 30, 40].filter(v => v <= mx);
+  ticks.forEach((v, i) => { s += `<line x1="${sx(v).toFixed(1)}" x2="${sx(v).toFixed(1)}" y1="${T - 4}" y2="${H - 20}" stroke="var(--line)"/><text x="${sx(v).toFixed(1)}" y="${H - 6}" font-size="10" text-anchor="middle" fill="var(--ink3)">${v}${i === ticks.length - 1 ? " min" : ""}</text>`; });
+  ROTP = R.map((p, i) => ({p, y: T + i * rh + rh / 2}));
+  ROTP.forEach(({p, y}) => {
+    const a = sx(p.min || 0), b = sx(p.min5 ?? p.min ?? 0), d = (p.min5 ?? p.min) - p.min, col = d >= 3 ? "var(--yes)" : d <= -3 ? "var(--no)" : "var(--ac)", out = p.status === "Out" || p.status === "Doubtful";
+    s += `<text x="${Lm - 8}" y="${(y + 3.5).toFixed(1)}" font-size="10.5" text-anchor="end" fill="${out ? "var(--ink3)" : "var(--ink)"}"${out ? ` text-decoration="line-through"` : ""}>${esc(shortName(p.name))}</text>`;
+    s += `<line x1="${a.toFixed(1)}" x2="${b.toFixed(1)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="3" stroke-linecap="round" opacity=".55"/><circle cx="${a.toFixed(1)}" cy="${y}" r="4" fill="var(--sf)" stroke="var(--ink3)" stroke-width="1.5"/><circle cx="${b.toFixed(1)}" cy="${y}" r="5" fill="${col}"/>`;
+  });
+  return `<div class="card" style="margin-bottom:10px" data-tipzone><div class="row"><b>Minutes: season → last 5</b><span class="tiny">ring = season, dot = last 5 · struck out = Out or Doubtful · tap a player</span></div><div class="svgw"><svg id="rotsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Minutes per game, season against the last 5 team games, for ${R.length} players">${s}</svg></div></div>`;
+}
+function bindRot() {
+  const svg = $("#rotsvg"); if (!svg) return;
+  onChart(svg, e => { const p = svgPt(svg, e); let best = null, bd = 1e9; ROTP.forEach(q => { const d = Math.abs(q.y - p.y); if (d < bd) { bd = d; best = q; } });
+    if (!best || bd > 14) { hideTip(); return; }
+    const x = best.p, d = (x.min5 ?? x.min) - x.min;
+    showTip(`<b>${esc(x.name)}${x.pos ? ` · ${esc(x.pos)}` : ""}</b><span class="tl2">${num(x.min)} min a game this season (${x.g || "–"} games) · ${num(x.min5)} over the last 5 team games (${sgn(d)} min)</span>${num(x.pts)} pts · ${num(x.reb)} reb · ${num(x.ast)} ast · ${num(x.fg3)} threes a game${x.status ? `<span class="tl2">tonight: ${esc(x.status)}${x.reason ? ` (${esc(x.reason)})` : ""}</span>` : ""}`, e.clientX, e.clientY); });
+}
+
+/* ================= my picks: chance vs result ================= */
+let PKP = [];
+function pickDotsHTML(done) {
+  const L = done.filter(p => p.chance != null); if (L.length < 2) return "";
+  const W = 340, H = 128, Lm = 44, Rm = 14, lo = .2, hi = .8, sx = v => Lm + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (W - Lm - Rm), rows = {won: 40, lost: 86}, seen = {};
+  let s = `<text x="${Lm - 8}" y="${rows.won + 4}" font-size="11" text-anchor="end" fill="var(--yes)" font-weight="700">won</text><text x="${Lm - 8}" y="${rows.lost + 4}" font-size="11" text-anchor="end" fill="var(--no)" font-weight="700">lost</text>`;
+  [.2, .35, .5, .65, .8].forEach(v => { s += `<line x1="${sx(v).toFixed(1)}" x2="${sx(v).toFixed(1)}" y1="16" y2="${H - 22}" stroke="var(--line)"/><text x="${sx(v).toFixed(1)}" y="${H - 6}" font-size="10" text-anchor="middle" fill="var(--ink3)">${pct(v)}</text>`; });
+  s += `<line x1="${sx(.6)}" x2="${sx(.6)}" y1="10" y2="${H - 22}" stroke="var(--ink2)" stroke-dasharray="4 3"/><text x="${sx(.6) + 4}" y="14" font-size="10" fill="var(--ink2)">60% = YES</text>`;
+  PKP = L.map(p => { const x = sx(p.chance), k = `${p.result}|${Math.round(x / 10)}`, n = seen[k] = (seen[k] || 0) + 1, off = Math.ceil((n - 1) / 2) * 10 * (n % 2 ? 1 : -1); return {p, x, y: rows[p.result] + off}; });
+  s += PKP.map(({p, x, y}) => { const c = p.result === "won" ? "var(--yes)" : "var(--no)"; return p.verdict === "YES" ? `<circle cx="${x.toFixed(1)}" cy="${y}" r="5.5" fill="${c}" stroke="var(--sf)" stroke-width="1.2"/>` : `<circle cx="${x.toFixed(1)}" cy="${y}" r="5" fill="var(--sf)" stroke="${c}" stroke-width="2.2"/>`; }).join("");
+  const said = L.reduce((a, p) => a + p.chance, 0) / L.length, hit = L.filter(p => p.result === "won").length / L.length;
+  return `<div class="card" style="margin-bottom:12px" data-tipzone><div class="row"><b>Graded picks: chance vs result</b><span class="tiny">filled = the data said YES, ring = NO · tap a dot</span></div><div class="svgw"><svg id="pksvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L.length} graded picks by their chance: ${L.filter(p => p.result === "won").length} won, ${L.filter(p => p.result === "lost").length} lost">${s}</svg></div><p class="tiny" style="margin:4px 0 0">${L.length} picks said ${pct(said, 1)} on average and ${pct(hit, 1)} hit. Honest chances put the won row's dots further right than the lost row's.</p></div>`;
+}
+
+/* ================= team efficiency map (Teams) ================= */
+let TMP = [];
+function teamMapHTML() {
+  const T = Object.values(D.nba.teams || {}).filter(t => t.ortg != null && t.drtg != null); if (T.length < 4) return "";
+  const W = 340, H = 300, Lm = 40, Bm = 34, Tp = 10, R = 12;
+  const xs = T.map(t => t.ortg), ys = T.map(t => t.drtg), x0 = Math.min(...xs) - 1.5, x1 = Math.max(...xs) + 1.5, y0 = Math.min(...ys) - 1.5, y1 = Math.max(...ys) + 1.5;
+  const sx = v => Lm + (v - x0) / (x1 - x0) * (W - Lm - R), sy = v => Tp + (v - y0) / (y1 - y0) * (H - Bm - Tp);   // lower defensive rating (better) sits higher
+  const ax = xs.reduce((a, b) => a + b, 0) / xs.length, ay = ys.reduce((a, b) => a + b, 0) / ys.length;
+  let s = `<rect x="${Lm}" y="${Tp}" width="${W - Lm - R}" height="${H - Bm - Tp}" fill="var(--sf2)" opacity=".45" rx="6"/><line x1="${sx(ax)}" y1="${Tp}" x2="${sx(ax)}" y2="${H - Bm}" stroke="var(--ink3)" stroke-dasharray="3 4"/><line x1="${Lm}" y1="${sy(ay)}" x2="${W - R}" y2="${sy(ay)}" stroke="var(--ink3)" stroke-dasharray="3 4"/>`;
+  s += `<text x="${W - R - 4}" y="${Tp + 12}" font-size="10" text-anchor="end" fill="var(--ink3)">good offense, good defense</text><text x="${Lm + 4}" y="${H - Bm - 6}" font-size="10" fill="var(--ink3)">weak both ways</text>`;
+  (D.nba.games || []).forEach(g => { const a = D.nba.teams[g.away], h = D.nba.teams[g.home]; if (a && h && a.ortg != null && h.ortg != null) s += `<line x1="${sx(a.ortg).toFixed(1)}" y1="${sy(a.drtg).toFixed(1)}" x2="${sx(h.ortg).toFixed(1)}" y2="${sy(h.drtg).toFixed(1)}" stroke="var(--ink3)" stroke-width="1" opacity=".35"/>`; });
+  TMP = T.map(t => ({t, x: sx(t.ortg), y: sy(t.drtg)}));
+  s += TMP.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="${TC[p.t.team] || "var(--ac)"}" stroke="var(--sf)" stroke-width="1.5"/><text x="${(p.x + 8).toFixed(1)}" y="${(p.y + 3.5).toFixed(1)}" font-size="10" font-weight="600" fill="var(--ink2)">${esc(p.t.team)}</text>`).join("");
+  [x0, (x0 + x1) / 2, x1].forEach(v => { s += `<text x="${sx(v).toFixed(1)}" y="${H - Bm + 15}" font-size="10" text-anchor="middle" fill="var(--ink3)">${num(v)}</text>`; });
+  [y0, (y0 + y1) / 2, y1].forEach(v => { s += `<text x="${Lm - 6}" y="${(sy(v) + 3.5).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--ink3)">${num(v)}</text>`; });
+  s += `<text x="${(Lm + W - R) / 2}" y="${H - 4}" font-size="11" text-anchor="middle" fill="var(--ink2)">offense: points per 100 possessions →</text><text x="12" y="${(Tp + H - Bm) / 2}" font-size="11" text-anchor="middle" fill="var(--ink2)" transform="rotate(-90 12 ${(Tp + H - Bm) / 2})">defense: allowed per 100 (better ↑)</text>`;
+  return `<div class="card" style="margin-bottom:12px" data-tipzone><div class="row"><b>Tonight's teams on one map</b><span class="tiny">lines join tonight's opponents · tap a team</span></div><div class="svgw"><svg id="tmsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tonight's ${T.length} teams by offensive and defensive rating">${s}</svg></div></div>`;
+}
+function bindTeamMap() {
+  const svg = $("#tmsvg"); if (!svg) return;
+  onChart(svg, e => { const p = svgPt(svg, e); let best = null, bd = 1e9; TMP.forEach(q => { const d = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (d < bd) { bd = d; best = q; } });
+    if (!best || bd > 400) { hideTip(); return; }
+    const t = best.t;
+    showTip(`<b>${esc(t.name)} · ${t.w}-${t.l}</b><span class="tl2">offense ${num(t.ortg)} per 100 (${ord(t.r_ortg)} of 30) · defense ${num(t.drtg)} allowed (${ord(t.r_drtg)} of 30) · net ${sgn(t.net)}</span>tonight ${t.home ? "vs" : "at"} ${esc(t.opp)} <a href="#t-${esc(t.team)}">Team page</a>`, e.clientX, e.clientY); });
+}
+
+/* ================= calibration and heat grid tips ================= */
+function bindRecordTips() {
+  const svg = $("#calsvg"); if (svg) onChart(svg, e => { const p = svgPt(svg, e), B = (D.record || {}).buckets || []; let best = -1, bd = 1e9;
+    svg.querySelectorAll("circle[data-i]").forEach(c => { const d = (+c.getAttribute("cx") - p.x) ** 2 + (+c.getAttribute("cy") - p.y) ** 2; if (d < bd) { bd = d; best = +c.dataset.i; } });
+    const b = B[best]; if (!b || bd > 900) { hideTip(); return; }
+    showTip(`<b>Model said ${pct(b.lo)} to ${pct(b.hi)} (${pct(b.model, 1)} on average)</b><span class="tl2">${b.n} graded lines · the market said ${pct(b.market, 1)}</span>Overs hit ${pct(b.hit, 1)}`, e.clientX, e.clientY); });
+}
+function bindHeatTips() {
+  const tb = M.querySelector("table.hg"); if (!tb) return;
+  onChart(tb, e => { const td = e.target.closest && e.target.closest("td[data-m]"); if (!td) { if (e.pointerType === "mouse") hideTip(); return; }
+    const t = td.dataset.t, m = td.dataset.m, DF = D.nba.defense, x = ((DF.teams[t] || {})[m]) || {}, lg = DF.league[m] || {};
+    showTip(`<b>${esc(t)} · ${esc(m)}</b><span class="tl2">season ${fmtM(m, x.v)} (${ord(x.r)} of 30) · league ${fmtM(m, lg.v)}</span>last 10: ${fmtM(m, x.v10)} (${ord(x.r10)})`, e.clientX, e.clientY); });
+}
+
+/* ================= slip: same-game links ================= */
+function invNorm(p) {   // Acklam's inverse normal
+  const a = [-39.6968302866538, 220.946098424521, -275.928510446969, 138.357751867269, -30.6647980661472, 2.50662827745924], b = [-54.4760987982241, 161.585836858041, -155.698979859887, 66.8013118877197, -13.2806815528857], c = [-.00778489400243029, -.322396458041136, -2.40075827716184, -2.54973253934373, 4.37466414146497, 2.93816398269878], d = [.00778469570904146, .32246712907004, 2.445134137143, 3.75440866190742];
+  p = Math.min(1 - 1e-9, Math.max(1e-9, p));
+  if (p < .02425) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - .02425) { const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  const q = p - .5, r = q * q; return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+function chol(A) { const n = A.length, L = A.map(() => new Array(n).fill(0)); for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let s = A[i][j]; for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k]; if (i === j) { if (s <= 1e-9) return null; L[i][i] = Math.sqrt(s); } else L[i][j] = s / L[j][j]; } return L; }
+function legR(a, b) {   // how two legs' outcomes ('stat higher') moved together in past games (pickcheck.corr, via the build)
+  if (a.sport !== "NBA" || b.sport !== "NBA" || !a.game_id || a.game_id !== b.game_id) return null;
+  if (a.player === b.player && a.stat === b.stat) return .999;
+  const C = D.nba.corr || {}, G = (C.games || {})[a.game_id];
+  if (G) { const i = G.keys.indexOf(`${a.player}|${a.stat}`), j = G.keys.indexOf(`${b.player}|${b.stat}`);
+    if (i >= 0 && j >= 0) { const x = Math.min(i, j), y = Math.max(i, j), n = G.keys.length, v = G.r[x * n - x * (x + 1) / 2 + (y - x - 1)]; if (v != null) return v; } }
+  const rel = a.player === b.player ? "same" : a.team === b.team ? "team" : "opp", st = [a.stat, b.stat].sort(), v = (C.pooled || {})[`${rel}|${st[0]}|${st[1]}`];
+  return v != null ? v : 0;
+}
+function linkedChance(legs) {   // the chance all legs hit with the same-game links, by simulation (fixed seed: no flicker)
+  const k = legs.length, ps = legs.map(l => Math.min(.999, Math.max(.001, l.p ?? l.chance ?? .5))), sg = legs.map(l => l.side === "under" ? -1 : 1);
+  const R = legs.map((a, i) => legs.map((b, j) => i === j ? 1 : (legR(a, b) || 0) * sg[i] * sg[j]));
+  let Lc = chol(R), f = 1; while (!Lc && f > .2) { f *= .9; Lc = chol(R.map((row, i) => row.map((v, j) => i === j ? 1 : v * f))); }
+  if (!Lc) return null;
+  const q = ps.map(p => invNorm(1 - p)), N = 60000, z = new Array(k);
+  let seed = 2463534242, hits = 0; const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return ((seed >>> 0) + .5) / 4294967296; };
+  for (let t = 0; t < N; t++) {
+    for (let i = 0; i < k; i += 2) { const u = Math.sqrt(-2 * Math.log(rnd())), v = 2 * Math.PI * rnd(); z[i] = u * Math.cos(v); if (i + 1 < k) z[i + 1] = u * Math.sin(v); }
+    let ok = true; for (let i = 0; i < k && ok; i++) { let s = 0; for (let j = 0; j <= i; j++) s += Lc[i][j] * z[j]; if (s <= q[i]) ok = false; }
+    if (ok) hits++;
+  }
+  return hits / N;
+}
+
 /* ================= distributions (line lab) ================= */
 function chanceAt(pmf, line, stat) {
   let over = 0, push = 0, tot = 0;
@@ -926,21 +1261,27 @@ function spark(vals, line) {
   const X = i => p + (n === 1 ? (w - 2 * p) / 2 : i * (w - 2 * p) / (n - 1)), Y = y => h - p - (y / mx) * (h - 2 * p);
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img" aria-label="Last ${n} games vs the line ${line}"><line x1="0" x2="${w}" y1="${Y(line).toFixed(1)}" y2="${Y(line).toFixed(1)}" stroke="var(--ink3)" stroke-dasharray="3 3"/><polyline points="${v.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--ink3)" stroke-width="1.2"/>${v.map((y, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="2.6" fill="${y > line ? "var(--yes)" : "var(--no)"}"/>`).join("")}</svg>`;
 }
-function histo(pmf, line) {
-  const tot = pmf.reduce((a, b) => a + b, 0) || 1;
-  const lo = quant(pmf, .005), hi = Math.max(quant(pmf, .995), lo + 4);
-  const W = 340, H = 130, B = 22, n = hi - lo + 1, bw = W / n;
+let HISTG = [];   // the real games drawn under the histogram (for their tips)
+function histo(pmf, line, games, stat) {   // drag or tap to move the line; arrow keys step it
+  const tot = pmf.reduce((a, b) => a + b, 0) || 1, vals = (games || []).map(g => valOf(g, stat)).filter(v => v != null);
+  const lo = Math.min(quant(pmf, .005), ...vals.map(v => Math.max(v, quant(pmf, .0001)))), hi = Math.max(quant(pmf, .995), lo + 4, ...vals.map(v => Math.min(v, quant(pmf, .9999))));
+  const W = 340, H = 172, B = 48, n = hi - lo + 1, bw = W / n, base = H - B;
   let mx = 0; for (let k = lo; k <= hi; k++) mx = Math.max(mx, (pmf[k] || 0) / tot);
   let bars = "";
   for (let k = lo; k <= hi; k++) {
-    const pr = (pmf[k] || 0) / tot, h = mx ? pr / mx * (H - B - 8) : 0;
-    bars += `<rect x="${((k - lo) * bw + 1).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${Math.max(bw - 2, 1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${k > line ? "var(--yes)" : "var(--no)"}" opacity="${k > line ? .85 : .55}"/>`;
+    const pr = (pmf[k] || 0) / tot, h = mx ? pr / mx * (base - 14) : 0;
+    bars += `<rect class="hb" data-k="${k}" x="${((k - lo) * bw + 1).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${Math.max(bw - 2, 1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${k > line ? "var(--yes)" : "var(--no)"}" opacity="${k > line ? .85 : .55}"/>`;
   }
-  const lx = ((line + .5 - lo) * bw).toFixed(1);
-  const step = Math.max(1, Math.ceil(n / 8));
+  const lxn = Math.max(1, Math.min(W - 1, (line + .5 - lo) * bw)), lx = lxn.toFixed(1), anc = lxn < 18 ? "start" : lxn > W - 18 ? "end" : "middle", step = Math.max(1, Math.ceil(n / 8));
   let labs = "";
-  for (let k = lo; k <= hi; k += step) labs += `<text x="${((k - lo) * bw + bw / 2).toFixed(1)}" y="${H - 6}" font-size="11" text-anchor="middle" fill="var(--ink3)">${k}</text>`;
-  return `<div class="svgw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected distribution with the line at ${line}">${bars}<line x1="${lx}" x2="${lx}" y1="4" y2="${H - B}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${lx}" y="12" font-size="11" text-anchor="${+lx > W - 40 ? "end" : "start"}" dx="${+lx > W - 40 ? -4 : 4}" fill="var(--ink)">${num(line)}</text>${labs}</svg></div>`;
+  for (let k = lo; k <= hi; k += step) labs += `<text x="${((k - lo) * bw + bw / 2).toFixed(1)}" y="${base + 14}" font-size="11" text-anchor="middle" fill="var(--ink3)">${k}</text>`;
+  HISTG = []; const seen = {};
+  let dots = `<text x="2" y="${H - 22}" font-size="9.5" fill="var(--ink3)">his last ${vals.length}</text>`;
+  (games || []).forEach(g => { const v = valOf(g, stat); if (v == null) return; const c = Math.max(lo, Math.min(hi, v)), dup = seen[c] = (seen[c] || 0) + 1;
+    HISTG.push({g, v}); dots += `<circle class="hg2" data-gi="${HISTG.length - 1}" cx="${((c - lo) * bw + bw / 2).toFixed(1)}" cy="${(H - 8 - (dup - 1) * 7).toFixed(1)}" r="3.4" fill="${v > line ? "var(--yes)" : "var(--no)"}" stroke="var(--sf)" stroke-width="1"/>`; });
+  return `<div class="svgw" data-tipzone><svg id="lhist" class="ih" viewBox="0 0 ${W} ${H}" data-lo="${lo}" data-bw="${bw.toFixed(4)}" data-base="${base}" tabindex="0" role="slider" aria-label="The line: drag, tap or use the arrow keys" aria-valuemin="0.5" aria-valuemax="${hi + .5}" aria-valuenow="${line}" aria-valuetext="${num(line)}">
+    <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>${bars}<g id="hmk"><line x1="${lx}" x2="${lx}" y1="2" y2="${base}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/><text x="${lx}" y="12" font-size="12" font-weight="700" text-anchor="${anc}" fill="var(--ink)" paint-order="stroke" stroke="var(--sf)" stroke-width="4">${num(line)}</text></g>${labs}${dots}</svg></div>
+  <p class="tiny" style="margin:2px 0 0">Drag across the chart (or tap) to move the line; the dots are his real games.</p>`;
 }
 const PART = {pts: "var(--c1)", reb: "var(--c2)", ast: "var(--c3)"};
 function trend(games, key, line, label, unit, neutral) {
@@ -965,10 +1306,11 @@ function trend(games, key, line, label, unit, neutral) {
     bars += `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${(H - B - (x || 0) * sc - 3).toFixed(1)}" font-size="10" font-weight="${parts ? 700 : 400}" text-anchor="middle" fill="${tc}">${x == null ? "" : num(x, 0)}</text>`;
     if (n <= 15 && i % (n > 10 ? 2 : 1) === 0) bars += `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 8}" font-size="9.5" text-anchor="middle" fill="var(--ink3)">${esc(games[i].o || "")}</text>`;
   });
-  const ly = line == null ? null : (H - B - line * sc).toFixed(1);
-  return `<div class="card" style="margin-top:10px"><div class="row"><b>${esc(label)}</b><span class="tiny">last ${n}${line != null && !neutral ? ` · ${hits} over` : ""}${line != null ? ` · dashed = ${num(line)}${unit ? " " + esc(unit) : ""}` : ""}</span></div>
-  <div class="svgw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}${line != null && !neutral ? `: over ${num(line)} in ${hits} of the last ${n}` : ""}">${bars}${ly != null ? `<line x1="0" x2="${W}" y1="${ly}" y2="${ly}" stroke="var(--ink)" stroke-dasharray="4 3"/>` : ""}</svg></div>
-  ${parts ? `<div class="legend">${parts.map(p => `<span><i style="background:${PART[p]}"></i>${esc(SHORT[p])}</span>`).join("")}<span>total in green = over ${num(line)}</span></div>` : ""}</div>`;
+  const ly = line == null ? null : (H - B - line * sc).toFixed(1), tid = "tr-" + key;
+  TRG[tid] = games;
+  return `<div class="card" style="margin-top:10px" data-tipzone><div class="row"><b>${esc(label)}</b><span class="tiny">last ${n}${line != null && !neutral ? ` · ${hits} over` : ""}${line != null ? ` · dashed = ${num(line)}${unit ? " " + esc(unit) : ""}` : ""}</span></div>
+  <div class="svgw"><svg id="${tid}" class="itr" data-bw="${bw.toFixed(3)}" data-key="${esc(key)}" data-line="${line == null ? "" : line}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}${line != null && !neutral ? `: over ${num(line)} in ${hits} of the last ${n}` : ""}. Tap a game for its box score."><rect class="thl" x="0" y="${top - 6}" width="0" height="${H - B - top + 6}" fill="var(--ink)" opacity="0" rx="4"/>${bars}${ly != null ? `<line x1="0" x2="${W}" y1="${ly}" y2="${ly}" stroke="var(--ink)" stroke-dasharray="4 3"/>` : ""}</svg></div>
+  ${parts ? `<div class="legend">${parts.map(p => `<span><i style="background:${PART[p]}"></i>${esc(SHORT[p])}</span>`).join("")}<span>total in green = over ${num(line)}</span></div>` : ""}<p class="tiny" style="margin:4px 0 0">Tap a game for its box score.</p></div>`;
 }
 
 /* ================= tonight ================= */
@@ -1054,6 +1396,7 @@ function gameView(id) {
   ${metrics.map(m => { const a = dfa[m] || {}, h = dfh[m] || {}; return `<tr><td>${esc(m)}</td><td class="n">${fmtM(m, a.v)} ${heat(a.r)}<br><span class="tiny">L10 ${fmtM(m, a.v10)} ${ord(a.r10)}</span></td><td class="n">${fmtM(m, h.v)} ${heat(h.r)}<br><span class="tiny">L10 ${fmtM(m, h.v10)} ${ord(h.r10)}</span></td></tr>`; }).join("")}
   </tbody></table></div>
   <div class="sec"><h3>Lines in this game</h3><span class="tiny">${props.length} lines · tap one for its line lab and write-up</span></div>
+  ${mmHTML(props, "Model vs market, every line in this game")}
   <div class="list">${props.sort((a, b) => (b.min_proj || 0) - (a.min_proj || 0)).map(propRow).join("")}</div>`;
 }
 
@@ -1062,6 +1405,7 @@ function teamsView() {
   const T = D.nba.teams || {};
   const L = Object.values(T).sort((a, b) => (a.r_net || 99) - (b.r_net || 99));
   return `<div class="lede"><h2>Tonight's teams</h2><p class="muted small">ranked by net rating (points scored minus allowed per 100 possessions) among all 30</p></div>
+  ${teamMapHTML()}
   <div class="grid">${L.map(t => `<a class="card tap" href="#t-${esc(t.team)}"><div class="row"><span class="pname">${dot(t.team)}${esc(t.name)}</span><span class="chip">${t.w}-${t.l}</span></div>
     <div class="kv small" style="margin-top:6px"><span class="muted">Net rating</span><b>${sgn(t.net)} (${ord(t.r_net)})</b><span class="muted">Last 10</span><span>${t.w10}-${t.n10 - t.w10}, ${sgn(t.margin10)} a game</span><span class="muted">Tonight</span><span>${t.home ? "vs" : "at"} ${esc(t.opp)}</span></div></a>`).join("")}</div>`;
 }
@@ -1087,6 +1431,7 @@ function teamView(ab) {
   </div>
   <div class="card"><b>Last 5</b><div class="list small" style="margin-top:6px">${(t.recent || []).slice().reverse().map(r => `<div class="row"><span>${esc(r.d.slice(5))} vs ${esc(r.o)}</span><span><b style="color:${r.pts > r.opp_pts ? "var(--yes)" : "var(--no)"}">${r.pts > r.opp_pts ? "W" : "L"}</b> ${r.pts}-${r.opp_pts}</span></div>`).join("")}</div></div>
   <div class="sec"><h3>Rotation</h3><span class="tiny">season minutes vs the last 5 team games (arrows = 3+ minute change); status from tonight's report</span></div>
+  ${rotHTML(t)}
   <div class="card tw"><table class="stack"><thead><tr><th>Player</th><th class="n">Min</th><th class="n">Last 5</th><th class="n">Pts</th><th class="n">Reb</th><th class="n">Ast</th></tr></thead><tbody>
   ${(t.rotation || []).map(p => { const d = (p.min5 ?? 0) - (p.min ?? 0); const arr = d >= 3 ? `<b style="color:var(--yes)">▲</b>` : d <= -3 ? `<b style="color:var(--no)">▼</b>` : ""; return `<tr><td data-l="Player"><b>${esc(p.name)}</b> <span class="tiny">${esc(p.pos)}</span> ${stchip(p.status)}</td><td class="n" data-l="Min">${num(p.min)}</td><td class="n" data-l="Last 5">${num(p.min5)} ${arr}</td><td class="n" data-l="Pts">${num(p.pts)}</td><td class="n" data-l="Reb">${num(p.reb)}</td><td class="n" data-l="Ast">${num(p.ast)}</td></tr>`; }).join("")}
   </tbody></table></div>
@@ -1132,6 +1477,7 @@ function propsView() {
     <input type="search" id="fq" placeholder="Player or team (e.g. NY)" value="${esc(S.q)}" aria-label="Filter">
     ${S.minp ? `<button type="button" class="chip ac" id="fminp" style="border:0;min-height:36px;padding:4px 12px;cursor:pointer" aria-label="Clear the ${S.minp}% filter">model ${S.minp}%+ only ✕</button>` : ""}
   </div>
+  ${mmHTML(L)}
   <div class="list">${L.slice(0, 150).map(propRow).join("")}</div>
   ${L.length > 150 ? `<p class="tiny">Showing 150 of ${L.length}: narrow it with the filters.</p>` : ""}`;
 }
@@ -1144,6 +1490,18 @@ function labInit(r, P) {
   ["lab-over", "lab-under", "lab-line"].forEach(k => delete ROLLV[k]);   // a new player's numbers don't roll from the last one's
 }
 function postedFor(name, stat) { return (D.nba.props || []).find(x => (x.name || x.player) === name && x.stat === stat); }
+function labTopHTML(P) {   // the stepper and the two side tiles
+  const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat), best = c.over >= c.under ? "over" : "under", pick = LAB.side || best;
+  return `<div class="stepper"><button type="button" data-lstep="-1" aria-label="Lower line">−</button><div class="val">${rollHTML(num(LAB.line), "lab-line")}<div class="tiny">${esc(STAT[LAB.stat])}</div></div><button type="button" data-lstep="1" aria-label="Raise line">+</button></div>
+  <div class="odds2" role="group" aria-label="Pick a side">
+    ${["over", "under"].map(sd => { const p = sd === "over" ? c.over : c.under; return `<button type="button" class="side" data-lside="${sd}" aria-pressed="${pick === sd}"><span class="sl tiny">${sd === "over" ? "Over" : "Under"} ${num(LAB.line)}${best === sd ? " · likelier" : ""}</span><span class="sl big">${rollHTML(pcx(p), "lab-" + sd)}</span>${p >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}</button>`; }).join("")}
+  </div>`;
+}
+function labSumHTML(P) {
+  const pmf = P.dist[LAB.stat], posted = postedFor(P.name, LAB.stat), vals = P.last.map(g => valOf(g, LAB.stat));
+  const hit = vals.filter(v => v > LAB.line).length, l5 = vals.slice(-5), h5 = l5.filter(v => v > LAB.line).length;
+  return `Projection ${num(meanOf(pmf))} (median ${quant(pmf, .5)}; 10th-90th ${quant(pmf, .1)}-${quant(pmf, .9)}) · last ${vals.length}: ${hit}/${vals.length} over, last 5: ${h5}/${l5.length}${posted ? ` · <b>book line ${num(posted.line)}</b>: market ${pct(posted.market)} over (${posted.books} books)${posted.line !== LAB.line ? ` <a href="#" data-lset="${posted.line}">use it</a>` : ""}` : " · no book line posted for this stat"}`;
+}
 function labHTML(r, P) {
   if (!P) return `<div class="llab"><b>Line lab</b><p class="muted small">Loading this player's distributions…</p></div>`;
   const pmf = P.dist[LAB.stat];
@@ -1153,19 +1511,14 @@ function labHTML(r, P) {
   const posted = postedFor(P.name, LAB.stat);
   const mean = meanOf(pmf), med = quant(pmf, .5), p10 = quant(pmf, .1), p90 = quant(pmf, .9);
   const ladder = []; for (let d = -3; d <= 3; d++) { const L = LAB.line + d; if (L >= 0) ladder.push([L, chanceAt(pmf, L, LAB.stat)]); }
-  const vals = P.last.map(g => valOf(g, LAB.stat));
-  const hit = vals.filter(v => v > LAB.line).length;
-  const l5 = vals.slice(-5), h5 = l5.filter(v => v > LAB.line).length;
   return `<div class="llab" id="labbox">
   <div class="row"><b>Line lab</b><span class="tiny">any stat, any line · ${(P.dist.pts ? 40000 : 0).toLocaleString()} simulated games</span></div>
   <div class="chips" style="margin-top:8px" role="group" aria-label="Stat">${LAB_STATS.filter(k => P.dist[k]).map(k => `<button data-ls="${k}" class="${k === LAB.stat ? "on" : ""}">${esc(SHORT[k])}</button>`).join("")}</div>
-  <div class="stepper"><button data-lstep="-1" aria-label="Lower line">−</button><div class="val">${rollHTML(num(LAB.line), "lab-line")}<div class="tiny">${esc(STAT[LAB.stat])}</div></div><button data-lstep="1" aria-label="Raise line">+</button></div>
-  <div class="odds2" role="group" aria-label="Pick a side">
-    ${["over", "under"].map(sd => { const p = sd === "over" ? c.over : c.under; return `<button type="button" class="side" data-lside="${sd}" aria-pressed="${pick === sd}"><span class="sl tiny">${sd === "over" ? "Over" : "Under"} ${num(LAB.line)}${best === sd ? " · likelier" : ""}</span><span class="sl big">${rollHTML(pct(p), "lab-" + sd)}</span>${p >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}</button>`; }).join("")}
-  </div>
-  <p class="small" style="margin-top:8px">Projection ${num(mean)} (median ${med}; 10th-90th ${p10}-${p90}) · last ${vals.length}: ${hit}/${vals.length} over, last 5: ${h5}/${l5.length}${posted ? ` · <b>book line ${num(posted.line)}</b>: market ${pct(posted.market)} over (${posted.books} books)${posted.line !== LAB.line ? ` <a href="#" data-lset="${posted.line}">use it</a>` : ""}` : " · no book line posted for this stat"}</p>
-  ${histo(pmf, LAB.line)}
-  <div class="ladder">${ladder.map(([L, x]) => `<div class="lr ${L === LAB.line ? "cur" : ""}" data-lset="${L}"><span>o${num(L)}</span><div class="bar ${x.over >= .6 ? "g" : x.under >= .6 ? "r" : ""}"><i style="width:${(x.over * 100).toFixed(1)}%"></i><span><b></b><b>${pct(x.over)}</b></span></div><span class="tiny">u ${pct(x.under)}</span></div>`).join("")}</div>
+  <div id="labtop">${labTopHTML(P)}</div>
+  <p class="small" style="margin-top:8px" id="labsum">${labSumHTML(P)}</p>
+  ${histo(pmf, LAB.line, P.last, LAB.stat)}
+  <div class="ladder" role="group" aria-label="Nearby lines: tap one to use it">${ladder.map(([L, x]) => `<div class="lr ${L === LAB.line ? "cur" : ""}" data-lset="${L}" role="button" tabindex="0" aria-label="Line ${num(L)}: over ${pcx(x.over)}, under ${pcx(x.under)}"><span>o${num(L)}</span><div class="bar ${x.over >= .6 ? "g" : x.under >= .6 ? "r" : ""}"><i style="width:${(x.over * 100).toFixed(1)}%"></i><span><b></b><b>${pcx(x.over)}</b></span></div><span class="tiny">u ${pcx(x.under)}</span></div>`).join("")}</div>
+  ${wifHTML(P, pmf)}
   <div class="btns" style="margin-top:12px">${(() => { const L = labLeg(P, r), inSlip = SLIP.some(x => x.id === L.id); return `<button type="button" class="btn ${inSlip ? "ghost" : ""}" data-addslip>${inSlip ? "In your slip ✓" : `Add ${pick} ${num(LAB.line)} to slip`}</button>`; })()}${trackBtn(P, LAB.stat, LAB.line, pick, pick === "over" ? c.over : c.under)}<a class="btn ghost" href="#ask" data-askabout="${esc(P.name)}|${LAB.stat}|${LAB.line}|${pick}" style="text-decoration:none;display:inline-flex;align-items:center">Ask Claude</a><button type="button" class="btn ghost" data-card>Image</button></div>
   </div>`;
 }
@@ -1223,13 +1576,15 @@ function bindLab() {
     rerenderLab();
   });
   M.querySelectorAll("[data-lstep]").forEach(b => b.onclick = () => { LAB.line = Math.max(0.5, LAB.line + +b.dataset.lstep); rerenderLab(); });
-  M.querySelectorAll("[data-lset]").forEach(b => b.onclick = e => { e.preventDefault(); LAB.line = +b.dataset.lset; rerenderLab(); });
+  M.querySelectorAll("[data-lset]").forEach(b => { b.onclick = e => { e.preventDefault(); LAB.line = +b.dataset.lset; rerenderLab(); };
+    if (b.classList.contains("lr")) b.onkeydown = e => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); LAB.line = +b.dataset.lset; rerenderLab(); const f = M.querySelector(`.ladder [data-lset="${LAB.line}"]`); if (f) f.focus({preventScroll: true}); }; });
   M.querySelectorAll("[data-lside]").forEach(b => b.onclick = () => { LAB.side = b.dataset.lside; rerenderLab(); const f = M.querySelector(`[data-lside="${LAB.side}"]`); if (f) f.focus({preventScroll: true}); });
   const as = M.querySelector("[data-addslip]");
   if (as) as.onclick = () => { const r = findProp(cur().slice(2)), P = r && playerOf(r); if (!P) return; const L = labLeg(P, r); if (SLIP.some(x => x.id === L.id)) { openSlip(); return; } addLeg(L); rerenderLab(); };
   M.querySelectorAll("[data-track]").forEach(b => b.onclick = () => trackFromBtn(b));
   M.querySelectorAll("[data-card]").forEach(b => b.onclick = () => openCard("line"));
   M.querySelectorAll("[data-askabout]").forEach(a => a.onclick = () => { const [n, st, ln, sd] = a.dataset.askabout.split("|"); ASK.draft = `Write up ${n} ${sd} ${ln} ${STAT[st]} tonight. YES or NO?`; });
+  bindHist(); bindWif(); bindTrends();
 }
 
 /* ================= my picks (db) ================= */
@@ -1284,11 +1639,15 @@ function picksView() {
   <div class="fig"><div class="big">${yesW}-${yesCalls.length - yesW}</div><div class="lab">picks that won when the data said YES</div></div>
   <div class="fig"><div class="big">${wc} / ${num(exp)}</div><div class="lab">picks that hit vs what the chances expected (${withC.length} with a chance)</div></div>
   <div class="fig"><div class="big">${pend.length}</div><div class="lab">pending</div></div></div>
+  ${pickDotsHTML(done)}
   ${pend.length ? `<div class="sec"><h3>Pending</h3></div><div class="list">${pend.map(row).join("")}</div>` : `<p class="muted">No pending picks. Open a player and tap Track.</p>`}
   ${done.length ? `<div class="sec"><h3>Graded</h3></div><div class="list">${done.map(row).join("")}</div>` : ""}
   ${other.length ? `<div class="sec"><h3>Tests and not taken</h3></div><div class="list">${other.map(row).join("")}</div>` : ""}`;
 }
 function bindPicks() {
+  const ps = $("#pksvg"); if (ps) onChart(ps, e => { const p = svgPt(ps, e); let best = null, bd = 1e9; PKP.forEach(q => { const d = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (d < bd) { bd = d; best = q; } });
+    if (!best || bd > 300) { hideTip(); return; }
+    const x = best.p; showTip(`<b>${esc(x.pick || `${x.player} ${x.side} ${x.line} ${x.stat}`)}</b><span class="tl2">${esc(x.date || "")} · chance ${pct(x.chance, 1)}${x.verdict ? ` · the data said ${esc(x.verdict)}` : ""}</span>${x.actual != null ? `actual ${num(x.actual, 0)} · ` : ""}${esc(x.result)}${x.verdict ? ((x.verdict === "YES") === (x.result === "won") ? " · call right" : " · call wrong") : ""}`, e.clientX, e.clientY); });
   M.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
     if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap to confirm"; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "Remove"; } }, 3000); return; }
     b.disabled = true;
@@ -1347,11 +1706,13 @@ const TOOLS = [
     execute(i) { status("Scanning the board…"); return boardList(i); }},
   {name: "record", description: "How the system has done: the real-line record (model vs market vs blend Brier scores, calibration, how often the model's side won when 10+ points from the market) and Claude's verdict record.",
     execute() { status("Reading the record…"); const R = D.record || {}; const c = gateCounts(60); return {real_lines: R.all, by_sport: R.by_sport, by_stat: R.by_stat, verdicts: R.verdicts, nba_model_sides_at_60_plus: c.ga ? `${c.gaHit} of ${c.ga} hit (the model said ${pct(c.gaSaid, 0)} on average)` : "none graded yet", note: "Lower Brier is better; a coin flip scores 0.250."}; }},
-  {name: "slip", description: "The owner's current slip in this app (legs they added to play together): each leg with the model's chance now and the market's when the line is the posted one, the chance all legs hit if independent, the weakest leg, and which legs share a game.",
+  {name: "slip", description: "The owner's current slip in this app (legs they added to play together): each leg with the model's chance now and the market's when the line is the posted one, the chance all legs hit (independent, and with the same-game links when legs share an NBA game), the slip without each leg, the weakest leg, and which legs share a game.",
     execute() { status("Reading your slip…"); const st = slipStats(); if (!st.legs.length) return {legs: [], note: "The slip is empty."};
       return {legs: st.legs.map(l => ({player: l.player, sport: l.sport, game: l.game, pick: `${l.side} ${l.line} ${l.stat}`, model: +(l.p ?? 0).toFixed(3), market: l.mk == null ? null : +l.mk.toFixed(3)})),
-        all_hit_if_independent: +st.joint.toFixed(4), market_all_hit: st.mkAll == null ? null : +st.mkAll.toFixed(4), weakest: st.legs[st.weak] ? st.legs[st.weak].player : null,
-        same_game: st.same.map(([g, L]) => ({game: g, legs: L.map(l => l.player)})), note: "Same-game legs are linked; the product is only a guide for them."}; }}
+        all_hit_if_independent: +st.joint.toFixed(4), all_hit_with_same_game_links: st.linked == null ? null : +st.linked.toFixed(4), links: st.links.map(({i, j, r}) => `${st.legs[i].player} ${st.legs[i].stat} + ${st.legs[j].player} ${st.legs[j].stat}: r ${r.toFixed(2)} (stat-higher direction)`),
+        market_all_hit: st.mkAll == null ? null : +st.mkAll.toFixed(4), weakest: st.legs[st.weak] ? `${st.legs[st.weak].player} ${st.legs[st.weak].side} ${st.legs[st.weak].line} ${st.legs[st.weak].stat}` : null,
+        slip_without_each_leg: st.drop ? st.legs.map((l, i) => ({leg: `${l.player} ${l.side} ${l.line} ${l.stat}`, all_hit_without_it: +st.drop[i].toFixed(4)})) : null,
+        same_game: st.same.map(([g, L]) => ({game: g, legs: L.map(l => l.player)})), note: st.linked != null ? "Use all_hit_with_same_game_links: it simulates the legs together using how their stats moved together in past games. The independent number is only for comparison." : "No legs share an NBA game with a measured link, so the independent product is the number."}; }}
 ];
 function status(t) { ASK.status = t; const el = $("#askst"); if (el) el.textContent = t; }
 function findOne(name) { const L = findPlayers(name); return L[0] || null; }
@@ -1610,8 +1971,8 @@ function calibSVG(B) {   // said (x) vs hit (y); points on the diagonal mean the
   [.2, .35, .5, .65, .8].forEach(v => { s += `<text x="${sx(v)}" y="${H - Bt + 16}" font-size="10" text-anchor="middle" fill="var(--ink3)">${pct(v)}</text><text x="${L - 6}" y="${(sy(v) + 3.5).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--ink3)">${pct(v)}</text>`; });
   s += `<text x="${(L + W - R) / 2}" y="${H - 4}" font-size="11" text-anchor="middle" fill="var(--ink2)">what the model said for the over</text><text x="12" y="${(T + H - Bt) / 2}" font-size="11" text-anchor="middle" fill="var(--ink2)" transform="rotate(-90 12 ${(T + H - Bt) / 2})">how often it hit</text>`;
   B.forEach(b => { const r = 4 + Math.sqrt(b.n) * 1.5;
-    s += `<line x1="${sx(b.model).toFixed(1)}" y1="${sy(b.hit).toFixed(1)}" x2="${sx(b.market).toFixed(1)}" y2="${sy(b.hit).toFixed(1)}" stroke="var(--mk)" stroke-width="1.5" opacity=".6"/><circle cx="${sx(b.market).toFixed(1)}" cy="${sy(b.hit).toFixed(1)}" r="${(r * .55).toFixed(1)}" fill="var(--sf)" stroke="var(--mk)" stroke-width="2"/><circle cx="${sx(b.model).toFixed(1)}" cy="${sy(b.hit).toFixed(1)}" r="${r.toFixed(1)}" fill="var(--ac)" fill-opacity=".8"/><text x="${sx(b.model).toFixed(1)}" y="${(sy(b.hit) - r - 4).toFixed(1)}" font-size="10" text-anchor="middle" fill="var(--ink2)">${b.n}</text>`; });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Calibration on graded real lines: ${B.map(b => `model said ${pct(b.model)}, hit ${pct(b.hit)} (${b.n} lines)`).join("; ")}">${s}</svg>`;
+    s += `<line x1="${sx(b.model).toFixed(1)}" y1="${sy(b.hit).toFixed(1)}" x2="${sx(b.market).toFixed(1)}" y2="${sy(b.hit).toFixed(1)}" stroke="var(--mk)" stroke-width="1.5" opacity=".6"/><circle cx="${sx(b.market).toFixed(1)}" cy="${sy(b.hit).toFixed(1)}" r="${(r * .55).toFixed(1)}" fill="var(--sf)" stroke="var(--mk)" stroke-width="2"/><circle data-i="${B.indexOf(b)}" cx="${sx(b.model).toFixed(1)}" cy="${sy(b.hit).toFixed(1)}" r="${r.toFixed(1)}" fill="var(--ac)" fill-opacity=".8"/><text x="${sx(b.model).toFixed(1)}" y="${(sy(b.hit) - r - 4).toFixed(1)}" font-size="10" text-anchor="middle" fill="var(--ink2)">${b.n}</text>`; });
+  return `<svg id="calsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tap a bubble. Calibration on graded real lines: ${B.map(b => `model said ${pct(b.model)}, hit ${pct(b.hit)} (${b.n} lines)`).join("; ")}">${s}</svg>`;
 }
 function record() {
   const R = D.record || {};
@@ -1627,7 +1988,7 @@ function record() {
   </div>
   <div class="card"><b>Brier score on real lines (lower is better; a coin flip scores 0.250)</b><div class="bars" style="margin-top:8px">${[["Model", A.model, ""], ["Market", A.market, "m"], ["Blend (25/75)", A.blend, "g"]].map(([l, v, c]) => `<div class="bar ${c} on"><i style="width:${(v / mx * 100).toFixed(1)}%"></i><span><b>${esc(l)}</b><b>${v.toFixed(4)}</b></span></div>`).join("")}</div></div>
   <div class="sec"><h3>Calibration</h3><span class="tiny">the model's chance for the over vs how often it hit</span></div>
-  ${(R.buckets || []).length ? `<div class="card" style="margin-bottom:10px"><div class="svgw">${calibSVG(R.buckets)}</div><div class="legend"><span><i style="background:var(--ac)"></i>model (size = lines)</span><span><i style="background:none;border:2px solid var(--mk)"></i>market on the same lines</span><span>on the dashed line = honest chances</span></div></div>` : ""}
+  ${(R.buckets || []).length ? `<div class="card" style="margin-bottom:10px" data-tipzone><div class="svgw">${calibSVG(R.buckets)}</div><div class="legend"><span><i style="background:var(--ac)"></i>model (size = lines)</span><span><i style="background:none;border:2px solid var(--mk)"></i>market on the same lines</span><span>on the dashed line = honest chances</span></div></div>` : ""}
   <div class="card"><div class="bars">${(R.buckets || []).map(b => `<div><div class="small"><b>Model said ${pct(b.lo)}–${pct(b.hi)}</b> · ${b.n} lines · overs hit <b>${pct(b.hit, 1)}</b> (model ${pct(b.model, 1)}, market ${pct(b.market, 1)})</div><div class="bar"><i style="width:${(b.hit * 100).toFixed(1)}%"></i><span><b></b><b>${pct(b.hit, 1)}</b></span></div></div>`).join("")}</div></div>
   <div class="sec"><h3>By sport and stat</h3></div>
   <div class="card tw"><table><thead><tr><th></th><th class="n">Lines</th><th class="n">Model</th><th class="n">Market</th><th class="n">Blend</th><th class="n">10+ apart</th></tr></thead><tbody>
@@ -1707,7 +2068,7 @@ function bind() {
   if (na && nr) na.onclick = () => { const L = nflLeg(nr, NSIDE[nk] || (side(nr).over ? "over" : "under")); if (SLIP.some(x => x.id === L.id)) { openSlip(); return; } addLeg(L); route(true); };
   const mp = $("#fminp"); if (mp) mp.onclick = () => { S.minp = 0; save(); route(true); };
   bindGate();
-  bindSpot(); bindShots();
+  bindSpot(); bindShots(); bindMM(); bindTeamMap(); bindRot(); bindRecordTips(); bindHeatTips();
   bindLab(); bindPicks(); bindAsk();
 }
 function animateIn() {   // a new view fades in, its cards rise in turn, its bars grow (skipped under reduced motion)
@@ -1717,7 +2078,7 @@ function animateIn() {   // a new view fades in, its cards rise in turn, its bar
   M.classList.add("anim");
   clearTimeout(M._at); M._at = setTimeout(() => M.classList.remove("anim"), 1200);
 }
-window.addEventListener("hashchange", () => { if (!$("#sheet").hidden) closeSlip(); route(); window.scrollTo(0, 0); $("#sbox").hidden = true; $("#sbtn").setAttribute("aria-expanded", "false"); });
+window.addEventListener("hashchange", () => { hideTip(); if (!$("#sheet").hidden) closeSlip(); route(); window.scrollTo(0, 0); $("#sbox").hidden = true; $("#sbtn").setAttribute("aria-expanded", "false"); });
 $("#scrim").onclick = closeSlip;
 document.addEventListener("keydown", e => {
   const sh = $("#sheet"); if (sh.hidden) return;
