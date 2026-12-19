@@ -685,6 +685,70 @@ def news():
 # ================================================================ main
 OUT_PLAYERS = OUT.parent / "players.json"      # per-player simulated distributions and last-15 games (the line lab, trends)
 OUT_CARDS = OUT.parent / "cards.json"          # write-up data per line (loaded when a player page opens)
+OUT_SHOTS = OUT.parent / "shots.json"          # shot charts: board players' shots, each defense's zones allowed
+
+
+SHOT_ZONES = ("rim", "paint", "mid", "c3l", "c3r", "ab3")
+
+
+def shot_charts(season, pids, date, log=print):
+    """Where each board player shoots this season, and where each defense gives up shots.
+
+    Coordinates are the play-by-play's raw half-court feet: x 0-50 across the court, y from the hoop (0) toward half
+    court (the baseline is at -5.25). The zones are the usual NBA ones:
+    - rim: inside 4 ft;
+    - paint: the rest of the 16 ft lane up to the free-throw line;
+    - mid: other twos;
+    - c3l / c3r: corner threes, 9 ft or less up from the hoop;
+    - ab3: threes above the break.
+    Heaves past 35 ft are left out. Only games before `date` count.
+    """
+    from .nba import insights as INS
+    from .common import path
+    INS.pbp(season)                       # downloads or refreshes the season's file
+    x = pd.read_parquet(path("nba", f"play_by_play_{season}.parquet"),
+                        columns=["game_date", "season_type", "team_id", "home_team_id", "away_team_id", "home_team_abbrev",
+                                 "away_team_abbrev", "shooter_player_id", "is_field_goal", "is_free_throw", "is_made_shot",
+                                 "points_attempted", "coordinate_x_raw", "coordinate_y_raw"])
+    x = x[x.season_type.isin([2, 3]) & x.is_field_goal.fillna(False).astype(bool) & ~x.is_free_throw.fillna(False).astype(bool)]
+    x = x[pd.to_datetime(x.game_date).dt.date < date].dropna(subset=["coordinate_x_raw", "coordinate_y_raw", "shooter_player_id"]).copy()
+    ab = {}
+    for hid, hab, aid, aab in x[["home_team_id", "home_team_abbrev", "away_team_id", "away_team_abbrev"]].drop_duplicates().itertuples(index=False):
+        ab[hid], ab[aid] = hab, aab
+    off, home, away = x.team_id.map(ab), x.home_team_id.map(ab), x.away_team_id.map(ab)
+    x["def"] = np.where(off == home, away, home)
+    X, Y = x.coordinate_x_raw.astype(float), x.coordinate_y_raw.astype(float)
+    d, three = np.hypot(X - 25, Y), x.points_attempted.eq(3)
+    x["zone"] = np.select([~three & (d < 4), ~three & ((X - 25).abs() < 8) & (Y < 13.75), ~three,
+                           three & (Y <= 9) & (X < 25), three & (Y <= 9), three & (d <= 35)],
+                          ["rim", "paint", "mid", "c3l", "c3r", "ab3"], default="far")
+    x["made"] = x.is_made_shot.fillna(False).astype(bool)
+    x = x[x.zone != "far"]
+    league = {z: dict(share=_r((x.zone == z).mean(), 4), fg=_r(x[x.zone == z].made.mean(), 4)) for z in SHOT_ZONES}
+    teams = {}
+    for t, g in x.groupby("def"):
+        teams[t] = {z: dict(n=int((g.zone == z).sum()), share=_r((g.zone == z).mean(), 4), fg=_r(g[g.zone == z].made.mean(), 4))
+                    for z in SHOT_ZONES}
+        teams[t]["games"] = int(g.game_date.nunique())
+    for z in SHOT_ZONES:                  # rank among the teams: 1 = allows the highest FG% (the softest there)
+        order = sorted(teams, key=lambda t: -(teams[t][z]["fg"] or 0))
+        for i, t in enumerate(order, 1):
+            teams[t][z]["r"] = i
+    x["pid"] = x.shooter_player_id.astype("int64")
+    x = x.sort_values("game_date")
+    players = {}
+    for pid in pids:
+        g = x[x.pid == int(pid)]
+        if g.empty:
+            continue
+        zones = {z: [int((g.zone == z).sum()), int(g[g.zone == z].made.sum())] for z in SHOT_ZONES}
+        last = g.tail(300)                # each shot as one int: (x * 53 + y + 5) * 2 + made
+        xi = last.coordinate_x_raw.round().clip(0, 50).astype(int)
+        yi = (last.coordinate_y_raw.round() + 5).clip(0, 52).astype(int)
+        players[str(int(pid))] = dict(z=zones, n=int(len(g)), g=int(g.game_date.nunique()),
+                                      s=((xi * 53 + yi) * 2 + last.made.astype(int)).tolist())
+    log(f"shot charts: {len(players)} players, {len(teams)} defenses, {len(x)} shots")
+    return dict(season=season, through=str(x.game_date.max())[:10] if len(x) else None, league=league, teams=teams, players=players)
 
 
 def _load(p):
@@ -732,11 +796,18 @@ def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False
     data["credits_left"] = data["nba"].get("credits_left")
     cards = dict(nba=data["nba"].pop("cards", {}), nfl=data["nfl"].pop("cards", {}) if isinstance(data.get("nfl"), dict) else {})
     players = dict(nba={str(k): v for k, v in data["nba"].pop("players", {}).items()}, calib=data["nba"].get("calib"))
+    try:
+        from .nba import data as ND
+        shots = shot_charts(ND.season_label(today_et()), list(players["nba"]), today_et(), log=log)
+    except Exception as e:                # the board doesn't depend on it
+        shots = dict(error=f"{type(e).__name__}: {str(e)[:200]}")
+        log(f"shot charts failed: {shots['error']}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    for path, obj in ((OUT, data), (OUT_PLAYERS, players), (OUT_CARDS, cards)):
+    for path, obj in ((OUT, data), (OUT_PLAYERS, players), (OUT_CARDS, cards), (OUT_SHOTS, shots)):
         path.write_text(json.dumps(obj, separators=(",", ":"), default=str))
     log(f"wrote {OUT.name} ({OUT.stat().st_size / 1024:.0f} KB), {OUT_PLAYERS.name} ({OUT_PLAYERS.stat().st_size / 1024:.0f} KB), "
-        f"{OUT_CARDS.name} ({OUT_CARDS.stat().st_size / 1024:.0f} KB) in {time.time() - t0:.0f}s")
+        f"{OUT_CARDS.name} ({OUT_CARDS.stat().st_size / 1024:.0f} KB), {OUT_SHOTS.name} ({OUT_SHOTS.stat().st_size / 1024:.0f} KB) "
+        f"in {time.time() - t0:.0f}s")
     return data
 
 

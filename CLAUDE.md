@@ -128,21 +128,26 @@ Recommend paying only when the data can't come from a free permitted source, and
 
 ## Pickcheck Pro (the owner's nightly board)
 
-- The artifact https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc: `app/pro/index.html` with three data files beside it
+- The artifact https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc: `app/pro/index.html` with four data files beside it
   (all gitignored):
   - `data.json`: the board;
   - `players.json`: each player's simulated distributions and last 15 games;
-  - `cards.json`: write-up data per line.
-- Rebuild: `python -m pickcheck.pro`, then republish the same file path with all three files as ABSOLUTE paths
-  (relative ones fail): `files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": ".../players.json", "cards.json": ".../cards.json"}`.
-  Leave `capabilities` out so they stay as stored: db (rule: `picks` read view, write owner), sample with web search, user.
+  - `cards.json`: write-up data per line;
+  - `shots.json`: shot charts (board players' shots this season, each defense's zones allowed, league zones).
+- Rebuild: `python -m pickcheck.pro`, then republish the same file path with all four files as ABSOLUTE paths
+  (relative ones fail): `files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": ".../players.json", "cards.json": ".../cards.json", "shots.json": ".../shots.json"}`.
+  Leave `capabilities` out so they stay as stored: db (rule: `picks` read view, write owner), sample with web search,
+  user, downloads (share images).
   - `--rerun`: a free re-run of the model on the newest injury report, at the morning's lines. Run it before tip-off.
   - `--reuse-lines`: a free refresh of injuries, cards and the NFL board, keeping the model's chances.
   - `--nfl-props-hours 34 --nfl-credits 10`: the next NFL games' player lines (1 credit per stat per game).
 - Fresh container: fetch the three published files first (Artifact `read`, the URL above,
-  `paths: ["data.json", "players.json", "cards.json"]`) and copy them into `app/pro/`.
+  `paths: ["data.json", "players.json", "cards.json", "shots.json"]`) and copy them into `app/pro/`.
 - What's in it:
-  - Tonight: the 60% bar chart, with real-line hit rates at any bar from `record.pairs`.
+  - Tonight: swipeable team-colored cards of the lines where model and market both say 60%+, the 60% bar chart (with
+    real-line hit rates at any bar from `record.pairs`), and matchup posters for every game.
+  - Player pages: a team-colored hero with the chance ring, court shot charts (his zones vs the league, the opponent's
+    zones allowed) and an Image button that draws a share card (PNG).
   - Ask: an analyst running on the viewer's Claude, with tools over the app's data, including the slip.
   - Player line labs: any stat and any line. Pick a side, then add it to the slip, track it, or ask about it.
   - The slip tray: chance all legs hit if independent, plus a same-game warning. It's kept in the viewer's browser.

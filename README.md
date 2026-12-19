@@ -376,14 +376,17 @@ small (a few percent on the mean).
 `app/pro/index.html` with three data files beside it, published as its own artifact (phone-first):
 - `data.json`: the board;
 - `players.json`: every player's simulated distributions and last 15 games, for the line lab and the trends;
-- `cards.json`: the write-up data per line, loaded when a player page opens.
+- `cards.json`: the write-up data per line, loaded when a player page opens;
+- `shots.json`: shot charts. It holds each board player's shots this season (zones, plus the last 300 as dots), every
+  defense's FG% allowed by zone with ranks, and the league's zones. All from play-by-play shot locations.
 
-`python -m pickcheck.pro` builds all three. It costs 2 credits for every NBA game's spread/total plus 1 per stat per
+`python -m pickcheck.pro` builds all four. It costs 2 credits for every NBA game's spread/total plus 1 per stat per
 game for the lines (about 38 for points, rebounds and assists on a 12-game night), and takes ~6 minutes.
 
 | Tab | What it shows |
 | --- | --- |
 | Tonight | the headline is how many lines have **both the model and the market at 60%+**. Below it, every line tonight on one chance scale (the model's chance for its likelier side) with a draggable bar (55-75%): how many lines clear it, how many the market agrees with, and how the model's sides at that bar have done on graded real lines. Then what changed since the last build (status changes, 5+ point moves), the both-agree list, minutes boosts and the game tiles |
+| Visuals (Dec 18 night) | team-colored spotlight cards for the lines where the model and the market both say 60%+ (swipe; each with a chance ring, the simulated distribution and last-10 hits); matchup posters for every NBA and NFL game with implied points side by side; player and team heroes in team colors; **court shot charts** (his zones vs the league with made/missed dots, and the opponent's FG% allowed by zone with ranks); a defense heat grid (every metric, every team tonight); a calibration chart on Record; **share images** (a PNG card for any line or the slip, saved with the downloads capability or by pressing and holding) |
 | Game page | the official injury report, **who gains** (teammates' minutes/points/rebounds/assists this season with vs without each out regular), both defenses side by side (season and last 10, ranked), every line in the game |
 | Props | every posted points/rebounds/assists line: the model's and the market's chance on the leaning side, YES at 60%+, a "10+ apart" warning, projection, minutes, last-10 sparkline; filter and sort (model and market agree first), or only the lines at a bar picked on Tonight |
 | Player page | the **line lab**: any stat, any line, from the player's 40,000 simulated games (with the same calibration as the CLI). Tap a side to pick it, then add it to the slip, track it, or ask Claude about it. Below: game-by-game charts (combined stats stack their parts: points, rebounds, assists), minutes, a news check (web search) and the full write-up data |
@@ -410,10 +413,10 @@ Each build also saves its scan to `logs/scans/`, so the real-line record grows. 
 - `--stats pts`: fewer credits.
 - `--cards 0`: skip the write-up cards, which is fast.
 
-Republish the artifact with the same file path and all three files, with absolute paths (relative ones fail):
-`files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": "…/players.json", "cards.json": "…/cards.json"}`.
+Republish the artifact with the same file path and all four files, with absolute paths (relative ones fail):
+`files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": "…/players.json", "cards.json": "…/cards.json", "shots.json": "…/shots.json"}`.
 Leave `capabilities` out so they stay as they are. In a fresh container, fetch the three published files first with the
-Artifact tool's `read` (`paths: ["data.json", "players.json", "cards.json"]`) and copy them into `app/pro/`.
+Artifact tool's `read` (`paths: ["data.json", "players.json", "cards.json", "shots.json"]`) and copy them into `app/pro/`.
 
 ## The app (Nov 28, 2026)
 
