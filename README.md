@@ -543,8 +543,9 @@ could be the touchdown scan.
 in 13 graded (Thiago 2+ shots on target, Dec 19, is still pending: no permitted source shows his count yet). The
 real-line record, 833 lines Dec 14-19 (NBA 701, NFL 132): Brier model 0.2590, market 0.2496, blend 0.2506, coin 0.2500.
 The model's 60%+ side hit 48.4% (190 lines; it said 65% on average); with the market at 55%+ too, 55.0% (80); with both
-at 60%+, 43.8% (32). When they disagreed, the market's side won 56.7%. Bright spot: NBA assists overs 59.8% (179).
-Worst: NFL receiving yards, model side 32.8%. `python -m pickcheck.grade --scans --fit` fits a logistic recalibration
+at 60%+, 43.8% (32). When they disagreed, the market's side won 56.7%. Overs ran hot (NBA assists overs hit 59.8% of 179,
+NFL receiving-yards overs 65.5% of 58) and the model leaned under on those, so its receiving-yards side hit 32.8%.
+Every bet card now shows this per-stat record. `python -m pickcheck.grade --scans --fit` fits a logistic recalibration
 (logit market, logit model, intercept), leave-one-day-out, and keeps it only if it beats the market out of sample. It
 doesn't yet (NBA 0.2507 vs 0.2500; NFL 0.2779 vs 0.2436), so nothing changed in the chances; the apps show the record
 instead. The YES rule (60%+) stays until the owner decides; the proposal is to require the market's agreement.
