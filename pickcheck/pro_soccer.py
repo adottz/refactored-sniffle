@@ -27,6 +27,73 @@ ET = PRO.ET
 OUT_DIR = ROOT / "app" / "soccer"
 _r = PRO._r
 STATUS = {"i": "Out", "s": "Suspended", "u": "Unavailable", "n": "Not in squad", "d": "Doubtful"}
+LEAGUES = {"E0": "Premier League", "SP1": "La Liga", "I1": "Serie A", "D1": "Bundesliga", "F1": "Ligue 1"}
+CODES = {"Real Madrid": "RMA", "Barcelona": "BAR", "Ath Madrid": "ATM", "Ath Bilbao": "ATH", "Sociedad": "RSO", "Betis": "BET", "Sevilla": "SEV", "Valencia": "VAL",
+         "Villarreal": "VIL", "Celta": "CEL", "Osasuna": "OSA", "Getafe": "GET", "Girona": "GIR", "Alaves": "ALA", "Mallorca": "MLL", "Vallecano": "RAY",
+         "Espanol": "ESP", "Levante": "LEV", "Elche": "ELC", "La Coruna": "DEP", "Malaga": "MAL", "Santander": "RAC", "Oviedo": "OVI", "Valladolid": "VLL",
+         "Inter": "INT", "Milan": "MIL", "Juventus": "JUV", "Napoli": "NAP", "Roma": "ROM", "Lazio": "LAZ", "Atalanta": "ATA", "Fiorentina": "FIO", "Bologna": "BOL",
+         "Torino": "TOR", "Genoa": "GEN", "Udinese": "UDI", "Cagliari": "CAG", "Como": "COM", "Parma": "PAR", "Sassuolo": "SAS", "Venezia": "VEN", "Monza": "MON",
+         "Lecce": "LEC", "Verona": "VER", "Pisa": "PIS", "Cremonese": "CRE", "Empoli": "EMP",
+         "Bayern Munich": "FCB", "Dortmund": "BVB", "Leverkusen": "B04", "RB Leipzig": "RBL", "Ein Frankfurt": "SGE", "Stuttgart": "VFB", "Freiburg": "SCF",
+         "M'gladbach": "BMG", "Wolfsburg": "WOB", "Hoffenheim": "TSG", "Union Berlin": "FCU", "Mainz": "M05", "Augsburg": "FCA", "FC Koln": "KOE", "Hamburg": "HSV",
+         "Schalke 04": "S04", "Werder Bremen": "SVW", "Heidenheim": "FCH", "Paderborn": "SCP", "Elversberg": "SVE", "St Pauli": "STP", "Bochum": "BOC",
+         "Paris SG": "PSG", "Marseille": "OM", "Lyon": "OL", "Monaco": "ASM", "Lille": "LIL", "Nice": "NIC", "Lens": "RCL", "Rennes": "REN", "Strasbourg": "RCS",
+         "Nantes": "NAN", "Toulouse": "TFC", "Brest": "BRE2", "Reims": "REI", "Montpellier": "MHS", "Auxerre": "AJA", "Angers": "SCO", "Le Havre": "HAC", "Lorient": "FCL", "Metz": "FCM"}
+COLORS = {"RMA": "#C9A227", "BAR": "#A50044", "ATM": "#CB3524", "ATH": "#EE2523", "RSO": "#0067B1", "BET": "#0BB363", "SEV": "#D81E05", "VAL": "#EE7C00", "VIL": "#C9A800",
+          "CEL": "#5BA3D9", "OSA": "#D91A21", "GET": "#005999", "GIR": "#CD2534", "ALA": "#0761AF", "MLL": "#E20613", "RAY": "#E53027", "ESP": "#007FC8", "LEV": "#B4053F",
+          "ELC": "#05642C", "DEP": "#0066B3", "MAL": "#3A87C8", "RAC": "#00703C", "INT": "#0068A8", "MIL": "#D3010C", "JUV": "#1A1A1A", "NAP": "#12A0D7", "ROM": "#8E1F2F",
+          "LAZ": "#3FA9D6", "ATA": "#1E71B8", "FIO": "#482E92", "BOL": "#1A2F48", "TOR": "#881F19", "GEN": "#A21C26", "UDI": "#333333", "CAG": "#A6192E", "COM": "#003DA5",
+          "PAR": "#C9A800", "SAS": "#00A752", "VEN": "#F26222", "MON": "#E1001A", "FCB": "#DC052D", "BVB": "#C9B000", "B04": "#E32221", "RBL": "#DD0741", "SGE": "#E1000F",
+          "VFB": "#E32219", "SCF": "#2B2B2B", "BMG": "#2B2B2B", "WOB": "#65B32E", "TSG": "#1C63B7", "FCU": "#EB1923", "M05": "#C3141E", "FCA": "#BA3733", "KOE": "#ED1C24",
+          "HSV": "#0A3F86", "S04": "#004D9D", "SVW": "#1D9053", "FCH": "#E30613", "SCP": "#003D7C", "SVE": "#333333", "PSG": "#004170", "OM": "#2FAEE0", "OL": "#DA0812",
+          "ASM": "#E7192E", "LIL": "#E01E13", "NIC": "#C60C22", "RCL": "#C9A800", "REN": "#E13327"}
+
+
+def code_of(name):
+    if name in CODES:
+        return CODES[name]
+    w = [x for x in str(name).replace("'", "").split() if x]
+    return ((w[0][0] + w[1][:2]) if len(w) > 1 else w[0][:3]).upper() if w else "?"
+
+
+PRETTY = {"Ath Madrid": "Atlético Madrid", "Ath Bilbao": "Athletic Club", "Sociedad": "Real Sociedad", "Betis": "Real Betis", "Celta": "Celta Vigo",
+          "Alaves": "Alavés", "Vallecano": "Rayo Vallecano", "Espanol": "Espanyol", "La Coruna": "Deportivo La Coruña", "Malaga": "Málaga",
+          "Santander": "Racing Santander", "Oviedo": "Real Oviedo", "Leganes": "Leganés", "Cadiz": "Cádiz", "Almeria": "Almería", "Milan": "AC Milan",
+          "Verona": "Hellas Verona", "Ein Frankfurt": "Eintracht Frankfurt", "M'gladbach": "Mönchengladbach", "FC Koln": "FC Köln", "Mainz": "Mainz 05",
+          "Hamburg": "Hamburger SV", "Paris SG": "Paris Saint-Germain", "St Etienne": "Saint-Étienne", "Nott'm Forest": "Nottingham Forest",
+          "Man United": "Manchester United", "Man City": "Manchester City", "Wolves": "Wolverhampton"}
+
+
+def nice(name):
+    """A football-data team name as people write it (Ath Madrid -> Atlético Madrid)."""
+    return PRETTY.get(name, name)
+
+
+def _pts(y):
+    return int(sum(3 if a > b else 1 if a == b else 0 for a, b in zip(y.gf, y.ga)))
+
+
+def team_form(df, season_start):
+    """Each team's last 5 results and its season scoring profile (football-data results)."""
+    x = df[(df.date >= season_start) & df.FTHG.notna()].sort_values("date")
+    rows = []
+    for r in x.itertuples():
+        rows.append(dict(team=r.home, o=r.away, h=1, d=str(pd.Timestamp(r.date).date()), gf=int(r.FTHG), ga=int(r.FTAG)))
+        rows.append(dict(team=r.away, o=r.home, h=0, d=str(pd.Timestamp(r.date).date()), gf=int(r.FTAG), ga=int(r.FTHG)))
+    T = pd.DataFrame(rows)
+    out = {}
+    for t, y in T.groupby("team"):
+        y = y.sort_values("d")
+        y5 = y.tail(5)
+        res = lambda z: "W" if z.gf > z.ga else "L" if z.gf < z.ga else "D"
+        out[t] = dict(last5=[dict(d=z.d, o=nice(z.o), h=z.h, gf=z.gf, ga=z.ga, r=res(z)) for z in y.tail(5).itertuples()],
+                      n=int(len(y)), gf=_r(y.gf.mean(), 2), ga=_r(y.ga.mean(), 2), gf5=_r(y.tail(5).gf.mean(), 2), ga5=_r(y.tail(5).ga.mean(), 2),
+                      btts=_r(float(((y.gf > 0) & (y.ga > 0)).mean()), 3), o25=_r(float(((y.gf + y.ga) > 2).mean()), 3),
+                      cs=_r(float((y.ga == 0).mean()), 3), home_gf=_r(y[y.h == 1].gf.mean(), 2), away_gf=_r(y[y.h == 0].gf.mean(), 2),
+                      home_ga=_r(y[y.h == 1].ga.mean(), 2), away_ga=_r(y[y.h == 0].ga.mean(), 2),
+                      btts5=_r(float(((y5.gf > 0) & (y5.ga > 0)).mean()), 3), o25_5=_r(float(((y5.gf + y5.ga) > 2).mean()), 3), cs5=_r(float((y5.ga == 0).mean()), 3),
+                      pts=_pts(y), pts5=_pts(y5))
+    return out
 
 
 def _pois(lam, n):
@@ -118,6 +185,182 @@ def team_profile(df, season_start):
     return out, league
 
 
+def _disp(name, full):
+    """Highlightly writes some names as 'K. Surname': use the first given name from the full name instead."""
+    import re
+    name, full = str(name or ""), str(full or "")
+    m = re.match(r"^(\w)\.\s*(.+)$", name)
+    if m and full and full.split()[0][:1].upper() == m.group(1).upper():
+        return f"{full.split()[0]} {m.group(2)}"
+    return name or full
+
+
+def _ge_pmf(ge):
+    """A count distribution from chances of 1+, 2+, ... (kept non-increasing)."""
+    ge = np.minimum.accumulate(np.clip(np.asarray(ge, float), 0, 0.999))
+    p = [1 - ge[0]] + [ge[i] - ge[i + 1] for i in range(len(ge) - 1)] + [ge[-1]]
+    return _scale([max(0.0, x) for x in p])
+
+
+def laliga_players(games, fx_by_id, log=print):
+    """La Liga player props for the La Liga matches on the board, from the tested Highlightly model (players_hl): anytime goal,
+    2+ goals, assist, goal or assist, carded, shots on target and shots. No injury feed for La Liga, so a player counts only if
+    he played in one of his team's last 3 matches. Returns (props, players, cards) shaped like the Premier League rows."""
+    from .common import load_cal, platt_apply
+    from .soccer import data as SD
+    from .soccer import players as SPL
+    from .soccer import players_hl as HLP
+    from .soccer import stats as SS
+    cal = load_cal("soccer_players_SP1")
+    prm = cal.get("params")
+    if not prm or not games:
+        return [], {}, {}
+    G = HLP.player_games("La Liga")
+    if G.empty:
+        log("La Liga players: no box scores cached (python -m pickcheck.soccer.highlightly --pull)")
+        return [], {}, {}
+    G = HLP.attach_context(G, "SP1")
+    gw_next = int(G.gw.max()) + 1
+    S, Sh = SPL.state(G, gw_next), HLP.shot_state(G, gw_next)
+    hl_teams = sorted(G.team.unique())
+    ok = {k: bool(z.get("beats_baseline")) for k, z in cal.get("markets", {}).items()}
+    props, players, cards = [], {}, {}
+    n_matches = G.match.nunique()
+    for g in games:
+        fxr = fx_by_id.get(g["id"])
+        if fxr is None:
+            continue
+        kick = pd.Timestamp(g["start"]).tz_convert(ET)
+        lh = la = None
+        if pd.notna(fxr.get("AvgH", np.nan)):
+            lh, la = SPL.team_xg_from_prices(fxr.get("AvgH"), fxr.get("AvgD"), fxr.get("AvgA"), fxr.get("Avg>2.5", np.nan), fxr.get("Avg<2.5", np.nan))
+        exp = {}
+        for s in ("sot", "shots", "cards"):
+            try:
+                E = SS.expected(s, fxr)
+            except Exception:
+                E = None
+            if E is not None:
+                exp[s] = (E["lh"], E["la"], E.get("ref_note"))
+        for home, code, ocode, fdn, nm, onm in ((True, g["home"], g["away"], fxr.home, g["home_name"], g["away_name"]),
+                                                (False, g["away"], g["home"], fxr.away, g["away_name"], g["home_name"])):
+            hl = nice(fdn) if nice(fdn) in hl_teams else SD.match_team(nice(fdn), hl_teams) or SD.match_team(fdn, hl_teams)
+            if not hl:
+                log(f"La Liga players: no Highlightly team for {fdn}")
+                continue
+            tm = G[G.team == hl]
+            last3 = tm.drop_duplicates("match").sort_values("date").match.tail(3)
+            ids = [i for i in tm[tm.match.isin(last3) & (tm.minutes > 0)].id.unique() if i in S.index and i in Sh.index and S.loc[i, "team"] == hl]
+            if not ids:
+                continue
+            X = S.loc[ids].reset_index().join(Sh.loc[ids].reset_index(drop=True))
+            txg = (lh if home else la) if lh is not None else (g["implied"].get(code) or 1.35)
+            X["team_xg"] = txg
+            X["team_sot_exp"] = exp["sot"][0 if home else 1] if "sot" in exp else np.nan
+            X["team_shots_exp"] = exp["shots"][0 if home else 1] if "shots" in exp else np.nan
+            X["card_ctx"] = np.clip(exp["cards"][0 if home else 1] / X.ctx_hist, 0.6, 1.7) if "cards" in exp else np.nan
+            P, aux = SPL.prob_table(X, prm)
+            for k in ("goal", "goal2", "assist", "goal_or_assist", "card"):
+                if prm.get("platt_" + k):
+                    P[k] = platt_apply(prm["platt_" + k], P[k])
+            ge = {}
+            for mk in ("sot", "shots"):
+                if pd.isna(X[f"team_{mk}_exp"].iloc[0]):
+                    continue
+                cols = []
+                for ln in (0.5, 1.5, 2.5, 3.5, 4.5, 5.5):
+                    p_, share_ = HLP.shot_prob(X, prm, mk, ln)
+                    if prm.get(f"platt_{mk}_{ln}"):
+                        p_ = platt_apply(prm[f"platt_{mk}_{ln}"], p_)
+                    cols.append(np.asarray(p_, float))
+                    if ln == 0.5:
+                        ge[mk + "_share"] = np.asarray(share_, float)
+                ge[mk] = np.vstack(cols).T
+            for i, x in enumerate(X.itertuples()):
+                if x.pos == "GK":
+                    continue
+                exp_min = x.p_start * x.m_start + (1 - x.p_start) * x.m_sub
+                if x.p_start < 0.3 and exp_min < 30:
+                    continue
+                me = G[(G.id == x.id) & (G.minutes > 0)].sort_values("date")
+                row0 = me.iloc[-1]
+                name = _disp(row0["name"], row0["full"])
+                pid = f"hl{x.id}"
+                lg = [dict(w=int(r.gw), wl=f"R{int(r.gw)}", d=str(pd.Timestamp(r.date).tz_convert(ET).date()), s="2026-27", o=code_of(r.fd_opp) if isinstance(r.fd_opp, str) else str(r.opp)[:3].upper(),
+                           h=int(r.home), m=int(r.minutes), goals=int(r.goals), assists=int(r.assists), ga=int(r.goals + r.assists), card=int(r.cards),
+                           xg=_r(r.xg, 2), xa=_r(r.xa, 2), sot=int(r.sot), shots=int(r.shots)) for r in me.itertuples()]
+                app_ = lg[-5:]
+
+                def per90(k, rows):
+                    m_ = sum(z["m"] for z in rows)
+                    return _r(sum(z[k] or 0 for z in rows) / m_ * 90, 2) if m_ else None
+
+                def avg(k, rows, d=2):
+                    return _r(np.mean([z[k] or 0 for z in rows]), d) if rows else None
+                p_goal, p_goal2, p_ast, p_ga, p_card = (float(P[k][i]) for k in ("goal", "goal2", "assist", "goal_or_assist", "card"))
+                opps = dict(m=dict(season=avg("m", lg, 1), last5=avg("m", app_, 1)), xg=dict(season=avg("xg", lg), last5=avg("xg", app_)),
+                            xa=dict(season=avg("xa", lg), last5=avg("xa", app_)), xg90=dict(season=per90("xg", lg), last5=per90("xg", app_)),
+                            xa90=dict(season=per90("xa", lg), last5=per90("xa", app_)), sh90=dict(season=per90("shots", lg), last5=per90("shots", app_)),
+                            sot90=dict(season=per90("sot", lg), last5=per90("sot", app_)),
+                            shg=dict(season=_r(float(aux["share_g"][i]), 3), last5=None), sha=dict(season=_r(float(aux["share_a"][i]), 3), last5=None))
+                if "sot_share" in ge:
+                    opps["shs"] = dict(season=_r(float(ge["sot_share"][i]), 3), last5=None)
+                dist = dict(goals=pmf_goals(p_goal, p_goal2), assists=pmf_one(p_ast), ga=pmf_one(p_ga), card=_scale([1 - p_card, p_card]))
+                for mk in ("sot", "shots"):
+                    if mk in ge:
+                        dist[mk] = _ge_pmf(ge[mk][i])
+                proj = (f"start chance {x.p_start:.0%} of his matches, {exp_min:.0f} expected minutes; {float(aux['share_g'][i]):.0%} of {nm}'s xG while he's on "
+                        f"the pitch and {float(aux['share_a'][i]):.0%} of its xA; team expected goals {txg:.2f}" + ("" if lh is not None else " (no prices yet: team-data model)"))
+                ref_note = exp.get("cards", (None, None, None))[2]
+                players[pid] = dict(pid=pid, name=name, team=code, opp=ocode, pos=x.pos, home=home, starter=bool(x.p_start >= 0.7), status=None, status_reason="",
+                                    min_proj=_r(exp_min, 1), min_sd=None, vol_label="minutes", vol_stat="m", proj=proj, p_start=_r(x.p_start, 3), team_xg=_r(txg, 2),
+                                    notes=[z for z in ("La Liga: no injury feed here, so check the news before you trust a start (Ask can search it)", ref_note) if z],
+                                    season=dict(g=len(lg), goals=int(me.goals.sum()), assists=int(me.assists.sum()), cards=int(me.cards.sum()),
+                                                m=_r(me.minutes.mean(), 1), min_total=int(me.minutes.sum()), xg=_r(me.xg.sum(), 2), xa=_r(me.xa.sum(), 2)),
+                                    last=lg[-15:], log=lg, opps=opps, dist=dist, calib={}, league="La Liga")
+                base = dict(game=f"{g['away_name']} @ {g['home_name']}", start=g["start"], books=0, market=None, gap=0.0, name=name, player=name, pid=pid,
+                            team=code, opp=ocode, pos=x.pos, home=home, starter=bool(x.p_start >= 0.7), status=None, min_proj=_r(exp_min, 1),
+                            vol_label="minutes", game_id=g["id"], league="La Liga")
+                rows = [("goals", 0.5, p_goal, "goals", "goal"), ("assists", 0.5, p_ast, "assists", "assist"), ("ga", 0.5, p_ga, "ga", "goal_or_assist"),
+                        ("card", 0.5, p_card, "card", "card")]
+                if p_goal >= 0.2:
+                    rows.insert(1, ("goals", 1.5, p_goal2, "goals", "goal2"))
+                for mk, lines in (("sot", (0.5, 1.5)), ("shots", (0.5, 1.5, 2.5))):
+                    if mk in ge:
+                        for j, ln in enumerate(lines):
+                            rows.append((mk, ln, float(ge[mk][i][j]), mk, f"{mk}_{ln}"))
+                for stat, line, pr, key, ck in rows:
+                    if pr < 0.04 or not ok.get(ck, False):
+                        continue
+                    vals = [z[key] for z in lg]
+                    d_ = dist.get(stat)
+                    lam = (sum(j * v for j, v in enumerate(d_)) / (float(sum(d_)) or 1.0)) if d_ else -math.log(max(1e-6, 1 - min(pr, 0.999)))
+                    props.append(dict(base, stat=stat, line=line, model=_r(pr, 4), blend=_r(pr, 4), chance=_r(pr, 4), verdict="YES" if pr >= 0.6 else "NO",
+                                      mean=_r(lam, 2), median=1.0 if pr >= 0.5 else 0.0, p10=0.0, p90=None, season_n=len(vals),
+                                      season_hits=int(sum(1 for v in vals if v > line)), season_avg=_r(np.mean(vals), 2) if vals else None))
+                cards[f"{name}|all"] = dict(sections=[
+                    ["MATCH", [["Opponent", f"{'v' if home else '@'} {onm}, {kick.strftime('%a %b %-d %-I:%M %p')} ET (La Liga)"],
+                               ["His team's expected goals", f"{txg:.2f}" + (" (from the match prices)" if lh is not None else " (team-data model; no prices yet)")]]
+                     + ([["Expected team shots / on target", f"{exp['shots'][0 if home else 1]:.1f} / {exp['sot'][0 if home else 1]:.1f} (tested team stats model)"]]
+                        if "shots" in exp and "sot" in exp else [])
+                     + ([["Referee", ref_note]] if ref_note else [])],
+                    ["ROLE", [["Start chance", f"{x.p_start:.0%}"], ["Expected minutes", f"{exp_min:.0f} (as a starter {x.m_start:.0f}, off the bench {x.m_sub:.0f})"],
+                              ["Share of team xG while on the pitch", f"{float(aux['share_g'][i]):.1%}"], ["Share of team xA", f"{float(aux['share_a'][i]):.1%}"]]
+                     + ([["Share of team shots on target", f"{float(ge['sot_share'][i]):.1%}"]] if "sot_share" in ge else [])
+                     + [["Season (matches in the data)", f"{len(lg)} appearances, {int(me.minutes.sum())} minutes: {int(me.goals.sum())} goals, {int(me.assists.sum())} assists, "
+                                                         f"{int(me.shots.sum())} shots ({int(me.sot.sum())} on target), {int(me.cards.sum())} cards; xG {me.xg.sum():.2f}, xA {me.xa.sum():.2f}"]]],
+                    ["FORM (last 5 appearances)", [[f"R{z['w']} {'v' if z['h'] else '@'} {z['o']}", f"{z['m']} min · {z['goals']} G · {z['assists']} A · {z['shots']} shots, "
+                                                   f"{z['sot']} on target · xG {z['xg']}" + (" · carded" if z["card"] else "")] for z in lg[-5:][::-1]] or [["-", "no appearances yet"]]],
+                    ["NEWS", [["Status", "no injury feed for La Liga: check the news"]]],
+                    ["HOW THE CHANCE IS BUILT", [["Goals", "team expected goals x his share x minutes / 90, Poisson; tested walk-forward on this season"],
+                                                 ["Shots", "the team's expected shots (on target) x his share x minutes / 90, negative binomial"],
+                                                 ["Cards", "his booking rate per 90 x the match's card context (opponent and referee)"],
+                                                 ["Data", f"Highlightly box scores: {n_matches} matches cached so far this season"],
+                                                 ["Voids", "books void the bet if he doesn't play, so the chance is for when he plays"]]]])
+    log(f"La Liga players: {len(players)} players, {len(props)} lines from {n_matches} cached matches")
+    return props, players, cards
+
+
 def build(days=4.0, log=print):
     from .soccer import data as SD
     from .soccer import players as SPL
@@ -147,6 +390,11 @@ def build(days=4.0, log=print):
     except Exception as e:
         prof, prof_lg = {}, {}
         log(f"team profiles failed: {type(e).__name__}: {e}")
+    try:
+        form = team_form(E0, season_start)
+    except Exception as e:
+        form = {}
+        log(f"team form failed: {type(e).__name__}: {e}")
     el = {e["id"]: e for e in b["elements"]}
     games, props, players, cards = [], [], {}, {}
     for f in up.sort_values("ko").itertuples():
@@ -183,7 +431,8 @@ def build(days=4.0, log=print):
                           start=f.ko.isoformat().replace("+00:00", "Z"), tip=kick.strftime("%-I:%M %p"), when=kick.strftime("%a %-I:%M %p"),
                           spread_home=None, total=2.5, implied={th["short_name"]: mk["lh"], ta["short_name"]: mk["la"]}, markets=mk["markets"],
                           mode=mk["mode"], ref=mk["ref"], injuries=inj, defense={}, impact=[], books=None,
-                          profile={t["short_name"]: prof.get(n_, {}) for t, n_ in ((th, hn), (ta, an))}))
+                          profile={t["short_name"]: prof.get(n_, {}) for t, n_ in ((th, hn), (ta, an))},
+                          form={t["short_name"]: form.get(n_, {}) for t, n_ in ((th, hn), (ta, an))}, league="Premier League", div="E0"))
         # players in this match
         X = S[(S.team.isin([th["name"], ta["name"]])) & (S.ko == f.ko)]
         for p in X.itertuples():
@@ -213,7 +462,12 @@ def build(days=4.0, log=print):
             dist = dict(goals=pmf_goals(p.p_goal, p.p_goal2), assists=pmf_one(p.p_assist), ga=pmf_one(p.p_goal_or_assist), card=_scale([1 - p.p_card, p.p_card]))
             proj = (f"start chance {p.p_start:.0%}, {p.exp_min:.0f} expected minutes; {p.share_g:.0%} of {th['name'] if ts == th['short_name'] else ta['name']}'s xG "
                     f"while he's on the pitch and {p.share_a:.0%} of its xA; team expected goals {p.team_xg:.2f}" + ("" if p.priced else " (no prices yet: team-data model)"))
-            notes = [x for x in (p.ref if isinstance(p.ref, str) else None, (e.get("news") or None)) if x]
+            sp_ = [(k, e.get(f)) for k, f in (("penalties", "penalties_order"), ("corners and indirect free kicks", "corners_and_indirect_freekicks_order"), ("direct free kicks", "direct_freekicks_order")) if e.get(f)]
+            setp = "; ".join(f"{k}: {'first' if v == 1 else 'second' if v == 2 else f'option {v}'} choice" for k, v in sp_)
+            m90 = max(float(e.get("minutes") or 0), 1.0) / 90
+            opps["thr90"] = dict(season=_r(float(e.get("threat") or 0) / m90, 1), last5=None)
+            opps["cre90"] = dict(season=_r(float(e.get("creativity") or 0) / m90, 1), last5=None)
+            notes = [x for x in (f"set pieces: {setp}" if setp else None, p.ref if isinstance(p.ref, str) else None, (e.get("news") or None)) if x]
             players[pid] = dict(pid=pid, name=p.name, team=ts, opp=os_, pos=p.pos, home=bool(p.home), starter=bool(p.p_start >= 0.7), status=status,
                                 status_reason=e.get("news") or "", min_proj=_r(p.exp_min, 1), min_sd=None, vol_label="minutes", vol_stat="m", proj=proj,
                                 p_start=_r(p.p_start, 3), team_xg=_r(p.team_xg, 2), notes=notes,
@@ -240,20 +494,81 @@ def build(days=4.0, log=print):
                      + ([["Referee", p.ref]] if isinstance(p.ref, str) and p.ref else [])],
                     ["ROLE", [["Start chance", f"{p.p_start:.0%}"], ["Expected minutes", f"{p.exp_min:.0f} (as a starter {p.m_start:.0f}, off the bench {p.m_sub:.0f})"],
                               ["Share of team xG while on the pitch", f"{p.share_g:.1%}"], ["Share of team xA", f"{p.share_a:.1%}"],
+                              ["Set pieces", setp or "none listed"], ["FPL threat / creativity per 90", f"{opps['thr90']['season']} / {opps['cre90']['season']}"],
                               ["Season", f"{int(p.apps)} appearances, {int(p.minutes)} minutes: {int(p.goals)} goals, {int(p.assists)} assists, {int(p.cards)} cards; xG {p.xg:.2f}, xA {p.xa:.2f}"]]],
                     ["FORM (last 5 appearances)", [[f"GW{x['w']} {'v' if x['h'] else '@'} {x['o']}", f"{x['m']} min · {x['goals']} G · {x['assists']} A · xG {x['xg']} · xA {x['xa']}" + (" · carded" if x["card"] else "")] for x in lg[-5:][::-1]] or [["-", "no appearances yet"]]],
                     ["NEWS (Fantasy Premier League)", [["Status", status or "available"], ["News", e.get("news") or "none"]]],
                     ["HOW THE CHANCE IS BUILT", [["Goals", "team expected goals x his share x minutes / 90, Poisson; calibrated on earlier gameweeks"],
                                                  ["Cards", "his booking rate per 90 x the match's expected cards for his team (opponent and referee)"],
                                                  ["Voids", "books void the bet if he doesn't play, so the chance is for when he plays"]]]])
+    other, fx_by_id, dvp_more = [], {}, {}
+    fdx = SD.fixtures()
+    for div in ("SP1", "I1", "D1", "F1"):
+        F = fdx[(fdx.Div == div) & (fdx.date >= pd.Timestamp(now.tz_convert(ET).date())) & (fdx.date <= pd.Timestamp((now + pd.Timedelta(days=days)).tz_convert(ET).date()))]
+        if F.empty:
+            continue
+        try:
+            L = SD.load(div)
+            pr_, plg_ = team_profile(L, season_start)
+            fo_ = team_form(L, season_start)
+            for n_, v_ in pr_.items():
+                dvp_more[code_of(n_)] = ({"ALL": v_}, {"ALL": plg_})
+        except Exception as e:
+            log(f"{LEAGUES[div]}: results failed ({type(e).__name__}: {str(e)[:100]})")
+            continue
+        for fxr in F.itertuples():
+            fxr = pd.Series(fxr._asdict())
+            try:
+                mk = match_markets(fxr)
+            except Exception as e:
+                log(f"{LEAGUES[div]} {fxr.home} v {fxr.away}: {type(e).__name__}: {str(e)[:100]}")
+                continue
+            hc, ac = code_of(fxr.home), code_of(fxr.away)
+            t_ = str(fxr.get("Time") or "")
+            try:
+                ko = pd.Timestamp(f"{pd.Timestamp(fxr.date).date()} {t_ or '15:00'}").tz_localize("Europe/London").tz_convert(ET)
+            except Exception:
+                ko = pd.Timestamp(fxr.date).tz_localize(ET)
+            if ko.tz_convert("UTC") < now:
+                continue
+            other.append(dict(id=f"{div}-{pd.Timestamp(fxr.date).date()}-{hc}-{ac}", gw=None, home=hc, away=ac, home_name=nice(fxr.home), away_name=nice(fxr.away),
+                              start=ko.tz_convert("UTC").isoformat().replace("+00:00", "Z"), tip=ko.strftime("%-I:%M %p"), when=ko.strftime("%a %-I:%M %p"),
+                              spread_home=None, total=2.5, implied={hc: mk["lh"], ac: mk["la"]}, markets=mk["markets"], mode=mk["mode"], ref=mk["ref"],
+                              injuries={hc: [], ac: []}, defense={}, impact=[], books=None, profile={hc: pr_.get(fxr.home, {}), ac: pr_.get(fxr.away, {})},
+                              form={hc: fo_.get(fxr.home, {}), ac: fo_.get(fxr.away, {})}, league=LEAGUES[div], div=div))
+            fx_by_id[other[-1]["id"]] = fxr
+        log(f"{LEAGUES[div]}: {sum(1 for g in other if g['div'] == div)} matches")
+    games += sorted(other, key=lambda g: g["start"])
+    try:
+        lp, lpl, lc = laliga_players([g for g in other if g["div"] == "SP1"], fx_by_id, log)
+        props += lp; players.update(lpl); cards.update(lc)
+    except Exception as e:
+        log(f"La Liga players failed: {type(e).__name__}: {str(e)[:160]}")
+    for r in props:                                  # expected count and median from his distribution for that stat
+        d_ = (players.get(r["pid"]) or {}).get("dist", {}).get(r["stat"])
+        if d_:
+            tot = float(sum(d_)) or 1.0
+            r["mean"] = _r(sum(i * v for i, v in enumerate(d_)) / tot, 2)
+            cum, med = 0.0, 0
+            for i, v in enumerate(d_):
+                cum += v / tot
+                if cum >= 0.5:
+                    med = i
+                    break
+            r["median"] = float(med)
     for g in games:
         g["lines"] = sum(1 for r in props if r["game_id"] == g["id"])
     fd2short = {(SD.match_team(t["name"], names_fd) or t["name"]): t["short_name"] for t in b["teams"]}
-    dvp = dict(teams={fd2short.get(n, n): {"ALL": v} for n, v in prof.items()}, league={"ALL": prof_lg}, n=len(prof))
+    dvp = dict(teams={fd2short.get(n, n): {"ALL": v} for n, v in prof.items()}, league={"ALL": prof_lg}, n=len(prof), lgOf={})
+    for c_, (v_, lg_) in dvp_more.items():          # La Liga, Serie A, Bundesliga, Ligue 1: ranks within their own league
+        if c_ not in dvp["teams"]:
+            dvp["teams"][c_] = v_
+            dvp["lgOf"][c_] = lg_
     built_et = dt.datetime.now(ET).strftime("%a %b %-d, %-I:%M %p ET")
     nb = dict(date=str(dt.datetime.now(ET).date()), season="2026-27", week=gws[0], injury_report=dict(time=f"Fantasy Premier League news, {built_et}"),
               games=games, props=props, calib={}, teams={}, defense=dict(teams={}, league={}, games={}, metrics=[]), dvp=dvp, corr={}, skipped=[],
               lines_built=built_et)
+    nb["colors"] = COLORS
     data = dict(sport="soccer", built=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), built_et=built_et, board=nb, changes=None,
                 record={}, lab=[x for x in (PRO.lab() or []) if str(x.get("sport", "")).lower() == "soccer"], news=[], credits_left=None)
     OUT_DIR.mkdir(parents=True, exist_ok=True)

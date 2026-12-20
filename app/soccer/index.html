@@ -1,5 +1,5 @@
 <title>Pickcheck Soccer</title>
-<meta name="claude:search" content="A Premier League player-prop and match analytics app. Every match market (result, goals, both teams to score, corners, cards) with model, market and blended chances; anytime goal, 2+ goals, assist, goal or assist and to-be-carded chances for every regular, with a line lab, hit rates, role (minutes, xG and xA share) and what the opponent concedes; injury news; a slip; your tracked picks; and an analyst you can ask about several picks at once. Chances only.">
+<meta name="claude:search" content="A soccer player-prop and match analytics app: Premier League and La Liga player props, and every match market (result, goals, both teams to score, corners, cards) for the top five European leagues with model, market and blended chances; anytime goal, 2+ goals, assist, goal or assist, to-be-carded, shots and shots on target (La Liga) chances for every regular, with a line lab, hit rates, role (minutes, xG and xA share) and what the opponent concedes; injury news; a slip; your tracked picks; and an analyst you can ask about several picks at once. Chances only.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -426,7 +426,7 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
 
 <header class="top">
   <div class="wrap hd">
-    <div><h1>Pickcheck Soccer</h1><p class="sub" id="stamp">Loading the Premier League board…</p></div>
+    <div><h1>Pickcheck Soccer</h1><p class="sub" id="stamp">Loading the board…</p></div>
     <button class="iconbtn" id="sbtn" aria-label="Search players and teams" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg></button>
   </div>
   <div class="wrap sbox" id="sbox" hidden><input type="search" id="sq" placeholder="Search a player or team" autocomplete="off" aria-label="Search"><div class="sres" id="sres" hidden></div></div>
@@ -445,7 +445,7 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
       <nav aria-label="Yours"><b>Yours</b><a href="#picks">My picks</a><a href="#ask">Ask Pickcheck</a></nav>
     </div>
     <p class="fstat" id="fstat"><span><i></i>Loading…</span></p>
-    <p class="tiny">Chances only. YES needs 60%+. Sources: Fantasy Premier League (minutes, goals, assists, xG, xA, injury news) and football-data.co.uk (results, fixtures, match prices). Player props show the model only; books void a player bet if he doesn't play, so the chance is for when he plays.</p>
+    <p class="tiny">Chances only. YES needs 60%+. Sources: Fantasy Premier League (minutes, goals, assists, xG, xA, injury news), Highlightly (La Liga box scores: shots, xG, xA) and football-data.co.uk (results, fixtures and match prices for the top five leagues). Player props show the model only; books void a player bet if he doesn't play, so the chance is for when he plays.</p>
   </div>
 </footer>
 <div class="slipbar" id="slipbar" hidden></div>
@@ -471,10 +471,10 @@ const STAT = {pts: "points", reb: "rebounds", ast: "assists", fg3: "threes", stl
   pra: "pts+reb+ast", pr: "pts+reb", pa: "pts+ast", ra: "reb+ast",
   pass_yds: "passing yards", rush_yds: "rushing yards", rec_yds: "receiving yards", rec: "receptions",
   pass_att: "pass attempts", completions: "completions", rush_att: "rush attempts", tgt: "targets", atd: "touchdowns",
-  goals: "goals", assists: "assists", ga: "goals + assists", card: "cards", sot: "shots on target", corners: "corners", m: "minutes", xg: "xG", xa: "xA"};
+  goals: "goals", assists: "assists", ga: "goals + assists", card: "cards", sot: "shots on target", shots: "shots", corners: "corners", m: "minutes", xg: "xG", xa: "xA"};
 const SHORT = {pts: "Pts", reb: "Reb", ast: "Ast", fg3: "3PM", pra: "PRA", pr: "P+R", pa: "P+A", ra: "R+A", stl: "Stl", blk: "Blk", tov: "TO",
-  pass_yds: "Pass yds", rush_yds: "Rush yds", rec_yds: "Rec yds", rec: "Catches", pass_att: "Att", completions: "Comp", rush_att: "Carries", tgt: "Targets", atd: "TD", goals: "Goals", assists: "Assists", ga: "G+A", card: "Card"};
-const LAB_STATS = ["goals", "assists", "ga", "card"];
+  pass_yds: "Pass yds", rush_yds: "Rush yds", rec_yds: "Rec yds", rec: "Catches", pass_att: "Att", completions: "Comp", rush_att: "Carries", tgt: "Targets", atd: "TD", goals: "Goals", assists: "Assists", ga: "G+A", card: "Card", sot: "SOT", shots: "Shots"};
+const LAB_STATS = ["goals", "assists", "ga", "card", "sot", "shots"];
 const COMBO = {pra: ["pts", "reb", "ast"], pr: ["pts", "reb"], pa: ["pts", "ast"], ra: ["reb", "ast"]};
 const TC = {ATL: "#E03A3E", BOS: "#007A33", BKN: "#000000", CHA: "#1D1160", CHI: "#CE1141", CLE: "#860038", DAL: "#00538C", DEN: "#0E2240",
   DET: "#C8102E", GS: "#1D428A", HOU: "#CE1141", IND: "#002D62", LAC: "#C8102E", LAL: "#552583", MEM: "#5D76A9", MIA: "#98002E",
@@ -496,7 +496,7 @@ const logit = p => Math.log(p / (1 - p)), sigm = x => 1 / (1 + Math.exp(-x));
 let D = null, PL = null, CARDS = null, cardsP = null;
 const use = name => (window.claude && typeof window.claude.use === "function") ? window.claude.use(name) : Promise.resolve(null);
 const S = {stat: "all", game: "all", q: "", sort: "agree", dview: "v", dmetric: "Points allowed", pview: "list"};
-const boxLine = g => `${g.m} min · ${g.goals} G · ${g.assists} A · xG ${num(g.xg, 2)} · xA ${num(g.xa, 2)}${g.card ? " · carded" : ""}`;
+const boxLine = g => `${g.m} min · ${g.goals} G · ${g.assists} A · xG ${num(g.xg, 2)} · xA ${num(g.xa, 2)}${g.shots != null ? ` · ${g.shots} shots, ${g.sot} on target` : ""}${g.card ? " · carded" : ""}`;
 try { Object.assign(S, JSON.parse(localStorage.getItem("soc-ui") || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem("soc-ui", JSON.stringify(S)); } catch (e) {} };
 
@@ -864,7 +864,8 @@ function spotRows() {
   const P = (D.nba.props || []).map(r => ({r, s: side(r)}));
   let L = P.filter(x => x.s.pm >= BAR / 100 - 1e-9), label = `The model's ${BAR}%+ props`;
   if (!L.length) { L = P.slice(); label = "The model's highest chances"; }
-  return {label, L: L.sort((a, b) => b.s.pm - a.s.pm).slice(0, 20)};
+  const seen = new Set();   // one card per player: his likeliest line
+  return {label, L: L.sort((a, b) => b.s.pm - a.s.pm).filter(x => { const k = x.r.pid || x.r.name; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 20)};
 }
 function spotCard({r, s}, i, n) {
   const P = playerOf(r), sd = s.over ? "over" : "under", g = gameOf(r.game_id);
@@ -898,7 +899,7 @@ const favOf = g => g.spread_home == null ? "" : g.spread_home < 0 ? `${g.home} $
 function posterHTML(g, big) {   // home on the left, as soccer lists it
   const imp = g.implied || {};
   return `<div class="poster ${big ? "big" : ""}" style="--a:${deep(TC[g.home])};--h:${deep(TC[g.away])}">${pitchArt()}
-    <div class="pt"><span>${esc(g.when)} ET</span><span>GW${esc(g.gw)}${imp[g.home] != null ? ` · xG ${num(imp[g.home], 2)}-${num(imp[g.away], 2)}` : ""}</span></div>
+    <div class="pt"><span>${esc(g.when)} ET</span><span>${g.gw ? "GW" + esc(g.gw) : esc(g.league || "")}${imp[g.home] != null ? ` · xG ${num(imp[g.home], 2)}-${num(imp[g.away], 2)}` : ""}</span></div>
     <div class="pm"><b>${esc(g.home)}</b><i>v</i><b>${esc(g.away)}</b></div>
     <div class="pn"><span>${esc(big ? g.home_name : mascot(g.home_name))}</span><span>${esc(big ? g.away_name : mascot(g.away_name))}</span></div></div>`;
 }
@@ -1129,7 +1130,7 @@ function bindHist() {
   const gameTip = (e, p) => { let best = null, bd = 1e9; svg.querySelectorAll("circle.hg2").forEach(d => { const dx = +d.getAttribute("cx") - p.x, dy = +d.getAttribute("cy") - p.y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = d; } });
     if (!best || bd > 400) return false;
     const h = HISTG[+best.dataset.gi], g = h.g;
-    showTip(`<b>GW${g.w} vs ${esc(g.o)}: ${num(h.v, 0)} ${esc(STAT[LAB.stat] || LAB.stat)}</b><span class="tl2">${esc(boxLine(g))}</span>${h.v > LAB.line ? "over" : "under"} ${num(LAB.line)}`, e.clientX, e.clientY); return true; };
+    showTip(`<b>${g.wl || "GW" + g.w} vs ${esc(g.o)}: ${num(h.v, 0)} ${esc(STAT[LAB.stat] || LAB.stat)}</b><span class="tl2">${esc(boxLine(g))}</span>${h.v > LAB.line ? "over" : "under"} ${num(LAB.line)}`, e.clientX, e.clientY); return true; };
   const bwu = +svg.dataset.w || 1;
   const barTip = (e, p) => { const u = Math.max(lo, Math.floor(p.x / bw) + lo), k = lo + Math.floor((u - lo) / bwu) * bwu, P = playerOf(findProp(cur().slice(2))); if (!P) return;
     const pmf = P.dist[LAB.stat], tot = pmf.reduce((a, b) => a + b, 0) || 1; let ge = 0, inb = 0; for (let i = Math.max(0, k); i < pmf.length; i++) { ge += pmf[i]; if (i < k + bwu) inb += pmf[i]; }
@@ -1197,7 +1198,7 @@ function bindTrends() {
     onChart(svg, e => { const p = svgPt(svg, e), i = Math.min(games.length - 1, Math.max(0, Math.floor(p.x / bw))), g = games[i]; if (!g) return;
       if (hl) { hl.setAttribute("x", (i * bw + .5).toFixed(1)); hl.setAttribute("width", (bw - 1).toFixed(1)); hl.setAttribute("opacity", ".12"); }
       const v = key === "m" ? g.m : valOf(g, key);
-      showTip(`<b>GW${g.w} vs ${esc(g.o)}: ${num(v, 0)} ${esc(STAT[key] || key)}</b><span class="tl2">${esc(boxLine(g))}</span>${line != null && key !== "m" ? `${v > line ? "over" : "under"} ${num(line)}` : ""}`, e.clientX, e.clientY); });
+      showTip(`<b>${g.wl || "GW" + g.w} vs ${esc(g.o)}: ${num(v, 0)} ${esc(STAT[key] || key)}</b><span class="tl2">${esc(boxLine(g))}</span>${line != null && key !== "m" ? `${v > line ? "over" : "under"} ${num(line)}` : ""}`, e.clientX, e.clientY); });
   });
 }
 
@@ -1479,16 +1480,18 @@ function strips() {   // the biggest minutes boosts from tonight's outs, as a fo
 }
 function tonight() {
   const G = D.nba.games || [], props = D.nba.props || [], c = gateCounts(BAR);
-  return `<div class="hero">${pitchArt()}<div class="lede"><h2 id="gtitle">${esc(gateTitle(c))}</h2><p class="muted"><span id="gsub">${props.length} props in ${G.length} matches</span> · gameweek ${esc(D.nba.week)}</p><p class="muted small">Goals are rare, so player props seldom reach 60%: a top striker scores in about 1 match in 3. The board leads with the highest chances.</p></div></div>
+  const ORDER = ["Premier League", "La Liga", "Serie A", "Bundesliga", "Ligue 1"], by = {};
+  G.forEach(g => (by[g.league || "Premier League"] = by[g.league || "Premier League"] || []).push(g));
+  const row = g => { const m = k => (g.markets || []).find(x => x.key === k) || {}, h = m("home"), dr = m("draw"), a = m("away"), o = m("o25");
+    const out = [g.home, g.away].map(t => ((g.injuries || {})[t] || []).filter(x => /^(Out|Susp)/.test(x.status)).length).reduce((x, y) => x + y, 0);
+    return `<a class="grow" href="#g-${esc(g.id)}" style="--ca:${TC[g.home] || "var(--ac)"};--ch:${TC[g.away] || "var(--mk)"}">
+      <span class="gr-t">${esc(g.home)}<i>v</i>${esc(g.away)}</span><span class="gr-w">${esc(g.when)} ET</span>
+      <span class="gr-s">${esc(g.home)} <b>${pct(h.blend)}</b> · draw ${pct(dr.blend)} · ${esc(g.away)} <b>${pct(a.blend)}</b> · over 2.5 ${pct(o.blend)}${g.lines ? ` · <b>${g.lines}</b> props` : ""}${out ? ` · <b>${out}</b> out` : ""}</span></a>`; };
+  return `<div class="hero">${pitchArt()}<div class="lede"><h2 id="gtitle">${esc(gateTitle(c))}</h2><p class="muted"><span id="gsub">${props.length} player props · ${G.length} matches in ${Object.keys(by).length} leagues</span></p><p class="muted small">Goals are rare, so player props seldom reach 60%: a top striker scores in about 1 match in 3. Player props: Premier League and La Liga (La Liga adds shots and shots on target); match markets: all five leagues.</p></div></div>
   <div id="spotsec">${spotlightHTML()}</div>
   <div class="sec"><h3>Every prop on one scale</h3><span>the model's chance for each prop · tap a column for its props</span></div>
   ${gateHTML()}
-  <div class="sec"><h3>Premier League · ${G.length} matches</h3><span>tap a match for every market, its players and the news</span></div>
-  <div class="glist">${G.map(g => { const m = k => (g.markets || []).find(x => x.key === k) || {}, h = m("home"), dr = m("draw"), a = m("away"), o = m("o25");
-    const out = [g.home, g.away].map(t => (g.injuries[t] || []).filter(x => /^(Out|Susp)/.test(x.status)).length).reduce((x, y) => x + y, 0);
-    return `<a class="grow" href="#g-${esc(g.id)}" style="--ca:${TC[g.home] || "var(--ac)"};--ch:${TC[g.away] || "var(--mk)"}">
-      <span class="gr-t">${esc(g.home)}<i>v</i>${esc(g.away)}</span><span class="gr-w">${esc(g.when)} ET</span>
-      <span class="gr-s">${esc(g.home)} <b>${pct(h.blend)}</b> · draw ${pct(dr.blend)} · ${esc(g.away)} <b>${pct(a.blend)}</b> · over 2.5 ${pct(o.blend)} · <b>${out}</b> out · <b>${g.lines}</b> props</span></a>`; }).join("")}</div>`;
+  ${ORDER.filter(l => by[l]).map(l => `<div class="sec"><h3>${esc(l)} · ${by[l].length} match${by[l].length > 1 ? "es" : ""}</h3><span>${l === "Premier League" ? "tap a match for every market, its players and the news" : l === "La Liga" ? "tap a match for every market, its players and both teams' form" : "every match market and both teams' form"}</span></div><div class="glist">${by[l].map(row).join("")}</div>`).join("")}`;
 }
 
 /* ================= game ================= */
@@ -1507,6 +1510,23 @@ function profileRows(g) {   // what each side concedes a match (season, last 5),
   return `<p class="tiny" style="margin:0 0 14px">A match, this season, then the last 5. Rank 1 of 20 = concedes the most.</p><div class="card tw"><table><thead><tr><th>Per match</th><th class="n">${esc(g.home)}</th><th class="n">${esc(g.away)}</th></tr></thead><tbody>
   ${labs.map(([k, l]) => `<tr><td>${esc(l)}</td><td class="n">${cell(g.home, k)}</td><td class="n">${cell(g.away, k)}</td></tr>`).join("")}</tbody></table></div>`;
 }
+function formHTML(g) {   // both teams: last 5 results, goals for and against, both-score and 3+ goal rates (this season)
+  const F = g.form || {}, pc = v => v == null ? "–" : Math.round(v * 100) + "%";
+  const side = t => { const x = F[t] || {}, nm = (t === g.home ? g.home_name : g.away_name) || t; if (!x.n) return `<div class="card"><b>${dot(t)}${esc(nm)}</b><p class="muted small">No results this season.</p></div>`;
+    return `<div class="card"><div class="row"><b>${dot(t)}${esc(nm)}</b><span class="tiny">${x.n} matches · ${x.pts} points${x.pts5 != null ? ` · last 5: ${x.pts5}` : ""}</span></div>
+      <div class="l5" style="margin:10px 0">${(x.last5 || []).map(z => `<span class="${z.r === "W" ? "w" : z.r === "L" ? "l" : ""}" title="${esc(z.d)}">${z.r}<small>${z.h ? "v" : "@"} ${esc(z.o)} ${z.gf}-${z.ga}</small></span>`).join("")}</div>
+      <div class="rlr hd"><span></span><span class="n tiny">Season</span><span class="n tiny">Last 5</span></div>
+      <div class="rlr"><span>Goals scored a match</span><span class="n">${num(x.gf, 2)}</span><span class="n">${num(x.gf5, 2)}</span></div>
+      <div class="rlr"><span>Goals conceded a match</span><span class="n">${num(x.ga, 2)}</span><span class="n">${num(x.ga5, 2)}</span></div>
+      <div class="rlr"><span>Both teams scored</span><span class="n">${pc(x.btts)}</span><span class="n">${pc(x.btts5)}</span></div>
+      <div class="rlr"><span>3+ goals in the match</span><span class="n">${pc(x.o25)}</span><span class="n">${pc(x.o25_5)}</span></div>
+      <div class="rlr"><span>Clean sheets</span><span class="n">${pc(x.cs)}</span><span class="n">${pc(x.cs5)}</span></div>
+      <div class="rlr"><span>Scored a match at home</span><span class="n">${num(x.home_gf, 2)}</span><span class="n"></span></div>
+      <div class="rlr"><span>Scored a match away</span><span class="n">${num(x.away_gf, 2)}</span><span class="n"></span></div>
+      <div class="rlr"><span>Conceded a match at home</span><span class="n">${num(x.home_ga, 2)}</span><span class="n"></span></div>
+      <div class="rlr"><span>Conceded a match away</span><span class="n">${num(x.away_ga, 2)}</span><span class="n"></span></div></div>`; };
+  return `<p class="tiny" style="margin:0 0 14px">This season's results (football-data.co.uk). The match markets above already use these through the goals model.</p>${side(g.home)}${side(g.away)}`;
+}
 function gameView(id) {
   const g = gameOf(id);
   if (!g) return `<a class="back" href="#tonight">← Matches</a><p>Match not found.</p>`;
@@ -1522,8 +1542,9 @@ function gameView(id) {
   <p class="muted small" style="margin-top:12px">${g.mode === "market" ? "Match markets: the goals model fit to the match prices (the backtested blend)." : "No match prices yet: the team-data model alone, which the backtest shows is weaker than the market."}${g.ref ? ` ${esc(cap(g.ref))}.` : ""}</p>
   ${panes("game", [
     ["markets", "Markets", groups.filter(([, L]) => L.length).map(([t, L]) => `<div class="card"><b>${esc(t)}</b><div class="mkr hd"><span></span><span class="n tiny">Chance</span><span class="n tiny">Model · market</span></div>${L.map(mrow).join("")}</div>`).join("") || `<p class="muted">No markets for this match.</p>`],
-    ["players", `Players ${props.length}`, props.length ? plistMore(props, "g-" + g.id) : `<p class="muted">No player props.</p>`],
-    ["news", `News ${nNews}`, `<p class="tiny" style="margin:0 0 14px">Fantasy Premier League status and news.</p><div class="grid">${injList(g.home)}${injList(g.away)}</div>`],
+    ["form", "Form", formHTML(g)],
+    ["players", "Players" + (props.length ? ` ${props.length}` : ""), props.length ? plistMore(props, "g-" + g.id) : `<p class="muted">${["Premier League", "La Liga"].includes(g.league || "Premier League") ? "No player props." : `Player props cover the Premier League and La Liga: there's no free player data for ${esc(g.league)} yet.`}</p>`],
+    ["news", "News" + ((g.league || "Premier League") === "Premier League" ? ` ${nNews}` : ""), (g.league || "Premier League") === "Premier League" ? `<p class="tiny" style="margin:0 0 14px">Fantasy Premier League status and news.</p><div class="grid">${injList(g.home)}${injList(g.away)}</div>` : `<p class="muted">No injury feed for ${esc(g.league)} yet: use the News check or ask.</p>`],
     ["defense", "Defense", profileRows(g)]])}`;
 }
 
@@ -1594,7 +1615,7 @@ function propsView() {
   return `<div class="lede"><h2>${L.length} lines${S.stat !== "all" ? " · " + esc(STAT[S.stat]) : ""}</h2><p class="muted">${yes} at 60%+ by the model. Player props show the model only (no market pulled); books void a bet if he doesn't play, so the chance is for when he plays.</p>
   <div class="seg" role="group" aria-label="View"><button data-pview="list" class="${map ? "" : "on"}" aria-pressed="${!map}">List</button><button data-pview="map" class="${map ? "on" : ""}" aria-pressed="${map}">Map</button></div></div>
   <div class="fl2">
-    <div class="seg" role="group" aria-label="Stat">${["all", "goals", "assists", "ga", "card"].map(k => `<button data-stat="${k}" class="${S.stat === k ? "on" : ""}">${k === "all" ? "All" : esc(SHORT[k])}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Stat">${["all", "goals", "assists", "ga", "card", "sot", "shots"].map(k => `<button data-stat="${k}" class="${S.stat === k ? "on" : ""}">${k === "all" ? "All" : esc(SHORT[k])}</button>`).join("")}</div>
     <select id="fgame" aria-label="Game"><option value="all">All games</option>${G.map(g => `<option value="${esc(g.id)}" ${S.game === g.id ? "selected" : ""}>${esc(g.away)} @ ${esc(g.home)}</option>`).join("")}</select>
     <select id="fsort" aria-label="Sort"><option value="agree" ${S.sort === "agree" ? "selected" : ""}>Highest chance first</option><option value="gap" ${S.sort === "gap" ? "selected" : ""}>Biggest disagreement</option><option value="proj" ${S.sort === "proj" ? "selected" : ""}>Projection over the line</option><option value="name" ${S.sort === "name" ? "selected" : ""}>Name</option></select>
     <input type="search" id="fq" placeholder="Player or team (e.g. ARS)" value="${esc(S.q)}" aria-label="Filter">
@@ -1623,7 +1644,7 @@ function labTopHTML(P) {   // the stepper and the two side tiles
 function labSumHTML(P) {
   const pmf = P.dist[LAB.stat], posted = postedFor(P.name, LAB.stat), vals = P.last.map(g => valOf(g, LAB.stat));
   const hit = vals.filter(v => v > LAB.line).length, l5 = vals.slice(-5), h5 = l5.filter(v => v > LAB.line).length;
-  return `Projection ${num(meanOf(pmf))} (median ${quant(pmf, .5)}; 10th-90th ${quant(pmf, .1)}-${quant(pmf, .9)}) · last ${vals.length}: ${hit}/${vals.length} over, last 5: ${h5}/${l5.length}${posted ? ` · <b>book line ${num(posted.line)}</b>: market ${pct(posted.market)} over (${posted.books} books)${posted.line !== LAB.line ? ` <a href="#" data-lset="${posted.line}">use it</a>` : ""}` : " · no book line posted for this stat"}`;
+  return `Projection ${num(meanOf(pmf))} (median ${quant(pmf, .5)}; 10th-90th ${quant(pmf, .1)}-${quant(pmf, .9)}) · last ${vals.length}: ${hit}/${vals.length} over, last 5: ${h5}/${l5.length}${posted && posted.market != null ? ` · <b>book line ${num(posted.line)}</b>: market ${pct(posted.market)} over (${posted.books} books)${posted.line !== LAB.line ? ` <a href="#" data-lset="${posted.line}">use it</a>` : ""}` : " · no book line posted for this stat"}`;
 }
 function labHTML(r, P) {
   if (!P) return `<div class="llab"><b>Line lab</b><p class="muted small">Loading this player's distributions…</p></div>`;
@@ -1683,7 +1704,7 @@ function trends(P) {   // the lab's stat game by game, then his minutes
 function volFold(P, r) {   // how the model set his chances
   const notes = (P.notes || []).filter(Boolean);
   return fold("vol", "How the model set his chances", `start chance ${pct(P.p_start)} · ${num(P.min_proj, 0)} expected minutes`, `<p class="small" style="margin:0">${esc(cap(P.proj || ""))}</p>${notes.length ? `<p class="small" style="margin:8px 0 0"><b>Notes:</b> ${esc(notes.join("; "))}</p>` : ""}
-    <p class="tiny" style="margin:8px 0 0">Goals: team expected goals x his share x minutes / 90 (Poisson), fit on earlier gameweeks. Books void the bet if he doesn't play, so these chances are for when he plays.</p>`);
+    <p class="tiny" style="margin:8px 0 0">Goals: team expected goals x his share x minutes / 90 (Poisson), tested walk-forward on this season${P.league === "La Liga" ? "; shots and shots on target: the team's expected shots x his share x minutes / 90 (negative binomial)" : ""}. Books void the bet if he doesn't play, so these chances are for when he plays.</p>`);
 }
 function rerenderLab() {
   const k = (location.hash || "").slice(3);
@@ -1726,9 +1747,11 @@ function hitGridHTML(P, stat, line, sd, opp, home) {
   const cs = String(L[L.length - 1].s ?? ""), season = L.filter(g => String(g.s ?? "") === cs);
   const W = [["Last 5", L.slice(-5)], ["Last 10", L.slice(-10)], ["Last 20", L.slice(-20)], ["Season", season], [`vs ${opp}`, L.filter(g => g.o === opp)],
     ["Home", season.filter(g => g.h === 1)], ["Away", season.filter(g => g.h === 0)]];
+  const fv = L.filter(g => g.fav === 0 || g.fav === 1), favNow = (AN.favNow || (x => x.fav_now ?? null))(P);   // favored / underdog (closing line), last two seasons
+  if (fv.length >= 4) W.push(["Favored", fv.filter(g => g.fav === 1)], ["Underdog", fv.filter(g => g.fav === 0)]);
   const won = x => sd === "under" ? x < line : x > line;
   const cell = ([lab, G]) => {
-    const tonight = (lab === "Home" && home === true) || (lab === "Away" && home === false) || lab.startsWith("vs ");
+    const tonight = (lab === "Home" && home === true) || (lab === "Away" && home === false) || lab.startsWith("vs ") || (lab === "Favored" && favNow === 1) || (lab === "Underdog" && favNow === 0);
     if (!G.length) return `<div class="hc na${tonight ? " now" : ""}"><span class="hl">${esc(lab)}</span><b>–</b><span class="hs">no games</span></div>`;
     const v = G.map(g => valOf(g, stat)), h = v.filter(won).length, r = h / v.length, avg = v.reduce((a, b) => a + b, 0) / v.length;
     const cls = v.length >= 3 ? (r >= .6 ? " g" : r <= .4 ? " r" : "") : "";
@@ -1736,7 +1759,7 @@ function hitGridHTML(P, stat, line, sd, opp, home) {
   };
   let k = 0; const last = won(valOf(L[L.length - 1], stat)); for (let i = L.length - 1; i >= 0 && won(valOf(L[i], stat)) === last; i--) k++;
   return `<div class="hitg"><div class="row"><b>Hit rate · ${esc(sd)} ${num(line)} ${esc(STAT[stat] || stat)}</b><span class="tiny">${last ? `hit ${k} straight` : `missed ${k} straight`}</span></div>
-  <div class="hgr">${W.map(cell).join("")}</div><p class="tiny" style="margin:6px 0 0">Real games at this line (it moves with the lab). Outlined = tonight's matchup or venue. Green 60%+, red 40% or less (3+ games).</p></div>`;
+  <div class="hgr">${W.map(cell).join("")}</div><p class="tiny" style="margin:6px 0 0">Real games at this line (it moves with the lab). Outlined = this game's opponent, venue${fv.length >= 4 ? " and role (favored or underdog by the closing line)" : ""}. Green 60%+, red 40% or less (3+ games).</p></div>`;
 }
 const RFMT = {pct: v => v == null ? "–" : (v * 100).toFixed(1) + "%", n1: v => num(v, 1), n2: v => v == null ? "–" : (+v).toFixed(2)};
 function roleHTML(P, noBars) {
@@ -1767,7 +1790,7 @@ function bindShareBars() {
 }
 function dvpHTML(P, stat, opp) {
   const DV = D.nba.dvp; if (!DV || !DV.teams) return "";
-  const pos = AN.pos(P), x = (DV.teams[opp] || {})[pos], lg = (DV.league || {})[pos] || {};
+  const pos = AN.pos(P), x = (DV.teams[opp] || {})[pos], lg = (((DV.lgOf || {})[opp]) || DV.league || {})[pos] || {};   // lgOf: a team's own league averages (soccer)
   if (!x) return "";
   const rows = AN.dvpStats(pos).map(st => { const v = x[st]; if (!v) return ""; const l = lg[st] || [];
     return `<div class="dvr${st === stat ? " on" : ""}"><span>${esc(cap(STAT[st] || st))}</span><span class="n"><b>${num(v[0])}</b> ${heat(v[1], AN.nteams)}</span><span class="tiny n">league ${num(l[0])}<br>last ${AN.win}: ${num(v[2])} (${ord(v[3])})</span></div>`; }).join("");
@@ -1873,12 +1896,14 @@ const ASK = {turns: [], busy: false, ctl: null, status: "", draft: "", queue: []
 const AN = {nteams: 20, win: 5, pos: P => "ALL", posName: {ALL: "opponents"},   // analytics config (app/shared/analytics.js)
   dvpStats: pos => ["goals", "sot", "corners", "card"],
   roleMetrics: P => [["m", "Minutes a game", "n1"], ["xg", "xG a game", "n2"], ["xa", "xA a game", "n2"], ["xg90", "xG per 90", "n2"], ["xa90", "xA per 90", "n2"],
-    ["shg", "Share of team xG", "pct", "while he's on the pitch"], ["sha", "Share of team xA", "pct", "while he's on the pitch"]],
+    ["shg", "Share of team xG", "pct", "while he's on the pitch"], ["sha", "Share of team xA", "pct", "while he's on the pitch"],
+    ["thr90", "Threat per 90", "n1", "FPL's shooting-threat index"], ["cre90", "Creativity per 90", "n1", "FPL's chance-creation index"],
+    ["sh90", "Shots per 90", "n2"], ["sot90", "Shots on target per 90", "n2"], ["shs", "Share of team shots on target", "pct", "while he's on the pitch"]],
   roleKey: P => "xg",
-  gameLine: g => `GW${g.w} · ` + boxLine(g)};
+  gameLine: g => `${g.wl || "GW" + g.w} · ` + boxLine(g)};
 const betArt = () => pitchArt();   // the bet card's background art (app/shared/ask.js)
-const STATCODES = "goals (anytime goal: line 0.5; 2+ goals: line 1.5), assists (to assist: 0.5), ga (goal or assist: 0.5), card (to be carded: 0.5)";
-const ASK_PH = "One pick, or several (one per line). e.g.\nHaaland to score\nRice to be carded";
+const STATCODES = "goals (anytime goal: line 0.5; 2+ goals: line 1.5), assists (to assist: 0.5), ga (goal or assist: 0.5), card (to be carded: 0.5), sot (shots on target: 0.5, 1.5, 2.5), shots (0.5, 1.5, 2.5, 3.5)";
+const ASK_PH = "One pick, or several (one per line). e.g.\nHaaland to score\nRice to be carded\nMbappé over 1.5 shots on target";
 const pickDate = r => etDate(r.start);   // the game date a tracked pick carries
 function askSugs() { const t = (D.nba.props || []).filter(r => r.stat === "goals" && r.line === .5).sort((a, b) => b.model - a.model)[0];
   return ["Best anytime goalscorers this gameweek", "Who's most likely to be carded?", t ? `Write up ${t.name} to score` : "", "Which match looks highest scoring?"].filter(Boolean); }
@@ -1894,7 +1919,8 @@ function findPlayers(q) {
 const NFLSTAT = {"passing yards": "pass_yds", "pass yds": "pass_yds", "rushing yards": "rush_yds", "rush yds": "rush_yds", "receiving yards": "rec_yds", "rec yds": "rec_yds", "receptions": "rec", "catches": "rec",
   "pass attempts": "pass_att", "passing attempts": "pass_att", "attempts": "pass_att", "completions": "completions", "rush attempts": "rush_att", "rushing attempts": "rush_att", "carries": "rush_att",
   "anytime td": "atd", "to score": "goals", "anytime goal": "goals", "anytime goalscorer": "goals", "goal": "goals", "goals": "goals", "assist": "assists", "to assist": "assists",
-  "goal or assist": "ga", "g+a": "ga", "card": "card", "carded": "card", "to be carded": "card", "booked": "card", "yellow card": "card"};
+  "goal or assist": "ga", "g+a": "ga", "card": "card", "carded": "card", "to be carded": "card", "booked": "card", "yellow card": "card",
+  "shots on target": "sot", "shot on target": "sot", "sot": "sot", "shots": "shots", "shot": "shots"};
 function normStat(s) {
   s = String(s || "").toLowerCase().trim();
   const m = {points: "pts", pts: "pts", point: "pts", rebounds: "reb", reb: "reb", boards: "reb", assists: "ast", ast: "ast", threes: "fg3", "3pm": "fg3", "3s": "fg3", "three pointers": "fg3", steals: "stl", stl: "stl", blocks: "blk", blk: "blk", turnovers: "tov", tov: "tov", to: "tov",
@@ -1902,19 +1928,19 @@ function normStat(s) {
   return m[s] || NFLSTAT[s] || (STAT[s] ? s : s);
 }
 const TOOLS = [
-  {name: "find_player", description: "Find Premier League players on this board by a name or nickname. Returns name, team, opponent and their props. Use first when a name is uncertain.",
+  {name: "find_player", description: "Find Premier League and La Liga players on this board by a name or nickname. Returns name, team, opponent and their props. Use first when a name is uncertain.",
     inputSchema: {type: "object", properties: {query: {type: "string"}}, required: ["query"]},
     execute(i) { status(`Looking up ${String(i.query || "")}…`); return findPlayers(String(i.query || "")).map(x => Object.assign(x, {posted: (x.sport === SP ? propsOf(x.name) : ((D.nfl || {}).props || []).filter(r => r.player === x.name)).map(r => ({stat: r.stat, line: r.line}))})); }},
-  {name: "check_line", description: "The model's chance for one Premier League player prop at ANY line: over and under chances, YES/NO (YES needs 60%+), expected count, his last 15 appearances with hit counts, season average, status and news. Stats: goals (0.5 = anytime goal, 1.5 = 2+ goals), assists, ga (goal or assist), card (to be carded). The chance is for when he plays.",
+  {name: "check_line", description: "The model's chance for one Premier League or La Liga player prop at ANY line: over and under chances, YES/NO (YES needs 60%+), expected count, his last 15 appearances with hit counts, season average, status and news. Stats: goals (0.5 = anytime goal, 1.5 = 2+ goals), assists, ga (goal or assist), card (to be carded), sot (shots on target) and shots (La Liga only). The chance is for when he plays.",
     inputSchema: {type: "object", properties: {player: {type: "string"}, stat: {type: "string"}, line: {type: "number"}, side: {type: "string", enum: ["over", "under"]}}, required: ["player", "stat", "line"]},
     execute(i) { const stat = normStat(i.stat), line = Number(i.line); status(`Checking ${i.player} ${STAT[stat] || stat} ${line}…`); return checkLine(String(i.player), stat, line, String(i.side || "over")); }},
-  {name: "writeup_data", description: "The write-up data for a player: the match (his team's expected goals, referee), his role (start chance, minutes, share of team xG and xA), his last 5 appearances and the Fantasy Premier League news. Use it for every write-up.",
+  {name: "writeup_data", description: "The write-up data for a player: the match (his team's expected goals, referee), his role (start chance, minutes, share of team xG and xA), his last 5 appearances and the news (Fantasy Premier League; none for La Liga). Use it for every write-up.",
     inputSchema: {type: "object", properties: {player: {type: "string"}, stat: {type: "string"}}, required: ["player", "stat"]},
     async execute(i) { status(`Reading ${i.player}'s write-up data…`); return await writeupData(String(i.player), normStat(i.stat)); }},
-  {name: "game_report", description: "A Premier League match for a team: kickoff, every match market (result, double chance, goals over/under, both teams score, team goals, corners, cards) with model, market and blended chances, expected goals, the referee, who is out or doubtful, and what each side concedes a match.",
+  {name: "game_report", description: "A match for a team (Premier League, La Liga, Serie A, Bundesliga or Ligue 1): kickoff, every match market (result, double chance, goals over/under, both teams score, team goals, corners, cards) with model, market and blended chances, expected goals, the referee, who is out or doubtful, and what each side concedes a match.",
     inputSchema: {type: "object", properties: {team: {type: "string", description: "team code like ARS, MUN, CHE, or a team name"}}, required: ["team"]},
     execute(i) { status(`Reading the ${i.team} game…`); return gameReport(String(i.team)); }},
-  {name: "board", description: "The board's player props ranked by the model's chance ('model' or 'agree'). Optional stat filter (goals, assists, ga, card).",
+  {name: "board", description: "The board's player props ranked by the model's chance ('model' or 'agree'). Optional stat filter (goals, assists, ga, card, sot, shots).",
     inputSchema: {type: "object", properties: {sort: {type: "string", enum: ["agree", "gap", "model"]}, stat: {type: "string"}, side: {type: "string", enum: ["over", "under", "any"]}, limit: {type: "number"}}},
     execute(i) { status("Scanning the board…"); return boardList(i); }},
   {name: "record", description: "How the system has done: the real-line record (model vs market vs blend Brier scores, calibration, how often the model's side won when 10+ points from the market) and Claude's verdict record.",
@@ -1947,9 +1973,9 @@ function checkLine(player, stat, line, sd) {
   return {player: f.name, team: P.team, opp: P.opp, game: g ? `${g.home} v ${g.away}, ${g.when} ET` : undefined, status: P.status || "not on the injury report", stat, line,
     model_over: +c.over.toFixed(3), model_under: +c.under.toFixed(3), verdict_for_side: (sd === "under" ? c.under : c.over) >= .6 ? "YES" : "NO",
     projection: {mean: +meanOf(pmf).toFixed(1), median: quant(pmf, .5), p10: quant(pmf, .1), p90: quant(pmf, .9)}, volume_projected: P.vols || {}, model_inputs: P.proj, game_script: P.game, notes: P.notes,
-    last_games: P.last.map(x => `week ${x.w} ${x.s} vs ${x.o}: ${valOf(x, stat)} (${boxLine(x)})`), hits_over_line: `${vals.filter(v => v > line).length}/${vals.length} (last ${vals.length}), ${vals.slice(-5).filter(v => v > line).length}/${Math.min(5, vals.length)} (last 5)`,
+    last_games: P.last.map(x => `${x.wl || "GW" + x.w} vs ${x.o}: ${valOf(x, stat)} (${boxLine(x)})`), hits_over_line: `${vals.filter(v => v > line).length}/${vals.length} (last ${vals.length}), ${vals.slice(-5).filter(v => v > line).length}/${Math.min(5, vals.length)} (last 5)`,
     season_avg: COMBO[stat] ? COMBO[stat].reduce((a, k) => a + (P.season[k] || 0), 0).toFixed(1) : P.season[stat], season_games: P.season.g,
-    book: posted ? {line: posted.line, market_over: +posted.market.toFixed(3), model_over_at_book_line: +posted.model.toFixed(3), books: posted.books, gap_points: Math.round((posted.model - posted.market) * 100)} : "no book line posted for this stat"};
+    book: posted && posted.market != null ? {line: posted.line, market_over: +posted.market.toFixed(3), model_over_at_book_line: +posted.model.toFixed(3), books: posted.books, gap_points: Math.round((posted.model - posted.market) * 100)} : "no book line pulled: player props show the model only"};
 }
 async function loadCards() { if (CARDS) return CARDS; if (!cardsP) cardsP = getJSON("cards.json").then(x => (CARDS = x)); return cardsP; }
 async function writeupData(player, stat) {
@@ -1968,8 +1994,8 @@ function gameReport(team) {
   const t = String(team).toUpperCase().trim();
   let g = gameOfTeam(t);
   if (!g) g = (D.nba.games || []).find(x => (x.home_name + " " + x.away_name).toLowerCase().includes(String(team).toLowerCase()));
-  if (!g) return {error: `No Premier League match on this board for "${team}".`};
-  return {match: `${g.home_name} v ${g.away_name}, ${g.when} ET (gameweek ${g.gw})`, how: g.mode === "market" ? "goals model fit to the match prices (backtested blend)" : "team-data model only (no prices yet)",
+  if (!g) return {error: `No match on this board for "${team}".`};
+  return {match: `${g.home_name} v ${g.away_name}, ${g.when} ET (${g.gw ? "Premier League gameweek " + g.gw : g.league})`, form: g.form, how: g.mode === "market" ? "goals model fit to the match prices (backtested blend)" : "team-data model only (no prices yet)",
     expected_goals: g.implied, referee: g.ref, markets: (g.markets || []).map(m => `${m.label}: ${pct(m.blend, 1)} (model ${pct(m.model)}${m.market != null ? `, market ${pct(m.market)}` : ""})`),
     news: Object.fromEntries([g.home, g.away].map(x => [x, (g.injuries[x] || []).map(i => `${i.player}: ${i.status}${i.reason ? " (" + i.reason + ")" : ""}`)])),
     concedes_per_match_rank_of_20: g.profile, top_props: (D.nba.props || []).filter(r => r.game_id === g.id).sort((a, b) => b.model - a.model).slice(0, 12).map(r => `${r.name} (${r.team}) ${STAT[r.stat]} over ${r.line}: ${pct(r.model)}`)};
@@ -1983,12 +2009,12 @@ function boardList(i) {
   return L.sort((a, b) => k(b) - k(a)).slice(0, lim).map(({r, s}) => `${r.name || r.player} (${r.team} vs ${r.opp}) ${s.word.toLowerCase()} ${r.line} ${r.stat}: model ${pct(s.pm)}, market ${pct(s.pk)}${Math.abs(r.gap) >= .1 ? " [10+ apart]" : ""}, proj ${num(r.mean)}, ${num(r.min_proj)} ${r.vol_label}${r.status ? ", " + r.status : ""}`);
 }
 function rules() {
-  return `You are Pickcheck, the owner's soccer analyst inside their phone app (Premier League). Today is ${D.nba.date}. The board has ${(D.nba.games || []).length} matches (gameweek ${D.nba.week}); built ${D.built_et}; news: ${D.nba.injury_report.time}.
+  return `You are Pickcheck, the owner's soccer analyst inside their phone app (player props: Premier League and La Liga; match markets: the top five leagues). Today is ${D.nba.date}. The board has ${(D.nba.games || []).length} matches (gameweek ${D.nba.week}); built ${D.built_et}; news: ${D.nba.injury_report.time}.
 Use the tools for every number. Never invent stats, lines, injuries or odds. If a tool has no data, say what's missing.
 The owner's rules:
 - For any single pick: the first line is "VERDICT: YES" or "VERDICT: NO" with the system's chance for that side. YES needs 60%+. For a NO say whether it's close but short of 60%, a coin flip, or the data leans the other way.
 - Then a data-dense write-up in a sharp bettor's voice. Cover:
-  - his role: start chance, expected minutes, share of his team's xG / xA, xG and xA per 90;
+  - his role: start chance, expected minutes, share of his team's xG / xA, xG and xA per 90 (La Liga: shots and shots on target per 90 too);
   - form: his last appearances (goals, assists, xG, xA, minutes) and hit rates at this line;
   - the match: his team's expected goals, the opponent and what it concedes, the referee for cards;
   - news: injuries, suspensions, rotation.
@@ -1996,7 +2022,8 @@ The owner's rules:
 - Player props show the model only (no market pulled). Match markets have the market's chance where football-data has prices.
 - Books void a player bet if he doesn't play, so the chances are for when he plays. Say so when the start chance is under 70%.
 - Never mention EV, +EV, value, juice, odds or prices. Chances only.
-- News: from Fantasy Premier League at the time above. For anything later, tell the owner to use the News check on the player's page.
+- News: from Fantasy Premier League at the time above (Premier League only). La Liga has no injury feed here: say so, and tell the owner to tick the news search or use the News check. For anything later, the same.
+- La Liga props come from Highlightly box scores (shots and shots on target too) and the tested La Liga model; Serie A, Bundesliga and Ligue 1 have match markets only.
 - Phone format: short paragraphs and bullets, no wide tables.
 Workflow for a pick: check_line at the owner's line (find_player first if the name is unclear), then writeup_data, then game_report for the match. Match bets (result, goals, both teams score, corners, cards): use game_report.
 Slips: read it with the slip tool, give each leg its own VERDICT line, then the chance all hit (no same-game links are measured for soccer: legs from one match are linked in reality, so treat the product as a guide) and name the weakest leg.`;
@@ -2065,7 +2092,12 @@ function betCard(p) {   // the bet card: who, the pick, the model's chance ring 
     <div class="s-pk">${esc(cap(sd))} ${num(p.line)} ${esc(STAT[p.stat] || p.stat)}</div>
     <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), 2)}<br><b>${ch >= .6 ? "YES" : "NO"}</b> ${ch >= .6 ? "(60%+)" : "(under 60%)"}</p></div>
     <div class="s-hist">${miniHist(d, p.line, sd)}</div>
-    <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div></div>`;
+    <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div>${realCheck(ch, mk)}</div>`;
+}
+function realCheck(ch, mk) {   // the real-line record next to a 60%+ model call the market doesn't back
+  const RL = ((D.record || {}).real_lines || {})[SP.toLowerCase()];
+  if (!RL || !RL.model60 || ch < .6 || (mk != null && mk >= .55)) return "";
+  return `<div class="s-ft" style="margin-top:4px;opacity:1"><b>Real-line check:</b> the model's 60%+ calls${mk == null ? "" : " without the market at 55%+"} have hit ${Math.round(RL.model60.hit * 100)}% (${RL.model60.n} lines)</div>`;
 }
 function pickAnalytics(p) {   // the hit rates at this line, his role, what the opponent allows
   if (!p.r) return "";
@@ -2247,7 +2279,7 @@ async function newsCheck(btn) {
   if (!SEARCH_OK) { note.textContent = "Web search isn't available in this view."; return; }
   btn.disabled = true; out.innerHTML = `<p class="muted small">Searching…</p>`;
   try {
-    const res = await SAMPLE(`Find the latest news (last 48 hours) on Premier League player ${name} (${team}) before his next match vs ${opp}: injury status, suspension, expected lineup (starting or bench) and rotation. Facts only: each bullet with its source and time. Never cite ESPN. If nothing new, say so. At most 6 short bullets. No betting advice.`,
+    const res = await SAMPLE(`Find the latest news (last 48 hours) on soccer player ${name} (${team}) before his next match vs ${opp}: injury status, suspension, expected lineup (starting or bench) and rotation. Facts only: each bullet with its source and time. Never cite ESPN. If nothing new, say so. At most 6 short bullets. No betting advice.`,
       {webSearch: true, modelTier: "default", onText: ({text}) => { out.innerHTML = md(text); }});
     out.innerHTML = md(res.text) + ((res.sources || []).filter(s => /^https?:\/\//.test(s.url)).length ? `<div class="srcs"><p class="tiny">Sources</p>${res.sources.filter(s => /^https?:\/\//.test(s.url)).slice(0, 8).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join("")}</div>` : "");
   } catch (e) { out.innerHTML = `<p class="small" style="color:var(--no)">${esc(ERR[e && e.code] || "Couldn't search right now.")}</p>`; }
@@ -2263,7 +2295,7 @@ function initSample() {
 
 /* ================= injuries / defense / nfl / record / lab ================= */
 function injuries() {   // one fold per game: who's out in the summary, the lists and who gains inside
-  const G = D.nba.games || [];
+  const G = (D.nba.games || []).filter(g => Object.values(g.injuries || {}).some(L => L.length));
   const listed = (g, t) => (g.injuries[t] || []).filter(x => x.player && !x.gl);
   return `<div class="lede"><h2>Injury news</h2><p class="muted">${esc(D.nba.injury_report.time || "")}: who is out, suspended or doubtful for each match. Tap a match.</p></div>
   ${G.map(g => {
@@ -2397,7 +2429,7 @@ function lab() {
 /* ================= search ================= */
 function searchIndex() {
   const out = [], seen = new Set();
-  (D.nba.props || []).forEach(r => { const n = r.name || r.player; if (seen.has(n)) return; seen.add(n); out.push({label: n, sub: `${r.team} vs ${r.opp} · EPL`, href: "#p-" + propKey(propsOf(n).sort((a, b) => a.stat === "pts" ? -1 : 1)[0])}); });
+  (D.nba.props || []).forEach(r => { const n = r.name || r.player; if (seen.has(n)) return; seen.add(n); out.push({label: n, sub: `${r.team} vs ${r.opp} · ${r.league === "La Liga" ? "La Liga" : "EPL"}`, href: "#p-" + propKey(propsOf(n).sort((a, b) => a.stat === "pts" ? -1 : 1)[0])}); });
   Object.values(D.nba.teams || {}).forEach(t => out.push({label: t.name, sub: `${t.team} · team page`, href: "#t-" + t.team, ab: t.team.toLowerCase()}));
   ((D.nfl || {}).props || []).forEach(r => { if (seen.has("f" + r.player)) return; seen.add("f" + r.player); out.push({label: r.player, sub: `${r.team || ""} · NFL`, href: "#n-" + slug(r.player + " " + r.stat)}); });
   return out;
@@ -2496,7 +2528,7 @@ async function getJSON(url, onProgress) {
 async function load() {
   try {
     D = await getJSON("data.json", got => { const t = $("#pgt"); if (t) t.textContent = `${Math.round(got / 1024)} KB received`; const p = $("#pg"); if (p) p.style.width = Math.min(95, got / 9000) + "%"; });
-    D.nba = D.board; D.nfl = {props: []};   // the NFL board reads like the NBA one
+    D.nba = D.board; D.nfl = {props: []}; Object.assign(TC, D.nba.colors || {});   // the NFL board reads like the NBA one
     const tm = x => String(x || "").replace(/^[A-Za-z]{3} [A-Za-z]{3} \d+, /, "").replace(/^[A-Za-z]{3} \d+, /, "");
     $("#stamp").textContent = `Updated ${tm(D.built_et)} · injury report ${tm(D.nba.injury_report.time) || "–"} · ${D.nba.props.length} lines`;
     const fs = $("#fstat");

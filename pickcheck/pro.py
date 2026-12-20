@@ -665,6 +665,11 @@ def record():
         s["exp"] = _r(s["exp"], 1)
     out["verdicts"] = by
     out["plays"] = sorted(plays, key=lambda x: x.get("at", ""), reverse=True)
+    try:                                    # the real-line check (pickcheck.grade --scans --fit): how the model's calls did
+        from .common import load_cal
+        out["real_lines"] = load_cal("real_lines") or {}
+    except Exception:
+        out["real_lines"] = {}
     return out
 
 

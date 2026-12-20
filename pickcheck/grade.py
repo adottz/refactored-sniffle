@@ -181,6 +181,55 @@ def record_text(G):
     return "\n".join(L)
 
 
+def fit_real_lines(G, min_n=100):
+    """The real-line calibration the apps show next to the model (owner, Dec 20, 2026: "improve on yourself").
+
+    Per sport, on every graded book line: P(over) = sigmoid(a*logit(market) + b*logit(model) + c), lightly
+    regularised, checked by leaving one day out against the market alone and the model alone. Saved to
+    calibration/real_lines.json with the evidence; the app builders turn each posted line into a 'calibrated'
+    chance with it. Refit after every grading run, so it improves as the record grows."""
+    from scipy.optimize import minimize
+    from .common import save_cal
+    lg = lambda p: np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 1e-4)))
+    sg = lambda z: 1 / (1 + np.exp(-z))
+
+    def fit(x):
+        X = np.column_stack([lg(x.market.values), lg(x.model.values), np.ones(len(x))])
+        y = x.y.values
+
+        def nll(w):
+            z = X @ w
+            return np.mean(np.logaddexp(0, z) - y * z) + 0.002 * np.sum(w[:2] ** 2)
+        return minimize(nll, np.array([1.0, 0.0, 0.0]), method="L-BFGS-B").x
+    out = {}
+    for sp, x in G.groupby("sport"):
+        x = x.dropna(subset=["market", "model"])
+        if len(x) < min_n:
+            out[sp] = dict(n=int(len(x)), use=False, note=f"only {len(x)} graded lines (needs {min_n})")
+            continue
+        pr = []
+        for d in sorted(x.date.unique()):
+            tr, te = x[x.date != d], x[x.date == d]
+            if len(tr) < 50:
+                continue
+            w = fit(tr)
+            pr.append(pd.DataFrame(dict(p=sg(np.column_stack([lg(te.market.values), lg(te.model.values), np.ones(len(te))]) @ w), y=te.y.values,
+                                        m=te.model.values, k=te.market.values)))
+        P = pd.concat(pr) if pr else None
+        w = fit(x)
+        b = lambda p, y: float(np.mean((p - y) ** 2))
+        out[sp] = dict(n=int(len(x)), first=str(x.date.min()), last=str(x.date.max()), w=[round(float(v), 4) for v in w],
+                       brier_fit_lodo=round(b(P.p, P.y), 4) if P is not None else None, brier_market=round(b(P.k, P.y), 4) if P is not None else None,
+                       brier_model=round(b(P.m, P.y), 4) if P is not None else None)
+        out[sp]["use"] = bool(P is not None and out[sp]["brier_fit_lodo"] < out[sp]["brier_market"])   # only when it beats the market out of sample
+        so = x.model >= .5
+        pm, pk, won = np.where(so, x.model, 1 - x.model), np.where(so, x.market, 1 - x.market), np.where(so, x.y, 1 - x.y)
+        for lab, m in (("model60", pm >= .6), ("model60_market55", (pm >= .6) & (pk >= .55)), ("agree", pk >= .5), ("disagree", pk < .5)):
+            out[sp][lab] = dict(n=int(m.sum()), hit=round(float(won[m].mean()), 3) if m.sum() else None, said=round(float(pm[m].mean()), 3) if m.sum() else None)
+    save_cal("real_lines", out)
+    return out
+
+
 def grade_picks():
     p = ROOT / "logs" / "picks.jsonl"
     if not p.exists():
@@ -212,12 +261,19 @@ def main(argv=None):
     ap.add_argument("--player"); ap.add_argument("--stat"); ap.add_argument("--line", type=float)
     ap.add_argument("--side", default="over"); ap.add_argument("--date"); ap.add_argument("--team", nargs="*")
     ap.add_argument("--scans", action="store_true"); ap.add_argument("--picks", action="store_true")
+    ap.add_argument("--fit", action="store_true", help="with --scans: refit the real-line calibration the apps show (calibration/real_lines.json)")
     a = ap.parse_args(argv)
     if a.scans:
         G = grade_scans()
         if a.sport and not G.empty:
             G = G[G.sport == a.sport]
         print(record_text(G))
+        if a.fit and not G.empty:
+            F = fit_real_lines(G)
+            for sp, f in F.items():
+                print(f"real-line calibration {sp}: " + (f"{f['n']} lines, weights market/model/intercept {f['w']}; leave-one-day-out Brier "
+                      f"{f['brier_fit_lodo']} vs market {f['brier_market']} vs model {f['brier_model']} -> " + ("in use" if f.get("use") else "not used: the market alone is better")
+                      + f"; model 60%+ sides hit {f['model60']['hit']} on {f['model60']['n']} (said {f['model60']['said']})" if "w" in f else f.get("note", "")))
         return
     if a.picks:
         print(grade_picks())

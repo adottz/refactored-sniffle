@@ -51,7 +51,12 @@ function betCard(p) {   // the bet card: who, the pick, the model's chance ring 
     <div class="s-pk">${esc(cap(sd))} ${num(p.line)} ${esc(STAT[p.stat] || p.stat)}</div>
     <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), 2)}<br><b>${ch >= .6 ? "YES" : "NO"}</b> ${ch >= .6 ? "(60%+)" : "(under 60%)"}</p></div>
     <div class="s-hist">${miniHist(d, p.line, sd)}</div>
-    <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div></div>`;
+    <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div>${realCheck(ch, mk)}</div>`;
+}
+function realCheck(ch, mk) {   // the real-line record next to a 60%+ model call the market doesn't back
+  const RL = ((D.record || {}).real_lines || {})[SP.toLowerCase()];
+  if (!RL || !RL.model60 || ch < .6 || (mk != null && mk >= .55)) return "";
+  return `<div class="s-ft" style="margin-top:4px;opacity:1"><b>Real-line check:</b> the model's 60%+ calls${mk == null ? "" : " without the market at 55%+"} have hit ${Math.round(RL.model60.hit * 100)}% (${RL.model60.n} lines)</div>`;
 }
 function pickAnalytics(p) {   // the hit rates at this line, his role, what the opponent allows
   if (!p.r) return "";

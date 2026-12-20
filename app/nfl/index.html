@@ -1750,9 +1750,11 @@ function hitGridHTML(P, stat, line, sd, opp, home) {
   const cs = String(L[L.length - 1].s ?? ""), season = L.filter(g => String(g.s ?? "") === cs);
   const W = [["Last 5", L.slice(-5)], ["Last 10", L.slice(-10)], ["Last 20", L.slice(-20)], ["Season", season], [`vs ${opp}`, L.filter(g => g.o === opp)],
     ["Home", season.filter(g => g.h === 1)], ["Away", season.filter(g => g.h === 0)]];
+  const fv = L.filter(g => g.fav === 0 || g.fav === 1), favNow = (AN.favNow || (x => x.fav_now ?? null))(P);   // favored / underdog (closing line), last two seasons
+  if (fv.length >= 4) W.push(["Favored", fv.filter(g => g.fav === 1)], ["Underdog", fv.filter(g => g.fav === 0)]);
   const won = x => sd === "under" ? x < line : x > line;
   const cell = ([lab, G]) => {
-    const tonight = (lab === "Home" && home === true) || (lab === "Away" && home === false) || lab.startsWith("vs ");
+    const tonight = (lab === "Home" && home === true) || (lab === "Away" && home === false) || lab.startsWith("vs ") || (lab === "Favored" && favNow === 1) || (lab === "Underdog" && favNow === 0);
     if (!G.length) return `<div class="hc na${tonight ? " now" : ""}"><span class="hl">${esc(lab)}</span><b>–</b><span class="hs">no games</span></div>`;
     const v = G.map(g => valOf(g, stat)), h = v.filter(won).length, r = h / v.length, avg = v.reduce((a, b) => a + b, 0) / v.length;
     const cls = v.length >= 3 ? (r >= .6 ? " g" : r <= .4 ? " r" : "") : "";
@@ -1760,7 +1762,7 @@ function hitGridHTML(P, stat, line, sd, opp, home) {
   };
   let k = 0; const last = won(valOf(L[L.length - 1], stat)); for (let i = L.length - 1; i >= 0 && won(valOf(L[i], stat)) === last; i--) k++;
   return `<div class="hitg"><div class="row"><b>Hit rate · ${esc(sd)} ${num(line)} ${esc(STAT[stat] || stat)}</b><span class="tiny">${last ? `hit ${k} straight` : `missed ${k} straight`}</span></div>
-  <div class="hgr">${W.map(cell).join("")}</div><p class="tiny" style="margin:6px 0 0">Real games at this line (it moves with the lab). Outlined = tonight's matchup or venue. Green 60%+, red 40% or less (3+ games).</p></div>`;
+  <div class="hgr">${W.map(cell).join("")}</div><p class="tiny" style="margin:6px 0 0">Real games at this line (it moves with the lab). Outlined = this game's opponent, venue${fv.length >= 4 ? " and role (favored or underdog by the closing line)" : ""}. Green 60%+, red 40% or less (3+ games).</p></div>`;
 }
 const RFMT = {pct: v => v == null ? "–" : (v * 100).toFixed(1) + "%", n1: v => num(v, 1), n2: v => v == null ? "–" : (+v).toFixed(2)};
 function roleHTML(P, noBars) {
@@ -1791,7 +1793,7 @@ function bindShareBars() {
 }
 function dvpHTML(P, stat, opp) {
   const DV = D.nba.dvp; if (!DV || !DV.teams) return "";
-  const pos = AN.pos(P), x = (DV.teams[opp] || {})[pos], lg = (DV.league || {})[pos] || {};
+  const pos = AN.pos(P), x = (DV.teams[opp] || {})[pos], lg = (((DV.lgOf || {})[opp]) || DV.league || {})[pos] || {};   // lgOf: a team's own league averages (soccer)
   if (!x) return "";
   const rows = AN.dvpStats(pos).map(st => { const v = x[st]; if (!v) return ""; const l = lg[st] || [];
     return `<div class="dvr${st === stat ? " on" : ""}"><span>${esc(cap(STAT[st] || st))}</span><span class="n"><b>${num(v[0])}</b> ${heat(v[1], AN.nteams)}</span><span class="tiny n">league ${num(l[0])}<br>last ${AN.win}: ${num(v[2])} (${ord(v[3])})</span></div>`; }).join("");
@@ -1898,8 +1900,12 @@ const AN = {nteams: 32, win: 4, pos: P => ({FB: "RB", HB: "RB"}[P.pos] || P.pos)
   dvpStats: pos => ({QB: ["pass_yds", "rush_yds", "atd"], RB: ["rush_yds", "rec_yds", "rec", "atd"], WR: ["rec_yds", "rec", "atd"], TE: ["rec_yds", "rec", "atd"]}[pos] || []),
   roleMetrics: P => { const all = {snp: ["snp", "Snap share", "pct"], tsh: ["tsh", "Target share", "pct", "his share of the team's targets"], aysh: ["aysh", "Air-yards share", "pct", "his share of the team's air yards"],
       wopr: ["wopr", "WOPR", "n2", "1.5 x target share + 0.7 x air-yards share"], csh: ["csh", "Carry share", "pct"], rz: ["rz", "Red-zone looks", "n1", "targets + carries inside the 20, a game"],
-      i10: ["i10", "Inside-10 looks", "n1", "a game"], td: ["td", "Touchdowns", "n2", "a game"]};
-    return ({QB: ["snp", "csh", "rz", "i10", "td"], RB: ["snp", "csh", "tsh", "rz", "i10", "td"], WR: ["snp", "tsh", "aysh", "wopr", "rz", "td"], TE: ["snp", "tsh", "aysh", "wopr", "rz", "td"]}[AN.pos(P)] || ["snp", "tsh", "rz"]).map(k => all[k]); },
+      i10: ["i10", "Inside-10 looks", "n1", "a game"], td: ["td", "Touchdowns", "n2", "a game"],
+      adot: ["adot", "aDOT", "n1", "air yards per target: how deep he's thrown to"], ypt: ["ypt", "Yards per target", "n1"], catch: ["catch", "Catch rate", "pct", "catches per target"],
+      ypc: ["ypc", "Yards per carry", "n1"], ypa: ["ypa", "Yards per attempt", "n1", "passing"], cmp: ["cmp", "Completion rate", "pct"]};
+    return ({QB: ["snp", "ypa", "cmp", "csh", "ypc", "rz", "i10", "td"], RB: ["snp", "csh", "ypc", "tsh", "catch", "ypt", "rz", "i10", "td"], WR: ["snp", "tsh", "aysh", "wopr", "adot", "ypt", "catch", "rz", "td"],
+      TE: ["snp", "tsh", "aysh", "wopr", "adot", "ypt", "catch", "rz", "td"]}[AN.pos(P)] || ["snp", "tsh", "rz"]).map(k => all[k]); },
+  favNow: P => P.game && P.game.spread != null && +P.game.spread !== 0 ? (+P.game.spread > 0 ? 1 : 0) : null,   // his team's expected margin: + = favored
   roleKey: P => ({QB: "csh", RB: "csh"}[AN.pos(P)] || "tsh"),
   gameLine: g => `week ${g.w} · ` + boxLine(g)};
 const betArt = () => fieldArt();   // the bet card's background art (app/shared/ask.js)
@@ -2027,7 +2033,7 @@ The owner's rules:
 - Then "Against:" (the best case for the other side) and "Flips if:" (what would change it).
 - Never mention EV, +EV, value, juice, odds or prices. Chances only.
 - If the model and the market are 10+ points apart, say it plainly as a warning. The NFL prop model hasn't beaten book lines at real lines${R ? ` (on ${R.n} graded NFL lines its Brier score was ${R.model.toFixed(3)} vs the market's ${R.market.toFixed(3)})` : ""}, so lean on lines where both agree.
-- Anytime touchdowns (stat atd, line 0.5 = scores): the TD engine's chance; most books post only the Yes side, so the market chance there is an estimate (the board flags it).
+${(() => { const RL = ((D.record || {}).real_lines || {}).nfl; if (!RL || !RL.model60) return ""; const pc = v => Math.round(v * 100) + "%"; return `- REAL-LINE CHECK (graded book lines ${RL.first} to ${RL.last}): when the model gave a side 60%+, that side hit ${pc(RL.model60.hit)} on ${RL.model60.n} lines (it said ${pc(RL.model60.said)}); with the market at 55%+ on the same side it hit ${pc(RL.model60_market55.hit)} on ${RL.model60_market55.n}; when the model and the market disagreed, the market's side won ${pc(1 - RL.disagree.hit)} of ${RL.disagree.n}. Put one line under the verdict saying where this pick sits in that record (model 60%+ without the market's agreement has been about a coin flip).\n`; })()}- Anytime touchdowns (stat atd, line 0.5 = scores): the TD engine's chance; most books post only the Yes side, so the market chance there is an estimate (the board flags it).
 - News: injuries are from the report above. For anything later, tell the owner to use the News check on the player's page.
 - Phone format: short paragraphs and bullets, no wide tables.
 Workflow for a pick: check_line at the owner's line (find_player first if the name is unclear), then writeup_data for that stat (or the nearest posted stat), then game_report if who's out or the weather matters. For "best plays" questions use board and say chances only.
@@ -2097,7 +2103,12 @@ function betCard(p) {   // the bet card: who, the pick, the model's chance ring 
     <div class="s-pk">${esc(cap(sd))} ${num(p.line)} ${esc(STAT[p.stat] || p.stat)}</div>
     <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), 2)}<br><b>${ch >= .6 ? "YES" : "NO"}</b> ${ch >= .6 ? "(60%+)" : "(under 60%)"}</p></div>
     <div class="s-hist">${miniHist(d, p.line, sd)}</div>
-    <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div></div>`;
+    <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div>${realCheck(ch, mk)}</div>`;
+}
+function realCheck(ch, mk) {   // the real-line record next to a 60%+ model call the market doesn't back
+  const RL = ((D.record || {}).real_lines || {})[SP.toLowerCase()];
+  if (!RL || !RL.model60 || ch < .6 || (mk != null && mk >= .55)) return "";
+  return `<div class="s-ft" style="margin-top:4px;opacity:1"><b>Real-line check:</b> the model's 60%+ calls${mk == null ? "" : " without the market at 55%+"} have hit ${Math.round(RL.model60.hit * 100)}% (${RL.model60.n} lines)</div>`;
 }
 function pickAnalytics(p) {   // the hit rates at this line, his role, what the opponent allows
   if (!p.r) return "";

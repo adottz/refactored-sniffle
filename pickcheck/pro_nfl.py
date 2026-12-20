@@ -80,17 +80,41 @@ def _check(NP, name, stat, line):
         NP.CAPTURE = None
 
 
+def _saved(td, log):
+    """Every saved NFL scan with games that haven't started (yards: nfl_YYYYMMDD_HHMM.json; touchdowns: nfl_td_*.json),
+    merged so a later pull of the same line wins. Free: a morning pull of some games plus an afternoon pull of others
+    both stay on the board."""
+    pat = "nfl_td_*.json" if td else "nfl_[0-9]*.json"
+    files = sorted(glob.glob(str(ROOT / "logs" / "scans" / pat)))     # names sort by pull time
+    now = pd.Timestamp.now(tz="UTC")
+    rows, used, last = {}, [], None
+    for f in files:
+        try:
+            res = json.loads(open(f).read())
+        except Exception:
+            continue
+        live = [r for r in res.get("rows", []) if r.get("start") and pd.Timestamp(r["start"]) > now]
+        if not live:
+            continue
+        used.append(f)
+        last = res
+        for r in live:
+            rows[(r.get("game"), r.get("player"), r.get("stat"))] = dict(r, pulled=res.get("at"))
+    out = dict(last or {}, rows=list(rows.values()), file=used[-1] if used else None, files=used)
+    if td:
+        out.setdefault("skipped", [])
+    log(f"reusing {len(used)} saved {'touchdown ' if td else ''}scan file(s): {len(rows)} lines for games not started yet"
+        + (f" ({', '.join(f.rsplit('/', 1)[-1] for f in used)})" if used else ""))
+    return out
+
+
 def _lines(hours, credits, reuse, log):
-    """Posted lines: a fresh pull (1 credit per stat per game) or the newest saved NFL scan (free)."""
+    """Posted lines: a fresh pull (1 credit per stat per game) or every saved NFL scan with games still to come (free)."""
     if reuse:
-        files = sorted(glob.glob(str(ROOT / "logs" / "scans" / "nfl_*.json")))
-        if not files:
+        res = _saved(False, log)
+        if not res["files"]:
             raise SystemExit("no saved NFL scan to reuse: run with --hours and --credits")
-        res = json.loads(open(files[-1]).read())
-        now = pd.Timestamp.now(tz="UTC")
-        res["rows"] = [r for r in res["rows"] if pd.Timestamp(r["start"]) > now]
-        res["file"] = files[-1]
-        log(f"reusing {files[-1]}: {len(res['rows'])} lines for games not started yet")
+        res.setdefault("skipped", [])
         return res
     from .scan import scan
     res = scan("nfl", STATS, hours=hours, max_credits=credits)
@@ -216,16 +240,8 @@ def _td_lines(hours, credits, reuse, log):
     """Anytime-touchdown lines (player_anytime_td, 1 credit per game) with the market's chance for 'scores'.
     Books that post Yes and No give a no-vig chance; a Yes-only price is divided by the median Yes+No total of the
     books that post both in this pull (1.10 if fewer than three do), flagged one_sided."""
-    files = sorted(glob.glob(str(ROOT / "logs" / "scans" / "nfl_td_*.json")))
     if reuse:
-        if not files:
-            return dict(rows=[], file=None)
-        res = json.loads(open(files[-1]).read())
-        now = pd.Timestamp.now(tz="UTC")
-        res["rows"] = [r for r in res["rows"] if pd.Timestamp(r["start"]) > now]
-        res["file"] = files[-1]
-        log(f"reusing {files[-1]}: {len(res['rows'])} touchdown lines")
-        return res
+        return _saved(True, log)
     if credits <= 0:
         return dict(rows=[], file=None)
     now = dt.datetime.now(dt.timezone.utc)
@@ -370,6 +386,7 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
     sched = _schedule()
     gday = dict(zip(sched.game_id, sched.gameday))
     gteam = {(r.game_id, "home"): r.home_team for r in sched.itertuples()}
+    gspread = dict(zip(sched.game_id, sched.spread_line))      # nflverse: + = the home team favored
     inj_by_team = {t: rows for g in board["games"] for t, rows in (g.get("injuries") or {}).items()}
 
     props, players, caps, skipped = [], {}, {}, list(res.get("skipped") or [])
@@ -488,6 +505,8 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
                      h=int(gteam.get((x.game_id, "home")) == x.team) if gteam else None,
                      m=int(getattr(x, COL[vstat])), snaps=int(x.offense_snaps) if pd.notna(getattr(x, "offense_snaps", np.nan)) else None)
             e.update({k: int(getattr(x, c)) for k, c in COL.items()})
+            sp_, hm_ = gspread.get(x.game_id), gteam.get((x.game_id, "home"))
+            e["fav"] = int((sp_ > 0) == (hm_ == x.team)) if sp_ is not None and pd.notna(sp_) and sp_ != 0 and hm_ else None
             try:
                 q = opp.loc[(pid, int(x.season), int(x.week))] if opp is not None else None
             except KeyError:
@@ -495,7 +514,8 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
             if q is not None:
                 q = q.iloc[0] if isinstance(q, pd.DataFrame) else q
                 _i = lambda v: int(v) if v is not None and pd.notna(v) else 0
-                e.update(td=_i(q.td), atd=_i(q.td), tsh=_r(q.tsh, 3), aysh=_r(q.aysh, 3), wopr=_r(q.wopr, 3), csh=_r(q.csh, 3), rz=_i(q.rz), i10=_i(q.i10), snp=_r(q.get("snp"), 3))
+                e.update(td=_i(q.td), atd=_i(q.td), tsh=_r(q.tsh, 3), aysh=_r(q.aysh, 3), wopr=_r(q.wopr, 3), csh=_r(q.csh, 3), rz=_i(q.rz), i10=_i(q.i10), snp=_r(q.get("snp"), 3),
+                         ay=_i(q.get("ay")))
             else:
                 e.update(td=0, atd=0)
             gl.append(e)
@@ -505,6 +525,14 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
             v = [r.get(key) for r in rows if r.get(key) is not None]
             return _r(float(np.mean(v)), 3) if v else None
         oppsum = {k: dict(season=_avg(k, cur_g), last3=_avg(k, cur_g[-3:])) for k in ("snp", "tsh", "aysh", "wopr", "csh", "rz", "i10", "td")}
+
+        def _ratio(nu, de, rows, d=3):      # efficiency as a ratio of sums (a 1-target game doesn't swing it)
+            rows = [r for r in rows if r.get(nu) is not None and r.get(de) is not None]
+            a, b = sum(r[nu] for r in rows), sum(r[de] for r in rows)
+            return _r(a / b, d) if b > 0 else None
+        for k, (nu, de) in {"adot": ("ay", "tgt"), "ypt": ("rec_yds", "tgt"), "catch": ("rec", "tgt"), "ypc": ("rush_yds", "rush_att"),
+                            "ypa": ("pass_yds", "pass_att"), "cmp": ("completions", "pass_att")}.items():
+            oppsum[k] = dict(season=_ratio(nu, de, cur_g), last3=_ratio(nu, de, cur_g[-3:]))
         notes = list(c0.get("xnotes") or [])
         if c0.get("wnote"):
             notes.insert(0, c0["wnote"])
