@@ -1743,7 +1743,7 @@ function bindLab() {
 /* ================= analytics (shared by the NBA, NFL and soccer apps): hit rates at the line, his role and usage,
    what tonight's opponent allows to his position. Each app defines AN = {nteams, win, pos(P), posName, dvpStats(pos),
    roleMetrics(P), roleKey(P)} before this block. ================= */
-function labPick(P) { const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat); return LAB.side || (c && c.over >= c.under ? "over" : "under"); }
+function labPick(P) { const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat); return LAB.side || AN.defaultSide || (c && c.over >= c.under ? "over" : "under"); }   // AN.defaultSide: soccer starts on "over" (yes-only bets)
 function gamesOf(P, stat) { return ((P.log && P.log.length ? P.log : P.last) || []).filter(g => valOf(g, stat) != null); }
 function hitGridHTML(P, stat, line, sd, opp, home) {
   const L = gamesOf(P, stat); if (!L.length) return "";

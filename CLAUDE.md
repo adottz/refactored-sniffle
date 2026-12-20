@@ -196,12 +196,51 @@ Recommend paying only when the data can't come from a free permitted source, and
 - The artifact https://claude.ai/artifact/QTmN2rGfXxAfPmcdoS3kam: `app/nfl/index.html` with `data.json`,
   `players.json` and `cards.json` beside it (gitignored). Same layout as Pro, NFL data. The page is its own copy of
   the Pro page: change both when a feature should reach both.
-- Rebuild: `python -m pickcheck.pro_nfl --hours H --credits N` (fresh lines for games starting within H hours, 1 credit
-  per stat per game, 4 per game) or `--reuse-lines` (free, the newest NFL scan). Then republish the same file path
+- Rebuild: `python -m pickcheck.pro_nfl --hours H --credits N --td-credits T` (fresh lines for games starting within
+  H hours: 1 credit per stat per game, 4 per game, plus 1 per game for anytime touchdowns up to T) or `--reuse-lines`
+  (free: every saved NFL scan with games still to come, yards and touchdowns, a later pull of a line winning). Rerun with
+  `--reuse-lines`, never the credit flags again: the cap only counts fresh pulls. Then republish the same file path
   with the three files as ABSOLUTE paths and leave `capabilities` out: db (`picks` read view, write owner), sample with
-  web search, user, downloads. Commit the new `logs/scans/nfl_*.json`.
-- Not on the daily runner yet: build it when the owner asks for a game (it isn't free: 4 credits a game).
+  web search and images, user, downloads. Commit the new `logs/scans/nfl_*.json`.
+- Anytime TD: most books post only "Yes"; the market's chance is then estimated (Yes price / the median Yes+No total of
+  the books posting both) and the page says so. The model is `nfl/td.py` (team implied points x his inside-10, usage and
+  last season's TD shares).
+- Not on the daily runner yet: build it when the owner asks for a game (it isn't free: 4-5 credits a game).
 - Log the owner's NFL picks to this app's `picks` (same fields as Pro, sport `NFL`).
+
+## Pickcheck Soccer (the owner's soccer app, Dec 20, 2026)
+
+- The artifact https://claude.ai/artifact/WgVd9egFsPxxFhNdVuRz3n: `app/soccer/index.html` with `data.json`,
+  `players.json`, `cards.json` (gitignored). Free: `python -m pickcheck.pro_soccer` (about 20 s; no Odds API credits),
+  then republish the same file path with the three files as ABSOLUTE paths, `capabilities` left out.
+- Player props: Premier League (FPL; goals, 2+ goals, assists, goal or assist, cards) and La Liga (Highlightly box
+  scores; the same plus shots and shots on target, only lines that beat the baselines in testing). La Liga has no injury
+  feed: a player is listed only if he played in one of his team's last 3 matches; say to check the news. Keep La Liga
+  current with `python -m pickcheck.soccer.highlightly --pull` (100 requests a day). Serie A, Bundesliga and Ligue 1:
+  match markets and form only (player data needs a paid source: explain cost and catch first, per the account rules).
+- Player props show the model only (no book prices pulled), so the real-line record doesn't cover them yet.
+- The page is the NFL page converted by `app/shared/mk_soccer.py` (see its docstring); soccer-only changes go straight
+  into `app/soccer/index.html`. Log the owner's soccer picks to this app's `picks` (same fields, sport `Soccer`); the
+  older soccer picks (Vinícius, Thiago) stay in Pro's.
+
+## Shared page code and the Ask (Dec 20, 2026)
+
+- `app/shared/ask.js` (multi-pick Ask, bet cards, the queue, screenshots) and `app/shared/analytics.js` (hit-rate grid,
+  role table, matchup vs position), with their CSS, are injected into all three pages by `python3 app/shared/inject.py`.
+  Edit the shared file, run it, and the three pages change together; each page's own config sits above the markers.
+- The Ask runs on Opus 5.5 at high effort (owner's request). Several picks: verdict list, chance all hit, then each pick's
+  bet card, write-up and analytics.
+
+## Review and the YES rule (Dec 20, 2026)
+
+- 833 graded book lines (Dec 14-19): the model's 60%+ side hit 48.4% (190); with the market at 55%+ too, 55.0% (80);
+  when they disagreed the market won 56.7%. Tracked picks: the one YES lost; NO calls right 8 of 13.
+- `python -m pickcheck.grade --scans --fit` tests a recalibration on that record (leave-one-day-out) and keeps it only
+  if it beats the market; it doesn't yet, so chances are unchanged and the apps show the record beside a lone model YES.
+- Proposed to the owner: YES only when the model is 60%+ AND the market is 55%+ on the same side. Until the owner
+  says so, YES stays at 60%+ by the model (CLAUDE.md rule above).
+- Daily runner: its prompt can only be changed from its own conversation; `docs/runner_prompt.md` has the new version
+  (adds `--fit`, the images capability, the soccer rebuild) for the owner to hand it.
 
 ## Keeping it current
 

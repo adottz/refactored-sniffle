@@ -644,7 +644,7 @@ function slipStats() {
 }
 function labLeg(P, r) {   // the line lab's chosen side as a slip leg
   const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat);
-  const sd = LAB.side || (c.over >= c.under ? "over" : "under");
+  const sd = LAB.side || AN.defaultSide || (c.over >= c.under ? "over" : "under");
   const g = gameOf(r.game_id);
   return {id: slug(`nfl ${P.name} ${LAB.stat} ${sd} ${LAB.line}`), sport: SP, player: P.name, team: P.team, opp: P.opp, stat: LAB.stat, side: sd, line: LAB.line,
     chance: sd === "over" ? c.over : c.under, game: g ? `${g.away} @ ${g.home}` : `${P.team} vs ${P.opp}`, game_id: r.game_id, start: r.start, date: etDate(r.start)};
@@ -1008,7 +1008,7 @@ function cFoot(x, t) { cText(x, t, 64, 1296, "500 26px Inter", "rgba(255,255,255
 const dayLabel = () => { try { return new Date(D.nba.date + "T12:00:00").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"}); } catch (e) { return D.nba.date; } };
 function drawLineCard() {
   const r = findProp(cur().slice(2)), P = r && playerOf(r); if (!P || !P.dist[LAB.stat]) return null;
-  const pmf = P.dist[LAB.stat], c = chanceAt(pmf, LAB.line, LAB.stat), sd = LAB.side || (c.over >= c.under ? "over" : "under"), p = sd === "over" ? c.over : c.under;
+  const pmf = P.dist[LAB.stat], c = chanceAt(pmf, LAB.line, LAB.stat), sd = LAB.side || AN.defaultSide || (c.over >= c.under ? "over" : "under"), p = sd === "over" ? c.over : c.under;
   const posted = postedFor(P.name, LAB.stat), mk = posted && +posted.line === +LAB.line ? (sd === "over" ? posted.market : 1 - posted.market) : null;
   const g = gameOf(r.game_id), vals = P.last.slice(-10).map(v => valOf(v, LAB.stat)), hits = vals.filter(v => sd === "over" ? v > LAB.line : v < LAB.line).length;
   const [cv, x] = cardBase(P.team);
@@ -1635,7 +1635,7 @@ function labInit(r, P) {
 }
 function postedFor(name, stat) { return (D.nba.props || []).find(x => (x.name || x.player) === name && x.stat === stat); }
 function labTopHTML(P) {   // the stepper and the two side tiles
-  const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat), best = c.over >= c.under ? "over" : "under", pick = LAB.side || best;
+  const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat), best = c.over >= c.under ? "over" : "under", pick = LAB.side || "over";   // yes-only bets: start on over
   return `<div class="stepper"><button type="button" data-lstep="-${STEP(LAB.stat)}" aria-label="Lower line">−</button><div class="val">${rollHTML(num(LAB.line), "lab-line")}<div class="tiny">${esc(STAT[LAB.stat])}</div></div><button type="button" data-lstep="${STEP(LAB.stat)}" aria-label="Raise line">+</button></div>
   <div class="odds2" role="group" aria-label="Pick a side">
     ${["over", "under"].map(sd => { const p = sd === "over" ? c.over : c.under; return `<button type="button" class="side" data-lside="${sd}" aria-pressed="${pick === sd}"><span class="sl tiny">${sd === "over" ? "Over" : "Under"} ${num(LAB.line)}${best === sd ? " · likelier" : ""}</span><span class="sl big">${rollHTML(pcx(p), "lab-" + sd)}</span>${p >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}</button>`; }).join("")}
@@ -1651,7 +1651,7 @@ function labHTML(r, P) {
   const pmf = P.dist[LAB.stat];
   if (!pmf) return `<div class="llab"><b>Line lab</b><p class="muted small">No distribution for ${esc(STAT[LAB.stat])}.</p></div>`;
   const c = chanceAt(pmf, LAB.line, LAB.stat);
-  const best = c.over >= c.under ? "over" : "under", pick = LAB.side || best;
+  const best = c.over >= c.under ? "over" : "under", pick = LAB.side || AN.defaultSide || best;
   const posted = postedFor(P.name, LAB.stat);
   const mean = meanOf(pmf), med = quant(pmf, .5), p10 = quant(pmf, .1), p90 = quant(pmf, .9);
   const ladder = []; for (let d = -3; d <= 3; d++) { const L = LAB.line + d * STEP(LAB.stat); if (L >= 0) ladder.push([L, chanceAt(pmf, L, LAB.stat)]); }
@@ -1740,7 +1740,7 @@ function bindLab() {
 /* ================= analytics (shared by the NBA, NFL and soccer apps): hit rates at the line, his role and usage,
    what tonight's opponent allows to his position. Each app defines AN = {nteams, win, pos(P), posName, dvpStats(pos),
    roleMetrics(P), roleKey(P)} before this block. ================= */
-function labPick(P) { const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat); return LAB.side || (c && c.over >= c.under ? "over" : "under"); }
+function labPick(P) { const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat); return LAB.side || AN.defaultSide || (c && c.over >= c.under ? "over" : "under"); }   // AN.defaultSide: soccer starts on "over" (yes-only bets)
 function gamesOf(P, stat) { return ((P.log && P.log.length ? P.log : P.last) || []).filter(g => valOf(g, stat) != null); }
 function hitGridHTML(P, stat, line, sd, opp, home) {
   const L = gamesOf(P, stat); if (!L.length) return "";
@@ -1899,7 +1899,7 @@ const AN = {nteams: 20, win: 5, pos: P => "ALL", posName: {ALL: "opponents"},   
     ["shg", "Share of team xG", "pct", "while he's on the pitch"], ["sha", "Share of team xA", "pct", "while he's on the pitch"],
     ["thr90", "Threat per 90", "n1", "FPL's shooting-threat index"], ["cre90", "Creativity per 90", "n1", "FPL's chance-creation index"],
     ["sh90", "Shots per 90", "n2"], ["sot90", "Shots on target per 90", "n2"], ["shs", "Share of team shots on target", "pct", "while he's on the pitch"]],
-  roleKey: P => "xg",
+  roleKey: P => "xg", defaultSide: "over",
   gameLine: g => `${g.wl || "GW" + g.w} · ` + boxLine(g)};
 const betArt = () => pitchArt();   // the bet card's background art (app/shared/ask.js)
 const STATCODES = "goals (anytime goal: line 0.5; 2+ goals: line 1.5), assists (to assist: 0.5), ga (goal or assist: 0.5), card (to be carded: 0.5), sot (shots on target: 0.5, 1.5, 2.5), shots (0.5, 1.5, 2.5, 3.5)";

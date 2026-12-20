@@ -111,8 +111,11 @@ Each pick:
 Never: EV, +EV, "value", hype, or splits that use the player's own in-game minutes/usage.
 
 ## 7. Log it (every pick, YES or NO)
-Pickcheck Pro's My picks: `ArtifactData`, url `https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc`, collection `picks`.
-Log every pick in the message with one `batch` (since Dec 18; the old app's `plays` list is history).
+My picks in the app for the pick's sport: `ArtifactData`, collection `picks`, url by sport (since Dec 20, 2026):
+- NBA (and NHL, MLB): Pickcheck Pro `https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc`;
+- NFL: Pickcheck NFL `https://claude.ai/artifact/QTmN2rGfXxAfPmcdoS3kam`;
+- Soccer: Pickcheck Soccer `https://claude.ai/artifact/WgVd9egFsPxxFhNdVuRz3n` (older soccer picks stay in Pro's).
+Log every pick in the message with one `batch` per app (the old app's `plays` list is history).
 
 Doc id: the slug of "date player stat side line", e.g. `2026-12-18-jalen-brunson-pts-over-25-5`.
 
@@ -141,7 +144,8 @@ pick market), then reports whether the market moved toward or away from each pic
    from the system's box scores; `--picks` grades everything logged by --live). Other sports: a reliable recap (not ESPN).
    `python -m pickcheck.grade --scans` updates the real-line record from saved slate scans: report it when asked how
    the model is doing against real lines.
-2. `ArtifactData update` each pick in Pro's `picks`, the owner's own app-tracked ones (`src: "app"`) included. Set:
+2. `ArtifactData update` each pending pick in each app's `picks` (Pro, NFL, Soccer; urls in section 7), the owner's own
+   app-tracked ones (`src: "app"`) included. Set:
    - `result` (won/lost/push/void), for the pick as written;
    - `actual` (the stat);
    - `graded_at`;

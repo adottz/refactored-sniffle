@@ -69,6 +69,28 @@ def nice(name):
     return PRETTY.get(name, name)
 
 
+def fav_map(df, season_start):
+    """(home, away) -> 1 if the home side was favored by the closing prices (the lower win price), 0 if the away side."""
+    x = df[(df.date >= season_start) & df.FTHG.notna()]
+    out = {}
+    for r in x.itertuples():
+        h, a = getattr(r, "AvgCH", np.nan), getattr(r, "AvgCA", np.nan)
+        if not (pd.notna(h) and pd.notna(a)):
+            h, a = getattr(r, "AvgH", np.nan), getattr(r, "AvgA", np.nan)
+        if pd.notna(h) and pd.notna(a) and h != a:
+            out[(r.home, r.away)] = int(h < a)
+    return out
+
+
+def _fav_now(markets, home):
+    """1 if his team is the favorite in this match (higher win chance), 0 if the opponent is, None if level."""
+    m = {x["key"]: x.get("blend") for x in markets or []}
+    ph, pa = m.get("home"), m.get("away")
+    if ph is None or pa is None or ph == pa:
+        return None
+    return int((ph > pa) == bool(home))
+
+
 def _pts(y):
     return int(sum(3 if a > b else 1 if a == b else 0 for a, b in zip(y.gf, y.ga)))
 
@@ -224,6 +246,10 @@ def laliga_players(games, fx_by_id, log=print):
     S, Sh = SPL.state(G, gw_next), HLP.shot_state(G, gw_next)
     hl_teams = sorted(G.team.unique())
     ok = {k: bool(z.get("beats_baseline")) for k, z in cal.get("markets", {}).items()}
+    try:
+        favL = fav_map(SD.load("SP1"), pd.Timestamp(f"{G.date.max().year if G.date.max().month >= 7 else G.date.max().year - 1}-07-01"))
+    except Exception:
+        favL = {}
     props, players, cards = [], {}, {}
     n_matches = G.match.nunique()
     for g in games:
@@ -288,7 +314,9 @@ def laliga_players(games, fx_by_id, log=print):
                 pid = f"hl{x.id}"
                 lg = [dict(w=int(r.gw), wl=f"R{int(r.gw)}", d=str(pd.Timestamp(r.date).tz_convert(ET).date()), s="2026-27", o=code_of(r.fd_opp) if isinstance(r.fd_opp, str) else str(r.opp)[:3].upper(),
                            h=int(r.home), m=int(r.minutes), goals=int(r.goals), assists=int(r.assists), ga=int(r.goals + r.assists), card=int(r.cards),
-                           xg=_r(r.xg, 2), xa=_r(r.xa, 2), sot=int(r.sot), shots=int(r.shots)) for r in me.itertuples()]
+                           xg=_r(r.xg, 2), xa=_r(r.xa, 2), sot=int(r.sot), shots=int(r.shots),
+                           fav=(None if favL.get((r.fd_home, r.fd_away)) is None else (favL[(r.fd_home, r.fd_away)] if r.fd_team == r.fd_home else 1 - favL[(r.fd_home, r.fd_away)])))
+                      for r in me.itertuples()]
                 app_ = lg[-5:]
 
                 def per90(k, rows):
@@ -317,7 +345,7 @@ def laliga_players(games, fx_by_id, log=print):
                                     notes=[z for z in ("La Liga: no injury feed here, so check the news before you trust a start (Ask can search it)", ref_note) if z],
                                     season=dict(g=len(lg), goals=int(me.goals.sum()), assists=int(me.assists.sum()), cards=int(me.cards.sum()),
                                                 m=_r(me.minutes.mean(), 1), min_total=int(me.minutes.sum()), xg=_r(me.xg.sum(), 2), xa=_r(me.xa.sum(), 2)),
-                                    last=lg[-15:], log=lg, opps=opps, dist=dist, calib={}, league="La Liga")
+                                    last=lg[-15:], log=lg, opps=opps, dist=dist, calib={}, league="La Liga", fav_now=_fav_now(g["markets"], home))
                 base = dict(game=f"{g['away_name']} @ {g['home_name']}", start=g["start"], books=0, market=None, gap=0.0, name=name, player=name, pid=pid,
                             team=code, opp=ocode, pos=x.pos, home=home, starter=bool(x.p_start >= 0.7), status=None, min_proj=_r(exp_min, 1),
                             vol_label="minutes", game_id=g["id"], league="La Liga")
@@ -395,6 +423,12 @@ def build(days=4.0, log=print):
     except Exception as e:
         form = {}
         log(f"team form failed: {type(e).__name__}: {e}")
+    fd2short_ = {(SD.match_team(t["name"], names_fd) or t["name"]): t["short_name"] for t in b["teams"]}
+    try:
+        favs = {(fd2short_.get(h, h), fd2short_.get(a, a)): v for (h, a), v in fav_map(E0, season_start).items()}
+    except Exception as e:
+        favs = {}
+        log(f"favorites map failed: {type(e).__name__}: {e}")
     el = {e["id"]: e for e in b["elements"]}
     games, props, players, cards = [], [], {}, {}
     for f in up.sort_values("ko").itertuples():
@@ -448,6 +482,9 @@ def build(days=4.0, log=print):
             status = None if st == "a" else (f"Doubtful ({cp}%)" if st == "d" and cp is not None else STATUS.get(st, st))
             lg = [dict(w=int(x[0]), s="2026-27", o=short.get(x[1], x[1]), h=int(x[2]), m=int(x[3]), goals=int(x[4]), assists=int(x[5]),
                        ga=int(x[4]) + int(x[5]), card=int(x[6]), xg=_r(x[7], 2), xa=_r(x[8], 2)) for x in (p.log or []) if int(x[3]) > 0]
+            for z in lg:                         # was his team favored in that match (closing prices)?
+                v_ = favs.get((ts, z["o"]) if z["h"] else (z["o"], ts))
+                z["fav"] = None if v_ is None else (v_ if z["h"] else 1 - v_)
             app_ = lg[-5:]
             tm_m = sum(x["m"] for x in lg) or 1
 
@@ -472,7 +509,7 @@ def build(days=4.0, log=print):
                                 status_reason=e.get("news") or "", min_proj=_r(p.exp_min, 1), min_sd=None, vol_label="minutes", vol_stat="m", proj=proj,
                                 p_start=_r(p.p_start, 3), team_xg=_r(p.team_xg, 2), notes=notes,
                                 season=dict(g=int(p.apps), goals=int(p.goals), assists=int(p.assists), cards=int(p.cards), m=_r(p.minutes / max(int(p.apps), 1), 1), min_total=int(p.minutes), xg=_r(p.xg, 2), xa=_r(p.xa, 2)),
-                                last=lg[-15:], log=lg, opps=opps, dist=dist, calib={})
+                                last=lg[-15:], log=lg, opps=opps, dist=dist, calib={}, fav_now=_fav_now(mk["markets"], p.home))
             base = dict(game=f"{ta['name']} @ {th['name']}", start=games[-1]["start"], books=0, market=None, gap=0.0, name=p.name, player=p.name, pid=pid,
                         team=ts, opp=os_, pos=p.pos, home=bool(p.home), starter=bool(p.p_start >= 0.7), status=status, min_proj=_r(p.exp_min, 1),
                         vol_label="minutes", game_id=gid)

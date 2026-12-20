@@ -482,6 +482,76 @@ Kincaid +0.39, Williams and Odunze +0.31); passing yards and a teammate's recept
 team's rushing yards -0.20 (Allen and Cook -0.33); a receiver's catches and yards +0.77; two teammates' receiving yards
 about 0; opponents within ±0.06.
 
+## Apps round 3 (Dec 20, 2026): Ask for several picks, bet cards, touchdowns, soccer, more analytics
+
+The owner's asks: "I couldn't ask multiple things", "NFL doesn't have touchdown props", "build a soccer one too", "put
+more analytics", "after each search show the betting card, then the reasoning, then all the analytics", "review each
+pick you said yes or no to and improve", and "add the top five league soccer".
+
+**Ask (all three apps; one shared module).** `app/shared/ask.js` and `app/shared/analytics.js` (with their CSS) are
+injected into `app/pro`, `app/nfl` and `app/soccer` between `/* ASK-BEGIN */ ... /* ASK-END */` and
+`/* AN-BEGIN */ ... /* AN-END */` by `python3 app/shared/inject.py`: edit the shared file, then run it. Each page defines
+its own config above the markers (`SP`, `STATCODES`, `ASK_PH`, `askSugs()`, `rules()`, the tools, `AN`, `betArt`).
+- Type one pick or a whole slip (one per line, or "and" / commas), or attach a screenshot of a bet slip (when the viewer
+  allows images). A quick parse splits it into picks against the board's names; each pick then runs on Opus 5.5 at high
+  effort, two at a time, with an optional news search first. New questions queue while one runs; Stop and New
+  conversation are there.
+- Several picks: a verdict list first (each pick's chance and YES/NO), the chance all of them hit, "Add all to slip" and
+  "Track all". Each pick then opens to its **bet card** (team colors, the model's chance ring with the market's when the
+  posted line matches, projection, game-by-game bars, last-10 hits), the **write-up** (VERDICT line, the case, Against,
+  Flips if) and **the analytics** below. One pick shows the same without the list.
+- When the model says 60%+ and the market doesn't agree, the card shows the real-line record for that situation (from
+  `record.real_lines`), so a lone model YES isn't read as a sure thing.
+
+**Three analytics on every player (and in Ask).**
+- Hit-rate grid at the lab's line: last 5, 10, 20, season, vs this opponent, home, away, plus favored and underdog by the
+  closing line where the log has it (NFL); this game's venue, opponent and role are outlined.
+- Role and opportunity, season vs recent: NBA minutes, usage, FGA, 3PA, FTA; NFL snap share, target share, air-yards
+  share, WOPR (1.5 x target share + 0.7 x air-yards share), carry share, red-zone and inside-10 looks, touchdowns, aDOT,
+  yards per target, catch rate, yards per carry, yards per attempt, completion rate (ratios of sums); soccer minutes,
+  xG and xA (a game and per 90), share of team xG and xA, FPL threat and creativity per 90, shots and shots on target
+  per 90 and share of team shots on target (La Liga).
+- What the opponent allows to his position (NBA G/F/C, NFL QB/RB/WR/TE, soccer team totals), season and recent, rank 1
+  = allows the most. NFL position DVP stays display-only (it made predictions worse in testing).
+
+**NFL anytime touchdowns.** `--td-credits` pulls `player_anytime_td` (1 credit a game). Most books post only "Yes", so
+the market's chance is the Yes price divided by the median Yes+No total of the books that post both (1.10 if fewer than
+three do), flagged as estimated. The model is the TD engine (`nfl/td.py`: team implied points x his share of the team's
+plays inside the 10, his usage share and last season's TD share; walk-forward 2022-2025); every player page has a
+touchdown lab. `--reuse-lines` now merges every saved scan with games still
+to come (yards and touchdowns kept apart; a later pull of the same line wins). It used to take the newest file, which
+could be the touchdown scan.
+
+**Pickcheck Soccer** (https://claude.ai/artifact/WgVd9egFsPxxFhNdVuRz3n; `app/soccer/index.html` with `data.json`,
+`players.json`, `cards.json`, gitignored). `python -m pickcheck.pro_soccer` builds it for free in about 20 seconds:
+- Premier League player props (FPL data, the tested players model): anytime goal, 2+ goals, assist, goal or assist,
+  carded; one gameweek at a time; FPL injury news; set-piece duties.
+- La Liga player props (Highlightly box scores, the tested `players_hl` model): the same plus shots and shots on target,
+  only at lines that beat the baselines in testing. No injury feed for La Liga: a player counts only if he played in one
+  of his team's last 3 matches, and the page says to check the news. Keep the box scores current with
+  `python -m pickcheck.soccer.highlightly --pull` (100 requests a day).
+- Every match market for the Premier League, La Liga, Serie A, Bundesliga and Ligue 1 (result, double chance, goals
+  over/under, both score, team goals, corners, cards; model, market and blended chances), a Form tab (last 5, goals for
+  and against, both-score, 3+ goals and clean-sheet rates, home and away; season vs last 5) and each team's defensive
+  ranks within its own league.
+- The page is the NFL page converted by `app/shared/mk_soccer.py` (`cp app/nfl/index.html app/soccer/index.html &&
+  python3 app/shared/mk_soccer.py && python3 app/shared/inject.py`); every replacement must match exactly, so a failed
+  one is reported instead of silently skipped. Serie A, Bundesliga and Ligue 1 player props need a paid player-stats
+  source.
+
+**The review (Dec 20).** Tracked picks: the one YES (Vinícius goal or assist, 60.5%) lost; the NO calls were right 8 times
+in 13 graded (Thiago 2+ shots on target, Dec 19, is still pending: no permitted source shows his count yet). The
+real-line record, 833 lines Dec 14-19 (NBA 701, NFL 132): Brier model 0.2590, market 0.2496, blend 0.2506, coin 0.2500.
+The model's 60%+ side hit 48.4% (190 lines; it said 65% on average); with the market at 55%+ too, 55.0% (80); with both
+at 60%+, 43.8% (32). When they disagreed, the market's side won 56.7%. Bright spot: NBA assists overs 59.8% (179).
+Worst: NFL receiving yards, model side 32.8%. `python -m pickcheck.grade --scans --fit` fits a logistic recalibration
+(logit market, logit model, intercept), leave-one-day-out, and keeps it only if it beats the market out of sample. It
+doesn't yet (NBA 0.2507 vs 0.2500; NFL 0.2779 vs 0.2436), so nothing changed in the chances; the apps show the record
+instead. The YES rule (60%+) stays until the owner decides; the proposal is to require the market's agreement.
+
+**Daily runner.** The scheduled task's prompt can only be changed from its own conversation. `docs/runner_prompt.md` has
+the new version (adds `--fit`, the images capability for bet-slip screenshots, and the free soccer rebuild).
+
 ## The app (Nov 28, 2026)
 
 `app/index.html` is a phone-first page published as a private claude.ai artifact. It has NBA, NFL and Premier League
