@@ -10,3 +10,6 @@ app/pro/shots.json
 app/nfl/data.json
 app/nfl/players.json
 app/nfl/cards.json
+app/soccer/data.json
+app/soccer/players.json
+app/soccer/cards.json

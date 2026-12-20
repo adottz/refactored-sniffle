@@ -147,6 +147,27 @@ def nba_defense(date, season):
     return out, league, games
 
 
+def nba_dvp(box, season, date):
+    """What each defense allows to guards, forwards and centers a game (season and last 10), ranks of 30 (1 = the most)."""
+    b = box[(box.season == season) & box.played & (box.date < pd.Timestamp(date))]
+    b = b.assign(pra=b.pts + b.reb + b.ast)
+    stats = ["pts", "reb", "ast", "fg3", "pra"]
+    out, league = {}, {}
+    for pos in ("G", "F", "C"):
+        x = b[b.pos == pos].groupby(["game_id", "opp", "date"])[stats].sum().reset_index()
+        if x.empty:
+            continue
+        for st in stats:
+            seas = x.groupby("opp")[st].mean()
+            l10 = x.sort_values("date").groupby("opp").tail(10).groupby("opp")[st].mean()
+            rs = {t: i + 1 for i, t in enumerate(seas.sort_values(ascending=False).index)}
+            r10 = {t: i + 1 for i, t in enumerate(l10.sort_values(ascending=False).index)}
+            league.setdefault(pos, {})[st] = [_r(seas.mean(), 2), _r(l10.mean(), 2)]
+            for t in seas.index:
+                out.setdefault(t, {}).setdefault(pos, {})[st] = [_r(seas[t], 2), rs.get(t), _r(l10.get(t), 2), r10.get(t)]
+    return dict(teams=out, league=league, n=len(out))
+
+
 def nba_impact(box, season, team, outs):
     """For each Out/Doubtful player who is a regular (18+ min, 3+ games): his teammates this season with him vs without him."""
     from .nba import data as D
@@ -199,10 +220,56 @@ def _pmf(a):
     return [int(round(x * 10000)) for x in p[:hi + 1]]
 
 
+_USG = {}
+
+
+def _usage(E):
+    """Usage rate per player-game (pickcheck.nba.insights.usage_table), computed once per build."""
+    k = id(E.d)
+    if k not in _USG:
+        from .nba import insights as INS
+        _USG.clear()
+        _USG[k] = INS.usage_table(E.d).set_index(["pid", "game_id"]).usg
+    return _USG[k]
+
+
+def _gi(v):
+    try:
+        return int(v) if v is not None and np.isfinite(float(v)) else None
+    except (TypeError, ValueError):
+        return None
+
+
 def _player_entry(cap, season):
     E = cap["E"]
     P = E.d[(E.d.pid == cap["pid"]) & E.d.played].sort_values("date")
     cur = P[P.season == season]
+    try:
+        U = _usage(E)
+    except Exception:
+        U = None
+
+    def grow(x):          # one game for the hit-rate grid and the usage charts
+        e = dict(d=str(pd.Timestamp(x.date).date()), o=x.opp, h=_gi(x.home), s=str(x.season), m=_r(getattr(x, "min")),
+                 **{k: int(getattr(x, k)) for k in BOX})
+        e.update(fga=_gi(x.field_goals_attempted), fg3a=_gi(x.three_point_field_goals_attempted), fta=_gi(x.free_throws_attempted),
+                 oreb=_gi(x.offensive_rebounds))
+        if U is not None:
+            try:
+                e["usg"] = _r(U.loc[(x.pid, x.game_id)], 3)
+            except (KeyError, TypeError):
+                pass
+        return e
+    try:
+        gl = [grow(x) for x in P[(P.season != season) & (P.opp == cap["opp"])].tail(6).itertuples()] + [grow(x) for x in cur.itertuples()]
+    except Exception:
+        gl = []
+    cg = [e for e in gl if e["s"] == str(season)]
+
+    def avg(k, rows):
+        v = [r.get(k) for r in rows if r.get(k) is not None]
+        return _r(float(np.mean(v)), 3) if v else None
+    opps = {k: dict(season=avg(k, cg), last5=avg(k, cg[-5:])) for k in ("m", "usg", "fga", "fg3a", "fta")}
     st = cap.get("status") or (None, "")
     last = [dict(d=str(pd.Timestamp(x.date).date()), o=x.opp, m=_r(getattr(x, "min")), **{k: int(getattr(x, k)) for k in BOX})
             for x in P.tail(15).itertuples()]
@@ -210,7 +277,7 @@ def _player_entry(cap, season):
                 starter=bool(cap.get("starter")), status=st[0], status_reason=st[1] if len(st) > 1 else "",
                 min_proj=_r(np.mean(cap["mins"])), min_sd=_r(cap["K2"]["min_sd"]), notes=list(cap.get("notes") or []),
                 season=dict(g=int(len(cur)), **{k: _r(cur[k].mean()) for k in ["min"] + BOX}) if len(cur) else dict(g=0),
-                last=last, dist={k: _pmf(cap["sims"][k]) for k in DIST_STATS if k in cap["sims"]})
+                last=last, log=gl, opps=opps, dist={k: _pmf(cap["sims"][k]) for k in DIST_STATS if k in cap["sims"]})
 
 
 def nba_teams(E, season, date, games):
@@ -407,9 +474,14 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
             log(f"  cards {i + 1}/{len(todo)} ({time.time() - t0:.0f}s)")
     cal = load_cal("nba_props")
     calib = {k: (cal.get("stats", {}).get(k) or {}).get("platt") for k in DIST_STATS}
+    try:
+        dvp = nba_dvp((E_ref.get("E") or PR.Engine()).d, season, date)
+    except Exception as e:                 # the board doesn't depend on it
+        dvp = {}
+        log(f"position matchups failed: {type(e).__name__}: {str(e)[:120]}")
     return dict(date=str(date), season=season, injury_report=dict(file=src, time=_report_time(src) if src else None),
                 games=list(games.values()), props=props, cards=cards, players=players, calib=calib, teams=teams,
-                defense=dict(teams=dfn, league=league, games=gp, metrics=[[lab, stat] for _, lab, stat in NBA_DEF]),
+                defense=dict(teams=dfn, league=league, games=gp, metrics=[[lab, stat] for _, lab, stat in NBA_DEF]), dvp=dvp,
                 skipped=res["skipped"], credits_left=res.get("credits_left") or left, scan_file=res["file"])
 
 

@@ -22,6 +22,7 @@ LABEL = {"recyd": "receiving yards", "rec": "receptions", "rushyd": "rushing yar
          "att": "pass attempts", "comp": "completions", "car": "rushing attempts"}
 COUNT = {"att": "passyd", "comp": "passyd", "car": "rushyd"}     # count markets (nfl-scout, Nov 29, 2026) and their yardage family
 CAPTURE = None          # the board builder sets a dict here to receive each check's simulation and inputs
+PANEL = True            # the analytics panel (CLI write-ups; ~6 s a check); the app builder turns it off
 _MEMO = {}              # season / week level objects reused across checks in one process (the board runs many)
 
 
@@ -168,7 +169,7 @@ def _yards(player, stat, side, line, date):
         checks.append(Check("warn", f"{name} missed {team}'s last game (week {int(tl)}): check his status."))
     from . import analytics as NA
     try:
-        an = NA.panel(pid, pos, fam, line, side, team, opp, r["spread"], r["total"], S, Wk) if mk not in COUNT else []
+        an = NA.panel(pid, pos, fam, line, side, team, opp, r["spread"], r["total"], S, Wk) if (mk not in COUNT and PANEL) else []
     except Exception as e:      # the panel is context; never let it block a verdict
         an = [("Analytics", f"unavailable ({e.__class__.__name__})")]
     return dict(name=name, team=team, pos=pos, gm=gm, opp=opp, w=w, pu=pu, l=l, sec=[("Player", [("Name", f"{name} ({team}, {pos})")]),
@@ -239,7 +240,8 @@ def _td(player, date):
         nm = str(full.iloc[0]) if len(full) else str(m.iloc[-1])
     except Exception:
         nm = str(m.iloc[-1])
-    return dict(name=nm, team=team, gm=gm, opp=opp, p=p, sec=[("Model", detail + [("Chance to score", f"{p:.1%}")])])
+    return dict(name=nm, pid=pid, team=team, gm=gm, opp=opp, p=p, is_qb=bool(is_qb), lam=float(lam) if not is_qb else float(-np.log(max(1e-9, 1 - p))),
+                sec=[("Model", detail + [("Chance to score", f"{p:.1%}")])])
 
 
 def check_prop(player, stat, side, line, date=None):
