@@ -213,6 +213,9 @@ Recommend paying only when the data can't come from a free permitted source, and
 - Advanced stats, situations and offense-vs-defense come from `pickcheck/nfl_more.py` (free; runs inside every build;
   `python -m pickcheck.nfl_more` re-runs it on the last build). A full Sunday slate is ~60 credits and the build takes
   20+ minutes: use `--no-links` when kickoff is close, then `python -m pickcheck.pro_nfl --links-only` (free) and republish.
+- A free `--reuse-lines` re-run after the inactives changes nothing: the injury feed is nflverse's (the Friday final
+  report), which doesn't carry game-day inactives (checked Dec 20, 3 PM: every chance the same). For inactives, the
+  Reporters in the app read the latest news.
 - Not on the daily runner yet: build it when the owner asks for a game (it isn't free: 4-5 credits a game).
 - Log the owner's NFL picks to this app's `picks` (same fields as Pro, sport `NFL`).
 
