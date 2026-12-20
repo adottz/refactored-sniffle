@@ -1550,12 +1550,34 @@ function gameView(id) {
 function teamsView() {
   const T = D.nba.teams || {};
   const L = Object.values(T).sort((a, b) => (a.r_net || 99) - (b.r_net || 99));
-  return `<div class="lede"><h2>This week's teams</h2><p class="muted">${L.length} teams play this week: on one map, then ranked by point differential among all 32.</p></div>
+  return `<div class="lede"><h2>This week's teams</h2><p class="muted">${L.length} teams play this week: on one map, ranked by point differential among all 32, then the league's leaders at each position.</p></div>
   ${teamMapHTML()}
   <div class="sec"><h3>Ranked by point differential</h3><span>points scored minus allowed a game · tap a team</span></div>
   <div class="glist">${L.map(t => `<a class="grow" href="#t-${esc(t.team)}" style="--ca:${TC[t.team] || "var(--ac)"};--ch:${TC[t.team] || "var(--ac)"}">
     <span class="gr-t nm">${esc(t.name)}</span><span class="gr-w">${t.w}-${t.l}${t.tie ? "-" + t.tie : ""}</span>
-    <span class="gr-s"><b>${sgn(t.net)}</b> a game (${ord(t.r_net)}) · last 5: ${t.w10}-${t.n10 - t.w10}, ${sgn(t.margin10)} a game · ${t.home ? "vs" : "at"} ${esc(t.opp)}</span></a>`).join("")}</div>`;
+    <span class="gr-s"><b>${sgn(t.net)}</b> a game (${ord(t.r_net)}) · last 5: ${t.w10}-${t.n10 - t.w10}, ${sgn(t.margin10)} a game · ${t.home ? "vs" : "at"} ${esc(t.opp)}</span></a>`).join("")}</div>
+  <div id="ldwrap">${leadersHTML()}</div>`;
+}
+const LD = {pos: "WR", key: null};   // the Leaders board's position and stat (Teams tab)
+function leadersHTML() {
+  const Ld = D.nba.leaders || {}, P = Ld[LD.pos] || {}, keys = Object.keys(P);
+  if (!keys.length) return "";
+  const key = keys.includes(LD.key) ? LD.key : keys[0], meta = {};
+  ["QB", "RB", "WR"].forEach(p => AN.advMetrics({pos: p}).forEach(([k, lab, f]) => { meta[k] = [lab, f]; }));
+  const [lab, f] = meta[key] || [key, "n1"], F = RFMT[f] || RFMT.n1;
+  const lineOf = nm => (D.nba.props || []).find(x => x.name === nm && x.stat !== "atd") || (D.nba.props || []).find(x => x.name === nm);
+  return `<div class="sec"><h3>League leaders</h3><span>this season · ${esc(LD.pos)} · ${esc(lab)} · underlined = on today's board</span></div>
+  <div class="card"><div class="chips" role="group" aria-label="Position">${["QB", "RB", "WR", "TE"].map(p => `<button type="button" data-ldpos="${p}" class="${p === LD.pos ? "on" : ""}">${p}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Stat" style="margin-top:8px">${keys.map(k => `<button type="button" data-ldkey="${k}" class="${k === key ? "on" : ""}">${esc((meta[k] || [k])[0])}</button>`).join("")}</div>
+  <div class="rlr hd"><span></span><span class="n tiny">${esc(lab.length > 14 ? "Value" : lab)}</span><span class="n tiny">Games</span></div>
+  ${(P[key] || []).map(([nm, tm, v, pid, gp], i) => { const r = lineOf(nm);
+    return `<div class="rlr"><span><span>${i + 1}. ${r ? `<a href="#p-${propKey(r)}">${esc(nm)}</a>` : esc(nm)} <span class="tiny">${dot(tm)}${esc(tm)}</span></span></span><span class="n">${F(v)}</span><span class="n">${gp ?? "–"}</span></div>`; }).join("")}
+  <p class="tiny" style="margin:8px 0 0">Ranked among players with 25+ targets, 40+ carries or 120+ dropbacks. For drops, sacks and interceptions, 1 = the fewest.</p></div>`;
+}
+function bindLeaders() {
+  const w = document.getElementById("ldwrap"); if (!w) return;
+  w.querySelectorAll("[data-ldpos]").forEach(b => b.onclick = () => { LD.pos = b.dataset.ldpos; LD.key = null; w.innerHTML = leadersHTML(); bindLeaders(); });
+  w.querySelectorAll("[data-ldkey]").forEach(b => b.onclick = () => { LD.key = b.dataset.ldkey; w.innerHTML = leadersHTML(); bindLeaders(); });
 }
 function teamView(ab) {
   const t = (D.nba.teams || {})[ab];
@@ -2570,7 +2592,7 @@ function bind() {
   if (na && nr) na.onclick = () => { const L = nflLeg(nr, NSIDE[nk] || (side(nr).over ? "over" : "under")); if (SLIP.some(x => x.id === L.id)) { openSlip(); return; } addLeg(L); route(true); };
   const mp = $("#fminp"); if (mp) mp.onclick = () => { S.minp = 0; PLIM = 40; save(); route(true); };
   bindGate();
-  bindFolds(); bindSpot(); bindShots(); bindMM(); bindTeamMap(); bindRot(); bindRecordTips(); bindHeatTips();
+  bindFolds(); bindSpot(); bindShots(); bindMM(); bindTeamMap(); bindRot(); bindRecordTips(); bindHeatTips(); bindLeaders();
   bindLab(); bindPicks(); bindAsk();
 }
 function animateIn() {   // a new view fades in, its cards rise in turn, its bars grow (skipped under reduced motion)

@@ -205,7 +205,7 @@ def _value(rows, spec):
 def advanced(P, pids, pos_of, S):
     """Season and last-3 values for every stat, and each player's rank among his position (rank 1 = best)."""
     cur = P[P.season == S]
-    out = {}
+    out, league = {}, {}
     # league tables for ranks: every player at the position with enough volume
     tot = cur.groupby("pid").agg({c: "sum" for c in ("tgt", "car", "dropbacks")})
     ranks = {}
@@ -219,6 +219,7 @@ def advanced(P, pids, pos_of, S):
             v = _value(rows, spec)
             if v is not None:
                 vals[pid] = v
+        league[key] = vals
         by_pos = {}
         for pid, v in vals.items():
             by_pos.setdefault(pos_of.get(pid, "?"), []).append((v, pid))
@@ -242,6 +243,23 @@ def advanced(P, pids, pos_of, S):
             rk = ranks.get(pid, {}).get(key)
             d[key] = dict(season=a, last3=b, rank=rk[0] if rk else None, of=rk[1] if rk else None)
         out[pid] = d
+    return out, league
+
+
+LEAD = {"QB": ["pyds_g", "att_g", "epa_db", "cpoe", "iay", "deep_a", "td_r", "int_r", "sack_r", "rush_g"],
+        "RB": ["car_g", "rush_g", "succ_r", "r10", "epa_r", "i5_g", "tgt_g", "ryds_g", "yac_rec"],
+        "WR": ["tgt_g", "ryds_g", "rec_g", "yac_rec", "yacoe", "epa_t", "deep_t", "ez_g", "rzt_g", "third_sh", "drop"],
+        "TE": ["tgt_g", "ryds_g", "rec_g", "yac_rec", "yacoe", "epa_t", "ez_g", "rzt_g", "third_sh"]}
+
+
+def leaders(league, pos_of, names, team_of, games_of, n=10):
+    """The league's top n at each position for the main stats (the same volume minimums as the ranks)."""
+    out = {}
+    for pos, keys in LEAD.items():
+        for key in keys:
+            vals = [(v, pid) for pid, v in league.get(key, {}).items() if pos_of.get(pid) == pos]
+            vals.sort(key=lambda z: z[0], reverse=not ADV[key][3])
+            out.setdefault(pos, {})[key] = [[names.get(pid, pid), team_of.get(pid, ""), v, pid, games_of.get(pid)] for v, pid in vals[:n]]
     return out
 
 
@@ -341,11 +359,17 @@ def enrich(data, players, log=print):
     S = int(sched[sched.home_score.notna() & (sched.game_type == "REG")].season.max())     # the season being played
     d = load(S)
     P = player_games(d)
-    roster = pd.read_parquet(DATA / "players.parquet", columns=["gsis_id", "position"]).dropna()
-    pos_of = {r.gsis_id: {"FB": "RB", "HB": "RB"}.get(r.position, r.position) for r in roster.itertuples()}
+    roster = pd.read_parquet(DATA / "players.parquet", columns=["gsis_id", "position", "display_name"]).dropna(subset=["gsis_id"])
+    pos_of = {r.gsis_id: {"FB": "RB", "HB": "RB"}.get(r.position, r.position) for r in roster.itertuples() if isinstance(r.position, str)}
+    names = {r.gsis_id: r.display_name for r in roster.itertuples() if isinstance(r.display_name, str)}
     for pid, p in players.items():
         pos_of[pid] = {"FB": "RB", "HB": "RB"}.get(p.get("pos"), p.get("pos"))
-    adv = advanced(P, list(players), pos_of, S)
+        names[pid] = p.get("name") or names.get(pid)
+    adv, league = advanced(P, list(players), pos_of, S)
+    cur_ = P[P.season == S].sort_values("week")
+    team_of = cur_.groupby("pid").posteam.last().to_dict()
+    games_of = cur_.groupby("pid").game_id.nunique().to_dict()
+    data["board"]["leaders"] = leaders(league, pos_of, names, team_of, games_of)
     U = units(d, S)
     DR = def_ranks(d)
     sit = situations(sched, d)

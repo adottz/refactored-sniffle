@@ -567,8 +567,10 @@ on every build):
 - A Matchup tab on game pages: each offense vs the other defense on plays a game, pass rate over expected, neutral pass
   rate, EPA a play, a dropback and a run, success rate, explosive plays, red-zone TD rate, 3rd-down rate and sack rate,
   ranks of 32, the better-ranked side in green. The Ask's tools return all of it.
+- A League leaders board on the Teams tab: the top 10 at QB, RB, WR and TE for the main advanced stats (same volume
+  minimums as the ranks), names linked to their pages when they're on today's board.
 - `--no-links` builds without the slip's same-game links (minutes faster on a full slate); `--links-only` adds them to
-  the last build for free.
+  the last build for free (19,057 pairs for 12 games took 10 minutes).
 
 **Daily runner.** The scheduled task's prompt can only be changed from its own conversation. `docs/runner_prompt.md` has
 the new version (adds `--fit`, the images capability for bet-slip screenshots, and the free soccer rebuild).
