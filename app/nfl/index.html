@@ -417,6 +417,8 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
 .dvr{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
 .dvr .n{text-align:right;white-space:nowrap}
 .dvr.on{background:var(--sf2);margin:0 -10px;padding:9px 10px;border-radius:10px}
+.rlr .n .rk{display:block;font-weight:400;color:var(--ink3)}
+.rlr .n.up{color:var(--yes);font-weight:700}
 /* ASK-CSS-END */
 </style>
 
@@ -1537,6 +1539,7 @@ function gameView(id) {
   <p class="muted small" style="margin-top:12px">${g.spread_home != null ? `${esc(g.home)} ${sgn(g.spread_home)}` : "no spread"} · total ${num(g.total)}${g.qbs ? ` · QBs ${[g.away, g.home].map(t => esc((g.qbs || {})[t] || "?")).join(" vs ")}` : ""}</p>${g.weather ? `<p class="small" style="margin-top:6px">${esc(cap(String(g.weather).replace(/ \(National Weather Service.*$/, "")))}</p>` : ""}
   ${panes("game", [
     ["lines", `Lines ${lines.length}`, `${mmHTML(lines, "Model vs market, every line in this game")}${lines.length ? plistMore(lines, "g-" + g.id) : `<p class="muted">No lines posted for this game.</p>`}`],
+    ["matchup", "Matchup", unitsHTML(g)],
     ["injuries", `Injuries ${nOut}`, `<p class="tiny" style="margin:0 0 14px">NFL injury report (nflverse), ${esc(D.nba.injury_report.time || "")}.</p><div class="grid">${injList(g.away)}${injList(g.home)}</div>${impactBlock(g)}`],
     ["defense", "Defense", `<p class="tiny" style="margin:0 0 14px">Rank 1 of 32 = the highest value (allows the most; for pressure rate, the most pressure); season, then the last 4 games.</p><div class="card tw"><table><thead><tr><th>Metric</th><th class="n">${esc(g.away)}</th><th class="n">${esc(g.home)}</th></tr></thead><tbody>
   ${metrics.map(m => { const a = dfa[m] || {}, h = dfh[m] || {}; return `<tr><td>${esc(m)}</td><td class="n">${fmtM(m, a.v)} ${heat(a.r, 32, m === "Pressure rate")}<br><span class="tiny">L4 ${fmtM(m, a.v10)} ${ord(a.r10)}</span></td><td class="n">${fmtM(m, h.v)} ${heat(h.r, 32, m === "Pressure rate")}<br><span class="tiny">L4 ${fmtM(m, h.v10)} ${ord(h.r10)}</span></td></tr>`; }).join("")}
@@ -1745,6 +1748,12 @@ function bindLab() {
    roleMetrics(P), roleKey(P)} before this block. ================= */
 function labPick(P) { const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat); return LAB.side || AN.defaultSide || (c && c.over >= c.under ? "over" : "under"); }   // AN.defaultSide: soccer starts on "over" (yes-only bets)
 function gamesOf(P, stat) { return ((P.log && P.log.length ? P.log : P.last) || []).filter(g => valOf(g, stat) != null); }
+function hitCell(lab, G, stat, won, now, sd, line) {   // one hit-rate tile: hits / games at the line, the rate and the average
+  if (!G.length) return `<div class="hc na${now ? " now" : ""}"><span class="hl">${esc(lab)}</span><b>–</b><span class="hs">no games</span></div>`;
+  const v = G.map(g => valOf(g, stat)), h = v.filter(won).length, r = h / v.length, avg = v.reduce((a, b) => a + b, 0) / v.length;
+  const cls = v.length >= 3 ? (r >= .6 ? " g" : r <= .4 ? " r" : "") : "";
+  return `<div class="hc${cls}${now ? " now" : ""}" title="${esc(`${lab}: ${h} of ${v.length} ${sd} ${num(line)}, average ${num(avg)}`)}"><span class="hl">${esc(lab)}</span><b>${h}/${v.length}</b><span class="hs">${Math.round(r * 100)}% · avg ${num(avg)}</span><i style="width:${(r * 100).toFixed(0)}%"></i></div>`;
+}
 function hitGridHTML(P, stat, line, sd, opp, home) {
   const L = gamesOf(P, stat); if (!L.length) return "";
   const cs = String(L[L.length - 1].s ?? ""), season = L.filter(g => String(g.s ?? "") === cs);
@@ -1753,18 +1762,32 @@ function hitGridHTML(P, stat, line, sd, opp, home) {
   const fv = L.filter(g => g.fav === 0 || g.fav === 1), favNow = (AN.favNow || (x => x.fav_now ?? null))(P);   // favored / underdog (closing line), last two seasons
   if (fv.length >= 4) W.push(["Favored", fv.filter(g => g.fav === 1)], ["Underdog", fv.filter(g => g.fav === 0)]);
   const won = x => sd === "under" ? x < line : x > line;
-  const cell = ([lab, G]) => {
-    const tonight = (lab === "Home" && home === true) || (lab === "Away" && home === false) || lab.startsWith("vs ") || (lab === "Favored" && favNow === 1) || (lab === "Underdog" && favNow === 0);
-    if (!G.length) return `<div class="hc na${tonight ? " now" : ""}"><span class="hl">${esc(lab)}</span><b>–</b><span class="hs">no games</span></div>`;
-    const v = G.map(g => valOf(g, stat)), h = v.filter(won).length, r = h / v.length, avg = v.reduce((a, b) => a + b, 0) / v.length;
-    const cls = v.length >= 3 ? (r >= .6 ? " g" : r <= .4 ? " r" : "") : "";
-    return `<div class="hc${cls}${tonight ? " now" : ""}" title="${esc(`${lab}: ${h} of ${v.length} ${sd} ${num(line)}, average ${num(avg)}`)}"><span class="hl">${esc(lab)}</span><b>${h}/${v.length}</b><span class="hs">${Math.round(r * 100)}% · avg ${num(avg)}</span><i style="width:${(r * 100).toFixed(0)}%"></i></div>`;
-  };
+  const isNow = lab => (lab === "Home" && home === true) || (lab === "Away" && home === false) || lab.startsWith("vs ") || (lab === "Favored" && favNow === 1) || (lab === "Underdog" && favNow === 0);
   let k = 0; const last = won(valOf(L[L.length - 1], stat)); for (let i = L.length - 1; i >= 0 && won(valOf(L[i], stat)) === last; i--) k++;
   return `<div class="hitg"><div class="row"><b>Hit rate · ${esc(sd)} ${num(line)} ${esc(STAT[stat] || stat)}</b><span class="tiny">${last ? `hit ${k} straight` : `missed ${k} straight`}</span></div>
-  <div class="hgr">${W.map(cell).join("")}</div><p class="tiny" style="margin:6px 0 0">Real games at this line (it moves with the lab). Outlined = this game's opponent, venue${fv.length >= 4 ? " and role (favored or underdog by the closing line)" : ""}. Green 60%+, red 40% or less (3+ games).</p></div>`;
+  <div class="hgr">${W.map(([lab, G]) => hitCell(lab, G, stat, won, isNow(lab), sd, line)).join("")}</div><p class="tiny" style="margin:6px 0 0">Real games at this line (it moves with the lab). Outlined = this game's opponent, venue${fv.length >= 4 ? " and role (favored or underdog by the closing line)" : ""}. Green 60%+, red 40% or less (3+ games).</p></div>${sitGridHTML(P, stat, line, sd)}`;
 }
-const RFMT = {pct: v => v == null ? "–" : (v * 100).toFixed(1) + "%", n1: v => num(v, 1), n2: v => v == null ? "–" : (+v).toFixed(2)};
+function sitGridHTML(P, stat, line, sd) {   // hit rates by situation (AN.situations: [label, test(game), is this game]); NFL for now
+  if (!AN.situations || !P) return "";
+  const L = gamesOf(P, stat); if (L.length < 6) return "";
+  const won = x => sd === "under" ? x < line : x > line;
+  const C = AN.situations(P, stat).map(([lab, f, now]) => [lab, L.filter(f), now]).filter(([, G, now]) => G.length || now);
+  if (C.filter(([, G]) => G.length).length < 2) return "";
+  return `<div class="hitg"><div class="row"><b>By situation · ${esc(sd)} ${num(line)}</b><span class="tiny">his games, last two seasons</span></div>
+  <div class="hgr">${C.map(([lab, G, now]) => hitCell(lab, G, stat, won, now, sd, line)).join("")}</div><p class="tiny" style="margin:6px 0 0">Outlined = this game's situation. Defense tiers: EPA allowed that season (top 10 = the best defenses). Small samples: read them as context, not proof.</p></div>`;
+}
+function advHTML(P) {   // advanced stats with his rank at his position (AN.advMetrics: [key, label, format, help]); NFL for now
+  if (!AN.advMetrics || !P || !P.adv) return "";
+  const A = P.adv, pn = (AN.posName || {})[AN.pos(P)] || "his position";
+  const rows = AN.advMetrics(P).map(([k, lab, f, help]) => { const x = A[k]; if (!x || (x.season == null && x.last3 == null)) return "";
+    const F = RFMT[f] || RFMT.n1;
+    return `<div class="rlr"><span>${esc(lab)}${help ? `<span class="tiny">${esc(help)}</span>` : ""}</span><span class="n">${F(x.season)}${x.rank ? `<span class="tiny rk">${ord(x.rank)} of ${x.of}</span>` : ""}</span><span class="n">${F(x.last3)}</span></div>`; }).join("");
+  if (!rows) return "";
+  return `<div class="card"><div class="row"><b>Advanced stats</b><span class="tiny">season, with his rank among ${esc(pn)} (1 = the best or the most), vs his last 3 games</span></div>
+  <div class="rlr hd"><span></span><span class="n tiny">Season</span><span class="n tiny">Last 3</span></div>${rows}</div>`;
+}
+const RFMT = {pct: v => v == null ? "–" : (v * 100).toFixed(1) + "%", n1: v => num(v, 1), n2: v => v == null ? "–" : (+v).toFixed(2), n0: v => num(v, 0),
+  pp: v => v == null ? "–" : (v > 0 ? "+" : "") + (+v).toFixed(1)};
 function roleHTML(P, noBars) {
   const M = AN.roleMetrics(P), O = P.opps || {}; if (!M.length || !Object.keys(O).length) return "";
   const rows = M.map(([k, lab, f, help]) => { const x = O[k] || {}, a = x.season, b = x.last3 ?? x.last5; if (a == null && b == null) return "";
@@ -1802,7 +1825,7 @@ function dvpHTML(P, stat, opp) {
 }
 function matchupPane(P, r) {
   if (!P) return `<p class="muted small">Loading…</p>`;
-  return `${roleHTML(P)}${dvpHTML(P, LAB.stat || r.stat, r.opp)}` || `<p class="muted small">No role or matchup data for this player.</p>`;
+  return `${roleHTML(P)}${advHTML(P)}${dvpHTML(P, LAB.stat || r.stat, r.opp)}` || `<p class="muted small">No role or matchup data for this player.</p>`;
 }
 function l10Chip(r) {   // the Props row's quick hit rate: last 10 at the posted line, on the leaning side
   const P = playerOf(r); if (!P) return "";
@@ -1905,7 +1928,31 @@ const AN = {nteams: 32, win: 4, pos: P => ({FB: "RB", HB: "RB"}[P.pos] || P.pos)
       ypc: ["ypc", "Yards per carry", "n1"], ypa: ["ypa", "Yards per attempt", "n1", "passing"], cmp: ["cmp", "Completion rate", "pct"]};
     return ({QB: ["snp", "ypa", "cmp", "csh", "ypc", "rz", "i10", "td"], RB: ["snp", "csh", "ypc", "tsh", "catch", "ypt", "rz", "i10", "td"], WR: ["snp", "tsh", "aysh", "wopr", "adot", "ypt", "catch", "rz", "td"],
       TE: ["snp", "tsh", "aysh", "wopr", "adot", "ypt", "catch", "rz", "td"]}[AN.pos(P)] || ["snp", "tsh", "rz"]).map(k => all[k]); },
-  favNow: P => P.game && P.game.spread != null && +P.game.spread !== 0 ? (+P.game.spread > 0 ? 1 : 0) : null,   // his team's expected margin: + = favored
+  favNow: P => P.game && P.game.spread != null && +P.game.spread !== 0 ? (+P.game.spread > 0 ? 1 : 0) : null,
+  advMetrics: P => { const R = {tgt_g: ["Targets a game", "n1"], rec_g: ["Catches a game", "n1"], ryds_g: ["Receiving yards a game", "n1"],
+      yac_rec: ["Yards after catch, per catch", "n1"], yacoe: ["YAC over expected, per catch", "pp", "vs the expected YAC where he caught it"], epa_t: ["EPA per target", "n2", "points added per target"],
+      fd_t: ["First downs per target", "pct"], deep_t: ["Deep targets (20+ air yards)", "pct", "share of his targets"], ez_g: ["End-zone targets a game", "n2"],
+      rzt_g: ["Red-zone targets a game", "n2"], third_sh: ["3rd-down target share", "pct", "his share of the team's 3rd-down targets"], c20_g: ["20+ yard catches a game", "n2"],
+      catchable: ["Catchable targets", "pct", "FTN charting"], drop: ["Drop rate", "pct", "drops per catchable target (1st = fewest)"], contested: ["Contested targets", "pct"],
+      tsh_lead: ["Target share, leading by 7+", "pct"], tsh_trail: ["Target share, trailing by 7+", "pct"],
+      car_g: ["Carries a game", "n1"], rush_g: ["Rushing yards a game", "n1"], succ_r: ["Rush success rate", "pct", "carries that gained enough to stay on schedule"],
+      r10: ["10+ yard runs", "pct", "share of his carries"], stuff: ["Stuffed (no gain or a loss)", "pct", "1st = stuffed the least"], epa_r: ["EPA a carry", "n2"],
+      fd_r: ["First downs a carry", "pct"], i5_g: ["Inside-5 carries a game", "n2", "goal-line work"], long: ["Longest run", "n0"],
+      csh_lead: ["Carry share, leading by 7+", "pct"], csh_trail: ["Carry share, trailing by 7+", "pct"], scr_g: ["Scrambles a game", "n1"],
+      db_g: ["Dropbacks a game", "n1"], att_g: ["Pass attempts a game", "n1"], pyds_g: ["Passing yards a game", "n1"], epa_db: ["EPA a dropback", "n2"],
+      cpoe: ["CPOE", "pp", "completion % over expected"], iay: ["Air yards an attempt", "n1", "how far downfield he throws"], deep_a: ["Deep attempts (20+ air yards)", "pct"],
+      sack_r: ["Sack rate", "pct", "1st = sacked the least"], hit_r: ["QB hit rate", "pct", "1st = hit the least"], pa_r: ["Play-action rate", "pct", "FTN charting"],
+      td_r: ["TD rate", "pct", "touchdown passes per attempt"], int_r: ["INT rate", "pct", "1st = the fewest"]};
+    const L = {QB: ["db_g", "att_g", "pyds_g", "epa_db", "cpoe", "iay", "deep_a", "sack_r", "hit_r", "pa_r", "td_r", "int_r", "car_g", "rush_g", "scr_g", "epa_r"],
+      RB: ["car_g", "rush_g", "succ_r", "r10", "stuff", "epa_r", "fd_r", "i5_g", "long", "csh_lead", "csh_trail", "tgt_g", "rec_g", "ryds_g", "yac_rec", "rzt_g"],
+      WR: ["tgt_g", "rec_g", "ryds_g", "yac_rec", "yacoe", "epa_t", "fd_t", "deep_t", "ez_g", "rzt_g", "third_sh", "c20_g", "catchable", "drop", "contested", "tsh_lead", "tsh_trail"]};
+    return (L[AN.pos(P)] || L.WR).map(k => [k, ...R[k]]); },
+  situations: (P, stat) => { const n = P.sit_now || {}, run = /^rush/.test(stat), k = run ? "ord" : "opd", u = run ? "run" : "pass", t = n[k];
+    return [["Dome", g => g.dome === 1, n.dome === 1], ["Outdoors", g => g.dome === 0, n.dome === 0], ["Division game", g => g.div === 1, n.div === 1],
+      [`vs top-10 ${u} D`, g => g[k] != null && g[k] <= 10, t != null && t <= 10], [`vs middle ${u} D`, g => g[k] != null && g[k] > 10 && g[k] < 23, t != null && t > 10 && t < 23],
+      [`vs bottom-10 ${u} D`, g => g[k] != null && g[k] >= 23, t != null && t >= 23], ["Short week (5 days or less)", g => g.rest != null && g.rest <= 5, n.rest != null && n.rest <= 5],
+      ["Off a bye", g => g.rest != null && g.rest >= 10, n.rest != null && n.rest >= 10], ["Cold (40°F or less)", g => g.temp != null && g.temp <= 40, n.temp != null && n.temp <= 40],
+      ["Wind 15+ mph", g => g.wind != null && g.wind >= 15, n.wind != null && n.wind >= 15]]; },   // his team's expected margin: + = favored
   roleKey: P => ({QB: "csh", RB: "csh"}[AN.pos(P)] || "tsh"),
   gameLine: g => `week ${g.w} · ` + boxLine(g)};
 const betArt = () => fieldArt();   // the bet card's background art (app/shared/ask.js)
@@ -1978,6 +2025,7 @@ function checkLine(player, stat, line, sd) {
   return {player: f.name, team: P.team, opp: P.opp, game: g ? `${g.away} @ ${g.home} ${g.when || g.tip} ET, ${g.home} ${g.spread_home} total ${g.total}` : undefined, status: P.status || "not on the injury report", stat, line,
     model_over: +c.over.toFixed(3), model_under: +c.under.toFixed(3), verdict_for_side: (sd === "under" ? c.under : c.over) >= .6 ? "YES" : "NO",
     projection: {mean: +meanOf(pmf).toFixed(1), median: quant(pmf, .5), p10: quant(pmf, .1), p90: quant(pmf, .9)}, volume_projected: P.vols || {}, model_inputs: P.proj, game_script: P.game, notes: P.notes,
+    advanced: advFor(P), situation_now: P.sit_now,
     last_games: P.last.map(x => `week ${x.w} ${x.s} vs ${x.o}: ${valOf(x, stat)} (${boxLine(x)})`), hits_over_line: `${vals.filter(v => v > line).length}/${vals.length} (last ${vals.length}), ${vals.slice(-5).filter(v => v > line).length}/${Math.min(5, vals.length)} (last 5)`,
     season_avg: COMBO[stat] ? COMBO[stat].reduce((a, k) => a + (P.season[k] || 0), 0).toFixed(1) : P.season[stat], season_games: P.season.g,
     book: posted ? {line: posted.line, market_over: +posted.market.toFixed(3), model_over_at_book_line: +posted.model.toFixed(3), books: posted.books, gap_points: Math.round((posted.model - posted.market) * 100)} : "no book line posted for this stat"};
@@ -1995,6 +2043,28 @@ async function writeupData(player, stat) {
   if (txt.length > 14000) txt = txt.slice(0, 14000) + "\n…(trimmed)";
   return txt;
 }
+const UNIT_STYLE = new Set(["plays", "proe", "neutral_pass"]);   // style, not strength: no "better side"
+function unitsHTML(g) {   // offense vs defense, both ways: this season's play-by-play, ranks of 32
+  const U = g.units || {}, K = (D.nba.units_meta || {}).keys || [], a = g.away, h = g.home;
+  if (!K.length || !U[a] || !U[h]) return `<p class="muted">No matchup numbers for this game.</p>`;
+  const side = (o, d) => `<div class="card"><div class="row"><b>${dot(o)}${esc(o)} offense vs ${dot(d)}${esc(d)} defense</b><span class="tiny">rank of 32, 1 = the best unit</span></div>
+    <div class="rlr hd"><span></span><span class="n tiny">${esc(o)} offense</span><span class="n tiny">${esc(d)} D allows</span></div>
+    ${K.map(([k, lab, f]) => { const x = ((U[o] || {}).off || {})[k] || [], y = ((U[d] || {}).deff || {})[k] || [], F = RFMT[f] || RFMT.n2;
+      const e = UNIT_STYLE.has(k) || !x[1] || !y[1] ? "" : x[1] < y[1] ? "o" : x[1] > y[1] ? "d" : "";
+      return `<div class="rlr"><span>${esc(lab)}</span><span class="n${e === "o" ? " up" : ""}">${F(x[0])}<span class="tiny rk">${x[1] ? ord(x[1]) : ""}</span></span><span class="n${e === "d" ? " up" : ""}">${F(y[0])}<span class="tiny rk">${y[1] ? ord(y[1]) : ""}</span></span></div>`; }).join("")}</div>`;
+  return `<p class="tiny" style="margin:0 0 14px">This season's play-by-play. Green = the better-ranked side of that matchup. Plays a game and pass rates describe style (1 = the most), not strength.</p>${side(a, h)}${side(h, a)}`;
+}
+function unitsBrief(g) {   // the same for the Ask
+  const U = g.units || {}, K = (D.nba.units_meta || {}).keys || []; if (!K.length) return undefined;
+  const one = (o, d) => Object.fromEntries(K.map(([k, lab, f]) => { const x = ((U[o] || {}).off || {})[k] || [], y = ((U[d] || {}).deff || {})[k] || [], F = RFMT[f] || RFMT.n2;
+    return [lab, `${o} offense ${F(x[0])} (${ord(x[1])}) vs ${d} defense allows ${F(y[0])} (${ord(y[1])})`]; }));
+  return {[`${g.away} offense vs ${g.home} defense`]: one(g.away, g.home), [`${g.home} offense vs ${g.away} defense`]: one(g.home, g.away), ranks: "of 32; 1 = the best unit (for plays a game and pass rates, 1 = the most)"};
+}
+function advFor(P) {   // his advanced stats for the Ask: label -> "season (rank) · last 3"
+  if (!P || !P.adv || !AN.advMetrics) return undefined;
+  const o = {}; AN.advMetrics(P).forEach(([k, lab, f]) => { const x = P.adv[k]; if (!x) return; const F = RFMT[f] || RFMT.n1;
+    o[lab] = `${F(x.season)}${x.rank ? ` (${ord(x.rank)} of ${x.of} at his position)` : ""} · last 3: ${F(x.last3)}`; }); return o;
+}
 function gameReport(team) {
   const t = String(team).toUpperCase().trim();
   let g = gameOfTeam(t);
@@ -2006,7 +2076,7 @@ function gameReport(team) {
     defense_ranks_1_is_highest_of_32: Object.fromEntries(Object.entries(g.defense[ab] || {}).map(([m, v]) => [m, `${fmtM(m, v.v)} (${ord(v.r)}; last 4 games ${ord(v.r10)})`])),
     skill_players: (x.rotation || []).slice(0, 9).map(p => `${p.name} (${p.pos}) ${num(p.min)} targets+carries a game (last 3: ${num(p.min5)}); ${num(p.rec_yds)} rec yds, ${num(p.rush_yds)} rush yds${p.status ? " · " + p.status : ""}`)}; };
   return {game: `${g.away} @ ${g.home}, ${g.when || g.tip} ET`, spread: `${g.home} ${sgn(g.spread_home)}`, total: g.total, implied: g.implied, roof: g.roof, weather: g.weather, injury_report: D.nba.injury_report.time,
-    away: brief(g.away), home: brief(g.home)};
+    away: brief(g.away), home: brief(g.home), matchup: unitsBrief(g)};
 }
 function boardList(i) {
   const sort = i.sort || "agree", stat = i.stat ? normStat(i.stat) : null, want = i.side || "any", lim = Math.min(Number(i.limit) || 12, 30);
@@ -2036,6 +2106,7 @@ The owner's rules:
 ${(() => { const RL = ((D.record || {}).real_lines || {}).nfl; if (!RL || !RL.model60) return ""; const pc = v => Math.round(v * 100) + "%"; return `- REAL-LINE CHECK (graded book lines ${RL.first} to ${RL.last}): when the model gave a side 60%+, that side hit ${pc(RL.model60.hit)} on ${RL.model60.n} lines (it said ${pc(RL.model60.said)}); with the market at 55%+ on the same side it hit ${pc(RL.model60_market55.hit)} on ${RL.model60_market55.n}; when the model and the market disagreed, the market's side won ${pc(1 - RL.disagree.hit)} of ${RL.disagree.n}. Put one line under the verdict saying where this pick sits in that record (model 60%+ without the market's agreement has been about a coin flip).\n`; })()}- Anytime touchdowns (stat atd, line 0.5 = scores): the TD engine's chance; most books post only the Yes side, so the market chance there is an estimate (the board flags it).
 - News: injuries are from the report above. For anything later, tell the owner to use the News check on the player's page.
 - Phone format: short paragraphs and bullets, no wide tables.
+- Advanced stats: check_line returns "advanced" (this season with his rank at his position, and his last 3 games) and "situation_now"; game_report returns "matchup" (each offense vs the other defense: EPA, success, explosives, red zone, 3rd down, sacks, pace and pass rate over expected, ranks of 32). Use the ones that bear on the stat (receivers: targets, air yards, aDOT, end-zone and red-zone targets, YAC; backs: carries, success rate, inside-5 carries, carry share when leading; QBs: EPA a dropback, CPOE, sack rate, the opponent's pass defense), each with its rank.
 Workflow for a pick: check_line at the owner's line (find_player first if the name is unclear), then writeup_data for that stat (or the nearest posted stat), then game_report if who's out or the weather matters. For "best plays" questions use board and say chances only.
 Slips and parlays: when the owner asks about their slip, read it with the slip tool, give each leg its own VERDICT line, then the chance all hit (use the same-game links number when given; legs from the same game are linked, a QB's passing yards and his receivers' yards move together) and name the weakest leg.`;
 }
@@ -2114,7 +2185,7 @@ function realCheck(ch, mk, stat) {   // the real-line record beside the card: a 
 function pickAnalytics(p) {   // the hit rates at this line, his role, what the opponent allows
   if (!p.r) return "";
   const P = playerOf(p.r); if (!P || !P.dist || !P.dist[p.stat]) return "";
-  return `<div class="pa"><div class="sec" style="margin:18px 0 6px"><h3>The analytics</h3></div>${hitGridHTML(P, p.stat, p.line, p.side, p.r.opp, p.r.home)}${roleHTML(P, true)}${dvpHTML(P, p.stat, p.r.opp)}</div>`;
+  return `<div class="pa"><div class="sec" style="margin:18px 0 6px"><h3>The analytics</h3></div>${hitGridHTML(P, p.stat, p.line, p.side, p.r.opp, p.r.home)}${roleHTML(P, true)}${advHTML(P)}${dvpHTML(P, p.stat, p.r.opp)}</div>`;
 }
 const verdictLine = p => { const m = /VERDICT:\s*(YES|NO)[^\n]*/i.exec(p.content || ""); return m ? esc(m[0].replace(/\*+/g, "").slice(0, 90)) : "written · tap to read"; };
 function pickBody(p) {

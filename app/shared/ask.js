@@ -62,7 +62,7 @@ function realCheck(ch, mk, stat) {   // the real-line record beside the card: a 
 function pickAnalytics(p) {   // the hit rates at this line, his role, what the opponent allows
   if (!p.r) return "";
   const P = playerOf(p.r); if (!P || !P.dist || !P.dist[p.stat]) return "";
-  return `<div class="pa"><div class="sec" style="margin:18px 0 6px"><h3>The analytics</h3></div>${hitGridHTML(P, p.stat, p.line, p.side, p.r.opp, p.r.home)}${roleHTML(P, true)}${dvpHTML(P, p.stat, p.r.opp)}</div>`;
+  return `<div class="pa"><div class="sec" style="margin:18px 0 6px"><h3>The analytics</h3></div>${hitGridHTML(P, p.stat, p.line, p.side, p.r.opp, p.r.home)}${roleHTML(P, true)}${advHTML(P)}${dvpHTML(P, p.stat, p.r.opp)}</div>`;
 }
 const verdictLine = p => { const m = /VERDICT:\s*(YES|NO)[^\n]*/i.exec(p.content || ""); return m ? esc(m[0].replace(/\*+/g, "").slice(0, 90)) : "written · tap to read"; };
 function pickBody(p) {

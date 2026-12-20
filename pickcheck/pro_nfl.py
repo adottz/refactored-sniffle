@@ -371,7 +371,7 @@ def _pmf_counts(lam, n=6, scale=100000):
     return [int(round(scale * exp(-lam) * lam ** k / factorial(k))) for k in range(n + 1)]
 
 
-def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits=20):
+def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits=20, links=True):
     from .nfl import props as NP
     from .nfl import insights as NI
     t0 = time.time()
@@ -617,14 +617,22 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
         nb["defense"] = _defense(S, pd.Timestamp(today_et()))
     except Exception as e:
         nb["defense"] = dict(teams={}, league={}, games={}, metrics=[]); log(f"defense board failed: {type(e).__name__}: {e}")
-    try:
-        nb["corr"] = slip_corr(props, k_top=80, log=log)   # every line: a QB and his receivers are rarely the most decisive lines
-    except Exception as e:
-        nb["corr"] = dict(error=f"{type(e).__name__}: {str(e)[:200]}"); log(f"slip links failed: {nb['corr']['error']}")
+    if links:
+        try:
+            nb["corr"] = slip_corr(props, k_top=80, log=log)   # every line: a QB and his receivers are rarely the most decisive lines
+        except Exception as e:
+            nb["corr"] = dict(error=f"{type(e).__name__}: {str(e)[:200]}"); log(f"slip links failed: {nb['corr']['error']}")
+    else:
+        nb["corr"] = {}
     rec = PRO.record()
     data = dict(sport="nfl", built=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), built_et=now_et.strftime("%a %b %-d, %-I:%M %p ET"),
                 board=nb, changes=None, record=rec, lab=[x for x in (PRO.lab() or []) if str(x.get("sport", "")).lower() == "nfl"],
                 news=[x for x in (PRO.news() or []) if str(x.get("sport", "")).lower() == "nfl"], credits_left=res.get("credits_left"))
+    try:                                  # advanced stats, situations and offense-vs-defense (pickcheck.nfl_more; seconds)
+        from . import nfl_more as NM
+        NM.enrich(data, players, log=log)
+    except Exception as e:
+        log(f"advanced NFL analytics failed: {type(e).__name__}: {str(e)[:200]}")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for name, obj in (("data.json", data), ("players.json", dict(nba=players, calib={})), ("cards.json", dict(nba=cards, nfl={}))):
         (OUT_DIR / name).write_text(json.dumps(obj, separators=(",", ":"), default=str))
@@ -640,8 +648,16 @@ def main(argv=None):
     ap.add_argument("--reuse-lines", action="store_true", help="free: the newest saved NFL scan's lines")
     ap.add_argument("--cards", type=int, default=None, help="write-up cards for the first N lines only")
     ap.add_argument("--td-credits", type=int, default=20, help="credit cap for anytime-touchdown lines (1 credit per game; 0 = none)")
+    ap.add_argument("--no-links", action="store_true", help="skip the slip's same-game links (minutes faster); add them later with --links-only")
+    ap.add_argument("--links-only", action="store_true", help="free: add the same-game links to the last build's data.json")
     a = ap.parse_args(argv)
-    build(a.hours, a.credits, a.reuse_lines, a.cards, td_credits=a.td_credits)
+    if a.links_only:
+        d = json.loads((OUT_DIR / "data.json").read_text())
+        d["board"]["corr"] = slip_corr(d["board"].get("props") or [], k_top=80)
+        (OUT_DIR / "data.json").write_text(json.dumps(d, separators=(",", ":"), default=str))
+        print(f"same-game links added: {len((d['board']['corr'] or {}).get('pairs', d['board']['corr']) or [])} entries")
+        return
+    build(a.hours, a.credits, a.reuse_lines, a.cards, td_credits=a.td_credits, links=not a.no_links)
 
 
 if __name__ == "__main__":

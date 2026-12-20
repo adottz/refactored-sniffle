@@ -550,6 +550,26 @@ Every bet card now shows this per-stat record. `python -m pickcheck.grade --scan
 doesn't yet (NBA 0.2507 vs 0.2500; NFL 0.2779 vs 0.2436), so nothing changed in the chances; the apps show the record
 instead. The YES rule (60%+) stays until the owner decides; the proposal is to require the market's agreement.
 
+**NFL analytics, round 2 (Dec 20, afternoon).** `pickcheck/nfl_more.py` adds, from the play-by-play and FTN charting
+already on disk (free, about 3 seconds; `python -m pickcheck.nfl_more` enriches the last build, and `pro_nfl` runs it
+on every build):
+- An Advanced stats card on every player (Matchup tab and in Ask), season with his rank at his position (minimum 25
+  targets, 40 carries or 120 dropbacks to be ranked) and his last 3 games. Receivers: targets, catches and yards a game,
+  YAC and YAC over expected per catch, EPA and first downs per target, deep (20+ air yards), end-zone, red-zone and
+  3rd-down targets, 20+ yard catches, catchable-target, drop and contested rates, target share when leading or trailing
+  by 7+. Backs: carries and yards a game, success rate, 10+ yard runs, stuff rate, EPA a carry, first downs, inside-5
+  carries, the long run, carry share when leading or trailing. QBs: dropbacks, attempts and yards a game, EPA a
+  dropback, CPOE, air yards an attempt, deep attempts, sack and hit rates, play-action rate, TD and INT rates,
+  scrambles.
+- A "By situation" hit-rate grid under the main one: dome or outdoors, division game, vs top-10 / middle / bottom-10
+  pass or run defense (EPA allowed that season), short week, off a bye, cold (40°F or less), wind 15+ mph; this game's
+  situation is outlined (weather from the NWS forecast on the board).
+- A Matchup tab on game pages: each offense vs the other defense on plays a game, pass rate over expected, neutral pass
+  rate, EPA a play, a dropback and a run, success rate, explosive plays, red-zone TD rate, 3rd-down rate and sack rate,
+  ranks of 32, the better-ranked side in green. The Ask's tools return all of it.
+- `--no-links` builds without the slip's same-game links (minutes faster on a full slate); `--links-only` adds them to
+  the last build for free.
+
 **Daily runner.** The scheduled task's prompt can only be changed from its own conversation. `docs/runner_prompt.md` has
 the new version (adds `--fit`, the images capability for bet-slip screenshots, and the free soccer rebuild).
 

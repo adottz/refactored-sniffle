@@ -3,6 +3,12 @@
    roleMetrics(P), roleKey(P)} before this block. ================= */
 function labPick(P) { const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat); return LAB.side || AN.defaultSide || (c && c.over >= c.under ? "over" : "under"); }   // AN.defaultSide: soccer starts on "over" (yes-only bets)
 function gamesOf(P, stat) { return ((P.log && P.log.length ? P.log : P.last) || []).filter(g => valOf(g, stat) != null); }
+function hitCell(lab, G, stat, won, now, sd, line) {   // one hit-rate tile: hits / games at the line, the rate and the average
+  if (!G.length) return `<div class="hc na${now ? " now" : ""}"><span class="hl">${esc(lab)}</span><b>–</b><span class="hs">no games</span></div>`;
+  const v = G.map(g => valOf(g, stat)), h = v.filter(won).length, r = h / v.length, avg = v.reduce((a, b) => a + b, 0) / v.length;
+  const cls = v.length >= 3 ? (r >= .6 ? " g" : r <= .4 ? " r" : "") : "";
+  return `<div class="hc${cls}${now ? " now" : ""}" title="${esc(`${lab}: ${h} of ${v.length} ${sd} ${num(line)}, average ${num(avg)}`)}"><span class="hl">${esc(lab)}</span><b>${h}/${v.length}</b><span class="hs">${Math.round(r * 100)}% · avg ${num(avg)}</span><i style="width:${(r * 100).toFixed(0)}%"></i></div>`;
+}
 function hitGridHTML(P, stat, line, sd, opp, home) {
   const L = gamesOf(P, stat); if (!L.length) return "";
   const cs = String(L[L.length - 1].s ?? ""), season = L.filter(g => String(g.s ?? "") === cs);
@@ -11,18 +17,32 @@ function hitGridHTML(P, stat, line, sd, opp, home) {
   const fv = L.filter(g => g.fav === 0 || g.fav === 1), favNow = (AN.favNow || (x => x.fav_now ?? null))(P);   // favored / underdog (closing line), last two seasons
   if (fv.length >= 4) W.push(["Favored", fv.filter(g => g.fav === 1)], ["Underdog", fv.filter(g => g.fav === 0)]);
   const won = x => sd === "under" ? x < line : x > line;
-  const cell = ([lab, G]) => {
-    const tonight = (lab === "Home" && home === true) || (lab === "Away" && home === false) || lab.startsWith("vs ") || (lab === "Favored" && favNow === 1) || (lab === "Underdog" && favNow === 0);
-    if (!G.length) return `<div class="hc na${tonight ? " now" : ""}"><span class="hl">${esc(lab)}</span><b>–</b><span class="hs">no games</span></div>`;
-    const v = G.map(g => valOf(g, stat)), h = v.filter(won).length, r = h / v.length, avg = v.reduce((a, b) => a + b, 0) / v.length;
-    const cls = v.length >= 3 ? (r >= .6 ? " g" : r <= .4 ? " r" : "") : "";
-    return `<div class="hc${cls}${tonight ? " now" : ""}" title="${esc(`${lab}: ${h} of ${v.length} ${sd} ${num(line)}, average ${num(avg)}`)}"><span class="hl">${esc(lab)}</span><b>${h}/${v.length}</b><span class="hs">${Math.round(r * 100)}% · avg ${num(avg)}</span><i style="width:${(r * 100).toFixed(0)}%"></i></div>`;
-  };
+  const isNow = lab => (lab === "Home" && home === true) || (lab === "Away" && home === false) || lab.startsWith("vs ") || (lab === "Favored" && favNow === 1) || (lab === "Underdog" && favNow === 0);
   let k = 0; const last = won(valOf(L[L.length - 1], stat)); for (let i = L.length - 1; i >= 0 && won(valOf(L[i], stat)) === last; i--) k++;
   return `<div class="hitg"><div class="row"><b>Hit rate · ${esc(sd)} ${num(line)} ${esc(STAT[stat] || stat)}</b><span class="tiny">${last ? `hit ${k} straight` : `missed ${k} straight`}</span></div>
-  <div class="hgr">${W.map(cell).join("")}</div><p class="tiny" style="margin:6px 0 0">Real games at this line (it moves with the lab). Outlined = this game's opponent, venue${fv.length >= 4 ? " and role (favored or underdog by the closing line)" : ""}. Green 60%+, red 40% or less (3+ games).</p></div>`;
+  <div class="hgr">${W.map(([lab, G]) => hitCell(lab, G, stat, won, isNow(lab), sd, line)).join("")}</div><p class="tiny" style="margin:6px 0 0">Real games at this line (it moves with the lab). Outlined = this game's opponent, venue${fv.length >= 4 ? " and role (favored or underdog by the closing line)" : ""}. Green 60%+, red 40% or less (3+ games).</p></div>${sitGridHTML(P, stat, line, sd)}`;
 }
-const RFMT = {pct: v => v == null ? "–" : (v * 100).toFixed(1) + "%", n1: v => num(v, 1), n2: v => v == null ? "–" : (+v).toFixed(2)};
+function sitGridHTML(P, stat, line, sd) {   // hit rates by situation (AN.situations: [label, test(game), is this game]); NFL for now
+  if (!AN.situations || !P) return "";
+  const L = gamesOf(P, stat); if (L.length < 6) return "";
+  const won = x => sd === "under" ? x < line : x > line;
+  const C = AN.situations(P, stat).map(([lab, f, now]) => [lab, L.filter(f), now]).filter(([, G, now]) => G.length || now);
+  if (C.filter(([, G]) => G.length).length < 2) return "";
+  return `<div class="hitg"><div class="row"><b>By situation · ${esc(sd)} ${num(line)}</b><span class="tiny">his games, last two seasons</span></div>
+  <div class="hgr">${C.map(([lab, G, now]) => hitCell(lab, G, stat, won, now, sd, line)).join("")}</div><p class="tiny" style="margin:6px 0 0">Outlined = this game's situation. Defense tiers: EPA allowed that season (top 10 = the best defenses). Small samples: read them as context, not proof.</p></div>`;
+}
+function advHTML(P) {   // advanced stats with his rank at his position (AN.advMetrics: [key, label, format, help]); NFL for now
+  if (!AN.advMetrics || !P || !P.adv) return "";
+  const A = P.adv, pn = (AN.posName || {})[AN.pos(P)] || "his position";
+  const rows = AN.advMetrics(P).map(([k, lab, f, help]) => { const x = A[k]; if (!x || (x.season == null && x.last3 == null)) return "";
+    const F = RFMT[f] || RFMT.n1;
+    return `<div class="rlr"><span>${esc(lab)}${help ? `<span class="tiny">${esc(help)}</span>` : ""}</span><span class="n">${F(x.season)}${x.rank ? `<span class="tiny rk">${ord(x.rank)} of ${x.of}</span>` : ""}</span><span class="n">${F(x.last3)}</span></div>`; }).join("");
+  if (!rows) return "";
+  return `<div class="card"><div class="row"><b>Advanced stats</b><span class="tiny">season, with his rank among ${esc(pn)} (1 = the best or the most), vs his last 3 games</span></div>
+  <div class="rlr hd"><span></span><span class="n tiny">Season</span><span class="n tiny">Last 3</span></div>${rows}</div>`;
+}
+const RFMT = {pct: v => v == null ? "–" : (v * 100).toFixed(1) + "%", n1: v => num(v, 1), n2: v => v == null ? "–" : (+v).toFixed(2), n0: v => num(v, 0),
+  pp: v => v == null ? "–" : (v > 0 ? "+" : "") + (+v).toFixed(1)};
 function roleHTML(P, noBars) {
   const M = AN.roleMetrics(P), O = P.opps || {}; if (!M.length || !Object.keys(O).length) return "";
   const rows = M.map(([k, lab, f, help]) => { const x = O[k] || {}, a = x.season, b = x.last3 ?? x.last5; if (a == null && b == null) return "";
@@ -60,7 +80,7 @@ function dvpHTML(P, stat, opp) {
 }
 function matchupPane(P, r) {
   if (!P) return `<p class="muted small">Loading…</p>`;
-  return `${roleHTML(P)}${dvpHTML(P, LAB.stat || r.stat, r.opp)}` || `<p class="muted small">No role or matchup data for this player.</p>`;
+  return `${roleHTML(P)}${advHTML(P)}${dvpHTML(P, LAB.stat || r.stat, r.opp)}` || `<p class="muted small">No role or matchup data for this player.</p>`;
 }
 function l10Chip(r) {   // the Props row's quick hit rate: last 10 at the posted line, on the leaning side
   const P = playerOf(r); if (!P) return "";

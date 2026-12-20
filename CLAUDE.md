@@ -205,6 +205,9 @@ Recommend paying only when the data can't come from a free permitted source, and
 - Anytime TD: most books post only "Yes"; the market's chance is then estimated (Yes price / the median Yes+No total of
   the books posting both) and the page says so. The model is `nfl/td.py` (team implied points x his inside-10, usage and
   last season's TD shares).
+- Advanced stats, situations and offense-vs-defense come from `pickcheck/nfl_more.py` (free; runs inside every build;
+  `python -m pickcheck.nfl_more` re-runs it on the last build). A full Sunday slate is ~60 credits and the build takes
+  20+ minutes: use `--no-links` when kickoff is close, then `python -m pickcheck.pro_nfl --links-only` (free) and republish.
 - Not on the daily runner yet: build it when the owner asks for a game (it isn't free: 4-5 credits a game).
 - Log the owner's NFL picks to this app's `picks` (same fields as Pro, sport `NFL`).
 
