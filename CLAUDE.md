@@ -245,6 +245,16 @@ Recommend paying only when the data can't come from a free permitted source, and
   card, as a "news ↑/↓" flag on his Props row, and they go into the Ask's write-up prompt. A build can ship notes in
   `game.reporter` (same shape) and the page shows whichever is newer.
 
+## Results and paused kinds (Dec 20, 2026)
+
+- Owner: grade the apps' calls, but only lines "close to the actual real line" (no -1000 picks). Close = the market's
+  chance 35-65% (soccer: the model's). The Results tab in each app shows each day's close lines with ✓ / ✗, the record
+  by kind of call and by stat and side. `python -m pickcheck.grade --results` prints it.
+- A kind with 20+ close lines and a record clearly under 50% has its YES paused (apps and CLI say NO with the reason)
+  until it recovers. Say so in write-ups when a pick falls in a paused kind.
+- Soccer builds save their close lines to `logs/scans/soccer_*.json` (commit them with the other scans); they're graded
+  from FPL (Premier League) and the Highlightly box scores (La Liga).
+
 ## Review and the YES rule (Dec 20, 2026)
 
 - 833 graded book lines (Dec 14-19): the model's 60%+ side hit 48.4% (190); with the market at 55%+ too, 55.0% (80);

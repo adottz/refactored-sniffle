@@ -670,6 +670,11 @@ def record():
         out["real_lines"] = load_cal("real_lines") or {}
     except Exception:
         out["real_lines"] = {}
+    try:                                    # the Results view: close lines only, by kind, and the kinds where YES is paused
+        from .grade import results_all
+        out["results"] = results_all()
+    except Exception as e:
+        out["results"] = dict(error=f"{type(e).__name__}: {str(e)[:160]}")
     return out
 
 

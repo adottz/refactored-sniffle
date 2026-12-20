@@ -47,9 +47,9 @@ def fn(name, code):
 rep("<title>Pickcheck NFL</title>", "<title>Pickcheck Soccer</title>")
 s = re.sub(r'<meta name="claude:search" content="[^"]*">', '<meta name="claude:search" content="A soccer player-prop and match analytics app: Premier League and La Liga player props, and every match market (result, goals, both teams to score, corners, cards) for the top five European leagues with model, market and blended chances; anytime goal, 2+ goals, assist, goal or assist, to-be-carded, shots and shots on target (La Liga) chances for every regular, with a line lab, hit rates, role (minutes, xG and xA share) and what the opponent concedes; injury news; a slip; your tracked picks; and an analyst you can ask about several picks at once. Chances only.">', s, count=1)
 rep('<div><h1>Pickcheck NFL</h1><p class="sub" id="stamp">Loading this week\'s board…</p></div>', '<div><h1>Pickcheck Soccer</h1><p class="sub" id="stamp">Loading the board…</p></div>')
-rep('<a href="#tonight">Games</a><a href="#ask">Ask</a><a href="#props">Props</a><a href="#teams">Teams</a><a href="#picks">My picks <span class="n" id="pkn" hidden></span></a><a href="#injuries">Injuries</a><a href="#defense">Defense</a><a href="#record">Record</a><a href="#lab">Lab</a>',
-    '<a href="#tonight">Matches</a><a href="#ask">Ask</a><a href="#props">Props</a><a href="#picks">My picks <span class="n" id="pkn" hidden></span></a><a href="#injuries">News</a>')
-s = re.sub(r'<div class="fgrid">.*?</div>\n', '<div class="fgrid">\n      <nav aria-label="Matches"><b>Matches</b><a href="#tonight">Matches and the 60% bar</a><a href="#props">Every prop</a><a href="#injuries">Injury news</a></nav>\n      <nav aria-label="Yours"><b>Yours</b><a href="#picks">My picks</a><a href="#ask">Ask Pickcheck</a></nav>\n    </div>\n', s, count=1, flags=re.S)
+rep('<a href="#tonight">Games</a><a href="#ask">Ask</a><a href="#props">Props</a><a href="#teams">Teams</a><a href="#picks">My picks <span class="n" id="pkn" hidden></span></a><a href="#results">Results</a><a href="#injuries">Injuries</a><a href="#defense">Defense</a><a href="#record">Record</a><a href="#lab">Lab</a>',
+    '<a href="#tonight">Matches</a><a href="#ask">Ask</a><a href="#props">Props</a><a href="#picks">My picks <span class="n" id="pkn" hidden></span></a><a href="#results">Results</a><a href="#injuries">News</a>')
+s = re.sub(r'<div class="fgrid">.*?</div>\n', '<div class="fgrid">\n      <nav aria-label="Matches"><b>Matches</b><a href="#tonight">Matches and the 60% bar</a><a href="#props">Every prop</a><a href="#injuries">Injury news</a></nav>\n      <nav aria-label="Yours"><b>Yours</b><a href="#picks">My picks</a><a href="#results">Results</a><a href="#ask">Ask Pickcheck</a></nav>\n    </div>\n', s, count=1, flags=re.S)
 rep('Sources: the NFL injury report and play-by-play (nflverse), The Odds API (median no-vig chance across US books), the National Weather Service.',
     'Sources: Fantasy Premier League (minutes, goals, assists, xG, xA, injury news), Highlightly (La Liga box scores: shots, xG, xA) and football-data.co.uk (results, fixtures and match prices for the top five leagues). Player props show the model only; books void a player bet if he doesn\'t play, so the chance is for when he plays.')
 
@@ -77,7 +77,7 @@ fn("stchip", '''function stchip(st) {
 }''')
 fn("side", '''function side(r) {   // every soccer prop is a yes bet (scores, assists, carded): the chance is the model's for "yes"
   const pm = r.model, pk = r.market == null ? null : r.market, pb = r.blend ?? r.model;
-  return {over: true, word: "Over", pm, pk, pb, agree: pk == null ? pm >= .5 : pm >= .5 && pk >= .5, yes: pm >= 0.6 && (pk == null || pk >= .55)};
+  return {over: true, word: "Over", pm, pk, pb, agree: pk == null ? pm >= .5 : pm >= .5 && pk >= .5, yes: pm >= 0.6 && (pk == null || pk >= .55) && !pausedKind(r.stat, "over")};
 }''')
 fn("legR", '''function legR(a, b) {   // no same-game links are measured for soccer props yet: legs count as independent
   return null;
@@ -200,7 +200,7 @@ rep('Both agree first', 'Highest chance first')
 s = re.sub(r'\$\{yes\} with a side at 60%\+ by the model\.[^<]*</p>', '${yes} at 60%+ by the model. Player props show the model only (no market pulled); books void a bet if he doesn\'t play, so the chance is for when he plays.</p>', s, count=1)
 
 # ---------------------------------------------------------------- views
-rep('const views = {tonight, ask: askView, props: propsView, teams: teamsView, picks: picksView, injuries, defense, record, lab};', 'const views = {tonight, ask: askView, props: propsView, picks: picksView, injuries};')
+rep('const views = {tonight, ask: askView, props: propsView, teams: teamsView, picks: picksView, results: resultsView, injuries, defense, record, lab};', 'const views = {tonight, ask: askView, props: propsView, picks: picksView, results: resultsView, injuries};')
 
 # ---------------------------------------------------------------- ask
 rep('game: g ? `${g.away} @ ${g.home} ${g.when || g.tip} ET, ${g.home} ${g.spread_home} total ${g.total}` : undefined', 'game: g ? `${g.home} v ${g.away}, ${g.when} ET` : undefined')
@@ -225,7 +225,7 @@ fn("rules", '''function rules() {
   return `You are Pickcheck, the owner's soccer analyst inside their phone app (player props: Premier League and La Liga; match markets: the top five leagues). Today is ${D.nba.date}. The board has ${(D.nba.games || []).length} matches (gameweek ${D.nba.week}); built ${D.built_et}; news: ${D.nba.injury_report.time}.
 Use the tools for every number. Never invent stats, lines, injuries or odds. If a tool has no data, say what's missing.
 The owner's rules:
-- For any single pick: the first line is "VERDICT: YES" or "VERDICT: NO" with the system's chance for that side. YES needs the system's chance at 60%+ AND, when a book line is posted at that number, the market's no-vig chance at 55%+ on the same side (the owner's rule since Dec 20, 2026: the model's lone 60%+ calls have hit about 48% on real lines). If the model is 60%+ but the market isn't at 55%, the verdict is NO: say the model likes it and the market doesn't. With no book line at that number, YES at 60%+ by the model, and say no market confirms it. For a NO say whether it's close but short of 60%, a coin flip, or the data leans the other way.
+- For any single pick: the first line is "VERDICT: YES" or "VERDICT: NO" with the system's chance for that side. YES needs the system's chance at 60%+ AND, when a book line is posted at that number, the market's no-vig chance at 55%+ on the same side (the owner's rule since Dec 20, 2026: the model's lone 60%+ calls have hit about 48% on real lines). If the model is 60%+ but the market isn't at 55%, the verdict is NO: say the model likes it and the market doesn't. With no book line at that number, YES at 60%+ by the model, and say no market confirms it. If check_line's kind_record says paused, the verdict is NO: that kind of pick has clearly lost on close lines lately (give its record). For a NO say whether it's close but short of 60%, a coin flip, or the data leans the other way.
 - Then a data-dense write-up in a sharp bettor's voice. Cover:
   - his role: start chance, expected minutes, share of his team's xG / xA, xG and xA per 90 (La Liga: shots and shots on target per 90 too);
   - form: his last appearances (goals, assists, xG, xA, minutes) and hit rates at this line;

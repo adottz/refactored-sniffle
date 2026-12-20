@@ -146,6 +146,18 @@ def main(argv=None):
         except Exception as e:
             mv = [("Market", f"live price check failed ({type(e).__name__}: {str(e)[:160]}); the verdict above stands without it")]
         v.sections.append(("Market (live, The Odds API)", mv))
+    if p.get("market") == "prop" and v.p_decided >= 0.6:      # a kind of pick that keeps losing on close lines: YES paused
+        try:
+            from .common import load_cal
+            K = load_cal("kinds") or {}
+            sd = "over" if str(p.get("side") or "over") in ("over", "yes") else "under"
+            hit = next((x for x in K.get("paused", []) if x[0] == p.get("sport") and x[1] == p.get("stat") and x[2] == sd), None)
+            if hit:
+                from .common import Check
+                v.checks.append(Check("fail", f"YES is paused for {p['sport'].upper()} {p['stat']} {sd}s: the model's side has hit "
+                                              f"{hit[4]:.0%} of {hit[3]} close lines lately (python -m pickcheck.grade --results)"))
+        except Exception:
+            pass
     if a.insights and p.get("sport") in ("nba", "nfl") and p.get("market") == "prop":
         try:                                   # SystemExit too: the builders exit on an unsupported stat; the verdict must still print
             if p["sport"] == "nba":

@@ -389,6 +389,29 @@ def laliga_players(games, fx_by_id, log=print):
     return props, players, cards
 
 
+CLOSE = (0.35, 0.65)      # the same window as the Results view (pickcheck.grade.CLOSE)
+
+
+def save_scan(games, props, log=print, at=None):
+    """Save the close lines (the model's chance 35-65%) of matches not started yet to logs/scans/soccer_*.json, so the
+    Results view can grade them once the matches are played (pickcheck.grade.grade_soccer)."""
+    import pathlib
+    gw_of = {g["id"]: g.get("gw") for g in games}
+    lg_of = {g["id"]: g.get("league") or "Premier League" for g in games}
+    now = pd.Timestamp.now(tz="UTC")
+    rows = [dict(game=r["game"], start=r["start"], player=r["name"], pid=r["pid"], team=r["team"], league=lg_of.get(r["game_id"]),
+                 gw=gw_of.get(r["game_id"]), stat=r["stat"], line=r["line"], model=r["model"], market=None, blend=r["model"])
+            for r in props if CLOSE[0] <= (r.get("model") or 0) <= CLOSE[1] and pd.Timestamp(r["start"]) > (pd.Timestamp(at) if at else now)]
+    if not rows:
+        return None
+    stamp = (pd.Timestamp(at) if at else now).tz_convert("UTC")
+    f = pathlib.Path(ROOT / "logs" / "scans" / f"soccer_{stamp:%Y%m%d_%H%M}.json")
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(dict(sport="soccer", at=stamp.isoformat(), rows=rows), separators=(",", ":")))
+    log(f"saved {len(rows)} close soccer lines to {f.name} for the Results view")
+    return f
+
+
 def build(days=4.0, log=print):
     from .soccer import data as SD
     from .soccer import players as SPL
@@ -606,8 +629,17 @@ def build(days=4.0, log=print):
               games=games, props=props, calib={}, teams={}, defense=dict(teams={}, league={}, games={}, metrics=[]), dvp=dvp, corr={}, skipped=[],
               lines_built=built_et)
     nb["colors"] = COLORS
+    try:                                  # the Results view (close lines only; soccer graded from FPL and the La Liga box scores)
+        from .grade import results_all
+        rec = dict(results=results_all(log))
+    except Exception as e:
+        rec = dict(results=dict(error=f"{type(e).__name__}: {str(e)[:160]}"))
+    try:
+        save_scan(games, props, log)
+    except Exception as e:
+        log(f"saving the soccer lines failed: {type(e).__name__}: {e}")
     data = dict(sport="soccer", built=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), built_et=built_et, board=nb, changes=None,
-                record={}, lab=[x for x in (PRO.lab() or []) if str(x.get("sport", "")).lower() == "soccer"], news=[], credits_left=None)
+                record=rec, lab=[x for x in (PRO.lab() or []) if str(x.get("sport", "")).lower() == "soccer"], news=[], credits_left=None)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for name, obj in (("data.json", data), ("players.json", dict(nba=players, calib={})), ("cards.json", dict(nba=cards, nfl={}))):
         (OUT_DIR / name).write_text(json.dumps(obj, separators=(",", ":"), default=str))

@@ -583,6 +583,22 @@ that changes how a team plays, each with its source and time. Send one from a ga
 Tonight ("Send reporters to every game", two at a time). Results stay on the device for the day and appear on the game
 page, the player's Write-up tab and bet card, as a news flag on his Props row, and inside the Ask's write-up prompt.
 
+**Results and the cold-kind check (Dec 20).** The owner asked to see how each call the apps made turned out, but
+"only for the ones that are close to the actual real line, because there's no point in a -1000 pick". So:
+- Only close lines count: books priced near even, the market's no-vig chance 35% to 65% (about -185 to +185). Soccer has
+  no book prices here, so it's the model's chance in that range. `pickcheck.grade.CLOSE`.
+- A Results tab in all three apps: each day's close lines with the side the model leaned, its chance, the market's, the
+  call under today's YES rule and what happened (✓ / ✗); YES calls or every close line; then the record by kind of call
+  (market-backed YES, model-only, model 60%+ with the market against, under 60%) and by stat and side, last 28 days.
+- Soccer lines are graded now too: every soccer build saves its close lines (`logs/scans/soccer_*.json`); the grader
+  reads FPL's gameweek data (Premier League) and the cached Highlightly box scores (La Liga). Players who didn't play are
+  voided.
+- The cold-kind check: a kind (sport, stat, side) with 20+ close lines whose record is clearly under 50% (the 90% upper
+  bound below it) gets its YES paused: the apps and the command line say NO with the reason, until it recovers. It runs
+  on every build. At the start: NFL receiving-yards unders (the model's side hit 27% of 41) and NBA assists unders (37% of
+  86). On the same record, market-backed YES calls went 37-31 in the NBA (54%; the model said 65%) and 4-2 in the NFL.
+- `python -m pickcheck.grade --results` prints it all and saves `calibration/kinds.json`, which the command line reads.
+
 **Daily runner.** The scheduled task's prompt can only be changed from its own conversation. `docs/runner_prompt.md` has
 the new version (adds `--fit`, the images capability for bet-slip screenshots, and the free soccer rebuild).
 

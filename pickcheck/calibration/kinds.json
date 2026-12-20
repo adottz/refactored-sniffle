@@ -1,0 +1,218 @@
+{
+ "kinds": [
+  {
+   "sport": "nba",
+   "stat": "pts",
+   "side": "under",
+   "n": 204,
+   "hit": 0.5,
+   "said": 0.562,
+   "mkt": 0.505,
+   "yes_n": 0,
+   "yes_hit": 0,
+   "paused": false
+  },
+  {
+   "sport": "nba",
+   "stat": "pts",
+   "side": "over",
+   "n": 121,
+   "hit": 0.471,
+   "said": 0.554,
+   "mkt": 0.501,
+   "yes_n": 0,
+   "yes_hit": 0,
+   "paused": false
+  },
+  {
+   "sport": "nba",
+   "stat": "reb",
+   "side": "over",
+   "n": 107,
+   "hit": 0.458,
+   "said": 0.568,
+   "mkt": 0.513,
+   "yes_n": 10,
+   "yes_hit": 7,
+   "paused": false
+  },
+  {
+   "sport": "nba",
+   "stat": "reb",
+   "side": "under",
+   "n": 89,
+   "hit": 0.584,
+   "said": 0.556,
+   "mkt": 0.544,
+   "yes_n": 11,
+   "yes_hit": 9,
+   "paused": false
+  },
+  {
+   "sport": "nba",
+   "stat": "ast",
+   "side": "over",
+   "n": 88,
+   "hit": 0.58,
+   "said": 0.579,
+   "mkt": 0.548,
+   "yes_n": 26,
+   "yes_hit": 15,
+   "paused": false
+  },
+  {
+   "sport": "nba",
+   "stat": "ast",
+   "side": "under",
+   "n": 86,
+   "hit": 0.372,
+   "said": 0.58,
+   "mkt": 0.54,
+   "yes_n": 21,
+   "yes_hit": 6,
+   "paused": true
+  },
+  {
+   "sport": "nfl",
+   "stat": "rec_yds",
+   "side": "under",
+   "n": 41,
+   "hit": 0.268,
+   "said": 0.578,
+   "mkt": 0.499,
+   "yes_n": 0,
+   "yes_hit": 0,
+   "paused": true
+  },
+  {
+   "sport": "nfl",
+   "stat": "rec",
+   "side": "under",
+   "n": 26,
+   "hit": 0.462,
+   "said": 0.618,
+   "mkt": 0.533,
+   "yes_n": 5,
+   "yes_hit": 3,
+   "paused": false
+  },
+  {
+   "sport": "nfl",
+   "stat": "rec_yds",
+   "side": "over",
+   "n": 17,
+   "hit": 0.471,
+   "said": 0.548,
+   "mkt": 0.499,
+   "yes_n": 0,
+   "yes_hit": 0,
+   "paused": false
+  },
+  {
+   "sport": "nfl",
+   "stat": "rush_yds",
+   "side": "under",
+   "n": 14,
+   "hit": 0.5,
+   "said": 0.609,
+   "mkt": 0.503,
+   "yes_n": 1,
+   "yes_hit": 1,
+   "paused": false
+  },
+  {
+   "sport": "nfl",
+   "stat": "rec",
+   "side": "over",
+   "n": 11,
+   "hit": 0.636,
+   "said": 0.576,
+   "mkt": 0.506,
+   "yes_n": 0,
+   "yes_hit": 0,
+   "paused": false
+  },
+  {
+   "sport": "nfl",
+   "stat": "rush_yds",
+   "side": "over",
+   "n": 11,
+   "hit": 0.545,
+   "said": 0.561,
+   "mkt": 0.493,
+   "yes_n": 0,
+   "yes_hit": 0,
+   "paused": false
+  },
+  {
+   "sport": "nfl",
+   "stat": "pass_yds",
+   "side": "over",
+   "n": 6,
+   "hit": 0.833,
+   "said": 0.544,
+   "mkt": 0.5,
+   "yes_n": 0,
+   "yes_hit": 0,
+   "paused": false
+  },
+  {
+   "sport": "nfl",
+   "stat": "pass_yds",
+   "side": "under",
+   "n": 3,
+   "hit": 0.0,
+   "said": 0.513,
+   "mkt": 0.5,
+   "yes_n": 0,
+   "yes_hit": 0,
+   "paused": false
+  },
+  {
+   "sport": "soccer",
+   "stat": "ga",
+   "side": "under",
+   "n": 7,
+   "hit": 0.429,
+   "said": 0.608,
+   "mkt": null,
+   "yes_n": 0,
+   "yes_hit": 0,
+   "paused": false
+  },
+  {
+   "sport": "soccer",
+   "stat": "goals",
+   "side": "under",
+   "n": 1,
+   "hit": 1.0,
+   "said": 0.618,
+   "mkt": null,
+   "yes_n": 0,
+   "yes_hit": 0,
+   "paused": false
+  }
+ ],
+ "paused": [
+  [
+   "nba",
+   "ast",
+   "under",
+   86,
+   0.372
+  ],
+  [
+   "nfl",
+   "rec_yds",
+   "under",
+   41,
+   0.268
+  ]
+ ],
+ "window": [
+  0.35,
+  0.65
+ ],
+ "rule": "YES needs the model at 60%+ and, when there's a price, the market at 55%+",
+ "last": "2026-12-20"
+}

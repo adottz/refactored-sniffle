@@ -23,20 +23,26 @@ function turnHTML(t, ti) {
 }
 const PST = {waiting: "waiting its turn", news: "searching the news…", thinking: "writing it up…", done: "", error: "didn't finish"};
 const MKT_AT = .55;   // owner, Dec 20, 2026 ("whatever you want"): a YES needs the market at 55%+ too when a book line is posted at that number
-function verdictOf(ch, mk) { return ch != null && ch >= .6 && (mk == null || mk >= MKT_AT) ? "YES" : "NO"; }
-function verdictNote(ch, mk) { return ch == null ? "" : ch < .6 ? "(under 60%)" : mk == null ? "(60%+; no book line to confirm)" : mk >= MKT_AT ? "(60%+ and the market 55%+)" : `(the market is only ${pct(mk)}: YES needs 55%+)`; }
+function verdictOf(ch, mk, stat, side) {   // with stat and side: no YES for a kind the Results check has paused
+  return ch != null && ch >= .6 && (mk == null || mk >= MKT_AT) && !(stat && pausedKind(stat, side)) ? "YES" : "NO";
+}
+function verdictNote(ch, mk, stat, side) {
+  const pz = stat && ch != null && ch >= .6 ? pausedKind(stat, side) : null;
+  if (pz) return `(YES paused: this kind hit ${pct(pz[4])} of ${pz[3]} close lines lately)`;
+  return ch == null ? "" : ch < .6 ? "(under 60%)" : mk == null ? "(60%+; no book line to confirm)" : mk >= MKT_AT ? "(60%+ and the market 55%+)" : `(the market is only ${pct(mk)}: YES needs 55%+)`;
+}
 function mktFor(p) {   // the market's chance for this pick's side, when the book's line is the pick's line
   const posted = p.r ? postedFor(p.name, p.stat) : null;
   return posted && posted.market != null && +posted.line === +p.line ? (p.side === "under" ? 1 - posted.market : posted.market) : null;
 }
 function pickChip(p) {
   if (!p.leg) return `<span class="tiny">${p.found ? "no model for this line" : "not on the board"}</span>`;
-  return `<b>${pcx(p.leg.chance)}</b> ${verdictOf(p.leg.chance, mktFor(p)) === "YES" ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}`;
+  return `<b>${pcx(p.leg.chance)}</b> ${verdictOf(p.leg.chance, mktFor(p), p.stat, p.side) === "YES" ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}`;
 }
 function multiHTML(t, ti) {
   const legs = t.picks.map(p => p.leg).filter(Boolean), done = t.picks.filter(p => p.status === "done" || p.status === "error").length;
   const all = legs.length > 1 ? allChance(legs.map(l => Object.assign({}, l, {p: l.chance}))) : null;
-  const yes = t.picks.filter(p => p.leg && verdictOf(p.leg.chance, mktFor(p)) === "YES").length;
+  const yes = t.picks.filter(p => p.leg && verdictOf(p.leg.chance, mktFor(p), p.stat, p.side) === "YES").length;
   const one = t.picks.length === 1;
   return `<div class="ab mp" data-ti="${ti}"><div class="row"><b>${one ? "Your pick" : `${t.picks.length} picks · ${yes} YES`}</b><span class="tiny" id="mpd-${ti}">${done < t.picks.length ? (one ? "writing it up…" : `${done} of ${t.picks.length} written`) : one ? "written" : "all written"}</span></div>
     ${one ? "" : `<p class="tiny" style="margin:2px 0 8px">The app's own chance for each side right now; each card below has the write-up and the analytics.</p>`}
@@ -56,7 +62,7 @@ function betCard(p) {   // the bet card: who, the pick, the model's chance ring 
     <div class="s-tag"><span>${esc(P.team)} ${r.home ? "vs" : "at"} ${esc(P.opp)}${g ? " · " + esc(g.when || g.tip) : ""}</span><span>${esc(P.pos || "")}</span></div>
     <div class="s-nm">${esc(p.name)}</div>
     <div class="s-pk">${esc(cap(sd))} ${num(p.line)} ${esc(STAT[p.stat] || p.stat)}</div>
-    <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), meanOf(d) >= 10 ? 1 : 2)}<br><b>${verdictOf(ch, mk)}</b> ${verdictNote(ch, mk)}</p></div>
+    <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), meanOf(d) >= 10 ? 1 : 2)}<br><b>${verdictOf(ch, mk, p.stat, sd)}</b> ${verdictNote(ch, mk, p.stat, sd)}</p></div>
     <div class="s-hist">${miniHist(d, p.line, sd)}</div>
     <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div>${realCheck(ch, mk, p.stat)}</div>`;
 }

@@ -19,3 +19,11 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
 .dvr.on{background:var(--sf2);margin:0 -10px;padding:9px 10px;border-radius:10px}
 .rlr .n .rk{display:block;font-weight:400;color:var(--ink3)}
 .rlr .n.up{color:var(--yes);font-weight:700}
+.rsl{margin-top:8px}
+.rsr{display:grid;grid-template-columns:26px minmax(0,1fr) 74px 64px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.rsr .rsi{font:700 18px/1 var(--fb);text-align:center}
+.rsr.w .rsi{color:var(--yes)}.rsr.l .rsi{color:var(--no)}
+.rsr .rsm{display:flex;flex-direction:column;min-width:0}
+.rsr .rsm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsr .n{text-align:right;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+.rlr .n.dn{color:var(--no);font-weight:700}

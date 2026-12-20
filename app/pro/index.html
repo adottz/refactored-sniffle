@@ -427,6 +427,14 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
 .dvr.on{background:var(--sf2);margin:0 -10px;padding:9px 10px;border-radius:10px}
 .rlr .n .rk{display:block;font-weight:400;color:var(--ink3)}
 .rlr .n.up{color:var(--yes);font-weight:700}
+.rsl{margin-top:8px}
+.rsr{display:grid;grid-template-columns:26px minmax(0,1fr) 74px 64px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.rsr .rsi{font:700 18px/1 var(--fb);text-align:center}
+.rsr.w .rsi{color:var(--yes)}.rsr.l .rsi{color:var(--no)}
+.rsr .rsm{display:flex;flex-direction:column;min-width:0}
+.rsr .rsm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsr .n{text-align:right;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+.rlr .n.dn{color:var(--no);font-weight:700}
 /* ASK-CSS-END */
 </style>
 
@@ -437,7 +445,7 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
   </div>
   <div class="wrap sbox" id="sbox" hidden><input type="search" id="sq" placeholder="Search a player or team" autocomplete="off" aria-label="Search"><div class="sres" id="sres" hidden></div></div>
   <nav class="tabs wrap" id="tabs" aria-label="Sections">
-    <a href="#tonight">Tonight</a><a href="#ask">Ask</a><a href="#props">Props</a><a href="#teams">Teams</a><a href="#picks">My picks <span class="n" id="pkn" hidden></span></a><a href="#nfl">NFL</a><a href="#injuries">Injuries</a><a href="#defense">Defense</a><a href="#record">Record</a><a href="#lab">Lab</a>
+    <a href="#tonight">Tonight</a><a href="#ask">Ask</a><a href="#props">Props</a><a href="#teams">Teams</a><a href="#picks">My picks <span class="n" id="pkn" hidden></span></a><a href="#results">Results</a><a href="#nfl">NFL</a><a href="#injuries">Injuries</a><a href="#defense">Defense</a><a href="#record">Record</a><a href="#lab">Lab</a>
   </nav>
 </header>
 <main class="wrap" id="main">
@@ -448,7 +456,7 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
     <div class="fw" aria-hidden="true">Pickcheck</div>
     <div class="fgrid">
       <nav aria-label="Tonight"><b>Tonight</b><a href="#tonight">Slate and the 60% bar</a><a href="#props">Every line</a><a href="#injuries">Injury report</a><a href="#defense">Defense board</a></nav>
-      <nav aria-label="Yours"><b>Yours</b><a href="#picks">My picks</a><a href="#ask">Ask Pickcheck</a><a href="#nfl">NFL weekend</a></nav>
+      <nav aria-label="Yours"><b>Yours</b><a href="#picks">My picks</a><a href="#results">Results</a><a href="#ask">Ask Pickcheck</a><a href="#nfl">NFL weekend</a></nav>
       <nav aria-label="The system"><b>The system</b><a href="#record">Real-line record</a><a href="#lab">Research lab</a><a href="#teams">Team pages</a></nav>
     </div>
     <p class="fstat" id="fstat"><span><i></i>Loading…</span></p>
@@ -527,7 +535,7 @@ function side(r) {
   const b = r.blend ?? r.model;
   const over = b >= 0.5;
   const pm = over ? r.model : 1 - r.model, pk = over ? r.market : 1 - r.market, pb = over ? r.blend : 1 - r.blend;
-  return {over, word: over ? "Over" : "Under", pm, pk, pb, agree: pm >= 0.5 && pk >= 0.5, yes: pm >= 0.6 && (pk == null || pk >= .55)};
+  return {over, word: over ? "Over" : "Under", pm, pk, pb, agree: pm >= 0.5 && pk >= 0.5, yes: pm >= 0.6 && (pk == null || pk >= .55) && !pausedKind(r.stat, over ? "over" : "under")};
 }
 function stchip(st) {
   if (!st) return "";
@@ -710,7 +718,7 @@ function slipHTML() {
   ${n > 1 ? `<div class="chain" aria-label="How the chance shrinks leg by leg${st.linked != null ? ", with the same-game links" : ""}"><div class="cr" aria-hidden="true"><span class="tiny">leg by leg</span><span class="tiny">chance all so far hit${st.linked != null ? ", with links" : ""}</span></div>${st.chain.map(({l, i, run}) => `<div class="cr"><span class="nm"><b>${i ? "+ " : ""}${esc(l.player)}</b><span class="tiny">${esc(l.side)} ${num(l.line)} ${esc(SHORT[l.stat] || l.stat)} · leg ${pct(l.p, 0)}</span></span><div class="bar ${i === st.weak ? "r" : ""} ${run >= .82 ? "on" : ""}"><i style="width:${(run * 100).toFixed(1)}%"></i><span><b></b><b>${pct(run, 1)}</b></span></div></div>`).join("")}</div>` : ""}
   <div class="legs">${st.legs.map((l, i) => `<div class="leg ${i === st.weak && n > 1 ? "weak" : ""}"><div><b>${esc(l.player)}</b> <span class="small">${esc(l.side)} ${num(l.line)} ${esc(STAT[l.stat] || l.stat)}</span>
     <div class="tiny">${esc(l.sport)} · ${esc(l.game || "")}${l.gone ? " · not on tonight's board anymore (chance from when you added it)" : ""}</div>
-    <div class="small" style="margin-top:3px">model <b>${pct(l.p, 1)}</b>${l.mk != null ? ` · market ${pct(l.mk, 1)}` : ""} ${verdictOf(l.p ?? 0, l.mk) === "YES" ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}${i === st.weak && n > 1 ? ` <span class="chip q">weakest</span>` : ""}</div>${st.drop ? `<div class="tiny" style="margin-top:2px">the slip without it: <b>${pct(st.drop[i], 1)}</b></div>` : ""}</div>
+    <div class="small" style="margin-top:3px">model <b>${pct(l.p, 1)}</b>${l.mk != null ? ` · market ${pct(l.mk, 1)}` : ""} ${verdictOf(l.p ?? 0, l.mk, l.stat, l.side) === "YES" ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}${i === st.weak && n > 1 ? ` <span class="chip q">weakest</span>` : ""}</div>${st.drop ? `<div class="tiny" style="margin-top:2px">the slip without it: <b>${pct(st.drop[i], 1)}</b></div>` : ""}</div>
     <button type="button" class="x" data-sdel="${esc(l.id)}" aria-label="Remove ${esc(l.player)}">×</button></div>`).join("")}</div>
   ${st.without != null ? `<p class="small" style="margin-top:10px">Without the weakest leg (${esc(st.legs[st.weak].player)} ${esc(st.legs[st.weak].side)} ${num(st.legs[st.weak].line)} ${esc(SHORT[st.legs[st.weak].stat] || st.legs[st.weak].stat)}): <b>${pct(st.without, 1)}</b>${st.linked != null ? ", links included" : ""}</p>` : ""}
   <div class="btns" style="margin-top:14px"><button type="button" class="btn" data-sask>Ask Claude about this slip</button>${DB && CAN_WRITE !== false ? `<button type="button" class="btn ghost" data-strack>Track all legs</button>` : ""}<button type="button" class="btn ghost" data-scard>Image</button><button type="button" class="btn ghost" data-sclear>Clear</button></div>
@@ -741,7 +749,7 @@ function bindSlip() {
 function pickDoc(l, p, mk) {   // a My picks document (same fields as Claude's logged plays)
   return {sport: l.sport, date: l.date, game: l.game || "", player: l.player, team: l.team || "", opp: l.opp || "", stat: l.stat, side: l.side, line: +l.line,
     pick: `${l.player} ${l.side} ${l.line} ${STAT[l.stat] || l.stat}`, chance: Math.round(p * 1000) / 1000, market: mk == null ? null : Math.round(mk * 1000) / 1000,
-    verdict: verdictOf(p, mk), src: "app", result: "pending", at: new Date().toISOString()};
+    verdict: verdictOf(p, mk, l.stat, l.side), src: "app", result: "pending", at: new Date().toISOString()};
 }
 async function trackAll(btn) {
   if (!DB) return;
@@ -1022,7 +1030,7 @@ function drawLineCard() {
   const rows = [[mk != null ? `Market ${pct(mk)}` : "No book line at this number", "600 44px Inter"], [`Projection ${num(mean)} · median ${med}`, "500 32px Inter"],
     [vals.length ? `Last ${vals.length}: ${hits}/${vals.length} ${sd}` : "", "500 32px Inter"], [`${num(P.min_proj, 0)} projected minutes`, "500 32px Inter"]];
   let yy = 520; rows.forEach(([t, f]) => { if (t) { cText(x, t, 470, yy, f, "#fff", "left", 560); yy += 62; } });
-  const yes = verdictOf(p, mk) === "YES"; x.fillStyle = yes ? "#2fd08a" : "rgba(255,255,255,.18)"; x.beginPath(); x.roundRect(470, yy - 16, yes ? 190 : 150, 58, 29); x.fill();
+  const yes = verdictOf(p, mk, LAB.stat, sd) === "YES"; x.fillStyle = yes ? "#2fd08a" : "rgba(255,255,255,.18)"; x.beginPath(); x.roundRect(470, yy - 16, yes ? 190 : 150, 58, 29); x.fill();
   cText(x, yes ? "YES 60%+" : "NO", yes ? 565 : 545, yy + 24, "700 30px Inter", yes ? "#06120c" : "#fff", "center");
   const lo = quant(pmf, .01), hi = Math.max(quant(pmf, .99), lo + 4), n = hi - lo + 1, W = 952, H = 230, X0 = 64, Y0 = 1120, bw = W / n, tot = pmf.reduce((a, b) => a + b, 0) || 1;
   let mx = 0; for (let k = lo; k <= hi; k++) mx = Math.max(mx, (pmf[k] || 0) / tot);
@@ -1808,6 +1816,76 @@ function l10Chip(r) {   // the Props row's quick hit rate: last 10 at the posted
   const over = side(r).over, h = G.filter(g => over ? valOf(g, r.stat) > r.line : valOf(g, r.stat) < r.line).length;
   return ` · L10 <b class="${h / G.length >= .6 ? "up" : h / G.length <= .4 ? "dn" : ""}">${h}/${G.length}</b>${newsChip(r)}`;
 }
+/* ---------------- Results (owner, Dec 20, 2026): how the app's calls did, on close lines only (books priced near even).
+   record.results comes from pickcheck.grade.results_all: lines = [sport, date, player, stat, line, side, model chance for
+   that side, market's, YES (1/0), actual, hit (1/0), kind, game]; kinds over the last 28 days; paused = kinds where the
+   model's side has clearly lost (20+ close lines, 90% upper bound under 50%): no YES there until they recover. ---------------- */
+const RS = {date: null, f: "yes"};
+function rsData() {
+  const R = (D.record || {}).results || {}, sp = SP.toLowerCase();
+  return {R, L: (R.lines || []).filter(x => x[0] === sp), K: (R.kinds || []).filter(k => k.sport === sp), P: (R.paused || []).filter(x => x[0] === sp), T: (R.types || {})[sp] || {}};
+}
+function pausedKind(stat, side) {
+  const P = ((D.record || {}).results || {}).paused || [];
+  return P.find(x => x[0] === SP.toLowerCase() && x[1] === stat && x[2] === (side === "under" ? "under" : "over")) || null;
+}
+function kindRec(stat, side) {   // this kind's record on close lines, for the Ask's check_line
+  const k = rsData().K.find(z => z.stat === stat && z.side === (side === "under" ? "under" : "over"));
+  return k ? {close_lines: k.n, model_side_hit: k.hit, model_said: k.said, yes_record: `${k.yes_hit}-${k.yes_n - k.yes_hit}`, paused: k.paused} : undefined;
+}
+const rsSide = sd => SP === "Soccer" ? (sd === "under" ? "No" : "Yes") : cap(sd);   // soccer props are yes / no bets
+const rsKind = (stat, side) => `${cap(STAT[stat] || stat)} · ${rsSide(side).toLowerCase()}`;
+function rsRow(x) {
+  const [, , pl, st, ln, sd, p, m, yes, act, hit, , game] = x;
+  return `<div class="rsr ${hit ? "w" : "l"}"><span class="rsi" aria-label="${hit ? "hit" : "missed"}">${hit ? "✓" : "✗"}</span>
+    <span class="rsm"><b>${esc(pl)}</b><span class="tiny">${SP === "Soccer" ? `${rsSide(sd)}: ${ln > 1 ? Math.ceil(ln) + "+ " : ""}${esc(STAT[st] || st)}` : `${esc(cap(sd))} ${num(ln)} ${esc(STAT[st] || st)}`}${game ? " · " + esc(game) : ""}</span></span>
+    <span class="n">${pct(p)}<span class="tiny">${m != null ? "market " + pct(m) : "model only"}</span></span>
+    <span class="n"><b>${num(act)}</b><span class="tiny">${yes ? `<b class="up">YES</b>` : "NO"}</span></span></div>`;
+}
+function rsBoxHTML() {
+  const {L} = rsData(); if (!L.length) return `<p class="muted">No graded close lines in the last two weeks.</p>`;
+  const dates = [...new Set(L.map(x => x[1]))].sort().reverse(), d = dates.includes(RS.date) ? RS.date : dates[0];
+  const day = L.filter(x => x[1] === d), show = RS.f === "yes" ? day.filter(x => x[8] === 1) : day, yes = day.filter(x => x[8] === 1), yw = yes.filter(x => x[10] === 1).length;
+  const lh = day.filter(x => x[10] === 1).length;
+  const fmtD = s => new Date(s + "T12:00:00").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"});
+  return `<div class="chips" role="group" aria-label="Day">${dates.slice(0, 10).map(x => `<button type="button" data-rsdate="${x}" class="${x === d ? "on" : ""}">${esc(fmtD(x))}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Which calls" style="margin-top:8px"><button type="button" data-rsf="yes" class="${RS.f === "yes" ? "on" : ""}">YES calls · ${yes.length}</button><button type="button" data-rsf="all" class="${RS.f === "all" ? "on" : ""}">Every close line · ${day.length}</button></div>
+  <p class="small" style="margin:12px 0 4px"><b>${esc(fmtD(d))}</b>: YES calls ${yw}-${yes.length - yw}${yes.length ? ` (${pct(yw / yes.length)})` : ""} · the model's side hit ${lh} of ${day.length} close lines (${pct(lh / day.length)})</p>
+  ${show.length ? `<div class="rsl">${show.map(rsRow).join("")}</div>` : `<p class="muted small">No YES calls on close lines that day.</p>`}`;
+}
+function resultsView() {
+  const {R, L, K, P, T} = rsData();
+  const head = `<div class="lede"><h2>Results</h2><p class="muted">How the app's calls did, on close lines only: books priced near even (${pct((R.window || [.35])[0])} to ${pct((R.window || [, .65])[1])}, about -185 to +185)${SP === "Soccer" ? ". Soccer props have no book price here, so it's the model's chance in that range" : ""}. Lopsided lines are left out: a -1000 line says nothing.</p></div>`;
+  if (R.error) return head + `<p class="note">The results didn't build: ${esc(R.error)}</p>`;
+  if (!L.length && !K.length) return head + `<p class="muted">No graded close lines yet. Lines are graded once the games are over and the box scores are out, so the first results show the day after.</p>`;
+  const yes = L.filter(x => x[8] === 1), yw = yes.filter(x => x[10] === 1).length, lh = L.filter(x => x[10] === 1).length;
+  const said = yes.length ? yes.reduce((a, x) => a + x[6], 0) / yes.length : null;
+  const tk = [["model and market", "YES: model 60%+ and market 55%+"], ["model only (no price)", "YES: model 60%+, no book price"], ["model only (market against)", "Model 60%+ but the market under 55% (now a NO)"],
+    ["leaned no (no bet)", "The model 60%+ on \"no\" (not a bet)"], ["under 60%", "The model under 60% (a NO)"]];
+  return `${head}
+  <div class="figs">
+    <div class="fig"><div class="big">${yw}-${yes.length - yw}</div><div class="lab">YES calls, last 2 weeks${yes.length ? ` · ${pct(yw / yes.length)} hit (the model said ${pct(said)})` : ""}</div></div>
+    <div class="fig"><div class="big">${L.length ? pct(lh / L.length) : "–"}</div><div class="lab">the model's side on all ${L.length} close lines</div></div>
+  </div>
+  ${P.length ? `<div class="note" style="margin-top:14px"><b>YES is paused for ${P.map(x => `${esc(rsKind(x[1], x[2]))}s (the model's side hit ${pct(x[4])} of ${x[3]} close lines)`).join("; ")}.</b> The app calls these NO until they recover: a kind is paused when it has 20+ close lines and its record is clearly under 50%.</div>` : ""}
+  <div class="sec"><h3>Day by day</h3><span>✓ = the side the model leaned hit · tap a day</span></div>
+  <div class="card" id="rsbox">${rsBoxHTML()}</div>
+  <div class="sec"><h3>By kind of call</h3><span>last 28 days · hit rate vs what the model said</span></div>
+  <div class="card"><div class="rlr hd"><span></span><span class="n tiny">Hit</span><span class="n tiny">Said</span></div>
+    ${tk.filter(([k]) => T[k]).map(([k, lab]) => `<div class="rlr"><span>${esc(lab)}<span class="tiny">${T[k].n} close lines</span></span><span class="n ${T[k].hit >= .55 ? "up" : T[k].hit < .5 ? "dn" : ""}">${pct(T[k].hit)}</span><span class="n">${pct(T[k].said)}</span></div>`).join("")}</div>
+  <div class="card"><div class="row"><b>By stat and side</b><span class="tiny">the side the model leaned · YES record</span></div>
+    <div class="rlr hd"><span></span><span class="n tiny">Hit</span><span class="n tiny">YES</span></div>
+    ${K.map(k => `<div class="rlr"><span>${esc(rsKind(k.stat, k.side))}<span class="tiny">${k.n} close lines · the model said ${pct(k.said)}${k.mkt != null ? `, the market ${pct(k.mkt)}` : ""}</span></span><span class="n ${k.hit >= .55 ? "up" : k.hit < .45 ? "dn" : ""}">${pct(k.hit)}</span><span class="n">${k.yes_n ? `${k.yes_hit}-${k.yes_n - k.yes_hit}` : "–"}${k.paused ? `<span class="tiny rk" style="color:var(--no)">paused</span>` : ""}</span></div>`).join("")}</div>
+  <p class="tiny" style="margin-top:12px">Graded from box scores the day after (FPL and La Liga box scores for soccer). Every build re-checks the kinds, so a paused kind comes back once its record recovers.</p>`;
+}
+if (!window.__rsBound) {   // the Results view's day and filter chips
+  window.__rsBound = true;
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-rsdate],[data-rsf]"); if (!b) return;
+    if (b.dataset.rsdate) RS.date = b.dataset.rsdate; if (b.dataset.rsf) RS.f = b.dataset.rsf;
+    const box = document.getElementById("rsbox"); if (box) box.innerHTML = rsBoxHTML();
+  });
+}
 /* AN-END */
 /* ================= my picks (db) ================= */
 let DB = null, CAN_WRITE = null, PICKS = [], PSTATE = "off";
@@ -1967,7 +2045,7 @@ function checkLine(player, stat, line, sd) {
   const vals = P.last.map(g => valOf(g, stat));
   const g = gameOf(r.game_id);
   return {player: f.name, team: P.team, opp: P.opp, game: g ? `${g.away} @ ${g.home} ${g.tip} ET, ${g.home} ${g.spread_home} total ${g.total}` : undefined, status: P.status || "not on the injury report", stat, line,
-    model_over: +c.over.toFixed(3), model_under: +c.under.toFixed(3), verdict_for_side: verdictOf(sd === "under" ? c.under : c.over, posted && posted.market != null && +posted.line === +line ? (sd === "under" ? 1 - posted.market : posted.market) : null),
+    model_over: +c.over.toFixed(3), model_under: +c.under.toFixed(3), verdict_for_side: verdictOf(sd === "under" ? c.under : c.over, posted && posted.market != null && +posted.line === +line ? (sd === "under" ? 1 - posted.market : posted.market) : null, stat, sd), kind_record: kindRec(stat, sd),
     projection: {mean: +meanOf(pmf).toFixed(1), median: quant(pmf, .5), p10: quant(pmf, .1), p90: quant(pmf, .9)}, minutes_projected: P.min_proj, minutes_season: P.season.min, minutes_notes: P.notes,
     last_games: P.last.map(x => `${x.d.slice(5)} ${x.o}: ${valOf(x, stat)} in ${num(x.m, 0)} min`), hits_over_line: `${vals.filter(v => v > line).length}/${vals.length} (last ${vals.length}), ${vals.slice(-5).filter(v => v > line).length}/${Math.min(5, vals.length)} (last 5)`,
     season_avg: COMBO[stat] ? COMBO[stat].reduce((a, k) => a + (P.season[k] || 0), 0).toFixed(1) : P.season[stat], season_games: P.season.g,
@@ -2013,7 +2091,7 @@ function rules() {
   return `You are Pickcheck, the owner's NBA and NFL player-prop analyst inside their phone app. Tonight is ${D.nba.date}. NBA: ${(D.nba.games || []).length} games; book lines from ${D.nba.lines_built || D.built_et}; official injury report ${D.nba.injury_report.time}. NFL: week ${(D.nfl || {}).week || "?"}, with posted lines for ${[...new Set(((D.nfl || {}).props || []).map(r => r.game))].join(" and ") || "no games yet"}.
 Use the tools for every number. Never invent stats, lines, injuries or odds. If a tool has no data, say what's missing.
 The owner's rules:
-- For any single pick: the first line is "VERDICT: YES" or "VERDICT: NO" with the system's chance for that side. YES needs the system's chance at 60%+ AND, when a book line is posted at that number, the market's no-vig chance at 55%+ on the same side (the owner's rule since Dec 20, 2026: the model's lone 60%+ calls have hit about 48% on real lines). If the model is 60%+ but the market isn't at 55%, the verdict is NO: say the model likes it and the market doesn't. With no book line at that number, YES at 60%+ by the model, and say no market confirms it. For a NO say whether it's close but short of 60%, a coin flip, or the data leans the other way.
+- For any single pick: the first line is "VERDICT: YES" or "VERDICT: NO" with the system's chance for that side. YES needs the system's chance at 60%+ AND, when a book line is posted at that number, the market's no-vig chance at 55%+ on the same side (the owner's rule since Dec 20, 2026: the model's lone 60%+ calls have hit about 48% on real lines). If the model is 60%+ but the market isn't at 55%, the verdict is NO: say the model likes it and the market doesn't. With no book line at that number, YES at 60%+ by the model, and say no market confirms it. If check_line's kind_record says paused, the verdict is NO: that kind of pick has clearly lost on close lines lately (give its record). For a NO say whether it's close but short of 60%, a coin flip, or the data leans the other way.
 - Then a data-dense write-up in a sharp bettor's voice. Cover:
   - role, minutes and who's out (with/without splits, games missed, sample sizes);
   - form vs this line (hit rates last 15 and last 5, season average, median);
@@ -2065,20 +2143,26 @@ function turnHTML(t, ti) {
 }
 const PST = {waiting: "waiting its turn", news: "searching the news…", thinking: "writing it up…", done: "", error: "didn't finish"};
 const MKT_AT = .55;   // owner, Dec 20, 2026 ("whatever you want"): a YES needs the market at 55%+ too when a book line is posted at that number
-function verdictOf(ch, mk) { return ch != null && ch >= .6 && (mk == null || mk >= MKT_AT) ? "YES" : "NO"; }
-function verdictNote(ch, mk) { return ch == null ? "" : ch < .6 ? "(under 60%)" : mk == null ? "(60%+; no book line to confirm)" : mk >= MKT_AT ? "(60%+ and the market 55%+)" : `(the market is only ${pct(mk)}: YES needs 55%+)`; }
+function verdictOf(ch, mk, stat, side) {   // with stat and side: no YES for a kind the Results check has paused
+  return ch != null && ch >= .6 && (mk == null || mk >= MKT_AT) && !(stat && pausedKind(stat, side)) ? "YES" : "NO";
+}
+function verdictNote(ch, mk, stat, side) {
+  const pz = stat && ch != null && ch >= .6 ? pausedKind(stat, side) : null;
+  if (pz) return `(YES paused: this kind hit ${pct(pz[4])} of ${pz[3]} close lines lately)`;
+  return ch == null ? "" : ch < .6 ? "(under 60%)" : mk == null ? "(60%+; no book line to confirm)" : mk >= MKT_AT ? "(60%+ and the market 55%+)" : `(the market is only ${pct(mk)}: YES needs 55%+)`;
+}
 function mktFor(p) {   // the market's chance for this pick's side, when the book's line is the pick's line
   const posted = p.r ? postedFor(p.name, p.stat) : null;
   return posted && posted.market != null && +posted.line === +p.line ? (p.side === "under" ? 1 - posted.market : posted.market) : null;
 }
 function pickChip(p) {
   if (!p.leg) return `<span class="tiny">${p.found ? "no model for this line" : "not on the board"}</span>`;
-  return `<b>${pcx(p.leg.chance)}</b> ${verdictOf(p.leg.chance, mktFor(p)) === "YES" ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}`;
+  return `<b>${pcx(p.leg.chance)}</b> ${verdictOf(p.leg.chance, mktFor(p), p.stat, p.side) === "YES" ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}`;
 }
 function multiHTML(t, ti) {
   const legs = t.picks.map(p => p.leg).filter(Boolean), done = t.picks.filter(p => p.status === "done" || p.status === "error").length;
   const all = legs.length > 1 ? allChance(legs.map(l => Object.assign({}, l, {p: l.chance}))) : null;
-  const yes = t.picks.filter(p => p.leg && verdictOf(p.leg.chance, mktFor(p)) === "YES").length;
+  const yes = t.picks.filter(p => p.leg && verdictOf(p.leg.chance, mktFor(p), p.stat, p.side) === "YES").length;
   const one = t.picks.length === 1;
   return `<div class="ab mp" data-ti="${ti}"><div class="row"><b>${one ? "Your pick" : `${t.picks.length} picks · ${yes} YES`}</b><span class="tiny" id="mpd-${ti}">${done < t.picks.length ? (one ? "writing it up…" : `${done} of ${t.picks.length} written`) : one ? "written" : "all written"}</span></div>
     ${one ? "" : `<p class="tiny" style="margin:2px 0 8px">The app's own chance for each side right now; each card below has the write-up and the analytics.</p>`}
@@ -2098,7 +2182,7 @@ function betCard(p) {   // the bet card: who, the pick, the model's chance ring 
     <div class="s-tag"><span>${esc(P.team)} ${r.home ? "vs" : "at"} ${esc(P.opp)}${g ? " · " + esc(g.when || g.tip) : ""}</span><span>${esc(P.pos || "")}</span></div>
     <div class="s-nm">${esc(p.name)}</div>
     <div class="s-pk">${esc(cap(sd))} ${num(p.line)} ${esc(STAT[p.stat] || p.stat)}</div>
-    <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), meanOf(d) >= 10 ? 1 : 2)}<br><b>${verdictOf(ch, mk)}</b> ${verdictNote(ch, mk)}</p></div>
+    <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), meanOf(d) >= 10 ? 1 : 2)}<br><b>${verdictOf(ch, mk, p.stat, sd)}</b> ${verdictNote(ch, mk, p.stat, sd)}</p></div>
     <div class="s-hist">${miniHist(d, p.line, sd)}</div>
     <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div>${realCheck(ch, mk, p.stat)}</div>`;
 }
@@ -2580,7 +2664,7 @@ function doSearch(q) {
 }
 
 /* ================= router ================= */
-const views = {tonight, ask: askView, props: propsView, teams: teamsView, picks: picksView, nfl, injuries, defense, record, lab};
+const views = {tonight, ask: askView, props: propsView, teams: teamsView, picks: picksView, results: resultsView, nfl, injuries, defense, record, lab};
 const cur = () => (location.hash || "#tonight").slice(1) || "tonight";
 let lastHash = null;
 function route(keepScroll) {

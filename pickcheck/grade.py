@@ -122,6 +122,8 @@ def grade_scans():
     rows, seen = [], set()
     for f in sorted(glob.glob(str(ROOT / "logs" / "scans" / "*.json"))):      # oldest first: the earliest scan of a line counts
         s = json.load(open(f))
+        if s.get("sport") == "soccer":       # model-only lines (no book price): graded by grade_soccer for the Results view
+            continue
         for r in s["rows"]:
             date = _et_date(r["start"]) if r.get("start") else _et_date(s["at"])
             if not _finished(r.get("start"), date):
@@ -134,8 +136,180 @@ def grade_scans():
             if v is None or v == r["line"]:
                 continue
             rows.append(dict(sport=s["sport"], date=str(date), player=r["player"], stat=r["stat"], line=r["line"],
-                             y=float(v > r["line"]), model=r["model"], market=r["market"], blend=r["blend"], actual=v))
+                             y=float(v > r["line"]), model=r["model"], market=r["market"], blend=r["blend"], actual=v, game=r.get("game")))
     return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------- soccer board lines (model only) and the Results view
+def _fpl_live(gw):
+    key = ("fpl", gw)
+    if key not in _CACHE:
+        from .soccer import players as SPL
+        L = SPL.live(int(gw), False)
+        _CACHE[key] = {e["id"]: e for e in (L or {}).get("elements", [])}
+    return _CACHE[key]
+
+
+def _laliga_games():
+    if "laliga" not in _CACHE:
+        from .soccer import players_hl as HLP
+        _CACHE["laliga"] = HLP.player_games("La Liga")
+    return _CACHE["laliga"]
+
+
+def soccer_actual(r):
+    """(value, note) for a saved soccer board line: Premier League from FPL's gameweek data, La Liga from the cached
+    Highlightly box scores. None = not played yet, didn't play (books void it) or not in the data yet."""
+    pid, stat = str(r.get("pid") or ""), r["stat"]
+    if pid.startswith("hl"):
+        G = _laliga_games()
+        if G is None or G.empty:
+            return None, "no La Liga box scores cached"
+        d = pd.Timestamp(r["start"])
+        d = d.tz_localize("UTC") if d.tzinfo is None else d.tz_convert("UTC")
+        x = G[(G.id == int(pid[2:])) & ((G.date - d).abs() <= pd.Timedelta(hours=8))]
+        if x.empty:
+            return None, "that box score isn't cached yet (python -m pickcheck.soccer.highlightly --pull)"
+        z = x.iloc[0]
+        if not z.minutes or z.minutes <= 0:
+            return None, "didn't play"
+        v = {"goals": z.goals, "assists": z.assists, "ga": z.goals + z.assists, "card": z.cards, "sot": z.sot, "shots": z.shots}.get(stat)
+        return (None if v is None else float(v)), "Highlightly box score"
+    if not r.get("gw"):
+        return None, "no gameweek"
+    e = _fpl_live(int(r["gw"])).get(int(pid)) if pid.isdigit() else None
+    if not e:
+        return None, "not in FPL's gameweek data yet"
+    st = e.get("stats") or {}
+    if len(e.get("explain") or []) > 1:
+        return None, "two matches that gameweek"
+    if not st.get("minutes"):
+        return None, "didn't play"
+    v = {"goals": st.get("goals_scored", 0), "assists": st.get("assists", 0), "ga": st.get("goals_scored", 0) + st.get("assists", 0),
+         "card": st.get("yellow_cards", 0) + st.get("red_cards", 0)}.get(stat)
+    return (None if v is None else float(v)), "FPL"
+
+
+def grade_soccer():
+    """Every saved soccer board line (logs/scans/soccer_*.json) whose match is over: the model's chance and what happened."""
+    rows, seen = [], set()
+    now = datetime.now(timezone.utc)
+    for f in sorted(glob.glob(str(ROOT / "logs" / "scans" / "soccer_*.json"))):
+        s = json.load(open(f))
+        for r in s.get("rows", []):
+            if not r.get("start") or now < datetime.fromisoformat(r["start"].replace("Z", "+00:00")) + timedelta(hours=3):
+                continue
+            date = _et_date(r["start"])
+            key = (str(date), r.get("pid"), r["stat"], r["line"])
+            if key in seen:
+                continue
+            seen.add(key)
+            try:
+                v, _ = soccer_actual(r)
+            except Exception:
+                v = None
+            if v is None:
+                continue
+            rows.append(dict(sport="soccer", date=str(date), player=r["player"], stat=r["stat"], line=r["line"], y=float(v > r["line"]),
+                             model=r["model"], market=np.nan, blend=r["model"], actual=v, game=r.get("game")))
+    return pd.DataFrame(rows)
+
+
+CLOSE = (0.35, 0.65)    # owner, Dec 20, 2026: only lines priced near even (about -185 to +185); a -1000 line says nothing
+YES_P, YES_M = 0.60, 0.55
+
+
+def _wilson_hi(k, n, z=1.645):
+    if n == 0:
+        return 1.0
+    p = k / n
+    return (p + z * z / (2 * n) + z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
+
+
+def results_frame(G):
+    """The app's call on every close graded line: the side the model leaned, its chance and the market's for that side,
+    the verdict under today's rule (model 60%+ and the market 55%+ when there's a price) and whether that side hit."""
+    if G is None or G.empty:
+        return pd.DataFrame()
+    x = G.copy()
+    ref = np.where(x.market.notna(), x.market, x.model)       # the book's price; soccer: the model's chance (no price pulled)
+    x = x[(ref >= CLOSE[0]) & (ref <= CLOSE[1])].copy()
+    if x.empty:
+        return x
+    over = x.model >= 0.5                                       # the side the model leaned (soccer: "no" when under 50%)
+    x["side"] = np.where(over, "over", "under")
+    x["p"] = np.where(over, x.model, 1 - x.model)
+    x["m"] = np.where(x.market.isna(), np.nan, np.where(over, x.market, 1 - x.market))
+    x["hit"] = np.where(over, x.y, 1 - x.y)
+    yes_ok = (x.sport != "soccer") | over                      # soccer props are yes-only bets: a "no" lean is never a YES call
+    x["yes"] = (x.p >= YES_P) & (x.m.isna() | (x.m >= YES_M)) & yes_ok
+    x["kind"] = np.where(x.yes, np.where(x.m.isna(), "model only (no price)", "model and market"),
+                         np.where(x.p < YES_P, "under 60%", np.where(yes_ok, "model only (market against)", "leaned no (no bet)")))
+    return x
+
+
+def results(G, days=14, window=28):
+    """The Results view's data: the last `days` days of close lines, each kind's record over the last `window` days, and
+    the kinds where YES is paused (20+ close lines and the lean clearly under 50%: the 90% upper bound below it)."""
+    x = results_frame(G)
+    out = dict(window=list(CLOSE), rule="YES needs the model at 60%+ and, when there's a price, the market at 55%+", lines=[], kinds=[], paused=[], types={})
+    if x.empty:
+        return out
+    d = pd.to_datetime(x.date)
+    last = d.max()
+    recent = x[d > last - pd.Timedelta(days=days)].sort_values(["date", "player"], ascending=[False, True])
+    r_ = lambda v, n=3: None if v is None or (isinstance(v, float) and not np.isfinite(v)) else round(float(v), n)
+    out["lines"] = [[z.sport, z.date, z.player, z.stat, r_(z.line, 1), z.side, r_(z.p), r_(z.m), int(bool(z.yes)), r_(z.actual, 1), int(z.hit), z.kind, z.game]
+                    for z in recent.itertuples()]
+    w = x[d > last - pd.Timedelta(days=window)]
+    for (sp, st, sd), k in w.groupby(["sport", "stat", "side"]):
+        n, h = len(k), int(k.hit.sum())
+        y = k[k.yes]
+        paused = bool(n >= 20 and _wilson_hi(h, n) < 0.5)
+        out["kinds"].append(dict(sport=sp, stat=st, side=sd, n=n, hit=r_(h / n), said=r_(k.p.mean()), mkt=r_(k.m.mean()) if k.m.notna().any() else None,
+                                 yes_n=int(len(y)), yes_hit=int(y.hit.sum()), paused=paused))
+        if paused:
+            out["paused"].append([sp, st, sd, n, r_(h / n)])
+    for (sp, kd), k in w.groupby(["sport", "kind"]):
+        out["types"].setdefault(sp, {})[kd] = dict(n=int(len(k)), hit=r_(k.hit.mean()), said=r_(k.p.mean()))
+    out["kinds"].sort(key=lambda z: (z["sport"], -z["n"]))
+    out["first"], out["last"] = str(d.min().date()), str(last.date())
+    return out
+
+
+def results_all(log=None):
+    """Results for every sport: the graded book lines (NBA, NFL) plus the graded soccer board lines. Saves the kinds and
+    the paused list to calibration/kinds.json, which the command line reads."""
+    from .common import save_cal
+    parts = []
+    try:
+        parts.append(grade_scans())
+    except Exception as e:
+        if log:
+            log(f"results: book lines failed ({type(e).__name__}: {e})")
+    try:
+        parts.append(grade_soccer())
+    except Exception as e:
+        if log:
+            log(f"results: soccer lines failed ({type(e).__name__}: {e})")
+    parts = [p for p in parts if p is not None and not p.empty]
+    R = results(pd.concat(parts, ignore_index=True) if parts else pd.DataFrame())
+    try:
+        save_cal("kinds", dict(kinds=R["kinds"], paused=R["paused"], window=R["window"], rule=R["rule"], last=R.get("last")))
+    except Exception:
+        pass
+    return R
+
+
+def results_text(R):
+    L = [f"RESULTS on close lines (priced {R['window'][0]:.0%}-{R['window'][1]:.0%}; soccer by the model's chance), {R.get('first', '?')} to {R.get('last', '?')}"]
+    for sp, T in sorted(R.get("types", {}).items()):
+        L.append(f"  {sp}: " + "; ".join(f"{k}: {v['hit']:.0%} of {v['n']} (said {v['said']:.0%})" for k, v in T.items()))
+    L.append("By kind (last 28 days; the side the model leaned):")
+    for k in R.get("kinds", []):
+        L.append(f"  {k['sport']} {k['stat']} {k['side']}: {k['hit']:.0%} of {k['n']} (said {k['said']:.0%})" + (f", YES {k['yes_hit']}-{k['yes_n'] - k['yes_hit']}" if k["yes_n"] else "")
+                 + ("  << YES PAUSED" if k["paused"] else ""))
+    return "\n".join(L)
 
 
 def _brier(p, y):
@@ -262,7 +436,12 @@ def main(argv=None):
     ap.add_argument("--side", default="over"); ap.add_argument("--date"); ap.add_argument("--team", nargs="*")
     ap.add_argument("--scans", action="store_true"); ap.add_argument("--picks", action="store_true")
     ap.add_argument("--fit", action="store_true", help="with --scans: refit the real-line calibration the apps show (calibration/real_lines.json)")
+    ap.add_argument("--results", action="store_true", help="the Results view's numbers: close lines only, by kind, with the paused kinds "
+                                                          "(saves calibration/kinds.json; soccer board lines included)")
     a = ap.parse_args(argv)
+    if a.results:
+        print(results_text(results_all(print)))
+        return
     if a.scans:
         G = grade_scans()
         if a.sport and not G.empty:
