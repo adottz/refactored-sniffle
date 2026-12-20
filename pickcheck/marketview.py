@@ -80,6 +80,8 @@ def market_view(p, v, date=None, exchanges=False):
         return [("Market", res.get("error") or "no market"),
                 ("Credits left", res["credits_left"] if res["credits_left"] is not None else "cached (no credit used)")]
     fair, how = chance_at(res, None if mk == "moneyline" else line)
+    if fair is not None:
+        v.market = fair                    # a YES needs the market at 55%+ on the pick's side (common.MARKET_AT)
     try:                                   # track the pick for line-movement checks (python -m pickcheck.clv)
         from .clv import log_pick
         log_pick(sport, v.pick, res["event"], res["market"], p.get("player"),

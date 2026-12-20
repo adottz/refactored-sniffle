@@ -131,8 +131,14 @@ def main(argv=None):
             fh.write(json.dumps(dict(at=_dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"), pick=v.pick, game=v.game, out=a.out, minutes=a.minutes,
                                      qb=a.qb, lineup=a.lineup, source=a.source, verdict=v.verdict, chance=round(v.p_decided, 4), result=None)) + "\n")
     if a.odds:
-        from .pricing import market_section
+        from .pricing import market_section, implied, devig
         v.sections.append(("Market (second opinion)", market_section(v.p_decided, a.odds)))
+        try:                                   # the market's chance for the pick's side: a YES needs it at 55%+
+            _a, _b = (implied(x.strip()) for x in str(a.odds).split("/"))
+            if _a is not None and _b is not None:
+                v.market = devig(_a, _b)
+        except Exception:
+            pass
     elif a.live:
         from .marketview import market_view
         try:                                   # a failed price pull must never cost the verdict itself

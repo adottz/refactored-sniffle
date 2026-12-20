@@ -1,7 +1,7 @@
 """Render a Verdict as a plain-text / markdown report."""
 from __future__ import annotations
 
-from .common import YES_AT, Verdict
+from .common import MARKET_AT, YES_AT, Verdict
 
 ICON = {"ok": "✓", "warn": "!", "fail": "✗"}
 
@@ -59,5 +59,6 @@ def render(v: Verdict) -> str:
         L.append("MODEL")
         L.append("  " + v.model)
     L.append("")
-    L.append(f"Rule: YES only when the data gives the pick {YES_AT:.0%}+ to win (pushes aside) and every check passes.")
+    L.append(f"Rule: YES only when the data gives the pick {YES_AT:.0%}+ to win (pushes aside), the market gives it {MARKET_AT:.0%}+ "
+             "when a price is known, and every check passes.")
     return "\n".join(L)

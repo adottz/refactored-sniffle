@@ -22,16 +22,23 @@ function turnHTML(t, ti) {
   return `<div class="ab" data-ti="${ti}">${t.content ? md(t.content) : `<p class="muted">${esc(t.wait || "Thinking…")}</p>`}${t.error ? `<p class="small" style="color:var(--no)">${esc(t.error)}</p>` : ""}${t.truncated ? `<p class="tiny">Cut short: ask for less at a time.</p>` : ""}</div>`;
 }
 const PST = {waiting: "waiting its turn", news: "searching the news…", thinking: "writing it up…", done: "", error: "didn't finish"};
+const MKT_AT = .55;   // owner, Dec 20, 2026 ("whatever you want"): a YES needs the market at 55%+ too when a book line is posted at that number
+function verdictOf(ch, mk) { return ch != null && ch >= .6 && (mk == null || mk >= MKT_AT) ? "YES" : "NO"; }
+function verdictNote(ch, mk) { return ch == null ? "" : ch < .6 ? "(under 60%)" : mk == null ? "(60%+; no book line to confirm)" : mk >= MKT_AT ? "(60%+ and the market 55%+)" : `(the market is only ${pct(mk)}: YES needs 55%+)`; }
+function mktFor(p) {   // the market's chance for this pick's side, when the book's line is the pick's line
+  const posted = p.r ? postedFor(p.name, p.stat) : null;
+  return posted && posted.market != null && +posted.line === +p.line ? (p.side === "under" ? 1 - posted.market : posted.market) : null;
+}
 function pickChip(p) {
   if (!p.leg) return `<span class="tiny">${p.found ? "no model for this line" : "not on the board"}</span>`;
-  return `<b>${pcx(p.leg.chance)}</b> ${p.leg.chance >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}`;
+  return `<b>${pcx(p.leg.chance)}</b> ${verdictOf(p.leg.chance, mktFor(p)) === "YES" ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}`;
 }
 function multiHTML(t, ti) {
   const legs = t.picks.map(p => p.leg).filter(Boolean), done = t.picks.filter(p => p.status === "done" || p.status === "error").length;
   const all = legs.length > 1 ? allChance(legs.map(l => Object.assign({}, l, {p: l.chance}))) : null;
-  const yes = legs.filter(l => l.chance >= .6).length;
+  const yes = t.picks.filter(p => p.leg && verdictOf(p.leg.chance, mktFor(p)) === "YES").length;
   const one = t.picks.length === 1;
-  return `<div class="ab mp" data-ti="${ti}"><div class="row"><b>${one ? "Your pick" : `${t.picks.length} picks · ${yes} YES by the model`}</b><span class="tiny" id="mpd-${ti}">${done < t.picks.length ? (one ? "writing it up…" : `${done} of ${t.picks.length} written`) : one ? "written" : "all written"}</span></div>
+  return `<div class="ab mp" data-ti="${ti}"><div class="row"><b>${one ? "Your pick" : `${t.picks.length} picks · ${yes} YES`}</b><span class="tiny" id="mpd-${ti}">${done < t.picks.length ? (one ? "writing it up…" : `${done} of ${t.picks.length} written`) : one ? "written" : "all written"}</span></div>
     ${one ? "" : `<p class="tiny" style="margin:2px 0 8px">The app's own chance for each side right now; each card below has the write-up and the analytics.</p>`}
     <div class="mpl"${one ? " hidden" : ""}>${t.picks.map((p, i) => `<a href="#mp-${ti}-${i}" class="mpr" data-mpgo="${ti}-${i}"><span>${esc(p.label)}</span><span class="mpc" id="mpc-${ti}-${i}">${pickChip(p)}</span></a>`).join("")}</div>
     ${all ? `<p class="small" style="margin:10px 0 0">Chance all ${legs.length} hit: <b>${pct(all.p, 1)}</b>${all.linked ? ", counting the same-game links" : ", treating them as independent"}${legs.length < t.picks.length ? ` (the ${t.picks.length - legs.length} without a model chance left out)` : ""}</p>` : ""}
@@ -49,7 +56,7 @@ function betCard(p) {   // the bet card: who, the pick, the model's chance ring 
     <div class="s-tag"><span>${esc(P.team)} ${r.home ? "vs" : "at"} ${esc(P.opp)}${g ? " · " + esc(g.when || g.tip) : ""}</span><span>${esc(P.pos || "")}</span></div>
     <div class="s-nm">${esc(p.name)}</div>
     <div class="s-pk">${esc(cap(sd))} ${num(p.line)} ${esc(STAT[p.stat] || p.stat)}</div>
-    <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), meanOf(d) >= 10 ? 1 : 2)}<br><b>${ch >= .6 ? "YES" : "NO"}</b> ${ch >= .6 ? "(60%+)" : "(under 60%)"}</p></div>
+    <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), meanOf(d) >= 10 ? 1 : 2)}<br><b>${verdictOf(ch, mk)}</b> ${verdictNote(ch, mk)}</p></div>
     <div class="s-hist">${miniHist(d, p.line, sd)}</div>
     <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div>${realCheck(ch, mk, p.stat)}</div>`;
 }
@@ -62,7 +69,7 @@ function realCheck(ch, mk, stat) {   // the real-line record beside the card: a 
 function pickAnalytics(p) {   // the hit rates at this line, his role, what the opponent allows
   if (!p.r) return "";
   const P = playerOf(p.r); if (!P || !P.dist || !P.dist[p.stat]) return "";
-  return `<div class="pa"><div class="sec" style="margin:18px 0 6px"><h3>The analytics</h3></div>${hitGridHTML(P, p.stat, p.line, p.side, p.r.opp, p.r.home)}${roleHTML(P, true)}${advHTML(P)}${dvpHTML(P, p.stat, p.r.opp)}</div>`;
+  return `<div class="pa"><div class="sec" style="margin:18px 0 6px"><h3>The analytics</h3></div>${repNotesHTML(p.name, p.r.game_id)}${hitGridHTML(P, p.stat, p.line, p.side, p.r.opp, p.r.home)}${roleHTML(P, true)}${advHTML(P)}${dvpHTML(P, p.stat, p.r.opp)}</div>`;
 }
 const verdictLine = p => { const m = /VERDICT:\s*(YES|NO)[^\n]*/i.exec(p.content || ""); return m ? esc(m[0].replace(/\*+/g, "").slice(0, 90)) : "written · tap to read"; };
 function pickBody(p) {
@@ -140,6 +147,7 @@ async function runPick(ti, i, ctl) {
     p.status = "thinking"; paintPick(ti, i);
     let content = `${rules()}\n\nThe owner's pick: ${p.label}${g ? ` (${g})` : ""}.${p.leg ? ` The app's model has ${pct(p.leg.chance, 1)} for this side right now; check it with check_line.` : ""}`
       + (news ? `\n\nLatest news (searched just now; say what it changes, if anything):\n${news}` : `\n\n(No news search for this pick: say injuries are as of the report time above.)`)
+      + (p.r ? repContext(p.name, p.r.game_id) : "")
       + "\n\nAnswer this one pick only, in the owner's format.";
     const opts = askOpts({signal: ctl.signal, onText: ({text}) => { p.content = text; paintPick(ti, i); }});
     if (TOOLS_OK) opts.tools = TOOLS; else content += "\n\n(Data from the app, since lookups aren't available here:)\n" + fallbackCtx(p.name, p.stat, p.line, p.side);
@@ -230,4 +238,128 @@ function bindAsk() {
   M.querySelectorAll("[data-sug]").forEach(b => b.onclick = () => submit(b.dataset.sug));
   bindMulti();
   const chat = $("#chat"); if (chat && ASK.turns.length && ASK.scroll !== ASK.turns.length) { ASK.scroll = ASK.turns.length; chat.lastElementChild && chat.lastElementChild.scrollIntoView({block: "end"}); }
+}
+/* ---------------- Reporters (owner, Dec 20, 2026): a news check for a whole game, run on the viewer's Claude with web search.
+   What the coach or manager said about the plan, players whose role changed (up or down), availability, anything else that
+   changes how a team plays; every item with its source and time. Cached on this device for the day; a build can also ship
+   notes in game.reporter (same shape). Each app defines REPCFG = {sport, title(g), when(g), role} before this block. ---------------- */
+const REP = {busy: {}, err: {}, all: false};
+const repKey = () => `${SP.toLowerCase()}-rep-${(D && D.nba && D.nba.date) || ""}`;
+function repStore() { try { return JSON.parse(localStorage.getItem(repKey()) || "{}") || {}; } catch (e) { return {}; } }
+function repSave(gid, res) { try { const s = repStore(); s[gid] = res; localStorage.setItem(repKey(), JSON.stringify(s)); } catch (e) {} }
+function repOf(gid) {
+  const g = gameOf(gid), local = repStore()[gid], baked = g && g.reporter ? Object.assign({baked: true}, g.reporter) : null;
+  if (local && baked) return String(local.at || "") >= String(baked.at || "") ? local : baked;
+  return local || baked || null;
+}
+const repSafe = u => /^https:\/\//i.test(String(u || "")) && !/espn\./i.test(String(u)) ? String(u) : null;
+const repAgo = at => { const m = Math.round((Date.now() - new Date(at).getTime()) / 60000); return !isFinite(m) ? "" : m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+const repStarted = g => g && g.start && new Date(g.start).getTime() < Date.now();
+function repCount(R) { return R ? (R.role_changes || []).length + (R.availability || []).length : 0; }
+function repPrompt(g) {
+  const C = typeof REPCFG !== "undefined" ? REPCFG : {sport: SP, title: x => `${x.away} at ${x.home}`, when: x => x.when || "", role: "lineups and roles"};
+  const names = [...new Set((D.nba.props || []).filter(r => r.game_id === g.id).map(r => r.name || r.player))].slice(0, 45);
+  return `You are a ${C.sport} beat reporter. The game: ${C.title(g)}, ${C.when(g)}. Today is ${D.nba.date}.
+Search the web for the latest news on both teams (the last 72 hours, newest first). Prefer the teams' official sites, the league, established beat reporters and national outlets. Never use ESPN. Social posts only when a reputable outlet reports them.
+Facts only, each with a named source and its time. Find:
+1. What the coaches or managers said about this game: the plan, the rotation, ${C.role}.
+2. Players whose role changed or may change: starting or benched, more or less playing time or usage, a teammate's absence that opens work, returns from injury with limits, position or lineup changes.
+3. Availability: injuries, practice reports, game-time decisions, suspensions, confirmed lineups or inactives.
+4. Anything else that changes how either team plays (weather, travel, scheme or tactical changes, rest, motivation).
+Players we track in this game: ${names.join(", ") || "none listed"}.
+No betting advice, no odds or prices.
+Answer with JSON only, in this shape: {"summary": "two sentences", "role_changes": [{"player": "", "team": "", "change": "", "direction": "up | down | unclear", "source": "", "url": "", "time": ""}], "coach": [{"team": "", "note": "", "source": "", "url": "", "time": ""}], "availability": [{"player": "", "team": "", "status": "", "note": "", "source": "", "url": "", "time": ""}], "other": [{"note": "", "source": "", "url": "", "time": ""}]}
+Leave a list empty when there's nothing new; say so in the summary.`;
+}
+async function runReporter(gid) {
+  const g = gameOf(gid); if (!g || REP.busy[gid]) return;
+  if (!SAMPLE || !SAMPLE.json) { REP.err[gid] = "Reporters need the app opened inside Claude."; repPaint(gid); return; }
+  if (!SEARCH_OK) { REP.err[gid] = "Web search isn't available here, so a reporter can't go out."; repPaint(gid); return; }
+  REP.busy[gid] = true; delete REP.err[gid]; repPaint(gid);
+  try {
+    const v = await SAMPLE.json(repPrompt(g), askOpts({webSearch: true}));
+    const L = k => (Array.isArray(v && v[k]) ? v[k] : []).filter(x => x && typeof x === "object").slice(0, 14);
+    repSave(gid, {at: new Date().toISOString(), summary: String((v && v.summary) || "").slice(0, 600), role_changes: L("role_changes"), coach: L("coach"), availability: L("availability"), other: L("other")});
+  } catch (e) {
+    REP.err[gid] = ERR[e && e.code] || "The reporter didn't finish: try again in a minute.";
+    if (e && (e.code === "not_granted" || e.code === "sampling_disabled")) SAMPLE = null;
+  }
+  REP.busy[gid] = false; repPaint(gid);
+}
+async function runAllReporters() {
+  if (REP.all) return;
+  const G = (D.nba.games || []).filter(g => !repStarted(g) && !REP.busy[g.id]);
+  REP.all = true; repPaint();
+  await pool(G, 2, g => runReporter(g.id));
+  REP.all = false; repPaint();
+  const n = G.reduce((a, g) => a + repCount(repOf(g.id)), 0);
+  toast(`Reporters checked ${G.length} game${G.length === 1 ? "" : "s"}: ${n} role or availability note${n === 1 ? "" : "s"}`);
+}
+function repPaint(gid) {   // refresh whatever reporter blocks are on screen
+  const sec = document.getElementById("repsec"); if (sec) sec.innerHTML = repSectionInner();
+  if (gid) { const c = document.getElementById("rep-" + gid); if (c) c.outerHTML = repCardHTML(gameOf(gid)); }
+}
+function repItem(x, kind) {
+  const u = repSafe(x.url), src = `${x.source ? esc(x.source) : "source not named"}${x.time ? " · " + esc(x.time) : ""}`;
+  const dir = kind === "role" ? (/^up/i.test(x.direction || "") ? `<span class="rchip up">role ↑</span>` : /^down/i.test(x.direction || "") ? `<span class="rchip dn">role ↓</span>` : `<span class="rchip">role ?</span>`) : "";
+  const who = x.player ? `<b>${esc(x.player)}</b>${x.team ? ` <span class="tiny">${esc(x.team)}</span>` : ""} ` : x.team ? `<b>${esc(x.team)}</b> ` : "";
+  const what = kind === "avail" ? `${x.status ? `<b>${esc(x.status)}</b>` : ""}${x.note ? " " + esc(x.note) : ""}` : esc(x.change || x.note || "");
+  return `<div class="rpi">${dir}${who}${what}<span class="tiny rps">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${src}</a>` : src}</span></div>`;
+}
+function repBodyHTML(R) {
+  const part = (t, L, k) => L && L.length ? `<div class="rph">${esc(t)}</div>${L.map(x => repItem(x, k)).join("")}` : "";
+  const body = part("Role changes", R.role_changes, "role") + part("Coaches and the game plan", R.coach, "coach") + part("Availability", R.availability, "avail") + part("Other", R.other, "other");
+  return `${R.summary ? `<p class="small" style="margin:10px 0 0">${esc(R.summary)}</p>` : ""}${body || `<p class="muted small">Nothing new found.</p>`}`;
+}
+function repCardHTML(g) {   // the Reporter pane on a game page
+  if (!g) return "";
+  const R = repOf(g.id), busy = REP.busy[g.id], err = REP.err[g.id];
+  return `<div class="card rep" id="rep-${esc(g.id)}"><div class="row"><b>Reporter</b><span class="tiny">${busy ? "out reporting…" : R ? `checked ${repAgo(R.at)}${R.baked ? " (with the app's last update)" : ""}` : "not sent yet"}</span></div>
+  <p class="tiny" style="margin:6px 0 10px">Goes through the latest news on both teams: what the coaches said, players whose role changed, injuries and lineups, each with its source. Runs on your Claude with web search (about a minute).</p>
+  <button type="button" class="btn${R ? " ghost" : ""}" data-rep="${esc(g.id)}"${busy ? " disabled" : ""}>${busy ? "Reporting…" : R ? "Send the reporter again" : "Send a reporter"}</button>
+  ${err ? `<p class="small" style="color:var(--no);margin:8px 0 0">${esc(err)}</p>` : ""}${R ? repBodyHTML(R) : ""}</div>`;
+}
+function repSectionInner() {
+  const G = (D.nba.games || []).filter(g => !repStarted(g)), C = typeof REPCFG !== "undefined" ? REPCFG : {title: x => `${x.away} at ${x.home}`};
+  if (!G.length) return "";
+  const done = G.filter(g => repOf(g.id)).length;
+  return `<div class="row"><b>${done} of ${G.length} game${G.length === 1 ? "" : "s"} checked</b><button type="button" class="btn${REP.all ? "" : " ghost"}" data-repall${REP.all ? " disabled" : ""}>${REP.all ? "Reporting…" : "Send reporters to every game"}</button></div>
+  <p class="tiny" style="margin:6px 0 8px">One reporter per game, two at a time: coaches, role changes, injuries and lineups, with sources. Uses your Claude usage.</p>
+  <div class="replist">${G.map(g => { const R = repOf(g.id), n = repCount(R), up = R ? (R.role_changes || []).filter(x => /^up/i.test(x.direction || "")).length : 0, dn = R ? (R.role_changes || []).filter(x => /^down/i.test(x.direction || "")).length : 0;
+    const st = REP.busy[g.id] ? "reporting…" : REP.err[g.id] ? "didn't finish" : R ? (n ? `${n} note${n === 1 ? "" : "s"}${up ? ` · ${up} role ↑` : ""}${dn ? ` · ${dn} role ↓` : ""}` : "nothing new") : "not sent";
+    return `<a class="reprow" href="#g-${esc(g.id)}" data-repgo="${esc(g.id)}"><span>${esc(C.title(g))}</span><span class="tiny">${esc(st)}</span></a>`; }).join("")}</div>`;
+}
+function repSectionHTML() {   // the Reporters card on Tonight
+  const inner = repSectionInner(); if (!inner) return "";
+  return `<div class="sec"><h3>Reporters</h3><span>the latest news for every game: coaches, roles, injuries</span></div><div class="card" id="repsec">${inner}</div>`;
+}
+function repNotesFor(name, gid) {   // reporter items that name this player (today's games, or one game)
+  const nm = slug(name), last = nm.split("-").pop(), out = [];
+  (D.nba.games || []).filter(g => !gid || g.id === gid).forEach(g => { const R = repOf(g.id); if (!R) return;
+    [["role", R.role_changes], ["avail", R.availability]].forEach(([k, L]) => (L || []).forEach(x => { const s = slug(x.player || ""); if (s && (s === nm || (last.length > 3 && s.split("-").includes(last) && s.split("-")[0][0] === nm[0]))) out.push([k, x, R]); })); });
+  return out;
+}
+function repNotesHTML(name, gid) {
+  const N = repNotesFor(name, gid); if (!N.length) return "";
+  return `<div class="card rep"><div class="row"><b>Reporter notes</b><span class="tiny">checked ${repAgo(N[0][2].at)}</span></div>${N.map(([k, x]) => repItem(x, k)).join("")}</div>`;
+}
+function newsChip(r) {   // a Props row's flag when a reporter named this player
+  const N = repNotesFor(r.name || r.player, r.game_id); if (!N.length) return "";
+  const up = N.some(([k, x]) => k === "role" && /^up/i.test(x.direction || "")), dn = N.some(([k, x]) => k === "role" && /^down/i.test(x.direction || "")) || N.some(([k]) => k === "avail");
+  return ` · <b class="${up && !dn ? "up" : dn && !up ? "dn" : ""}">news${up && !dn ? " ↑" : dn && !up ? " ↓" : ""}</b>`;
+}
+function repContext(name, gid) {   // reporter notes for the Ask's write-up prompt
+  const g = gameOf(gid), R = g ? repOf(g.id) : null; if (!R) return "";
+  const line = x => `${x.player || x.team || ""}: ${x.change || x.status || ""} ${x.note || ""} (${x.source || "?"}${x.time ? ", " + x.time : ""})`.replace(/\s+/g, " ").trim();
+  const mine = repNotesFor(name, g.id).map(([, x]) => line(x));
+  return `\n\nReporter notes for this game (checked ${repAgo(R.at)}; facts from the web with sources; say what they change, if anything):\n${R.summary || ""}${mine.length ? "\nAbout this player: " + mine.join(" | ") : ""}\n`
+    + ["role_changes", "coach", "availability"].map(k => (R[k] || []).slice(0, 6).map(line).join(" | ")).filter(Boolean).join("\n");
+}
+if (!window.__repBound) {   // one listener for every reporter button, whatever page drew it
+  window.__repBound = true;
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-rep],[data-repall]"); if (!b) return;
+    e.preventDefault();
+    if (b.hasAttribute("data-repall")) runAllReporters(); else runReporter(b.dataset.rep);
+  });
 }

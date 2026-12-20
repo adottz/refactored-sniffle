@@ -83,8 +83,8 @@ function matchupPane(P, r) {
   return `${roleHTML(P)}${advHTML(P)}${dvpHTML(P, LAB.stat || r.stat, r.opp)}` || `<p class="muted small">No role or matchup data for this player.</p>`;
 }
 function l10Chip(r) {   // the Props row's quick hit rate: last 10 at the posted line, on the leaning side
-  const P = playerOf(r); if (!P) return "";
-  const G = gamesOf(P, r.stat).slice(-10); if (G.length < 5) return "";
+  const P = playerOf(r); if (!P) return newsChip(r);
+  const G = gamesOf(P, r.stat).slice(-10); if (G.length < 5) return newsChip(r);
   const over = side(r).over, h = G.filter(g => over ? valOf(g, r.stat) > r.line : valOf(g, r.stat) < r.line).length;
-  return ` · L10 <b class="${h / G.length >= .6 ? "up" : h / G.length <= .4 ? "dn" : ""}">${h}/${G.length}</b>`;
+  return ` · L10 <b class="${h / G.length >= .6 ? "up" : h / G.length <= .4 ? "dn" : ""}">${h}/${G.length}</b>${newsChip(r)}`;
 }

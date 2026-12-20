@@ -99,7 +99,7 @@ python -m pickcheck.parlay "Curry over 23.5 points @ -111/-115" "Steelers +6 vs 
 ## 6. Reply (CLAUDE.md step 3 is the rulebook; `docs/writeup_style.md` is the target style)
 Several picks: a one-line verdict list first (`YES 63% — Name over 21.5 pts`), then each write-up.
 Each pick:
-1. **VERDICT** — YES/NO and the chance (YES needs 60%+). For a NO: "close but short of 60%", "coin flip", or "the data
+1. **VERDICT** — YES/NO and the chance (YES needs 60%+ by the model and, when a price is known, 55%+ by the market; since Dec 20, 2026). For a NO: "close but short of 60%", "the model likes it but the market doesn't", "coin flip", or "the data
    leans the other way".
 2. **Write-up** — long and data-dense like the owner's examples in `docs/writeup_style.md`: thesis first; who's out
    with with/without splits (game by game, this season first, games missed); the opponent's ranks on what feeds this

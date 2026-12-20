@@ -77,7 +77,7 @@ fn("stchip", '''function stchip(st) {
 }''')
 fn("side", '''function side(r) {   // every soccer prop is a yes bet (scores, assists, carded): the chance is the model's for "yes"
   const pm = r.model, pk = r.market == null ? null : r.market, pb = r.blend ?? r.model;
-  return {over: true, word: "Over", pm, pk, pb, agree: pk == null ? pm >= .5 : pm >= .5 && pk >= .5, yes: pm >= 0.6};
+  return {over: true, word: "Over", pm, pk, pb, agree: pk == null ? pm >= .5 : pm >= .5 && pk >= .5, yes: pm >= 0.6 && (pk == null || pk >= .55)};
 }''')
 fn("legR", '''function legR(a, b) {   // no same-game links are measured for soccer props yet: legs count as independent
   return null;
@@ -134,6 +134,7 @@ fn("tonight", '''function tonight() {
   const G = D.nba.games || [], props = D.nba.props || [], c = gateCounts(BAR);
   return `<div class="hero">${pitchArt()}<div class="lede"><h2 id="gtitle">${esc(gateTitle(c))}</h2><p class="muted"><span id="gsub">${props.length} props in ${G.length} matches</span> · gameweek ${esc(D.nba.week)}</p></div></div>
   <div id="spotsec">${spotlightHTML()}</div>
+  ${repSectionHTML()}
   <div class="sec"><h3>Every prop on one scale</h3><span>the model's chance for each prop · tap a column for its props</span></div>
   ${gateHTML()}
   <div class="sec"><h3>Premier League · ${G.length} matches</h3><span>tap a match for every market, its players and the news</span></div>
@@ -204,7 +205,7 @@ rep('const views = {tonight, ask: askView, props: propsView, teams: teamsView, p
 # ---------------------------------------------------------------- ask
 rep('game: g ? `${g.away} @ ${g.home} ${g.when || g.tip} ET, ${g.home} ${g.spread_home} total ${g.total}` : undefined', 'game: g ? `${g.home} v ${g.away}, ${g.when} ET` : undefined')
 s = re.sub(r'description: "Find this week[^"]*"', 'description: "Find Premier League and La Liga players on this board by a name or nickname. Returns name, team, opponent and their props. Use first when a name is uncertain."', s, count=1)
-s = re.sub(r'description: "The system\'s chance for one NFL player prop[^"]*"', 'description: "The model\'s chance for one Premier League or La Liga player prop at ANY line: over and under chances, YES/NO (YES needs 60%+), expected count, his last 15 appearances with hit counts, season average, status and news. Stats: goals (0.5 = anytime goal, 1.5 = 2+ goals), assists, ga (goal or assist), card (to be carded), sot (shots on target) and shots (La Liga only). The chance is for when he plays."', s, count=1)
+s = re.sub(r'description: "The system\'s chance for one NFL player prop[^"]*"', 'description: "The model\'s chance for one Premier League or La Liga player prop at ANY line: over and under chances, YES/NO (YES needs 60%+, and the market 55%+ when a book line is posted at that number), expected count, his last 15 appearances with hit counts, season average, status and news. Stats: goals (0.5 = anytime goal, 1.5 = 2+ goals), assists, ga (goal or assist), card (to be carded), sot (shots on target) and shots (La Liga only). The chance is for when he plays."', s, count=1)
 s = re.sub(r'description: "The full write-up data for a player\'s posted line[^"]*"', 'description: "The write-up data for a player: the match (his team\'s expected goals, referee), his role (start chance, minutes, share of team xG and xA), his last 5 appearances and the news (Fantasy Premier League; none for La Liga). Use it for every write-up."', s, count=1)
 s = re.sub(r'description: "This week\'s NFL game for a team[^"]*"', 'description: "A match for a team (Premier League, La Liga, Serie A, Bundesliga or Ligue 1): kickoff, every match market (result, double chance, goals over/under, both teams score, team goals, corners, cards) with model, market and blended chances, expected goals, the referee, who is out or doubtful, and what each side concedes a match."', s, count=1)
 s = re.sub(r'description: "team abbreviation like BUF, CHI, KC, or a team name"', 'description: "team code like ARS, MUN, CHE, or a team name"', s, count=1)
@@ -224,7 +225,7 @@ fn("rules", '''function rules() {
   return `You are Pickcheck, the owner's soccer analyst inside their phone app (player props: Premier League and La Liga; match markets: the top five leagues). Today is ${D.nba.date}. The board has ${(D.nba.games || []).length} matches (gameweek ${D.nba.week}); built ${D.built_et}; news: ${D.nba.injury_report.time}.
 Use the tools for every number. Never invent stats, lines, injuries or odds. If a tool has no data, say what's missing.
 The owner's rules:
-- For any single pick: the first line is "VERDICT: YES" or "VERDICT: NO" with the system's chance for that side. YES needs 60%+. For a NO say whether it's close but short of 60%, a coin flip, or the data leans the other way.
+- For any single pick: the first line is "VERDICT: YES" or "VERDICT: NO" with the system's chance for that side. YES needs the system's chance at 60%+ AND, when a book line is posted at that number, the market's no-vig chance at 55%+ on the same side (the owner's rule since Dec 20, 2026: the model's lone 60%+ calls have hit about 48% on real lines). If the model is 60%+ but the market isn't at 55%, the verdict is NO: say the model likes it and the market doesn't. With no book line at that number, YES at 60%+ by the model, and say no market confirms it. For a NO say whether it's close but short of 60%, a coin flip, or the data leans the other way.
 - Then a data-dense write-up in a sharp bettor's voice. Cover:
   - his role: start chance, expected minutes, share of his team's xG / xA, xG and xA per 90 (La Liga: shots and shots on target per 90 too);
   - form: his last appearances (goals, assists, xG, xA, minutes) and hit rates at this line;
@@ -273,6 +274,7 @@ fn("tonight", """function tonight() {
       <span class="gr-s">${esc(g.home)} <b>${pct(h.blend)}</b> · draw ${pct(dr.blend)} · ${esc(g.away)} <b>${pct(a.blend)}</b> · over 2.5 ${pct(o.blend)}${g.lines ? ` · <b>${g.lines}</b> props` : ""}${out ? ` · <b>${out}</b> out` : ""}</span></a>`; };
   return `<div class="hero">${pitchArt()}<div class="lede"><h2 id="gtitle">${esc(gateTitle(c))}</h2><p class="muted"><span id="gsub">${props.length} player props · ${G.length} matches in ${Object.keys(by).length} leagues</span></p><p class="muted small">Goals are rare, so player props seldom reach 60%: a top striker scores in about 1 match in 3. Player props: Premier League and La Liga (La Liga adds shots and shots on target); match markets: all five leagues.</p></div></div>
   <div id="spotsec">${spotlightHTML()}</div>
+  ${repSectionHTML()}
   <div class="sec"><h3>Every prop on one scale</h3><span>the model's chance for each prop · tap a column for its props</span></div>
   ${gateHTML()}
   ${ORDER.filter(l => by[l]).map(l => `<div class="sec"><h3>${esc(l)} · ${by[l].length} match${by[l].length > 1 ? "es" : ""}</h3><span>${l === "Premier League" ? "tap a match for every market, its players and the news" : l === "La Liga" ? "tap a match for every market, its players and both teams' form" : "every match market and both teams' form"}</span></div><div class="glist">${by[l].map(row).join("")}</div>`).join("")}`;
@@ -280,7 +282,8 @@ fn("tonight", """function tonight() {
 rep("""<div class="pt"><span>${esc(g.when)} ET</span><span>GW${esc(g.gw)}${imp[g.home] != null""", """<div class="pt"><span>${esc(g.when)} ET</span><span>${g.gw ? "GW" + esc(g.gw) : esc(g.league || "")}${imp[g.home] != null""")
 rep("""    ["players", `Players ${props.length}`, props.length ? plistMore(props, "g-" + g.id) : `<p class="muted">No player props.</p>`],
     ["news", `News ${nNews}`, `<p class="tiny" style="margin:0 0 14px">Fantasy Premier League status and news.</p><div class="grid">${injList(g.home)}${injList(g.away)}</div>`],
-    ["defense", "Defense", profileRows(g)]])}`;""", """    ["form", "Form", formHTML(g)],
+    ["defense", "Defense", profileRows(g)]])}`;""", """    ["reporter", "Reporter", repCardHTML(g)],
+    ["form", "Form", formHTML(g)],
     ["players", "Players" + (props.length ? ` ${props.length}` : ""), props.length ? plistMore(props, "g-" + g.id) : `<p class="muted">${["Premier League", "La Liga"].includes(g.league || "Premier League") ? "No player props." : `Player props cover the Premier League and La Liga: there's no free player data for ${esc(g.league)} yet.`}</p>`],
     ["news", "News" + ((g.league || "Premier League") === "Premier League" ? ` ${nNews}` : ""), (g.league || "Premier League") === "Premier League" ? `<p class="tiny" style="margin:0 0 14px">Fantasy Premier League status and news.</p><div class="grid">${injList(g.home)}${injList(g.away)}</div>` : `<p class="muted">No injury feed for ${esc(g.league)} yet: use the News check or ask.</p>`],
     ["defense", "Defense", profileRows(g)]])}`;""")
@@ -317,6 +320,7 @@ rep('sub: `${r.team} vs ${r.opp} · NFL`', 'sub: `${r.team} vs ${r.opp} · ${r.l
 rep('const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat), best = c.over >= c.under ? "over" : "under", pick = LAB.side || best;', 'const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat), best = c.over >= c.under ? "over" : "under", pick = LAB.side || "over";   // yes-only bets: start on over')
 rep('const best = c.over >= c.under ? "over" : "under", pick = LAB.side || best;', 'const best = c.over >= c.under ? "over" : "under", pick = LAB.side || AN.defaultSide || best;')
 rep('LAB.side || (c.over >= c.under ? "over" : "under")', 'LAB.side || AN.defaultSide || (c.over >= c.under ? "over" : "under")', n=2)
+rep('const REPCFG = {sport: "NFL", title: g => `${g.away} at ${g.home}`, when: g => `${g.when || g.tip || ""} ET`, role: "the game plan (run or pass, tempo), the depth chart, snap counts, target and carry shares, who starts at QB"};', 'const REPCFG = {sport: "soccer", title: g => `${g.home_name} v ${g.away_name} (${g.league || "Premier League"})`, when: g => `${g.when} ET`, role: "the expected starting XI, rotation, formation and tactics, set-piece takers, minutes for players back from injury"};')
 s = s.replace('<b>GW${g.w} vs', '<b>${g.wl || "GW" + g.w} vs')
 if errs:
     print("\n".join(errs))

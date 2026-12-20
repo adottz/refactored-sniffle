@@ -67,7 +67,8 @@ check with `python -m pickcheck.odds --credits` and say what a step costs before
      volume, weather, the tested adjustments), each with its size.
    - Form context: hit rate vs this line (season / last 10 / last 5), median vs line, consistency.
    - What would flip it (e.g. a teammate ruled out, a different line, a QB change) and the main risk.
-   - For a NO, say whether it's "close but short of 60%", "coin flip", or "the data leans the other way".
+   - For a NO, say whether it's "close but short of 60%", "coin flip", "the data leans the other way", or "the model likes it
+     but the market doesn't" (60%+ by the model, under 55% by the market).
    **Write-up depth (owner, Dec 15, 2026: supersedes the length rules below).** Long and data-dense, modeled on the
    owner's two examples in `docs/writeup_style.md` (read it before writing). For every NBA or NFL prop run
    `python -m pickcheck "<pick>" --live --insights` and build the write-up from its sections: who's out (with/without
@@ -109,7 +110,11 @@ Recommend paying only when the data can't come from a free permitted source, and
 - NFL round 2 (Nov 29, 2026): coming off a bye (rushing yards), the QB's own game-to-game spread (passing yards) and a
   total-points spread that grows with the closing total are live; about 25 other ideas failed (README). At the market's own
   spread or total, nothing tested beats the closing line: say so when an NFL spread or total comes out near 50%.
-- YES needs 60%+ (env `PICKCHECK_YES_AT` changes it; only change it if the owner asks).
+- YES needs 60%+ by the model AND, when a price is known (`--odds`, `--live`, or a posted line in the apps), 55%+ by the
+  market on the same side. The owner left the choice to Claude on Dec 20, 2026 ("whatever you want") after the review:
+  the model's lone 60%+ calls hit 48.4% on 833 real lines, 55.0% when the market was at 55%+ too. With no price, YES is
+  the model at 60%+ and the write-up says no market confirms it. Env `PICKCHECK_YES_AT` / `PICKCHECK_MARKET_AT`; change
+  them only if the owner asks.
 - Game markets blend the model with the book's line using backtested weights: the backtests showed the line is the
   best single predictor in every sport. Say so plainly if asked why a spread came out 50/50.
 - Data rules: never ESPN; MoneyPuck only the current-season shot file, max once a day; no FBref/Understat; never route
@@ -233,6 +238,12 @@ Recommend paying only when the data can't come from a free permitted source, and
   Edit the shared file, run it, and the three pages change together; each page's own config sits above the markers.
 - The Ask runs on Opus 5.5 at high effort (owner's request). Several picks: verdict list, chance all hit, then each pick's
   bet card, write-up and analytics.
+- Reporters (owner, Dec 20: "news checkers... like reporters... to see if a player's role has changed"): one per game,
+  on the viewer's Claude with web search, from the game page (Reporter tab) or "Send reporters to every game" on
+  Tonight. Each returns the coaches' comments, role changes (up or down), availability and anything else, with sources
+  and times; results stay on that device for the day. They show on the game page, the player's Write-up tab, his bet
+  card, as a "news ↑/↓" flag on his Props row, and they go into the Ask's write-up prompt. A build can ship notes in
+  `game.reporter` (same shape) and the page shows whichever is newer.
 
 ## Review and the YES rule (Dec 20, 2026)
 
@@ -240,8 +251,8 @@ Recommend paying only when the data can't come from a free permitted source, and
   when they disagreed the market won 56.7%. Tracked picks: the one YES lost; NO calls right 8 of 13.
 - `python -m pickcheck.grade --scans --fit` tests a recalibration on that record (leave-one-day-out) and keeps it only
   if it beats the market; it doesn't yet, so chances are unchanged and the apps show the record beside a lone model YES.
-- Proposed to the owner: YES only when the model is 60%+ AND the market is 55%+ on the same side. Until the owner
-  says so, YES stays at 60%+ by the model (CLAUDE.md rule above).
+- Since Dec 20 (owner: "whatever you want"), YES needs the model at 60%+ AND the market at 55%+ when a price is known
+  (ground rules above): in the CLI (`common.MARKET_AT`), the apps (`verdictOf` in app/shared/ask.js) and the Ask rules.
 - Daily runner: its prompt can only be changed from its own conversation; `docs/runner_prompt.md` has the new version
   (adds `--fit`, the images capability, the soccer rebuild) for the owner to hand it.
 

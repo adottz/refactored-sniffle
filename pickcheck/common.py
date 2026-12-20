@@ -34,6 +34,9 @@ def is_out(name):
 
 # A pick gets YES only when the data gives it at least this chance to win (pushes excluded).
 YES_AT = float(os.environ.get("PICKCHECK_YES_AT", "0.60"))
+# the market has to back a YES when a price is known (owner, Dec 20, 2026: "whatever you want"): on 833 graded book
+# lines the model's lone 60%+ calls hit 48.4%, and 55.0% when the market was at 55%+ on the same side
+MARKET_AT = float(os.environ.get("PICKCHECK_MARKET_AT", "0.55"))
 
 _session = requests.Session()
 _session.headers.update(UA)
@@ -200,6 +203,7 @@ class Verdict:
     record: dict = field(default_factory=dict)      # backtest summary for this market
     result: str | None = None                       # filled when the game is already final
     other_side: str = ""                            # name of the opposite pick, for the flip message
+    market: float | None = None                     # the market's no-vig chance for the pick's side, when a price is known
 
     @property
     def p_decided(self) -> float:
@@ -211,7 +215,9 @@ class Verdict:
     def verdict(self) -> str:
         if any(c.level == "fail" for c in self.checks):
             return "NO"
-        return "YES" if self.p_decided >= YES_AT else "NO"
+        if self.p_decided < YES_AT:
+            return "NO"
+        return "YES" if self.market is None or self.market >= MARKET_AT else "NO"
 
     def headline(self) -> str:
         pd_ = self.p_decided
@@ -219,12 +225,18 @@ class Verdict:
         if fails:
             return f"NO: can't stand behind it ({fails[0]})"
         if self.verdict == "YES":
-            return f"YES: the data gives it {pd_:.0%} (bar is {YES_AT:.0%})"
+            if self.market is None:
+                return (f"YES: the data gives it {pd_:.0%} (bar is {YES_AT:.0%}); no price checked, and the market has to be at "
+                        f"{MARKET_AT:.0%}+ too when one is known")
+            return f"YES: the data gives it {pd_:.0%} and the market {self.market:.0%} (bars {YES_AT:.0%} and {MARKET_AT:.0%})"
+        if pd_ >= YES_AT and self.market is not None:
+            return (f"NO: the data gives it {pd_:.0%} but the market only {self.market:.0%}; YES needs the market at {MARKET_AT:.0%}+ too "
+                    "(the model's lone 60%+ calls have hit about 48% on real lines)")
         if 1 - pd_ >= YES_AT and self.other_side:
             return f"NO: the data gives it {pd_:.0%}; it leans the other way ({self.other_side} {1 - pd_:.0%})"
         return f"NO: the data gives it {pd_:.0%} (bar is {YES_AT:.0%})"
 
     def to_dict(self):
         return dict(sport=self.sport, pick=self.pick, game=self.game, verdict=self.verdict, headline=self.headline(),
-                    p_win=self.p_win, p_push=self.p_push, p_decided=self.p_decided, sections=self.sections,
+                    p_win=self.p_win, p_push=self.p_push, p_decided=self.p_decided, market=self.market, sections=self.sections,
                     checks=[(c.level, c.text) for c in self.checks], model=self.model, record=self.record, result=self.result)

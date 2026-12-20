@@ -398,6 +398,14 @@ details.fold>summary:focus-visible{outline:2px solid var(--ac);outline-offset:-2
 .bc{min-height:300px;margin:4px 0 14px;scroll-snap-align:none}
 .pa .hitg{margin-top:6px}
 .pa .card{margin-top:10px}
+.rep .rph{font:700 13px/1.3 var(--fb);text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin:14px 0 4px}
+.rpi{padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+.rpi .rps{display:block;margin-top:2px}.rpi .rps a{color:var(--ink2)}
+.rchip{display:inline-block;font:700 12px/1 var(--fb);padding:4px 7px;border-radius:999px;margin-right:6px;background:var(--sf2);color:var(--ink2);vertical-align:1px}
+.rchip.up{background:color-mix(in srgb,var(--yes) 18%,transparent);color:var(--yes)}.rchip.dn{background:color-mix(in srgb,var(--no) 18%,transparent);color:var(--no)}
+.replist{display:flex;flex-direction:column}
+.reprow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:15px}
+.reprow .tiny{text-align:right;white-space:nowrap}
 .hitg{margin-top:14px}
 .hgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
 .hc{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;background:var(--sf);display:flex;flex-direction:column;gap:2px;min-height:72px}
@@ -447,7 +455,7 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
       <nav aria-label="Yours"><b>Yours</b><a href="#picks">My picks</a><a href="#ask">Ask Pickcheck</a></nav>
     </div>
     <p class="fstat" id="fstat"><span><i></i>Loading…</span></p>
-    <p class="tiny">Chances only. YES needs 60%+. Sources: Fantasy Premier League (minutes, goals, assists, xG, xA, injury news), Highlightly (La Liga box scores: shots, xG, xA) and football-data.co.uk (results, fixtures and match prices for the top five leagues). Player props show the model only; books void a player bet if he doesn't play, so the chance is for when he plays.</p>
+    <p class="tiny">Chances only. YES needs 60%+ by the model and, when a book line is posted, 55%+ by the market. Sources: Fantasy Premier League (minutes, goals, assists, xG, xA, injury news), Highlightly (La Liga box scores: shots, xG, xA) and football-data.co.uk (results, fixtures and match prices for the top five leagues). Player props show the model only; books void a player bet if he doesn't play, so the chance is for when he plays.</p>
   </div>
 </footer>
 <div class="slipbar" id="slipbar" hidden></div>
@@ -531,7 +539,7 @@ function bindFolds() {
 
 function side(r) {   // every soccer prop is a yes bet (scores, assists, carded): the chance is the model's for "yes"
   const pm = r.model, pk = r.market == null ? null : r.market, pb = r.blend ?? r.model;
-  return {over: true, word: "Over", pm, pk, pb, agree: pk == null ? pm >= .5 : pm >= .5 && pk >= .5, yes: pm >= 0.6};
+  return {over: true, word: "Over", pm, pk, pb, agree: pk == null ? pm >= .5 : pm >= .5 && pk >= .5, yes: pm >= 0.6 && (pk == null || pk >= .55)};
 }
 function stchip(st) {
   if (!st) return "";
@@ -714,7 +722,7 @@ function slipHTML() {
   ${n > 1 ? `<div class="chain" aria-label="How the chance shrinks leg by leg${st.linked != null ? ", with the same-game links" : ""}"><div class="cr" aria-hidden="true"><span class="tiny">leg by leg</span><span class="tiny">chance all so far hit${st.linked != null ? ", with links" : ""}</span></div>${st.chain.map(({l, i, run}) => `<div class="cr"><span class="nm"><b>${i ? "+ " : ""}${esc(l.player)}</b><span class="tiny">${esc(l.side)} ${num(l.line)} ${esc(SHORT[l.stat] || l.stat)} · leg ${pct(l.p, 0)}</span></span><div class="bar ${i === st.weak ? "r" : ""} ${run >= .82 ? "on" : ""}"><i style="width:${(run * 100).toFixed(1)}%"></i><span><b></b><b>${pct(run, 1)}</b></span></div></div>`).join("")}</div>` : ""}
   <div class="legs">${st.legs.map((l, i) => `<div class="leg ${i === st.weak && n > 1 ? "weak" : ""}"><div><b>${esc(l.player)}</b> <span class="small">${esc(l.side)} ${num(l.line)} ${esc(STAT[l.stat] || l.stat)}</span>
     <div class="tiny">${esc(l.sport)} · ${esc(l.game || "")}${l.gone ? " · not on this week's board anymore (chance from when you added it)" : ""}</div>
-    <div class="small" style="margin-top:3px">model <b>${pct(l.p, 1)}</b>${l.mk != null ? ` · market ${pct(l.mk, 1)}` : ""} ${(l.p ?? 0) >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}${i === st.weak && n > 1 ? ` <span class="chip q">weakest</span>` : ""}</div>${st.drop ? `<div class="tiny" style="margin-top:2px">the slip without it: <b>${pct(st.drop[i], 1)}</b></div>` : ""}</div>
+    <div class="small" style="margin-top:3px">model <b>${pct(l.p, 1)}</b>${l.mk != null ? ` · market ${pct(l.mk, 1)}` : ""} ${verdictOf(l.p ?? 0, l.mk) === "YES" ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}${i === st.weak && n > 1 ? ` <span class="chip q">weakest</span>` : ""}</div>${st.drop ? `<div class="tiny" style="margin-top:2px">the slip without it: <b>${pct(st.drop[i], 1)}</b></div>` : ""}</div>
     <button type="button" class="x" data-sdel="${esc(l.id)}" aria-label="Remove ${esc(l.player)}">×</button></div>`).join("")}</div>
   ${st.without != null ? `<p class="small" style="margin-top:10px">Without the weakest leg (${esc(st.legs[st.weak].player)} ${esc(st.legs[st.weak].side)} ${num(st.legs[st.weak].line)} ${esc(SHORT[st.legs[st.weak].stat] || st.legs[st.weak].stat)}): <b>${pct(st.without, 1)}</b>${st.linked != null ? ", links included" : ""}</p>` : ""}
   <div class="btns" style="margin-top:14px"><button type="button" class="btn" data-sask>Ask Claude about this slip</button>${DB && CAN_WRITE !== false ? `<button type="button" class="btn ghost" data-strack>Track all legs</button>` : ""}<button type="button" class="btn ghost" data-scard>Image</button><button type="button" class="btn ghost" data-sclear>Clear</button></div>
@@ -745,7 +753,7 @@ function bindSlip() {
 function pickDoc(l, p, mk) {   // a My picks document (same fields as Claude's logged plays)
   return {sport: l.sport, date: l.date, game: l.game || "", player: l.player, team: l.team || "", opp: l.opp || "", stat: l.stat, side: l.side, line: +l.line,
     pick: `${l.player} ${l.side} ${l.line} ${STAT[l.stat] || l.stat}`, chance: Math.round(p * 1000) / 1000, market: mk == null ? null : Math.round(mk * 1000) / 1000,
-    verdict: p >= .6 ? "YES" : "NO", src: "app", result: "pending", at: new Date().toISOString()};
+    verdict: verdictOf(p, mk), src: "app", result: "pending", at: new Date().toISOString()};
 }
 async function trackAll(btn) {
   if (!DB) return;
@@ -1026,7 +1034,7 @@ function drawLineCard() {
   const rows = [[mk != null ? `Market ${pct(mk)}` : "No book line at this number", "600 44px Inter"], [`Projection ${num(mean)} · median ${med}`, "500 32px Inter"],
     [vals.length ? `Last ${vals.length}: ${hits}/${vals.length} ${sd}` : "", "500 32px Inter"], [`${num(P.min_proj, 1)} projected ${P.vol_label || ""}`, "500 32px Inter"]];
   let yy = 520; rows.forEach(([t, f]) => { if (t) { cText(x, t, 470, yy, f, "#fff", "left", 560); yy += 62; } });
-  const yes = p >= .6; x.fillStyle = yes ? "#2fd08a" : "rgba(255,255,255,.18)"; x.beginPath(); x.roundRect(470, yy - 16, yes ? 190 : 150, 58, 29); x.fill();
+  const yes = verdictOf(p, mk) === "YES"; x.fillStyle = yes ? "#2fd08a" : "rgba(255,255,255,.18)"; x.beginPath(); x.roundRect(470, yy - 16, yes ? 190 : 150, 58, 29); x.fill();
   cText(x, yes ? "YES 60%+" : "NO", yes ? 565 : 545, yy + 24, "700 30px Inter", yes ? "#06120c" : "#fff", "center");
   const lo = quant(pmf, .01), hi = Math.max(quant(pmf, .99), lo + 4), n = hi - lo + 1, W = 952, H = 230, X0 = 64, Y0 = 1120, bw = W / n, tot = pmf.reduce((a, b) => a + b, 0) || 1;
   let mx = 0; for (let k = lo; k <= hi; k++) mx = Math.max(mx, (pmf[k] || 0) / tot);
@@ -1491,6 +1499,7 @@ function tonight() {
       <span class="gr-s">${esc(g.home)} <b>${pct(h.blend)}</b> · draw ${pct(dr.blend)} · ${esc(g.away)} <b>${pct(a.blend)}</b> · over 2.5 ${pct(o.blend)}${g.lines ? ` · <b>${g.lines}</b> props` : ""}${out ? ` · <b>${out}</b> out` : ""}</span></a>`; };
   return `<div class="hero">${pitchArt()}<div class="lede"><h2 id="gtitle">${esc(gateTitle(c))}</h2><p class="muted"><span id="gsub">${props.length} player props · ${G.length} matches in ${Object.keys(by).length} leagues</span></p><p class="muted small">Goals are rare, so player props seldom reach 60%: a top striker scores in about 1 match in 3. Player props: Premier League and La Liga (La Liga adds shots and shots on target); match markets: all five leagues.</p></div></div>
   <div id="spotsec">${spotlightHTML()}</div>
+  ${repSectionHTML()}
   <div class="sec"><h3>Every prop on one scale</h3><span>the model's chance for each prop · tap a column for its props</span></div>
   ${gateHTML()}
   ${ORDER.filter(l => by[l]).map(l => `<div class="sec"><h3>${esc(l)} · ${by[l].length} match${by[l].length > 1 ? "es" : ""}</h3><span>${l === "Premier League" ? "tap a match for every market, its players and the news" : l === "La Liga" ? "tap a match for every market, its players and both teams' form" : "every match market and both teams' form"}</span></div><div class="glist">${by[l].map(row).join("")}</div>`).join("")}`;
@@ -1544,6 +1553,7 @@ function gameView(id) {
   <p class="muted small" style="margin-top:12px">${g.mode === "market" ? "Match markets: the goals model fit to the match prices (the backtested blend)." : "No match prices yet: the team-data model alone, which the backtest shows is weaker than the market."}${g.ref ? ` ${esc(cap(g.ref))}.` : ""}</p>
   ${panes("game", [
     ["markets", "Markets", groups.filter(([, L]) => L.length).map(([t, L]) => `<div class="card"><b>${esc(t)}</b><div class="mkr hd"><span></span><span class="n tiny">Chance</span><span class="n tiny">Model · market</span></div>${L.map(mrow).join("")}</div>`).join("") || `<p class="muted">No markets for this match.</p>`],
+    ["reporter", "Reporter", repCardHTML(g)],
     ["form", "Form", formHTML(g)],
     ["players", "Players" + (props.length ? ` ${props.length}` : ""), props.length ? plistMore(props, "g-" + g.id) : `<p class="muted">${["Premier League", "La Liga"].includes(g.league || "Premier League") ? "No player props." : `Player props cover the Premier League and La Liga: there's no free player data for ${esc(g.league)} yet.`}</p>`],
     ["news", "News" + ((g.league || "Premier League") === "Premier League" ? ` ${nNews}` : ""), (g.league || "Premier League") === "Premier League" ? `<p class="tiny" style="margin:0 0 14px">Fantasy Premier League status and news.</p><div class="grid">${injList(g.home)}${injList(g.away)}</div>` : `<p class="muted">No injury feed for ${esc(g.league)} yet: use the News check or ask.</p>`],
@@ -1554,12 +1564,34 @@ function gameView(id) {
 function teamsView() {
   const T = D.nba.teams || {};
   const L = Object.values(T).sort((a, b) => (a.r_net || 99) - (b.r_net || 99));
-  return `<div class="lede"><h2>This week's teams</h2><p class="muted">${L.length} teams play this week: on one map, then ranked by point differential among all 32.</p></div>
+  return `<div class="lede"><h2>This week's teams</h2><p class="muted">${L.length} teams play this week: on one map, ranked by point differential among all 32, then the league's leaders at each position.</p></div>
   ${teamMapHTML()}
   <div class="sec"><h3>Ranked by point differential</h3><span>points scored minus allowed a game · tap a team</span></div>
   <div class="glist">${L.map(t => `<a class="grow" href="#t-${esc(t.team)}" style="--ca:${TC[t.team] || "var(--ac)"};--ch:${TC[t.team] || "var(--ac)"}">
     <span class="gr-t nm">${esc(t.name)}</span><span class="gr-w">${t.w}-${t.l}${t.tie ? "-" + t.tie : ""}</span>
-    <span class="gr-s"><b>${sgn(t.net)}</b> a game (${ord(t.r_net)}) · last 5: ${t.w10}-${t.n10 - t.w10}, ${sgn(t.margin10)} a game · ${t.home ? "vs" : "at"} ${esc(t.opp)}</span></a>`).join("")}</div>`;
+    <span class="gr-s"><b>${sgn(t.net)}</b> a game (${ord(t.r_net)}) · last 5: ${t.w10}-${t.n10 - t.w10}, ${sgn(t.margin10)} a game · ${t.home ? "vs" : "at"} ${esc(t.opp)}</span></a>`).join("")}</div>
+  <div id="ldwrap">${leadersHTML()}</div>`;
+}
+const LD = {pos: "WR", key: null};   // the Leaders board's position and stat (Teams tab)
+function leadersHTML() {
+  const Ld = D.nba.leaders || {}, P = Ld[LD.pos] || {}, keys = Object.keys(P);
+  if (!keys.length) return "";
+  const key = keys.includes(LD.key) ? LD.key : keys[0], meta = {};
+  ["QB", "RB", "WR"].forEach(p => AN.advMetrics({pos: p}).forEach(([k, lab, f]) => { meta[k] = [lab, f]; }));
+  const [lab, f] = meta[key] || [key, "n1"], F = RFMT[f] || RFMT.n1;
+  const lineOf = nm => (D.nba.props || []).find(x => x.name === nm && x.stat !== "atd") || (D.nba.props || []).find(x => x.name === nm);
+  return `<div class="sec"><h3>League leaders</h3><span>this season · ${esc(LD.pos)} · ${esc(lab)} · underlined = on today's board</span></div>
+  <div class="card"><div class="chips" role="group" aria-label="Position">${["QB", "RB", "WR", "TE"].map(p => `<button type="button" data-ldpos="${p}" class="${p === LD.pos ? "on" : ""}">${p}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Stat" style="margin-top:8px">${keys.map(k => `<button type="button" data-ldkey="${k}" class="${k === key ? "on" : ""}">${esc((meta[k] || [k])[0])}</button>`).join("")}</div>
+  <div class="rlr hd"><span></span><span class="n tiny">${esc(lab.length > 14 ? "Value" : lab)}</span><span class="n tiny">Games</span></div>
+  ${(P[key] || []).map(([nm, tm, v, pid, gp], i) => { const r = lineOf(nm);
+    return `<div class="rlr"><span><span>${i + 1}. ${r ? `<a href="#p-${propKey(r)}">${esc(nm)}</a>` : esc(nm)} <span class="tiny">${dot(tm)}${esc(tm)}</span></span></span><span class="n">${F(v)}</span><span class="n">${gp ?? "–"}</span></div>`; }).join("")}
+  <p class="tiny" style="margin:8px 0 0">Ranked among players with 25+ targets, 40+ carries or 120+ dropbacks. For drops, sacks and interceptions, 1 = the fewest.</p></div>`;
+}
+function bindLeaders() {
+  const w = document.getElementById("ldwrap"); if (!w) return;
+  w.querySelectorAll("[data-ldpos]").forEach(b => b.onclick = () => { LD.pos = b.dataset.ldpos; LD.key = null; w.innerHTML = leadersHTML(); bindLeaders(); });
+  w.querySelectorAll("[data-ldkey]").forEach(b => b.onclick = () => { LD.key = b.dataset.ldkey; w.innerHTML = leadersHTML(); bindLeaders(); });
 }
 function teamView(ab) {
   const t = (D.nba.teams || {})[ab];
@@ -1680,7 +1712,7 @@ function playerView(k) {
   <div class="phero" style="background:${teamBg(r.team)}">${pitchArt()}
     <div class="s-tag"><span>${esc(r.team)} ${r.home ? "vs" : "at"} ${esc(r.opp)}${g ? " · " + esc(g.when || g.tip) + " ET" : ""}</span><span>${esc(r.pos || "")}${r.status ? " · " + esc(r.status) : ""}</span></div>
     <h2 class="ph-n">${esc(name)}</h2>
-    <div class="ph-p">${s.word} ${num(r.line)} ${esc(STAT[r.stat] || r.stat)} · <b>${s.yes ? "YES" : "NO"}</b> by the model</div>
+    <div class="ph-p">${s.word} ${num(r.line)} ${esc(STAT[r.stat] || r.stat)} · <b>${s.yes ? "YES" : "NO"}</b> ${s.pk == null ? "by the model (no book line)" : `model ${pct(s.pm)} · market ${pct(s.pk)}`}</div>
     <div class="ph-m">${ringSVG(s.pm, s.pk, 112, 11)}<div class="ph-s">
       <div><b>${P && P.p_start != null ? pct(P.p_start) : "–"}</b><span>start chance</span></div>
       <div><b>${num(r.mean, 2)}</b><span>expected ${esc(STAT[r.stat] || r.stat)}</span></div>
@@ -1693,7 +1725,7 @@ function playerView(k) {
     ["lab", "Line lab", `<div id="labwrap">${labHTML(r, P)}</div>`],
     ["games", "Games", `${P ? volFold(P, r) : ""}<div id="trends">${P ? trends(P) : ""}</div>`],
     ["matchup", "Matchup", `<div id="mtch">${matchupPane(P, r)}</div>`],
-    ["writeup", "Write-up", `<div class="card" id="newsbox"><div class="row"><b>News check</b><button class="btn ghost" id="newsbtn" data-news="${esc(name)}|${esc(r.team)}|${esc(r.opp)}">Search the news</button></div><p class="tiny" id="newsnote">Searches the web for his latest status (uses your Claude usage).</p><div id="newsout"></div></div><p class="tiny" style="margin:22px 0 10px">Write-up data: the match, his role, form and the news.</p><div id="cardsec">${cardSections(CARDS && CARDS.nba[`${name}|all`])}</div>`]])}`;
+    ["writeup", "Write-up", `${repNotesHTML(name, r.game_id)}<div class="card" id="newsbox"><div class="row"><b>News check</b><button class="btn ghost" id="newsbtn" data-news="${esc(name)}|${esc(r.team)}|${esc(r.opp)}">Search the news</button></div><p class="tiny" id="newsnote">Searches the web for his latest status (uses your Claude usage).</p><div id="newsout"></div></div><p class="tiny" style="margin:22px 0 10px">Write-up data: the match, his role, form and the news.</p><div id="cardsec">${cardSections(CARDS && CARDS.nba[`${name}|all`])}</div>`]])}`;
 }
 function cardSections(card) {
   if (!CARDS) return `<p class="muted small">Loading the write-up data…</p>`;
@@ -1824,10 +1856,10 @@ function matchupPane(P, r) {
   return `${roleHTML(P)}${advHTML(P)}${dvpHTML(P, LAB.stat || r.stat, r.opp)}` || `<p class="muted small">No role or matchup data for this player.</p>`;
 }
 function l10Chip(r) {   // the Props row's quick hit rate: last 10 at the posted line, on the leaning side
-  const P = playerOf(r); if (!P) return "";
-  const G = gamesOf(P, r.stat).slice(-10); if (G.length < 5) return "";
+  const P = playerOf(r); if (!P) return newsChip(r);
+  const G = gamesOf(P, r.stat).slice(-10); if (G.length < 5) return newsChip(r);
   const over = side(r).over, h = G.filter(g => over ? valOf(g, r.stat) > r.line : valOf(g, r.stat) < r.line).length;
-  return ` · L10 <b class="${h / G.length >= .6 ? "up" : h / G.length <= .4 ? "dn" : ""}">${h}/${G.length}</b>`;
+  return ` · L10 <b class="${h / G.length >= .6 ? "up" : h / G.length <= .4 ? "dn" : ""}">${h}/${G.length}</b>${newsChip(r)}`;
 }
 /* AN-END */
 /* ================= my picks (db) ================= */
@@ -1924,6 +1956,7 @@ const AN = {nteams: 20, win: 5, pos: P => "ALL", posName: {ALL: "opponents"},   
   roleKey: P => "xg", defaultSide: "over",
   gameLine: g => `${g.wl || "GW" + g.w} · ` + boxLine(g)};
 const betArt = () => pitchArt();   // the bet card's background art (app/shared/ask.js)
+const REPCFG = {sport: "soccer", title: g => `${g.home_name} v ${g.away_name} (${g.league || "Premier League"})`, when: g => `${g.when} ET`, role: "the expected starting XI, rotation, formation and tactics, set-piece takers, minutes for players back from injury"};   // reporters (app/shared/ask.js)
 const STATCODES = "goals (anytime goal: line 0.5; 2+ goals: line 1.5), assists (to assist: 0.5), ga (goal or assist: 0.5), card (to be carded: 0.5), sot (shots on target: 0.5, 1.5, 2.5), shots (0.5, 1.5, 2.5, 3.5)";
 const ASK_PH = "One pick, or several (one per line). e.g.\nHaaland to score\nRice to be carded\nMbappé over 1.5 shots on target";
 const pickDate = r => etDate(r.start);   // the game date a tracked pick carries
@@ -1953,7 +1986,7 @@ const TOOLS = [
   {name: "find_player", description: "Find Premier League and La Liga players on this board by a name or nickname. Returns name, team, opponent and their props. Use first when a name is uncertain.",
     inputSchema: {type: "object", properties: {query: {type: "string"}}, required: ["query"]},
     execute(i) { status(`Looking up ${String(i.query || "")}…`); return findPlayers(String(i.query || "")).map(x => Object.assign(x, {posted: (x.sport === SP ? propsOf(x.name) : ((D.nfl || {}).props || []).filter(r => r.player === x.name)).map(r => ({stat: r.stat, line: r.line}))})); }},
-  {name: "check_line", description: "The model's chance for one Premier League or La Liga player prop at ANY line: over and under chances, YES/NO (YES needs 60%+), expected count, his last 15 appearances with hit counts, season average, status and news. Stats: goals (0.5 = anytime goal, 1.5 = 2+ goals), assists, ga (goal or assist), card (to be carded), sot (shots on target) and shots (La Liga only). The chance is for when he plays.",
+  {name: "check_line", description: "The model's chance for one Premier League or La Liga player prop at ANY line: over and under chances, YES/NO (YES needs 60%+, and the market 55%+ when a book line is posted at that number), expected count, his last 15 appearances with hit counts, season average, status and news. Stats: goals (0.5 = anytime goal, 1.5 = 2+ goals), assists, ga (goal or assist), card (to be carded), sot (shots on target) and shots (La Liga only). The chance is for when he plays.",
     inputSchema: {type: "object", properties: {player: {type: "string"}, stat: {type: "string"}, line: {type: "number"}, side: {type: "string", enum: ["over", "under"]}}, required: ["player", "stat", "line"]},
     execute(i) { const stat = normStat(i.stat), line = Number(i.line); status(`Checking ${i.player} ${STAT[stat] || stat} ${line}…`); return checkLine(String(i.player), stat, line, String(i.side || "over")); }},
   {name: "writeup_data", description: "The write-up data for a player: the match (his team's expected goals, referee), his role (start chance, minutes, share of team xG and xA), his last 5 appearances and the news (Fantasy Premier League; none for La Liga). Use it for every write-up.",
@@ -1993,8 +2026,9 @@ function checkLine(player, stat, line, sd) {
   const vals = P.last.map(g => valOf(g, stat));
   const g = gameOf(r.game_id);
   return {player: f.name, team: P.team, opp: P.opp, game: g ? `${g.home} v ${g.away}, ${g.when} ET` : undefined, status: P.status || "not on the injury report", stat, line,
-    model_over: +c.over.toFixed(3), model_under: +c.under.toFixed(3), verdict_for_side: (sd === "under" ? c.under : c.over) >= .6 ? "YES" : "NO",
+    model_over: +c.over.toFixed(3), model_under: +c.under.toFixed(3), verdict_for_side: verdictOf(sd === "under" ? c.under : c.over, posted && posted.market != null && +posted.line === +line ? (sd === "under" ? 1 - posted.market : posted.market) : null),
     projection: {mean: +meanOf(pmf).toFixed(1), median: quant(pmf, .5), p10: quant(pmf, .1), p90: quant(pmf, .9)}, volume_projected: P.vols || {}, model_inputs: P.proj, game_script: P.game, notes: P.notes,
+    advanced: advFor(P), situation_now: P.sit_now,
     last_games: P.last.map(x => `${x.wl || "GW" + x.w} vs ${x.o}: ${valOf(x, stat)} (${boxLine(x)})`), hits_over_line: `${vals.filter(v => v > line).length}/${vals.length} (last ${vals.length}), ${vals.slice(-5).filter(v => v > line).length}/${Math.min(5, vals.length)} (last 5)`,
     season_avg: COMBO[stat] ? COMBO[stat].reduce((a, k) => a + (P.season[k] || 0), 0).toFixed(1) : P.season[stat], season_games: P.season.g,
     book: posted && posted.market != null ? {line: posted.line, market_over: +posted.market.toFixed(3), model_over_at_book_line: +posted.model.toFixed(3), books: posted.books, gap_points: Math.round((posted.model - posted.market) * 100)} : "no book line pulled: player props show the model only"};
@@ -2011,6 +2045,28 @@ async function writeupData(player, stat) {
   let txt = card.sections.map(([t, rows]) => t + "\n" + rows.map(([a, b]) => `  ${a}: ${b}`).join("\n")).join("\n\n");
   if (txt.length > 14000) txt = txt.slice(0, 14000) + "\n…(trimmed)";
   return txt;
+}
+const UNIT_STYLE = new Set(["plays", "proe", "neutral_pass"]);   // style, not strength: no "better side"
+function unitsHTML(g) {   // offense vs defense, both ways: this season's play-by-play, ranks of 32
+  const U = g.units || {}, K = (D.nba.units_meta || {}).keys || [], a = g.away, h = g.home;
+  if (!K.length || !U[a] || !U[h]) return `<p class="muted">No matchup numbers for this game.</p>`;
+  const side = (o, d) => `<div class="card"><div class="row"><b>${dot(o)}${esc(o)} offense vs ${dot(d)}${esc(d)} defense</b><span class="tiny">rank of 32, 1 = the best unit</span></div>
+    <div class="rlr hd"><span></span><span class="n tiny">${esc(o)} offense</span><span class="n tiny">${esc(d)} D allows</span></div>
+    ${K.map(([k, lab, f]) => { const x = ((U[o] || {}).off || {})[k] || [], y = ((U[d] || {}).deff || {})[k] || [], F = RFMT[f] || RFMT.n2;
+      const e = UNIT_STYLE.has(k) || !x[1] || !y[1] ? "" : x[1] < y[1] ? "o" : x[1] > y[1] ? "d" : "";
+      return `<div class="rlr"><span>${esc(lab)}</span><span class="n${e === "o" ? " up" : ""}">${F(x[0])}<span class="tiny rk">${x[1] ? ord(x[1]) : ""}</span></span><span class="n${e === "d" ? " up" : ""}">${F(y[0])}<span class="tiny rk">${y[1] ? ord(y[1]) : ""}</span></span></div>`; }).join("")}</div>`;
+  return `<p class="tiny" style="margin:0 0 14px">This season's play-by-play. Green = the better-ranked side of that matchup. Plays a game and pass rates describe style (1 = the most), not strength.</p>${side(a, h)}${side(h, a)}`;
+}
+function unitsBrief(g) {   // the same for the Ask
+  const U = g.units || {}, K = (D.nba.units_meta || {}).keys || []; if (!K.length) return undefined;
+  const one = (o, d) => Object.fromEntries(K.map(([k, lab, f]) => { const x = ((U[o] || {}).off || {})[k] || [], y = ((U[d] || {}).deff || {})[k] || [], F = RFMT[f] || RFMT.n2;
+    return [lab, `${o} offense ${F(x[0])} (${ord(x[1])}) vs ${d} defense allows ${F(y[0])} (${ord(y[1])})`]; }));
+  return {[`${g.away} offense vs ${g.home} defense`]: one(g.away, g.home), [`${g.home} offense vs ${g.away} defense`]: one(g.home, g.away), ranks: "of 32; 1 = the best unit (for plays a game and pass rates, 1 = the most)"};
+}
+function advFor(P) {   // his advanced stats for the Ask: label -> "season (rank) · last 3"
+  if (!P || !P.adv || !AN.advMetrics) return undefined;
+  const o = {}; AN.advMetrics(P).forEach(([k, lab, f]) => { const x = P.adv[k]; if (!x) return; const F = RFMT[f] || RFMT.n1;
+    o[lab] = `${F(x.season)}${x.rank ? ` (${ord(x.rank)} of ${x.of} at his position)` : ""} · last 3: ${F(x.last3)}`; }); return o;
 }
 function gameReport(team) {
   const t = String(team).toUpperCase().trim();
@@ -2034,7 +2090,7 @@ function rules() {
   return `You are Pickcheck, the owner's soccer analyst inside their phone app (player props: Premier League and La Liga; match markets: the top five leagues). Today is ${D.nba.date}. The board has ${(D.nba.games || []).length} matches (gameweek ${D.nba.week}); built ${D.built_et}; news: ${D.nba.injury_report.time}.
 Use the tools for every number. Never invent stats, lines, injuries or odds. If a tool has no data, say what's missing.
 The owner's rules:
-- For any single pick: the first line is "VERDICT: YES" or "VERDICT: NO" with the system's chance for that side. YES needs 60%+. For a NO say whether it's close but short of 60%, a coin flip, or the data leans the other way.
+- For any single pick: the first line is "VERDICT: YES" or "VERDICT: NO" with the system's chance for that side. YES needs the system's chance at 60%+ AND, when a book line is posted at that number, the market's no-vig chance at 55%+ on the same side (the owner's rule since Dec 20, 2026: the model's lone 60%+ calls have hit about 48% on real lines). If the model is 60%+ but the market isn't at 55%, the verdict is NO: say the model likes it and the market doesn't. With no book line at that number, YES at 60%+ by the model, and say no market confirms it. For a NO say whether it's close but short of 60%, a coin flip, or the data leans the other way.
 - Then a data-dense write-up in a sharp bettor's voice. Cover:
   - his role: start chance, expected minutes, share of his team's xG / xA, xG and xA per 90 (La Liga: shots and shots on target per 90 too);
   - form: his last appearances (goals, assists, xG, xA, minutes) and hit rates at this line;
@@ -2085,16 +2141,23 @@ function turnHTML(t, ti) {
   return `<div class="ab" data-ti="${ti}">${t.content ? md(t.content) : `<p class="muted">${esc(t.wait || "Thinking…")}</p>`}${t.error ? `<p class="small" style="color:var(--no)">${esc(t.error)}</p>` : ""}${t.truncated ? `<p class="tiny">Cut short: ask for less at a time.</p>` : ""}</div>`;
 }
 const PST = {waiting: "waiting its turn", news: "searching the news…", thinking: "writing it up…", done: "", error: "didn't finish"};
+const MKT_AT = .55;   // owner, Dec 20, 2026 ("whatever you want"): a YES needs the market at 55%+ too when a book line is posted at that number
+function verdictOf(ch, mk) { return ch != null && ch >= .6 && (mk == null || mk >= MKT_AT) ? "YES" : "NO"; }
+function verdictNote(ch, mk) { return ch == null ? "" : ch < .6 ? "(under 60%)" : mk == null ? "(60%+; no book line to confirm)" : mk >= MKT_AT ? "(60%+ and the market 55%+)" : `(the market is only ${pct(mk)}: YES needs 55%+)`; }
+function mktFor(p) {   // the market's chance for this pick's side, when the book's line is the pick's line
+  const posted = p.r ? postedFor(p.name, p.stat) : null;
+  return posted && posted.market != null && +posted.line === +p.line ? (p.side === "under" ? 1 - posted.market : posted.market) : null;
+}
 function pickChip(p) {
   if (!p.leg) return `<span class="tiny">${p.found ? "no model for this line" : "not on the board"}</span>`;
-  return `<b>${pcx(p.leg.chance)}</b> ${p.leg.chance >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}`;
+  return `<b>${pcx(p.leg.chance)}</b> ${verdictOf(p.leg.chance, mktFor(p)) === "YES" ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}`;
 }
 function multiHTML(t, ti) {
   const legs = t.picks.map(p => p.leg).filter(Boolean), done = t.picks.filter(p => p.status === "done" || p.status === "error").length;
   const all = legs.length > 1 ? allChance(legs.map(l => Object.assign({}, l, {p: l.chance}))) : null;
-  const yes = legs.filter(l => l.chance >= .6).length;
+  const yes = t.picks.filter(p => p.leg && verdictOf(p.leg.chance, mktFor(p)) === "YES").length;
   const one = t.picks.length === 1;
-  return `<div class="ab mp" data-ti="${ti}"><div class="row"><b>${one ? "Your pick" : `${t.picks.length} picks · ${yes} YES by the model`}</b><span class="tiny" id="mpd-${ti}">${done < t.picks.length ? (one ? "writing it up…" : `${done} of ${t.picks.length} written`) : one ? "written" : "all written"}</span></div>
+  return `<div class="ab mp" data-ti="${ti}"><div class="row"><b>${one ? "Your pick" : `${t.picks.length} picks · ${yes} YES`}</b><span class="tiny" id="mpd-${ti}">${done < t.picks.length ? (one ? "writing it up…" : `${done} of ${t.picks.length} written`) : one ? "written" : "all written"}</span></div>
     ${one ? "" : `<p class="tiny" style="margin:2px 0 8px">The app's own chance for each side right now; each card below has the write-up and the analytics.</p>`}
     <div class="mpl"${one ? " hidden" : ""}>${t.picks.map((p, i) => `<a href="#mp-${ti}-${i}" class="mpr" data-mpgo="${ti}-${i}"><span>${esc(p.label)}</span><span class="mpc" id="mpc-${ti}-${i}">${pickChip(p)}</span></a>`).join("")}</div>
     ${all ? `<p class="small" style="margin:10px 0 0">Chance all ${legs.length} hit: <b>${pct(all.p, 1)}</b>${all.linked ? ", counting the same-game links" : ", treating them as independent"}${legs.length < t.picks.length ? ` (the ${t.picks.length - legs.length} without a model chance left out)` : ""}</p>` : ""}
@@ -2112,7 +2175,7 @@ function betCard(p) {   // the bet card: who, the pick, the model's chance ring 
     <div class="s-tag"><span>${esc(P.team)} ${r.home ? "vs" : "at"} ${esc(P.opp)}${g ? " · " + esc(g.when || g.tip) : ""}</span><span>${esc(P.pos || "")}</span></div>
     <div class="s-nm">${esc(p.name)}</div>
     <div class="s-pk">${esc(cap(sd))} ${num(p.line)} ${esc(STAT[p.stat] || p.stat)}</div>
-    <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), meanOf(d) >= 10 ? 1 : 2)}<br><b>${ch >= .6 ? "YES" : "NO"}</b> ${ch >= .6 ? "(60%+)" : "(under 60%)"}</p></div>
+    <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), meanOf(d) >= 10 ? 1 : 2)}<br><b>${verdictOf(ch, mk)}</b> ${verdictNote(ch, mk)}</p></div>
     <div class="s-hist">${miniHist(d, p.line, sd)}</div>
     <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div>${realCheck(ch, mk, p.stat)}</div>`;
 }
@@ -2125,7 +2188,7 @@ function realCheck(ch, mk, stat) {   // the real-line record beside the card: a 
 function pickAnalytics(p) {   // the hit rates at this line, his role, what the opponent allows
   if (!p.r) return "";
   const P = playerOf(p.r); if (!P || !P.dist || !P.dist[p.stat]) return "";
-  return `<div class="pa"><div class="sec" style="margin:18px 0 6px"><h3>The analytics</h3></div>${hitGridHTML(P, p.stat, p.line, p.side, p.r.opp, p.r.home)}${roleHTML(P, true)}${advHTML(P)}${dvpHTML(P, p.stat, p.r.opp)}</div>`;
+  return `<div class="pa"><div class="sec" style="margin:18px 0 6px"><h3>The analytics</h3></div>${repNotesHTML(p.name, p.r.game_id)}${hitGridHTML(P, p.stat, p.line, p.side, p.r.opp, p.r.home)}${roleHTML(P, true)}${advHTML(P)}${dvpHTML(P, p.stat, p.r.opp)}</div>`;
 }
 const verdictLine = p => { const m = /VERDICT:\s*(YES|NO)[^\n]*/i.exec(p.content || ""); return m ? esc(m[0].replace(/\*+/g, "").slice(0, 90)) : "written · tap to read"; };
 function pickBody(p) {
@@ -2203,6 +2266,7 @@ async function runPick(ti, i, ctl) {
     p.status = "thinking"; paintPick(ti, i);
     let content = `${rules()}\n\nThe owner's pick: ${p.label}${g ? ` (${g})` : ""}.${p.leg ? ` The app's model has ${pct(p.leg.chance, 1)} for this side right now; check it with check_line.` : ""}`
       + (news ? `\n\nLatest news (searched just now; say what it changes, if anything):\n${news}` : `\n\n(No news search for this pick: say injuries are as of the report time above.)`)
+      + (p.r ? repContext(p.name, p.r.game_id) : "")
       + "\n\nAnswer this one pick only, in the owner's format.";
     const opts = askOpts({signal: ctl.signal, onText: ({text}) => { p.content = text; paintPick(ti, i); }});
     if (TOOLS_OK) opts.tools = TOOLS; else content += "\n\n(Data from the app, since lookups aren't available here:)\n" + fallbackCtx(p.name, p.stat, p.line, p.side);
@@ -2293,6 +2357,130 @@ function bindAsk() {
   M.querySelectorAll("[data-sug]").forEach(b => b.onclick = () => submit(b.dataset.sug));
   bindMulti();
   const chat = $("#chat"); if (chat && ASK.turns.length && ASK.scroll !== ASK.turns.length) { ASK.scroll = ASK.turns.length; chat.lastElementChild && chat.lastElementChild.scrollIntoView({block: "end"}); }
+}
+/* ---------------- Reporters (owner, Dec 20, 2026): a news check for a whole game, run on the viewer's Claude with web search.
+   What the coach or manager said about the plan, players whose role changed (up or down), availability, anything else that
+   changes how a team plays; every item with its source and time. Cached on this device for the day; a build can also ship
+   notes in game.reporter (same shape). Each app defines REPCFG = {sport, title(g), when(g), role} before this block. ---------------- */
+const REP = {busy: {}, err: {}, all: false};
+const repKey = () => `${SP.toLowerCase()}-rep-${(D && D.nba && D.nba.date) || ""}`;
+function repStore() { try { return JSON.parse(localStorage.getItem(repKey()) || "{}") || {}; } catch (e) { return {}; } }
+function repSave(gid, res) { try { const s = repStore(); s[gid] = res; localStorage.setItem(repKey(), JSON.stringify(s)); } catch (e) {} }
+function repOf(gid) {
+  const g = gameOf(gid), local = repStore()[gid], baked = g && g.reporter ? Object.assign({baked: true}, g.reporter) : null;
+  if (local && baked) return String(local.at || "") >= String(baked.at || "") ? local : baked;
+  return local || baked || null;
+}
+const repSafe = u => /^https:\/\//i.test(String(u || "")) && !/espn\./i.test(String(u)) ? String(u) : null;
+const repAgo = at => { const m = Math.round((Date.now() - new Date(at).getTime()) / 60000); return !isFinite(m) ? "" : m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+const repStarted = g => g && g.start && new Date(g.start).getTime() < Date.now();
+function repCount(R) { return R ? (R.role_changes || []).length + (R.availability || []).length : 0; }
+function repPrompt(g) {
+  const C = typeof REPCFG !== "undefined" ? REPCFG : {sport: SP, title: x => `${x.away} at ${x.home}`, when: x => x.when || "", role: "lineups and roles"};
+  const names = [...new Set((D.nba.props || []).filter(r => r.game_id === g.id).map(r => r.name || r.player))].slice(0, 45);
+  return `You are a ${C.sport} beat reporter. The game: ${C.title(g)}, ${C.when(g)}. Today is ${D.nba.date}.
+Search the web for the latest news on both teams (the last 72 hours, newest first). Prefer the teams' official sites, the league, established beat reporters and national outlets. Never use ESPN. Social posts only when a reputable outlet reports them.
+Facts only, each with a named source and its time. Find:
+1. What the coaches or managers said about this game: the plan, the rotation, ${C.role}.
+2. Players whose role changed or may change: starting or benched, more or less playing time or usage, a teammate's absence that opens work, returns from injury with limits, position or lineup changes.
+3. Availability: injuries, practice reports, game-time decisions, suspensions, confirmed lineups or inactives.
+4. Anything else that changes how either team plays (weather, travel, scheme or tactical changes, rest, motivation).
+Players we track in this game: ${names.join(", ") || "none listed"}.
+No betting advice, no odds or prices.
+Answer with JSON only, in this shape: {"summary": "two sentences", "role_changes": [{"player": "", "team": "", "change": "", "direction": "up | down | unclear", "source": "", "url": "", "time": ""}], "coach": [{"team": "", "note": "", "source": "", "url": "", "time": ""}], "availability": [{"player": "", "team": "", "status": "", "note": "", "source": "", "url": "", "time": ""}], "other": [{"note": "", "source": "", "url": "", "time": ""}]}
+Leave a list empty when there's nothing new; say so in the summary.`;
+}
+async function runReporter(gid) {
+  const g = gameOf(gid); if (!g || REP.busy[gid]) return;
+  if (!SAMPLE || !SAMPLE.json) { REP.err[gid] = "Reporters need the app opened inside Claude."; repPaint(gid); return; }
+  if (!SEARCH_OK) { REP.err[gid] = "Web search isn't available here, so a reporter can't go out."; repPaint(gid); return; }
+  REP.busy[gid] = true; delete REP.err[gid]; repPaint(gid);
+  try {
+    const v = await SAMPLE.json(repPrompt(g), askOpts({webSearch: true}));
+    const L = k => (Array.isArray(v && v[k]) ? v[k] : []).filter(x => x && typeof x === "object").slice(0, 14);
+    repSave(gid, {at: new Date().toISOString(), summary: String((v && v.summary) || "").slice(0, 600), role_changes: L("role_changes"), coach: L("coach"), availability: L("availability"), other: L("other")});
+  } catch (e) {
+    REP.err[gid] = ERR[e && e.code] || "The reporter didn't finish: try again in a minute.";
+    if (e && (e.code === "not_granted" || e.code === "sampling_disabled")) SAMPLE = null;
+  }
+  REP.busy[gid] = false; repPaint(gid);
+}
+async function runAllReporters() {
+  if (REP.all) return;
+  const G = (D.nba.games || []).filter(g => !repStarted(g) && !REP.busy[g.id]);
+  REP.all = true; repPaint();
+  await pool(G, 2, g => runReporter(g.id));
+  REP.all = false; repPaint();
+  const n = G.reduce((a, g) => a + repCount(repOf(g.id)), 0);
+  toast(`Reporters checked ${G.length} game${G.length === 1 ? "" : "s"}: ${n} role or availability note${n === 1 ? "" : "s"}`);
+}
+function repPaint(gid) {   // refresh whatever reporter blocks are on screen
+  const sec = document.getElementById("repsec"); if (sec) sec.innerHTML = repSectionInner();
+  if (gid) { const c = document.getElementById("rep-" + gid); if (c) c.outerHTML = repCardHTML(gameOf(gid)); }
+}
+function repItem(x, kind) {
+  const u = repSafe(x.url), src = `${x.source ? esc(x.source) : "source not named"}${x.time ? " · " + esc(x.time) : ""}`;
+  const dir = kind === "role" ? (/^up/i.test(x.direction || "") ? `<span class="rchip up">role ↑</span>` : /^down/i.test(x.direction || "") ? `<span class="rchip dn">role ↓</span>` : `<span class="rchip">role ?</span>`) : "";
+  const who = x.player ? `<b>${esc(x.player)}</b>${x.team ? ` <span class="tiny">${esc(x.team)}</span>` : ""} ` : x.team ? `<b>${esc(x.team)}</b> ` : "";
+  const what = kind === "avail" ? `${x.status ? `<b>${esc(x.status)}</b>` : ""}${x.note ? " " + esc(x.note) : ""}` : esc(x.change || x.note || "");
+  return `<div class="rpi">${dir}${who}${what}<span class="tiny rps">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${src}</a>` : src}</span></div>`;
+}
+function repBodyHTML(R) {
+  const part = (t, L, k) => L && L.length ? `<div class="rph">${esc(t)}</div>${L.map(x => repItem(x, k)).join("")}` : "";
+  const body = part("Role changes", R.role_changes, "role") + part("Coaches and the game plan", R.coach, "coach") + part("Availability", R.availability, "avail") + part("Other", R.other, "other");
+  return `${R.summary ? `<p class="small" style="margin:10px 0 0">${esc(R.summary)}</p>` : ""}${body || `<p class="muted small">Nothing new found.</p>`}`;
+}
+function repCardHTML(g) {   // the Reporter pane on a game page
+  if (!g) return "";
+  const R = repOf(g.id), busy = REP.busy[g.id], err = REP.err[g.id];
+  return `<div class="card rep" id="rep-${esc(g.id)}"><div class="row"><b>Reporter</b><span class="tiny">${busy ? "out reporting…" : R ? `checked ${repAgo(R.at)}${R.baked ? " (with the app's last update)" : ""}` : "not sent yet"}</span></div>
+  <p class="tiny" style="margin:6px 0 10px">Goes through the latest news on both teams: what the coaches said, players whose role changed, injuries and lineups, each with its source. Runs on your Claude with web search (about a minute).</p>
+  <button type="button" class="btn${R ? " ghost" : ""}" data-rep="${esc(g.id)}"${busy ? " disabled" : ""}>${busy ? "Reporting…" : R ? "Send the reporter again" : "Send a reporter"}</button>
+  ${err ? `<p class="small" style="color:var(--no);margin:8px 0 0">${esc(err)}</p>` : ""}${R ? repBodyHTML(R) : ""}</div>`;
+}
+function repSectionInner() {
+  const G = (D.nba.games || []).filter(g => !repStarted(g)), C = typeof REPCFG !== "undefined" ? REPCFG : {title: x => `${x.away} at ${x.home}`};
+  if (!G.length) return "";
+  const done = G.filter(g => repOf(g.id)).length;
+  return `<div class="row"><b>${done} of ${G.length} game${G.length === 1 ? "" : "s"} checked</b><button type="button" class="btn${REP.all ? "" : " ghost"}" data-repall${REP.all ? " disabled" : ""}>${REP.all ? "Reporting…" : "Send reporters to every game"}</button></div>
+  <p class="tiny" style="margin:6px 0 8px">One reporter per game, two at a time: coaches, role changes, injuries and lineups, with sources. Uses your Claude usage.</p>
+  <div class="replist">${G.map(g => { const R = repOf(g.id), n = repCount(R), up = R ? (R.role_changes || []).filter(x => /^up/i.test(x.direction || "")).length : 0, dn = R ? (R.role_changes || []).filter(x => /^down/i.test(x.direction || "")).length : 0;
+    const st = REP.busy[g.id] ? "reporting…" : REP.err[g.id] ? "didn't finish" : R ? (n ? `${n} note${n === 1 ? "" : "s"}${up ? ` · ${up} role ↑` : ""}${dn ? ` · ${dn} role ↓` : ""}` : "nothing new") : "not sent";
+    return `<a class="reprow" href="#g-${esc(g.id)}" data-repgo="${esc(g.id)}"><span>${esc(C.title(g))}</span><span class="tiny">${esc(st)}</span></a>`; }).join("")}</div>`;
+}
+function repSectionHTML() {   // the Reporters card on Tonight
+  const inner = repSectionInner(); if (!inner) return "";
+  return `<div class="sec"><h3>Reporters</h3><span>the latest news for every game: coaches, roles, injuries</span></div><div class="card" id="repsec">${inner}</div>`;
+}
+function repNotesFor(name, gid) {   // reporter items that name this player (today's games, or one game)
+  const nm = slug(name), last = nm.split("-").pop(), out = [];
+  (D.nba.games || []).filter(g => !gid || g.id === gid).forEach(g => { const R = repOf(g.id); if (!R) return;
+    [["role", R.role_changes], ["avail", R.availability]].forEach(([k, L]) => (L || []).forEach(x => { const s = slug(x.player || ""); if (s && (s === nm || (last.length > 3 && s.split("-").includes(last) && s.split("-")[0][0] === nm[0]))) out.push([k, x, R]); })); });
+  return out;
+}
+function repNotesHTML(name, gid) {
+  const N = repNotesFor(name, gid); if (!N.length) return "";
+  return `<div class="card rep"><div class="row"><b>Reporter notes</b><span class="tiny">checked ${repAgo(N[0][2].at)}</span></div>${N.map(([k, x]) => repItem(x, k)).join("")}</div>`;
+}
+function newsChip(r) {   // a Props row's flag when a reporter named this player
+  const N = repNotesFor(r.name || r.player, r.game_id); if (!N.length) return "";
+  const up = N.some(([k, x]) => k === "role" && /^up/i.test(x.direction || "")), dn = N.some(([k, x]) => k === "role" && /^down/i.test(x.direction || "")) || N.some(([k]) => k === "avail");
+  return ` · <b class="${up && !dn ? "up" : dn && !up ? "dn" : ""}">news${up && !dn ? " ↑" : dn && !up ? " ↓" : ""}</b>`;
+}
+function repContext(name, gid) {   // reporter notes for the Ask's write-up prompt
+  const g = gameOf(gid), R = g ? repOf(g.id) : null; if (!R) return "";
+  const line = x => `${x.player || x.team || ""}: ${x.change || x.status || ""} ${x.note || ""} (${x.source || "?"}${x.time ? ", " + x.time : ""})`.replace(/\s+/g, " ").trim();
+  const mine = repNotesFor(name, g.id).map(([, x]) => line(x));
+  return `\n\nReporter notes for this game (checked ${repAgo(R.at)}; facts from the web with sources; say what they change, if anything):\n${R.summary || ""}${mine.length ? "\nAbout this player: " + mine.join(" | ") : ""}\n`
+    + ["role_changes", "coach", "availability"].map(k => (R[k] || []).slice(0, 6).map(line).join(" | ")).filter(Boolean).join("\n");
+}
+if (!window.__repBound) {   // one listener for every reporter button, whatever page drew it
+  window.__repBound = true;
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-rep],[data-repall]"); if (!b) return;
+    e.preventDefault();
+    if (b.hasAttribute("data-repall")) runAllReporters(); else runReporter(b.dataset.rep);
+  });
 }
 /* ASK-END */
 async function newsCheck(btn) {
@@ -2510,7 +2698,7 @@ function bind() {
   if (na && nr) na.onclick = () => { const L = nflLeg(nr, NSIDE[nk] || (side(nr).over ? "over" : "under")); if (SLIP.some(x => x.id === L.id)) { openSlip(); return; } addLeg(L); route(true); };
   const mp = $("#fminp"); if (mp) mp.onclick = () => { S.minp = 0; PLIM = 40; save(); route(true); };
   bindGate();
-  bindFolds(); bindSpot(); bindShots(); bindMM(); bindTeamMap(); bindRot(); bindRecordTips(); bindHeatTips();
+  bindFolds(); bindSpot(); bindShots(); bindMM(); bindTeamMap(); bindRot(); bindRecordTips(); bindHeatTips(); bindLeaders();
   bindLab(); bindPicks(); bindAsk();
 }
 function animateIn() {   // a new view fades in, its cards rise in turn, its bars grow (skipped under reduced motion)

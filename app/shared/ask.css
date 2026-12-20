@@ -13,3 +13,11 @@
 .bc{min-height:300px;margin:4px 0 14px;scroll-snap-align:none}
 .pa .hitg{margin-top:6px}
 .pa .card{margin-top:10px}
+.rep .rph{font:700 13px/1.3 var(--fb);text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin:14px 0 4px}
+.rpi{padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+.rpi .rps{display:block;margin-top:2px}.rpi .rps a{color:var(--ink2)}
+.rchip{display:inline-block;font:700 12px/1 var(--fb);padding:4px 7px;border-radius:999px;margin-right:6px;background:var(--sf2);color:var(--ink2);vertical-align:1px}
+.rchip.up{background:color-mix(in srgb,var(--yes) 18%,transparent);color:var(--yes)}.rchip.dn{background:color-mix(in srgb,var(--no) 18%,transparent);color:var(--no)}
+.replist{display:flex;flex-direction:column}
+.reprow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:15px}
+.reprow .tiny{text-align:right;white-space:nowrap}

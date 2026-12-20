@@ -572,6 +572,17 @@ on every build):
 - `--no-links` builds without the slip's same-game links (minutes faster on a full slate); `--links-only` adds them to
   the last build for free (19,057 pairs for 12 games took 10 minutes).
 
+**The YES rule, from Dec 20.** The owner left it to Claude ("whatever you want"), so YES now needs the model at 60%+
+AND, when a price is known, the market at 55%+ on the same side; with no price it's the model at 60%+, flagged as model
+only. On the real-line record that's the difference between 48.4% (the model's 60%+ calls alone) and 55.0% (with the
+market at 55%+). Everywhere: `common.Verdict` (`MARKET_AT`, `PICKCHECK_MARKET_AT`), the apps' `verdictOf`, the Ask rules.
+
+**Reporters (Dec 20).** A news check per game in all three apps, on the viewer's Claude with web search: what the
+coaches said about the plan and rotation, players whose role changed (up or down), injuries and lineups, anything else
+that changes how a team plays, each with its source and time. Send one from a game's Reporter tab or all of them from
+Tonight ("Send reporters to every game", two at a time). Results stay on the device for the day and appear on the game
+page, the player's Write-up tab and bet card, as a news flag on his Props row, and inside the Ask's write-up prompt.
+
 **Daily runner.** The scheduled task's prompt can only be changed from its own conversation. `docs/runner_prompt.md` has
 the new version (adds `--fit`, the images capability for bet-slip screenshots, and the free soccer rebuild).
 
