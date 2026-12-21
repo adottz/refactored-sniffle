@@ -234,6 +234,15 @@ Recommend paying only when the data can't come from a free permitted source, and
   into `app/soccer/index.html`. Log the owner's soccer picks to this app's `picks` (same fields, sport `Soccer`); the
   older soccer picks (Vinícius, Thiago) stay in Pro's.
 
+## Daily NFL and soccer updates (owner, Dec 21, 2026)
+
+- Two scheduled tasks fire into the session that built the apps (session_01VAHTYXFevJFkdtVrZtpMZ8), which can push:
+  - "Pickcheck Soccer daily refresh" (`trig_01HTe4oyukT629JFniTkGFLn`), 6:47 AM ET: La Liga box-score pull, `pro_soccer`,
+    app update, commit the soccer scans. Free. On Mondays it also writes the owner a "where we can do better" note
+    from `grade --results`.
+  - "Pickcheck NFL game-day board" (`trig_01KFLbvXFno9aW6k4SbLfp3B`), 11:43 AM ET: only on days with NFL games in the next
+    12 hours; 5 credits a game, pulling only as many games as fit after a 40-credit reserve and tonight's NBA board.
+
 ## Shared page code and the Ask (Dec 20, 2026)
 
 - `app/shared/ask.js` (multi-pick Ask, bet cards, the queue, screenshots) and `app/shared/analytics.js` (hit-rate grid,
