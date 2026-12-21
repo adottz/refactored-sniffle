@@ -630,7 +630,10 @@ def nfl_props(hours, max_credits, n_cards=None, log=print):
 # ================================================================ record and lab
 def record():
     from .grade import grade_scans, _brier
-    G = grade_scans()
+    try:
+        G = grade_scans()
+    except Exception:                       # a bad scan file must never stop the board
+        G = pd.DataFrame()
     out = dict(lines=0)
     if not G.empty:
         def summ(x):

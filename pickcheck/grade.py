@@ -128,6 +128,8 @@ def grade_scans():
             date = _et_date(r["start"]) if r.get("start") else _et_date(s["at"])
             if not _finished(r.get("start"), date):
                 continue                      # not played yet (or still going)
+            if r.get("model") is None or r.get("market") is None:   # e.g. touchdown scans keep only the market's price
+                continue
             key = (s["sport"], str(date), r["player"], r["stat"], r["line"])
             if key in seen:                   # the same line scanned twice counts once
                 continue
