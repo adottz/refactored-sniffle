@@ -55,9 +55,15 @@ def _nfl_week():
     return _CACHE["nfl"]
 
 
+NFL_VOL = {"pass_yds": "attempts", "pass_att": "attempts", "completions": "attempts", "rush_yds": "carries", "rush_att": "carries",
+           "rec_yds": "targets", "rec": "targets"}
+LAST_VOL = {}       # the last `actual` call's minutes (NBA) or attempts / carries / targets (NFL), for the Results view
+
+
 def actual(sport, player, stat, date, teams=None):
     """(value, note). value None = no game / didn't play / not in the data yet."""
     date = pd.Timestamp(date)
+    LAST_VOL.clear()
     if sport == "nba":
         d = _nba_box()
         x = d[d.date == date]
@@ -71,6 +77,7 @@ def actual(sport, player, stat, date, teams=None):
         r = x.loc[i]
         if not r.played:
             return None, f"{r.athlete_display_name} didn't play ({date:%b %d})"
+        LAST_VOL["v"] = float(r["min"])
         if stat in COMBOS:
             return float(sum(r[s] for s in COMBOS[stat])), f"{r.athlete_display_name} {r.team} vs {r.opp}, {r['min']:.0f} min"
         return float(r[stat]), f"{r.athlete_display_name} {r.team} vs {r.opp}, {r['min']:.0f} min"
@@ -90,6 +97,8 @@ def actual(sport, player, stat, date, teams=None):
         r = x.loc[i]
         if stat == "atd":
             return float((r.rushing_tds or 0) + (r.receiving_tds or 0) > 0), f"{r.player_display_name} {r.team}"
+        if stat in NFL_VOL and pd.notna(r.get(NFL_VOL[stat])):
+            LAST_VOL["v"] = float(r[NFL_VOL[stat]])
         return float(r[NFL_COL[stat]] or 0), f"{r.player_display_name} {r.team} vs {r.opponent_team}"
     return None, f"grading not wired for {sport}"
 
@@ -138,7 +147,8 @@ def grade_scans():
             if v is None or v == r["line"]:
                 continue
             rows.append(dict(sport=s["sport"], date=str(date), player=r["player"], stat=r["stat"], line=r["line"],
-                             y=float(v > r["line"]), model=r["model"], market=r["market"], blend=r["blend"], actual=v, game=r.get("game")))
+                             y=float(v > r["line"]), model=r["model"], market=r["market"], blend=r["blend"], actual=v, game=r.get("game"),
+                             mean=r.get("mean"), vol=r.get("min_proj"), vol_act=LAST_VOL.get("v"), raw=r.get("model_raw")))
     return pd.DataFrame(rows)
 
 
@@ -261,13 +271,17 @@ def results(G, days=14, window=28):
     last = d.max()
     recent = x[d > last - pd.Timedelta(days=days)].sort_values(["date", "player"], ascending=[False, True])
     r_ = lambda v, n=3: None if v is None or (isinstance(v, float) and not np.isfinite(v)) else round(float(v), n)
-    out["lines"] = [[z.sport, z.date, z.player, z.stat, r_(z.line, 1), z.side, r_(z.p), r_(z.m), int(bool(z.yes)), r_(z.actual, 1), int(z.hit), z.kind, z.game]
-                    for z in recent.itertuples()]
+    ex = lambda z, k: r_(getattr(z, k, None), 1)       # what the model expected, and the minutes or volume it expected vs got
+    out["lines"] = [[z.sport, z.date, z.player, z.stat, r_(z.line, 1), z.side, r_(z.p), r_(z.m), int(bool(z.yes)), r_(z.actual, 1), int(z.hit), z.kind, z.game,
+                     ex(z, "mean"), ex(z, "vol"), ex(z, "vol_act")] for z in recent.itertuples()]
     w = x[d > last - pd.Timedelta(days=window)]
     for (sp, st, sd), k in w.groupby(["sport", "stat", "side"]):
         n, h = len(k), int(k.hit.sum())
         y = k[k.yes]
-        paused = bool(n >= 20 and _wilson_hi(h, n) < 0.5)
+        # paused: the lean clearly loses (20+ lines), or its YES calls (20+) have shown they aren't 60% shots, which is
+        # what a YES claims (Dec 22, 2026)
+        yn, yh = int(len(y)), int(y.hit.sum())
+        paused = bool((n >= 20 and _wilson_hi(h, n) < 0.5) or (yn >= 20 and _wilson_hi(yh, yn) < YES_P))
         out["kinds"].append(dict(sport=sp, stat=st, side=sd, n=n, hit=r_(h / n), said=r_(k.p.mean()), mkt=r_(k.m.mean()) if k.m.notna().any() else None,
                                  yes_n=int(len(y)), yes_hit=int(y.hit.sum()), paused=paused))
         if paused:
@@ -333,6 +347,9 @@ def record_text(G):
          "               Brier    log loss   (lower is better; a coin flip scores 0.250 / 0.693)"]
     for k in ("model", "market", "blend"):
         L.append(f"  {k:<10}   {_brier(G[k], G.y):.4f}   {_ll(G[k], G.y):.4f}")
+    if "raw" in G and G.raw.notna().sum() >= 20:              # is taking out the standing lean (pickcheck/lean.py) still helping?
+        x = G[G.raw.notna()]
+        L.append(f"  Lean taken out ({len(x)} lines since Dec 22): Brier {_brier(x.raw, x.y):.4f} before, {_brier(x.model, x.y):.4f} after")
     L.append("  Calibration (model's over chance -> how often the over hit):")
     for lo, hi in ((0, .35), (.35, .45), (.45, .55), (.55, .65), (.65, 1.01)):
         x = G[(G.model >= lo) & (G.model < hi)]

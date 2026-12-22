@@ -77,3 +77,13 @@
   of the inflated mean-type stand-in bands; (2) a market-aware verdict when a price is given (show the no-vig chance and
   blend at w<=0.25); (3) a CLV logging habit; (4) D1's reconciled team-total scaling (+17/+6 at stand-in) needs a
   real-line test.
+- Dec 22, 2026 (after LeBron: the app leaned over 5.5 rebounds, 58%, over his assists, 42% on the over; he had 5 and 9):
+  - What was wrong in general, on 1,537 graded real lines: the model runs a shared tilt against the books on some stats
+    (NFL receptions and receiving yards low, NBA rebounds high), and this season's NBA projections for small and middle
+    roles come in high (points .92 and .95 of projected, stars .99).
+  - Live: nba/selfcheck.py (nba_tests16_selfcheck.py) and lean.py (lean_tests.py). Real-line Brier: NFL .2592 -> .2550,
+    NBA .2558 -> .2542; the books .2451 and .2497. The books are still sharper.
+  - Failed: reading a player's role from the books' prices on his other stats (.2554 -> .2557 to .2598); a separate
+    trust weight per stat (NBA .2502 -> .2502 to .2516; NFL .2459 -> .2452 at best, the books alone .2451).
+  - LeBron himself barely moves with either change (58% -> 55% and 42%): that one was a normal miss, not a fixable one.
+  - Pre-registered: newmodel_20261221.json has the Dec 21 board's old and new chances, saved before grading.

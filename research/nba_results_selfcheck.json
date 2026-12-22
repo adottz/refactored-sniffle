@@ -1,0 +1,525 @@
+{
+ "date": "2026-12-22",
+ "unit": "log-lik x1e4 per row",
+ "through": "2026-12-20",
+ "tests": [
+  {
+   "stat": "pts",
+   "version": "live",
+   "cfg": {
+    "edges": [
+     8.0,
+     14.0
+    ],
+    "half": 21,
+    "shrink": 1500.0,
+    "gate": 0.0,
+    "split": false
+   },
+   "gain_projected": [
+    9.0,
+    8.1,
+    76.5
+   ],
+   "gain_played": [
+    11.7,
+    15.2,
+    70.6
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "gain_last3w": [
+    43.6,
+    59.4,
+    39.7
+   ],
+   "passes": true
+  },
+  {
+   "stat": "pts",
+   "version": "no split / no gate",
+   "cfg": {
+    "edges": [
+     8.0,
+     14.0
+    ],
+    "half": 21,
+    "shrink": 1500.0,
+    "gate": 0.0,
+    "split": false
+   },
+   "gain_projected": [
+    9.0,
+    8.1,
+    76.5
+   ],
+   "gain_played": [
+    11.7,
+    15.2,
+    70.6
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": true
+  },
+  {
+   "stat": "pts",
+   "version": "half-life 45 days",
+   "cfg": {
+    "edges": [
+     8.0,
+     14.0
+    ],
+    "half": 45,
+    "shrink": 1500.0,
+    "gate": 0.0,
+    "split": false
+   },
+   "gain_projected": [
+    3.7,
+    1.8,
+    76.5
+   ],
+   "gain_played": [
+    11.5,
+    12.9,
+    71.7
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": true
+  },
+  {
+   "stat": "pts",
+   "version": "half the shrink",
+   "cfg": {
+    "edges": [
+     8.0,
+     14.0
+    ],
+    "half": 21,
+    "shrink": 750.0,
+    "gate": 0.0,
+    "split": false
+   },
+   "gain_projected": [
+    8.9,
+    7.8,
+    84.9
+   ],
+   "gain_played": [
+    12.3,
+    15.6,
+    74.5
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": true
+  },
+  {
+   "stat": "pts",
+   "version": "twice the shrink",
+   "cfg": {
+    "edges": [
+     8.0,
+     14.0
+    ],
+    "half": 21,
+    "shrink": 3000.0,
+    "gate": 0.0,
+    "split": false
+   },
+   "gain_projected": [
+    8.7,
+    8.4,
+    65.2
+   ],
+   "gain_played": [
+    10.8,
+    14.4,
+    63.0
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": true
+  },
+  {
+   "stat": "reb",
+   "version": "live",
+   "cfg": {
+    "edges": [
+     3.2,
+     5.8
+    ],
+    "half": 21,
+    "shrink": 1000.0,
+    "gate": 1.0,
+    "split": false
+   },
+   "gain_projected": [
+    -1.1,
+    -0.3,
+    8.4
+   ],
+   "gain_played": [
+    -0.2,
+    0.7,
+    8.9
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "gain_last3w": [
+    -0.8,
+    -1.9,
+    19.4
+   ],
+   "passes": false
+  },
+  {
+   "stat": "reb",
+   "version": "no split / no gate",
+   "cfg": {
+    "edges": [
+     3.2,
+     5.8
+    ],
+    "half": 21,
+    "shrink": 1000.0,
+    "gate": 0.0,
+    "split": false
+   },
+   "gain_projected": [
+    -2.1,
+    0.6,
+    6.5
+   ],
+   "gain_played": [
+    0.0,
+    0.2,
+    7.3
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": false
+  },
+  {
+   "stat": "reb",
+   "version": "half-life 45 days",
+   "cfg": {
+    "edges": [
+     3.2,
+     5.8
+    ],
+    "half": 45,
+    "shrink": 1000.0,
+    "gate": 1.0,
+    "split": false
+   },
+   "gain_projected": [
+    -1.2,
+    -0.3,
+    8.7
+   ],
+   "gain_played": [
+    -0.3,
+    0.5,
+    9.0
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": false
+  },
+  {
+   "stat": "reb",
+   "version": "half the shrink",
+   "cfg": {
+    "edges": [
+     3.2,
+     5.8
+    ],
+    "half": 21,
+    "shrink": 500.0,
+    "gate": 1.0,
+    "split": false
+   },
+   "gain_projected": [
+    -2.1,
+    -0.2,
+    8.8
+   ],
+   "gain_played": [
+    -0.8,
+    0.8,
+    9.4
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": false
+  },
+  {
+   "stat": "reb",
+   "version": "twice the shrink",
+   "cfg": {
+    "edges": [
+     3.2,
+     5.8
+    ],
+    "half": 21,
+    "shrink": 2000.0,
+    "gate": 1.0,
+    "split": false
+   },
+   "gain_projected": [
+    -0.5,
+    -0.2,
+    7.2
+   ],
+   "gain_played": [
+    0.3,
+    0.4,
+    7.6
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": false
+  },
+  {
+   "stat": "ast",
+   "version": "live",
+   "cfg": {
+    "edges": [
+     2.0,
+     4.2
+    ],
+    "half": 21,
+    "shrink": 400.0,
+    "gate": 0.0,
+    "split": true
+   },
+   "gain_projected": [
+    5.8,
+    12.2,
+    34.3
+   ],
+   "gain_played": [
+    2.7,
+    14.3,
+    16.3
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "gain_last3w": [
+    19.6,
+    36.3,
+    35.1
+   ],
+   "passes": true
+  },
+  {
+   "stat": "ast",
+   "version": "no split / no gate",
+   "cfg": {
+    "edges": [
+     2.0,
+     4.2
+    ],
+    "half": 21,
+    "shrink": 400.0,
+    "gate": 0.0,
+    "split": false
+   },
+   "gain_projected": [
+    5.9,
+    10.1,
+    21.2
+   ],
+   "gain_played": [
+    2.6,
+    14.2,
+    6.6
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": true
+  },
+  {
+   "stat": "ast",
+   "version": "half-life 45 days",
+   "cfg": {
+    "edges": [
+     2.0,
+     4.2
+    ],
+    "half": 45,
+    "shrink": 400.0,
+    "gate": 0.0,
+    "split": true
+   },
+   "gain_projected": [
+    5.2,
+    10.6,
+    34.2
+   ],
+   "gain_played": [
+    2.2,
+    13.5,
+    15.6
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": true
+  },
+  {
+   "stat": "ast",
+   "version": "half the shrink",
+   "cfg": {
+    "edges": [
+     2.0,
+     4.2
+    ],
+    "half": 21,
+    "shrink": 200.0,
+    "gate": 0.0,
+    "split": true
+   },
+   "gain_projected": [
+    5.7,
+    12.2,
+    39.5
+   ],
+   "gain_played": [
+    1.6,
+    13.9,
+    15.9
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": true
+  },
+  {
+   "stat": "ast",
+   "version": "twice the shrink",
+   "cfg": {
+    "edges": [
+     2.0,
+     4.2
+    ],
+    "half": 21,
+    "shrink": 800.0,
+    "gate": 0.0,
+    "split": true
+   },
+   "gain_projected": [
+    5.7,
+    11.9,
+    27.4
+   ],
+   "gain_played": [
+    3.5,
+    14.0,
+    14.8
+   ],
+   "n": [
+    21902,
+    22363,
+    7829
+   ],
+   "passes": true
+  }
+ ],
+ "tiers": {
+  "pts": {
+   "2025": [
+    0.987,
+    1.009,
+    1.019
+   ],
+   "2026": [
+    0.984,
+    1.011,
+    1.028
+   ],
+   "2027": [
+    0.923,
+    0.947,
+    0.988
+   ]
+  },
+  "reb": {
+   "2025": [
+    1.011,
+    1.001,
+    1.011
+   ],
+   "2026": [
+    0.99,
+    0.993,
+    0.996
+   ],
+   "2027": [
+    1.006,
+    0.963,
+    0.993
+   ]
+  },
+  "ast": {
+   "2025": [
+    0.995,
+    1.014,
+    1.02
+   ],
+   "2026": [
+    0.985,
+    1.019,
+    1.053
+   ],
+   "2027": [
+    0.954,
+    0.967,
+    1.005
+   ]
+  }
+ }
+}

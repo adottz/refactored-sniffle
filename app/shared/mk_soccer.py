@@ -2,7 +2,9 @@
 
     cp app/nfl/index.html app/soccer/index.html && python3 app/shared/mk_soccer.py && python3 app/shared/inject.py
 
-Use it when an NFL-page feature should reach the soccer app; for soccer-only changes, edit app/soccer/index.html."""
+Use it when an NFL-page feature should reach the soccer app; for soccer-only changes, edit app/soccer/index.html.
+Since Dec 22, 2026 five of its rules no longer match the NFL page (the nav order, "Book lines:", the sort label, two role
+rows, REPCFG): it stops and lists them. Fix those rules first, or make the change by hand."""
 import os
 import re
 import sys

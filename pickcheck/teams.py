@@ -45,8 +45,17 @@ MLB = {
     "TB": "tampa bay rays", "TEX": "texas rangers", "TOR": "toronto blue jays jays", "WSH": "washington nationals nats",
 }
 LEAGUES = {"nfl": NFL, "nba": NBA, "nhl": NHL, "mlb": MLB}
+_NICK = {"nfl": set("cardinals falcons ravens bills panthers bears bengals browns cowboys broncos lions packers texans colts jaguars chiefs raiders "
+                    "chargers rams dolphins vikings patriots saints giants jets eagles steelers 49ers seahawks buccaneers titans commanders".split())}
 # words that are a team's nickname alone and unambiguous inside one league
 _STOP = {"new", "york", "los", "angeles", "la", "san", "st", "st.", "city", "bay", "las", "of"}
+
+
+def full(league: str, ab: str):
+    """'KC' -> 'Kansas City Chiefs' (the city and nickname that lead the alias list)."""
+    words = LEAGUES[league].get(ab, ab).split()
+    n = next((i + 1 for i, w in enumerate(words) if w in _NICK.get(league, ())), 2)
+    return " ".join(w if w[0].isdigit() else w.capitalize() for w in words[:n])
 
 
 def _norm(s):

@@ -122,7 +122,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .side.best{background:var(--acw)}
 .side .big{font-size:44px}
 .ladder{display:grid;gap:6px;margin-top:18px}
-.ladder .lr{display:grid;grid-template-columns:56px 1fr 50px;gap:10px;align-items:center;font-size:14px;cursor:pointer;border-radius:6px;min-height:30px}
+.ladder .lo{text-align:right;font-variant-numeric:tabular-nums}
+.ladder .bar{height:18px}
+.ladder .lr{display:grid;grid-template-columns:52px 1fr 40px 46px;gap:9px;align-items:center;font-size:14px;cursor:pointer;border-radius:6px;min-height:30px}
 .ladder .lr.cur{font-weight:700}
 .ladder .lr:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .svgw svg{width:100%;height:auto;display:block}
@@ -392,20 +394,33 @@ details.fold>summary:focus-visible{outline:2px solid var(--ac);outline-offset:-2
 .mpl{display:grid;border-top:1px solid var(--line)}
 .mpr{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:48px;padding:8px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;font-size:15px}
 .mpr>span:first-child{min-width:0}
-.mpc{white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
-.mpd{margin-top:12px}
-.mpd .fo-b{overflow-wrap:anywhere}
+.mpc{flex:none;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.mp details.mpd{margin-top:14px;margin-bottom:0}
+.ab.mp{padding:12px 10px}
+.mpd summary{padding-left:12px;padding-right:12px}
+.mpd .fo-b{padding:0 12px 14px;overflow-wrap:break-word}
 .bc{min-height:300px;margin:4px 0 14px;scroll-snap-align:none}
 .pa .hitg{margin-top:6px}
-.pa .card{margin-top:10px}
+.pa .card{margin-top:10px;padding:14px 12px}
+.pa .rlr{grid-template-columns:minmax(0,1fr) 76px 66px}
+.pa .rlr>span:first-child .tiny{display:none}
+.pa .dvr{grid-template-columns:minmax(66px,1fr) auto auto;gap:8px}
+.pa .dvr.on{margin:0 -6px;padding:9px 6px}
 .rep .rph{font:700 13px/1.3 var(--fb);text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin:14px 0 4px}
 .rpi{padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+.rps0{font-size:16px;line-height:1.5;margin:14px 0 0}
+.rpq{margin:2px 0 6px;padding:2px 0 2px 12px;border-left:3px solid var(--ac);font-size:16px;line-height:1.45}
+.rpq cite{display:block;font:600 13px/1.4 var(--fb);color:var(--ink2);margin-top:4px}
+.rpn{display:block}
+.rpt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:start;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+.rpt .rchip{margin:2px 0 0;padding:5px 8px}
 .rpi .rps{display:block;margin-top:2px}.rpi .rps a{color:var(--ink2)}
 .rchip{display:inline-block;font:700 12px/1 var(--fb);padding:4px 7px;border-radius:999px;margin-right:6px;background:var(--sf2);color:var(--ink2);vertical-align:1px}
 .rchip.up{background:color-mix(in srgb,var(--yes) 18%,transparent);color:var(--yes)}.rchip.dn{background:color-mix(in srgb,var(--no) 18%,transparent);color:var(--no)}
 .replist{display:flex;flex-direction:column}
 .reprow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:15px}
 .reprow .tiny{text-align:right;white-space:nowrap}
+.mmr>span:first-child{min-width:0;line-height:1.4}.mmr>span:first-child .tiny{display:block;text-align:left;white-space:normal}.mmr .rchip{flex:none;align-self:center;margin:0;white-space:nowrap}
 .hitg{margin-top:14px}
 .hgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
 .hc{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;background:var(--sf);display:flex;flex-direction:column;gap:2px;min-height:72px}
@@ -428,7 +443,16 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
 .rlr .n .rk{display:block;font-weight:400;color:var(--ink3)}
 .rlr .n.up{color:var(--yes);font-weight:700}
 .rsl{margin-top:8px}
-.rsr{display:grid;grid-template-columns:26px minmax(0,1fr) 74px 64px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.rsr{display:grid;grid-template-columns:22px minmax(0,1fr) auto 74px;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.rsr .rsi{padding-top:2px}.rsp{font-size:14px;line-height:1.35}.rsw{font-size:13px;line-height:1.35;color:var(--no);font-weight:600;margin-top:2px}
+.rsg{font:700 20px/1.1 var(--fd)}.rsno{color:var(--ink3)}
+.lastn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;margin:0 0 6px;padding:14px 16px}
+.ln-t{display:flex;flex-direction:column;gap:3px}.ln-t b{font:700 20px/1.15 var(--fd)}
+.ln-r{font:700 34px/1 var(--fd)}.ln-r.up{color:var(--yes)}.ln-r.dn{color:var(--no)}
+.ln-d{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}.ln-d i{width:11px;height:11px;border-radius:50%;background:var(--no)}.ln-d i.w{background:var(--yes)}
+.trr{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.trr:first-child{border-top:0;padding-top:0}.trr:last-child{padding-bottom:0}.trr .chip{justify-self:start}.trr>span:last-child{display:flex;flex-direction:column;gap:2px}
+.hl2 .prow.cur{background:var(--acw)}
 .rsr .rsi{font:700 18px/1 var(--fb);text-align:center}
 .rsr.w .rsi{color:var(--yes)}.rsr.l .rsi{color:var(--no)}
 .rsr .rsm{display:flex;flex-direction:column;min-width:0}
@@ -443,9 +467,9 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
     <div><h1>Pickcheck Pro</h1><p class="sub" id="stamp">Loading tonight's board…</p></div>
     <button class="iconbtn" id="sbtn" aria-label="Search players and teams" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg></button>
   </div>
-  <div class="wrap sbox" id="sbox" hidden><input type="search" id="sq" placeholder="Search a player or team" autocomplete="off" aria-label="Search"><div class="sres" id="sres" hidden></div></div>
+  <div class="wrap sbox" id="sbox" hidden><input type="search" id="sq" placeholder="Search a player or team, or ask anything" autocomplete="off" aria-label="Search"><div class="sres" id="sres" hidden></div></div>
   <nav class="tabs wrap" id="tabs" aria-label="Sections">
-    <a href="#tonight">Tonight</a><a href="#ask">Ask</a><a href="#props">Props</a><a href="#teams">Teams</a><a href="#picks">My picks <span class="n" id="pkn" hidden></span></a><a href="#results">Results</a><a href="#nfl">NFL</a><a href="#injuries">Injuries</a><a href="#defense">Defense</a><a href="#record">Record</a><a href="#lab">Lab</a>
+    <a href="#tonight">Tonight</a><a href="#ask">Ask</a><a href="#props">Props</a><a href="#results">Results</a><a href="#picks">My picks <span class="n" id="pkn" hidden></span></a><a href="#teams">Teams</a><a href="#injuries">Injuries</a><a href="#defense">Defense</a><a href="#record">Record</a><a href="#lab">Lab</a>
   </nav>
 </header>
 <main class="wrap" id="main">
@@ -455,7 +479,7 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
   <div class="wrap">
     <div class="fw" aria-hidden="true">Pickcheck</div>
     <div class="fgrid">
-      <nav aria-label="Tonight"><b>Tonight</b><a href="#tonight">Slate and the 60% bar</a><a href="#props">Every line</a><a href="#injuries">Injury report</a><a href="#defense">Defense board</a></nav>
+      <nav aria-label="Tonight"><b>Tonight</b><a href="#tonight">YES calls and game plans</a><a href="#props">Every line</a><a href="#injuries">Injury report</a><a href="#defense">Defense board</a></nav>
       <nav aria-label="Yours"><b>Yours</b><a href="#picks">My picks</a><a href="#results">Results</a><a href="#ask">Ask Pickcheck</a><a href="#nfl">NFL weekend</a></nav>
       <nav aria-label="The system"><b>The system</b><a href="#record">Real-line record</a><a href="#lab">Research lab</a><a href="#teams">Team pages</a></nav>
     </div>
@@ -784,11 +808,11 @@ function gateFigs(c) {
 }
 function gateHTML() {
   const c = gateCounts(BAR);
-  return `<div class="card gate" id="gate">
+  return `<div class="gate" id="gate">
   <div class="gatesvg" id="gatesvg" data-tipzone></div>
   <div class="legend" id="glegend">${gateLegend(c)}</div>
   <div class="gctl"><label for="gbar">Bar <span id="gbv">${BAR}%</span></label><input type="range" id="gbar" min="55" max="75" step="1" value="${BAR}" aria-describedby="gnote"></div>
-  <p class="tiny" id="gnote">YES needs 60%. Slide to try another bar.</p>
+  <p class="tiny" id="gnote">Slide to try another bar. A YES also needs the books at 55%+.</p>
   <div class="gfig" id="gfigs">${gateFigs(c)}</div>
   <div class="btns gbtns"><button type="button" class="btn ghost" id="gshow">Show the ${BAR}%+ lines</button></div></div>`;
 }
@@ -825,7 +849,6 @@ function bindGate() {
     const sub = $("#gsub"); if (sub) sub.textContent = `${c.above} clear the bar by the model alone`;
     $("#gshow").textContent = `Show the ${BAR}%+ lines`;
   };
-  g.onchange = () => { const w = $("#spotsec"); if (w) { w.innerHTML = spotlightHTML(); bindSpot(); } };
   $("#gshow").onclick = () => { S.minp = BAR; S.stat = "all"; S.game = "all"; S.q = ""; S.sort = "agree"; S.pview = "list"; PLIM = 40; save(); location.hash = "#props"; };
   drawGate(true);
   if (GRO) { GRO.disconnect(); GRO.observe($("#gatesvg")); }
@@ -865,11 +888,10 @@ function fieldArt() {   // a football field's yard lines and hash marks; decorat
 }
 
 /* ================= spotlight (the lines where model and market agree, as cards) ================= */
-function spotRows() {
-  const P = (D.nba.props || []).map(r => ({r, s: side(r)}));
-  let L = P.filter(x => x.s.pm >= BAR / 100 - 1e-9 && x.s.pk >= BAR / 100 - 1e-9), label = `Model and market both ${BAR}%+`;
-  if (!L.length) { L = P.filter(x => x.s.agree); label = "Closest to the bar tonight (model and market on the same side)"; }
-  return {label, L: L.sort((a, b) => b.s.pb - a.s.pb).slice(0, 20)};
+function spotRows() {   // the YES calls, best-proven kind first; with none, the lines where model and books lean the same way hardest
+  const Y = yesCalls(); if (Y.L.length) return {yes: true, n: Y.live || Y.all, started: !Y.live, L: Y.L.slice(0, 20)};
+  const P = (D.nba.props || []).map(r => ({r, s: side(r)})).filter(x => x.s.agree), L = P.filter(x => isLive(x.r));
+  return {yes: false, n: 0, started: P.length > 0 && !L.length, L: (L.length ? L : P).sort((a, b) => b.s.pb - a.s.pb).slice(0, 6)};
 }
 function spotCard({r, s}, i, n) {
   const P = playerOf(r), sd = s.over ? "over" : "under", g = gameOf(r.game_id);
@@ -881,14 +903,25 @@ function spotCard({r, s}, i, n) {
     <div class="s-pk">${s.word} ${num(r.line)} ${esc(STAT[r.stat] || r.stat)}</div>
     <div class="s-mid">${ringSVG(s.pm, s.pk, 96, 10)}<p>model <b>${pct(s.pm)}</b><br>market <b>${pct(s.pk)}</b><br>projection ${num(r.mean)}<br>${num(r.min_proj, 0)} minutes</p></div>
     <div class="s-hist">${P && P.dist[r.stat] ? miniHist(P.dist[r.stat], r.line, sd) : ""}</div>
-    <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd} · ` : ""}season ${r.season_hits ?? "–"}/${r.season_n ?? "–"} over${r.status ? " · " + esc(r.status) : ""}</div></a>`;
+    <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd} · ` : ""}season ${sd === "over" ? r.season_hits ?? "–" : r.season_n != null ? r.season_n - r.season_hits : "–"}/${r.season_n ?? "–"}${r.status ? " · " + esc(r.status) : ""}<br><b>${esc(likeTxt(r.stat, sd))}</b></div></a>`;
 }
 function spotlightHTML() {
-  const {label, L} = spotRows();
+  const {yes, started, L} = spotRows();
   if (!L.length) return "";
-  return `<div class="sec" style="margin-top:4px"><h3>${esc(label)}</h3><span class="tiny">${L.length} line${L.length > 1 ? "s" : ""} · swipe · tap one for its line lab</span></div>
+  const label = yes ? "The YES calls" : "Closest to a YES";
+  return `<div class="sec" style="margin-top:22px"><h3>${esc(label)}</h3><span class="tiny">${yes ? "best-proven kind of call first" : "model and books on the same side, but short of both bars"}${started ? " · these games have started" : ""} · swipe, tap one to open it</span></div>
   <div class="spotw"><div class="spot" id="spot" tabindex="0" role="region" aria-label="${esc(label)}">${L.map((x, i) => spotCard(x, i, L.length)).join("")}</div>
-  <div class="spotnav"><button type="button" data-spot="-1" aria-label="Previous card">‹</button><button type="button" data-spot="1" aria-label="Next card">›</button></div></div>`;
+  ${L.length > 1 ? `<div class="spotnav"><button type="button" data-spot="-1" aria-label="Previous card">‹</button><button type="button" data-spot="1" aria-label="Next card">›</button></div>` : ""}</div>`;
+}
+const isOld = () => !!D.nba.date && etDate(new Date().toISOString()) > D.nba.date;   // the board on screen is from an earlier night
+const onDay = () => isOld() ? "on " + new Date(D.nba.date + "T12:00:00").toLocaleDateString("en-US", {weekday: "long"}) : "tonight";
+function heroTitle() {
+  const Y = yesCalls(), n = isOld() ? Y.all : Y.live || Y.all;
+  return n ? `${n} YES call${n === 1 ? "" : "s"} ${onDay()}` : `No YES calls ${onDay()}`;
+}
+function boardNote() {   // the board on screen is an older one
+  if (isOld()) return `<p class="note"><b>This is the board from ${esc(new Date(D.nba.date + "T12:00:00").toLocaleDateString("en-US", {weekday: "long", month: "short", day: "numeric"}))}.</b> Tonight's comes in around 4:15 PM ET.</p>`;
+  return "";
 }
 function bindSpot() {
   const sp = $("#spot"); if (!sp) return;
@@ -1113,12 +1146,14 @@ function onChart(el, fn) {   // tap (touch or pen) and hover (mouse) both inspec
 }
 
 /* ================= line lab: drag the line on the histogram ================= */
+const onSide = (v, line, sd) => sd === "under" ? v < line : v > line;   // does this number win for that side?
 function labLive() {   // while dragging: move the marker and refresh the numbers without rebuilding the chart
   const r = findProp(cur().slice(2)), P = r && playerOf(r), svg = $("#lhist"); if (!P || !svg) return;
   const lo = +svg.dataset.lo, bw = +svg.dataset.bw, W = svg.viewBox.baseVal.width || 340, xn = Math.max(1, Math.min(W - 1, (LAB.line + .5 - lo) * bw)), x = xn.toFixed(1);
   const mk = $("#hmk"); if (mk) { const l = mk.querySelector("line"), t = mk.querySelector("text"); l.setAttribute("x1", x); l.setAttribute("x2", x); t.setAttribute("x", x); t.setAttribute("text-anchor", xn < 18 ? "start" : xn > W - 18 ? "end" : "middle"); t.textContent = num(LAB.line); }
-  svg.querySelectorAll("rect.hb").forEach(b => { const on = +b.dataset.k > LAB.line; b.setAttribute("fill", on ? "var(--yes)" : "var(--no)"); b.setAttribute("opacity", on ? .85 : .55); });
-  svg.querySelectorAll("circle.hg2").forEach(d => { const h = HISTG[+d.dataset.gi]; if (h) d.setAttribute("fill", h.v > LAB.line ? "var(--yes)" : "var(--no)"); });
+  const pk = labPick(P);
+  svg.querySelectorAll("rect.hb").forEach(b => { const on = onSide(+b.dataset.k, LAB.line, pk); b.setAttribute("fill", on ? "var(--yes)" : "var(--mk)"); b.setAttribute("opacity", on ? .85 : .4); });
+  svg.querySelectorAll("circle.hg2").forEach(d => { const h = HISTG[+d.dataset.gi]; if (h) d.setAttribute("fill", onSide(h.v, LAB.line, pk) ? "var(--yes)" : "var(--no)"); });
   svg.setAttribute("aria-valuenow", LAB.line); svg.setAttribute("aria-valuetext", num(LAB.line));
   const top = $("#labtop"); if (top) { top.innerHTML = labTopHTML(P); rollAll(top); bindLabTop(); }
   const sum = $("#labsum"); if (sum) sum.innerHTML = labSumHTML(P);
@@ -1237,9 +1272,9 @@ function bindShotTaps() {
 
 /* ================= model vs market map (Props) ================= */
 let MMP = [];
-function mmHTML(L, title) {
+function mmHTML(L, title, bare) {
   if (L.length < 3) return "";
-  return `<div class="card" style="margin-bottom:12px" data-tipzone><div class="row"><b>${esc(title || "Model vs market, every line in this list")}</b><span class="tiny">chance of the over · tap a dot</span></div>
+  return `<div${bare ? "" : ` class="card" style="margin-bottom:12px"`} data-tipzone><div class="row"><b>${esc(title || "Model vs market, every line in this list")}</b><span class="tiny">chance of the over · tap a dot</span></div>
   <div class="svgw" id="mmw">${mmSVG(L)}</div>
   <div class="legend">${[["pts", "var(--c1)"], ["reb", "var(--c2)"], ["ast", "var(--c3)"]].map(([k, c]) => `<span><i style="background:${c}"></i>${esc(SHORT[k])}</span>`).join("")}<span><i style="background:var(--yesw);border:1px solid var(--yes)"></i>both 60%+ on one side</span><span>off the diagonal = they disagree</span></div></div>`;
 }
@@ -1264,7 +1299,7 @@ function bindMM() {
     const sel = $("#mmsel"); if (!best || bd > 260) { if (sel) sel.setAttribute("opacity", "0"); hideTip(); return; }
     if (sel) { sel.setAttribute("cx", best.x.toFixed(1)); sel.setAttribute("cy", best.y.toFixed(1)); sel.setAttribute("opacity", "1"); }
     const r = best.r, s = side(r), gap = Math.round(Math.abs(r.gap ?? (r.model - r.market)) * 100);
-    const say = gap >= 10 ? `${gap} points apart: on real lines so far the market has usually won these`
+    const say = gap >= 10 ? apartTxt(r)
       : s.pm >= .6 && s.pk >= .6 ? `Both say ${s.word.toLowerCase()} at 60%+ (${gap ? `${gap} point${gap === 1 ? "" : "s"} apart` : "they agree"})`
       : `${s.word} is the likelier side: model ${pct(s.pm)}, market ${pct(s.pk)} (${gap ? `${gap} point${gap === 1 ? "" : "s"} apart` : "they agree"})`;
     showTip(`<b>${esc(r.name || r.player)} · ${esc(STAT[r.stat] || r.stat)} ${num(r.line)}</b><span class="tl2">${esc(r.team)} vs ${esc(r.opp)} · chance of the over: model ${pct(r.model)}, market ${pct(r.market)}</span>${say}<a href="#p-${propKey(r)}">Open its line lab</a>`, e.clientX, e.clientY); });
@@ -1391,7 +1426,8 @@ function chanceAt(pmf, line, stat) {
   over /= tot; push /= tot;
   let under = Math.max(0, 1 - over - push);
   const ab = PL && PL.calib ? PL.calib[stat] : null;
-  if (ab && push < 0.001 && over > 0 && over < 1) { over = sigm(ab[0] * logit(over) + ab[1]); under = 1 - over; }
+  const d = over + under;
+  if (ab && over > 0 && under > 0) { over = d * sigm(ab[0] * logit(over / d) + ab[1]); under = d - over; }   // calibration and the shared lean, on the decided part
   return {over, under, push};
 }
 function quant(pmf, q) {
@@ -1410,15 +1446,15 @@ function spark(vals, line) {
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img" aria-label="Last ${n} games vs the line ${line}"><line x1="0" x2="${w}" y1="${Y(line).toFixed(1)}" y2="${Y(line).toFixed(1)}" stroke="var(--ink3)" stroke-dasharray="3 3"/><polyline points="${v.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--ink3)" stroke-width="1.2"/>${v.map((y, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="2.6" fill="${y > line ? "var(--yes)" : "var(--no)"}"/>`).join("")}</svg>`;
 }
 let HISTG = [];   // the real games drawn under the histogram (for their tips)
-function histo(pmf, line, games, stat) {   // drag or tap to move the line; arrow keys step it
+function histo(pmf, line, games, stat, pick) {   // green = the picked side; drag or tap to move the line; arrow keys step it
   const tot = pmf.reduce((a, b) => a + b, 0) || 1, vals = (games || []).map(g => valOf(g, stat)).filter(v => v != null);
   const lo = Math.min(quant(pmf, .005), ...vals.map(v => Math.max(v, quant(pmf, .0001)))), hi = Math.max(quant(pmf, .995), lo + 4, ...vals.map(v => Math.min(v, quant(pmf, .9999))));
   const W = 340, H = 172, B = 48, n = hi - lo + 1, bw = W / n, base = H - B;
   let mx = 0; for (let k = lo; k <= hi; k++) mx = Math.max(mx, (pmf[k] || 0) / tot);
   let bars = "";
   for (let k = lo; k <= hi; k++) {
-    const pr = (pmf[k] || 0) / tot, h = mx ? pr / mx * (base - 14) : 0;
-    bars += `<rect class="hb" data-k="${k}" x="${((k - lo) * bw + 1).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${Math.max(bw - 2, 1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${k > line ? "var(--yes)" : "var(--no)"}" opacity="${k > line ? .85 : .55}"/>`;
+    const pr = (pmf[k] || 0) / tot, h = mx ? pr / mx * (base - 14) : 0, on = onSide(k, line, pick);
+    bars += `<rect class="hb" data-k="${k}" x="${((k - lo) * bw + 1).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${Math.max(bw - 2, 1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${on ? "var(--yes)" : "var(--mk)"}" opacity="${on ? .85 : .4}"/>`;
   }
   const lxn = Math.max(1, Math.min(W - 1, (line + .5 - lo) * bw)), lx = lxn.toFixed(1), anc = lxn < 18 ? "start" : lxn > W - 18 ? "end" : "middle", step = Math.max(1, Math.ceil(n / 8));
   let labs = "";
@@ -1426,10 +1462,10 @@ function histo(pmf, line, games, stat) {   // drag or tap to move the line; arro
   HISTG = []; const seen = {};
   let dots = `<text x="2" y="${H - 22}" font-size="9.5" fill="var(--ink3)">his last ${vals.length}</text>`;
   (games || []).forEach(g => { const v = valOf(g, stat); if (v == null) return; const c = Math.max(lo, Math.min(hi, v)), dup = seen[c] = (seen[c] || 0) + 1;
-    HISTG.push({g, v}); dots += `<circle class="hg2" data-gi="${HISTG.length - 1}" cx="${((c - lo) * bw + bw / 2).toFixed(1)}" cy="${(H - 8 - (dup - 1) * 7).toFixed(1)}" r="3.4" fill="${v > line ? "var(--yes)" : "var(--no)"}" stroke="var(--sf)" stroke-width="1"/>`; });
+    HISTG.push({g, v}); dots += `<circle class="hg2" data-gi="${HISTG.length - 1}" cx="${((c - lo) * bw + bw / 2).toFixed(1)}" cy="${(H - 8 - (dup - 1) * 7).toFixed(1)}" r="3.4" fill="${onSide(v, line, pick) ? "var(--yes)" : "var(--no)"}" stroke="var(--sf)" stroke-width="1"/>`; });
   return `<div class="svgw" data-tipzone><svg id="lhist" class="ih" viewBox="0 0 ${W} ${H}" data-lo="${lo}" data-bw="${bw.toFixed(4)}" data-base="${base}" tabindex="0" role="slider" aria-label="The line: drag, tap or use the arrow keys" aria-valuemin="0.5" aria-valuemax="${hi + .5}" aria-valuenow="${line}" aria-valuetext="${num(line)}">
-    <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>${bars}<g id="hmk"><line x1="${lx}" x2="${lx}" y1="2" y2="${base}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/><text x="${lx}" y="12" font-size="12" font-weight="700" text-anchor="${anc}" fill="var(--ink)" paint-order="stroke" stroke="var(--sf)" stroke-width="4">${num(line)}</text></g>${labs}${dots}</svg></div>
-  <p class="tiny" style="margin:4px 0 0">Drag across the chart (or tap) to move the line; the dots are his real games. Chances come from 40,000 simulated games.</p>`;
+    <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>${bars}<g id="hmk"><line x1="${lx}" x2="${lx}" y1="17" y2="${base}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/><text x="${lx}" y="12" font-size="12" font-weight="700" text-anchor="${anc}" fill="var(--ink)" paint-order="stroke" stroke="var(--sf)" stroke-width="4">${num(line)}</text></g>${labs}${dots}</svg></div>
+  <p class="tiny" style="margin:4px 0 0">Green = ${pick === "under" ? "under" : "over"} the line. Drag across the chart (or tap) to move it; the dots are his real games, green when the ${pick === "under" ? "under" : "over"} hit. Chances come from 40,000 simulated games.</p>`;
 }
 const PART = {pts: "var(--c1)", reb: "var(--c2)", ast: "var(--c3)"};
 function trend(games, key, line, label, unit, neutral) {
@@ -1489,20 +1525,20 @@ function tonight() {
   const props = D.nba.props || [];
   const c = gateCounts(BAR);
   const moved = changesCard() + strips();
-  return `<div class="hero">${courtArt("art")}<div class="lede"><h2 id="gtitle">${esc(gateTitle(c))}</h2><p class="muted"><span id="gsub">${c.above} clear the bar by the model alone</span> · ${props.length} lines in ${G.length} games</p></div></div>
+  return `<div class="hero">${courtArt("art")}<div class="lede"><h2>${esc(heroTitle())}</h2><p class="muted">A YES needs the model at 60%+ and the books at 55%+ · ${props.length} lines in ${G.length} games</p></div></div>
+  ${boardNote()}${lastNightHTML()}
   <div id="spotsec">${spotlightHTML()}</div>
   ${repSectionHTML()}
-  <div class="sec"><h3>Every line on one scale</h3><span>the model's chance for its likelier side · tap a column for its lines</span></div>
-  ${gateHTML()}
   ${moved ? `<div class="sec"><h3>What moved</h3><span>since the last update · tap to open</span></div>${moved}` : ""}
-  <div class="sec"><h3>${G.length} games tonight</h3><span>tap a game for its injuries, who gains and every line</span></div>
+  <div class="sec"><h3>${G.length} game${G.length === 1 ? "" : "s"} ${onDay()}</h3><span>tap a game for its injuries, who gains and every line</span></div>
   <div class="glist">${G.map(g => {
-    const n = props.filter(r => r.game_id === g.id).length;
+    const gp = props.filter(r => r.game_id === g.id), n = gp.length, ny = gp.filter(r => side(r).yes).length;
     const o = [g.away, g.home].map(t => (g.injuries[t] || []).filter(x => x.player && !x.gl && (x.status === "Out" || x.status === "Doubtful")).length).reduce((a, b) => a + b, 0);
     return `<a class="grow" href="#g-${esc(g.id)}" style="--ca:${TC[g.away] || "var(--ac)"};--ch:${TC[g.home] || "var(--mk)"}">
       <span class="gr-t">${esc(g.away)}<i>at</i>${esc(g.home)}</span><span class="gr-w">${esc(g.tip)} ET</span>
-      <span class="gr-s">${g.spread_home != null ? `${esc(g.home)} ${sgn(g.spread_home)} · ` : ""}total ${num(g.total)} · <b>${o}</b> out · <b>${n}</b> lines</span></a>`;
-  }).join("")}</div>`;
+      <span class="gr-s">${g.spread_home != null ? `${esc(g.home)} ${sgn(g.spread_home)} · ` : ""}total ${num(g.total)} · <b>${o}</b> out · <b>${n}</b> lines${ny ? ` · <b class="up">${ny} YES</b>` : ""}</span></a>`;
+  }).join("")}</div>
+  <div style="margin-top:28px">${fold("gate", "Every line on one scale", "how many lines clear 60%, and how lines at any bar have done", `<p class="small" style="margin:0 0 8px"><b id="gtitle">${esc(gateTitle(c))}</b> · <span id="gsub">${c.above} clear the bar by the model alone</span></p>${gateHTML()}`)}</div>`;
 }
 
 /* ================= game ================= */
@@ -1528,19 +1564,19 @@ function gameView(id) {
   };
   const metrics = (D.nba.defense.metrics || []).map(m => m[0]);
   const dfa = g.defense[g.away] || {}, dfh = g.defense[g.home] || {};
-  const lines = props.sort((a, b) => (b.min_proj || 0) - (a.min_proj || 0));
+  const yk = r => { const s = side(r); return s.yes ? 1000 + provenP(r.stat, s.over ? "over" : "under") * 100 + s.pb : 0; }, lines = props.sort((a, b) => yk(b) - yk(a) || (b.min_proj || 0) - (a.min_proj || 0)), nYes = lines.filter(r => side(r).yes).length;
   const nOut = [g.away, g.home].map(t => (g.injuries[t] || []).filter(x => x.player && !x.gl && (x.status === "Out" || x.status === "Doubtful")).length).reduce((a, b) => a + b, 0);
   return `<a class="back" href="#tonight">← Tonight</a>
   <h2 class="sr-only">${esc(g.away_name)} at ${esc(g.home_name)}</h2>
   ${posterHTML(g, true)}${tapeHTML(g)}
   <p class="muted small" style="margin-top:12px">${g.spread_home != null ? `${esc(g.home)} ${sgn(g.spread_home)}` : "no spread"} · total ${num(g.total)}${g.pace ? ` · pace ${num(g.pace.expected)} expected (league ${num(g.pace.league)})` : ""}</p>
   ${panes("game", [
-    ["lines", `Lines ${lines.length}`, `${mmHTML(lines, "Model vs market, every line in this game")}${lines.length ? plistMore(lines, "g-" + g.id) : `<p class="muted">No lines posted for this game.</p>`}`],
-    ["reporter", "Reporter", repCardHTML(g)],
+    lines.length && ["lines", `Lines ${lines.length}`, `${lines.length ? `<p class="small" style="margin:0 0 12px">${nYes ? `<b class="up">${nYes} YES call${nYes === 1 ? "" : "s"}</b>, first in the list` : "No YES calls in this game"}. Tap a line for the full page.</p>${plistMore(lines, "g-" + g.id)}${lines.length >= 3 ? `<div style="margin-top:14px">${fold("mm-" + g.id, "Model vs market", "every line in this game on one chart", mmHTML(lines, "Each dot is a line", true))}</div>` : ""}` : `<p class="muted">No lines posted for this game.</p>`}`],
+    ["reporter", "Game plan", repCardHTML(g)],
     ["injuries", `Injuries ${nOut}`, `<p class="tiny" style="margin:0 0 14px">Official NBA report, ${esc(D.nba.injury_report.time || "")}.</p><div class="grid">${injList(g.away)}${injList(g.home)}</div>${impactBlock(g)}`],
     ["defense", "Defense", `<p class="tiny" style="margin:0 0 14px">Rank 1 = allows the most (highest); season, then last 10.</p><div class="card tw"><table><thead><tr><th>Metric</th><th class="n">${esc(g.away)}</th><th class="n">${esc(g.home)}</th></tr></thead><tbody>
   ${metrics.map(m => { const a = dfa[m] || {}, h = dfh[m] || {}; return `<tr><td>${esc(m)}</td><td class="n">${fmtM(m, a.v)} ${heat(a.r)}<br><span class="tiny">L10 ${fmtM(m, a.v10)} ${ord(a.r10)}</span></td><td class="n">${fmtM(m, h.v)} ${heat(h.r)}<br><span class="tiny">L10 ${fmtM(m, h.v10)} ${ord(h.r10)}</span></td></tr>`; }).join("")}
-  </tbody></table></div>`]])}`;
+  </tbody></table></div>`]].filter(Boolean))}`;
 }
 
 /* ================= teams ================= */
@@ -1603,7 +1639,7 @@ function propsView() {
   const G = D.nba.games || [];
   const q = S.q.trim().toLowerCase();
   let L = P.filter(r => (S.stat === "all" || r.stat === S.stat) && (S.game === "all" || r.game_id === S.game) && (!S.minp || Math.max(r.model, 1 - r.model) * 100 >= S.minp - 1e-9) && (!q || (r.name || r.player).toLowerCase().includes(q) || (r.team || "").toLowerCase() === q || (r.opp || "").toLowerCase() === q));
-  const key = {agree: r => { const s = side(r); return (s.agree ? 1 : 0) * 10 + s.pb; }, gap: r => Math.abs(r.gap || 0), proj: r => r.line ? ((r.mean ?? r.line) - r.line) / r.line : 0, name: null}[S.sort];
+  const key = {agree: r => { const s = side(r); return (s.yes ? 20 + provenP(r.stat, s.over ? "over" : "under") * 5 : 0) + (s.agree ? 1 : 0) * 10 + s.pb; }, gap: r => Math.abs(r.gap || 0), proj: r => r.line ? ((r.mean ?? r.line) - r.line) / r.line : 0, name: null}[S.sort];
   if (key) L.sort((a, b) => key(b) - key(a)); else L.sort((a, b) => (a.name || a.player).localeCompare(b.name || b.player));
   const yes = L.filter(r => Math.max(r.model, 1 - r.model) >= .6).length;   // the model's own likelier side, as on Tonight's chart
   const map = S.pview === "map", shown = L.slice(0, PLIM);
@@ -1612,7 +1648,7 @@ function propsView() {
   <div class="fl2">
     <div class="seg" role="group" aria-label="Stat">${["all", "pts", "reb", "ast"].map(k => `<button data-stat="${k}" class="${S.stat === k ? "on" : ""}">${k === "all" ? "All" : esc(SHORT[k])}</button>`).join("")}</div>
     <select id="fgame" aria-label="Game"><option value="all">All games</option>${G.map(g => `<option value="${esc(g.id)}" ${S.game === g.id ? "selected" : ""}>${esc(g.away)} @ ${esc(g.home)}</option>`).join("")}</select>
-    <select id="fsort" aria-label="Sort"><option value="agree" ${S.sort === "agree" ? "selected" : ""}>Both agree first</option><option value="gap" ${S.sort === "gap" ? "selected" : ""}>Biggest disagreement</option><option value="proj" ${S.sort === "proj" ? "selected" : ""}>Projection over the line</option><option value="name" ${S.sort === "name" ? "selected" : ""}>Name</option></select>
+    <select id="fsort" aria-label="Sort"><option value="agree" ${S.sort === "agree" ? "selected" : ""}>YES calls first</option><option value="gap" ${S.sort === "gap" ? "selected" : ""}>Biggest disagreement</option><option value="proj" ${S.sort === "proj" ? "selected" : ""}>Projection over the line</option><option value="name" ${S.sort === "name" ? "selected" : ""}>Name</option></select>
     <input type="search" id="fq" placeholder="Player or team (e.g. NY)" value="${esc(S.q)}" aria-label="Filter">
     ${S.minp ? `<button type="button" class="chip ac" id="fminp" style="border:0;min-height:40px;padding:6px 14px;cursor:pointer" aria-label="Clear the ${S.minp}% filter">model ${S.minp}%+ only ✕</button>` : ""}
   </div>
@@ -1633,13 +1669,18 @@ function labTopHTML(P) {   // the stepper and the two side tiles
   const c = chanceAt(P.dist[LAB.stat], LAB.line, LAB.stat), best = c.over >= c.under ? "over" : "under", pick = LAB.side || best;
   return `<div class="stepper"><button type="button" data-lstep="-1" aria-label="Lower line">−</button><div class="val">${rollHTML(num(LAB.line), "lab-line")}<div class="tiny">${esc(STAT[LAB.stat])}</div></div><button type="button" data-lstep="1" aria-label="Raise line">+</button></div>
   <div class="odds2" role="group" aria-label="Pick a side">
-    ${["over", "under"].map(sd => { const p = sd === "over" ? c.over : c.under; return `<button type="button" class="side" data-lside="${sd}" aria-pressed="${pick === sd}"><span class="sl tiny">${sd === "over" ? "Over" : "Under"} ${num(LAB.line)}${best === sd ? " · likelier" : ""}</span><span class="sl big">${rollHTML(pcx(p), "lab-" + sd)}</span>${p >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}</button>`; }).join("")}
-  </div>`;
+    ${["over", "under"].map(sd => { const p = sd === "over" ? c.over : c.under; return `<button type="button" class="side" data-lside="${sd}" aria-pressed="${pick === sd}"><span class="sl tiny">${sd === "over" ? "Over" : "Under"} ${num(LAB.line)}${best === sd ? " · likelier" : ""}</span><span class="sl big">${rollHTML(pcx(p), "lab-" + sd)}</span>${verdictOf(p, labMkt(P, sd), LAB.stat, sd) === "YES" ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}</button>`; }).join("")}
+  </div>${(() => { const p = pick === "over" ? c.over : c.under, mk = labMkt(P, pick); return p >= .6 && verdictOf(p, mk, LAB.stat, pick) === "NO" ? `<p class="small" style="margin:10px 0 0"><b>Why it's a NO at ${pct(p)}:</b> ${pausedKind(LAB.stat, pick) ? `the model's lean on ${esc(rsKind(LAB.stat, pick).toLowerCase())}s has hit only ${pct(pausedKind(LAB.stat, pick)[4])} lately, so YES is paused` : `the books have it at only ${pct(mk)}, and a YES needs them at 55%+`}.</p>` : ""; })()}`;
 }
-function labSumHTML(P) {
-  const pmf = P.dist[LAB.stat], posted = postedFor(P.name, LAB.stat), vals = P.last.map(g => valOf(g, LAB.stat));
-  const hit = vals.filter(v => v > LAB.line).length, l5 = vals.slice(-5), h5 = l5.filter(v => v > LAB.line).length;
-  return `Projection ${num(meanOf(pmf))} (median ${quant(pmf, .5)}; 10th-90th ${quant(pmf, .1)}-${quant(pmf, .9)}) · last ${vals.length}: ${hit}/${vals.length} over, last 5: ${h5}/${l5.length}${posted ? ` · <b>book line ${num(posted.line)}</b>: market ${pct(posted.market)} over (${posted.books} books)${posted.line !== LAB.line ? ` <a href="#" data-lset="${posted.line}">use it</a>` : ""}` : " · no book line posted for this stat"}`;
+function labMkt(P, sd) {   // the books' chance for a side at the lab's line, when that's the line they posted
+  const x = postedFor(P.name, LAB.stat);
+  return x && x.market != null && +x.line === +LAB.line ? (sd === "over" ? x.market : 1 - x.market) : null;
+}
+function labSumHTML(P) {   // his projection, his recent games and the book's line, told from the side he's on
+  const pmf = P.dist[LAB.stat], posted = postedFor(P.name, LAB.stat), vals = P.last.map(g => valOf(g, LAB.stat)), sd = labPick(P);
+  const w = v => onSide(v, LAB.line, sd), hit = vals.filter(w).length, l5 = vals.slice(-5), h5 = l5.filter(w).length;
+  const pd = posted && posted.market != null ? (sd === "under" ? 1 - posted.market : posted.market) : null;
+  return `Projection ${num(meanOf(pmf))} (median ${quant(pmf, .5)}; most nights ${quant(pmf, .1)}-${quant(pmf, .9)}) · ${sd} ${num(LAB.line)} in ${hit} of his last ${vals.length}, ${h5} of the last ${l5.length}${posted ? ` · <b>book line ${num(posted.line)}</b>: ${posted.books} book${posted.books === 1 ? "" : "s"} have the ${sd} at ${pct(pd)}${posted.line !== LAB.line ? ` <a href="#" data-lset="${posted.line}">use it</a>` : ""}` : " · no book line posted for this stat"}`;
 }
 function labHTML(r, P) {
   if (!P) return `<div class="llab"><b>Line lab</b><p class="muted small">Loading this player's distributions…</p></div>`;
@@ -1654,9 +1695,9 @@ function labHTML(r, P) {
   <div class="chips" role="group" aria-label="Stat">${LAB_STATS.filter(k => P.dist[k]).map(k => `<button data-ls="${k}" class="${k === LAB.stat ? "on" : ""}">${esc(SHORT[k])}</button>`).join("")}</div>
   <div id="labtop">${labTopHTML(P)}</div>
   <p class="small" style="margin-top:8px" id="labsum">${labSumHTML(P)}</p>
-  ${histo(pmf, LAB.line, P.last, LAB.stat)}
+  ${histo(pmf, LAB.line, P.last, LAB.stat, pick)}
   <div id="hitwrap">${hitGridHTML(P, LAB.stat, LAB.line, pick, r.opp, r.home)}</div>
-  <div class="ladder" role="group" aria-label="Nearby lines: tap one to use it">${ladder.map(([L, x]) => `<div class="lr ${L === LAB.line ? "cur" : ""}" data-lset="${L}" role="button" tabindex="0" aria-label="Line ${num(L)}: over ${pcx(x.over)}, under ${pcx(x.under)}"><span>o${num(L)}</span><div class="bar ${x.over >= .6 ? "g" : x.under >= .6 ? "r" : ""}"><i style="width:${(x.over * 100).toFixed(1)}%"></i><span><b></b><b>${pcx(x.over)}</b></span></div><span class="tiny">u ${pcx(x.under)}</span></div>`).join("")}</div>
+  <div class="ladder" role="group" aria-label="Nearby lines: tap one to use it">${ladder.map(([L, x]) => { const p = pick === "under" ? x.under : x.over, a = pick === "under" ? "u" : "o", b = pick === "under" ? "o" : "u"; return `<div class="lr ${L === LAB.line ? "cur" : ""}" data-lset="${L}" role="button" tabindex="0" aria-label="Line ${num(L)}: over ${pcx(x.over)}, under ${pcx(x.under)}"><span>${a}${num(L)}</span><div class="bar ${p >= .6 ? "g" : p <= .4 ? "r" : ""}"><i style="width:${(p * 100).toFixed(1)}%"></i></div><b class="lo">${pcx(p)}</b><span class="tiny">${b} ${pcx(pick === "under" ? x.over : x.under)}</span></div>`; }).join("")}</div>
   ${wifHTML(P, pmf)}
   <div class="btns" style="margin-top:12px">${(() => { const L = labLeg(P, r), inSlip = SLIP.some(x => x.id === L.id); return `<button type="button" class="btn ${inSlip ? "ghost" : ""}" data-addslip>${inSlip ? "In your slip ✓" : `Add ${pick} ${num(LAB.line)} to slip`}</button>`; })()}${trackBtn(P, LAB.stat, LAB.line, pick, pick === "over" ? c.over : c.under)}<a class="btn ghost" href="#ask" data-askabout="${esc(P.name)}|${LAB.stat}|${LAB.line}|${pick}" style="text-decoration:none;display:inline-flex;align-items:center">Ask Claude</a><button type="button" class="btn ghost" data-card>Image</button></div>
   </div>`;
@@ -1668,7 +1709,6 @@ function playerView(k) {
   labInit(r, P);
   const g = gameOf(r.game_id);
   const name = r.name || r.player;
-  const others = propsOf(name).filter(x => x.stat !== r.stat);
   const s = side(r);
   return `<a class="back" href="${g ? "#g-" + esc(g.id) : "#props"}">← ${g ? esc(g.away + " @ " + g.home) : "Props"}</a>
   <div class="phero" style="background:${teamBg(r.team)}">${courtArt("art")}
@@ -1681,14 +1721,14 @@ function playerView(k) {
       <div><b>${num(r.min_proj, 0)}</b><span>minutes${P ? `, season ${num(P.season.min, 0)}` : ""}</span></div></div></div>
     <div class="ph-l"><a href="#t-${esc(r.team)}">${esc(r.team)} team page</a><a href="#t-${esc(r.opp)}">${esc(r.opp)} team page</a></div>
   </div>
-  ${Math.abs(r.gap || 0) >= .1 ? `<p class="note"><b>Model and market are ${Math.round(Math.abs(r.gap) * 100)} points apart.</b> On real lines so far the market has usually won these: check news, minutes and role first.</p>` : ""}
-  ${others.length ? `<p class="small">Book lines: <a href="#p-${propKey(r)}">${esc(SHORT[r.stat])} ${num(r.line)}</a> · ${others.map(o => `<a href="#p-${propKey(o)}">${esc(SHORT[o.stat])} ${num(o.line)}</a>`).join(" · ")}</p>` : ""}
+  ${apartHTML(r)}
+  ${hisLinesHTML(name, r.stat)}
   ${panes("player", [
     ["lab", "Line lab", `<div id="labwrap">${labHTML(r, P)}</div>`],
     ["games", "Games", `${P && P.notes && P.notes.length ? fold("mins", "How the model set his minutes", `${num(r.min_proj, 0)} projected · season ${num(P.season.min, 0)}`, `<p class="small" style="margin:0">${esc(P.notes.join("; "))}</p>`) : ""}<div id="trends">${P ? trend(P.last, LAB.stat, LAB.line, `${cap(STAT[LAB.stat])}, game by game`) + trend(P.last, "m", r.min_proj, "Minutes, game by game", "projected", true) : ""}</div>`],
     ["matchup", "Matchup", `<div id="mtch">${matchupPane(P, r)}</div>`],
     ["shots", "Shots", `<p class="tiny" style="margin:0 0 14px">Where he shoots and how he hits vs the league, and what ${esc(r.opp)} gives up by zone.</p><div id="shotsec">${shotSection(r)}</div>`],
-    ["writeup", "Write-up", `${repNotesHTML(name, r.game_id)}<div class="card" id="newsbox"><div class="row"><b>News check</b><button class="btn ghost" id="newsbtn" data-news="${esc(name)}|${esc(r.team)}|${esc(r.opp)}">Search the news</button></div><p class="tiny" id="newsnote">Searches the web for his latest status (uses your Claude usage).</p><div id="newsout"></div></div><p class="tiny" style="margin:22px 0 10px">Write-up data for the ${esc(STAT[r.stat])} ${num(r.line)} line: who's out, profile, opponent defense, similar players, splits, talking points.</p><div id="cardsec">${cardSections(CARDS && CARDS.nba[`${name}|${r.stat}`])}</div>`]])}`;
+    ["writeup", "Write-up", `${beatCard(r)}<p class="tiny" style="margin:22px 0 10px">Write-up data for the ${esc(STAT[r.stat])} ${num(r.line)} line: who's out, profile, opponent defense, similar players, splits, talking points.</p><div id="cardsec">${cardSections(CARDS && CARDS.nba[`${name}|${r.stat}`])}</div>`]])}`;
 }
 function cardSections(card) {
   if (!CARDS) return `<p class="muted small">Loading the write-up data…</p>`;
@@ -1804,7 +1844,7 @@ function dvpHTML(P, stat, opp) {
   const rows = AN.dvpStats(pos).map(st => { const v = x[st]; if (!v) return ""; const l = lg[st] || [];
     return `<div class="dvr${st === stat ? " on" : ""}"><span>${esc(cap(STAT[st] || st))}</span><span class="n"><b>${num(v[0])}</b> ${heat(v[1], AN.nteams)}</span><span class="tiny n">league ${num(l[0])}<br>last ${AN.win}: ${num(v[2])} (${ord(v[3])})</span></div>`; }).join("");
   return `<div class="card"><div class="row"><b>What ${esc(opp)} allows to ${esc(AN.posName[pos] || pos)}</b><span class="tiny">a game · rank of ${AN.nteams}, 1 = allows the most</span></div>${rows}
-  <p class="tiny" style="margin:8px 0 0">Totals for every ${esc(AN.posName[pos] || pos)} who played against them, per game. Green = gives up a lot (good for overs).</p></div>`;
+  <p class="tiny" style="margin:8px 0 0">What all the ${esc(AN.posName[pos] || pos)} they faced put up together, per game. Green = gives up a lot (good for overs).</p></div>`;
 }
 function matchupPane(P, r) {
   if (!P) return `<p class="muted small">Loading…</p>`;
@@ -1826,8 +1866,8 @@ function rsData() {
   return {R, L: (R.lines || []).filter(x => x[0] === sp), K: (R.kinds || []).filter(k => k.sport === sp), P: (R.paused || []).filter(x => x[0] === sp), T: (R.types || {})[sp] || {}};
 }
 function pausedKind(stat, side) {
-  const P = ((D.record || {}).results || {}).paused || [];
-  return P.find(x => x[0] === SP.toLowerCase() && x[1] === stat && x[2] === (side === "under" ? "under" : "over")) || null;
+  const P = ((D.record || {}).results || {}).paused || [], sp = /yds$|_att$|^(rec|atd|completions)$/.test(stat) ? "nfl" : SP.toLowerCase();   // the NBA app shows NFL lines too
+  return P.find(x => x[0] === sp && x[1] === stat && x[2] === (side === "under" ? "under" : "over")) || null;
 }
 function kindRec(stat, side) {   // this kind's record on close lines, for the Ask's check_line
   const k = rsData().K.find(z => z.stat === stat && z.side === (side === "under" ? "under" : "over"));
@@ -1835,12 +1875,26 @@ function kindRec(stat, side) {   // this kind's record on close lines, for the A
 }
 const rsSide = sd => SP === "Soccer" ? (sd === "under" ? "No" : "Yes") : cap(sd);   // soccer props are yes / no bets
 const rsKind = (stat, side) => `${cap(STAT[stat] || stat)} · ${rsSide(side).toLowerCase()}`;
+const gShort = g => SP === "Soccer" ? String(g || "") : String(g || "").split(" @ ").map(x => x.trim().split(" ").pop()).join(" @ ");
+const volOf = st => AN.volOf ? AN.volOf(st) : "min";   // what feeds a stat: minutes, or an NFL player's targets, carries or attempts
+function whyMiss(x) {   // the one-line cause of a miss: [group, text]; needs what the model expected (saved since Dec 21, 2026)
+  const [, , , st, ln, sd, , , , act, hit, , , mean, vol, got] = x; if (hit || mean == null || act == null) return null;
+  const by = Math.abs(act - ln), yds = /yds$/.test(st), over = sd === "over", v = volOf(st), full = v === "min" ? "minutes" : v;
+  if (yds ? by <= 5 : by < 1) return ["close", yds ? `missed by ${num(by)} yards` : over ? "one short" : "one too many"];
+  if (vol && got != null && (over ? got <= vol * .8 : got >= vol * 1.2)) return ["vol", `${over ? "only " : ""}${num(got, 0)} ${full}, ${num(vol, 0)} expected`];
+  return ["rate", `${over ? "did less" : "did more"} with ${got != null ? `his ${num(got, 0)} ${full}` : `his ${full}`} than usual`];
+}
 function rsRow(x) {
-  const [, , pl, st, ln, sd, p, m, yes, act, hit, , game] = x;
+  const [, , pl, st, ln, sd, p, m, yes, act, hit, , game, mean] = x, why = whyMiss(x);
   return `<div class="rsr ${hit ? "w" : "l"}"><span class="rsi" aria-label="${hit ? "hit" : "missed"}">${hit ? "✓" : "✗"}</span>
-    <span class="rsm"><b>${esc(pl)}</b><span class="tiny">${SP === "Soccer" ? `${rsSide(sd)}: ${ln > 1 ? Math.ceil(ln) + "+ " : ""}${esc(STAT[st] || st)}` : `${esc(cap(sd))} ${num(ln)} ${esc(STAT[st] || st)}`}${game ? " · " + esc(game) : ""}</span></span>
-    <span class="n">${pct(p)}<span class="tiny">${m != null ? "market " + pct(m) : "model only"}</span></span>
-    <span class="n"><b>${num(act)}</b><span class="tiny">${yes ? `<b class="up">YES</b>` : "NO"}</span></span></div>`;
+    <span class="rsm"><b>${esc(pl)}</b><span class="rsp">${SP === "Soccer" ? `${rsSide(sd)}: ${ln > 1 ? Math.ceil(ln) + "+ " : ""}${esc(STAT[st] || st)}` : `${esc(cap(sd))} ${num(ln)} ${esc(STAT[st] || st)}`}</span><span class="tiny">${game ? esc(gShort(game)) : ""}${mean != null ? `${game ? " · " : ""}expected ${num(mean)}` : ""}</span>${why ? `<span class="rsw">${esc(why[1])}</span>` : ""}</span>
+    <span class="n"><b class="rsg">${num(act)}</b><span class="tiny">got</span></span>
+    <span class="n">${yes ? `<b class="up">YES</b>` : `<b class="rsno">NO</b>`}<span class="tiny">model ${pct(p)}</span><span class="tiny">${m != null ? "books " + pct(m) : "no price"}</span></span></div>`;
+}
+function missNote(day) {   // why the day's missed YES calls missed, in one line
+  const W = day.filter(x => x[8] === 1 && !x[10]).map(whyMiss).filter(Boolean); if (W.length < 2) return "";
+  const n = k => W.filter(w => w[0] === k).length, v = AN.volOf ? "a different workload" : "minutes";
+  return `<p class="small" style="margin:6px 0 0">Why the ${W.length} misses missed: ${[[n("close"), "by a hair"], [n("vol"), `on ${v}`], [n("rate"), "on production"]].filter(z => z[0]).map(z => `<b>${z[0]}</b> ${z[1]}`).join(", ")}.</p>`;
 }
 function rsBoxHTML() {
   const {L} = rsData(); if (!L.length) return `<p class="muted">No graded close lines in the last two weeks.</p>`;
@@ -1851,6 +1905,7 @@ function rsBoxHTML() {
   return `<div class="chips" role="group" aria-label="Day">${dates.slice(0, 10).map(x => `<button type="button" data-rsdate="${x}" class="${x === d ? "on" : ""}">${esc(fmtD(x))}</button>`).join("")}</div>
   <div class="chips" role="group" aria-label="Which calls" style="margin-top:8px"><button type="button" data-rsf="yes" class="${RS.f === "yes" ? "on" : ""}">YES calls · ${yes.length}</button><button type="button" data-rsf="all" class="${RS.f === "all" ? "on" : ""}">Every close line · ${day.length}</button></div>
   <p class="small" style="margin:12px 0 4px"><b>${esc(fmtD(d))}</b>: YES calls ${yw}-${yes.length - yw}${yes.length ? ` (${pct(yw / yes.length)})` : ""} · the model's side hit ${lh} of ${day.length} close lines (${pct(lh / day.length)})</p>
+  ${missNote(day)}
   ${show.length ? `<div class="rsl">${show.map(rsRow).join("")}</div>` : `<p class="muted small">No YES calls on close lines that day.</p>`}`;
 }
 function resultsView() {
@@ -1868,6 +1923,7 @@ function resultsView() {
     <div class="fig"><div class="big">${L.length ? pct(lh / L.length) : "–"}</div><div class="lab">the model's side on all ${L.length} close lines</div></div>
   </div>
   ${P.length ? `<div class="note" style="margin-top:14px"><b>YES is paused for ${P.map(x => `${esc(rsKind(x[1], x[2]))}s (the model's side hit ${pct(x[4])} of ${x[3]} close lines)`).join("; ")}.</b> The app calls these NO until they recover: a kind is paused when it has 20+ close lines and its record is clearly under 50%.</div>` : ""}
+  ${trustHTML()}
   <div class="sec"><h3>Day by day</h3><span>✓ = the side the model leaned hit · tap a day</span></div>
   <div class="card" id="rsbox">${rsBoxHTML()}</div>
   <div class="sec"><h3>By kind of call</h3><span>last 28 days · hit rate vs what the model said</span></div>
@@ -1877,6 +1933,79 @@ function resultsView() {
     <div class="rlr hd"><span></span><span class="n tiny">Hit</span><span class="n tiny">YES</span></div>
     ${K.map(k => `<div class="rlr"><span>${esc(rsKind(k.stat, k.side))}<span class="tiny">${k.n} close lines · the model said ${pct(k.said)}${k.mkt != null ? `, the market ${pct(k.mkt)}` : ""}</span></span><span class="n ${k.hit >= .55 ? "up" : k.hit < .45 ? "dn" : ""}">${pct(k.hit)}</span><span class="n">${k.yes_n ? `${k.yes_hit}-${k.yes_n - k.yes_hit}` : "–"}${k.paused ? `<span class="tiny rk" style="color:var(--no)">paused</span>` : ""}</span></div>`).join("")}</div>
   <p class="tiny" style="margin-top:12px">Graded from box scores the day after (FPL and La Liga box scores for soccer). Every build re-checks the kinds, so a paused kind comes back once its record recovers.</p>`;
+}
+/* ---------------- Calls (Dec 22, 2026): YES calls ranked by how calls like them really did, last night's results, what to
+   trust, and one player's lines side by side ("you said LeBron's rebounds over his assists"). ---------------- */
+const PROV = {n: 20, p: .55};   // a kind's YES record is pulled toward 55% (all YES calls so far) by 20 calls' worth until it has its own
+const kindOf = (stat, side) => rsData().K.find(z => z.stat === stat && z.side === side) || null;
+function yesRec(stat, side) { const k = kindOf(stat, side); return k && k.yes_n ? {w: k.yes_hit, n: k.yes_n} : null; }
+function provenP(stat, side) { const y = yesRec(stat, side) || {w: 0, n: 0}; return (y.w + PROV.n * PROV.p) / (y.n + PROV.n); }
+const recTxt = y => `${y.w}-${y.n - y.w}`;
+const isLive = r => !r.start || new Date(r.start).getTime() > Date.now();
+function yesCalls() {   // every YES call on the board, best-proven kind first; games that started drop out while others are still to come
+  const A = (D.nba.props || []).map(r => ({r, s: side(r)})).filter(x => x.s.yes), L = A.filter(x => isLive(x.r));
+  const k = x => provenP(x.r.stat, x.s.over ? "over" : "under") * 10 + x.s.pb;
+  return {all: A.length, live: L.length, L: (L.length ? L : A).sort((a, b) => k(b) - k(a))};
+}
+function likeTxt(stat, side) {   // "YES calls like this: 11-3"
+  const y = yesRec(stat, side), k = kindOf(stat, side);
+  return y && y.n >= 5 ? `YES calls like this: ${recTxt(y)}` : k && k.n >= 20 ? `leans like this hit ${pct(k.hit)} of ${k.n}` : "no record for this kind yet";
+}
+function apartRec(yes) {   // the model 10+ points above the books on its own side: [hits, lines] on graded close lines, for YES calls or for the rest
+  const X = rsData().L.filter(x => x[7] != null && x[6] - x[7] >= .0995 && !!x[8] === !!yes); return [X.filter(x => x[10] === 1).length, X.length];
+}
+function apartSay(r) {   // [points apart, what being this far from the books has really meant, from the record]
+  const s = side(r), gap = Math.round(Math.abs(r.gap || 0) * 100), up = r.model >= .5, p = up ? r.model : 1 - r.model, m = up ? r.market : 1 - r.market;
+  if (m > p) return [gap, `the books are even surer of the ${up ? "over" : "under"} than the model`];
+  const [h, n] = apartRec(s.yes);
+  if (s.yes) return [gap, n >= 8 ? `YES calls this far above the books have gone ${h}-${n - h}` : "few YES calls have been this far above the books, so there's no record to lean on yet"];
+  return [gap, `the books don't back the model here${n >= 20 ? `, and leans like that have hit ${pct(h / n)} of ${n}: go by the books' number` : ": go by the books' number"}`];
+}
+const apartTxt = r => { const [g, t] = apartSay(r); return `${g} points apart: ${t}`; };
+function apartHTML(r) {   // the note on a player's page
+  if (r.market == null || Math.abs(r.gap || 0) < .0995) return "";
+  const [g, t] = apartSay(r); return `<p class="note"><b>Model and books are ${g} points apart.</b> ${esc(cap(t))}.</p>`;
+}
+function lastNightHTML() {   // how the last graded day went, win or lose, at the top of the front page
+  const {L} = rsData(); if (!L.length) return "";
+  const d = L.map(x => x[1]).sort().pop(), day = L.filter(x => x[1] === d), yes = day.filter(x => x[8] === 1).sort((a, b) => b[10] - a[10]), w = yes.filter(x => x[10] === 1).length;
+  const now = typeof etDate === "function" ? etDate(new Date().toISOString()) : D.nba.date || d, gap = Math.round((new Date(now + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5), lab = gap === 1 ? "Last night" : new Date(d + "T12:00:00").toLocaleDateString("en-US", {weekday: "long", month: "short", day: "numeric"});
+  const lh = day.filter(x => x[10] === 1).length;
+  return `<a class="card tap lastn" href="#results"><span class="ln-t"><b>${esc(lab)}</b><span class="tiny">${yes.length ? `${w} of ${yes.length} YES calls hit` : `no YES calls; the model's lean hit ${lh} of ${day.length}`} · see every call and why the misses missed ›</span></span>${yes.length ? `<span class="ln-r ${w * 2 >= yes.length ? "up" : "dn"}">${w}-${yes.length - w}</span><span class="ln-d" aria-hidden="true">${yes.slice(0, 40).map(x => `<i class="${x[10] ? "w" : "l"}"></i>`).join("")}</span>` : ""}</a>`;
+}
+function trustRows() {   // each kind's standing, from its own graded lines: [rank, chip, chip class, name, detail]
+  return rsData().K.filter(k => k.n >= 20 || k.yes_n >= 5).map(k => { const y = k.yes_n ? k.yes_hit / k.yes_n : 0, nm = rsKind(k.stat, k.side), lean = `leans hit ${pct(k.hit)} of ${k.n}`;
+    return k.paused ? [4, "Don't", "out", nm, `${lean}: no YES until it recovers`]
+      : k.yes_n >= 10 && y >= .6 ? [0 - y, "Trust", "yes", nm, `YES calls ${k.yes_hit}-${k.yes_n - k.yes_hit} · ${lean}`]
+      : k.yes_n >= 10 ? [2 - y, "Careful", "q", nm, `YES calls ${k.yes_hit}-${k.yes_n - k.yes_hit} · ${lean}`]
+      : [3 - k.hit, "Coin flip", "", nm, `${k.yes_n ? `YES calls ${k.yes_hit}-${k.yes_n - k.yes_hit} · ` : "no YES calls · "}${lean}`]; }).sort((a, b) => a[0] - b[0]);
+}
+function trustHTML() {
+  const T = trustRows(); if (!T.length) return "";
+  return `<div class="sec"><h3>What to trust right now</h3><span>each kind of call by its own record on real book lines, last 28 days</span></div>
+  <div class="card">${T.map(([, chip, c, nm, d]) => `<div class="trr"><span class="chip ${c}">${chip}</span><span><b>${esc(nm)}</b><span class="tiny">${esc(d)}</span></span></div>`).join("")}</div>`;
+}
+function hisLines(name) {   // every posted line for one player, strongest first: a YES, then the books and the model together
+  return propsOf(name).map(r => { const s = side(r), sd = s.over ? "over" : "under", P = playerOf(r), G = P ? gamesOf(P, r.stat).slice(-10) : [];
+    return {r, s, sd, h: G.filter(g => s.over ? valOf(g, r.stat) > r.line : valOf(g, r.stat) < r.line).length, n: G.length, k: kindOf(r.stat, sd), y: yesRec(r.stat, sd)}; })
+    .sort((a, b) => (b.s.yes - a.s.yes) || (b.s.pb ?? b.s.pm) - (a.s.pb ?? a.s.pm));
+}
+function hisLinesHTML(name, stat) {   // the side-by-side card on a player's page
+  const L = hisLines(name); if (L.length < 2) return "";
+  const t = L[0], pick = x => `${x.s.word.toLowerCase()} ${num(x.r.line)} ${STAT[x.r.stat] || x.r.stat}`, nums = x => `model ${pct(x.s.pm)}${x.s.pk != null ? `, books ${pct(x.s.pk)}` : ""}`;
+  const flip = t.k && t.k.n >= 20 && t.k.hit < .53 ? ` Leans like it have hit ${pct(t.k.hit)} of ${t.k.n}, so treat it as a coin flip.` : "";
+  const say = t.s.yes ? `Best of his lines: <b>${esc(pick(t))}</b>, a YES (${nums(t)}).` : `None of his lines is a YES. The strongest lean is <b>${esc(pick(t))}</b> (${nums(t)}).${flip}`;
+  return `<div class="sec" style="margin-top:22px"><h3>His lines, side by side</h3><span>${say}</span></div>
+  <div class="plist hl2">${L.map(x => `<a class="prow${x.r.stat === stat ? " cur" : ""}" href="#p-${propKey(x.r)}"${x.r.stat === stat ? ` aria-current="true"` : ""}><span class="pr-n">${x.s.word} ${num(x.r.line)} ${esc(STAT[x.r.stat] || x.r.stat)}</span>
+    <span class="pr-s">projection ${num(x.r.mean)}${x.n ? ` · last ${x.n}: <b class="${x.h / x.n >= .6 ? "up" : x.h / x.n <= .4 ? "dn" : ""}">${x.h}/${x.n}</b>` : ""}${x.s.yes && x.y && x.y.n >= 5 ? ` · YES calls like it <b class="${x.y.w / x.y.n >= .55 ? "up" : x.y.w / x.y.n < .47 ? "dn" : ""}">${recTxt(x.y)}</b>` : x.k && x.k.n >= 20 ? ` · leans like it <b class="${x.k.hit >= .55 ? "up" : x.k.hit < .47 ? "dn" : ""}">${pct(x.k.hit)}</b> of ${x.k.n}` : ""}</span>
+    <span class="pr-r"><span class="pr-c ${x.s.yes ? "yes" : ""}">${pct(x.s.pm)}</span><span class="pr-m">${x.s.yes ? "<b>YES</b> · " : ""}books ${pct(x.s.pk)}</span></span></a>`).join("")}</div>`;
+}
+function compareLines(player) {   // the same comparison for the Ask ("LeBron rebounds or assists?")
+  const f = findOne(player); if (!f) return {error: `No player matching "${player}" on the board.`};
+  const L = hisLines(f.name); if (!L.length) return {error: `No posted lines for ${f.name}.`};
+  return {player: f.name, strongest_first: L.map(x => ({pick: `${x.sd} ${x.r.line} ${STAT[x.r.stat] || x.r.stat}`, verdict: x.s.yes ? "YES" : "NO", model: +x.s.pm.toFixed(3), market: x.s.pk == null ? null : +x.s.pk.toFixed(3), projection: x.r.mean,
+    last_10_on_this_side: x.n ? `${x.h}/${x.n}` : undefined, season_average: x.r.season_avg, leans_like_this: x.k ? `${pct(x.k.hit)} of ${x.k.n} close lines hit (the model said ${pct(x.k.said)})` : "no record yet", yes_calls_like_this: x.y ? recTxt(x.y) : undefined})),
+    note: "Ordered by verdict, then by the model and the market together. Say plainly when the strongest is still a coin flip."};
 }
 if (!window.__rsBound) {   // the Results view's day and filter chips
   window.__rsBound = true;
@@ -1894,7 +2023,7 @@ function trackBtn(P, stat, line, sd, p) {
   if (!DB || CAN_WRITE === false) return "";
   const done = PICKS.find(x => x.date === D.nba.date && x.player === P.name && x.stat === stat && +x.line === +line && x.side === sd);
   return done ? `<span class="chip ac" style="padding:10px 12px">Tracked ${esc(sd)} ✓</span>`
-    : `<button type="button" class="btn ${p >= .6 ? "ok" : "ghost"}" data-track="${esc(P.name)}|${stat}|${line}|${sd}">Track ${esc(sd)} ${num(line)}</button>`;
+    : `<button type="button" class="btn ${verdictOf(p, labMkt(P, sd), stat, sd) === "YES" ? "ok" : "ghost"}" data-track="${esc(P.name)}|${stat}|${line}|${sd}">Track ${esc(sd)} ${num(line)}</button>`;
 }
 async function trackFromBtn(b) {
   const [name, stat, line, sd] = b.dataset.track.split("|");
@@ -1979,11 +2108,12 @@ const AN = {nteams: 30, win: 10, pos: P => (String(P.pos || "F").charAt(0) || "F
   roleKey: P => "usg",
   gameLine: g => `${num(g.m, 0)} min · ${g.pts} pts · ${g.reb} reb · ${g.ast} ast · ${g.fga ?? "–"} shots${g.usg != null ? ` · usage ${(g.usg * 100).toFixed(0)}%` : ""}`};
 const betArt = () => courtArt("art");   // the bet card's background art (app/shared/ask.js)
-const REPCFG = {sport: "NBA", title: g => `${g.away} at ${g.home}`, when: g => `${g.when || g.tip || ""} ET`, role: "the starting lineup, minutes and the rotation, minutes limits, who closes games"};   // reporters (app/shared/ask.js)
+const REPCFG = {sport: "NBA", title: g => `${g.away} at ${g.home}`, when: g => `${g.when || g.tip || ""} ET`, role: "a new starter, a bigger or smaller role, who closes games, a longer or shorter leash, a minutes plan the coach spelled out", days: 4,
+  angles: "who guards whom, traps and double teams, pace, going big or small, who the offense runs through, crashing the glass or getting back, bench units"};   // reporters (app/shared/ask.js)
 const STATCODES = "pts (points), reb (rebounds), ast (assists), fg3 (threes made), stl (steals), blk (blocks), tov (turnovers), pra (points+rebounds+assists), pr (points+rebounds), pa (points+assists), ra (rebounds+assists)";
 const ASK_PH = "One pick, or several (one per line). e.g.\nBrunson over 25.5 points\nTowns over 11.5 rebounds";
 const pickDate = r => D.nba.date;   // the game date a tracked pick carries
-function askSugs() { return ["Which lines do the model and market both like tonight?", "Best rebound overs tonight", "Who gains with tonight's biggest absences?",
+function askSugs() { return ["Which lines do the model and market both like tonight?", "What are the coaches saying about tonight's games?", "Best rebound overs tonight", starAsk(),
     (() => { const t = (D.nba.props || []).map(r => ({r, s: side(r)})).filter(x => x.s.agree).sort((a, b) => b.s.pb - a.s.pb)[0]; return t ? `Write up ${t.r.name || t.r.player} ${t.s.word.toLowerCase()} ${t.r.line} ${STAT[t.r.stat]}` : ""; })(), "How has the system done on real lines?"].filter(Boolean); }
 function findPlayers(q) {
   q = slug(q).replace(/-/g, " ").trim(); if (!q) return [];
@@ -2011,12 +2141,15 @@ const TOOLS = [
   {name: "writeup_data", description: "The full write-up data for a player's posted line: who's out with with/without splits, his profile (points mix, transition, spot-up, rebound mix), the opponent's defense ranks season and last 10, similar players vs this opponent, splits, and FOR/AGAINST talking points with sample sizes. Use it for every write-up.",
     inputSchema: {type: "object", properties: {player: {type: "string"}, stat: {type: "string"}}, required: ["player", "stat"]},
     async execute(i) { status(`Reading ${i.player}'s write-up data…`); return await writeupData(String(i.player), normStat(i.stat)); }},
-  {name: "game_report", description: "Tonight's NBA game for a team: tip, spread, total, implied points, pace, the official injury report, who gains (teammates with vs without each out regular), team ratings and records, and both defenses' ranks.",
+  {name: "game_report", description: "Tonight's NBA game for a team: tip, spread, total, implied points, pace, the official injury report, who gains (teammates with vs without each out regular), team ratings and records, both defenses' ranks, and reporter_notes when a reporter was sent (what the coaches said, each side's plan, role changes, with sources).",
     inputSchema: {type: "object", properties: {team: {type: "string", description: "team abbreviation like NY, OKC, GS, or a team name"}}, required: ["team"]},
     execute(i) { status(`Reading the ${i.team} game…`); return gameReport(String(i.team)); }},
   {name: "board", description: "Tonight's NBA lines ranked: 'agree' = model and market agree (strongest first), 'gap' = biggest model-market disagreements, 'model' = highest model chance. Optional stat filter (pts, reb, ast) and side filter.",
     inputSchema: {type: "object", properties: {sort: {type: "string", enum: ["agree", "gap", "model"]}, stat: {type: "string"}, side: {type: "string", enum: ["over", "under", "any"]}, limit: {type: "number"}}},
     execute(i) { status("Scanning the board…"); return boardList(i); }},
+  {name: "compare_lines", description: "One player's posted lines side by side, strongest first (points, rebounds, assists): the side each leans, model and market chance, projection, last 10 on that side, and how leans and YES calls like it have done on real book lines. Use it for 'which of his stats is the better pick'.",
+    inputSchema: {type: "object", properties: {player: {type: "string"}}, required: ["player"]},
+    execute(i) { status(`Comparing ${i.player}'s lines…`); return compareLines(String(i.player || "")); }},
   {name: "record", description: "How the system has done: the real-line record (model vs market vs blend Brier scores, calibration, how often the model's side won when 10+ points from the market) and Claude's verdict record.",
     execute() { status("Reading the record…"); const R = D.record || {}; const c = gateCounts(60); return {real_lines: R.all, by_sport: R.by_sport, by_stat: R.by_stat, verdicts: R.verdicts, nba_model_sides_at_60_plus: c.ga ? `${c.gaHit} of ${c.ga} hit (the model said ${pct(c.gaSaid, 0)} on average)` : "none graded yet", note: "Lower Brier is better; a coin flip scores 0.250."}; }},
   {name: "slip", description: "The owner's current slip in this app (legs they added to play together): each leg with the model's chance now and the market's when the line is the posted one, the chance all legs hit (independent, and with the same-game links when legs share an NBA game), the slip without each leg, the weakest leg, and which legs share a game.",
@@ -2075,7 +2208,7 @@ function gameReport(team) {
     defense_ranks_1_allows_most: Object.fromEntries(Object.entries(g.defense[ab] || {}).map(([m, v]) => [m, `${fmtM(m, v.v)} (${ord(v.r)}; L10 ${ord(v.r10)})`])),
     rotation_minutes: (x.rotation || []).slice(0, 9).map(p => `${p.name} ${num(p.min)} min (last 5: ${num(p.min5)})${p.status ? " " + p.status : ""}`)}; };
   return {game: `${g.away} @ ${g.home}, ${g.tip} ET`, spread: `${g.home} ${sgn(g.spread_home)}`, total: g.total, implied: g.implied, pace: g.pace, injury_report: D.nba.injury_report.time,
-    away: brief(g.away), home: brief(g.home),
+    away: brief(g.away), home: brief(g.home), reporter_notes: planNotes(g.id),
     who_gains: (g.impact || []).map(i => ({team: i.team, without: i.out, sample: `${i.n_with} games with, ${i.n_without} without`, gainers: (i.gainers || []).slice(0, 4).map(x => `${x.player}: min ${num(x.min[0])}→${num(x.min[1])}, pts ${num(x.pts[0])}→${num(x.pts[1])}, reb ${num(x.reb[0])}→${num(x.reb[1])}, ast ${num(x.ast[0])}→${num(x.ast[1])} (${x.n_without} games without)`)}))};
 }
 function boardList(i) {
@@ -2093,7 +2226,7 @@ Use the tools for every number. Never invent stats, lines, injuries or odds. If 
 The owner's rules:
 - For any single pick: the first line is "VERDICT: YES" or "VERDICT: NO" with the system's chance for that side. YES needs the system's chance at 60%+ AND, when a book line is posted at that number, the market's no-vig chance at 55%+ on the same side (the owner's rule since Dec 20, 2026: the model's lone 60%+ calls have hit about 48% on real lines). If the model is 60%+ but the market isn't at 55%, the verdict is NO: say the model likes it and the market doesn't. With no book line at that number, YES at 60%+ by the model, and say no market confirms it. If check_line's kind_record says paused, the verdict is NO: that kind of pick has clearly lost on close lines lately (give its record). For a NO say whether it's close but short of 60%, a coin flip, or the data leans the other way.
 - Then a data-dense write-up in a sharp bettor's voice. Cover:
-  - role, minutes and who's out (with/without splits, games missed, sample sizes);
+  - role and minutes, and an absence only when it changes them (with/without split, sample size);
   - form vs this line (hit rates last 15 and last 5, season average, median);
   - the opponent's defense ranks that feed this stat (season and last 10);
   - similar players vs this opponent;
@@ -2102,9 +2235,10 @@ The owner's rules:
 - Never mention EV, +EV, value, juice, odds or prices. Chances only.
 - If the model and the market are 10+ points apart, say it plainly as a warning. On real lines so far the market has been sharper${R ? ` (on ${R.n} graded lines the model's side won ${R.gap_model_won} of ${R.gap_n} such spots)` : ""}.
 ${(() => { const RL = ((D.record || {}).real_lines || {}).nba; if (!RL || !RL.model60) return ""; const pc = v => Math.round(v * 100) + "%"; return `- REAL-LINE CHECK (graded book lines ${RL.first} to ${RL.last}): when the model gave a side 60%+, that side hit ${pc(RL.model60.hit)} on ${RL.model60.n} lines (it said ${pc(RL.model60.said)}); with the market at 55%+ on the same side it hit ${pc(RL.model60_market55.hit)} on ${RL.model60_market55.n}; when the model and the market disagreed, the market's side won ${pc(1 - RL.disagree.hit)} of ${RL.disagree.n}. Put one line under the verdict saying where this pick sits in that record (model 60%+ without the market's agreement has been about a coin flip).\n`; })()}- NFL: the NFL prop model hasn't beaten book lines; lean on agreement and the write-up data.
-- News: injuries are from the report time above. For anything later, tell the owner to use the News check on the player's page.
+- GAME PLAN (the owner cares about this more than injury lists): when reporter's notes come with the pick, work in what the coach said about his role or how the game will be played: his words in quotes with the outlet, then what it changes for this stat. No notes: don't guess at the plan; say a reporter can be sent from the game's Game plan tab. Mention an absence only when it moves his minutes, role or matchup, in one sentence.
+- "Which is better" questions (his rebounds or his assists, this player or that one): call compare_lines first. Lead with the one to take, or say plainly that none is a YES. Give each line's chance (model and books) and how leans like it have really hit. If the best one is still close to a coin flip, say so in the first two sentences.
 - Phone format: short paragraphs and bullets, no wide tables.
-Workflow for a pick: check_line at the owner's line (find_player first if the name is unclear), then writeup_data for that stat (or the nearest posted stat), then game_report if who's out matters. For "best plays" questions use board and say chances only.
+Workflow for a pick: check_line at the owner's line (find_player first if the name is unclear), then writeup_data for that stat (or the nearest posted stat), then game_report for the matchup. For "best plays" questions use board (YES calls first) and say chances only.
 Slips and parlays: when the owner asks about their slip, read it with the slip tool, give each leg its own VERDICT line, then the chance all hit (independent legs multiply; say plainly that legs from the same game are linked, so the product is only a guide for them) and name the weakest leg.`;
 }
 function md(s) {
@@ -2121,27 +2255,32 @@ function md(s) {
 /* ================= Ask: one pick or a whole slip; a queue; bet-slip screenshots (shared by the NBA, NFL and soccer apps) =================
    Each app defines before this block: SP, STATCODES, ASK_PH, askSugs(), rules(), TOOLS, findPlayers(), findOne(), normStat(), checkLine(),
    writeupData(), boardList(), propsOf(), playerOf(), gameOf(), chanceAt(), postedFor(), STAT, pickDate(r). */
-const ASKM = {model: "claude-opus-5-5", modelTier: "complex", effort: "high"};   // owner's request (Dec 19-20, 2026): Opus 5.5 at high effort
+const ASKM = {model: "claude-opus-5-6", label: "Opus 5.6", modelTier: "complex", effort: "high"};   // owner's request (Dec 22, 2026): Opus 5.6 for the Ask and every search
 const askOpts = extra => Object.assign({model: ASKM.model, modelTier: ASKM.modelTier, effort: ASKM.effort}, extra || {});
 let IMG_LIM = null;   // this view's image limits (bet-slip screenshots), only when it can send images
 try { const v = localStorage.getItem(SP.toLowerCase() + "-asknews"); if (v != null) ASK.news = v === "1"; } catch (e) {}
 const CAM = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>`;
 function askView() {
   const off = SAMPLE === null && window.__sampleChecked, nq = ASK.queue.length;
-  return `<div class="lede"><h2>Ask Pickcheck</h2><p class="muted small">Send one pick or your whole slip: put each pick on its own line${IMG_LIM ? ", or add a screenshot of the bet slip" : ""}. Every pick gets its own verdict and write-up, and you get the chance they all hit. You can keep asking while it works; questions wait their turn. Runs on your Claude usage (Opus 5.5).</p></div>
+  return `<div class="lede"><h2>Ask Pickcheck</h2><p class="muted small">Send one pick or your whole slip: put each pick on its own line${IMG_LIM ? ", or add a screenshot of the bet slip" : ""}. Every pick gets its own verdict and write-up, and you get the chance they all hit. Ask what a coach said or how a team plans to play it and a reporter searches first. You can keep asking while it works; questions wait their turn. Runs on your Claude usage (${ASKM.label}).</p></div>
   ${off ? `<p class="note"><b>Ask isn't available here.</b> Open the app inside Claude (signed in) to use it.</p>` : ""}
   <div class="chat" id="chat">${ASK.turns.length ? ASK.turns.map(turnHTML).join("") : `<div class="sugs">${askSugs().map(s => `<button data-sug="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}</div>
   <form class="askbar" id="askf">${IMG_LIM ? `<label class="btn ghost imgb" aria-label="Add a bet-slip screenshot">${CAM}<input type="file" id="askimg" accept="${esc((IMG_LIM.mediaTypes || ["image/png", "image/jpeg"]).join(","))}" multiple hidden></label>` : ""}<textarea id="askq" rows="2" placeholder="${esc(ASK_PH)}" aria-label="Ask">${esc(ASK.draft)}</textarea><button class="btn" id="asks" type="submit" ${off ? "disabled" : ""}>${ASK.busy ? "Queue" : "Ask"}</button></form>
   ${ASK.imgs.length ? `<p class="small" style="margin:0 0 6px">${ASK.imgs.length} screenshot${ASK.imgs.length > 1 ? "s" : ""} attached · <a href="#" id="askimgx">remove</a></p>` : ""}
-  <div class="askopts">${SEARCH_OK ? `<label class="small"><input type="checkbox" id="asknews" ${ASK.news ? "checked" : ""}> Search the news for each pick first (slower)</label>` : ""}${ASK.busy ? `<button class="btn ghost" id="askx" type="button">Stop</button>` : ""}${ASK.turns.length && !ASK.busy ? `<button class="btn ghost" id="askclear" type="button">New conversation</button>` : ""}</div>
+  <div class="askopts">${SEARCH_OK ? `<label class="small"><input type="checkbox" id="asknews" ${ASK.news ? "checked" : ""}> Send a reporter for each pick first: what the coaches said about him and the game plan (slower)</label>` : ""}${ASK.busy ? `<button class="btn ghost" id="askx" type="button">Stop</button>` : ""}${ASK.turns.length && !ASK.busy ? `<button class="btn ghost" id="askclear" type="button">New conversation</button>` : ""}</div>
   <p class="tiny" id="askst" aria-live="polite">${esc(ASK.busy ? (ASK.status || "Thinking…") + (nq ? ` · ${nq} more waiting` : "") : "")}</p>`;
 }
 function turnHTML(t, ti) {
   if (t.role === "user") return `<div class="ub">${esc(t.content || "")}${t.imgs ? `<span class="ubx">+ ${t.imgs} screenshot${t.imgs > 1 ? "s" : ""}</span>` : ""}${t.queued ? `<span class="ubx">waiting its turn</span>` : ""}</div>`;
   if (t.kind === "multi") return multiHTML(t, ti);
-  return `<div class="ab" data-ti="${ti}">${t.content ? md(t.content) : `<p class="muted">${esc(t.wait || "Thinking…")}</p>`}${t.error ? `<p class="small" style="color:var(--no)">${esc(t.error)}</p>` : ""}${t.truncated ? `<p class="tiny">Cut short: ask for less at a time.</p>` : ""}</div>`;
+  return `<div class="ab" data-ti="${ti}">${t.content ? md(t.content) : `<p class="muted">${esc(t.wait || "Thinking…")}</p>`}${t.error ? `<p class="small" style="color:var(--no)">${esc(t.error)}</p>` : ""}${t.truncated ? `<p class="tiny">Cut short: ask for less at a time.</p>` : ""}${t.done ? byLine(t.by) + srcsHTML(t.sources) : ""}</div>`;
 }
-const PST = {waiting: "waiting its turn", news: "searching the news…", thinking: "writing it up…", done: "", error: "didn't finish"};
+function srcsHTML(L) {   // links the search really returned, never ESPN
+  const S = (L || []).filter(s => repSafe(s.url)).slice(0, 8);
+  return S.length ? `<div class="srcs"><p class="tiny">Reporter's sources</p>${S.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join("")}</div>` : "";
+}
+const byLine = by => `<p class="tiny" style="margin-top:8px">${by === ASKM.model ? `Answered by ${ASKM.label}` : `Answered by Claude's top model for your account (${ASKM.label} wasn't available)`}</p>`;
+const PST = {waiting: "waiting its turn", news: "reporter out: coaches and the game plan…", thinking: "writing it up…", done: "", error: "didn't finish"};
 const MKT_AT = .55;   // owner, Dec 20, 2026 ("whatever you want"): a YES needs the market at 55%+ too when a book line is posted at that number
 function verdictOf(ch, mk, stat, side) {   // with stat and side: no YES for a kind the Results check has paused
   return ch != null && ch >= .6 && (mk == null || mk >= MKT_AT) && !(stat && pausedKind(stat, side)) ? "YES" : "NO";
@@ -2184,13 +2323,13 @@ function betCard(p) {   // the bet card: who, the pick, the model's chance ring 
     <div class="s-pk">${esc(cap(sd))} ${num(p.line)} ${esc(STAT[p.stat] || p.stat)}</div>
     <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), meanOf(d) >= 10 ? 1 : 2)}<br><b>${verdictOf(ch, mk, p.stat, sd)}</b> ${verdictNote(ch, mk, p.stat, sd)}</p></div>
     <div class="s-hist">${miniHist(d, p.line, sd)}</div>
-    <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div>${realCheck(ch, mk, p.stat)}</div>`;
+    <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div>${realCheck(ch, mk, p.stat, sd)}</div>`;
 }
-function realCheck(ch, mk, stat) {   // the real-line record beside the card: a 60%+ model call the market doesn't back, and this stat's book lines
-  const R = D.record || {}, RL = (R.real_lines || {})[SP.toLowerCase()], B = stat ? (R.by_stat || {})[stat] : null, out = [];
-  if (RL && RL.model60 && ch >= .6 && !(mk != null && mk >= .55)) out.push(`the model's 60%+ calls${mk == null ? "" : " without the market at 55%+"} have hit ${Math.round(RL.model60.hit * 100)}% (${RL.model60.n} lines)`);
-  if (B && B.n >= 20 && B.model != null && B.market != null) out.push(`on ${B.n} graded ${STAT[stat] || stat} lines the ${B.model > B.market ? "market's chances were closer than the model's" : "model's chances were closer than the market's"}, and overs hit ${Math.round(B.overs * 100)}%`);
-  return out.length ? `<div class="s-ft" style="margin-top:4px;opacity:1"><b>Real-line check:</b> ${out.join("; ")}</div>` : "";
+function realCheck(ch, mk, stat, sd) {   // the record beside the card: how calls of this kind have really done, and what a lone model 60% has been worth
+  const RL = ((D.record || {}).real_lines || {})[SP.toLowerCase()], out = [], k = stat ? kindOf(stat, sd) : null;
+  if (k && (k.n >= 20 || k.yes_n >= 5)) out.push(verdictOf(ch, mk, stat, sd) === "YES" && k.yes_n >= 5 ? `YES calls like this are ${recTxt({w: k.yes_hit, n: k.yes_n})}` : `leans like this have hit ${pct(k.hit)} of ${k.n}`);
+  if (RL && RL.model60 && ch >= .6 && !(mk != null && mk >= MKT_AT)) out.push(`the model's 60%+ calls${mk == null ? "" : " without the books at 55%+"} have hit ${Math.round(RL.model60.hit * 100)}% of ${RL.model60.n}`);
+  return out.length ? `<div class="s-ft" style="margin-top:4px;opacity:1"><b>On real lines:</b> ${out.join("; ")}</div>` : "";
 }
 function pickAnalytics(p) {   // the hit rates at this line, his role, what the opponent allows
   if (!p.r) return "";
@@ -2199,9 +2338,8 @@ function pickAnalytics(p) {   // the hit rates at this line, his role, what the 
 }
 const verdictLine = p => { const m = /VERDICT:\s*(YES|NO)[^\n]*/i.exec(p.content || ""); return m ? esc(m[0].replace(/\*+/g, "").slice(0, 90)) : "written · tap to read"; };
 function pickBody(p) {
-  const src = (p.sources || []).filter(s => /^https?:\/\//.test(s.url)).slice(0, 6);
   return (p.content ? md(p.content) : `<p class="muted small">${esc(PST[p.status] || "")}</p>`) + (p.error ? `<p class="small" style="color:var(--no)">${esc(p.error)}</p>` : "")
-    + (p.truncated ? `<p class="tiny">Cut short.</p>` : "") + (src.length ? `<div class="srcs"><p class="tiny">News sources</p>${src.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join("")}</div>` : "");
+    + (p.truncated ? `<p class="tiny">Cut short.</p>` : "") + (p.status === "done" ? byLine(p.by) + srcsHTML(p.sources) : "");
 }
 function paintPick(ti, i) {   // update one pick in place while it streams (no re-render of the chat)
   const t = ASK.turns[ti], p = t && t.picks && t.picks[i]; if (!p || cur() !== "ask") return;
@@ -2223,6 +2361,13 @@ function namesIn(q) {   // board players whose first or last name appears as a w
   const t = " " + slug(q).replace(/-/g, " ") + " ";
   return [...new Set((D.nba.props || []).map(r => r.name || r.player))].filter(n => slug(n).split("-").some(w => w.length >= 3 && t.includes(" " + w + " ")));
 }
+const COMPARE = /\bor\b|\bvs\.?\b|\bversus\b|\bbetter\b|\bwhich\b|\bcompare\b|\bmore likely\b|\bbest of\b/i;
+function looksCompare(q) { return COMPARE.test(q) && namesIn(q).length > 0 && (q.match(/\d+(\.\d+)?/g) || []).length < 2; }   // "LeBron rebounds or assists?": the analyst answers it with compare_lines
+function starAsk() {   // a comparison question about one of the board's biggest names, as a suggestion
+  const n = {}; (D.nba.props || []).filter(isLive).forEach(r => { const k = r.name || r.player; (n[k] = n[k] || []).push(r); });
+  const t = Object.entries(n).filter(([, L]) => L.length >= 2 && L.length <= 4).sort((a, b) => Math.max(...b[1].map(r => r.line)) - Math.max(...a[1].map(r => r.line)))[0];
+  return t ? `${t[0]}: ${t[1].slice(0, 3).map(r => STAT[r.stat] || r.stat).join(" or ")}?` : "";
+}
 function looksPick(q) { return (PICKW.test(q) && namesIn(q).length > 0) || looksMulti(q); }   // names a player and a stat: parse it into picks (one pick gets a bet card too)
 function looksMulti(q) { const lines = q.split(/\n|;/).filter(s => /\d|anytime|score/i.test(s)); return lines.length >= 2 || (q.match(PICK_RE) || []).length >= 2; }
 function pickLeg(name, stat, line, sd) {   // the app's own chance for a pick, as a slip leg
@@ -2235,8 +2380,9 @@ function pickLeg(name, stat, line, sd) {   // the app's own chance for a pick, a
     chance: sd === "under" ? c.under : c.over, game: g ? `${g.away} @ ${g.home}` : `${P.team} vs ${P.opp}`, game_id: r.game_id, start: r.start, date: pickDate(r)};
 }
 function mkPick(x) {
-  const f = findOne(String(x.player || "")), name = f ? f.name : String(x.player || "?"), stat = normStat(String(x.stat || "")), sd = /^u/i.test(String(x.side || "")) ? "under" : "over", line = Number(x.line);
-  const rs = f ? propsOf(name) : [], r = rs.find(z => z.stat === stat) || rs[0] || null;
+  const f = findOne(String(x.player || "")), name = f ? f.name : String(x.player || "?"), stat = normStat(String(x.stat || "")), sd = /^u/i.test(String(x.side || "")) ? "under" : "over";
+  const rs = f ? propsOf(name) : [], posted = rs.find(z => z.stat === stat), r = posted || rs[0] || null;
+  const line = x.line == null || x.line === "" || isNaN(Number(x.line)) ? (posted ? +posted.line : NaN) : Number(x.line);   // no number given: the book's line
   return {name, stat, side: sd, line, found: !!f, r, leg: f ? pickLeg(name, stat, line, sd) : null,
     label: `${name} ${sd} ${isNaN(line) ? "" : num(line) + " "}${STAT[stat] || stat}`, status: "waiting", content: "", open: false};
 }
@@ -2245,9 +2391,9 @@ async function parsePicks(q, imgs, signal) {
   const prompt = `Extract every player prop pick from the owner's message${imgs.length ? " and the attached bet-slip screenshot(s)" : ""}. Sport: ${SP}. Stat codes: ${STATCODES}.
 Players on this week's board (names in the message may be misspelled or voice-typed; use the board's spelling when one clearly matches): ${names.join(", ")}.
 Reply with only JSON like {"picks": [{"player": "Full Name", "stat": "code", "side": "over", "line": 24.5}], "other": ""}.
-Rules: "o"/"u" mean over/under; "N+" means over N-0.5 (so "2+ shots on target" is over 1.5); a pick with no side is over; anytime touchdown / to score is the atd or goal code, side over, line 0.5; keep the owner's order; "other" holds any question that isn't a pick (else "").
+Rules: "o"/"u" mean over/under; "N+" means over N-0.5 (so "2+ shots on target" is over 1.5); a pick with no side is over; anytime touchdown / to score is the atd or goal code, side over, line 0.5; keep the owner's order; a pick with no number gets "line": null; "other" holds any question that isn't a pick (else "").
 Message: """${q || "(see the screenshot)"}"""`;
-  return SAMPLE.json(prompt, {modelTier: "quick", signal, ...(imgs.length ? {images: imgs} : {})});
+  return SAMPLE.json(prompt, askOpts({effort: "low", signal, ...(imgs.length ? {images: imgs} : {})}));
 }
 async function pool(items, n, fn) { let k = 0; const run = async () => { while (k < items.length) { const i = k++; await fn(items[i], i); } }; await Promise.all(Array.from({length: Math.min(n, items.length)}, run)); }
 function priorTurns() {   // the last few exchanges as plain text (multi-pick answers as their verdict list)
@@ -2265,20 +2411,21 @@ async function runPick(ti, i, ctl) {
   const g = p.leg ? p.leg.game : "";
   try {
     let news = "";
-    if (ASK.news && SEARCH_OK) {
+    const known = p.r ? repNotesFor(p.name, p.r.game_id) : [];
+    if (ASK.news && SEARCH_OK && !known.length) {   // the game's reporter already covered him: no second search
       p.status = "news"; paintPick(ti, i);
-      const r = await SAMPLE(`Find the latest news (last 48 hours) on ${SP} player ${p.name}${p.leg ? ` (${p.leg.team}, next game ${g})` : ""}: injury designation and practice or game-time status, minutes or snap limits, starting role, and teammates ruled out. Facts only, each bullet with its source and time. Never cite ESPN. If nothing new, say so. At most 5 short bullets.`, {webSearch: true, modelTier: "default", signal: ctl.signal});
+      const r = await SAMPLE(beatPrompt(p.name, p.leg ? p.leg.team : "", p.leg ? p.leg.opp : "", g, p.stat), askOpts({webSearch: true, signal: ctl.signal}));
       news = r.text || ""; p.sources = r.sources || [];
     }
     p.status = "thinking"; paintPick(ti, i);
     let content = `${rules()}\n\nThe owner's pick: ${p.label}${g ? ` (${g})` : ""}.${p.leg ? ` The app's model has ${pct(p.leg.chance, 1)} for this side right now; check it with check_line.` : ""}`
-      + (news ? `\n\nLatest news (searched just now; say what it changes, if anything):\n${news}` : `\n\n(No news search for this pick: say injuries are as of the report time above.)`)
+      + (news ? `\n\nReporter's notes on him (searched just now: what the coaches said, his role, the game plan). Work them into the write-up: quote the coach with the outlet and say what it changes for this stat, or say it changes nothing:\n${news}` : "")
       + (p.r ? repContext(p.name, p.r.game_id) : "")
       + "\n\nAnswer this one pick only, in the owner's format.";
     const opts = askOpts({signal: ctl.signal, onText: ({text}) => { p.content = text; paintPick(ti, i); }});
     if (TOOLS_OK) opts.tools = TOOLS; else content += "\n\n(Data from the app, since lookups aren't available here:)\n" + fallbackCtx(p.name, p.stat, p.line, p.side);
     const res = await SAMPLE([{role: "user", content}], opts);
-    p.content = res.text; p.truncated = res.truncated; p.status = "done";
+    p.content = res.text; p.truncated = res.truncated; p.by = res.modelApplied; p.status = "done";
   } catch (e) {
     p.content = (e && e.text) || p.content || "";
     if (e && e.code === "cancelled") { p.status = "error"; p.error = "Stopped."; }
@@ -2288,22 +2435,40 @@ async function runPick(ti, i, ctl) {
   paintPick(ti, i);
   const d = document.getElementById(`mp-${ti}-${i}`); if (d && p.open) d.open = true;
 }
+const PLANQ = /\b(coach(es|ing)?|said|says?|saying|quotes?|game[ -]?plans?|schemes?|press conferences?|shootaround|interviews?|news|latest|rumou?rs?|reporters?|lineups?|talk(s|ed|ing)? about|who (will |is |'s )?(guard|cover)(s|ing)?)\b/i;
+const looksPlan = q => PLANQ.test(q) && !/\d|\bover\b|\bunder\b/i.test(q);   // "what did the coach say about his role?", not a pick
+const todayET = () => new Date().toLocaleDateString("en-US", {timeZone: "America/New_York", weekday: "long", month: "long", day: "numeric", year: "numeric"});
+function notesPrompt(q) {   // a reporter for a general question: what was really said, then the analyst answers with the app's numbers
+  const C = repCfg(), G = (D.nba.games || []).map(g => `${C.title(g)} (${C.when(g)})`).join("; ");
+  return `You are ${/^N/.test(C.sport) ? "an" : "a"} ${C.sport} beat reporter. Today is ${todayET()}. Games in the owner's app: ${G || "none right now"}.
+The owner asks: """${q}"""
+Find what people actually said or reported that answers it, newest first, the last ${C.days} days. Work out which head coaches are involved and search them by name ("<coach> said <opponent>", "<coach> press conference transcript", "<coach> postgame"). Team sites and local papers carry the full quotes.
+Rules: someone's words go in quotation marks only when the page has them in quotation marks. Every bullet names who said it, the outlet and the day. Don't go looking for injuries unless the question is about one. Never use ESPN. No odds, picks or betting advice.
+At most 8 short bullets, the ones that answer the question first. If nobody has said anything on it, say so in one line.`;
+}
 async function sendOne(q, ctl) {
   const ans = {role: "assistant", content: "", wait: "Thinking…"}; ASK.turns.push(ans); const ti = ASK.turns.length - 1;
   if (cur() === "ask") route(true);
+  let notes = "";
+  if (SEARCH_OK && PLANQ.test(q)) {
+    ans.wait = "Reporter out: finding what was said…"; status("Reporter out…"); paintTurn(ti);
+    try { const r = await SAMPLE(notesPrompt(q), askOpts({webSearch: true, signal: ctl.signal})); notes = r.text || ""; ans.sources = r.sources || []; }
+    catch (e) { if (e && e.code === "cancelled") { ans.error = "Stopped."; paintTurn(ti); return; } }   // no search: the app's data still answers
+    ans.wait = "Thinking…"; status("Writing it up…"); paintTurn(ti);
+  }
   await loadCards().catch(() => {});
-  let msgs = [{role: "user", content: rules()}, ...priorTurns(), {role: "user", content: q}];
+  let msgs = [{role: "user", content: rules()}, ...priorTurns(), {role: "user", content: q + (notes ? `\n\nReporter's notes (searched on the web just now). Answer from them first: quote people with the outlet and the day. Then say what it means for the lines it touches, using the tools for every number:\n${notes}` : "")}];
   msgs = msgs.filter((m, k) => !(k === 1 && m.role === "assistant"));
   for (let k = 1; k < msgs.length; k++) if (msgs[k].role === msgs[k - 1].role) { msgs[k - 1] = {role: msgs[k].role, content: msgs[k - 1].content + "\n\n" + msgs[k].content}; msgs.splice(k, 1); k--; }
   const opts = askOpts({signal: ctl.signal, onText: ({text}) => { ans.content = text; paintTurn(ti); }});
   if (TOOLS_OK) opts.tools = TOOLS;
   else { const f = findPlayers(q)[0]; msgs[msgs.length - 1] = {role: "user", content: q + "\n\n(Data from the app, since lookups aren't available:)\n" + fallbackCtx(f ? f.name : q, ((f && propsOf(f.name)[0]) || {}).stat, null, /under/i.test(q) ? "under" : "over")}; }
-  try { const res = await SAMPLE(msgs, opts); ans.content = res.text; ans.truncated = res.truncated; }
+  try { const res = await SAMPLE(msgs, opts); ans.content = res.text; ans.truncated = res.truncated; ans.by = res.modelApplied; ans.done = true; }
   catch (e) { ans.content = (e && e.text) || ans.content || ""; if (!e || e.code !== "cancelled") ans.error = ERR[e && e.code] || "Something went wrong: try again."; if (e && (e.code === "not_granted" || e.code === "sampling_disabled")) { SAMPLE = null; window.__sampleChecked = true; } }
   paintTurn(ti);
 }
 async function runJob(job, ctl) {
-  if (!job.imgs.length && !looksPick(job.q)) return sendOne(job.q, ctl);
+  if (!job.imgs.length && (looksCompare(job.q) || looksPlan(job.q) || !looksPick(job.q))) return sendOne(job.q, ctl);
   status(job.imgs.length ? "Reading your slip…" : "Splitting your picks…");
   let parsed = null;
   try { parsed = await parsePicks(job.q, job.imgs, ctl.signal); }
@@ -2365,12 +2530,15 @@ function bindAsk() {
   bindMulti();
   const chat = $("#chat"); if (chat && ASK.turns.length && ASK.scroll !== ASK.turns.length) { ASK.scroll = ASK.turns.length; chat.lastElementChild && chat.lastElementChild.scrollIntoView({block: "end"}); }
 }
-/* ---------------- Reporters (owner, Dec 20, 2026): a news check for a whole game, run on the viewer's Claude with web search.
-   What the coach or manager said about the plan, players whose role changed (up or down), availability, anything else that
-   changes how a team plays; every item with its source and time. Cached on this device for the day; a build can also ship
-   notes in game.reporter (same shape). Each app defines REPCFG = {sport, title(g), when(g), role} before this block. ---------------- */
+/* ---------------- Reporters (owner, Dec 20 and 22, 2026: "use a reporter for like game plans and anything the coach said,
+   not injury reports"). One per game, on the viewer's Claude (Opus 5.6) with web search. It finds each coach, searches him by
+   name, and brings back his words, each side's plan, who is being used differently, and which players that touches. The
+   official injury report has its own tab, so a reporter never goes looking for injuries. Links are kept only when the search
+   really returned that page. Cached on this device for the day; a build can also ship notes in game.reporter (same shape).
+   Each app defines REPCFG = {sport, title(g), when(g), role, angles, days} before this block. ---------------- */
 const REP = {busy: {}, err: {}, all: false};
-const repKey = () => `${SP.toLowerCase()}-rep-${(D && D.nba && D.nba.date) || ""}`;
+const repCfg = () => Object.assign({sport: SP, title: x => `${x.away} at ${x.home}`, when: x => x.when || "", role: "lineups and roles", angles: "how each side means to play it", days: 4}, typeof REPCFG !== "undefined" ? REPCFG : {});
+const repKey = () => `${SP.toLowerCase()}-plan-${(D && D.nba && D.nba.date) || ""}`;
 function repStore() { try { return JSON.parse(localStorage.getItem(repKey()) || "{}") || {}; } catch (e) { return {}; } }
 function repSave(gid, res) { try { const s = repStore(); s[gid] = res; localStorage.setItem(repKey(), JSON.stringify(s)); } catch (e) {} }
 function repOf(gid) {
@@ -2378,34 +2546,89 @@ function repOf(gid) {
   if (local && baked) return String(local.at || "") >= String(baked.at || "") ? local : baked;
   return local || baked || null;
 }
+const noESPN = x => !/espn\./i.test(String(x.url || "")) && !/\bespn\b/i.test(String(x.source || ""));
 const repSafe = u => /^https:\/\//i.test(String(u || "")) && !/espn\./i.test(String(u)) ? String(u) : null;
 const repAgo = at => { const m = Math.round((Date.now() - new Date(at).getTime()) / 60000); return !isFinite(m) ? "" : m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
 const repStarted = g => g && g.start && new Date(g.start).getTime() < Date.now();
-function repCount(R) { return R ? (R.role_changes || []).length + (R.availability || []).length : 0; }
+function repCount(R) { return R ? ["coach", "plan", "role_changes"].reduce((a, k) => a + (R[k] || []).length, 0) : 0; }
+function repLast(t) {   // where the postgame quotes are: the team's last game
+  const L = ((D.nba.teams || {})[t] || {}).recent || [], x = L[L.length - 1];
+  return x && x.d && x.o && x.pts != null ? `${t} last played ${x.d} against ${x.o} (${x.pts > x.opp_pts ? "won" : "lost"} ${x.pts}-${x.opp_pts})` : "";
+}
+function repStars(g) {   // each side's biggest names tonight: the players with the largest lines for their stat
+  const rows = (D.nba.props || []).filter(r => r.game_id === g.id && r.line != null && r.stat !== "atd"), top = {}, out = {};
+  (D.nba.props || []).forEach(r => { top[r.stat] = Math.max(top[r.stat] || 0, +r.line || 0); });
+  rows.forEach(r => { const n = r.name || r.player, v = top[r.stat] ? r.line / top[r.stat] : 0, k = r.team || "?"; out[k] = out[k] || {}; out[k][n] = Math.max(out[k][n] || 0, v); });
+  const L = Object.values(out).flatMap(t => Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]));
+  return L.length ? L : [g.away, g.home].flatMap(t => repSquad(g, t).slice(0, 3));
+}
+function repSquad(g, t) {   // before the lines are up: a team's quarterback and its busiest players lately
+  const R = ((D.nba.teams || {})[t] || {}).rotation || [];
+  return [...new Set([(g.qbs || {})[t], ...R.filter(p => (p.min5 ?? p.min ?? 0) >= 3 && !/out|doubtful/i.test(p.status || "")).slice(0, 8).map(p => p.name)].filter(Boolean))];
+}
+const repReport = () => { const t = (D.nba.injury_report || {}).time; return t && !/not out/i.test(t) ? t : D.built_et || "the app's last update"; };
+const REP_JSON = `{"summary": "two or three plain sentences: how each side means to play this one", "coach": [{"team": "", "who": "", "quote": "", "note": "", "source": "", "url": "", "time": ""}], "plan": [{"team": "", "note": "", "source": "", "url": "", "time": ""}], "role_changes": [{"player": "", "team": "", "change": "", "direction": "up | down | unclear", "who": "", "quote": "", "source": "", "url": "", "time": ""}], "affects": [{"player": "", "team": "", "stat": "", "direction": "up | down", "why": ""}], "late": [{"note": "", "source": "", "url": "", "time": ""}]}`;
 function repPrompt(g) {
-  const C = typeof REPCFG !== "undefined" ? REPCFG : {sport: SP, title: x => `${x.away} at ${x.home}`, when: x => x.when || "", role: "lineups and roles"};
-  const names = [...new Set((D.nba.props || []).filter(r => r.game_id === g.id).map(r => r.name || r.player))].slice(0, 45);
-  return `You are a ${C.sport} beat reporter. The game: ${C.title(g)}, ${C.when(g)}. Today is ${D.nba.date}.
-Search the web for the latest news on both teams (the last 72 hours, newest first). Prefer the teams' official sites, the league, established beat reporters and national outlets. Never use ESPN. Social posts only when a reputable outlet reports them.
-Facts only, each with a named source and its time. Find:
-1. What the coaches or managers said about this game: the plan, the rotation, ${C.role}.
-2. Players whose role changed or may change: starting or benched, more or less playing time or usage, a teammate's absence that opens work, returns from injury with limits, position or lineup changes.
-3. Availability: injuries, practice reports, game-time decisions, suspensions, confirmed lineups or inactives.
-4. Anything else that changes how either team plays (weather, travel, scheme or tactical changes, rest, motivation).
-Players we track in this game: ${names.join(", ") || "none listed"}.
-No betting advice, no odds or prices.
-Answer with JSON only, in this shape: {"summary": "two sentences", "role_changes": [{"player": "", "team": "", "change": "", "direction": "up | down | unclear", "source": "", "url": "", "time": ""}], "coach": [{"team": "", "note": "", "source": "", "url": "", "time": ""}], "availability": [{"player": "", "team": "", "status": "", "note": "", "source": "", "url": "", "time": ""}], "other": [{"note": "", "source": "", "url": "", "time": ""}]}
-Leave a list empty when there's nothing new; say so in the summary.`;
+  const C = repCfg(), stars = repStars(g), last = [g.away, g.home].map(repLast).filter(Boolean).join("; ");
+  const lined = [...new Set((D.nba.props || []).filter(r => r.game_id === g.id).map(r => r.name || r.player))].slice(0, 45), names = lined.length ? lined : [g.away, g.home].flatMap(t => repSquad(g, t));
+  return `You are ${/^N/.test(C.sport) ? "an" : "a"} ${C.sport} beat reporter covering ${C.title(g)}, ${C.when(g)}. Today is ${todayET()}.
+THE JOB: the game plan. What the coaches SAID about this game, how each side means to play it, and who is being used differently.
+This is NOT an injury report. The app already has the official one. Don't search for injuries, don't list statuses, don't pad the answer with who is out.
+
+HOW TO WORK (newest first, the last ${C.days} days)
+1. Find each team's current head coach, then search him by name: "<coach> said <opponent>", "<coach> press conference transcript", "<coach> shootaround", "<coach> postgame".${last ? ` ${last}.` : ""} Team sites and local papers carry the full quotes. Coordinators and assistants count.
+2. Search the matchup: ${stars.length ? `how each side plans to use or stop ${stars.join(", ")}; ` : ""}${C.angles}.
+3. Search for role changes a coach explained or a beat reporter saw happen: ${C.role}.
+4. A player talking about the plan counts when he says something specific.
+
+RULES
+- "quote": the speaker's exact words, only when the page shows them inside quotation marks. Otherwise leave it "" and put the point in "note". Never turn a paraphrase into a quote.
+- "who": the speaker's name and job, like "Nick Nurse, head coach".
+- "note": one plain sentence on what it means for how the game gets played.
+- Every item needs the outlet, the page's URL and the day it was said. If you can't source it, leave it out.
+- "affects": up to 6 players the items above touch, with the stat and which way, and a "why" that points to one of those items. No guesses that aren't tied to an item.
+- "late": only when a page you already opened says someone was ruled out or cleared after ${repReport()}. Don't go looking for it. It's usually empty.
+- Never use ESPN. No odds, picks, predictions or betting advice.
+- Players this app tracks in this game: ${names.join(", ") || "none listed"}.
+Answer with JSON only, in this shape: ${REP_JSON}
+If nobody has talked about this game yet, return empty lists and say so in "summary", with what each coach has been stressing lately instead.`;
+}
+function beatPrompt(name, team, opp, g, stat) {   // one player: how he'll be used, from what people said
+  const C = repCfg(), last = team ? repLast(team) : "";
+  return `You are ${/^N/.test(C.sport) ? "an" : "a"} ${C.sport} beat reporter. The player: ${name}${team ? ` (${team})` : ""}${g ? `, next game ${g}` : opp ? `, next against ${opp}` : ""}. Today is ${todayET()}.
+Find out how he'll be USED in this game, from what people said${stat ? ` (the question is his ${STAT[stat] || stat})` : ""}. In this order, newest first, the last ${C.days} days:
+1. His coach on him: find who coaches ${team || "his team"} now and search that name together with ${name}'s: his role, his minutes or touches, this matchup.${last ? ` ${last}.` : ""}
+2. The other side on stopping him: what their coach or players said, who usually guards him, how they defend players like him.
+3. The plan around him: ${C.angles}; lineup or role changes a coach explained.
+This is NOT an injury report: the app already has the official one. Don't search for injuries and don't list statuses. Only if a page you already opened says he or a key teammate was ruled out or cleared after ${repReport()}, add one line starting "Late change:".
+Put a coach's words in quotation marks only when the page has them in quotation marks. Each bullet names the speaker, the outlet and the day. Never use ESPN. No odds, picks or betting advice.
+At most 6 short bullets, the most useful for his ${STAT[stat] || "game"} first. If nobody has said anything new about him, say that in one line and give the team's plan instead.`;
+}
+function jsonFrom(t) {   // the reply as data: the whole of it, a fenced block, or from the first { to the last }
+  t = String(t || "").replace(/<\/?cite[^>]*>/gi, "");
+  const f = /```(?:json)?\s*([\s\S]*?)```/.exec(t);
+  for (const c of [t, f && f[1], t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)]) { if (!c) continue; try { const v = JSON.parse(c); if (v && typeof v === "object") return v; } catch (e) {} }
+  return null;
+}
+const urlKey = u => { try { const x = new URL(String(u)); return (x.hostname.replace(/^(www|m|amp)\./, "") + x.pathname.replace(/\/(amp)?\/?$/, "")).toLowerCase(); } catch (e) { return ""; } };
+const INJ_ONLY = /\b(questionable|doubtful|probable|injury report|listed as|game-time decision|did not practice|limited (in )?practice|day-to-day)\b/i;
+function repClean(v, sources) {   // keep what is sourced and on topic; drop links the search didn't return
+  const seen = new Set((sources || []).map(s => urlKey(s.url)).filter(Boolean)), S = (x, n) => String(x == null ? "" : x).slice(0, n || 400);
+  const L = (k, n) => (Array.isArray(v && v[k]) ? v[k] : []).filter(x => x && typeof x === "object" && noESPN(x)).slice(0, n)
+    .map(x => { const o = {}; Object.keys(x).forEach(f => { o[f] = S(x[f], f === "quote" ? 600 : 400); }); if (o.url && seen.size && !seen.has(urlKey(o.url))) o.url = ""; return o; });
+  const onPlan = x => x.quote || !INJ_ONLY.test(`${x.note} ${x.change}`);
+  return {summary: S(v && v.summary, 700), coach: L("coach", 10).filter(x => (x.quote || x.note) && onPlan(x)), plan: L("plan", 10).filter(x => x.note && onPlan(x)),
+    role_changes: L("role_changes", 12).filter(x => x.player && x.change), affects: L("affects", 6).filter(x => x.player && x.stat), late: L("late", 3).filter(x => x.note)};
 }
 async function runReporter(gid) {
   const g = gameOf(gid); if (!g || REP.busy[gid]) return;
-  if (!SAMPLE || !SAMPLE.json) { REP.err[gid] = "Reporters need the app opened inside Claude."; repPaint(gid); return; }
+  if (!SAMPLE) { REP.err[gid] = "Reporters need the app opened inside Claude."; repPaint(gid); return; }
   if (!SEARCH_OK) { REP.err[gid] = "Web search isn't available here, so a reporter can't go out."; repPaint(gid); return; }
   REP.busy[gid] = true; delete REP.err[gid]; repPaint(gid);
   try {
-    const v = await SAMPLE.json(repPrompt(g), askOpts({webSearch: true}));
-    const L = k => (Array.isArray(v && v[k]) ? v[k] : []).filter(x => x && typeof x === "object").slice(0, 14);
-    repSave(gid, {at: new Date().toISOString(), summary: String((v && v.summary) || "").slice(0, 600), role_changes: L("role_changes"), coach: L("coach"), availability: L("availability"), other: L("other")});
+    const res = await SAMPLE(repPrompt(g), askOpts({webSearch: true, cache: false})), v = jsonFrom(res.text);
+    const R = v ? repClean(v, res.sources) : {summary: String(res.text || "").slice(0, 1200), coach: [], plan: [], role_changes: [], affects: [], late: []};
+    repSave(gid, Object.assign({at: new Date().toISOString(), by: res.modelApplied || null}, R));
   } catch (e) {
     REP.err[gid] = ERR[e && e.code] || "The reporter didn't finish: try again in a minute.";
     if (e && (e.code === "not_granted" || e.code === "sampling_disabled")) SAMPLE = null;
@@ -2419,90 +2642,119 @@ async function runAllReporters() {
   await pool(G, 2, g => runReporter(g.id));
   REP.all = false; repPaint();
   const n = G.reduce((a, g) => a + repCount(repOf(g.id)), 0);
-  toast(`Reporters checked ${G.length} game${G.length === 1 ? "" : "s"}: ${n} role or availability note${n === 1 ? "" : "s"}`);
+  toast(`Reporters covered ${G.length} game${G.length === 1 ? "" : "s"}: ${n} note${n === 1 ? "" : "s"} on the plans`);
 }
 function repPaint(gid) {   // refresh whatever reporter blocks are on screen
   const sec = document.getElementById("repsec"); if (sec) sec.innerHTML = repSectionInner();
   if (gid) { const c = document.getElementById("rep-" + gid); if (c) c.outerHTML = repCardHTML(gameOf(gid)); }
 }
+const repSrc = x => { const u = repSafe(x.url), t = `${x.source ? esc(x.source) : "source not named"}${x.time ? " · " + esc(x.time) : ""}`; return `<span class="tiny rps">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : t}</span>`; };
+const repDir = d => /^up/i.test(d || "") ? "up" : /^down/i.test(d || "") ? "dn" : "";
+const repQuote = (x, who) => x.quote ? `<blockquote class="rpq">“${esc(String(x.quote).replace(/^["“]+|["”]+$/g, ""))}”${who && x.who ? `<cite>${esc(x.who)}${x.team ? ", " + esc(x.team) : ""}</cite>` : ""}</blockquote>` : "";
 function repItem(x, kind) {
-  const u = repSafe(x.url), src = `${x.source ? esc(x.source) : "source not named"}${x.time ? " · " + esc(x.time) : ""}`;
-  const dir = kind === "role" ? (/^up/i.test(x.direction || "") ? `<span class="rchip up">role ↑</span>` : /^down/i.test(x.direction || "") ? `<span class="rchip dn">role ↓</span>` : `<span class="rchip">role ?</span>`) : "";
-  const who = x.player ? `<b>${esc(x.player)}</b>${x.team ? ` <span class="tiny">${esc(x.team)}</span>` : ""} ` : x.team ? `<b>${esc(x.team)}</b> ` : "";
-  const what = kind === "avail" ? `${x.status ? `<b>${esc(x.status)}</b>` : ""}${x.note ? " " + esc(x.note) : ""}` : esc(x.change || x.note || "");
-  return `<div class="rpi">${dir}${who}${what}<span class="tiny rps">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${src}</a>` : src}</span></div>`;
+  if (kind === "coach") return `<div class="rpi">${repQuote(x, true) || (x.who ? `<b>${esc(x.who)}</b>${x.team ? ` <span class="tiny">${esc(x.team)}</span>` : ""} ` : x.team ? `<b>${esc(x.team)}</b> ` : "")}${x.note ? `<span class="rpn">${esc(x.note)}</span>` : ""}${repSrc(x)}</div>`;
+  if (kind === "role") { const d = repDir(x.direction);
+    return `<div class="rpi"><span class="rchip ${d}">role ${d === "up" ? "↑" : d === "dn" ? "↓" : "?"}</span><b>${esc(x.player)}</b>${x.team ? ` <span class="tiny">${esc(x.team)}</span>` : ""} ${esc(x.change)}${repQuote(x, true)}${repSrc(x)}</div>`; }
+  return `<div class="rpi">${x.team ? `<b>${esc(x.team)}</b> ` : ""}${esc(x.note || "")}${repSrc(x)}</div>`;
+}
+function repTouch(x) {   // a player the plan touches: links to his page when he's on the board
+  const f = findOne(x.player), r = f && propsOf(f.name)[0], d = repDir(x.direction);
+  return `<div class="rpt"><span class="rchip ${d}">${esc(x.stat)} ${d === "up" ? "↑" : d === "dn" ? "↓" : ""}</span><span>${r ? `<a href="#p-${propKey(propsOf(f.name).find(z => z.stat === normStat(x.stat)) || r)}"><b>${esc(f.name)}</b></a>` : `<b>${esc(x.player)}</b>`} ${x.why ? `<span class="small">${esc(x.why)}</span>` : ""}</span></div>`;
 }
 function repBodyHTML(R) {
   const part = (t, L, k) => L && L.length ? `<div class="rph">${esc(t)}</div>${L.map(x => repItem(x, k)).join("")}` : "";
-  const body = part("Role changes", R.role_changes, "role") + part("Coaches and the game plan", R.coach, "coach") + part("Availability", R.availability, "avail") + part("Other", R.other, "other");
-  return `${R.summary ? `<p class="small" style="margin:10px 0 0">${esc(R.summary)}</p>` : ""}${body || `<p class="muted small">Nothing new found.</p>`}`;
+  const body = part("What the coaches said", R.coach, "coach") + part("The game plan", R.plan, "plan") + part("Roles going up or down", R.role_changes, "role")
+    + ((R.affects || []).length ? `<div class="rph">Who it touches</div>${R.affects.map(repTouch).join("")}<p class="tiny" style="margin:6px 0 0">The reporter's read of the notes above, not the model's number.</p>` : "") + part(`Changed since ${repReport()}`, R.late, "late");
+  return `${R.summary ? `<p class="rps0">${esc(R.summary)}</p>` : ""}${body || `<p class="muted small">No quotes or plan news on this game yet. Try again closer to game time.</p>`}`;
 }
-function repCardHTML(g) {   // the Reporter pane on a game page
+function repCardHTML(g) {   // the Game plan pane on a game page
   if (!g) return "";
   const R = repOf(g.id), busy = REP.busy[g.id], err = REP.err[g.id];
-  return `<div class="card rep" id="rep-${esc(g.id)}"><div class="row"><b>Reporter</b><span class="tiny">${busy ? "out reporting…" : R ? `checked ${repAgo(R.at)}${R.baked ? " (with the app's last update)" : ""}` : "not sent yet"}</span></div>
-  <p class="tiny" style="margin:6px 0 10px">Goes through the latest news on both teams: what the coaches said, players whose role changed, injuries and lineups, each with its source. Runs on your Claude with web search (about a minute).</p>
+  return `<div class="card rep" id="rep-${esc(g.id)}"><div class="row"><b>Game plan</b><span class="tiny">${busy ? "reporter out…" : R ? `reported ${repAgo(R.at)}${R.baked ? " (with the app's last update)" : ""}` : "no reporter sent yet"}</span></div>
+  <p class="tiny" style="margin:6px 0 10px">A reporter finds what the coaches said, how each side plans to play it and whose role is changing, each with its source. Injuries have their own tab. Runs on your Claude (${ASKM.label}) with web search, one to two minutes.</p>
   <button type="button" class="btn${R ? " ghost" : ""}" data-rep="${esc(g.id)}"${busy ? " disabled" : ""}>${busy ? "Reporting…" : R ? "Send the reporter again" : "Send a reporter"}</button>
   ${err ? `<p class="small" style="color:var(--no);margin:8px 0 0">${esc(err)}</p>` : ""}${R ? repBodyHTML(R) : ""}</div>`;
 }
 function repSectionInner() {
-  const G = (D.nba.games || []).filter(g => !repStarted(g)), C = typeof REPCFG !== "undefined" ? REPCFG : {title: x => `${x.away} at ${x.home}`};
+  const G = (D.nba.games || []).filter(g => !repStarted(g)), C = repCfg();
   if (!G.length) return "";
   const done = G.filter(g => repOf(g.id)).length;
-  return `<div class="row"><b>${done} of ${G.length} game${G.length === 1 ? "" : "s"} checked</b><button type="button" class="btn${REP.all ? "" : " ghost"}" data-repall${REP.all ? " disabled" : ""}>${REP.all ? "Reporting…" : "Send reporters to every game"}</button></div>
-  <p class="tiny" style="margin:6px 0 8px">One reporter per game, two at a time: coaches, role changes, injuries and lineups, with sources. Uses your Claude usage.</p>
-  <div class="replist">${G.map(g => { const R = repOf(g.id), n = repCount(R), up = R ? (R.role_changes || []).filter(x => /^up/i.test(x.direction || "")).length : 0, dn = R ? (R.role_changes || []).filter(x => /^down/i.test(x.direction || "")).length : 0;
-    const st = REP.busy[g.id] ? "reporting…" : REP.err[g.id] ? "didn't finish" : R ? (n ? `${n} note${n === 1 ? "" : "s"}${up ? ` · ${up} role ↑` : ""}${dn ? ` · ${dn} role ↓` : ""}` : "nothing new") : "not sent";
-    return `<a class="reprow" href="#g-${esc(g.id)}" data-repgo="${esc(g.id)}"><span>${esc(C.title(g))}</span><span class="tiny">${esc(st)}</span></a>`; }).join("")}</div>`;
+  return `<div class="row"><b>${done ? `${done} of ${G.length} game${G.length === 1 ? "" : "s"} covered` : "No reporters out yet"}</b><button type="button" class="btn${REP.all ? "" : " ghost"}" data-repall${REP.all ? " disabled" : ""}>${REP.all ? "Reporting…" : "Send one to every game"}</button></div>
+  <p class="tiny" style="margin:6px 0 8px">Tap a game to send one to that game only. Uses your Claude usage (${ASKM.label}).</p>
+  <div class="replist">${G.map(g => { const R = repOf(g.id), n = repCount(R), q = R ? (R.coach || []).filter(x => x.quote).length : 0, up = R ? (R.role_changes || []).filter(x => repDir(x.direction) === "up").length : 0, dn = R ? (R.role_changes || []).filter(x => repDir(x.direction) === "dn").length : 0;
+    const st = REP.busy[g.id] ? "reporting…" : REP.err[g.id] ? "didn't finish" : R ? (n ? `${q ? `${q} quote${q === 1 ? "" : "s"}` : `${n} note${n === 1 ? "" : "s"}`}${up ? ` · ${up} role ↑` : ""}${dn ? ` · ${dn} role ↓` : ""}` : "nothing said yet") : "send a reporter ›";
+    return `<a class="reprow" href="#g-${esc(g.id)}" data-gpane="reporter"${R || REP.busy[g.id] ? "" : ` data-repgo="${esc(g.id)}"`}><span>${esc(C.title(g))}</span><span class="tiny">${esc(st)}</span></a>`; }).join("")}</div>`;
 }
-function repSectionHTML() {   // the Reporters card on Tonight
+function repSectionHTML() {   // the Game plans card on the front page
   const inner = repSectionInner(); if (!inner) return "";
-  return `<div class="sec"><h3>Reporters</h3><span>the latest news for every game: coaches, roles, injuries</span></div><div class="card" id="repsec">${inner}</div>`;
+  return `<div class="sec"><h3>Game plans</h3><span>what the coaches said, how each side plans to play it, whose role is changing</span></div><div class="card" id="repsec">${inner}</div>`;
 }
-function repNotesFor(name, gid) {   // reporter items that name this player (today's games, or one game)
-  const nm = slug(name), last = nm.split("-").pop(), out = [];
+function repNotesFor(name, gid) {   // everything reporters said that names this player: [kind, item, notes]
+  const nm = slug(name), last = nm.split("-").filter(w => !/^(jr|sr|ii|iii|iv)$/.test(w)).pop(), out = [];
+  const isHim = p => { const s = slug(p || ""); return s && (s === nm || (last.length > 3 && s.split("-").includes(last) && s.split("-")[0][0] === nm[0])); };
+  const names = t => last.length > 3 && ("-" + slug(t || "") + "-").includes("-" + last + "-");
   (D.nba.games || []).filter(g => !gid || g.id === gid).forEach(g => { const R = repOf(g.id); if (!R) return;
-    [["role", R.role_changes], ["avail", R.availability]].forEach(([k, L]) => (L || []).forEach(x => { const s = slug(x.player || ""); if (s && (s === nm || (last.length > 3 && s.split("-").includes(last) && s.split("-")[0][0] === nm[0]))) out.push([k, x, R]); })); });
+    (R.role_changes || []).forEach(x => { if (isHim(x.player)) out.push(["role", x, R]); });
+    (R.coach || []).forEach(x => { if (names(`${x.quote} ${x.note}`)) out.push(["coach", x, R]); });
+    (R.plan || []).forEach(x => { if (names(x.note)) out.push(["plan", x, R]); });
+    (R.affects || []).forEach(x => { if (isHim(x.player)) out.push(["touch", x, R]); }); });
   return out;
 }
 function repNotesHTML(name, gid) {
   const N = repNotesFor(name, gid); if (!N.length) return "";
-  return `<div class="card rep"><div class="row"><b>Reporter notes</b><span class="tiny">checked ${repAgo(N[0][2].at)}</span></div>${N.map(([k, x]) => repItem(x, k)).join("")}</div>`;
+  return `<div class="card rep"><div class="row"><b>From the reporters</b><span class="tiny">${repAgo(N[0][2].at)}</span></div>${N.map(([k, x]) => k === "touch" ? repTouch(x) : repItem(x, k)).join("")}</div>`;
 }
-function newsChip(r) {   // a Props row's flag when a reporter named this player
+function newsChip(r) {   // a Props row's flag when a reporter's notes name this player
   const N = repNotesFor(r.name || r.player, r.game_id); if (!N.length) return "";
-  const up = N.some(([k, x]) => k === "role" && /^up/i.test(x.direction || "")), dn = N.some(([k, x]) => k === "role" && /^down/i.test(x.direction || "")) || N.some(([k]) => k === "avail");
-  return ` · <b class="${up && !dn ? "up" : dn && !up ? "dn" : ""}">news${up && !dn ? " ↑" : dn && !up ? " ↓" : ""}</b>`;
+  const D_ = N.filter(([k, x]) => k === "role" || (k === "touch" && normStat(x.stat) === r.stat)).map(([, x]) => repDir(x.direction)), up = D_.includes("up"), dn = D_.includes("dn");
+  return ` · <b class="${up && !dn ? "up" : dn && !up ? "dn" : ""}">plan${up && !dn ? " ↑" : dn && !up ? " ↓" : ""}</b>`;
 }
+function planNotes(gid) {   // a game's reporter notes as plain lines, for the game_report tool
+  const R = repOf(gid); if (!R || !repCount(R)) return undefined;
+  const line = x => `${x.player || x.team || ""}${x.who ? ` (${x.who})` : ""}: ${x.quote ? `"${x.quote}" ` : ""}${x.change || x.note || ""} [${x.source || "?"}${x.time ? ", " + x.time : ""}]`.replace(/\s+/g, " ").trim();
+  return {reported: repAgo(R.at), summary: R.summary, coaches: (R.coach || []).slice(0, 6).map(line), plans: (R.plan || []).slice(0, 6).map(line), roles: (R.role_changes || []).slice(0, 8).map(line)};
+}
+function askFromSearch(q) {   // the search box: anything that isn't a name goes to the Ask
+  q = String(q || "").trim(); if (!q || !SAMPLE) return; if (cur() !== "ask") location.hash = "#ask"; submit(q);
+}
+const askRow = q => SAMPLE && String(q || "").trim().length >= 3 ? `<a href="#ask" data-askq="${esc(String(q).trim())}"><b>Ask: “${esc(String(q).trim().slice(0, 60))}”</b><span class="tiny">${ASKM.label}</span></a>` : "";
 function repContext(name, gid) {   // reporter notes for the Ask's write-up prompt
   const g = gameOf(gid), R = g ? repOf(g.id) : null; if (!R) return "";
-  const line = x => `${x.player || x.team || ""}: ${x.change || x.status || ""} ${x.note || ""} (${x.source || "?"}${x.time ? ", " + x.time : ""})`.replace(/\s+/g, " ").trim();
-  const mine = repNotesFor(name, g.id).map(([, x]) => line(x));
-  return `\n\nReporter notes for this game (checked ${repAgo(R.at)}; facts from the web with sources; say what they change, if anything):\n${R.summary || ""}${mine.length ? "\nAbout this player: " + mine.join(" | ") : ""}\n`
-    + ["role_changes", "coach", "availability"].map(k => (R[k] || []).slice(0, 6).map(line).join(" | ")).filter(Boolean).join("\n");
+  const line = x => `${x.player || x.team || ""}${x.who ? ` (${x.who})` : ""}: ${x.quote ? `"${x.quote}" ` : ""}${x.change || x.note || ""} [${x.source || "?"}${x.time ? ", " + x.time : ""}]`.replace(/\s+/g, " ").trim();
+  const mine = repNotesFor(name, g.id).filter(([k]) => k !== "touch").map(([, x]) => line(x));
+  return `\n\nReporter's notes on this game's plan (${repAgo(R.at)}; from the web, with sources). Use the coach's words when they bear on this stat and say what they change, or that they change nothing:\n${R.summary || ""}${mine.length ? "\nAbout this player: " + mine.join(" | ") : ""}\n`
+    + ["coach", "plan", "role_changes"].map(k => (R[k] || []).slice(0, 6).map(line).join(" | ")).filter(Boolean).join("\n");
+}
+async function beatCheck(btn) {   // the player page's own reporter
+  const [name, team, opp] = btn.dataset.news.split("|"), out = $("#newsout"), note = $("#newsnote"), key = `${repKey()}-p-${slug(name)}`;
+  if (!SAMPLE) { note.textContent = "Reporters need the app opened inside Claude."; return; }
+  if (!SEARCH_OK) { note.textContent = "Web search isn't available in this view."; return; }
+  btn.disabled = true; btn.textContent = "Reporting…"; out.innerHTML = `<p class="muted small">Finding what the coaches said about him and how he'll be used…</p>`;
+  const r = propsOf(name)[0], g = r && gameOf(r.game_id);
+  try {
+    const res = await SAMPLE(beatPrompt(name, team, opp, g ? repCfg().title(g) : "", LAB.stat || (r && r.stat)), askOpts({webSearch: true, cache: false, onText: ({text}) => { out.innerHTML = md(text); }}));
+    const x = {at: new Date().toISOString(), text: res.text, by: res.modelApplied || null, src: (res.sources || []).filter(s => repSafe(s.url)).slice(0, 8).map(s => ({url: s.url, title: String(s.title || s.url).slice(0, 140)}))};
+    try { localStorage.setItem(key, JSON.stringify(x)); } catch (e) {}
+    out.innerHTML = beatHTML(x);
+  } catch (e) { out.innerHTML = `<p class="small" style="color:var(--no)">${esc(ERR[e && e.code] || "The reporter didn't finish: try again in a minute.")}</p>`; }
+  finally { btn.disabled = false; btn.textContent = "Send again"; }
+}
+const beatHTML = x => `${md(x.text)}<p class="tiny">Reported ${repAgo(x.at)}</p>${x.src.length ? `<div class="srcs"><p class="tiny">Sources</p>${x.src.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("")}</div>` : ""}`;
+function beatCard(r) {   // the reporter card on a player's Write-up tab (keeps today's report on this device)
+  const name = r.name || r.player; let x = null; try { x = JSON.parse(localStorage.getItem(`${repKey()}-p-${slug(name)}`) || "null"); } catch (e) {}
+  return `${repNotesHTML(name, r.game_id)}<div class="card rep" id="newsbox"><div class="row"><b>Reporter on ${esc(name)}</b><button class="btn ghost" id="newsbtn" data-news="${esc(name)}|${esc(r.team)}|${esc(r.opp)}">${x ? "Send again" : "Send a reporter"}</button></div><p class="tiny" id="newsnote">What the coaches said about him, how he'll be used and how the other side plans to stop him. Uses your Claude usage (${ASKM.label}).</p><div id="newsout">${x && x.text ? beatHTML(x) : ""}</div></div>`;
 }
 if (!window.__repBound) {   // one listener for every reporter button, whatever page drew it
   window.__repBound = true;
   document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("[data-askq]"); if (a) { e.preventDefault(); askFromSearch(a.dataset.askq); return; }
+    const go = e.target.closest && e.target.closest("[data-gpane]"); if (go) { PANE.game = go.dataset.gpane; if (go.dataset.repgo) runReporter(go.dataset.repgo); return; }   // the link still opens the game
     const b = e.target.closest && e.target.closest("[data-rep],[data-repall]"); if (!b) return;
     e.preventDefault();
     if (b.hasAttribute("data-repall")) runAllReporters(); else runReporter(b.dataset.rep);
   });
 }
 /* ASK-END */
-async function newsCheck(btn) {
-  const [name, team, opp] = btn.dataset.news.split("|");
-  const out = $("#newsout"), note = $("#newsnote");
-  if (!SAMPLE) { note.textContent = "News check needs the app opened inside Claude."; return; }
-  if (!SEARCH_OK) { note.textContent = "Web search isn't available in this view."; return; }
-  btn.disabled = true; out.innerHTML = `<p class="muted small">Searching…</p>`;
-  try {
-    const res = await SAMPLE(`Find the latest news (last 48 hours) on NBA player ${name} (${team}) before tonight's game vs ${opp} on ${D.nba.date}: injury designation, minutes limit, starting or bench role, rest, and teammates ruled out. Facts only: each bullet with its source and time. Never cite ESPN. If nothing new, say so. At most 6 short bullets. No betting advice.`,
-      {webSearch: true, modelTier: "default", onText: ({text}) => { out.innerHTML = md(text); }});
-    out.innerHTML = md(res.text) + ((res.sources || []).filter(s => /^https?:\/\//.test(s.url)).length ? `<div class="srcs"><p class="tiny">Sources</p>${res.sources.filter(s => /^https?:\/\//.test(s.url)).slice(0, 8).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join("")}</div>` : "");
-  } catch (e) { out.innerHTML = `<p class="small" style="color:var(--no)">${esc(ERR[e && e.code] || "Couldn't search right now.")}</p>`; }
-  finally { btn.disabled = false; }
-}
 function initSample() {
   use("sample").then(async s => {
     SAMPLE = s; window.__sampleChecked = true;
@@ -2593,7 +2845,7 @@ function nflPlayer(k) {
   <div class="lede"><h2>${esc(r.player)} ${esc(STAT[r.stat] || r.stat)} ${num(r.line)}</h2><p class="muted">${esc(r.game)}${r.pos ? " · " + esc(r.pos) : ""}</p></div>
   ${(() => { const pick = NSIDE[k] || (s.over ? "over" : "under"); const L = nflLeg(r, pick), inSlip = SLIP.some(x => x.id === L.id);
     return `<div class="odds2" role="group" aria-label="Pick a side" style="margin-top:10px">${["over", "under"].map(sd => { const p = sd === "over" ? r.model : 1 - r.model, mk = sd === "over" ? r.market : 1 - r.market;
-      return `<button type="button" class="side" data-nside="${sd}" aria-pressed="${pick === sd}"><span class="sl tiny">${sd === "over" ? "Over" : "Under"} ${num(r.line)} · model</span><span class="sl big">${pct(p)}</span>${p >= .6 ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}<span class="sl tiny" style="margin-top:6px">market ${pct(mk)} (${r.books} books)</span></button>`; }).join("")}</div>
+      return `<button type="button" class="side" data-nside="${sd}" aria-pressed="${pick === sd}"><span class="sl tiny">${sd === "over" ? "Over" : "Under"} ${num(r.line)} · model</span><span class="sl big">${pct(p)}</span>${verdictOf(p, mk, r.stat, sd) === "YES" ? `<span class="chip yes">YES</span>` : `<span class="chip">NO</span>`}<span class="sl tiny" style="margin-top:6px">market ${pct(mk)} (${r.books} books)</span></button>`; }).join("")}</div>
     <div class="btns" style="margin-top:12px"><button type="button" class="btn ${inSlip ? "ghost" : ""}" data-naddslip>${inSlip ? "In your slip ✓" : `Add ${pick} ${num(r.line)} to slip`}</button></div>`; })()}
   <p class="note"><b>NFL props:</b> at real lines the NFL prop model hasn't beaten the books so far${Math.abs(r.gap || 0) >= .1 ? `, and here they are ${Math.round(Math.abs(r.gap) * 100)} points apart` : ""}. Treat the model's number as context; lean on agreement.</p>
   ${others.length ? `<p class="small" style="margin:10px 0">Also posted: ${others.map(o => `<a href="#n-${slug(o.player + " " + o.stat)}">${esc(STAT[o.stat])} ${num(o.line)}</a>`).join(" · ")}</p>` : ""}
@@ -2638,10 +2890,10 @@ function lab() {
   const L = D.lab || [];
   const grp = [["Live", x => /^live/.test(x.result)], ["Passed, not adopted", x => /not adopted|went live|noise/.test(x.result)], ["Failed", x => /^failed/.test(x.result)]];
   const gb = v => { if (v == null) return `<div class="gb"><span><b>–</b></span></div>`; const w = Math.min(50, Math.abs(v) / 10 * 50); return `<div class="gb"><i class="${v >= 0 ? "p" : "n"}" style="width:${w.toFixed(1)}%"></i><span><b>${v > 0 ? "+" : ""}${(+v).toFixed(2)}</b></span></div>`; };
-  return `<div class="lede"><h2>Research lab</h2><p class="muted small">Nothing goes live unless it improves predictions on a season it wasn't fit on, in both directions (fit one season, test the other, then swap). ${L.length} tests on file.</p></div>
+  return `<div class="lede"><h2>Research lab</h2><p class="muted small">Nothing goes live unless it improves predictions on games it wasn't fit on: another season, both ways, or real book lines it never saw the results of. ${L.length} tests on file.</p></div>
   ${grp.map(([t, f], gi) => { const X = L.filter(f); return X.length ? fold(`lab-${gi}`, `${esc(t)} · ${X.length}`, gi === 0 ? "in the model now" : gi === 1 ? "helped, but not enough to switch on" : "made predictions worse or no better", `<div class="list">${X.map(x => `<div class="card"><b class="lab-n">${esc(x.name)}</b><span class="chip ${/^live/.test(x.result) ? "live" : ""}">${esc(x.sport)} · ${esc(x.area || "")}</span>
-    <div class="gain" style="margin-top:8px">${gb((x.gains || [])[0])}${gb((x.gains || [])[1])}</div>
-    <p class="tiny" style="margin-top:4px">gain fitting one season and testing the other, both ways (${esc(x.unit || "")})${x.sub ? ` · on games with 20+ teammate minutes missing: ${x.sub.map(v => (v > 0 ? "+" : "") + v).join(" / ")}` : ""}${x.bare ? ` · on a bare model it had looked like ${x.bare.join(" / ")}` : ""} · ${esc(x.result)}</p></div>`).join("")}</div>`, gi === 0) : ""; }).join("")}`;
+    <div class="gain" style="margin-top:8px">${gb((x.gains || [])[0])}${(x.gains || [])[1] == null ? "" : gb(x.gains[1])}</div>
+    <p class="tiny" style="margin-top:4px">${esc(x.how || "gain fitting one season and testing the other, both ways")} (${esc(x.unit || "")})${x.sub ? ` · on games with 20+ teammate minutes missing: ${x.sub.map(v => (v > 0 ? "+" : "") + v).join(" / ")}` : ""}${x.bare ? ` · on a bare model it had looked like ${x.bare.join(" / ")}` : ""} · ${esc(x.result)}</p></div>`).join("")}</div>`, gi === 0) : ""; }).join("")}`;
 }
 
 /* ================= search ================= */
@@ -2654,13 +2906,13 @@ function searchIndex() {
 }
 let SIDX = null;
 function doSearch(q) {
-  const box = $("#sres"); q = slug(q).replace(/-/g, " ").trim();
+  const box = $("#sres"), raw = q; q = slug(q).replace(/-/g, " ").trim();
   if (!q) { box.hidden = true; return; }
   SIDX = SIDX || searchIndex();
   const toks = q.split(" ");
   const hits = SIDX.filter(x => { const n = slug(x.label).replace(/-/g, " "); return toks.every(t => n.split(" ").some(w => w.startsWith(t))) || x.ab === q; }).slice(0, 8);
-  box.innerHTML = hits.length ? hits.map(h => `<a href="${esc(h.href)}"><b>${esc(h.label)}</b><span class="tiny">${esc(h.sub)}</span></a>`).join("") : `<a href="#props"><span class="muted">No match on tonight's board</span></a>`;
-  box.hidden = false;
+  box.innerHTML = (hits.length ? hits.map(h => `<a href="${esc(h.href)}"><b>${esc(h.label)}</b><span class="tiny">${esc(h.sub)}</span></a>`).join("") : (SAMPLE ? "" : `<a href="#props"><span class="muted">No match on tonight's board</span></a>`)) + askRow(raw);
+  box.hidden = !box.innerHTML;
 }
 
 /* ================= router ================= */
@@ -2698,7 +2950,7 @@ function bind() {
   const fs = $("#fsort"); if (fs) fs.onchange = () => { S.sort = fs.value; PLIM = 40; save(); route(true); };
   const dm = $("#dmet"); if (dm) dm.onchange = () => { S.dmetric = dm.value; save(); route(true); };
   const fq = $("#fq"); if (fq) fq.oninput = () => { S.q = fq.value; PLIM = 40; save(); const pos = fq.selectionStart; route(true); const n = $("#fq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
-  const nb = $("#newsbtn"); if (nb) nb.onclick = () => newsCheck(nb);
+  const nb = $("#newsbtn"); if (nb) nb.onclick = () => beatCheck(nb);
   M.querySelectorAll("[data-asknfl]").forEach(a => a.onclick = () => { const [n, st, ln, sd] = a.dataset.asknfl.split("|"); ASK.draft = `Write up ${n} ${sd} ${ln} ${STAT[st]}. YES or NO?`; });
   const nk = cur().startsWith("n-") ? cur().slice(2) : null, nr = nk && ((D.nfl || {}).props || []).find(x => slug(x.player + " " + x.stat) === nk);
   M.querySelectorAll("[data-nside]").forEach(b => b.onclick = () => { NSIDE[nk] = b.dataset.nside; route(true); const f = M.querySelector(`[data-nside="${NSIDE[nk]}"]`); if (f) f.focus({preventScroll: true}); });
@@ -2732,7 +2984,7 @@ document.addEventListener("keydown", e => {
 });
 $("#sbtn").onclick = () => { const b = $("#sbox"); b.hidden = !b.hidden; $("#sbtn").setAttribute("aria-expanded", String(!b.hidden)); if (!b.hidden) { const i = $("#sq"); i.value = ""; $("#sres").hidden = true; i.focus(); } };
 $("#sq").oninput = e => { if (D) doSearch(e.target.value); };
-$("#sq").onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); $("#sbox").hidden = true; } if (e.key === "Enter") { const a = $("#sres a"); if (a) location.hash = a.getAttribute("href"); } };
+$("#sq").onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); $("#sbox").hidden = true; } if (e.key === "Enter") { const a = $("#sres a"); if (a && a.dataset.askq) { e.preventDefault(); askFromSearch(a.dataset.askq); $("#sbox").hidden = true; } else if (a) location.hash = a.getAttribute("href"); } };
 
 /* ================= loading ================= */
 async function getJSON(url, onProgress) {

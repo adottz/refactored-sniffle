@@ -1,0 +1,184 @@
+{
+ "sport": "nfl",
+ "at": "2026-12-22T04:31:42+00:00",
+ "note": "Found by web search on Dec 21, 2026; a quote is in quotation marks only when two searches returned the same words",
+ "games": {
+  "2026_16_HOU_PHI": {
+   "summary": "Philadelphia's quarterback is the story: Nick Sirianni wouldn't name a starter on Monday with Joe Milton III hurt, and the reporting points to Tanner McKee. Houston's coach said his run game and protection weren't good enough against Jacksonville.",
+   "coach": [
+    {
+     "team": "PHI",
+     "who": "Nick Sirianni, head coach",
+     "quote": "",
+     "note": "Declined to name his starting quarterback for Thursday. He talked about Tanner McKee building on his three starts.",
+     "source": "NBC Sports; Philadelphia Inquirer",
+     "url": "https://www.nbcsports.com/fantasy/football/player-news/2026-12-21/sirianni-declines-to-name-starting-qb-on-monday",
+     "time": "Dec 21"
+    },
+    {
+     "team": "HOU",
+     "who": "DeMeco Ryans, head coach",
+     "quote": "",
+     "note": "Said the Texans didn't run it well or protect C.J. Stroud well in the 16-10 loss to Jacksonville.",
+     "source": "Yahoo Sports",
+     "url": "https://sports.yahoo.com/nfl/articles/everything-texans-hc-demeco-ryans-034919538.html",
+     "time": "Dec 20"
+    },
+    {
+     "team": "HOU",
+     "who": "DeMeco Ryans, head coach",
+     "quote": "",
+     "note": "Put the failed short-yardage runs on execution, not the play calls.",
+     "source": "Yahoo Sports",
+     "url": "https://sports.yahoo.com/nfl/articles/demeco-ryans-explains-short-yardage-223723417.html",
+     "time": "Dec 21"
+    }
+   ],
+   "plan": [],
+   "role_changes": [
+    {
+     "player": "Tanner McKee",
+     "team": "PHI",
+     "change": "likely to start at quarterback; Milton has a high ankle sprain by one report",
+     "direction": "up",
+     "who": "",
+     "quote": "",
+     "source": "Yahoo Sports",
+     "url": "https://sports.yahoo.com/nfl/articles/tanner-mckee-likely-start-week-180222511.html",
+     "time": "Dec 21"
+    },
+    {
+     "player": "Saquon Barkley",
+     "team": "PHI",
+     "change": "left Saturday's game in the second quarter with another stinger; no word on Thursday",
+     "direction": "unclear",
+     "who": "",
+     "quote": "",
+     "source": "6abc Philadelphia",
+     "url": "https://6abc.com/post/eagles-saquon-barkley-suffers-stinger-ruled-rest-game-seahawks/20179895/",
+     "time": "Dec 19"
+    }
+   ],
+   "affects": [
+    {
+     "player": "Saquon Barkley",
+     "team": "PHI",
+     "stat": "rushing yards",
+     "direction": "down",
+     "why": "his role Thursday is open after the stinger"
+    }
+   ],
+   "late": []
+  },
+  "2026_16_GB_CHI": {
+   "summary": "Chicago's coach is second-guessing himself for getting away from the run against Buffalo. Green Bay just had its best rushing day of the season.",
+   "coach": [
+    {
+     "team": "CHI",
+     "who": "Ben Johnson, head coach",
+     "quote": "",
+     "note": "Said he has to ask himself whether backing off the run against Buffalo was right, or whether he should have leaned into it more.",
+     "source": "Yahoo Sports (Da Windy City)",
+     "url": "https://sports.yahoo.com/nfl/articles/chicago-bears-dont-run-enough-190638253.html",
+     "time": "Dec 20"
+    }
+   ],
+   "plan": [
+    {
+     "team": "GB",
+     "note": "Ran 39 times for 163 yards against Miami, a season high; Josh Jacobs had 22 carries for 82 yards and a touchdown with the flu.",
+     "source": "packers.com; Yahoo Sports",
+     "url": "https://sports.yahoo.com/nfl/articles/packers-run-game-pops-off-205047317.html",
+     "time": "Dec 20"
+    },
+    {
+     "team": "CHI",
+     "note": "Threw for a career-high 391 with Caleb Williams while D'Andre Swift and Kyle Monangai got nine carries each.",
+     "source": "Shaw Local; Yahoo Sports",
+     "url": "https://www.shawlocal.com/bears/2026/12/20/what-chicago-bears-head-coach-ben-johnson-said-sunday-after-losing-to-the-bills/",
+     "time": "Dec 20"
+    }
+   ],
+   "role_changes": [
+    {
+     "player": "Kyle Monangai",
+     "team": "CHI",
+     "change": "one carry after halftime against Buffalo, though he averaged nearly five yards a carry to Swift's 2.8",
+     "direction": "unclear",
+     "who": "",
+     "quote": "",
+     "source": "Bear Goggles On",
+     "url": "https://beargoggleson.com/ben-johnson-does-a-poor-job-explaining-kyle-monangai-s-lack-of-usage-vs-bills",
+     "time": "Dec 20"
+    }
+   ],
+   "affects": [
+    {
+     "player": "Kyle Monangai",
+     "team": "CHI",
+     "stat": "rushing yards",
+     "direction": "up",
+     "why": "Johnson is rethinking how fast he left the run"
+    },
+    {
+     "player": "Josh Jacobs",
+     "team": "GB",
+     "stat": "rushing yards",
+     "direction": "up",
+     "why": "22 carries in Green Bay's best rushing game of the season"
+    }
+   ],
+   "late": []
+  },
+  "2026_16_BUF_DEN": {
+   "summary": "Buffalo went with Josh Allen sneaks over James Cook at the one-yard line and settled for a field goal. Denver's coach says his own defense isn't tackling or stopping the run well.",
+   "coach": [
+    {
+     "team": "DEN",
+     "who": "Sean Payton, head coach",
+     "quote": "We're last in the league in every tackling statistic.",
+     "note": "He also said they didn't defend the run well or tackle well in space against Las Vegas.",
+     "source": "Athlon Sports; The Gazette",
+     "url": "https://gazette.com/2026/12/20/despite-win-over-raiders-sean-payton-blasts-broncos-for-bad-tackling/",
+     "time": "Dec 20"
+    },
+    {
+     "team": "BUF",
+     "who": "Joe Brady, head coach",
+     "quote": "obviously pissed that we don't score",
+     "note": "On James Cook, after Allen's sneaks were stopped at the one. Cook still had 20 carries for 115 yards, but his 12-game touchdown streak ended.",
+     "source": "Yahoo Sports",
+     "url": "https://sports.yahoo.com/nfl/articles/bills-coach-joe-brady-said-210619919.html",
+     "time": "Dec 19"
+    }
+   ],
+   "plan": [
+    {
+     "team": "DEN",
+     "note": "Bo Nix threw 42 times against a weak Raiders run defense; Jonah Coleman got 10 carries and RJ Harvey six.",
+     "source": "Mile High Report",
+     "url": "https://www.milehighreport.com/denver-broncos-analysis/196650/winners-losers-broncos-raiders-week-15-bo-nix",
+     "time": "Dec 20"
+    }
+   ],
+   "role_changes": [],
+   "affects": [
+    {
+     "player": "James Cook",
+     "team": "BUF",
+     "stat": "rushing yards",
+     "direction": "up",
+     "why": "Denver's coach says they aren't tackling or defending the run well"
+    },
+    {
+     "player": "Bo Nix",
+     "team": "DEN",
+     "stat": "passing yards",
+     "direction": "up",
+     "why": "42 throws last week with the run left behind"
+    }
+   ],
+   "late": []
+  }
+ }
+}

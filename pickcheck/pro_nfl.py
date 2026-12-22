@@ -4,6 +4,9 @@
                                                           # (1 credit per stat per game: 4 per game, plus 1 per game
                                                           # for anytime touchdowns; --td-credits caps those, 0 = none)
     python -m pickcheck.pro_nfl --reuse-lines             # free: the newest saved NFL scan's lines, re-run on the model now
+    python -m pickcheck.pro_nfl --week                    # free, between game days: the coming games with matchups, injuries,
+                                                          # weather and team pages, no player lines (it stops when saved
+                                                          # lines still have games to come, so it can't replace a live board)
 
 Writes app/nfl/data.json (the board), players.json (each player's simulated distributions, game log, inputs) and
 cards.json (write-up data per line). All three are gitignored; the scan of posted lines goes to logs/scans/ (commit it).
@@ -56,8 +59,10 @@ def _counts(a, tail=0.9998):
     return [int(x) for x in c[:hi + 1]]
 
 
-def _calib(pos):
-    """The model's own calibration per market (pickcheck.nfl.props): only the ones it actually applies."""
+def _calib(pos, leans=None):
+    """The model's own calibration per market (pickcheck.nfl.props), only the ones it actually applies, with the shared
+    lean against the books folded in (pickcheck.lean)."""
+    from . import lean as LN
     pl, cc = load_cal("nfl_yards_platt") or {}, load_cal("nfl_counts") or {}
     out = {}
     for stat, grp in (("pass_yds", "passyd"), ("rec_yds", "recyd"), ("rec", "rec"),
@@ -67,14 +72,20 @@ def _calib(pos):
     for stat, mk in (("pass_att", "att"), ("completions", "comp"), ("rush_att", "car")):
         if (cc.get(mk) or {}).get("use_platt"):
             out[stat] = list(cc[mk]["platt"])
+    for stat, x in (leans or {}).items():
+        c = LN.compose(out.get(stat), x.get("lean"))
+        if c:
+            out[stat] = c
     return out
 
 
 def _check(NP, name, stat, line):
     """One model check with the simulation captured: (verdict, capture)."""
+    from . import lean as LN
     NP.CAPTURE = {}
     try:
-        v = NP.check_prop(name, stat, "over", line)
+        with LN.off():                  # raw here: the shared lean is measured on the whole slate, then taken out
+            v = NP.check_prop(name, stat, "over", line)
         return v, dict(NP.CAPTURE)
     finally:
         NP.CAPTURE = None
@@ -371,17 +382,21 @@ def _pmf_counts(lam, n=6, scale=100000):
     return [int(round(scale * exp(-lam) * lam ** k / factorial(k))) for k in range(n + 1)]
 
 
-def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits=20, links=True):
+def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits=20, links=True, week=False):
+    if week:
+        live = _saved(False, lambda *_: None)
+        if live["files"]:
+            raise SystemExit(f"{len(live['rows'])} saved lines still have games to come: use --reuse-lines (free) instead of --week")
     from .nfl import props as NP
     from .nfl import insights as NI
     t0 = time.time()
     NP.PANEL = False         # the app doesn't show the CLI's analytics panel: ~6 s a check saved
     now_et = dt.datetime.now(ET)
-    board = PRO.nfl_board(log=log)
+    board = PRO.nfl_board(log=log, from_now=week)
     if not board:
         raise SystemExit("no upcoming NFL regular-season games")
-    res = _lines(hours, credits, reuse, log)
-    tdres = _td_lines(hours, td_credits, reuse, log)
+    res = dict(rows=[], skipped=[]) if week else _lines(hours, credits, reuse, log)
+    tdres = dict(rows=[], file=None) if week else _td_lines(hours, td_credits, reuse, log)
     by_teams = {frozenset((g["away"], g["home"])): g for g in board["games"]}
     sched = _schedule()
     gday = dict(zip(sched.game_id, sched.gameday))
@@ -424,7 +439,15 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
                           p90=_r(float(np.percentile(sm, 90))), min_proj=_r(cap["r"].get(vkey)), vol_label=vlab,
                           season_n=int(len(hist)), season_hits=int((hist[col] > float(row["line"])).sum()),
                           season_avg=_r(hist[col].mean()) if len(hist) else None, game_id=g["id"]))
-    log(f"{len(props)} lines on the model ({time.time() - t0:.0f}s)")
+    from . import lean as LN
+    leans = LN.measure("nfl", props)
+    for r in props:
+        PRO.restated(r, leans)
+    if props:
+        LN.save("nfl", leans)
+    if props:
+        log(f"{len(props)} lines on the model ({time.time() - t0:.0f}s); lean taken out: "
+            + ", ".join(f"{k} {v['lean']:+.2f} ({v['n']} lines + {v['n_hist']} recent)" for k, v in leans.items()))
     S = board["season"]
     pgS = _ypg(NP, S)
     try:
@@ -555,7 +578,7 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
                             season=dict(g=int(len(cur)), **{k: _r(cur[c].mean()) for k, c in COL.items()}) if len(cur) else dict(g=0),
                             last=last, log=gl, opps=oppsum, td_model=[[a, str(b)] for a, b in (tdinfo[pid]["sec"][0][1] if pid in tdinfo else [])],
                             dist=dict({s: _counts(cp["sm"]) for s, cp in cs.items()}, **({"atd": _pmf_counts(tdinfo[pid]["lam"])} if pid in tdinfo else {})),
-                            calib=_calib(pos))
+                            calib=_calib(pos, leans))
     log(f"{len(players)} players with distributions ({time.time() - t0:.0f}s)")
 
     cards = {}
@@ -587,6 +610,9 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
             ab = T.find("nfl", nm.strip())
             if ab:
                 full[ab] = nm.strip()
+    for g in board["games"]:              # no posted lines (--week): the names from the team table
+        for ab in (g["away"], g["home"]):
+            full.setdefault(ab, T.full("nfl", ab))
     games = []
     for g in board["games"]:
         kick = pd.Timestamp(g["kick"])
@@ -600,10 +626,13 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
                           injuries=injs, defense={t: {lab: dict(v=x.get("v"), r=x.get("r"), v10=x.get("v4"), r10=x.get("r4")) for lab, x in d.items()}
                                                   for t, d in (g.get("defense") or {}).items()},
                           impact=[], books=None, lines=sum(1 for p in props if p["game_id"] == g["id"])))
+    n_rep = PRO.reporter_notes("nfl", games)
+    if n_rep:
+        log(f"reporter notes on {n_rep} games")
     at = pd.Timestamp(res.get("at")) if res.get("at") else None
-    nb = dict(date=str(today_et()), season=S, week=board["week"], injury_report=dict(time=f"week {board['week']} final report"),
+    nb = dict(date=str(today_et()), season=S, week=board["week"], injury_report=dict(time=board.get("injury_report") or f"week {board['week']} report"),
               games=games, props=props, calib={}, teams={}, defense={}, skipped=skipped, credits_left=res.get("credits_left"),
-              scan_file=res.get("file"), lines_built=at.tz_convert(ET).strftime("%a %b %-d, %-I:%M %p ET") if at is not None else None)
+              scan_file=res.get("file"), lean=leans, lines_built=at.tz_convert(ET).strftime("%a %b %-d, %-I:%M %p ET") if at is not None else None)
     try:
         nb["teams"] = _teams(board, pgS, sched, S, inj_by_team, full) if pgS is not None else {}
     except Exception as e:
@@ -617,7 +646,7 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
         nb["defense"] = _defense(S, pd.Timestamp(today_et()))
     except Exception as e:
         nb["defense"] = dict(teams={}, league={}, games={}, metrics=[]); log(f"defense board failed: {type(e).__name__}: {e}")
-    if links:
+    if links and props:
         try:
             nb["corr"] = slip_corr(props, k_top=80, log=log)   # every line: a QB and his receivers are rarely the most decisive lines
         except Exception as e:
@@ -646,6 +675,7 @@ def main(argv=None):
     ap.add_argument("--hours", type=float, default=3.0, help="pull lines for games starting within this many hours")
     ap.add_argument("--credits", type=int, default=8, help="credit cap for the pull (1 credit per stat per game)")
     ap.add_argument("--reuse-lines", action="store_true", help="free: the newest saved NFL scan's lines")
+    ap.add_argument("--week", action="store_true", help="free: the coming week's games without player lines (between game days)")
     ap.add_argument("--cards", type=int, default=None, help="write-up cards for the first N lines only")
     ap.add_argument("--td-credits", type=int, default=20, help="credit cap for anytime-touchdown lines (1 credit per game; 0 = none)")
     ap.add_argument("--no-links", action="store_true", help="skip the slip's same-game links (minutes faster); add them later with --links-only")
@@ -657,7 +687,7 @@ def main(argv=None):
         (OUT_DIR / "data.json").write_text(json.dumps(d, separators=(",", ":"), default=str))
         print(f"same-game links added: {len((d['board']['corr'] or {}).get('pairs', d['board']['corr']) or [])} entries")
         return
-    build(a.hours, a.credits, a.reuse_lines, a.cards, td_credits=a.td_credits, links=not a.no_links)
+    build(a.hours, a.credits, a.reuse_lines, a.cards, td_credits=a.td_credits, links=not a.no_links, week=a.week)
 
 
 if __name__ == "__main__":

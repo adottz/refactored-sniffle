@@ -135,6 +135,9 @@ def _yards(player, stat, side, line, date):
             over, under = dec * (over + under), (1 - dec) * (over + under)
     elif pl_.get(grp, {}).get("use") and pu < 0.001:
         over = float(platt_apply(pl_[grp]["platt"], over)); under = 1 - over
+    from .. import lean as LN                 # the model's shared tilt against the books on this stat, taken out
+    ln_ = LN.get("nfl", stat)
+    over, pu, under = LN.shift3(over, pu, under, ln_)
     w, l = (over, under) if side == "over" else (under, over)
     # form
     hist = pg[(pg.player_id == pid) & (pg.season == S)].sort_values("week")
@@ -158,6 +161,8 @@ def _yards(player, stat, side, line, date):
             ("Projection", f"mean {sm.mean():.1f}, median {np.median(sm):.0f}; 10th-90th percentile {np.percentile(sm, 10):.0f}-{np.percentile(sm, 90):.0f}"
              + (f"; push at {line:g}: {pu:.1%}" if pu >= 0.001 else "")),
             (f"Chance {side} {line:g}", f"{w:.1%}")]
+    if ln_ and LN.text(ln_, LABEL[mk]):
+        proj.append(("Standing lean", LN.text(ln_, LABEL[mk])))
     checks = []
     from ..common import is_out
     if is_out(name):

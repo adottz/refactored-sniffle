@@ -332,10 +332,22 @@ def nba_teams(E, season, date, games):
     return out
 
 
+def restated(r, leans):
+    """One board line with the model's shared lean taken out (pickcheck.lean), its verdict and chance to match."""
+    from . import lean as LN
+    from .common import MARKET_AT, YES_AT
+    LN.restate(r, leans)
+    p, k = r["model"], r["market"]
+    r["chance"] = _r(p, 4)
+    r["verdict"] = "YES" if p >= YES_AT and k >= MARKET_AT else "NO"          # the over's call; the app works out either side
+    return r
+
+
 def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rerun=False):
     from .nba import data as D
     from .nba import props as PR
     from .nba import insights as INS
+    from . import lean as LN
     from .common import load_cal
     from .scan import scan
     date = today_et()
@@ -386,7 +398,8 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
                 OV["spread"] = spreads[eid]
             PR.CAPTURE = {}
             try:
-                v = PR.check_prop(old.get("name") or old["player"], old["stat"], "over", old["line"])
+                with LN.off():
+                    v = PR.check_prop(old.get("name") or old["player"], old["stat"], "over", old["line"])
                 cap = dict(PR.CAPTURE) if PR.CAPTURE else None
             except (Exception, SystemExit) as e:
                 skipped.append(f"{old['player']} {old['stat']}: {str(e)[:80]}")
@@ -403,16 +416,22 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
                 continue
             row.update(model=v.p_decided, blend=blend(v.p_decided, row["market"]), gap=v.p_decided - row["market"])
             on_row(row, v, cap)
-        res = dict(skipped=skipped, credits_left=left, file=reuse.get("scan_file"))
+        leans = LN.measure("nba", props)
+        LN.save("nba", leans)
+        res = dict(skipped=skipped, credits_left=left, file=reuse.get("scan_file"), lean=leans)
         log(f"NBA: re-ran the model at {len(props)} lines from the last build ({len(skipped)} now skipped, e.g. ruled out)")
     elif reuse:
         props = [dict(r) for r in reuse["props"]]
         players = {int(k): v for k, v in (reuse.get("_players") or {}).items()}
-        res = dict(skipped=reuse.get("skipped", []), credits_left=left, file=reuse.get("scan_file"))
+        res = dict(skipped=reuse.get("skipped", []), credits_left=left, file=reuse.get("scan_file"), lean=reuse.get("lean") or {})
         log(f"NBA: reusing {len(props)} lines from the last build ({reuse.get('scan_file')})")
     else:
         res = scan("nba", stats, hours=_hours_left_today(), max_credits=(max_credits - 2 if pull else 0), spreads=spreads, on_row=on_row)
         log(f"NBA: {len(props)} lines checked, {len(res['skipped'])} skipped, {res['credits_spent']} credits; saved {res['file']}")
+    if not (reuse and not rerun):              # the shared tilt against the books, taken out of every line (pickcheck.lean)
+        for r in props:
+            restated(r, res["lean"])
+        log("NBA: lean taken out (log-odds on the over): " + ", ".join(f"{k} {v['lean']:+.2f} ({v['n']} lines + {v['n_hist']} recent)" for k, v in res["lean"].items()))
     # games
     games = {}
     for eid, gl in sorted(lines.items(), key=lambda kv: kv[1]["start"]):
@@ -473,7 +492,7 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
         if (i + 1) % 40 == 0:
             log(f"  cards {i + 1}/{len(todo)} ({time.time() - t0:.0f}s)")
     cal = load_cal("nba_props")
-    calib = {k: (cal.get("stats", {}).get(k) or {}).get("platt") for k in DIST_STATS}
+    calib = {k: LN.compose((cal.get("stats", {}).get(k) or {}).get("platt"), (res["lean"].get(k) or {}).get("lean")) for k in DIST_STATS}
     try:
         dvp = nba_dvp((E_ref.get("E") or PR.Engine()).d, season, date)
     except Exception as e:                 # the board doesn't depend on it
@@ -482,7 +501,8 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
     return dict(date=str(date), season=season, injury_report=dict(file=src, time=_report_time(src) if src else None),
                 games=list(games.values()), props=props, cards=cards, players=players, calib=calib, teams=teams,
                 defense=dict(teams=dfn, league=league, games=gp, metrics=[[lab, stat] for _, lab, stat in NBA_DEF]), dvp=dvp,
-                skipped=res["skipped"], credits_left=res.get("credits_left") or left, scan_file=res["file"])
+                skipped=res["skipped"], credits_left=res.get("credits_left") or left, scan_file=res["file"], lean=res["lean"],
+                selfcheck=getattr(E, "selfcheck", None))
 
 
 def changes(prev, new):
@@ -530,7 +550,10 @@ NFL_DEF = [("points allowed per game", "Points allowed"), ("pass yards allowed p
            ("yards per carry allowed", "Yards/carry allowed"), ("explosive run rate allowed (10+ yds)", "10+ yd run rate allowed")]
 
 
-def nfl_board(log=print):
+def nfl_board(log=print, from_now=False):
+    """This week's NFL games (the week of the next one). from_now=True leaves out games that have kicked off, so on a
+    Tuesday, or late on a Monday night, it's already next week's slate."""
+    from .nfl import data as ND
     from .nfl import insights as NI
     from .nfl import weather as W
     today = pd.Timestamp(today_et())
@@ -538,6 +561,9 @@ def nfl_board(log=print):
     g["gd"] = pd.to_datetime(g.gameday)
     S = int(g[g.gd >= today].season.min())
     up = g[(g.season == S) & (g.gd >= today) & (g.game_type == "REG")]
+    if from_now and len(up):
+        ko = pd.to_datetime(up.gameday + " " + up.gametime.fillna("13:00")).dt.tz_localize(ET)
+        up = up[ko > pd.Timestamp.now(tz=ET)]
     if up.empty:
         return None
     wk = int(up.week.min())
@@ -556,11 +582,8 @@ def nfl_board(log=print):
             vals = {t: m.get(key) for t, m in src.items() if m.get(key) is not None and np.isfinite(m.get(key))}
             for i, t in enumerate(sorted(vals, key=lambda t: -vals[t])):
                 rank.setdefault(t, {}).setdefault(lab, {})[tag] = i + 1
-    try:
-        inj = pd.read_parquet(ROOT / "data" / "nfl" / f"injuries_{S}.parquet")
-        inj = inj[(inj.week == wk) & (inj.season_type == "REG")]
-    except Exception:
-        inj = pd.DataFrame()
+    inj = ND.injuries(S)                 # downloads it (every 6 hours); until Dec 22, 2026 a fresh container had no file here
+    inj = inj[(inj.week == wk) & (inj.season_type == "REG")] if len(inj) else inj
     games = []
     for r in G.itertuples():
         kick = pd.Timestamp(f"{r.gameday} {r.gametime}").tz_localize(ET)
@@ -597,8 +620,10 @@ def nfl_board(log=print):
                           roof=roof, weather=W.describe(wx, roof) if roof != "indoors" else "indoors",
                           wind=_r((wx or {}).get("wind")) if wx and not wx.get("error") else None, qbs=qbs, injuries=injs, defense=defense,
                           games_played={t: int(len(dg[(dg.defteam == t) & dg.game_id.str.startswith(str(S))])) for t in (r.away_team, r.home_team)}))
-    log(f"NFL: week {wk}, {len(games)} games")
-    return dict(season=S, week=wk, games=games, metrics=[lab for _, lab in NFL_DEF])
+    st_ = inj.report_status.map(lambda s: isinstance(s, str) and bool(s)) if len(inj) else inj
+    report = f"week {wk} final report" if len(inj) and st_.any() else f"week {wk} practice report" if len(inj) else f"week {wk} report not out yet"
+    log(f"NFL: week {wk}, {len(games)} games, {report} ({len(inj)} players listed)")
+    return dict(season=S, week=wk, games=games, metrics=[lab for _, lab in NFL_DEF], injury_report=report)
 
 
 NFL_STATS = ["pass_yds", "rush_yds", "rec_yds", "rec"]
@@ -689,6 +714,21 @@ def lab():
             return json.load(open(ROOT / "research" / f))
         except Exception:
             return None
+    x = load("nba_results_selfcheck.json")          # Dec 22, 2026: the daily self-check, the standing lean, and what failed beside them
+    for t in (x or {}).get("tests", []):
+        if t.get("version") == "live":
+            g = t["gain_projected"]
+            R.append(dict(date=x["date"], sport="NBA", area=t["stat"], name="daily self-check: how projections of this size have come in this season", unit=x["unit"],
+                          gains=g[:2], how=f"walk-forward inside each of the last two seasons; {g[2]:+.1f} so far this season",
+                          result="live" if t.get("passes") else "live, but only acts when a season drifts (it costs about nothing when one doesn't)"))
+    x = load("lean_results.json")
+    for sp, t in ((x or {}).get("sports") or {}).items():
+        R.append(dict(date=x["date"], sport=sp.upper(), area="all stats", name="the model's standing lean against the books, taken out", unit="Brier x1e4",
+                      gains=[round((t["raw"] - t["lean_out"]) * 1e4, 1), None],
+                      how=f"{t['lines']} graded real lines, better in {t['better_in']:.0%} of game-by-game resamples; it uses prices only, never results", result="live"))
+    x = load("lines_results_dec22.json")
+    for t in (x or {}).get("tests", []):
+        R.append(dict(t, date=x["date"], unit=x["unit"]))
     x = load("nba_results_posmin.json")
     if x:
         verdict = {"M4": "live", "M2": "passed; M4 (adds the position split) went live", "M1": "noise-level in one direction",
@@ -754,6 +794,28 @@ def lab():
         R.append(dict(date="2026-12-15", sport="NBA", area="minutes", name="blowout risk from the book's spread (starters and bench apart)",
                       gains=[8.9, 8.3], sub=[24.7, 27.6], result="live"))
     return R
+
+
+def reporter_notes(sport, games):
+    """Reporter notes saved in logs/reporter/<sport>_*.json ({"at", "games": {key: notes}}), the newest per game, put on the
+    games they cover. A key is the game's id or "2026-12-22 NY@CLE" (ET date). Same shape as the app's own reporters write
+    (app/shared/ask.js); the page shows whichever is newer."""
+    best = {}
+    for f in sorted(glob.glob(str(ROOT / "logs" / "reporter" / f"{sport}_*.json"))):
+        try:
+            x = json.load(open(f))
+        except Exception:
+            continue
+        for gid, n in (x.get("games") or {}).items():
+            n = dict(n, at=n.get("at") or x.get("at"))
+            if str(n["at"]) >= str((best.get(gid) or {}).get("at") or ""):
+                best[gid] = n
+    for g in games:
+        t = g.get("start") or g.get("kick")
+        n = best.get(g.get("id")) or (best.get(f"{pd.Timestamp(t).tz_convert(ET):%Y-%m-%d} {g['away']}@{g['home']}") if t else None)
+        if n:
+            g["reporter"] = n
+    return sum(1 for g in games if g.get("reporter"))
 
 
 def news():
@@ -907,6 +969,9 @@ def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False
     data["nba"] = nba_board(stats or NBA_STATS, max_credits, n_cards, pull=max_credits > 0, log=log, reuse=prev, rerun=rerun)
     if prev:
         data["nba"]["lines_built"] = prev.get("lines_built") or old.get("built_et")
+    n_rep = reporter_notes("nba", data["nba"].get("games") or [])
+    if n_rep:
+        log(f"reporter notes on {n_rep} games")
     try:
         data["nfl"] = nfl_board(log=log)
     except Exception as e:

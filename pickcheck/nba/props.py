@@ -258,6 +258,8 @@ class Engine:
         G = rates(self.F.copy(), self.pri)
         self.K = fit_params(G[(G.season >= sorted(G.season.unique())[-2]) & (G.n_prev >= 5) & (G.min_proj >= P["min_floor"])])
         self.season = y
+        from . import selfcheck as SC               # this season's projections against what happened, by size (Dec 22, 2026)
+        self.selfcheck = SC.table(G, self.K, y, self.date)
         last = self.d[self.d.played].sort_values("date").groupby("pid").tail(1).set_index("pid")
         self.last = last
         from . import analytics as A
@@ -468,6 +470,15 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
             rate_mult[k] *= m_
             if k in (COMBOS.get(stat) or [stat]):
                 xnotes += [f"{k} {t}" for t in nts]
+    # the daily self-check (research/nba_tests16_selfcheck.py): how projections of this size have come in lately
+    from . import selfcheck as SC
+    selfm = {}
+    for k in SC.CFG:
+        m_, nt = SC.factor(E.selfcheck, k, rec["rate_" + k] * rec["min_proj"] * rec["f_" + k], starter)
+        rate_mult[k] *= m_
+        selfm[k] = m_
+        if nt and k in (COMBOS.get(stat) or [stat]):
+            xnotes.append(f"{k} {nt}")
     K2 = dict(E.K, min_sd=XF.player_min_sd(E.d, pid, E.K["min_sd"]))
     rng = np.random.default_rng(11)
     sims, mins = simulate(rec, K2, rng, nsim, min_adj, rate_mult)
@@ -475,12 +486,15 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
     if CAPTURE is not None:
         CAPTURE.update(sims=sims, mins=mins, rec=rec, K2=K2, min_adj=min_adj, notes=list(notes), mflags=mflags, miss=list(miss), exp_margin=exp_margin,
                        rate_mult=dict(rate_mult), dvp=dict(dv), pace=dict(ratio=pace_ratio, exp=pace_exp, team=pace_team), xvals=xvals, xr=xr, env=env_vals,
-                       status=status, checks=list(checks), pid=pid, name=name, team=team, opp=opp, pos=pr.pos, game=g, home=(team == h),
+                       selfcheck=selfm, status=status, checks=list(checks), pid=pid, name=name, team=team, opp=opp, pos=pr.pos, game=g, home=(team == h),
                        starter=starter, E=E, cal=cal, mw=mw)
     over = float((sm > line).mean()); push = float((sm == line).mean()); under = float((sm < line).mean())
     ab = (cal.get("stats", {}).get(stat) or {}).get("platt")
     if ab and push < 0.001:
         over = float(platt_apply(ab, over)); under = 1 - over
+    from .. import lean as LN                 # the model's shared tilt against the books on this stat, taken out
+    ln_ = LN.get("nba", stat)
+    over, push, under = LN.shift3(over, push, under, ln_)
     w, l = (over, under) if side == "over" else (under, over)
     # ---- sections
     gl = _game_log(E.d, pid, stat, 10)
@@ -506,6 +520,8 @@ def check_prop(player, stat, side, line, date=None, nsim=40000):
         ("Projection", f"mean {sm.mean():.1f}, median {np.median(sm):g}; 10th-90th percentile {np.percentile(sm, 10):g}-{np.percentile(sm, 90):g}"),
         (f"Chance {side} {line:g}", f"{w:.1%}" + (" (after calibration)" if ab else "")),
     ]
+    if ln_ and LN.text(ln_, LABEL[stat]):
+        proj.append(("Standing lean", LN.text(ln_, LABEL[stat])))
     if miss:
         proj.append(("Teammates out (official report + news)", ", ".join(f"{n} {m:.0f} min/g" for n, m in miss)))
     mm = np.prod([rate_mult[k] for k in (COMBOS.get(stat) or [stat])]) ** (1 / len(COMBOS.get(stat) or [stat]))

@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-22",
+ "unit": "Brier x1e4",
+ "tests": [
+  {
+   "sport": "NBA",
+   "area": "pts, reb, ast",
+   "name": "read a player's role from the books' prices on his other stats",
+   "gains": [
+    -3.0,
+    -44.0
+   ],
+   "how": "967 graded real lines: best and worst of the versions tried; every one made the chances worse",
+   "result": "failed"
+  },
+  {
+   "sport": "NBA",
+   "area": "pts, reb, ast",
+   "name": "a separate trust weight for each stat (model vs books)",
+   "gains": [
+    -2.0,
+    -14.0
+   ],
+   "how": "970 graded real lines, one day left out at a time, against one weight for all: best and worst version",
+   "result": "failed"
+  },
+  {
+   "sport": "NFL",
+   "area": "all yards, catches",
+   "name": "a separate trust weight for each stat (model vs books)",
+   "gains": [
+    7.0,
+    0.0
+   ],
+   "how": "567 graded real lines, one day left out at a time, against one weight for all: small gains, still behind the books' own number",
+   "result": "failed (never better than the books alone)"
+  }
+ ]
+}

@@ -72,10 +72,25 @@ def _lines(d, market):
     return out
 
 
+VOL = {"pass_yds": "mu_att", "rush_yds": "mu_car", "rec_yds": "mu_tgt", "rec": "mu_tgt"}
+
+
+def _expected(sport, stat, cap):
+    """What the model expected on this line, saved with it so a miss can be explained the day after: the projection, and
+    the minutes (NBA) or the pass attempts, carries or targets (NFL)."""
+    try:
+        if sport == "nba":
+            return dict(mean=round(float(cap["sims"][stat].mean()), 2), min_proj=round(float(cap["mins"].mean()), 1))
+        return dict(mean=round(float(cap["sm"].mean()), 2), min_proj=round(float(cap["r"][VOL[stat]]), 1))
+    except (KeyError, TypeError, ValueError):
+        return {}
+
+
 def scan(sport, stats, hours=24.0, max_credits=12, date=None, spreads=None, on_row=None):
     """spreads: {event id: {team abbr: line}} - the book's spread per game, used by the NBA minutes model (blowout risk);
     on_row(row, verdict, capture): called for every checked line; capture is the NBA model's internals (projection
     simulations, minutes, notes) for that check, None for NFL. Both are optional (the Pro board uses them)."""
+    from . import lean as LN
     from .common import OVERRIDES
     PRm = None
     if sport == "nba":
@@ -83,6 +98,7 @@ def scan(sport, stats, hours=24.0, max_credits=12, date=None, spreads=None, on_r
         from .nba import props as PRm
     elif sport == "nfl":
         from .nfl.props import check_prop
+        from .nfl import props as PRm
     else:
         raise SystemExit("scan covers NBA and NFL player props")
     markets = [O.MARKET[sport][s] for s in stats]
@@ -117,17 +133,16 @@ def scan(sport, stats, hours=24.0, max_credits=12, date=None, spreads=None, on_r
                 for name, (line, p_mkt, n) in _lines(d, mk).items():
                     if stat == "atd":
                         continue
-                    if on_row is not None and PRm is not None:
-                        PRm.CAPTURE = {}
+                    PRm.CAPTURE = {}
                     try:
-                        v = check_prop(name, stat, "over", line, date=date)
-                        cap = dict(PRm.CAPTURE) if (on_row is not None and PRm is not None and PRm.CAPTURE) else None
+                        with LN.off():            # raw chances here: the lean is measured on the whole slate, below
+                            v = check_prop(name, stat, "over", line, date=date)
+                        cap = dict(PRm.CAPTURE) if PRm.CAPTURE else None
                     except (Exception, SystemExit) as e:      # player not in the data, etc.
                         skipped.append(f"{name} {stat}: {str(e)[:80]}")
                         continue
                     finally:
-                        if PRm is not None:
-                            PRm.CAPTURE = None
+                        PRm.CAPTURE = None
                     gm = GAME_RE.search(v.game or "")
                     if None not in ev_teams and gm and {gm.group(1), gm.group(2)} != ev_teams:
                         skipped.append(f"{name} {stat}: the model looked at {v.game}, not this game")
@@ -139,15 +154,21 @@ def scan(sport, stats, hours=24.0, max_credits=12, date=None, spreads=None, on_r
                     p_mod = v.p_decided
                     row = dict(game=game, start=ev["commence_time"], player=name, stat=stat, line=line, books=n, market=p_mkt, model=p_mod,
                                blend=blend(p_mod, p_mkt), gap=p_mod - p_mkt)
+                    row.update(_expected(sport, stat, cap))
                     rows.append(row)
                     if on_row is not None:
-                        on_row(row, v, cap)
+                        on_row(row, v, cap if sport == "nba" else None)
         finally:
             if had_spread:
                 OVERRIDES["spread"] = prev_spread
             else:
                 OVERRIDES.pop("spread", None)
-    out = dict(sport=sport, at=now.isoformat(timespec="seconds"), rows=rows, skipped=skipped, notes=notes,
+    leans = LN.measure(sport, rows, now)
+    for r in rows:
+        LN.restate(r, leans)
+    if rows:
+        LN.save(sport, leans)
+    out = dict(sport=sport, at=now.isoformat(timespec="seconds"), rows=rows, skipped=skipped, notes=notes, lean=leans,
                credits_spent=spent, credits_left=left)
     p = ROOT / "logs" / "scans" / f"{sport}_{now:%Y%m%d_%H%M}.json"      # committed: graded later by pickcheck.grade
     p.parent.mkdir(parents=True, exist_ok=True)
