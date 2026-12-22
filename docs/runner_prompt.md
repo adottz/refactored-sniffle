@@ -35,7 +35,7 @@ SETUP (the container may be new since the last run)
 5. UPDATE THE NBA APP (only after a successful build): Artifact publish with file_path /home/user/refactored-sniffle/app/pro/index.html, url https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc, files {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": "/home/user/refactored-sniffle/app/pro/players.json", "cards.json": "/home/user/refactored-sniffle/app/pro/cards.json", "shots.json": "/home/user/refactored-sniffle/app/pro/shots.json", "show.json": "/home/user/refactored-sniffle/app/pro/show.json", "show.mp3": "/home/user/refactored-sniffle/app/pro/show.mp3"}. Leave capabilities out so the stored ones stay. If the build said "no recording this time", leave show.mp3 out. If the publish is refused because the artifact wasn't read first, do the read it asks for and publish again.
 
 6. FOOTBALL APP BETWEEN GAME DAYS (free, no Odds API credits):
-   On Tuesdays first: coach notes for the coming week's games, the same rules as step 3, up to 24 searches ("<team> head coach Monday press conference <opponent>"). Save them to logs/reporter/nfl_<season>_w<week>.json (keys are the game ids, like 2026_16_LAC_MIA), with "starters" for every team whose coach named a new quarterback or whose beat expects one: {"PIT": {"name", "sure": true when the coach said it, "note", "source", "url", "time"}}.
+   On Tuesdays, first do the "Football coach notes" section of docs/runner_prompt.md.
    a. `python -m pickcheck.pro_nfl --week` (a minute or two). If it says saved lines still have games to come, a game-day board is live: skip 6b.
    b. Artifact publish with file_path /home/user/refactored-sniffle/app/nfl/index.html, url https://claude.ai/artifact/QTmN2rGfXxAfPmcdoS3kam and files {"data.json": "/home/user/refactored-sniffle/app/nfl/data.json", "players.json": "/home/user/refactored-sniffle/app/nfl/players.json", "cards.json": "/home/user/refactored-sniffle/app/nfl/cards.json", "show.json": "/home/user/refactored-sniffle/app/nfl/show.json", "show.mp3": "/home/user/refactored-sniffle/app/nfl/show.mp3"}; leave capabilities out. If it's refused because this session hasn't read that artifact, do the read it asks for and publish again. If the build fails, don't update it: report the error.
    Don't touch the soccer app: the owner wants it updated only when they ask.
@@ -66,6 +66,16 @@ refreshes around 7:35 AM ET, so last night's games are in by then. Nobody is wat
 6. Commit pickcheck/calibration/ if it changed ("Morning results <date>"), pull --rebase, push.
 7. Report in 3 to 5 plain lines: last night's YES calls (won-lost), the best and the worst, how the rule is doing overall. No excuses
    for the misses, no hype for the hits.
+
+## Football coach notes
+
+Tuesdays, before the football build (coaches talk on Mondays). For the coming week's games whose notes in
+logs/reporter/nfl_<season>_w<week>.json are missing or more than a day old: the same rules as step 3 of the daily prompt, WebSearch in
+standard mode, 24 searches at most ("<team> head coach Monday press conference <opponent> <date>").
+- Keys are the game ids, like 2026_16_LAC_MIA. Give each game its own "at" (ISO time) so newer notes win.
+- "starters": for every team whose coach named a different quarterback, or whose beat expects one: {"PIT": {"name", "sure" (true only
+  when the coach said it), "note", "source", "url", "time", "say" (optional: the sentence for the show when it isn't simple)}}. It
+  beats the app's own guess (nfl/data.py announced_qb).
 
 ## Pre-tip refresh
 
