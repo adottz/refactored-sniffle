@@ -321,7 +321,9 @@ unless a file is named:
 - **Every book's own number** (`pickcheck/books.py`; rows carry `bk` and `ladder`), "my book" (kept in the app's `prefs`), and the
   chance at each one. A number that sticks out from the other books is not a bargain (NBA: 52% of 195, where a gap that size
   should have hit 59%).
-- The two-host show was removed the same day (owner: "no point of it"). Don't bring it back.
+- The two-host show was removed the same day (owner: "no point of it"). Don't bring it back. `show.json` and
+  `show.mp3` no longer exist: the daily board task's saved prompt still lists them (it can only be edited from its own chat),
+  so leave them out of every app update. `docs/runner_prompt.md` has the current text.
 - **You vs the model**: ten big-name lines a day, over or under, settled from the next build's results (`duel` in the app's db).
 - **Slip builder** and "run 100 nights": the likeliest legs, one per game, the chance all hit, how slips built that way have done.
 - **In-game check** (NBA points, rebounds, assists): what he has at the end of a quarter -> the chance from there. Checked on 14,000
