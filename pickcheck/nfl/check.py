@@ -312,6 +312,11 @@ def check_game(market, team, line=None, side=None, opp=None, date=None):
             q = inj[(inj.full_name == nm) & (inj.report_status == "Questionable")]
             if len(q):
                 checks.append(Check("warn", f"{nm} is Questionable: re-check before kickoff."))
+    if not final:
+        try:
+            checks += [Check("warn", x) for x in D.starter_warnings(r, C.g_all)]
+        except Exception:       # context only: never let it block a verdict
+            pass
     if not final and pd.Timestamp(r.date).date() > today_et() + dt.timedelta(days=3):
         checks.append(Check("warn", "Injury reports for this week aren't final yet."))
     for t in (h, a):

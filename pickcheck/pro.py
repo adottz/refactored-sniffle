@@ -590,13 +590,6 @@ def nfl_board(log=print, from_now=False):
         sl, tl = (None if pd.isna(r.spread_line) else float(r.spread_line)), (None if pd.isna(r.total_line) else float(r.total_line))
         roof = W.roof_type(r.home_team, r.roof)
         wx = W.forecast(r.home_team, kick) if roof != "indoors" else None
-        qbs = {}
-        for t in (r.away_team, r.home_team):
-            last = pg[pg.team == t].sort_values("date")
-            if len(last):
-                lg = last[last.game_id == last.game_id.iloc[-1]]
-                q = lg[lg.position == "QB"].sort_values("attempts", ascending=False)
-                qbs[t] = q.player_display_name.iloc[0] if len(q) else None
         injs = {}
         for t in (r.away_team, r.home_team):
             x = inj[inj.team == t] if len(inj) else inj
@@ -611,6 +604,13 @@ def nfl_board(log=print, from_now=False):
                                  (y.practice_primary_injury if isinstance(y.practice_primary_injury, str) else "")))
             rows.sort(key=lambda z: ({"Out": 0, "Doubtful": 1, "Questionable": 2}.get(z["status"], 3), z["pos"] not in ("QB", "RB", "WR", "TE")))
             injs[t] = rows
+        qbs, qb_id, qb_alt = {}, {}, {}
+        for t in (r.away_team, r.home_team):         # who's expected to start (nfl.data.expected_qb), and the other name when the sources disagree
+            q = ND.expected_qb(g, pg, S, wk, t, out=[z["player"] for z in injs[t] if z["status"] in ("Out", "Doubtful")])
+            if q:
+                qbs[t], qb_id[t] = q["name"], q["id"]
+                if q["alt"]:
+                    qb_alt[t] = dict(name=q["alt"], why=q["why"])
         defense = {t: {lab: dict(v=_r(met.get(t, {}).get(key), 3), r=rank.get(t, {}).get(lab, {}).get("r"),
                                  v4=_r(lm.get(t, {}).get(key), 3), r4=rank.get(t, {}).get(lab, {}).get("r4"))
                        for key, lab in NFL_DEF} for t in (r.away_team, r.home_team)}
@@ -618,7 +618,7 @@ def nfl_board(log=print, from_now=False):
                           spread_home=sl, total=tl,
                           implied={r.home_team: _r(tl / 2 + sl / 2), r.away_team: _r(tl / 2 - sl / 2)} if (sl is not None and tl is not None) else None,
                           roof=roof, weather=W.describe(wx, roof) if roof != "indoors" else "indoors",
-                          wind=_r((wx or {}).get("wind")) if wx and not wx.get("error") else None, qbs=qbs, injuries=injs, defense=defense,
+                          wind=_r((wx or {}).get("wind")) if wx and not wx.get("error") else None, qbs=qbs, qb_id=qb_id, qb_alt=qb_alt, injuries=injs, defense=defense,
                           games_played={t: int(len(dg[(dg.defteam == t) & dg.game_id.str.startswith(str(S))])) for t in (r.away_team, r.home_team)}))
     st_ = inj.report_status.map(lambda s: isinstance(s, str) and bool(s)) if len(inj) else inj
     report = f"week {wk} final report" if len(inj) and st_.any() else f"week {wk} practice report" if len(inj) else f"week {wk} report not out yet"

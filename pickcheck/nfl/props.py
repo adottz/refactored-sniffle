@@ -172,6 +172,10 @@ def _yards(player, stat, side, line, date):
     tl = pg[(pg.season == S) & (pg.team == team)].week.max()
     if len(hist) and hist.week.max() < tl:
         checks.append(Check("warn", f"{name} missed {team}'s last game (week {int(tl)}): check his status."))
+    try:
+        checks += [Check("warn", x) for x in ND.starter_warnings(gm, g, only=team)]
+    except Exception:           # context only: never let it block a verdict
+        pass
     from . import analytics as NA
     try:
         an = NA.panel(pid, pos, fam, line, side, team, opp, r["spread"], r["total"], S, Wk) if (mk not in COUNT and PANEL) else []

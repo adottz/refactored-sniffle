@@ -15,7 +15,8 @@ What it adds:
 - Situations on every game-log row (dome or outdoors, division game, days of rest, temperature, wind, and that week's
   opponent's pass and run defense rank), plus this game's situation, so the app shows hit rates by situation.
 - Each game's offense-vs-defense matchup: plays a game, pass rate over expected, neutral pass rate, EPA a play (pass
-  and run), success rate, explosive plays, red-zone TD rate, 3rd-down rate and sack rate, ranks of 32.
+  and run), success rate, explosive plays, red-zone TD rate, 3rd-down rate and sack rate, ranks of 32; and for a team
+  whose season passing is mostly another quarterback's, how it rates with the one expected this week.
 """
 from __future__ import annotations
 
@@ -318,6 +319,39 @@ def units(d, S):
     return res
 
 
+QB_MINE = 0.5      # below this share of the team's season dropbacks, the season's passing rank is mostly somebody else's
+
+
+def qb_form(d, S, qb_ids, names):
+    """How each team's passing rates with the quarterback expected this week, for teams whose season numbers are mostly
+    another quarterback's (12 of 32 teams in week 16 of 2026). The game model's own tested rating (nfl.game: his EPA a
+    dropback over the last three seasons, recent games counting more, pulled toward a typical backup by 180 dropbacks), ranked against
+    every other team's season numbers pulled the same way. -> {team: dict(name, db, team_db, share, rank, main, main_db)}"""
+    from .common import today_et
+    from .nfl import data as ND
+    from .nfl import game as GM
+    x = d[(d.season == S) & (d.qb_dropback == 1) & d.epa.notna()]
+    x = x.assign(qb=x.passer_player_id.where(x.passer_player_id.notna(), x.rusher_player_id.where(x.qb_scramble == 1)))   # scrambles count as his
+    t_db, t_epa = x.groupby("posteam").epa.size(), x.groupby("posteam").epa.mean()
+    pb = GM.fix_teams(ND.pbp(range(S - 2, S + 1)), ["posteam", "defteam", "home_team", "away_team"])
+    g = ND.games()
+    Q = ND.qb_dropbacks(pb, g[g.game_type.isin(["REG", "WC", "DIV", "CON", "SB"])])
+    R, _, prior, _ = GM.qb_ratings_asof(Q[Q.date < pd.Timestamp(today_et())], pd.Timestamp(today_et()), S)
+    k = GM.P["qb_k"]
+    pulled = (t_db * t_epa + k * prior) / (t_db + k)
+    cur = x[x.qb.notna()].groupby(["posteam", "qb"]).size()
+    out = {}
+    for t, pid in qb_ids.items():
+        if t not in t_db.index or not pid:
+            continue
+        by = cur.loc[t].sort_values(ascending=False) if t in cur.index.get_level_values(0) else pd.Series(dtype=float)
+        mine, team = int(by.get(pid, 0)), int(by.sum())
+        rt = float(R.rating.get(pid, prior))
+        out[t] = dict(name=names.get(pid), db=mine, team_db=team, share=_r(mine / team, 3) if team else None,
+                      rank=1 + int((pulled.drop(t) > rt).sum()), main=names.get(by.index[0]) if len(by) else None, main_db=int(by.iloc[0]) if len(by) else None)
+    return {t: v for t, v in out.items() if v["share"] is not None and v["share"] < QB_MINE}
+
+
 def def_ranks(d):
     """Pass and run defense ranks (EPA allowed a dropback / a run, 1 = the best defense) for each season, by team."""
     out = {}
@@ -419,8 +453,13 @@ def enrich(data, players, log=print):
             opd, ord_ = DR.get(S, {}).get(p.get("opp"), (None, None))
             now.update(opd=opd, ord=ord_)
             p["sit_now"] = now
+    try:
+        QF = qb_form(d, S, {t: i for g in data["board"].get("games", []) for t, i in (g.get("qb_id") or {}).items()}, names)
+    except Exception as e:                       # the ranks still stand without it; say so
+        log(f"NFL analytics: quarterback ratings skipped ({type(e).__name__}: {e})")
+        QF = {}
     for g in data["board"].get("games", []):
-        g["units"] = {t: dict(off=U["off"].get(t, {}), deff=U["def"].get(t, {})) for t in (g["away"], g["home"])}
+        g["units"] = {t: dict(off=U["off"].get(t, {}), deff=U["def"].get(t, {}), **({"qb": QF[t]} if t in QF else {})) for t in (g["away"], g["home"])}
     data["board"]["units_meta"] = dict(keys=[[k, lab, fmt, hi] for k, lab, fmt, hi in UNITS], league=U["league"], season=S)
     log(f"NFL analytics: advanced stats for {n_adv} players, situations on {n_rows} game-log rows, matchups for "
         f"{len(data['board'].get('games', []))} games ({time.time() - t0:.0f}s)")

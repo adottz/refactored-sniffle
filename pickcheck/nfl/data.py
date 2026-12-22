@@ -49,6 +49,67 @@ def injuries(season: int) -> pd.DataFrame:
         return pd.DataFrame()
 
 
+def expected_qb(g, pg, season, week, team, out=()):
+    """The quarterback to expect for `team` in this week's game: dict(id, name, alt, why) or None.
+
+    Measured Dec 22, 2026 on 1,438 team-games (2024-26): the last game's leading passer starts the next one 90.5% of the
+    time (the last starter 89.4%; when those are two different players, 63% against 20%). The schedule file carries its
+    listed starter forward from week to week, so it goes stale exactly when a quarterback changes (it was wrong for
+    Miami and Jacksonville in week 15 of 2026). So: last game's leading passer, unless the listing was changed for this
+    week. `alt`/`why` name the other quarterback when the two sources disagree. `g`: the schedule; `pg`: weekly stats
+    (nfl.insights.pgames), games before this one only; `out`: names ruled out this week."""
+    from ..common import norm_name
+    ruled = {norm_name(x) for x in out}
+
+    def listed(row):
+        side = "home" if row.home_team == team else "away"
+        i, n = getattr(row, f"{side}_qb_id", None), getattr(row, f"{side}_qb_name", None)
+        return (i, n) if isinstance(i, str) and isinstance(n, str) else (None, None)
+    mine = g[(g.season == season) & ((g.home_team == team) | (g.away_team == team))]
+    now = mine[mine.week == week]
+    now = listed(next(now.itertuples())) if len(now) else (None, None)
+    q = pg[(pg.team == team) & (pg.season == season) & (pg.position == "QB")]
+    q = q[q.week < week]
+    if q.empty:                                      # nobody has thrown a pass for them this season yet
+        return dict(id=now[0], name=now[1], alt=None, why=None) if now[0] else None
+    lw = q[q.week == q.week.max()].sort_values("attempts", ascending=False)
+    last = (lw.player_id.iloc[0], lw.player_display_name.iloc[0])
+    row = mine[mine.week == q.week.max()]
+    was = listed(next(row.itertuples())) if len(row) else (None, None)
+    if now[0] and now[0] != last[0] and now[0] != was[0]:
+        pick, alt, why = now, last, "led the passing last game"
+    else:
+        pick, alt, why = last, (now if now[0] and now[0] != last[0] else None), "still the listed starter"
+    if norm_name(pick[1]) in ruled:                  # ruled out on this week's report: the other one, or the next man up
+        rest = q[~q.player_display_name.map(norm_name).isin(ruled)].groupby(["player_id", "player_display_name"]).week.max().sort_values(ascending=False)
+        nxt = alt if alt and norm_name(alt[1]) not in ruled else (rest.index[0] if len(rest) else None)
+        if nxt:
+            pick, alt, why = nxt, pick, "out on this week's report"
+    return dict(id=pick[0], name=pick[1], alt=alt[1] if alt else None, why=why if alt else None)
+
+
+def starter_warnings(gm, g, only=None):
+    """For a typed pick: a line for each team whose listed starter isn't who has been playing (see expected_qb). It names the
+    override to use and changes no number by itself. `gm`: the game's schedule row; `only`: just this team."""
+    from ..common import OVERRIDES
+    from . import insights as NI
+    S, wk = int(gm.season), int(gm.week)
+    pg = NI.pgames(S)
+    pg = pg[pg.date < pd.Timestamp(gm.gameday)]
+    out = []
+    for side in ("away", "home"):
+        t, nm = gm[f"{side}_team"], gm[f"{side}_qb_name"]
+        if (only and t != only) or t in (OVERRIDES.get("qb") or {}) or not isinstance(nm, str):
+            continue
+        q = expected_qb(g, pg, S, wk, t)
+        if q and q["name"] != nm:
+            out.append(f'{t}: the schedule still lists {nm} at quarterback, but {q["name"]} led the passing last game. '
+                       f'Check who starts; for {q["name"]}, add --qb "{t}={q["name"]}".')
+        elif q and q["alt"]:
+            out.append(f'{t}: {nm} is newly listed as the starter ({q["alt"]} {q["why"]}). Check the news before kickoff.')
+    return out
+
+
 def team_games(d: pd.DataFrame, g: pd.DataFrame) -> pd.DataFrame:
     """One row per (game, offense): plays, EPA, success, dropbacks, rushes, points scored (from the schedule)."""
     x = d[d.play_type.isin(["pass", "run"]) & d.epa.notna() & (d.qb_kneel != 1) & (d.qb_spike != 1)].copy()

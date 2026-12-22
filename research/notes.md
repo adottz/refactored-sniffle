@@ -87,3 +87,6 @@
     trust weight per stat (NBA .2502 -> .2502 to .2516; NFL .2459 -> .2452 at best, the books alone .2451).
   - LeBron himself barely moves with either change (58% -> 55% and 42%): that one was a normal miss, not a fixable one.
   - Pre-registered: newmodel_20261221.json has the Dec 21 board's old and new chances, saved before grading.
+- Dec 22, 2026, NFL starters (nfl_expected_qb.py): last game's leading passer is the next starter 90.5% of the time (last
+  starter 89.4%; 63% against 20% when they differ, n=35). The schedule's listed starter is wrong for 3% of played games in
+  2026, mostly around quarterback changes, and its future rows carry the last listing forward.

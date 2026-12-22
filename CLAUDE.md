@@ -224,7 +224,13 @@ Recommend paying only when the data can't come from a free permitted source, and
 - A free `--reuse-lines` re-run after the inactives changes nothing: the injury feed is nflverse's (the Friday final
   report), which doesn't carry game-day inactives (checked Dec 20, 3 PM: every chance the same). For inactives, the
   Reporters in the app read the latest news.
-- Not on the daily runner yet: build it when the owner asks for a game (it isn't free: 4-5 credits a game).
+- Player lines cost 4-5 credits a game: the game-day board pulls them on its own (below), and otherwise build it when the
+  owner asks for a game.
+- **Who's at quarterback (Dec 22, 2026).** `nfl/data.py expected_qb`: last game's leading passer, unless the schedule's listed
+  starter was changed for this week; when the two disagree the app and the CLI name both. The schedule file carries its
+  listing forward and goes stale exactly when a quarterback changes, so never quote it alone. When the expected starter
+  has under half of the team's season dropbacks, the season's passing rank is mostly somebody else's: the app shows how
+  the passing rates with him (`nfl_more.qb_form`, the game model's own rating). A typed pick prints the `--qb` to add.
 - Log the owner's NFL picks to this app's `picks` (same fields as Pro, sport `NFL`).
 
 ## Pickcheck Soccer (the owner's soccer app, Dec 20, 2026)
@@ -296,8 +302,8 @@ Recommend paying only when the data can't come from a free permitted source, and
   if it beats the market; it doesn't yet, so chances are unchanged and the apps show the record beside a lone model YES.
 - Since Dec 20 (owner: "whatever you want"), YES needs the model at 60%+ AND the market at 55%+ when a price is known
   (ground rules above): in the CLI (`common.MARKET_AT`), the apps (`verdictOf` in app/shared/ask.js) and the Ask rules.
-- Daily runner: its prompt can only be changed from its own conversation; `docs/runner_prompt.md` has the new version
-  (adds `--fit`, the images capability, the soccer rebuild) for the owner to hand it.
+- Daily runner: its prompt can only be changed from its own conversation (done Dec 22, 2026); `docs/runner_prompt.md` is a
+  copy of what it runs.
 
 ## Two model corrections (Dec 22, 2026; after the app leaned LeBron rebounds over assists and was wrong on both)
 

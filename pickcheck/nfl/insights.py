@@ -560,12 +560,12 @@ def build(player, stat, side, line, date=None):
                     listed_ids[r.gsis_id] = st
     else:
         inj_note = "injury file unavailable"
-    # current starting QB = most attempts in the team's last game
-    cur_qb = None
-    if last_gid is not None:
-        q = pg[(pg.game_id == last_gid) & (pg.team == team) & (pg.position == "QB")].sort_values("attempts", ascending=False)
-        if len(q):
-            cur_qb = (q.iloc[0].player_id, q.iloc[0].player_display_name)
+    # the quarterback to expect this week (nfl.data.expected_qb): last game's leading passer unless the listing changed
+    outs = [r.full_name for r in inj_all[(inj_all.season == S) & (inj_all.team == team) & (inj_all.week == int(gm.week))].itertuples()
+            if r.report_status in ("Out", "Doubtful")] if len(inj_all) else []
+    eq = ND.expected_qb(g, pg[pg.date < tdate], S, int(gm.week), team, out=outs)
+    cur_qb = (eq["id"], eq["name"]) if eq else None
+    qb_note = f" ({eq['alt']}: {eq['why']})" if eq and eq["alt"] else ""
     # key teammates
     recent4 = team_gids[-4:]
     mates = []
@@ -606,7 +606,7 @@ def build(player, stat, side, line, date=None):
     sp = splits(pid, team, stat, line, side, tdate, S, pg, bool(home), bool(margin > 0) if margin == margin else False, cur_qb)
     tps = talking_points(stat, line, side, ww, sp, opp_rows, sim, game, pos)
     return dict(name=name, pid=pid, team=team, opp=opp, pos=pos, stat=stat, side=side, line=line, date=tdate, game=game, inj_note=inj_note,
-                inj_rows=inj_rows, own_status=own_status, cur_qb=cur_qb, ww=ww, prof=prof, opp_rows=opp_rows, sim=sim, sp=sp, tps=tps,
+                inj_rows=inj_rows, own_status=own_status, cur_qb=cur_qb, qb_note=qb_note, ww=ww, prof=prof, opp_rows=opp_rows, sim=sim, sp=sp, tps=tps,
                 data_through=_through(pg[(pg.season == S) & (pg.date < tdate)]), last_game_id=last_gid, n_team_games=len(team_gids))
 
 
@@ -619,7 +619,7 @@ def sections(I):
         ("Line", (f"{I['team']} {'-' if gm['spread'] > 0 else '+'}{abs(gm['spread']):g}, total {gm['total']:g}; implied {I['team']} {gm['itt']:.1f}, "
                   f"{I['opp']} {gm['oppitt']:.1f}" if gm["spread"] == gm["spread"] and gm["total"] == gm["total"] else "no spread/total posted yet")),
         ("Roof", str(gm["roof"])),
-        ("Starting QB (last game)", I["cur_qb"][1] if I["cur_qb"] else "unknown")]))
+        ("Starting QB (expected)", I["cur_qb"][1] + I.get("qb_note", "") if I["cur_qb"] else "unknown")]))
     rows = []
     if I.get("own_status"):
         rows.append((f"*** {I['name']} HIMSELF", f"{I['own_status']} on the injury report; check he is playing"))

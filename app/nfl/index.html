@@ -1570,8 +1570,20 @@ function mismatches() {
   const out = [];
   (D.nba.games || []).filter(g => !repStarted(g)).forEach(g => [[g.away, g.home], [g.home, g.away]].forEach(([o, d]) => [["epa_pass", "pass"], ["epa_rush", "run"]].forEach(([k, lab]) => {
     const x = (((g.units || {})[o] || {}).off || {})[k], y = (((g.units || {})[d] || {}).deff || {})[k]; if (!x || !y || !x[1] || !y[1]) return;
-    out.push({g, o, d, lab, a: x[1], b: y[1], gap: y[1] - x[1]}); })));
+    const q = lab === "pass" ? qbNew(g, o) : null, a = q ? q.rank : x[1];   // a different quarterback now: how the passing rates with him
+    out.push({g, o, d, lab, q, a, b: y[1], gap: y[1] - a}); })));
   return out.filter(x => (x.gap >= 12 && x.a <= 16) || (x.gap <= -12 && x.b <= 16)).sort((p, q) => Math.abs(q.gap) - Math.abs(p.gap));
+}
+function qbNew(g, t) { return ((g.units || {})[t] || {}).qb || null; }   // the expected quarterback, when most of the team's season passing is somebody else's
+function qbNames(g, t) {   // "Quinn Ewers (Trevor Lawrence is still the listed starter)"
+  const n = (g.qbs || {})[t], a = (g.qb_alt || {})[t]; return n ? n + (a ? ` (${a.name}: ${a.why})` : "") : "?";
+}
+function qbNote(g, t) {   // one plain sentence about a quarterback change, for the Matchup tab and the Ask
+  const q = qbNew(g, t), a = (g.qb_alt || {})[t]; if (!q && !a) return "";
+  const nm = q ? q.name : (g.qbs || {})[t], season = (((g.units || {})[t] || {}).off || {}).epa_pass || [];
+  return [q ? (q.db ? `${nm} has ${q.db} of ${t}'s ${q.team_db} dropbacks this season` : `${nm} hasn't dropped back for ${t} this season`)
+      + (q.main && q.main !== nm ? `; ${q.main} has ${q.main_db}.` : `.`) + ` The season's passing rank (${season[1] ? ord(season[1]) : "–"}) is mostly other quarterbacks' work; with ${nm} it rates about ${season[1] && Math.abs(season[1] - q.rank) <= 2 ? "the same" : ord(q.rank)}.` : "",
+    a ? `Check who starts: ${nm} is expected, but ${a.name} ${/^(out|still)/.test(a.why) ? "is " : ""}${a.why}.` : ""].filter(Boolean).join(" ");
 }
 function mmWho(x) {   // who that part of the offense runs through lately
   const T = ((D.nba.teams || {})[x.o] || {}).rotation || [], on = T.filter(p => (p.min5 || 0) >= 3 && !/out|doubtful/i.test(p.status || ""));
@@ -1581,9 +1593,9 @@ function mmWho(x) {   // who that part of the offense runs through lately
 }
 function mismatchHTML() {
   const L = mismatches(), good = L.filter(x => x.gap > 0).slice(0, 4), bad = L.filter(x => x.gap < 0).slice(0, 3); if (!good.length && !bad.length) return "";
-  const row = x => `<a class="reprow mmr" href="#g-${esc(x.g.id)}" data-gpane="matchup"><span><b>${dot(x.o)}${esc(x.o)} ${x.lab} game (${ord(x.a)})</b> vs ${esc(x.d)} ${x.lab} defense (${ord(x.b)})<span class="tiny">${esc(mmWho(x))}</span></span><span class="rchip ${x.gap > 0 ? "up" : "dn"}">${x.gap > 0 ? "good spot" : "tough spot"}</span></a>`;
+  const row = x => `<a class="reprow mmr" href="#g-${esc(x.g.id)}" data-gpane="matchup"><span><b>${dot(x.o)}${esc(x.o)} ${x.lab} game (${x.q ? "about " : ""}${ord(x.a)}${x.q ? ` with ${esc(shortName(x.q.name))}` : ""})</b> vs ${esc(x.d)} ${x.lab} defense (${ord(x.b)})<span class="tiny">${esc(mmWho(x))}</span></span><span class="rchip ${x.gap > 0 ? "up" : "dn"}">${x.gap > 0 ? "good spot" : "tough spot"}</span></a>`;
   return `<div class="sec"><h3>Mismatches to know</h3><span>this season's EPA ranks of 32, offense vs the defense it faces</span></div>
-  <div class="card"><div class="replist">${good.map(row).join("")}${bad.map(row).join("")}</div><p class="tiny" style="margin:8px 0 0">Context, not a pick: the model already counts the defense.</p></div>`;
+  <div class="card"><div class="replist">${good.map(row).join("")}${bad.map(row).join("")}</div><p class="tiny" style="margin:8px 0 0">Context, not a pick: the model already counts the defense. Where the quarterback has changed, the passing rank is for the one expected to start.</p></div>`;
 }
 
 /* ================= game ================= */
@@ -1614,7 +1626,7 @@ function gameView(id) {
   return `<a class="back" href="#tonight">← Games</a>
   <h2 class="sr-only">${esc(g.away_name)} at ${esc(g.home_name)}</h2>
   ${posterHTML(g, true)}${tapeHTML(g)}
-  <p class="muted small" style="margin-top:12px">${g.spread_home != null ? `${esc(g.home)} ${sgn(g.spread_home)}` : "no spread"} · total ${num(g.total)}${g.qbs ? ` · ${noLines() ? "last week's QBs" : "QBs"} ${[g.away, g.home].map(t => esc((g.qbs || {})[t] || "?")).join(" vs ")}` : ""}</p>${g.weather ? `<p class="small" style="margin-top:6px">${esc(cap(String(g.weather).replace(/ \(National Weather Service.*$/, "")))}</p>` : ""}
+  <p class="muted small" style="margin-top:12px">${g.spread_home != null ? `${esc(g.home)} ${sgn(g.spread_home)}` : "no spread"} · total ${num(g.total)}${g.qbs ? ` · expected QBs ${[g.away, g.home].map(t => esc(qbNames(g, t))).join(" vs ")}` : ""}</p>${g.weather ? `<p class="small" style="margin-top:6px">${esc(cap(String(g.weather).replace(/ \(National Weather Service.*$/, "")))}</p>` : ""}
   ${panes("game", [
     lines.length && ["lines", `Lines ${lines.length}`, `${lines.length ? `<p class="small" style="margin:0 0 12px">${nYes ? `<b class="up">${nYes} YES call${nYes === 1 ? "" : "s"}</b>, first in the list` : "No YES calls in this game"}. Tap a line for the full page.</p>${plistMore(lines, "g-" + g.id)}${lines.length >= 3 ? `<div style="margin-top:14px">${fold("mm-" + g.id, "Model vs market", "every line in this game on one chart", mmHTML(lines, "Each dot is a line", true))}</div>` : ""}` : `<p class="muted">No lines posted for this game.</p>`}`],
     ["reporter", "Game plan", repCardHTML(g)],
@@ -2321,7 +2333,7 @@ function unitsHTML(g) {   // offense vs defense, both ways: this season's play-b
   const U = g.units || {}, K = (D.nba.units_meta || {}).keys || [], a = g.away, h = g.home;
   if (!K.length || !U[a] || !U[h]) return `<p class="muted">No matchup numbers for this game.</p>`;
   const side = (o, d) => `<div class="card"><div class="row"><b>${dot(o)}${esc(o)} offense vs ${dot(d)}${esc(d)} defense</b><span class="tiny">rank of 32, 1 = the best unit</span></div>
-    <div class="rlr hd"><span></span><span class="n tiny">${esc(o)} offense</span><span class="n tiny">${esc(d)} D allows</span></div>
+    ${qbNote(g, o) ? `<p class="note small" style="margin:10px 0">${esc(qbNote(g, o))}</p>` : ""}<div class="rlr hd"><span></span><span class="n tiny">${esc(o)} offense</span><span class="n tiny">${esc(d)} D allows</span></div>
     ${K.map(([k, lab, f]) => { const x = ((U[o] || {}).off || {})[k] || [], y = ((U[d] || {}).deff || {})[k] || [], F = RFMT[f] || RFMT.n2;
       const e = UNIT_STYLE.has(k) || !x[1] || !y[1] ? "" : x[1] < y[1] ? "o" : x[1] > y[1] ? "d" : "";
       return `<div class="rlr"><span>${esc(lab)}</span><span class="n${e === "o" ? " up" : ""}">${F(x[0])}<span class="tiny rk">${x[1] ? ord(x[1]) : ""}</span></span><span class="n${e === "d" ? " up" : ""}">${F(y[0])}<span class="tiny rk">${y[1] ? ord(y[1]) : ""}</span></span></div>`; }).join("")}</div>`;
@@ -2345,7 +2357,7 @@ function gameReport(team) {
   if (!g) return {error: `No NFL game this week for "${team}".`};
   const T = D.nba.teams || {};
   const brief = ab => { const x = T[ab] || {}; return {team: ab, record: `${x.w}-${x.l}${x.tie ? "-" + x.tie : ""}`, last5: `${x.w10}-${(x.n10 || 0) - (x.w10 || 0)}`, points_for_per_game: x.ortg, points_against_per_game: x.drtg, point_diff_per_game: x.net, point_diff_rank_of_32: x.r_net,
-    qb_last_game: (g.qbs || {})[ab], injuries: (g.injuries[ab] || []).filter(i => i.player).map(i => `${i.player}: ${i.status}${i.reason ? " (" + i.reason + ")" : ""}`),
+    expected_quarterback: qbNames(g, ab), quarterback_note: qbNote(g, ab) || undefined, injuries: (g.injuries[ab] || []).filter(i => i.player).map(i => `${i.player}: ${i.status}${i.reason ? " (" + i.reason + ")" : ""}`),
     defense_ranks_1_is_highest_of_32: Object.fromEntries(Object.entries(g.defense[ab] || {}).map(([m, v]) => [m, `${fmtM(m, v.v)} (${ord(v.r)}; last 4 games ${ord(v.r10)})`])),
     skill_players: (x.rotation || []).slice(0, 9).map(p => `${p.name} (${p.pos}) ${num(p.min)} targets+carries a game (last 3: ${num(p.min5)}); ${num(p.rec_yds)} rec yds, ${num(p.rush_yds)} rush yds${p.status ? " · " + p.status : ""}`)}; };
   return {game: `${g.away} @ ${g.home}, ${g.when || g.tip} ET`, spread: `${g.home} ${sgn(g.spread_home)}`, total: g.total, implied: g.implied, roof: g.roof, weather: g.weather, injury_report: D.nba.injury_report.time,

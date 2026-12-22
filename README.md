@@ -628,6 +628,13 @@ and new chances, saved before grading (`research/newmodel_20261221.json`).
   injuries and reporter notes, no player lines. It stops when saved lines still have games to come.
 - The front pages lead with the YES calls ranked by how calls of that kind have done, last night's record and the game plans.
 
+**Who's at quarterback** (`nfl/data.py expected_qb`, measured by `research/nfl_expected_qb.py` on 1,438 team-games). The last
+game's leading passer starts the next one 90.5% of the time; when he and that game's starter are two players, he gets the next
+start 63% of the time and the starter 20%. The schedule file's listed starter is carried forward, so it goes stale when a
+quarterback changes; it's used only when it was changed for this week. The app and the CLI name both when they disagree.
+In week 16 of 2026, 12 of 32 teams expected a quarterback with under half of the season's dropbacks, so the mismatch list and
+the Matchup tab now rate the passing with him: Jacksonville is 9th on the season and about 27th with Quinn Ewers.
+
 Fixed: the NFL board read the injury file without downloading it, so a fresh container showed nobody hurt.
 
 ## The app (Nov 28, 2026)
