@@ -1952,7 +1952,7 @@ function resultsView() {
   if (!L.length && !K.length) return head + `<p class="muted">No graded close lines yet. Lines are graded once the games are over and the box scores are out, so the first results show the day after.</p>`;
   const yes = L.filter(x => x[8] === 1), yw = yes.filter(x => x[10] === 1).length, lh = L.filter(x => x[10] === 1).length;
   const said = yes.length ? yes.reduce((a, x) => a + x[6], 0) / yes.length : null;
-  const tk = [["both 55%+", "YES: the books and our model both at 55%+"], ["books yes, model no", "The books at 55%+, our model not on board"], ["model yes, books no", "Our model at 60%+, the books under 55%"], ["too close", "Neither side stands out"],
+  const tk = [["both 55%+", "YES: the books and our model both at 55%+"], ["books yes, model no", "The books at 55%+, our model not on board"], ["late news", "of those, the ones moved by late injury news"], ["paused", "Met the rule, but that kind of call was paused"], ["model yes, books no", "Our model at 60%+, the books under 55%"], ["too close", "Neither side stands out"],
     ["model only (no price)", "YES: model 60%+, no book price"], ["leaned no (no bet)", "The model 60%+ on \"no\" (not a bet)"], ["under 60%", "The model under 60% (a NO)"]];
   return `${head}
   <div class="figs">
@@ -1974,9 +1974,10 @@ function resultsView() {
   <p class="tiny" style="margin-top:12px">Graded from box scores the day after (FPL and La Liga box scores for soccer). Every build re-checks the kinds, so a paused kind comes back once its record recovers.</p>`;
 }
 function honestHTML(L) {   // does 60% mean 60%? every close line, grouped by the chance the app gave its side
-  const B = [[.5, .53, "50-52%"], [.53, .56, "53-55%"], [.56, .6, "56-59%"], [.6, 1, "60%+"]].map(([a, b, t]) => { const X = L.filter(x => x[7] != null && x[6] >= a && x[6] < b); return {t, n: X.length, said: X.reduce((q, x) => q + x[6], 0) / (X.length || 1), hit: X.filter(x => x[10]).length / (X.length || 1)}; }).filter(b => b.n >= 15);
+  const PZ = rsData().P, isP = x => PZ.some(z => z[1] === x[3] && z[2] === x[5]);
+  const B = [[.5, .53, "50-52%"], [.53, .56, "53-55%"], [.56, .6, "56-59%"], [.6, 1, "60%+"]].map(([a, b, t]) => { const X = L.filter(x => x[7] != null && x[6] >= a && x[6] < b), Y = X.filter(x => !isP(x)); return {t, n: X.length, y: X.length - Y.length >= 8 && Y.length >= 15 ? {n: Y.length, hit: Y.filter(x => x[10]).length / Y.length} : null, said: X.reduce((q, x) => q + x[6], 0) / (X.length || 1), hit: X.filter(x => x[10]).length / (X.length || 1)}; }).filter(b => b.n >= 15);
   if (B.length < 2) return "";
-  return `<div class="sec"><h3>Does 60% mean 60%?</h3><span>every close line by the chance we gave it, and how often it hit</span></div><div class="card hon">${B.map(b => `<div class="ho-r"><span>We said <b>${b.t}</b><small>${b.n} lines</small></span><i><u style="width:${(b.hit * 100).toFixed(0)}%"></u><s style="left:${(b.said * 100).toFixed(1)}%"></s></i><b>${pct(b.hit)}</b></div>`).join("")}<p class="tiny" style="margin:10px 0 0">Bar = how often they hit. Mark = what we said. The closer they are, the more you can trust the number.</p></div>`;
+  return `<div class="sec"><h3>Does 60% mean 60%?</h3><span>every close line by the chance we gave it, and how often it hit</span></div><div class="card hon">${B.map(b => `<div class="ho-r"><span>We said <b>${b.t}</b><small>${b.n} lines</small></span><i><u style="width:${(b.hit * 100).toFixed(0)}%"></u><s style="left:${(b.said * 100).toFixed(1)}%"></s></i><b>${pct(b.hit)}</b></div>`).join("")}<p class="tiny" style="margin:10px 0 0">Bar = how often they hit. Mark = what we said. The closer they are, the more you can trust the number.${(b => b && b.y ? ` Without the paused ${esc(PZ.map(z => `${STAT[z[1]] || z[1]} ${z[2]}s`).join(" and "))}, the ${b.t} lines hit ${pct(b.y.hit)} of ${b.y.n}.` : "")(B[B.length - 1])}</p></div>`;
 }
 /* ---------------- Calls (Dec 22, 2026): YES calls ranked by how calls like them really did, last night's results, what to
    trust, and one player's lines side by side ("you said LeBron's rebounds over his assists"). ---------------- */

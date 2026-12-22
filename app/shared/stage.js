@@ -120,7 +120,15 @@ function playBtn() {
 
 /* ---------------- tonight's show: a full-screen rundown, with its recording when there is one ---------------- */
 let SHOW = null, showP = null;
-const SH = {on: false, i: -1, ln: -1, t: 0, play: false, au: null, ok: false, raf: 0, at: 0, ret: null, muted: false, hold: 0};
+const SH = {on: false, i: -1, ln: -1, t: 0, play: false, au: null, ok: false, raf: 0, at: 0, ret: null, muted: false, hold: 0, copy: 0, seen: 0, since: 0};
+function shAudio() {   // the recording; a phone that won't stream it gets a downloaded copy on the same (already unlocked) player
+  const au = new Audio(); au.preload = "auto"; au.src = SHOW.audio;
+  const quit = () => { SH.ok = false; SH.au = null; SHOW.audio = null; if (SH.on) shBtns(); };   // no sound here: the captions carry on alone
+  SH.fallback = () => { SH.ok = false; if (SH.copy) return quit(); SH.copy = 1;
+    fetch("show.mp3").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { au.src = URL.createObjectURL(new Blob([b], {type: "audio/mpeg"})); au.muted = SH.muted; if (SH.on && SH.play) shStart(); }).catch(quit); };
+  au.onerror = SH.fallback; return au;
+}
+function shStart() { const au = SH.au; if (!au) return; const go = () => { try { au.currentTime = SH.t; } catch (e) {} }; if (au.readyState) go(); else au.addEventListener("loadedmetadata", go, {once: true}); SH.since = 0; au.play().then(() => { SH.ok = true; }).catch(() => { SH.ok = false; SH.hold = 0; }); }
 function loadShow() { if (!showP) showP = getJSON("show.json").then(x => (SHOW = x && x.date === D.nba.date && (x.segs || []).length ? x : null)).catch(() => null); return showP; }
 const rowOf = (nm, st) => (D.nba.props || []).find(r => (r.name || r.player) === nm && r.stat === st) || propsOf(nm)[0] || null;
 const jOf = (nm, w, o) => { const r = propsOf(nm)[0]; return r ? jersey(r.team, jnum(nm), nm, w, o) : ""; };
@@ -167,7 +175,12 @@ function showLine() {   // bring the line being said to the front
 function shTick(ts) {
   if (!SH.on) return;
   const dt = SH.at ? Math.min(.25, (ts - SH.at) / 1000) : 0; SH.at = ts;
-  if (SH.play) { if (SH.ok && SH.au && !SH.au.paused) SH.t = SH.au.currentTime; else if (!SH.ok && (!SH.au || ts > SH.hold)) SH.t += dt; }
+  if (SH.play) {
+    if (SH.ok && SH.au && !SH.au.paused) {
+      if (SH.au.currentTime !== SH.seen || !SH.since) { SH.seen = SH.au.currentTime; SH.since = ts; if (SH.seen || SH.t < 1) SH.t = SH.seen; }
+      else if (ts - SH.since > 4000 && !SH.au.ended) { SH.hold = 0; SH.fallback(); }   // it says it's playing but nothing moves
+    } else if (!SH.ok && (!SH.au || ts > SH.hold)) SH.t += dt;
+  }
   const S_ = SHOW.segs, end = S_[S_.length - 1].e; let i = SH.i;
   for (let k = 0; k < S_.length; k++) if (SH.t >= S_[k].s - .02) i = k;
   if (i !== SH.i) { SH.i = i; paintShow(); }
@@ -183,7 +196,7 @@ function shBtns() {
 }
 function shPlay(on) {
   SH.play = on; const end = SHOW.segs[SHOW.segs.length - 1].e; if (on && SH.t >= end) shSeek(0);
-  if (SH.au) { if (on) { SH.hold = performance.now() + 2500; SH.au.currentTime = SH.t; SH.au.play().then(() => { SH.ok = true; }).catch(() => { SH.ok = false; SH.hold = 0; }); } else SH.au.pause(); }
+  if (SH.au) { if (on) { SH.hold = performance.now() + 2500; shStart(); } else SH.au.pause(); }
   shBtns();
 }
 function shSeek(i) { const S_ = SHOW.segs; i = Math.max(0, Math.min(S_.length - 1, i)); SH.t = S_[i].s; if (SH.au && SH.au.readyState) SH.au.currentTime = SH.t; if (SH.i !== i) { SH.i = i; paintShow(); } }
@@ -196,9 +209,7 @@ function openShow(i) {
     <div id="sh-body"></div><div id="sh-lines" aria-live="off"></div>
     <div class="sh-nav"><button type="button" id="sh-pv">‹ Back</button><span class="sh-cr">${SHOW.audio ? "Computer-made voices, real numbers" : ""}</span><button type="button" id="sh-nx">Next ›</button></div>`;
   el.hidden = false; document.body.style.overflow = "hidden";
-  if (SHOW.audio && !SH.au) {   // when the sound can't load on this device, the captions carry on alone
-    SH.au = new Audio(SHOW.audio); SH.au.preload = "auto"; SH.au.onerror = () => { SH.ok = false; SH.au = null; SHOW.audio = null; if (SH.on) shBtns(); };
-  }
+  if (SHOW.audio && !SH.au) SH.au = shAudio();
   if (SH.au) SH.au.muted = SH.muted;
   $("#sh-x").onclick = closeShow; $("#sh-pp").onclick = () => shPlay(!SH.play); $("#sh-pv").onclick = () => shSeek(SH.i - 1);
   $("#sh-nx").onclick = () => SH.i >= SHOW.segs.length - 1 ? closeShow() : shSeek(SH.i + 1);

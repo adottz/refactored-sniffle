@@ -249,9 +249,17 @@ def _wilson_hi(k, n, z=1.645):
     return (p + z * z / (2 * n) + z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
 
 
-def results_frame(G):
+def _is_paused(k):
+    """One kind's graded lines -> is its YES paused? Yes when its lean clearly loses (20+ lines, the 90% upper bound under 50%),
+    or when 20+ lines that met the YES rule have shown they aren't 55% shots, which is what a YES claims."""
+    n, h, w = len(k), int(k.hit.sum()), k[k.would]
+    return bool((n >= 20 and _wilson_hi(h, n) < 0.5) or (len(w) >= 20 and _wilson_hi(int(w.hit.sum()), len(w)) < 0.55))
+
+
+def results_frame(G, window=28):
     """The app's call on every close graded line, under today's rule and corrections: the side the real chance leaned (three
-    parts books, one part model; soccer: the model alone, no price is pulled), and whether that side hit."""
+    parts books, one part model; soccer: the model alone, no price is pulled), and whether that side hit. would = the line met
+    the YES rule; yes = the app said YES, so not on a day its kind was paused (judged on the days before it only)."""
     from . import lean as LN
     from .common import MARKET_AT, MODEL_AT, YES_AT
     from .pricing import blend
@@ -277,8 +285,14 @@ def results_frame(G):
     x["p"], x["m"], x["pm"], x["hit"] = flip(real), np.where(priced, flip(x.market.astype(float)), np.nan), flip(x["mod"]), flip(x.y)
     yes_ok = (x.sport != "soccer") | over                      # soccer props are yes-only bets: a "no" lean is never a YES call
     eps = 1e-9
-    x["yes"] = np.where(priced, (x.m >= MARKET_AT - eps) & (x.pm >= MODEL_AT - eps), x.pm >= YES_AT - eps) & yes_ok
-    x["kind"] = np.where(x.yes, np.where(priced, "both 55%+", "model only (no price)"),
+    x["would"] = np.where(priced, (x.m >= MARKET_AT - eps) & (x.pm >= MODEL_AT - eps), x.pm >= YES_AT - eps) & yes_ok
+    x["yes"], d = x.would, pd.to_datetime(x.date)
+    for day in sorted(d.unique()):
+        past, now = x[(d < day) & (d > day - pd.Timedelta(days=window))], d == day
+        for (sp, st, sd), k in past.groupby(["sport", "stat", "side"]):
+            if _is_paused(k):
+                x.loc[now & (x.sport == sp) & (x.stat == st) & (x.side == sd), "yes"] = False
+    x["kind"] = np.where(x.would, np.where(~x.yes, "paused", np.where(priced, "both 55%+", "model only (no price)")),
                          np.where(priced, np.where(x.m >= MARKET_AT, "books yes, model no", np.where(x.pm >= YES_AT, "model yes, books no", "too close")),
                                   np.where(x.pm < YES_AT, "under 60%", "leaned no (no bet)")))
     return x
@@ -300,12 +314,7 @@ def results(G, days=14, window=28):
                      ex(z, "mean"), ex(z, "vol"), ex(z, "vol_act"), r_(z.pm), int(bool(z.news))] for z in recent.itertuples()]
     w = x[d > last - pd.Timedelta(days=window)]
     for (sp, st, sd), k in w.groupby(["sport", "stat", "side"]):
-        n, h = len(k), int(k.hit.sum())
-        y = k[k.yes]
-        # paused: the lean clearly loses (20+ lines), or its YES calls (20+) have shown they aren't even 55% shots, which
-        # is what a YES claims
-        yn, yh = int(len(y)), int(y.hit.sum())
-        paused = bool((n >= 20 and _wilson_hi(h, n) < 0.5) or (yn >= 20 and _wilson_hi(yh, yn) < 0.55))
+        n, h, y, paused = len(k), int(k.hit.sum()), k[k.would], _is_paused(k)      # would-be calls count here, so a paused kind can come back
         out["kinds"].append(dict(sport=sp, stat=st, side=sd, n=n, hit=r_(h / n), said=r_(k.p.mean()), mkt=r_(k.m.mean()) if k.m.notna().any() else None,
                                  yes_n=int(len(y)), yes_hit=int(y.hit.sum()), paused=paused))
         if paused:

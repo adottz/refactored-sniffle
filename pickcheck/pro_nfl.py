@@ -680,6 +680,7 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
         show.write("nfl", log=log)
     except Exception as e:
         log(f"show skipped: {type(e).__name__}: {str(e)[:160]}")
+    log("next: update the app with five files beside the page: data.json, players.json, cards.json, show.json, show.mp3")
     return data
 
 

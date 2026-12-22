@@ -1,8 +1,8 @@
 # Daily runner prompt (Dec 22, 2026, after the big rebuild)
 
 The scheduled task "Pickcheck Pro daily board" (`trig_01HYBFszdtNLhjECRKbKoE8m`) runs the text under "Prompt". It can only be
-changed from its own conversation ("Pickcheck Pro daily runner"). The two sections after it are what that conversation follows
-when one of its own reminders arrives.
+changed from its own conversation ("Pickcheck Pro daily runner"). The sections after it are what that conversation follows for the
+morning results and when one of its own reminders arrives.
 
 What changed on Dec 22, 2026:
 - step 1 is the planner (`python -m pickcheck.nightly`): it picks the board that fits the month's credits (rebounds and assists
@@ -48,6 +48,23 @@ SETUP (the container may be new since the last run)
 9. At most one phone notification per run, and only if an app couldn't be updated or fewer than 60 credits are left. Mem0 isn't connected in these runs: skip memory updates. Don't change the environment or any settings.
 
 REPORT (short, plain words): the picks graded (pick, result, actual); last night's YES calls, right and wrong, and the running record of the rule (the books and the model both at 55%+); tonight's board (games, which stats and why, how many YES calls, credits used and left); how many games got coach notes; the football app (updated for which week, or left alone because game-day lines are live); the reminders set; anything that failed or was skipped, and why. On Mondays, end with a short "where we can do better" note from `python -m pickcheck.grade --results`: which kinds of calls are losing, which are winning, and what the model should change.
+
+## Morning results
+
+The scheduled task "Pickcheck morning results", 8:12 AM ET every day, into the same conversation. Free. The box-score file
+refreshes around 7:35 AM ET, so last night's games are in by then. Nobody is watching: don't ask questions.
+1. In the clone: `git pull --ff-only origin nfl-scout/2026-11-29`. New container: the daily prompt's SETUP first.
+2. `python -m pickcheck.grade --scans --fit`, then `python -m pickcheck.pro --record-only` (both free, under a minute). It prints
+   last night's YES calls, right and wrong. If there were games last night and they aren't in it yet, set one reminder for 45
+   minutes later ("Morning results, second try") and stop; if they're still missing then, say so and leave it to the 4 PM run.
+3. Grade pending picks: step 2b of the daily prompt.
+4. NBA app: publish app/pro/index.html to its url with files {"data.json": ".../app/pro/data.json"} only (the other files stay).
+5. Football app, only when football was played yesterday: read the published data.json first (Artifact read, path "data.json"; the
+   game-day session may have updated it), copy it over app/nfl/data.json, run `python -m pickcheck.pro --record-only` again, then
+   publish app/nfl/index.html with files {"data.json": ".../app/nfl/data.json"} only.
+6. Commit pickcheck/calibration/ if it changed ("Morning results <date>"), pull --rebase, push.
+7. Report in 3 to 5 plain lines: last night's YES calls (won-lost), the best and the worst, how the rule is doing overall. No excuses
+   for the misses, no hype for the hits.
 
 ## Pre-tip refresh
 

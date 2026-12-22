@@ -1151,11 +1151,40 @@ def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False
         show.write("nba", log=log)
     except Exception as e:
         log(f"show skipped: {type(e).__name__}: {str(e)[:160]}")
+    log("next: update the app with six files beside the page: data.json, players.json, cards.json, shots.json, show.json, show.mp3")
     return data
+
+
+def refresh_record(log=print):
+    """Free, a few seconds: last night's results into both apps' data files, the boards left as they are. Prints the night."""
+    from .show import STAT
+    r, l = record(), lab()
+    for p in (OUT, ROOT / "app" / "nfl" / "data.json"):
+        d = _load(p)
+        if d:
+            d["record"], d["lab"] = r, l
+            p.write_text(json.dumps(d, separators=(",", ":"), default=str))
+            log(f"record refreshed in {p.relative_to(ROOT)}")
+    L = [x for x in r.get("results", {}).get("lines", []) if x[0] != "soccer"]
+    for sp in sorted({x[0] for x in L}):
+        day = max(x[1] for x in L if x[0] == sp)
+        Y = sorted([x for x in L if x[0] == sp and x[1] == day and x[8]], key=lambda x: -x[6])
+        w = sum(x[10] for x in Y)
+        log(f"{sp.upper()} {day}: YES calls {w}-{len(Y) - w}" + (", the app said they'd hit %.0f%%" % (100 * sum(x[6] for x in Y) / len(Y)) if Y else "") + (" [late news: %d]" % sum(1 for x in Y if len(x) > 17 and x[17]) if any(len(x) > 17 and x[17] for x in Y) else ""))
+        for x in Y:
+            log(f"  {'hit ' if x[10] else 'miss'}  {x[2]} {x[5]} {x[4]:g} {STAT.get(x[3], x[3])}: {x[9]:g}  (said {x[6]:.0%})")
+    T = r.get("results", {}).get("types", {})
+    for sp in ("nba", "nfl"):
+        t = (T.get(sp) or {}).get("both 55%+")
+        if t:
+            log(f"{sp.upper()} YES calls, last 28 days: {t['hit']:.0%} of {t['n']} (said {t['said']:.0%})")
+    return r
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--record-only", action="store_true", help="free, seconds: put last night's graded results into both apps' data files; "
+                                                                "the boards stay as they are")
     ap.add_argument("--stats", default=",".join(NBA_STATS))
     ap.add_argument("--max-credits", type=int, default=60)
     ap.add_argument("--cards", type=int, default=None, help="write-up cards for the first N lines (by projected minutes); default all")
@@ -1167,6 +1196,9 @@ def main(argv=None):
                                                                         "this many hours (1 credit per stat per game; 0 = skip)")
     ap.add_argument("--nfl-credits", type=int, default=10, help="credit cap for the NFL lines")
     a = ap.parse_args(argv)
+    if a.record_only:
+        refresh_record()
+        return 0
     build(a.stats.split(","), a.max_credits, a.cards, reuse_lines=a.reuse_lines, rerun=a.rerun,
           nfl_hours=a.nfl_props_hours, nfl_credits=a.nfl_credits)
     return 0
