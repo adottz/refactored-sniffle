@@ -319,7 +319,7 @@ Recommend paying only when the data can't come from a free permitted source, and
   by kind of call and by stat and side. `python -m pickcheck.grade --results` prints it.
 - A kind with 20+ close lines and a record clearly under 50% has its YES paused (apps and CLI say NO with the reason)
   until it recovers; since Dec 22, 2026 also when 20+ YES calls have shown they aren't 55% shots (90% upper bound under
-  55%). NBA assists unders are paused (16 of 40). Say so in write-ups when a pick falls in a paused kind. The Results tab's
+  55%). NBA assists unders were paused through Dec 21 and came back Dec 22 (YES-type calls 27 of 58, so still weak); `kinds.json` has the current list. Say so in write-ups when a pick falls in a paused kind. The Results tab's
   "What to trust right now" lists each kind.
 - Scans save what the model expected (`mean`, `min_proj`), so each miss says why: by a hair, a different workload, or
   production.

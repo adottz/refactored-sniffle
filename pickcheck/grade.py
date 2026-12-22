@@ -15,11 +15,12 @@ import argparse
 import glob
 import json
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from .common import ROOT
+from .common import ROOT, download
 from .findname import best_match
 
 COMBOS = {"pra": ("pts", "reb", "ast"), "pr": ("pts", "reb"), "pa": ("pts", "ast"), "ra": ("reb", "ast")}
@@ -48,7 +49,8 @@ def _nfl_week():
         from .nfl.props import DATA
         S = ND.current_season()
         f = f"{DATA}/stats_player_week_{S}.parquet"
-        Y.fetch(f, f"{Y.BASE}/stats_player/stats_player_week_{S}.parquet")
+        # never Y.fetch here: it keeps an old copy forever, and Monday night's stats only come out around 5 AM ET Tuesday
+        download(f"{Y.BASE}/stats_player/stats_player_week_{S}.parquet", Path(f), 1.0)
         w = pd.read_parquet(f)
         g = ND.games(max_age_h=6.0)
         _CACHE["nfl"] = (w, g)
