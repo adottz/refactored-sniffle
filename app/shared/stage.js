@@ -327,7 +327,7 @@ function paintDuel() {
   el.querySelectorAll("[data-du]").forEach(b => b.onclick = () => duelPick(b.dataset.du));
   const c = $("#du-c"); let x0 = null; c.ontouchstart = e => { x0 = e.touches[0].clientX; }; c.ontouchmove = e => { if (x0 == null) return; const d = e.touches[0].clientX - x0; c.style.transform = `translateX(${d * .6}px) rotate(${d * .03}deg)`; }; c.ontouchend = e => { const d = e.changedTouches[0].clientX - x0; x0 = null; c.style.transform = ""; if (Math.abs(d) > 70) duelPick(d > 0 ? "over" : "under"); };
   el.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); closeDuel(); } else if (e.key === "ArrowRight") duelPick("over"); else if (e.key === "ArrowLeft") duelPick("under"); };
-  el.querySelector("[data-du=over]").focus({preventScroll: true});
+  el.tabIndex = -1; el.focus({preventScroll: true});   // not on a button: a ring around "Over" would lean on you
 }
 function duelPick(u) {   // your side first, then ours
   if (!DU || DU.lock || DU.i >= DU.L.length) return; DU.lock = true;

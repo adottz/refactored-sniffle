@@ -560,6 +560,7 @@ b.up{color:var(--yes)}b.dn{color:var(--no)}
 .arena.nofoot .ar-f{height:26px}.arena.nofoot .ar-b{padding:0 0 30px}
 .latec{border-color:var(--warn,#b7791f);margin-bottom:16px}.lt-r{display:flex;align-items:center;gap:12px;padding:8px 0}.lt-r+.lt-r{border-top:1px solid var(--line)}.lt-r b{display:block}.lt-r small,.lt-m small{color:var(--ink3);font-size:14px}.lt-m{margin-top:10px;border-top:1px solid var(--line)}.lt-m a{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:10px 0;color:inherit;text-decoration:none;min-height:44px}.lt-m a+a{border-top:1px solid var(--line)}.lt-m a>span:last-child{white-space:nowrap}
 .newc{margin:0 0 24px}.newc .row{align-items:center}.newc h3{margin:0}.nw-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.newc .row+.nw-r{margin-top:12px}.nw-r b{display:block}.nw-r small{display:block;color:var(--ink2);font-size:15px;line-height:1.45;margin-top:2px}.nw-r .btn{flex:none;text-decoration:none}
+#duel:focus{outline:none}
 /* ASK-CSS-END */
 </style>
 
@@ -3365,7 +3366,7 @@ function paintDuel() {
   el.querySelectorAll("[data-du]").forEach(b => b.onclick = () => duelPick(b.dataset.du));
   const c = $("#du-c"); let x0 = null; c.ontouchstart = e => { x0 = e.touches[0].clientX; }; c.ontouchmove = e => { if (x0 == null) return; const d = e.touches[0].clientX - x0; c.style.transform = `translateX(${d * .6}px) rotate(${d * .03}deg)`; }; c.ontouchend = e => { const d = e.changedTouches[0].clientX - x0; x0 = null; c.style.transform = ""; if (Math.abs(d) > 70) duelPick(d > 0 ? "over" : "under"); };
   el.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); closeDuel(); } else if (e.key === "ArrowRight") duelPick("over"); else if (e.key === "ArrowLeft") duelPick("under"); };
-  el.querySelector("[data-du=over]").focus({preventScroll: true});
+  el.tabIndex = -1; el.focus({preventScroll: true});   // not on a button: a ring around "Over" would lean on you
 }
 function duelPick(u) {   // your side first, then ours
   if (!DU || DU.lock || DU.i >= DU.L.length) return; DU.lock = true;
