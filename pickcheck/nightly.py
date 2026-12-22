@@ -12,8 +12,8 @@ The credit plan (500 a month on the free plan; a board costs 2 + 1 per stat per 
   month are still covered. Small nights (5 games or fewer) get all three first.
 - With 1,000+ credits left (a paid plan) every board is full.
 - A board already built today is re-run free on the newest injury report instead of being paid for twice.
-- A free refresh about 25 minutes before the first evening tip, and one more before the late West Coast tips. On Dec 13-21, 2026,
-  5 to 6 players a night changed status between the 4 PM and the 6:30 PM injury report.
+- One free refresh about 25 minutes before the first evening tip. On Dec 13-21, 2026, 5 to 6 players a night changed status between
+  the 4 PM and the 6:30 PM injury report.
 - A game before 4:30 PM ET tomorrow (Christmas, New Year's Eve, weekends) means a morning board: the 4 PM run would miss it."""
 from __future__ import annotations
 
@@ -112,7 +112,7 @@ def plan(now=None):
     rest = rest_of_month(ev, nfl_left, now.date())
     cmd, cost, why = board_command(left, len(tonight), have, rest)
     pull = min(len(nfl_now), max(0, (left - RESERVE - cost) // NFL_COST)) if left is not None else 0
-    late = [t for t in tonight if t - now > timedelta(minutes=75) and (now.hour < 18 or t.time() >= clock(21, 30))]      # evening: only the West Coast tips get a second look
+    late = [t for t in tonight if t - now > timedelta(minutes=75)] if now.hour < 18 else []      # one refresh a night: each wake-up costs the owner usage
     refresh = late[0] - timedelta(minutes=22) if late else None
     morrow = [t for t in ev if t.date() == now.date() + timedelta(days=1) and clock(9) < t.time() < clock(16, 30)]
     early = max(morrow[0] - timedelta(minutes=100), datetime.combine(morrow[0].date(), clock(9, 37), ET)) if morrow else None
