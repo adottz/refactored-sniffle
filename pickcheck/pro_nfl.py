@@ -675,12 +675,7 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
         (OUT_DIR / name).write_text(json.dumps(obj, separators=(",", ":"), default=str))
     log("wrote " + ", ".join(f"{n} ({(OUT_DIR / n).stat().st_size / 1024:.0f} KB)" for n in ("data.json", "players.json", "cards.json"))
         + f" in {time.time() - t0:.0f}s")
-    try:                                  # the two-host rundown the app plays (pickcheck.show; about a minute)
-        from . import show
-        show.write("nfl", log=log)
-    except Exception as e:
-        log(f"show skipped: {type(e).__name__}: {str(e)[:160]}")
-    log("next: update the app with five files beside the page: data.json, players.json, cards.json, show.json, show.mp3")
+    log("next: update the app with three files beside the page: data.json, players.json, cards.json")
     return data
 
 

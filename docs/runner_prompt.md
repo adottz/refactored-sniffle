@@ -8,7 +8,6 @@ What changed on Dec 22, 2026:
 - step 1 is the planner (`python -m pickcheck.nightly`): it picks the board that fits the month's credits (rebounds and assists
   before points), the refresh time and whether tomorrow needs a morning board;
 - new step 3: coach notes for the bigger games;
-- the NBA app has six data files and the football app five (`show.json` and `show.mp3` are the night's show);
 - new step 8: reminders for the free pre-tip refresh and for early boards.
 
 Every wake-up uses the owner's Claude plan, and the owner asked to keep usage low: three a day at most (8 AM results, the 4 PM board,
@@ -23,7 +22,7 @@ TIME CHECK FIRST: run `TZ=America/New_York date`. If it is before 9:00 AM ET, th
 SETUP (the container may be new since the last run)
 - The repo adottz/refactored-sniffle is attached to this session with push access to nfl-scout/2026-11-29. In the clone (normally /home/user/refactored-sniffle): `git fetch origin nfl-scout/2026-11-29 && git checkout nfl-scout/2026-11-29 && git pull --ff-only origin nfl-scout/2026-11-29 && pip install -q -r requirements.txt`.
 - If CLAUDE.md's "Pickcheck Pro", "Daily NFL updates; soccer only when asked", "The Dec 22 rebuild" and "Ground rules" sections aren't fresh in this conversation, read them (never ESPN, never route around a block). Dates are US Eastern (ET); "today" is today's ET date.
-- Restore the NBA app's data when the container is new: the Artifact tool's read action on https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc with paths ["data.json", "players.json", "cards.json", "shots.json", "show.json", "show.mp3"] (default save location), then copy those files into app/pro/ in the repo.
+- Restore the NBA app's data when the container is new: the Artifact tool's read action on https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc with paths ["data.json", "players.json", "cards.json", "shots.json"] (default save location), then copy those files into app/pro/ in the repo.
 
 1. PLAN (free): `python -m pickcheck.nightly`. It counts tonight's NBA games and the credits, and prints the command for tonight's board (NBA BOARD), when to look again before tip-off (REFRESH) and whether tomorrow needs a morning board (TOMORROW). Follow it and never spend more than it says: 40 credits always stay in reserve for the owner's own checks.
 
@@ -33,17 +32,17 @@ SETUP (the container may be new since the last run)
 
 3. COACH NOTES (only with NBA games tonight; WebSearch in standard mode, 8 searches at most). For up to 4 of tonight's games, closest spreads and biggest names first: look up who coaches each side (never from memory), then search that name with the opponent, "postgame", "shootaround" or "game plan". Keep only what the coaches said, how each side plans to play, and role changes (minutes, starters, who handles the ball), from the last 3 days. No injury-only items, nothing from ESPN. Quotation marks only for words the search results show inside quotation marks; paraphrase everything else. Every item needs its source and day. Save logs/reporter/nba_<YYYY-MM-DD>.json as {"at": "<ISO time>", "games": {"<YYYY-MM-DD> AWAY@HOME": notes}}, with notes in the shape of logs/reporter/nfl_2026_w16.json (summary, coach, plan, role_changes, affects, late) and the app's team abbreviations (NY, GS, NO, SA, UTAH, WSH). Nothing worth saving for a game: leave it out.
 
-4. TONIGHT'S NBA BOARD: run step 1's NBA BOARD command in the background (about 8 minutes, plus a minute to record the show; a new container downloads data and the voices first). If it says none, go to step 6. If the build fails, don't update the app: report the error with the last lines of its output.
+4. TONIGHT'S NBA BOARD: run step 1's NBA BOARD command in the background (about 8 minutes; a new container downloads data first). If it says none, go to step 6. If the build fails, don't update the app: report the error with the last lines of its output.
 
-5. UPDATE THE NBA APP (only after a successful build): Artifact publish with file_path /home/user/refactored-sniffle/app/pro/index.html, url https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc, files {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": "/home/user/refactored-sniffle/app/pro/players.json", "cards.json": "/home/user/refactored-sniffle/app/pro/cards.json", "shots.json": "/home/user/refactored-sniffle/app/pro/shots.json", "show.json": "/home/user/refactored-sniffle/app/pro/show.json", "show.mp3": "/home/user/refactored-sniffle/app/pro/show.mp3"}. Leave capabilities out so the stored ones stay. If the build said "no recording this time", leave show.mp3 out. If the publish is refused because the artifact wasn't read first, do the read it asks for and publish again.
+5. UPDATE THE NBA APP (only after a successful build): Artifact publish with file_path /home/user/refactored-sniffle/app/pro/index.html, url https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc, files {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": "/home/user/refactored-sniffle/app/pro/players.json", "cards.json": "/home/user/refactored-sniffle/app/pro/cards.json", "shots.json": "/home/user/refactored-sniffle/app/pro/shots.json"}. Leave capabilities out so the stored ones stay. If the publish is refused because the artifact wasn't read first, do the read it asks for and publish again.
 
 6. FOOTBALL APP BETWEEN GAME DAYS (free, no Odds API credits):
    On Tuesdays, first do the "Football coach notes" section of docs/runner_prompt.md.
    a. `python -m pickcheck.pro_nfl --week` (a minute or two). If it says saved lines still have games to come, a game-day board is live: skip 6b.
-   b. Artifact publish with file_path /home/user/refactored-sniffle/app/nfl/index.html, url https://claude.ai/artifact/QTmN2rGfXxAfPmcdoS3kam and files {"data.json": "/home/user/refactored-sniffle/app/nfl/data.json", "players.json": "/home/user/refactored-sniffle/app/nfl/players.json", "cards.json": "/home/user/refactored-sniffle/app/nfl/cards.json", "show.json": "/home/user/refactored-sniffle/app/nfl/show.json", "show.mp3": "/home/user/refactored-sniffle/app/nfl/show.mp3"}; leave capabilities out. If it's refused because this session hasn't read that artifact, do the read it asks for and publish again. If the build fails, don't update it: report the error.
+   b. Artifact publish with file_path /home/user/refactored-sniffle/app/nfl/index.html, url https://claude.ai/artifact/QTmN2rGfXxAfPmcdoS3kam and files {"data.json": "/home/user/refactored-sniffle/app/nfl/data.json", "players.json": "/home/user/refactored-sniffle/app/nfl/players.json", "cards.json": "/home/user/refactored-sniffle/app/nfl/cards.json"}; leave capabilities out. If it's refused because this session hasn't read that artifact, do the read it asks for and publish again. If the build fails, don't update it: report the error.
    Don't touch the soccer app: the owner wants it updated only when they ask.
 
-7. SAVE THE RECORD: commit what the steps changed under logs/ (the new scan in logs/scans/, reporter notes, odds snapshots), pickcheck/calibration/ and any other tracked file they changed; the app/*/ data and show files are gitignored, never force-add them. Commit message "Daily board <date>: <short summary>", then `git pull --rebase origin nfl-scout/2026-11-29` and `git -c push.negotiate=true push origin nfl-scout/2026-11-29`, retrying network errors up to 4 times with backoff. The next run's record depends on this push.
+7. SAVE THE RECORD: commit what the steps changed under logs/ (the new scan in logs/scans/, reporter notes, odds snapshots), pickcheck/calibration/ and any other tracked file they changed; the app/*/ data files are gitignored, never force-add them. Commit message "Daily board <date>: <short summary>", then `git pull --rebase origin nfl-scout/2026-11-29` and `git -c push.negotiate=true push origin nfl-scout/2026-11-29`, retrying network errors up to 4 times with backoff. The next run's record depends on this push.
 
 8. REMINDERS to this session (send_later, initiation "human_schedule"; look at the pending ones first so nothing is set twice):
    - step 1's REFRESH time, name "Pre-tip refresh", message: "Pre-tip refresh (free): follow 'Pre-tip refresh' in docs/runner_prompt.md."
@@ -77,14 +76,14 @@ logs/reporter/nfl_<season>_w<week>.json are missing or more than a day old: the 
 standard mode, 16 searches at most ("<team> head coach Monday press conference <opponent> <date>").
 - Keys are the game ids, like 2026_16_LAC_MIA. Give each game its own "at" (ISO time) so newer notes win.
 - "starters": for every team whose coach named a different quarterback, or whose beat expects one: {"PIT": {"name", "sure" (true only
-  when the coach said it), "note", "source", "url", "time", "say" (optional: the sentence for the show when it isn't simple)}}. It
+  when the coach said it), "note", "source", "url", "time"}}. It
   beats the app's own guess (nfl/data.py announced_qb).
 
 ## Pre-tip refresh
 
 Free: no Odds API credits. Nobody is watching: don't ask questions.
 1. In the clone: `git pull --ff-only origin nfl-scout/2026-11-29`. New container (no app/pro/data.json): do the daily prompt's SETUP first.
-2. `python -m pickcheck.pro --rerun` in the background (about 3 minutes, plus a minute for the show). If it stops because the newest injury report says nothing about tonight, try once more 15 minutes later; if it stops again, leave the app alone and say so.
+2. `python -m pickcheck.pro --rerun` in the background (about 3 minutes). If it stops because the newest injury report says nothing about tonight, try once more 15 minutes later; if it stops again, leave the app alone and say so.
 3. Update the NBA app as in step 5 of the daily prompt.
 4. Commit logs/scans/ and pickcheck/calibration/ ("Pre-tip refresh <date>"), pull --rebase, push.
 5. Report in 2 to 4 plain lines: who was ruled out or cleared since the lines were taken, which YES calls appeared or dropped. If nothing changed, say that in one line.

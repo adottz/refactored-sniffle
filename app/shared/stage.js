@@ -1,4 +1,4 @@
-/* ================= Stage (Dec 22, 2026): the real chance, jerseys, the arena front page, tonight's show, you vs the model, the slip builder,
+/* ================= Stage (Dec 22, 2026): the real chance, jerseys, the arena front page, you vs the model, the slip builder,
    the in-game check, every book's number, your guys (shared by the NBA and NFL apps). Each page defines STG before this block:
    {sport, key, big: the headline stat, jc: jersey colors, shirt: "tank" | "sleeves", links: [[label, url]], now: "tip" | "kickoff"}. ================= */
 const sdOf = pmf => { const t = pmf.reduce((a, b) => a + b, 0) || 1, m = meanOf(pmf); return Math.sqrt(pmf.reduce((a, v, k) => a + v * (k - m) ** 2, 0) / t) || 1; };
@@ -114,128 +114,12 @@ function arenaHTML(title, sub, items, foot) {
   return `<section class="arena ${STG.key}${foot ? "" : " nofoot"}">${trussSVG()}<i class="ar-l a"></i><i class="ar-l b"></i>${floorSVG()}<div class="ar-h"><h2>${title}</h2><p>${sub}</p></div>
     <div class="rack" id="rack" tabindex="0" role="region" aria-label="Tonight's calls">${items}</div><div class="ar-b">${foot}</div></section>`;
 }
-const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
-function playBtn() {
-  return SHOW ? `<button type="button" class="playb" data-show="0"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></i><span><b>Play ${STG.key === "nfl" ? ((D.nba.props || []).length ? "the game-day" : "the week-ahead") : boardOld() ? "that night's" : "tonight's"} show</b><small>${mmss(SHOW.dur)} · ${SHOW.audio ? "two hosts, all real numbers" : "the calls, the case and the catch"}</small></span></button>` : "";
-}
 
-/* ---------------- tonight's show: a full-screen rundown, with its recording when there is one ---------------- */
-let SHOW = null, showP = null;
-const SH = {on: false, i: -1, ln: -1, t: 0, play: false, au: null, ok: false, raf: 0, at: 0, ret: null, muted: false, hold: 0, seen: 0, since: 0, url: null, want: null, wantAt: 0};
-let showCopy = null;
-function copyShow() {   // the recording as a local copy: some servers can't skip around inside a sound file, a copy always can
-  if (!showCopy && SHOW && SHOW.audio) showCopy = fetch(SHOW.audio).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => (SH.url = URL.createObjectURL(new Blob([b], {type: "audio/mpeg"})))).catch(() => null);
-  return showCopy || Promise.resolve(null);
-}
-function shAudio() {   // plays inside the tap (phones insist), from the copy when it's here, else from the server until it is
-  const au = new Audio(); au.preload = "auto"; au.src = SH.url || SHOW.audio;
-  const quit = () => { SH.ok = false; SH.au = null; SHOW.audio = null; SH.want = null; if (SH.on) shBtns(); };   // no sound here: the captions carry on alone
-  const swap = u => { if (!u) return quit(); if (SH.au !== au || au.src === u) return; SH.ok = false; au.src = u; au.muted = SH.muted; if (SH.on && SH.play) shStart(); };
-  SH.fallback = () => { SH.ok = false; SH.want = null; if (au.src.startsWith("blob:")) return quit(); copyShow().then(swap); };
-  if (!SH.url) copyShow().then(u => { if (u) swap(u); });
-  au.onerror = SH.fallback;
-  au.onpause = () => { if (SH.on && SH.play && SH.ok && !au.ended) { SH.play = false; shBtns(); } };   // a call came in: the show waits
-  au.onended = () => { if (SH.on && SH.play && SH.t < SHOW.segs[SHOW.segs.length - 1].e - 1) { SH.ok = false; SH.hold = 0; } };   // the sound ran out early: captions carry on
-  return au;
-}
-function shTo(t) { SH.t = t; if (SH.au && SH.au.readyState) { SH.want = t; SH.wantAt = performance.now(); try { SH.au.currentTime = t; } catch (e) {} } }
-function shStart() { const au = SH.au; if (!au) return; const go = () => shTo(SH.t); if (au.readyState) go(); else au.addEventListener("loadedmetadata", go, {once: true}); SH.since = 0; au.play().then(() => { SH.ok = true; }).catch(() => { if (SH.au === au && au.paused) { SH.ok = false; SH.hold = 0; } }); }
-function loadShow() { if (!showP) showP = getJSON("show.json").then(x => (SHOW = x && x.date === D.nba.date && (x.segs || []).length ? x : null)).catch(() => null); return showP; }
+/* ---------------- the real chance as a bar, and finding a player's row ---------------- */
 const rowOf = (nm, st) => (D.nba.props || []).find(r => (r.name || r.player) === nm && r.stat === st) || propsOf(nm)[0] || null;
-const jOf = (nm, w, o) => { const r = propsOf(nm)[0]; return r ? jersey(r.team, jnum(nm), nm, w, o) : ""; };
-function slideHTML(g) {
-  const s = g.slide, big = (v, t) => `<div class="sh-big">${v}</div><div class="sh-t">${t}</div>`;
-  const qbJ = (t, w) => { const g = gameOfTeam(t) || {}; return jersey(t, (g.qb_no || {})[t], (g.qbs || {})[t] || t, w); };
-  if (s.k === "open" && !s.lines) return `<div class="sh-row">${(s.qbs || []).flat().slice(0, 6).map(t => qbJ(t, 74)).join("")}</div>${big(s.games, "games this week")}<div class="sh-s">${esc(s.day)}</div>`;
-  if (s.k === "mm") return `<div class="sh-c"><div>${s.who ? jersey(s.o, s.no, s.who, 150) : qbJ(s.o, 150)}</div><div><span class="chip ${s.good ? "yes" : "out"}">${s.good ? "good spot" : "tough spot"}</span><div class="sh-p" style="margin-top:8px">${esc(s.o)} ${esc(s.lab)}</div><div class="sh-t">${ord(s.a)} best offense</div><div class="sh-p" style="margin-top:12px">${esc(s.d)}</div><div class="sh-t">${ord(s.b)} best defense</div></div></div>`;
-  if (s.k === "qbn") return `<div class="sh-qb">${s.rows.map(([t, n, sure, no]) => `<div>${jersey(t, no, n, 62)}<span><b>${esc(n)}</b><small>${sure ? "starts for" : "expected, not announced:"} ${esc(t)}</small></span></div>`).join("")}</div>`;
-  if (s.k === "qb") return `<div class="sh-qb">${s.rows.map(([t, n, was, now, no]) => `<div>${jersey(t, no, n, 62)}<span><b>${esc(n)}</b><small>${esc(t)} passing: ${ord(was)} on the season</small></span><strong>${ord(now)}</strong></div>`).join("")}</div>`;
-  if (s.k === "tot") return `<div class="sh-bars">${[["Most points", s.hi], ["Fewest", s.lo]].map(([l, x]) => `<div><span>${l}: ${esc(x[0])} at ${esc(x[1])}</span><i><u style="width:${Math.min(100, x[2] / 60 * 100).toFixed(0)}%"></u></i><b>${num(x[2])}</b></div>`).join("")}</div>${s.wind ? `<div class="sh-s">Windiest: ${esc(s.wind[0])} at ${esc(s.wind[1])}, ${num(s.wind[2], 0)} mph</div>` : ""}`;
-  if (s.k === "open") return `<div class="sh-row">${callRows().L.slice(0, 5).map(r => jersey(r.team, jnum(r.name || r.player), r.name || r.player, 84)).join("")}</div>${big(s.yes || "0", `call${s.yes === 1 ? "" : "s"} made the cut`)}<div class="sh-s">${esc(s.day)} · ${s.games} games · ${s.lines} lines</div>`;
-  if (s.k === "last") return `${big(`${s.w}-${s.l}`, "the last board's YES calls")}<div class="sh-dots">${"<i class=\"y\"></i>".repeat(s.w)}${"<i class=\"n\"></i>".repeat(s.l)}</div>`;
-  if (s.k === "call") { const r = rowOf(s.player, s.stat); if (!r) return big(esc(s.player), ""); const x = side(r), b = atMyBook(r);
-    return `<div class="sh-c"><div>${jersey(r.team, jnum(s.player), s.player, 150)}</div><div><div class="sh-n">${s.i} of ${s.n}</div><div class="sh-p">${esc(cap(s.side))} ${num(s.line)}</div><div class="sh-t">${esc(STAT[s.stat] || s.stat)}</div>${meterHTML(x.pb, x.pk, x.pm)}</div></div>
-      ${b && !b.same ? `<div class="sh-s">${esc(bookName(ME.book))} has ${num(b.line)}: ${pct(b.p)} there${b.yes ? "" : ", not a call"}</div>` : ""}<div class="btns sh-a"><button type="button" class="btn" data-shadd="${esc(propKey(r))}">${SLIP.some(l => l.player === s.player && l.stat === s.stat) ? "In your slip ✓" : "Add to slip"}</button><a class="btn ghost" href="#p-${propKey(r)}">His page</a></div>`; }
-  if (s.k === "stars") return `<div class="sh-row">${s.who.map(([n]) => jOf(n, 132)).join("")}</div><div class="sh-t">The big names</div>`;
-  if (s.k === "coach") return `<blockquote class="sh-q">“${esc(s.quote)}”</blockquote><div class="sh-t">${esc(s.who)}</div><div class="sh-s">${esc(s.source || "")}${s.time ? " · " + esc(s.time) : ""}</div>`;
-  if (s.k === "pass") { const r = rowOf(s.player, s.stat); return `<div class="sh-c"><div class="sh-pass">${r ? jersey(r.team, jnum(s.player), s.player, 150, {gray: true}) : ""}<b>Pass</b></div><div><div class="sh-p">${esc(cap(s.side))} ${num(s.line)}</div><div class="sh-t">${esc(STAT[s.stat] || s.stat)}</div><div class="sh-s">our side when we're 10+ points from the books</div><div class="sh-p">${s.won}-${s.n - s.won}</div></div></div>`; }
-  if (s.k === "slip") return `<div class="sh-row">${s.names.map(n => jOf(n, 70)).join("")}</div><div class="sh-bars">${[[`All ${s.n} together`, s.all], ...(s.two ? [["Two of them", s.two]] : [])].map(([l, v]) => `<div><span>${l}</span><i><u style="width:${(v * 100).toFixed(0)}%"></u></i><b>${pct(v)}</b></div>`).join("")}</div>`;
-  return `<div class="sh-t" style="font-size:44px">That's the board</div><div class="btns sh-a">${(D.nba.props || []).length ? `<button type="button" class="btn" data-shgo="builder">Build a slip</button><button type="button" class="btn ghost" data-shgo="duel">You vs the model</button>` : `<button type="button" class="btn" data-shgo="builder">See the games</button>`}</div>`;
-}
 function meterHTML(p, k, m) {   // the real chance as a bar, with the books and the model marked on it
   const x = v => `${Math.max(2, Math.min(98, v * 100)).toFixed(1)}%`;
   return `<div class="mtr" role="img" aria-label="real chance ${pct(p)}, books ${pct(k)}, model ${pct(m)}"><b>${pct(p)}</b><i><u style="width:${x(p)}"></u><s style="left:50%"></s><em class="k" style="left:${x(k)}"></em><em class="m" style="left:${x(m)}"></em></i><span><em class="k"></em>books ${pct(k)} <em class="m"></em>model ${pct(m)}</span></div>`;
-}
-function shBg(g) { const s = g.slide, nm = s.player || (s.who && Array.isArray(s.who[0]) && s.who[0][0]), r = nm && propsOf(nm)[0], t = r ? r.team : s.team || s.o, c = t && (STG.jc || {})[t]; return s.k === "pass" ? "#2b2622" : c ? deep(c[0]) : STG.key === "nfl" ? "#153a1d" : "#3a210f"; }
-function paintShow() {
-  const el = $("#show"), g = SHOW.segs[SH.i]; if (!g) return;
-  el.style.setProperty("--sb", shBg(g)); el.dataset.k = g.slide.k;
-  $("#sh-body").innerHTML = slideHTML(g);
-  $("#sh-lines").innerHTML = g.lines.map((l, j) => `<p data-l="${j}" class="${l.w}">${esc(l.t)}</p>`).join("");
-  el.querySelectorAll(".sh-pg i").forEach((x, j) => { x.firstChild.style.width = j < SH.i ? "100%" : "0"; });
-  SH.ln = -1;
-  el.querySelectorAll("[data-shadd]").forEach(b => b.onclick = () => { const r = findProp(b.dataset.shadd); if (r) { addLeg(rowLeg(r)); b.textContent = "In your slip ✓"; } });
-  el.querySelectorAll("a[href^='#']").forEach(a => a.addEventListener("click", () => closeShow()));
-  el.querySelectorAll("[data-shgo]").forEach(b => b.onclick = () => { closeShow(); if (b.dataset.shgo === "duel") openDuel(); else { location.hash = "#tonight"; setTimeout(() => { const x = $("#builder"); if (x) x.scrollIntoView({block: "start"}); }, 60); } });
-}
-function showLine() {   // bring the line being said to the front
-  const g = SHOW.segs[SH.i]; let n = 0; g.lines.forEach((l, j) => { if (SH.t >= l.s - .05) n = j; });
-  if (n === SH.ln) return; SH.ln = n;
-  const box = $("#sh-lines"); box.querySelectorAll("p").forEach((p, j) => { p.classList.toggle("on", j === n); p.classList.toggle("was", j < n); });
-  const p = box.children[n]; if (p) box.scrollTo({top: Math.max(0, p.offsetTop - 26), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
-}
-function shTick(ts) {
-  if (!SH.on) return;
-  const dt = SH.at ? Math.min(.25, (ts - SH.at) / 1000) : 0; SH.at = ts;
-  if (SH.play) {
-    if (SH.ok && SH.au && !SH.au.paused && SH.want != null) {   // it was told to skip: wait until it's there
-      if (Math.abs(SH.au.currentTime - SH.want) < 1.5) { SH.want = null; SH.since = 0; } else if (ts - SH.wantAt > 1200) SH.fallback();
-    } else if (SH.ok && SH.au && !SH.au.paused) {
-      if (SH.au.currentTime !== SH.seen || !SH.since) { SH.seen = SH.au.currentTime; SH.since = ts; if (SH.seen || SH.t < 1) SH.t = SH.seen; }
-      else if (ts - SH.since > 4000 && !SH.au.ended) { SH.hold = 0; SH.fallback(); }   // it says it's playing but nothing moves
-    } else if (!SH.ok && (!SH.au || ts > SH.hold)) SH.t += dt;
-  }
-  const S_ = SHOW.segs, end = S_[S_.length - 1].e; let i = SH.i;
-  for (let k = 0; k < S_.length; k++) if (SH.t >= S_[k].s - .02) i = k;
-  if (i !== SH.i) { SH.i = i; paintShow(); }
-  const g = S_[SH.i], bar = $("#show").querySelectorAll(".sh-pg i")[SH.i]; if (bar) bar.firstChild.style.width = `${Math.max(0, Math.min(100, (SH.t - g.s) / Math.max(.1, g.e - g.s) * 100)).toFixed(1)}%`;
-  showLine();
-  if (SH.play && SH.t >= end + .3) { SH.play = false; shBtns(); }
-  SH.raf = requestAnimationFrame(shTick);
-}
-function shBtns() {
-  const b = $("#sh-pp"), m = $("#sh-mu"); if (!b) return;
-  b.setAttribute("aria-label", SH.play ? "Pause" : "Play"); b.innerHTML = SH.play ? `<svg viewBox="0 0 24 24" width="24" height="24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>` : `<svg viewBox="0 0 24 24" width="24" height="24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>`;
-  m.hidden = !SHOW.audio; m.textContent = SH.muted ? "Sound off" : "Sound on"; m.setAttribute("aria-pressed", !SH.muted);
-}
-function shPlay(on) {
-  SH.play = on; const end = SHOW.segs[SHOW.segs.length - 1].e; if (on && SH.t >= end) shSeek(0);
-  if (SH.au) { if (on) { SH.hold = performance.now() + 2500; shStart(); } else SH.au.pause(); }
-  shBtns();
-}
-function shSeek(i) { const S_ = SHOW.segs; i = Math.max(0, Math.min(S_.length - 1, i)); shTo(S_[i].s); if (SH.i !== i) { SH.i = i; paintShow(); } }
-function openShow(i) {
-  if (!SHOW) return; let el = $("#show");
-  if (!el) { el = document.createElement("section"); el.id = "show"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Tonight's show"); document.body.appendChild(el); }
-  SH.ret = document.activeElement; SH.on = true; SH.i = -1; SH.at = 0;
-  el.innerHTML = `<div class="sh-pg" aria-hidden="true">${SHOW.segs.map(() => "<i><u></u></i>").join("")}</div>
-    <div class="sh-top"><button type="button" class="sh-b" id="sh-pp"></button><button type="button" class="sh-m" id="sh-mu"></button><button type="button" class="sh-b" id="sh-x" aria-label="Close the show"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div id="sh-body"></div><div id="sh-lines" aria-live="off"></div>
-    <div class="sh-nav"><button type="button" id="sh-pv">‹ Back</button><span class="sh-cr">${SHOW.audio ? "Computer-made voices, real numbers" : ""}</span><button type="button" id="sh-nx">Next ›</button></div>`;
-  el.hidden = false; document.body.style.overflow = "hidden";
-  if (SHOW.audio && !SH.au) SH.au = shAudio();
-  if (SH.au) SH.au.muted = SH.muted;
-  $("#sh-x").onclick = closeShow; $("#sh-pp").onclick = () => shPlay(!SH.play); $("#sh-pv").onclick = () => shSeek(SH.i - 1);
-  $("#sh-nx").onclick = () => SH.i >= SHOW.segs.length - 1 ? closeShow() : shSeek(SH.i + 1);
-  $("#sh-mu").onclick = () => { SH.muted = !SH.muted; if (SH.au) SH.au.muted = SH.muted; shBtns(); };
-  let x0 = null; el.ontouchstart = e => { x0 = e.touches[0].clientX; }; el.ontouchend = e => { if (x0 == null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 60) shSeek(SH.i + (d < 0 ? 1 : -1)); };
-  el.onkeydown = e => { const k = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (k) { e.preventDefault(); shSeek(SH.i + k); } else if (e.key === "Escape") { e.preventDefault(); closeShow(); } else if (e.key === " " && e.target.tagName !== "BUTTON" && e.target.tagName !== "A") { e.preventDefault(); shPlay(!SH.play); }
-    else if (e.key === "Tab") { const f = [...el.querySelectorAll("button,a[href]")].filter(z => z.offsetParent); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } };
-  shSeek(i || 0); shPlay(true); $("#sh-pp").focus({preventScroll: true}); SH.raf = requestAnimationFrame(shTick);
-}
-function closeShow() {
-  const el = $("#show"); if (!el || !SH.on) return; SH.on = false; SH.play = false; cancelAnimationFrame(SH.raf); if (SH.au) SH.au.pause();
-  el.hidden = true; el.innerHTML = ""; document.body.style.overflow = ""; if (SH.ret && SH.ret.isConnected) SH.ret.focus({preventScroll: true});
 }
 
 /* ---------------- slip builder: the likeliest legs, the honest total, and how slips built this way have done ---------------- */
@@ -391,7 +275,6 @@ let newSeen = false; try { newSeen = localStorage.getItem(STG.key + "-new") === 
 function newHTML() {
   if (newSeen) return ""; const nfl = STG.key === "nfl", top = callRows().L[0];
   const L = [["One honest number", "The big % is mostly the books, a little us. YES means both like it.", null],
-    SHOW ? ["The show", "Two hosts read you the board. Tap play, put the phone down.", `data-show="0"`, "Play"] : null,
     ["Your sportsbook", "Pick it once and every call shows the number there.", "data-more", "Pick"],
     ["Your guys", "Star a player on his page and he's up front every day.", null],
     nfl ? null : ["Halftime check", "On a player's Live tab, put in what he has. You get the chance from there.", top ? `href="#p-${propKey(top)}"` : null, "Try it"],
@@ -430,10 +313,10 @@ function openMore() {
 if (!window.__stgBound) {   // one listener for every stage button, whatever page drew it
   window.__stgBound = true;
   document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("[data-newok],[data-show],[data-duel],[data-more],[data-star],[data-mybook],[data-bn],[data-badd],[data-brun],[data-lvq],[data-lvs]"); if (!b) return;
+    const b = e.target.closest && e.target.closest("[data-newok],[data-duel],[data-more],[data-star],[data-mybook],[data-bn],[data-badd],[data-brun],[data-lvq],[data-lvs]"); if (!b) return;
     const d = b.dataset;
     if ("newok" in d) { newSeen = true; try { localStorage.setItem(STG.key + "-new", NEWV); } catch (x) {} route(true); }
-    else if ("show" in d) openShow(+d.show || 0); else if ("duel" in d) openDuel(); else if ("more" in d) openMore();
+    else if ("duel" in d) openDuel(); else if ("more" in d) openMore();
     else if (d.star) { e.preventDefault(); const i = ME.guys.indexOf(d.star); if (i >= 0) ME.guys.splice(i, 1); else ME.guys.unshift(d.star); ME.guys = ME.guys.slice(0, 12); saveMe(); toast(i >= 0 ? `Stopped following ${d.star}` : `Following ${d.star}: on your front page now`); route(true); }
     else if (d.mybook) { ME.book = ME.book === d.mybook ? "" : d.mybook; saveMe(); toast(ME.book ? `Your book: ${bookName(ME.book)}` : "No book set"); if (SHEET_MODE === "more" && !$("#sheet").hidden) document.querySelectorAll("#sheet [data-mybook]").forEach(x => { const on = x.dataset.mybook === ME.book; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); route(true); }
     else if (d.bn) { BLD.n = +d.bn; BLD.run = null; repaintBuilder(); }

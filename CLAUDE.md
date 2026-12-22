@@ -140,15 +140,14 @@ Recommend paying only when the data can't come from a free permitted source, and
 
 ## Pickcheck Pro (the owner's nightly board)
 
-- The artifact https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc: `app/pro/index.html` with six data files beside it
+- The artifact https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc: `app/pro/index.html` with four data files beside it
   (all gitignored):
   - `data.json`: the board, plus `nba.corr` (same-game links for the slip, from `slip_corr`; adds ~2 minutes to a build);
   - `players.json`: each player's simulated distributions and last 15 games;
   - `cards.json`: write-up data per line;
   - `shots.json`: shot charts (board players' shots this season, each defense's zones allowed, league zones);
-  - `show.json`, `show.mp3`: tonight's show (`pickcheck.show`: the script with its timings, and the recording).
-- Rebuild: `python -m pickcheck.pro`, then republish the same file path with all six files as ABSOLUTE paths
-  (relative ones fail): `files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": ".../players.json", "cards.json": ".../cards.json", "shots.json": ".../shots.json", "show.json": ".../show.json", "show.mp3": ".../show.mp3"}`.
+- Rebuild: `python -m pickcheck.pro`, then republish the same file path with all four files as ABSOLUTE paths
+  (relative ones fail): `files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": ".../players.json", "cards.json": ".../cards.json", "shots.json": ".../shots.json"}`.
   Leave `capabilities` out so they stay as stored: db (rule: `picks` read view, write owner), sample with web search,
   user, downloads (share images).
   - `--rerun`: a free re-run of the model on the newest injury report, at the lines already pulled. Run it before tip-off.
@@ -163,7 +162,7 @@ Recommend paying only when the data can't come from a free permitted source, and
   - `python -m pickcheck.nightly` (free): the plan. It counts tonight's games and the credits, and says which board command to
     run, when to refresh before tip-off, and whether tomorrow needs an early board. 40 credits always stay in reserve.
   - grades last night's scans and every pending pick in `picks`;
-  - collects coach notes for the bigger games (`logs/reporter/nba_<date>.json`), builds the board, records the show, updates the app;
+  - collects coach notes for the bigger games (`logs/reporter/nba_<date>.json`), builds the board, updates the app;
   - between football game days, rebuilds the football week ahead (free);
   - commits `logs/` and pushes, then schedules itself a free `--rerun` about 20 minutes before the evening's first tips and, when
     tomorrow has a game before 4:30 PM ET (Christmas, New Year's Eve, weekends), a morning board.
@@ -174,10 +173,10 @@ Recommend paying only when the data can't come from a free permitted source, and
 - Pull before working here, since the runner pushes daily. Fresh scheduled sessions can't push (the git proxy only serves repos
   attached to the session), so the task always fires into the same one.
 - Fresh container: fetch the published data files first (Artifact `read`, the URL above,
-  `paths: ["data.json", "players.json", "cards.json", "shots.json", "show.json", "show.mp3"]`) and copy them into `app/pro/`.
+  `paths: ["data.json", "players.json", "cards.json", "shots.json"]`) and copy them into `app/pro/`.
 - What's in it:
-  - Tonight (rebuilt Dec 22, 2026): an arena with the YES calls as jerseys hung from the rafters (best real chance first), the
-    show, late news, last night's record, your guys, the slip builder, You vs the model, game plans, then every game. On a
+  - Tonight (rebuilt Dec 22, 2026): an arena with the YES calls as jerseys hung from the rafters (best real chance first),
+    late news, last night's record, your guys, the slip builder, You vs the model, game plans, then every game. On a
     day-old board the labels say which day it is. A dock at the bottom (Tonight, Lines, Ask, Picks, More) and an NBA/NFL switch.
   - "His lines, side by side" on every player's page and `compare_lines` in the Ask: which of a player's lines is the best
     one, or that none is a YES (after the owner's LeBron question, Dec 21).
@@ -218,13 +217,13 @@ Recommend paying only when the data can't come from a free permitted source, and
 ## Pickcheck NFL (the owner's NFL app, Dec 19, 2026)
 
 - The artifact https://claude.ai/artifact/QTmN2rGfXxAfPmcdoS3kam: `app/nfl/index.html` with `data.json`, `players.json`,
-  `cards.json`, `show.json` and `show.mp3` beside it (gitignored). Same layout as Pro, NFL data. The page is its own copy of
+  `cards.json` beside it (gitignored). Same layout as Pro, NFL data. The page is its own copy of
   the Pro page: change both when a feature should reach both (`app/shared/` reaches both by itself).
 - Rebuild: `python -m pickcheck.pro_nfl --hours H --credits N --td-credits T` (fresh lines for games starting within
   H hours: 1 credit per stat per game, 4 per game, plus 1 per game for anytime touchdowns up to T) or `--reuse-lines`
   (free: every saved NFL scan with games still to come, yards and touchdowns, a later pull of a line winning). Rerun with
   `--reuse-lines`, never the credit flags again: the cap only counts fresh pulls. Then republish the same file path
-  with the five files as ABSOLUTE paths and leave `capabilities` out: db (`picks` read view, write owner), sample with
+  with the three files as ABSOLUTE paths and leave `capabilities` out: db (`picks` read view, write owner), sample with
   web search and images, user, downloads. Commit the new `logs/scans/nfl_*.json`.
 - Anytime TD: most books post only "Yes"; the market's chance is then estimated (Yes price / the median Yes+No total of
   the books posting both) and the page says so. The model is `nfl/td.py` (team implied points x his inside-10, usage and
@@ -322,9 +321,7 @@ unless a file is named:
 - **Every book's own number** (`pickcheck/books.py`; rows carry `bk` and `ladder`), "my book" (kept in the app's `prefs`), and the
   chance at each one. A number that sticks out from the other books is not a bargain (NBA: 52% of 195, where a gap that size
   should have hit 59%).
-- **Tonight's show** (`pickcheck/show.py`): a two-host rundown written from the board's own data by templates, recorded here with an
-  open voice model (Kokoro; its files download into `data/tts` on first use, 355 MB). About a minute to record, free. With no
-  recording it plays as captions. The page says the voices are computer-made; keep that line.
+- The two-host show was removed the same day (owner: "no point of it"). Don't bring it back.
 - **You vs the model**: ten big-name lines a day, over or under, settled from the next build's results (`duel` in the app's db).
 - **Slip builder** and "run 100 nights": the likeliest legs, one per game, the chance all hit, how slips built that way have done.
 - **In-game check** (NBA points, rebounds, assists): what he has at the end of a quarter -> the chance from there. Checked on 14,000

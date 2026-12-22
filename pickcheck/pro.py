@@ -1153,18 +1153,14 @@ def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False
     log(f"wrote {OUT.name} ({OUT.stat().st_size / 1024:.0f} KB), {OUT_PLAYERS.name} ({OUT_PLAYERS.stat().st_size / 1024:.0f} KB), "
         f"{OUT_CARDS.name} ({OUT_CARDS.stat().st_size / 1024:.0f} KB), {OUT_SHOTS.name} ({OUT_SHOTS.stat().st_size / 1024:.0f} KB) "
         f"in {time.time() - t0:.0f}s")
-    try:                                  # the two-host rundown the app plays (pickcheck.show; about a minute)
-        from . import show
-        show.write("nba", log=log)
-    except Exception as e:
-        log(f"show skipped: {type(e).__name__}: {str(e)[:160]}")
-    log("next: update the app with six files beside the page: data.json, players.json, cards.json, shots.json, show.json, show.mp3")
+    log("next: update the app with four files beside the page: data.json, players.json, cards.json, shots.json")
     return data
 
 
 def refresh_record(log=print):
     """Free, a few seconds: last night's results into both apps' data files, the boards left as they are. Prints the night."""
-    from .show import STAT
+    STAT = {"pts": "points", "reb": "rebounds", "ast": "assists", "fg3": "threes", "stl": "steals", "blk": "blocks", "pass_yds": "passing yards",
+            "rush_yds": "rushing yards", "rec_yds": "receiving yards", "rec": "catches", "atd": "touchdowns"}
     r, l = record(), lab()
     for p in (OUT, ROOT / "app" / "nfl" / "data.json"):
         d = _load(p)

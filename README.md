@@ -671,10 +671,6 @@ of the news the books couldn't have known (all of it for a surprise scratch, hal
 teammate was newly out, the over hit 62% while the old number said 50%; moving it took the Brier score from .2526 to .2428. The
 re-run saves its own scan, and the Results tab grades the last version shown before the game.
 
-**Tonight's show** (`show.py`). A two-host rundown written by templates from the board's own data: the calls, the case for and
-against, a pass, what stacking them really does. Recorded here with Kokoro, an open voice model that runs on this machine (355 MB,
-fetched on first use into `data/tts`), in about a minute. Without the recording it plays as captions.
-
 **Also new:** You vs the model (ten lines a day, settled by the next build), the slip builder with "run 100 nights", the in-game check
 (`research/nba_live_calc.py`: fit before Dec 1, checked on about 14,000 quarter breaks since), lines run both ways for a
 questionable teammate, players you follow, jerseys in team colors, a dock at the bottom.
