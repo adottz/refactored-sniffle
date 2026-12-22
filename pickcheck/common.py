@@ -32,11 +32,14 @@ def is_out(name):
     return norm_name(name) in OVERRIDES["out"]
 
 
-# A pick gets YES only when the data gives it at least this chance to win (pushes excluded).
-YES_AT = float(os.environ.get("PICKCHECK_YES_AT", "0.60"))
-# the market has to back a YES when a price is known (owner, Dec 20, 2026: "whatever you want"): on 833 graded book
-# lines the model's lone 60%+ calls hit 48.4%, and 55.0% when the market was at 55%+ on the same side
+# The YES rule (Dec 22, 2026; the owner left it to Claude). With a book price: the books and the model both at 55%+ on the
+# same side. On 1,537 graded book lines the books' own number was the best single predictor and the model worked best as a
+# second opinion that can say no: books 55%+ and the model 55%+ hit 60.7% of 234, against 58.4% of 137 when the model had to
+# be at 60%+, and 48% of 50 when the model leaned the other way (research/yes_rule_tests.py). With no price to check, the
+# model alone has to be at 60%+, and the write-up says nothing confirms it.
+MODEL_AT = float(os.environ.get("PICKCHECK_MODEL_AT", "0.55"))
 MARKET_AT = float(os.environ.get("PICKCHECK_MARKET_AT", "0.55"))
+YES_AT = float(os.environ.get("PICKCHECK_YES_AT", "0.60"))
 
 _session = requests.Session()
 _session.headers.update(UA)
@@ -212,31 +215,45 @@ class Verdict:
         return self.p_win / max(self.p_win + lose, 1e-9)
 
     @property
+    def real(self) -> float | None:
+        """The honest chance: three parts books, one part model (pricing.blend). None without a book price."""
+        if self.market is None:
+            return None
+        from .pricing import blend
+        return blend(self.p_decided, self.market)
+
+    @property
     def verdict(self) -> str:
         if any(c.level == "fail" for c in self.checks):
             return "NO"
-        if self.p_decided < YES_AT:
-            return "NO"
-        return "YES" if self.market is None or self.market >= MARKET_AT else "NO"
+        if self.market is None:
+            return "YES" if self.p_decided >= YES_AT else "NO"
+        return "YES" if self.p_decided >= MODEL_AT and self.market >= MARKET_AT else "NO"
 
     def headline(self) -> str:
-        pd_ = self.p_decided
+        pd_, k = self.p_decided, self.market
         fails = [c.text for c in self.checks if c.level == "fail"]
         if fails:
             return f"NO: can't stand behind it ({fails[0]})"
+        if k is None:
+            if self.verdict == "YES":
+                return (f"YES: the model gives it {pd_:.0%} (bar is {YES_AT:.0%}); no book price checked, so nothing confirms it "
+                        "(on real book lines the model alone has been close to a coin flip)")
+            if 1 - pd_ >= YES_AT and self.other_side:
+                return f"NO: the model gives it {pd_:.0%}; it leans the other way ({self.other_side} {1 - pd_:.0%})"
+            return f"NO: the model gives it {pd_:.0%} (bar is {YES_AT:.0%} with no book price)"
+        r = f"real chance {self.real:.0%} (books {k:.0%}, model {pd_:.0%})"
         if self.verdict == "YES":
-            if self.market is None:
-                return (f"YES: the data gives it {pd_:.0%} (bar is {YES_AT:.0%}); no price checked, and the market has to be at "
-                        f"{MARKET_AT:.0%}+ too when one is known")
-            return f"YES: the data gives it {pd_:.0%} and the market {self.market:.0%} (bars {YES_AT:.0%} and {MARKET_AT:.0%})"
-        if pd_ >= YES_AT and self.market is not None:
-            return (f"NO: the data gives it {pd_:.0%} but the market only {self.market:.0%}; YES needs the market at {MARKET_AT:.0%}+ too "
-                    "(the model's lone 60%+ calls have hit about 48% on real lines)")
-        if 1 - pd_ >= YES_AT and self.other_side:
-            return f"NO: the data gives it {pd_:.0%}; it leans the other way ({self.other_side} {1 - pd_:.0%})"
-        return f"NO: the data gives it {pd_:.0%} (bar is {YES_AT:.0%})"
+            return f"YES: {r}; both are at {MARKET_AT:.0%}+"
+        if self.real <= 0.47 and self.other_side:
+            return f"NO: {r}; it leans the other way ({self.other_side} {1 - self.real:.0%})"
+        if k >= MARKET_AT:
+            return f"NO: {r}; the books like it, our model doesn't, and sides like that have hit 48%"
+        if pd_ >= YES_AT:
+            return f"NO: {r}; only our model likes it, and its lone 60%+ calls have hit about 48% on real lines"
+        return f"NO: {r}; a YES needs both at {MARKET_AT:.0%}+"
 
     def to_dict(self):
         return dict(sport=self.sport, pick=self.pick, game=self.game, verdict=self.verdict, headline=self.headline(),
-                    p_win=self.p_win, p_push=self.p_push, p_decided=self.p_decided, market=self.market, sections=self.sections,
+                    p_win=self.p_win, p_push=self.p_push, p_decided=self.p_decided, market=self.market, real=self.real, sections=self.sections,
                     checks=[(c.level, c.text) for c in self.checks], model=self.model, record=self.record, result=self.result)

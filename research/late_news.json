@@ -1,0 +1,39 @@
+{
+ "first": "2026-12-14",
+ "last": "2026-12-20",
+ "results": {
+  "every line on those teams": {
+   "n": 416,
+   "over_hit": 0.541,
+   "books_said": 0.496,
+   "brier": {
+    "before_news": 0.2491,
+    "model_only": 0.2482,
+    "rule": 0.2462,
+    "full": 0.246
+   }
+  },
+  "a rotation teammate newly out (the model moved)": {
+   "n": 120,
+   "over_hit": 0.617,
+   "books_said": 0.497,
+   "brier": {
+    "before_news": 0.2526,
+    "model_only": 0.2493,
+    "rule": 0.2428,
+    "full": 0.2416
+   }
+  },
+  "the biggest moves": {
+   "n": 31,
+   "over_hit": 0.677,
+   "books_said": 0.493,
+   "brier": {
+    "before_news": 0.2548,
+    "model_only": 0.2478,
+    "rule": 0.2298,
+    "full": 0.2316
+   }
+  }
+ }
+}

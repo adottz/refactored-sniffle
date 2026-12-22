@@ -1,0 +1,98 @@
+{
+ "date": "2026-12-22",
+ "unit": "Brier x1e4",
+ "tests": [
+  {
+   "sport": "NBA",
+   "area": "all stats",
+   "name": "the real chance: three parts books, one part model",
+   "gains": [
+    41.0,
+    null
+   ],
+   "how": "970 graded real lines, against the model alone; it ties the books' own number (.2501 and .2497), which is still the bar to beat",
+   "result": "live"
+  },
+  {
+   "sport": "NFL",
+   "area": "all stats",
+   "name": "the real chance: three parts books, one part model",
+   "gains": [
+    99.0,
+    null
+   ],
+   "how": "567 graded real lines, against the model alone; it ties the books' own number (.2451 both)",
+   "result": "live"
+  },
+  {
+   "sport": "NBA + NFL",
+   "area": "the YES rule",
+   "name": "a YES needs the books and the model both at 55%+",
+   "gains": [
+    2.3,
+    null
+   ],
+   "unit": "points of hit rate",
+   "how": "234 graded lines at 60.7%, against 137 at 58.4% under the old rule. It was picked from those same lines, so it's being scored on new ones since Dec 21",
+   "result": "live"
+  },
+  {
+   "sport": "NBA",
+   "area": "late news",
+   "name": "move the books' old number when a teammate is ruled out after it was posted",
+   "gains": [
+    98.0,
+    null
+   ],
+   "how": "120 graded lines whose teammate was newly out: the over hit 62%, the books' number from before the news had said 50%",
+   "result": "live"
+  },
+  {
+   "sport": "NBA",
+   "area": "in-game",
+   "name": "the chance from what he has at the end of a quarter",
+   "gains": [
+    null,
+    null
+   ],
+   "unit": "hit rate",
+   "how": "fit on games before Dec 1, checked on about 14,000 quarter breaks since: said 30%, hit 31%; said 50%, hit 50%; said 70%, hit 68%",
+   "result": "live"
+  },
+  {
+   "sport": "NBA",
+   "area": "other books",
+   "name": "take the book whose number sticks out from the rest",
+   "gains": [
+    -7.0,
+    null
+   ],
+   "unit": "points of hit rate against what a gap that size should give",
+   "how": "195 graded numbers at the four biggest books: should have hit 59%, hit 52%",
+   "result": "failed"
+  },
+  {
+   "sport": "NFL",
+   "area": "other books",
+   "name": "take the book whose number sticks out from the rest",
+   "gains": [
+    -1.0,
+    null
+   ],
+   "unit": "points of hit rate against what a gap that size should give",
+   "how": "131 graded numbers at the four biggest books: should have hit 59%, hit 58%",
+   "result": "failed (no better than the size of the gap says)"
+  },
+  {
+   "sport": "NBA + NFL",
+   "area": "all stats",
+   "name": "correct each stat from how its own past lines came in",
+   "gains": [
+    -1.0,
+    -19.0
+   ],
+   "how": "1,537 graded real lines, one day left out at a time: mildest and strongest version",
+   "result": "failed"
+  }
+ ]
+}

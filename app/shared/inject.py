@@ -13,6 +13,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOD = (ROOT / "app" / "shared" / "ask.js").read_text()
 CSS = (ROOT / "app" / "shared" / "ask.css").read_text() + (ROOT / "app" / "shared" / "analytics.css").read_text()
 AN = (ROOT / "app" / "shared" / "analytics.js").read_text()
+STAGE = (ROOT / "app" / "shared" / "stage.js").read_text()             # the NBA and NFL pages only (they define STG)
+STAGE_CSS = (ROOT / "app" / "shared" / "stage.css").read_text()
 PAGES = [ROOT / "app" / p / "index.html" for p in ("pro", "nfl", "soccer")]
 
 
@@ -30,7 +32,15 @@ def inject(path):
     else:
         i = s.index("/* ================= my picks (db)")
         s = s[:i] + an + s[i:]
-    css = "/* ASK-CSS-BEGIN */\n" + CSS.rstrip() + "\n/* ASK-CSS-END */\n"
+    stage = "const STG = {" in s
+    if stage:
+        st = "/* STAGE-BEGIN (app/shared/stage.js: edit there, then run app/shared/inject.py) */\n" + STAGE.rstrip() + "\n/* STAGE-END */\n"
+        if "/* STAGE-BEGIN" in s:
+            s = re.sub(r"/\* STAGE-BEGIN.*?/\* STAGE-END \*/\n", lambda _: st, s, flags=re.S)
+        else:
+            i = s.index("/* ASK-END */\n") + len("/* ASK-END */\n")
+            s = s[:i] + st + s[i:]
+    css = "/* ASK-CSS-BEGIN */\n" + CSS.rstrip() + ("\n" + STAGE_CSS.rstrip() if stage else "") + "\n/* ASK-CSS-END */\n"
     if "/* ASK-CSS-BEGIN */" in s:
         s = re.sub(r"/\* ASK-CSS-BEGIN \*/.*?/\* ASK-CSS-END \*/\n", lambda _: css, s, flags=re.S)
     else:

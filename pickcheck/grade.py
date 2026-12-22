@@ -128,10 +128,18 @@ def _finished(start_iso=None, et_date=None):
 
 
 def grade_scans():
-    rows, seen = [], set()
-    for f in sorted(glob.glob(str(ROOT / "logs" / "scans" / "*.json"))):      # oldest first: the earliest scan of a line counts
-        s = json.load(open(f))
-        if s.get("sport") == "soccer":       # model-only lines (no book price): graded by grade_soccer for the Results view
+    """One row per posted line. model and market are from the first pull, the fair test of one against the other. When the board
+    was re-run before tip-off, t_model / t_market / t_news hold the last version shown before the game: the app's own call."""
+    rows, seen, tip = [], set(), {}
+    files = sorted(glob.glob(str(ROOT / "logs" / "scans" / "*.json")))        # oldest first: the earliest scan of a line counts
+    scans = [json.load(open(f)) for f in files]
+    for s in scans:
+        if s.get("rerun"):
+            for r in s["rows"]:
+                if r.get("start") and datetime.fromisoformat(s["at"]) < datetime.fromisoformat(r["start"].replace("Z", "+00:00")):
+                    tip[(s["sport"], str(_et_date(r["start"])), r["player"], r["stat"], r["line"])] = r
+    for s in scans:
+        if s.get("sport") == "soccer" or s.get("rerun"):       # soccer: model-only lines (no book price), graded by grade_soccer
             continue
         for r in s["rows"]:
             date = _et_date(r["start"]) if r.get("start") else _et_date(s["at"])
@@ -149,6 +157,9 @@ def grade_scans():
             rows.append(dict(sport=s["sport"], date=str(date), player=r["player"], stat=r["stat"], line=r["line"],
                              y=float(v > r["line"]), model=r["model"], market=r["market"], blend=r["blend"], actual=v, game=r.get("game"),
                              mean=r.get("mean"), vol=r.get("min_proj"), vol_act=LAST_VOL.get("v"), raw=r.get("model_raw")))
+            t = tip.get(key)
+            if t:
+                rows[-1].update(t_model=t["model"], t_market=t["market"], t_news=bool(t.get("news")), t_mean=t.get("mean"), t_vol=t.get("min_proj"))
     return pd.DataFrame(rows)
 
 
@@ -228,7 +239,7 @@ def grade_soccer():
 
 
 CLOSE = (0.35, 0.65)    # owner, Dec 20, 2026: only lines priced near even (about -185 to +185); a -1000 line says nothing
-YES_P, YES_M = 0.60, 0.55
+RULE_FROM = "2026-12-22"   # the day "both at 55%+" replaced "model 60%+ and books 55%+"; earlier days are re-scored under it
 
 
 def _wilson_hi(k, n, z=1.645):
@@ -239,24 +250,37 @@ def _wilson_hi(k, n, z=1.645):
 
 
 def results_frame(G):
-    """The app's call on every close graded line: the side the model leaned, its chance and the market's for that side,
-    the verdict under today's rule (model 60%+ and the market 55%+ when there's a price) and whether that side hit."""
+    """The app's call on every close graded line, under today's rule and corrections: the side the real chance leaned (three
+    parts books, one part model; soccer: the model alone, no price is pulled), and whether that side hit."""
+    from . import lean as LN
+    from .common import MARKET_AT, MODEL_AT, YES_AT
+    from .pricing import blend
     if G is None or G.empty:
         return pd.DataFrame()
     x = G.copy()
-    ref = np.where(x.market.notna(), x.market, x.model)       # the book's price; soccer: the model's chance (no price pulled)
+    x["mod"] = LN.history(x)
+    x["news"] = False
+    if "t_model" in x:                                        # the board was re-run before tip: the last version shown is the call
+        k = x.t_model.notna()
+        for a, b in (("mod", "t_model"), ("market", "t_market"), ("mean", "t_mean"), ("vol", "t_vol")):
+            x.loc[k, a] = x.loc[k, b].astype(float)
+        x.loc[k, "news"] = x.loc[k, "t_news"].astype(bool)
+    ref = np.where(x.market.notna(), x.market, x.model)       # the book's price; soccer: the model's chance
     x = x[(ref >= CLOSE[0]) & (ref <= CLOSE[1])].copy()
     if x.empty:
         return x
-    over = x.model >= 0.5                                       # the side the model leaned (soccer: "no" when under 50%)
+    priced = x.market.notna().values
+    real = np.array([blend(a, b) if k else a for a, b, k in zip(x["mod"], x.market, priced)], dtype=float)
+    over = real >= 0.5
+    flip = lambda v: np.where(over, v, 1 - v)
     x["side"] = np.where(over, "over", "under")
-    x["p"] = np.where(over, x.model, 1 - x.model)
-    x["m"] = np.where(x.market.isna(), np.nan, np.where(over, x.market, 1 - x.market))
-    x["hit"] = np.where(over, x.y, 1 - x.y)
+    x["p"], x["m"], x["pm"], x["hit"] = flip(real), np.where(priced, flip(x.market.astype(float)), np.nan), flip(x["mod"]), flip(x.y)
     yes_ok = (x.sport != "soccer") | over                      # soccer props are yes-only bets: a "no" lean is never a YES call
-    x["yes"] = (x.p >= YES_P) & (x.m.isna() | (x.m >= YES_M)) & yes_ok
-    x["kind"] = np.where(x.yes, np.where(x.m.isna(), "model only (no price)", "model and market"),
-                         np.where(x.p < YES_P, "under 60%", np.where(yes_ok, "model only (market against)", "leaned no (no bet)")))
+    eps = 1e-9
+    x["yes"] = np.where(priced, (x.m >= MARKET_AT - eps) & (x.pm >= MODEL_AT - eps), x.pm >= YES_AT - eps) & yes_ok
+    x["kind"] = np.where(x.yes, np.where(priced, "both 55%+", "model only (no price)"),
+                         np.where(priced, np.where(x.m >= MARKET_AT, "books yes, model no", np.where(x.pm >= YES_AT, "model yes, books no", "too close")),
+                                  np.where(x.pm < YES_AT, "under 60%", "leaned no (no bet)")))
     return x
 
 
@@ -264,7 +288,7 @@ def results(G, days=14, window=28):
     """The Results view's data: the last `days` days of close lines, each kind's record over the last `window` days, and
     the kinds where YES is paused (20+ close lines and the lean clearly under 50%: the 90% upper bound below it)."""
     x = results_frame(G)
-    out = dict(window=list(CLOSE), rule="YES needs the model at 60%+ and, when there's a price, the market at 55%+", lines=[], kinds=[], paused=[], types={})
+    out = dict(window=list(CLOSE), rule="YES = the books and the model both at 55%+ on the same side", rule_from=RULE_FROM, lines=[], kinds=[], paused=[], types={})
     if x.empty:
         return out
     d = pd.to_datetime(x.date)
@@ -273,21 +297,23 @@ def results(G, days=14, window=28):
     r_ = lambda v, n=3: None if v is None or (isinstance(v, float) and not np.isfinite(v)) else round(float(v), n)
     ex = lambda z, k: r_(getattr(z, k, None), 1)       # what the model expected, and the minutes or volume it expected vs got
     out["lines"] = [[z.sport, z.date, z.player, z.stat, r_(z.line, 1), z.side, r_(z.p), r_(z.m), int(bool(z.yes)), r_(z.actual, 1), int(z.hit), z.kind, z.game,
-                     ex(z, "mean"), ex(z, "vol"), ex(z, "vol_act")] for z in recent.itertuples()]
+                     ex(z, "mean"), ex(z, "vol"), ex(z, "vol_act"), r_(z.pm), int(bool(z.news))] for z in recent.itertuples()]
     w = x[d > last - pd.Timedelta(days=window)]
     for (sp, st, sd), k in w.groupby(["sport", "stat", "side"]):
         n, h = len(k), int(k.hit.sum())
         y = k[k.yes]
-        # paused: the lean clearly loses (20+ lines), or its YES calls (20+) have shown they aren't 60% shots, which is
-        # what a YES claims (Dec 22, 2026)
+        # paused: the lean clearly loses (20+ lines), or its YES calls (20+) have shown they aren't even 55% shots, which
+        # is what a YES claims
         yn, yh = int(len(y)), int(y.hit.sum())
-        paused = bool((n >= 20 and _wilson_hi(h, n) < 0.5) or (yn >= 20 and _wilson_hi(yh, yn) < YES_P))
+        paused = bool((n >= 20 and _wilson_hi(h, n) < 0.5) or (yn >= 20 and _wilson_hi(yh, yn) < 0.55))
         out["kinds"].append(dict(sport=sp, stat=st, side=sd, n=n, hit=r_(h / n), said=r_(k.p.mean()), mkt=r_(k.m.mean()) if k.m.notna().any() else None,
                                  yes_n=int(len(y)), yes_hit=int(y.hit.sum()), paused=paused))
         if paused:
             out["paused"].append([sp, st, sd, n, r_(h / n)])
     for (sp, kd), k in w.groupby(["sport", "kind"]):
         out["types"].setdefault(sp, {})[kd] = dict(n=int(len(k)), hit=r_(k.hit.mean()), said=r_(k.p.mean()))
+    for sp, k in w[w.news & w.yes].groupby("sport"):           # calls made on a number taken before the news: tracked on their own
+        out["types"].setdefault(sp, {})["late news"] = dict(n=int(len(k)), hit=r_(k.hit.mean()), said=r_(k.p.mean()))
     out["kinds"].sort(key=lambda z: (z["sport"], -z["n"]))
     out["first"], out["last"] = str(d.min().date()), str(last.date())
     return out
@@ -321,7 +347,7 @@ def results_text(R):
     L = [f"RESULTS on close lines (priced {R['window'][0]:.0%}-{R['window'][1]:.0%}; soccer by the model's chance), {R.get('first', '?')} to {R.get('last', '?')}"]
     for sp, T in sorted(R.get("types", {}).items()):
         L.append(f"  {sp}: " + "; ".join(f"{k}: {v['hit']:.0%} of {v['n']} (said {v['said']:.0%})" for k, v in T.items()))
-    L.append("By kind (last 28 days; the side the model leaned):")
+    L.append("By kind (last 28 days; the side the real chance leaned):")
     for k in R.get("kinds", []):
         L.append(f"  {k['sport']} {k['stat']} {k['side']}: {k['hit']:.0%} of {k['n']} (said {k['said']:.0%})" + (f", YES {k['yes_hit']}-{k['yes_n'] - k['yes_hit']}" if k["yes_n"] else "")
                  + ("  << YES PAUSED" if k["paused"] else ""))

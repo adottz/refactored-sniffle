@@ -1,7 +1,7 @@
 """Render a Verdict as a plain-text / markdown report."""
 from __future__ import annotations
 
-from .common import MARKET_AT, YES_AT, Verdict
+from .common import MARKET_AT, MODEL_AT, YES_AT, Verdict
 
 ICON = {"ok": "✓", "warn": "!", "fail": "✗"}
 
@@ -22,7 +22,7 @@ def render(v: Verdict) -> str:
     if v.p_push > 0.0005:
         odds += f" · push {v.p_push:.1%}"
     odds += f" · lose {lose:.1%}"
-    L.append(f"CHANCE   {odds}")
+    L.append(f"MODEL    {odds} (our model alone)" if v.real is not None else f"CHANCE   {odds}")
     if v.result:
         L.append(f"RESULT   {v.result}")
     for title, rows in v.sections:
@@ -59,6 +59,6 @@ def render(v: Verdict) -> str:
         L.append("MODEL")
         L.append("  " + v.model)
     L.append("")
-    L.append(f"Rule: YES only when the data gives the pick {YES_AT:.0%}+ to win (pushes aside), the market gives it {MARKET_AT:.0%}+ "
-             "when a price is known, and every check passes.")
+    L.append(f"Rule: YES when the books and the model both have it at {MARKET_AT:.0%}+ and every check passes; with no book price, the model "
+             f"alone has to be at {YES_AT:.0%}+ (model bar with a price: {MODEL_AT:.0%}). Real chance = 3 parts books, 1 part model.")
     return "\n".join(L)

@@ -90,3 +90,15 @@
 - Dec 22, 2026, NFL starters (nfl_expected_qb.py): last game's leading passer is the next starter 90.5% of the time (last
   starter 89.4%; 63% against 20% when they differ, n=35). The schedule's listed starter is wrong for 3% of played games in
   2026, mostly around quarterback changes, and its future rows carry the last listing forward.
+- Dec 22, 2026, the big rebuild (owner: "full reins"):
+  - The real chance (3 parts books, 1 part model) replaces the model's number everywhere. 1,537 graded lines: honest within noise at
+    every level; it ties the books alone, it doesn't beat them.
+  - YES = both at 55%+: 234 lines, 60.7%, vs 137 at 58.4% before. In-sample choice; yes_rule_prereg_20261222.json holds the Dec 21
+    board's calls, saved before grading.
+  - late_news.py: 416 graded lines on teams whose injury report changed after the pull. Where the model moved (a rotation teammate
+    newly out, n=120) the over hit 61.7% and the stale book number said 49.7%. The best-fitting share of the model's move is 2.0
+    +/- 0.8; the live rule uses at most 1.0. Nearly all of these come from two 4 AM pulls (Dec 14 and 18): at 4 PM most news is in.
+  - books_tests.py: numbers that stick out from the other books hit 52% of 195 (NBA; 59% expected) and 58% of 131 (NFL; 59%).
+  - Correcting each stat from its own graded lines: .2483 -> .2484 to .2502, one day left out at a time. Dropped.
+  - Points lines never make a YES (0 of 423 close lines): books post them near 50/50 and move the number, not the price.
+

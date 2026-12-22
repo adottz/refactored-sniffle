@@ -148,3 +148,24 @@ def text(lean, stat_label):
         return None
     pts = abs(shift(0.5, lean) - 0.5) * 100
     return f"the model runs {pts:.0f} point{'s' if round(pts) != 1 else ''} {'high' if lean > 0 else 'low'} on {stat_label} overs across recent slates; taken out"
+
+
+def history(G):
+    """Graded rows (grade.grade_scans) -> the model's chance as the app states it now. Scans before Dec 22, 2026 saved only the
+    untouched number, so the lean is taken out of them the same way: that slate's lines plus the two weeks before it, prices only."""
+    import numpy as np
+    import pandas as pd
+    out = G["model"].astype(float).copy()
+    raw = G["raw"] if "raw" in G else pd.Series(np.nan, index=G.index)
+    old = raw.isna() & G.market.notna() & (G.stat != "atd")
+    if not old.any():
+        return out
+    base = raw.fillna(G["model"]).astype(float)
+    gap = pd.Series([max(-CAP, min(CAP, _lg(a) - _lg(b))) if b == b and b is not None else np.nan for a, b in zip(base, G.market)], index=G.index)
+    day = pd.to_datetime(G.date)
+    for (sp, d, st), ix in G[old].groupby(["sport", "date", "stat"]).groups.items():
+        d0 = pd.Timestamp(d)
+        h = (G.sport == sp) & (G.stat == st) & (day < d0) & (day >= d0 - pd.Timedelta(days=HIST_DAYS)) & gap.notna()
+        ln = (gap.loc[ix].sum() + HIST_W * gap[h].sum()) / (len(ix) + HIST_W * int(h.sum()) + K)
+        out.loc[ix] = [shift(p, ln) for p in base.loc[ix]]
+    return out

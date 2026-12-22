@@ -660,6 +660,14 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
     try:                                  # advanced stats, situations and offense-vs-defense (pickcheck.nfl_more; seconds)
         from . import nfl_more as NM
         NM.enrich(data, players, log=log)
+        no = PRO.nfl_numbers()            # jersey numbers for the app's art
+        for pid, x in players.items():
+            x["no"] = no.get(str(pid))
+        for t in (data["board"].get("teams") or {}).values():
+            for x in t.get("rotation") or []:
+                x["no"] = no.get(str(x.get("pid")))
+        from . import books as BK
+        BK.backfill(data["board"].get("props") or [], "nfl")
     except Exception as e:
         log(f"advanced NFL analytics failed: {type(e).__name__}: {str(e)[:200]}")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -667,6 +675,11 @@ def build(hours=3.0, credits=8, reuse=False, n_cards=None, log=print, td_credits
         (OUT_DIR / name).write_text(json.dumps(obj, separators=(",", ":"), default=str))
     log("wrote " + ", ".join(f"{n} ({(OUT_DIR / n).stat().st_size / 1024:.0f} KB)" for n in ("data.json", "players.json", "cards.json"))
         + f" in {time.time() - t0:.0f}s")
+    try:                                  # the two-host rundown the app plays (pickcheck.show; about a minute)
+        from . import show
+        show.write("nfl", log=log)
+    except Exception as e:
+        log(f"show skipped: {type(e).__name__}: {str(e)[:160]}")
     return data
 
 

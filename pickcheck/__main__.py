@@ -146,7 +146,7 @@ def main(argv=None):
         except Exception as e:
             mv = [("Market", f"live price check failed ({type(e).__name__}: {str(e)[:160]}); the verdict above stands without it")]
         v.sections.append(("Market (live, The Odds API)", mv))
-    if p.get("market") == "prop" and v.p_decided >= 0.6:      # a kind of pick that keeps losing on close lines: YES paused
+    if p.get("market") == "prop" and v.verdict == "YES":      # a kind of pick that keeps losing on close lines: YES paused
         try:
             from .common import load_cal
             K = load_cal("kinds") or {}

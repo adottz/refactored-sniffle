@@ -89,9 +89,9 @@ function l10Chip(r) {   // the Props row's quick hit rate: last 10 at the posted
   return ` · L10 <b class="${h / G.length >= .6 ? "up" : h / G.length <= .4 ? "dn" : ""}">${h}/${G.length}</b>${newsChip(r)}`;
 }
 /* ---------------- Results (owner, Dec 20, 2026): how the app's calls did, on close lines only (books priced near even).
-   record.results comes from pickcheck.grade.results_all: lines = [sport, date, player, stat, line, side, model chance for
-   that side, market's, YES (1/0), actual, hit (1/0), kind, game]; kinds over the last 28 days; paused = kinds where the
-   model's side has clearly lost (20+ close lines, 90% upper bound under 50%): no YES there until they recover. ---------------- */
+   record.results comes from pickcheck.grade.results_all: lines = [sport, date, player, stat, line, side, real chance of
+   that side, the books', YES (1/0), actual, hit (1/0), kind, game, projection, workload expected, workload got, the model's];
+   kinds over the last 28 days; paused = kinds that have clearly lost: no YES there until they recover. ---------------- */
 const RS = {date: null, f: "yes"};
 function rsData() {
   const R = (D.record || {}).results || {}, sp = SP.toLowerCase();
@@ -121,7 +121,7 @@ function rsRow(x) {
   return `<div class="rsr ${hit ? "w" : "l"}"><span class="rsi" aria-label="${hit ? "hit" : "missed"}">${hit ? "✓" : "✗"}</span>
     <span class="rsm"><b>${esc(pl)}</b><span class="rsp">${SP === "Soccer" ? `${rsSide(sd)}: ${ln > 1 ? Math.ceil(ln) + "+ " : ""}${esc(STAT[st] || st)}` : `${esc(cap(sd))} ${num(ln)} ${esc(STAT[st] || st)}`}</span><span class="tiny">${game ? esc(gShort(game)) : ""}${mean != null ? `${game ? " · " : ""}expected ${num(mean)}` : ""}</span>${why ? `<span class="rsw">${esc(why[1])}</span>` : ""}</span>
     <span class="n"><b class="rsg">${num(act)}</b><span class="tiny">got</span></span>
-    <span class="n">${yes ? `<b class="up">YES</b>` : `<b class="rsno">NO</b>`}<span class="tiny">model ${pct(p)}</span><span class="tiny">${m != null ? "books " + pct(m) : "no price"}</span></span></div>`;
+    <span class="n">${yes ? `<b class="up">YES</b>` : `<b class="rsno">NO</b>`}<span class="tiny">${m != null ? `${pct(p)} · books ${pct(m)}` : `model ${pct(p)}`}</span></span></div>`;
 }
 function missNote(day) {   // why the day's missed YES calls missed, in one line
   const W = day.filter(x => x[8] === 1 && !x[10]).map(whyMiss).filter(Boolean); if (W.length < 2) return "";
@@ -136,7 +136,7 @@ function rsBoxHTML() {
   const fmtD = s => new Date(s + "T12:00:00").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"});
   return `<div class="chips" role="group" aria-label="Day">${dates.slice(0, 10).map(x => `<button type="button" data-rsdate="${x}" class="${x === d ? "on" : ""}">${esc(fmtD(x))}</button>`).join("")}</div>
   <div class="chips" role="group" aria-label="Which calls" style="margin-top:8px"><button type="button" data-rsf="yes" class="${RS.f === "yes" ? "on" : ""}">YES calls · ${yes.length}</button><button type="button" data-rsf="all" class="${RS.f === "all" ? "on" : ""}">Every close line · ${day.length}</button></div>
-  <p class="small" style="margin:12px 0 4px"><b>${esc(fmtD(d))}</b>: YES calls ${yw}-${yes.length - yw}${yes.length ? ` (${pct(yw / yes.length)})` : ""} · the model's side hit ${lh} of ${day.length} close lines (${pct(lh / day.length)})</p>
+  <p class="small" style="margin:12px 0 4px"><b>${esc(fmtD(d))}</b>: YES calls ${yw}-${yes.length - yw}${yes.length ? ` (${pct(yw / yes.length)})` : ""} · the side we leaned hit ${lh} of ${day.length} close lines (${pct(lh / day.length)})</p>
   ${missNote(day)}
   ${show.length ? `<div class="rsl">${show.map(rsRow).join("")}</div>` : `<p class="muted small">No YES calls on close lines that day.</p>`}`;
 }
@@ -147,36 +147,43 @@ function resultsView() {
   if (!L.length && !K.length) return head + `<p class="muted">No graded close lines yet. Lines are graded once the games are over and the box scores are out, so the first results show the day after.</p>`;
   const yes = L.filter(x => x[8] === 1), yw = yes.filter(x => x[10] === 1).length, lh = L.filter(x => x[10] === 1).length;
   const said = yes.length ? yes.reduce((a, x) => a + x[6], 0) / yes.length : null;
-  const tk = [["model and market", "YES: model 60%+ and market 55%+"], ["model only (no price)", "YES: model 60%+, no book price"], ["model only (market against)", "Model 60%+ but the market under 55% (now a NO)"],
-    ["leaned no (no bet)", "The model 60%+ on \"no\" (not a bet)"], ["under 60%", "The model under 60% (a NO)"]];
+  const tk = [["both 55%+", "YES: the books and our model both at 55%+"], ["books yes, model no", "The books at 55%+, our model not on board"], ["model yes, books no", "Our model at 60%+, the books under 55%"], ["too close", "Neither side stands out"],
+    ["model only (no price)", "YES: model 60%+, no book price"], ["leaned no (no bet)", "The model 60%+ on \"no\" (not a bet)"], ["under 60%", "The model under 60% (a NO)"]];
   return `${head}
   <div class="figs">
-    <div class="fig"><div class="big">${yw}-${yes.length - yw}</div><div class="lab">YES calls, last 2 weeks${yes.length ? ` · ${pct(yw / yes.length)} hit (the model said ${pct(said)})` : ""}</div></div>
-    <div class="fig"><div class="big">${L.length ? pct(lh / L.length) : "–"}</div><div class="lab">the model's side on all ${L.length} close lines</div></div>
+    <div class="fig"><div class="big">${yw}-${yes.length - yw}</div><div class="lab">YES calls, last 2 weeks${yes.length ? ` · ${pct(yw / yes.length)} hit, the app said ${pct(said)}` : ""}</div></div>
+    <div class="fig"><div class="big">${L.length ? pct(lh / L.length) : "–"}</div><div class="lab">the side we leaned, on all ${L.length} close lines</div></div>
   </div>
-  ${P.length ? `<div class="note" style="margin-top:14px"><b>YES is paused for ${P.map(x => `${esc(rsKind(x[1], x[2]))}s (the model's side hit ${pct(x[4])} of ${x[3]} close lines)`).join("; ")}.</b> The app calls these NO until they recover: a kind is paused when it has 20+ close lines and its record is clearly under 50%.</div>` : ""}
+  ${P.length ? `<div class="note" style="margin-top:14px"><b>YES is paused for ${P.map(x => `${esc(rsKind(x[1], x[2]))}s (that side hit ${pct(x[4])} of ${x[3]} close lines)`).join("; ")}.</b> The app calls these NO until they recover.</div>` : ""}
+  ${honestHTML(L)}
   ${trustHTML()}
-  <div class="sec"><h3>Day by day</h3><span>✓ = the side the model leaned hit · tap a day</span></div>
+  <div class="sec"><h3>Day by day</h3><span>✓ = the side we leaned hit · tap a day</span></div>
   <div class="card" id="rsbox">${rsBoxHTML()}</div>
-  <div class="sec"><h3>By kind of call</h3><span>last 28 days · hit rate vs what the model said</span></div>
+  <div class="sec"><h3>By kind of call</h3><span>last 28 days · hit rate vs what the app said</span></div>
   <div class="card"><div class="rlr hd"><span></span><span class="n tiny">Hit</span><span class="n tiny">Said</span></div>
     ${tk.filter(([k]) => T[k]).map(([k, lab]) => `<div class="rlr"><span>${esc(lab)}<span class="tiny">${T[k].n} close lines</span></span><span class="n ${T[k].hit >= .55 ? "up" : T[k].hit < .5 ? "dn" : ""}">${pct(T[k].hit)}</span><span class="n">${pct(T[k].said)}</span></div>`).join("")}</div>
-  <div class="card"><div class="row"><b>By stat and side</b><span class="tiny">the side the model leaned · YES record</span></div>
+  <div class="card"><div class="row"><b>By stat and side</b><span class="tiny">the side we leaned · YES record</span></div>
     <div class="rlr hd"><span></span><span class="n tiny">Hit</span><span class="n tiny">YES</span></div>
-    ${K.map(k => `<div class="rlr"><span>${esc(rsKind(k.stat, k.side))}<span class="tiny">${k.n} close lines · the model said ${pct(k.said)}${k.mkt != null ? `, the market ${pct(k.mkt)}` : ""}</span></span><span class="n ${k.hit >= .55 ? "up" : k.hit < .45 ? "dn" : ""}">${pct(k.hit)}</span><span class="n">${k.yes_n ? `${k.yes_hit}-${k.yes_n - k.yes_hit}` : "–"}${k.paused ? `<span class="tiny rk" style="color:var(--no)">paused</span>` : ""}</span></div>`).join("")}</div>
+    ${K.map(k => `<div class="rlr"><span>${esc(rsKind(k.stat, k.side))}<span class="tiny">${k.n} close lines · the app said ${pct(k.said)}${k.mkt != null ? `, the books ${pct(k.mkt)}` : ""}</span></span><span class="n ${k.hit >= .55 ? "up" : k.hit < .45 ? "dn" : ""}">${pct(k.hit)}</span><span class="n">${k.yes_n ? `${k.yes_hit}-${k.yes_n - k.yes_hit}` : "–"}${k.paused ? `<span class="tiny rk" style="color:var(--no)">paused</span>` : ""}</span></div>`).join("")}</div>
+  ${R.rule_from ? `<p class="tiny" style="margin-top:12px"><b>About the rule.</b> Since Dec 22, 2026 a YES means the books and our model both have it at 55%+. Days before that are re-scored under it, and it was picked by studying those same games, so judge it on what comes after.</p>` : ""}
   <p class="tiny" style="margin-top:12px">Graded from box scores the day after (FPL and La Liga box scores for soccer). Every build re-checks the kinds, so a paused kind comes back once its record recovers.</p>`;
+}
+function honestHTML(L) {   // does 60% mean 60%? every close line, grouped by the chance the app gave its side
+  const B = [[.5, .53, "50-52%"], [.53, .56, "53-55%"], [.56, .6, "56-59%"], [.6, 1, "60%+"]].map(([a, b, t]) => { const X = L.filter(x => x[7] != null && x[6] >= a && x[6] < b); return {t, n: X.length, said: X.reduce((q, x) => q + x[6], 0) / (X.length || 1), hit: X.filter(x => x[10]).length / (X.length || 1)}; }).filter(b => b.n >= 15);
+  if (B.length < 2) return "";
+  return `<div class="sec"><h3>Does 60% mean 60%?</h3><span>every close line by the chance we gave it, and how often it hit</span></div><div class="card hon">${B.map(b => `<div class="ho-r"><span>We said <b>${b.t}</b><small>${b.n} lines</small></span><i><u style="width:${(b.hit * 100).toFixed(0)}%"></u><s style="left:${(b.said * 100).toFixed(1)}%"></s></i><b>${pct(b.hit)}</b></div>`).join("")}<p class="tiny" style="margin:10px 0 0">Bar = how often they hit. Mark = what we said. The closer they are, the more you can trust the number.</p></div>`;
 }
 /* ---------------- Calls (Dec 22, 2026): YES calls ranked by how calls like them really did, last night's results, what to
    trust, and one player's lines side by side ("you said LeBron's rebounds over his assists"). ---------------- */
-const PROV = {n: 20, p: .55};   // a kind's YES record is pulled toward 55% (all YES calls so far) by 20 calls' worth until it has its own
+const PROV = {n: 20, p: .57};   // a kind's YES record is pulled toward 55% (all YES calls so far) by 20 calls' worth until it has its own
 const kindOf = (stat, side) => rsData().K.find(z => z.stat === stat && z.side === side) || null;
 function yesRec(stat, side) { const k = kindOf(stat, side); return k && k.yes_n ? {w: k.yes_hit, n: k.yes_n} : null; }
 function provenP(stat, side) { const y = yesRec(stat, side) || {w: 0, n: 0}; return (y.w + PROV.n * PROV.p) / (y.n + PROV.n); }
 const recTxt = y => `${y.w}-${y.n - y.w}`;
 const isLive = r => !r.start || new Date(r.start).getTime() > Date.now();
-function yesCalls() {   // every YES call on the board, best-proven kind first; games that started drop out while others are still to come
+function yesCalls() {   // every YES call on the board, likeliest first; games that started drop out while others are still to come
   const A = (D.nba.props || []).map(r => ({r, s: side(r)})).filter(x => x.s.yes), L = A.filter(x => isLive(x.r));
-  const k = x => provenP(x.r.stat, x.s.over ? "over" : "under") * 10 + x.s.pb;
+  const k = x => x.s.pb;   // the real chance: honest at every level so far
   return {all: A.length, live: L.length, L: (L.length ? L : A).sort((a, b) => k(b) - k(a))};
 }
 function likeTxt(stat, side) {   // "YES calls like this: 11-3"
@@ -184,7 +191,7 @@ function likeTxt(stat, side) {   // "YES calls like this: 11-3"
   return y && y.n >= 5 ? `YES calls like this: ${recTxt(y)}` : k && k.n >= 20 ? `leans like this hit ${pct(k.hit)} of ${k.n}` : "no record for this kind yet";
 }
 function apartRec(yes) {   // the model 10+ points above the books on its own side: [hits, lines] on graded close lines, for YES calls or for the rest
-  const X = rsData().L.filter(x => x[7] != null && x[6] - x[7] >= .0995 && !!x[8] === !!yes); return [X.filter(x => x[10] === 1).length, X.length];
+  const X = rsData().L.filter(x => x[7] != null && x[16] != null && x[16] - x[7] >= .0995 && !!x[8] === !!yes); return [X.filter(x => x[10] === 1).length, X.length];
 }
 function apartSay(r) {   // [points apart, what being this far from the books has really meant, from the record]
   const s = side(r), gap = Math.round(Math.abs(r.gap || 0) * 100), up = r.model >= .5, p = up ? r.model : 1 - r.model, m = up ? r.market : 1 - r.market;
@@ -203,7 +210,7 @@ function lastNightHTML() {   // how the last graded day went, win or lose, at th
   const d = L.map(x => x[1]).sort().pop(), day = L.filter(x => x[1] === d), yes = day.filter(x => x[8] === 1).sort((a, b) => b[10] - a[10]), w = yes.filter(x => x[10] === 1).length;
   const now = typeof etDate === "function" ? etDate(new Date().toISOString()) : D.nba.date || d, gap = Math.round((new Date(now + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5), lab = gap === 1 ? "Last night" : new Date(d + "T12:00:00").toLocaleDateString("en-US", {weekday: "long", month: "short", day: "numeric"});
   const lh = day.filter(x => x[10] === 1).length;
-  return `<a class="card tap lastn" href="#results"><span class="ln-t"><b>${esc(lab)}</b><span class="tiny">${yes.length ? `${w} of ${yes.length} YES calls hit` : `no YES calls; the model's lean hit ${lh} of ${day.length}`} · see every call and why the misses missed ›</span></span>${yes.length ? `<span class="ln-r ${w * 2 >= yes.length ? "up" : "dn"}">${w}-${yes.length - w}</span><span class="ln-d" aria-hidden="true">${yes.slice(0, 40).map(x => `<i class="${x[10] ? "w" : "l"}"></i>`).join("")}</span>` : ""}</a>`;
+  return `<a class="card tap lastn" href="#results"><span class="ln-t"><b>${esc(lab)}</b><span class="tiny">${yes.length ? `${w} of ${yes.length} YES calls hit` : `no YES calls; the side we leaned hit ${lh} of ${day.length}`} · see every call and why the misses missed ›</span></span>${yes.length ? `<span class="ln-r ${w * 2 >= yes.length ? "up" : "dn"}">${w}-${yes.length - w}</span><span class="ln-d" aria-hidden="true">${yes.slice(0, 40).map(x => `<i class="${x[10] ? "w" : "l"}"></i>`).join("")}</span>` : ""}</a>`;
 }
 function trustRows() {   // each kind's standing, from its own graded lines: [rank, chip, chip class, name, detail]
   return rsData().K.filter(k => k.n >= 20 || k.yes_n >= 5).map(k => { const y = k.yes_n ? k.yes_hit / k.yes_n : 0, nm = rsKind(k.stat, k.side), lean = `leans hit ${pct(k.hit)} of ${k.n}`;
@@ -224,20 +231,20 @@ function hisLines(name) {   // every posted line for one player, strongest first
 }
 function hisLinesHTML(name, stat) {   // the side-by-side card on a player's page
   const L = hisLines(name); if (L.length < 2) return "";
-  const t = L[0], pick = x => `${x.s.word.toLowerCase()} ${num(x.r.line)} ${STAT[x.r.stat] || x.r.stat}`, nums = x => `model ${pct(x.s.pm)}${x.s.pk != null ? `, books ${pct(x.s.pk)}` : ""}`;
+  const t = L[0], pick = x => `${x.s.word.toLowerCase()} ${num(x.r.line)} ${STAT[x.r.stat] || x.r.stat}`, nums = x => `${pct(x.s.pb ?? x.s.pm)}${x.s.pk != null ? `: books ${pct(x.s.pk)}, model ${pct(x.s.pm)}` : " by the model"}`;
   const flip = t.k && t.k.n >= 20 && t.k.hit < .53 ? ` Leans like it have hit ${pct(t.k.hit)} of ${t.k.n}, so treat it as a coin flip.` : "";
   const say = t.s.yes ? `Best of his lines: <b>${esc(pick(t))}</b>, a YES (${nums(t)}).` : `None of his lines is a YES. The strongest lean is <b>${esc(pick(t))}</b> (${nums(t)}).${flip}`;
   return `<div class="sec" style="margin-top:22px"><h3>His lines, side by side</h3><span>${say}</span></div>
   <div class="plist hl2">${L.map(x => `<a class="prow${x.r.stat === stat ? " cur" : ""}" href="#p-${propKey(x.r)}"${x.r.stat === stat ? ` aria-current="true"` : ""}><span class="pr-n">${x.s.word} ${num(x.r.line)} ${esc(STAT[x.r.stat] || x.r.stat)}</span>
     <span class="pr-s">projection ${num(x.r.mean)}${x.n ? ` · last ${x.n}: <b class="${x.h / x.n >= .6 ? "up" : x.h / x.n <= .4 ? "dn" : ""}">${x.h}/${x.n}</b>` : ""}${x.s.yes && x.y && x.y.n >= 5 ? ` · YES calls like it <b class="${x.y.w / x.y.n >= .55 ? "up" : x.y.w / x.y.n < .47 ? "dn" : ""}">${recTxt(x.y)}</b>` : x.k && x.k.n >= 20 ? ` · leans like it <b class="${x.k.hit >= .55 ? "up" : x.k.hit < .47 ? "dn" : ""}">${pct(x.k.hit)}</b> of ${x.k.n}` : ""}</span>
-    <span class="pr-r"><span class="pr-c ${x.s.yes ? "yes" : ""}">${pct(x.s.pm)}</span><span class="pr-m">${x.s.yes ? "<b>YES</b> · " : ""}books ${pct(x.s.pk)}</span></span></a>`).join("")}</div>`;
+    <span class="pr-r"><span class="pr-c ${x.s.yes ? "yes" : ""}">${pct(x.s.pb ?? x.s.pm)}</span><span class="pr-m">${x.s.yes ? "<b>YES</b>" : "no call"}</span></span></a>`).join("")}</div>`;
 }
 function compareLines(player) {   // the same comparison for the Ask ("LeBron rebounds or assists?")
   const f = findOne(player); if (!f) return {error: `No player matching "${player}" on the board.`};
   const L = hisLines(f.name); if (!L.length) return {error: `No posted lines for ${f.name}.`};
-  return {player: f.name, strongest_first: L.map(x => ({pick: `${x.sd} ${x.r.line} ${STAT[x.r.stat] || x.r.stat}`, verdict: x.s.yes ? "YES" : "NO", model: +x.s.pm.toFixed(3), market: x.s.pk == null ? null : +x.s.pk.toFixed(3), projection: x.r.mean,
-    last_10_on_this_side: x.n ? `${x.h}/${x.n}` : undefined, season_average: x.r.season_avg, leans_like_this: x.k ? `${pct(x.k.hit)} of ${x.k.n} close lines hit (the model said ${pct(x.k.said)})` : "no record yet", yes_calls_like_this: x.y ? recTxt(x.y) : undefined})),
-    note: "Ordered by verdict, then by the model and the market together. Say plainly when the strongest is still a coin flip."};
+  return {player: f.name, strongest_first: L.map(x => ({pick: `${x.sd} ${x.r.line} ${STAT[x.r.stat] || x.r.stat}`, verdict: x.s.yes ? "YES" : "NO", real_chance: +(x.s.pb ?? x.s.pm).toFixed(3), books: x.s.pk == null ? null : +x.s.pk.toFixed(3), model_alone: +x.s.pm.toFixed(3), projection: x.r.mean,
+    last_10_on_this_side: x.n ? `${x.h}/${x.n}` : undefined, season_average: x.r.season_avg, leans_like_this: x.k ? `${pct(x.k.hit)} of ${x.k.n} close lines hit (the app said ${pct(x.k.said)})` : "no record yet", yes_calls_like_this: x.y ? recTxt(x.y) : undefined})),
+    note: "Ordered by verdict, then by the real chance (three parts books, one part model). Say plainly when the strongest is still a coin flip."};
 }
 if (!window.__rsBound) {   // the Results view's day and filter chips
   window.__rsBound = true;

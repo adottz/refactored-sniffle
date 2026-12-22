@@ -13,8 +13,9 @@ python -m pickcheck "Ja'Marr Chase anytime TD"
 
 ## The rule
 
-**YES = the data gives the pick at least a 60% chance to win (pushes set aside) and every check passes.**
-Anything else is NO. When the other side clears 60%, the report says so.
+**YES = the books and the model both give the pick's side 55%+ (pushes set aside), and every check passes.** With no
+price to compare, the model alone needs 60%+. Anything else is NO. The number shown is the **real chance**: three parts the
+books' no-vig chance, one part the model (Dec 22, 2026; see "The big rebuild" below for the record behind both).
 
 A check fails (automatic NO) when something the projection depends on isn't true: the player is Out or Doubtful
 on the official injury report, the listed starting QB is Out, the game has already started.
@@ -636,6 +637,52 @@ In week 16 of 2026, 12 of 32 teams expected a quarterback with under half of the
 the Matchup tab now rate the passing with him: Jacksonville is 9th on the season and about 27th with Quinn Ewers.
 
 Fixed: the NFL board read the injury file without downloading it, so a fresh container showed nobody hurt.
+
+## The big rebuild (Dec 22, 2026)
+
+The owner gave full control of the apps for a night ("full reins, do anything, just make it better"). What changed, with what
+it rests on. Everything on the pages is `app/shared/stage.js` and `stage.css` unless a file is named.
+
+**One honest number.** The real chance is three parts books, one part model, in log-odds (`pricing.blend`). On 1,537 graded
+real lines (Dec 14-20):
+
+| the real chance said | lines | average said | hit |
+|---|---|---|---|
+| 50-53% | 840 | 51.3% | 50.8% |
+| 53-56% | 378 | 54.4% | 50.8% |
+| 56-60% | 209 | 57.7% | 59.8% |
+| 60-64% | 77 | 61.6% | 57.1% |
+| 64%+ | 33 | 66.4% | 63.6% |
+
+Every row is inside its 90% range. The model alone wasn't close: where it said 70%, 50% hit. The real chance ties the books' own
+number (Brier .2501 and .2497 in the NBA, .2451 both in the NFL); it doesn't beat it.
+
+**The YES rule: the books and the model both at 55%+ on the same side.** 234 graded lines at 60.7% (NBA 99-74, NFL 43-18), against
+137 at 58.4% under the old rule. It was chosen from those lines, so `research/yes_rule_tests.py` keeps scoring it on new ones,
+starting with the Dec 21 board (`research/yes_rule_prereg_20261222.json`, saved before any of its games were graded).
+
+**Every book's own number** (`books.py`). A pull already returns each book's line, so it costs nothing extra. Pick your sportsbook
+once and every call shows the chance at its number. The book that sticks out isn't a bargain: 195 NBA numbers like that should
+have hit 59% and hit 52% (`research/books_tests.py`).
+
+**Late news** (`latenews.py`, `research/late_news.py`). `pro --rerun` runs the model again on the newest injury report, free, at the
+lines already pulled. The books' saved number hasn't heard the news, so it's moved too: the model's own change, times how much
+of the news the books couldn't have known (all of it for a surprise scratch, half for a Questionable). On 120 graded lines whose
+teammate was newly out, the over hit 62% while the old number said 50%; moving it took the Brier score from .2526 to .2428. The
+re-run saves its own scan, and the Results tab grades the last version shown before the game.
+
+**Tonight's show** (`show.py`). A two-host rundown written by templates from the board's own data: the calls, the case for and
+against, a pass, what stacking them really does. Recorded here with Kokoro, an open voice model that runs on this machine (355 MB,
+fetched on first use into `data/tts`), in about a minute. Without the recording it plays as captions.
+
+**Also new:** You vs the model (ten lines a day, settled by the next build), the slip builder with "run 100 nights", the in-game check
+(`research/nba_live_calc.py`: fit before Dec 1, checked on about 14,000 quarter breaks since), lines run both ways for a
+questionable teammate, players you follow, jerseys in team colors, a dock at the bottom.
+
+**The nightly plan** (`python -m pickcheck.nightly`, free) reads the schedules and the credit counter and prints which board to
+build, how much football to pull, when to refresh before tip-off and whether tomorrow needs a morning board. When credits are
+short it drops points first: books post points near 50/50, so in 423 close points lines none ever made a YES, while every NBA
+call has come from rebounds and assists.
 
 ## The app (Nov 28, 2026)
 

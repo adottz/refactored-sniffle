@@ -27,18 +27,26 @@ function srcsHTML(L) {   // links the search really returned, never ESPN
 }
 const byLine = by => `<p class="tiny" style="margin-top:8px">${by === ASKM.model ? `Answered by ${ASKM.label}` : `Answered by Claude's top model for your account (${ASKM.label} wasn't available)`}</p>`;
 const PST = {waiting: "waiting its turn", news: "reporter out: coaches and the game plan…", thinking: "writing it up…", done: "", error: "didn't finish"};
-const MKT_AT = .55;   // owner, Dec 20, 2026 ("whatever you want"): a YES needs the market at 55%+ too when a book line is posted at that number
-function verdictOf(ch, mk, stat, side) {   // with stat and side: no YES for a kind the Results check has paused
-  return ch != null && ch >= .6 && (mk == null || mk >= MKT_AT) && !(stat && pausedKind(stat, side)) ? "YES" : "NO";
+/* The one number: the real chance = three parts books, one part model, in log-odds. YES = the books and the model both at 55%+ on that side; with no book
+   number, the model alone at 60%+ (Dec 22, 2026; pickcheck/common.py). A kind the Results check has paused is never a YES. */
+const BOTH_AT = .55, ALONE_AT = .6;
+const lgc = p => Math.log(Math.min(.9995, Math.max(.0005, p)) / (1 - Math.min(.9995, Math.max(.0005, p))));
+const modelIn = (ch, mk) => 1 / (1 + Math.exp(-(lgc(ch) - .75 * lgc(mk)) / .25));   // the model's own chance inside a real chance
+function verdictOf(ch, mk, stat, side) {
+  if (ch == null || (stat && pausedKind(stat, side))) return "NO";
+  return (mk == null ? ch >= ALONE_AT : mk >= BOTH_AT - 1e-6 && modelIn(ch, mk) >= BOTH_AT - 1e-3) ? "YES" : "NO";
 }
 function verdictNote(ch, mk, stat, side) {
-  const pz = stat && ch != null && ch >= .6 ? pausedKind(stat, side) : null;
-  if (pz) return `(YES paused: this kind hit ${pct(pz[4])} of ${pz[3]} close lines lately)`;
-  return ch == null ? "" : ch < .6 ? "(under 60%)" : mk == null ? "(60%+; no book line to confirm)" : mk >= MKT_AT ? "(60%+ and the market 55%+)" : `(the market is only ${pct(mk)}: YES needs 55%+)`;
+  if (ch == null) return "";
+  const pz = stat ? pausedKind(stat, side) : null, m = mk == null ? null : modelIn(ch, mk);
+  if (pz && (mk == null ? ch >= ALONE_AT : mk >= BOTH_AT && m >= BOTH_AT)) return `(paused: calls like it hit ${pct(pz[4])} of ${pz[3]} lately)`;
+  if (mk == null) return ch >= ALONE_AT ? "(the model alone: no book number to confirm it)" : "(the model alone, under 60%)";
+  return mk >= BOTH_AT && m >= BOTH_AT ? "(the books and the model agree)" : mk >= BOTH_AT ? `(the books like it, our model's only at ${pct(m)})` : m >= ALONE_AT ? `(only our model likes it: the books are at ${pct(mk)})` : "(too close: a YES needs both at 55%+)";
 }
-function mktFor(p) {   // the market's chance for this pick's side, when the book's line is the pick's line
-  const posted = p.r ? postedFor(p.name, p.stat) : null;
-  return posted && posted.market != null && +posted.line === +p.line ? (p.side === "under" ? 1 - posted.market : posted.market) : null;
+function mktFor(p) {   // the books' chance for this pick's side at the pick's own number
+  const P = p.r && playerOf(p.r); if (!P) return null;
+  if (typeof booksAt === "function") { const b = booksAt(P, p.stat, p.line, p.side); return b ? b.p : null; }
+  const posted = postedFor(p.name, p.stat); return posted && posted.market != null && +posted.line === +p.line ? (p.side === "under" ? 1 - posted.market : posted.market) : null;
 }
 function pickChip(p) {
   if (!p.leg) return `<span class="tiny">${p.found ? "no model for this line" : "not on the board"}</span>`;
@@ -50,7 +58,7 @@ function multiHTML(t, ti) {
   const yes = t.picks.filter(p => p.leg && verdictOf(p.leg.chance, mktFor(p), p.stat, p.side) === "YES").length;
   const one = t.picks.length === 1;
   return `<div class="ab mp" data-ti="${ti}"><div class="row"><b>${one ? "Your pick" : `${t.picks.length} picks · ${yes} YES`}</b><span class="tiny" id="mpd-${ti}">${done < t.picks.length ? (one ? "writing it up…" : `${done} of ${t.picks.length} written`) : one ? "written" : "all written"}</span></div>
-    ${one ? "" : `<p class="tiny" style="margin:2px 0 8px">The app's own chance for each side right now; each card below has the write-up and the analytics.</p>`}
+    ${one ? "" : `<p class="tiny" style="margin:2px 0 8px">The real chance for each side right now; each card below has the write-up and the analytics.</p>`}
     <div class="mpl"${one ? " hidden" : ""}>${t.picks.map((p, i) => `<a href="#mp-${ti}-${i}" class="mpr" data-mpgo="${ti}-${i}"><span>${esc(p.label)}</span><span class="mpc" id="mpc-${ti}-${i}">${pickChip(p)}</span></a>`).join("")}</div>
     ${all ? `<p class="small" style="margin:10px 0 0">Chance all ${legs.length} hit: <b>${pct(all.p, 1)}</b>${all.linked ? ", counting the same-game links" : ", treating them as independent"}${legs.length < t.picks.length ? ` (the ${t.picks.length - legs.length} without a model chance left out)` : ""}</p>` : ""}
     ${legs.length ? `<div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" data-mpslip="${ti}">Add ${legs.length > 1 ? `all ${legs.length}` : "it"} to slip</button>${DB && CAN_WRITE !== false ? `<button type="button" class="btn ghost" data-mptrack="${ti}">Track ${legs.length > 1 ? "all" : "it"}</button>` : ""}</div>` : ""}
@@ -60,21 +68,20 @@ function multiHTML(t, ti) {
 function betCard(p) {   // the bet card: who, the pick, the model's chance ring (market inside when the book line matches), the simulated games
   if (!p.r) return p.found ? "" : `<p class="note small">${esc(p.name)} isn't on this board (no game or no data here), so there's no card: the write-up below says what's known.</p>`;
   const P = playerOf(p.r), r = p.r; if (!P || !p.leg) return "";
-  const g = gameOf(r.game_id), sd = p.side, posted = postedFor(p.name, p.stat), d = P.dist[p.stat];
-  const mk = posted && posted.market != null && +posted.line === +p.line ? (sd === "over" ? posted.market : 1 - posted.market) : null;
-  const ch = p.leg.chance, vals = (P.last || []).slice(-10).map(x => valOf(x, p.stat)).filter(v => v != null), hits = vals.filter(v => sd === "over" ? v > p.line : v < p.line).length;
+  const g = gameOf(r.game_id), sd = p.side, d = P.dist[p.stat];
+  const mk = mktFor(p), ch = p.leg.chance, vals = (P.last || []).slice(-10).map(x => valOf(x, p.stat)).filter(v => v != null), hits = vals.filter(v => sd === "over" ? v > p.line : v < p.line).length;
   return `<div class="sc bc" style="background:${teamBg(P.team)}">${betArt()}
     <div class="s-tag"><span>${esc(P.team)} ${r.home ? "vs" : "at"} ${esc(P.opp)}${g ? " · " + esc(g.when || g.tip) : ""}</span><span>${esc(P.pos || "")}</span></div>
     <div class="s-nm">${esc(p.name)}</div>
     <div class="s-pk">${esc(cap(sd))} ${num(p.line)} ${esc(STAT[p.stat] || p.stat)}</div>
-    <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>model <b>${pcx(ch)}</b>${mk != null ? `<br>market <b>${pct(mk)}</b>` : ""}<br>projection ${num(meanOf(d), meanOf(d) >= 10 ? 1 : 2)}<br><b>${verdictOf(ch, mk, p.stat, sd)}</b> ${verdictNote(ch, mk, p.stat, sd)}</p></div>
+    <div class="s-mid">${ringSVG(ch, mk, 96, 10)}<p>${mk != null ? `books <b>${pct(mk)}</b><br>model <b>${pct(modelIn(ch, mk))}</b>` : "the model alone"}<br>projection ${num(meanOf(d), meanOf(d) >= 10 ? 1 : 2)}<br><b>${verdictOf(ch, mk, p.stat, sd)}</b> ${verdictNote(ch, mk, p.stat, sd)}</p></div>
     <div class="s-hist">${miniHist(d, p.line, sd)}</div>
     <div class="s-ft">${vals.length ? `last ${vals.length}: ${hits}/${vals.length} ${sd}` : "no recent games"}${P.status ? " · " + esc(P.status) : ""}</div>${realCheck(ch, mk, p.stat, sd)}</div>`;
 }
 function realCheck(ch, mk, stat, sd) {   // the record beside the card: how calls of this kind have really done, and what a lone model 60% has been worth
   const RL = ((D.record || {}).real_lines || {})[SP.toLowerCase()], out = [], k = stat ? kindOf(stat, sd) : null;
   if (k && (k.n >= 20 || k.yes_n >= 5)) out.push(verdictOf(ch, mk, stat, sd) === "YES" && k.yes_n >= 5 ? `YES calls like this are ${recTxt({w: k.yes_hit, n: k.yes_n})}` : `leans like this have hit ${pct(k.hit)} of ${k.n}`);
-  if (RL && RL.model60 && ch >= .6 && !(mk != null && mk >= MKT_AT)) out.push(`the model's 60%+ calls${mk == null ? "" : " without the books at 55%+"} have hit ${Math.round(RL.model60.hit * 100)}% of ${RL.model60.n}`);
+  if (mk == null && RL && RL.model60) out.push(`with no book number to check it, remember our model's lone 60%+ calls have hit ${Math.round(RL.model60.hit * 100)}% of ${RL.model60.n}`);
   return out.length ? `<div class="s-ft" style="margin-top:4px;opacity:1"><b>On real lines:</b> ${out.join("; ")}</div>` : "";
 }
 function pickAnalytics(p) {   // the hit rates at this line, his role, what the opponent allows
@@ -259,7 +266,7 @@ function bindMulti() {
     t.picks.forEach(p => { if (p.leg && !SLIP.some(x => x.id === p.leg.id)) { const dup = SLIP.findIndex(x => x.sport === p.leg.sport && x.player === p.leg.player && x.stat === p.leg.stat); if (dup >= 0) SLIP.splice(dup, 1); if (SLIP.length < 10) { SLIP.push(Object.assign({}, p.leg)); n++; } } });
     saveSlip(); renderSlipBar(); toast(n ? `Added ${n} to your slip · all ${SLIP.length} now ${pct(slipStats().best, 1)}` : "Already in your slip", "Open", openSlip); });
   M.querySelectorAll("[data-mptrack]").forEach(b => b.onclick = async () => { const t = ASK.turns[+b.dataset.mptrack]; if (!DB) return; b.disabled = true; b.textContent = "Saving…"; let ok = 0;
-    for (const p of t.picks) { if (!p.leg) continue; const l = p.leg, posted = postedFor(l.player, l.stat), mk = posted && +posted.line === +l.line ? (l.side === "over" ? posted.market : 1 - posted.market) : null;
+    for (const p of t.picks) { if (!p.leg) continue; const l = p.leg, mk = mktFor(p);
       try { await DB.collection("picks").doc(slug(`${l.date} ${l.player} ${l.stat} ${l.side} ${l.line}`)).set(pickDoc(l, l.chance, mk)); ok++; } catch (e) { if (e && e.code === "invalid_argument") { CAN_WRITE = false; break; } } }
     b.textContent = ok ? `Tracked ${ok} ✓` : "Couldn't save"; toast(ok ? `Tracked ${ok} in My picks` : "Couldn't save: this view may be read-only"); });
 }

@@ -22,6 +22,7 @@ import statistics
 import sys
 from datetime import datetime, timedelta, timezone
 
+from . import books as BK
 from . import odds as O
 from . import teams as T
 from .common import ROOT, american_to_prob
@@ -130,6 +131,7 @@ def scan(sport, stats, hours=24.0, max_credits=12, date=None, spreads=None, on_r
             OVERRIDES["spread"] = spreads[ev["id"]]
         try:
             for stat, mk in zip(stats, markets):
+                every = BK.from_event(d, mk)           # each book's own number, kept with the line
                 for name, (line, p_mkt, n) in _lines(d, mk).items():
                     if stat == "atd":
                         continue
@@ -155,6 +157,7 @@ def scan(sport, stats, hours=24.0, max_credits=12, date=None, spreads=None, on_r
                     row = dict(game=game, start=ev["commence_time"], player=name, stat=stat, line=line, books=n, market=p_mkt, model=p_mod,
                                blend=blend(p_mod, p_mkt), gap=p_mod - p_mkt)
                     row.update(_expected(sport, stat, cap))
+                    row.update(every.get(name) or {})
                     rows.append(row)
                     if on_row is not None:
                         on_row(row, v, cap if sport == "nba" else None)

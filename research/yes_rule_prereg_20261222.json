@@ -1,0 +1,17 @@
+{
+ "written": "2026-12-22 00:25 ET, before any Dec 21 line was graded",
+ "rule_new": "books 55%+ and model 55%+ on the same side",
+ "rule_old": "books 55%+ and model 60%+",
+ "model": "the corrected chances in newmodel_20261221.json",
+ "record_so_far": {
+  "new": {
+   "n": 234,
+   "hit": 0.607
+  },
+  "old": {
+   "n": 137,
+   "hit": 0.584
+  }
+ },
+ "expectation": "the new rule hits about as often as the old one on roughly twice as many lines; the real chance (0.75 books + 0.25 model) is honest within a few points"
+}

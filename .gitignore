@@ -13,3 +13,5 @@ app/nfl/cards.json
 app/soccer/data.json
 app/soccer/players.json
 app/soccer/cards.json
+app/*/show.json
+app/*/show.mp3

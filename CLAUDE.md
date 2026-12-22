@@ -70,8 +70,8 @@ check with `python -m pickcheck.odds --credits` and say what a step costs before
      volume, weather, the tested adjustments), each with its size.
    - Form context: hit rate vs this line (season / last 10 / last 5), median vs line, consistency.
    - What would flip it (e.g. a teammate ruled out, a different line, a QB change) and the main risk.
-   - For a NO, say whether it's "close but short of 60%", "coin flip", "the data leans the other way", or "the model likes it
-     but the market doesn't" (60%+ by the model, under 55% by the market).
+   - For a NO, say which it is: "too close" (neither side reaches 55%), "the books like it, our model doesn't" (those hit about
+     half), "only our model likes it" (those have lost more than they've won), or "the data leans the other way".
    **Write-up depth (owner, Dec 15, 2026: supersedes the length rules below).** Long and data-dense, modeled on the
    owner's two examples in `docs/writeup_style.md` (read it before writing). For every NBA or NFL prop run
    `python -m pickcheck "<pick>" --live --insights` and build the write-up from its sections: who's out (with/without
@@ -113,11 +113,15 @@ Recommend paying only when the data can't come from a free permitted source, and
 - NFL round 2 (Nov 29, 2026): coming off a bye (rushing yards), the QB's own game-to-game spread (passing yards) and a
   total-points spread that grows with the closing total are live; about 25 other ideas failed (README). At the market's own
   spread or total, nothing tested beats the closing line: say so when an NFL spread or total comes out near 50%.
-- YES needs 60%+ by the model AND, when a price is known (`--odds`, `--live`, or a posted line in the apps), 55%+ by the
-  market on the same side. The owner left the choice to Claude on Dec 20, 2026 ("whatever you want") after the review:
-  the model's lone 60%+ calls hit 48.4% on 833 real lines, 55.0% when the market was at 55%+ too. With no price, YES is
-  the model at 60%+ and the write-up says no market confirms it. Env `PICKCHECK_YES_AT` / `PICKCHECK_MARKET_AT`; change
-  them only if the owner asks.
+- **The number is the REAL CHANCE** (Dec 22, 2026): three parts the books' no-vig chance, one part the model, in log-odds
+  (`pricing.blend`). On 1,537 graded real lines it's honest within the noise at every level (said 54.4%, hit 50.8%; 57.7%, 59.8%;
+  61.6%, 57.1%; 66.4%, 63.6%). It ties the books' own number, it doesn't beat it. The model alone isn't honest: where it said 70%,
+  50% hit. Lead with the real chance; the model is a second opinion.
+- **YES = the books AND the model both at 55%+ on the same side** (Dec 22, 2026; the owner gave Claude full control of the
+  apps). Graded: 234 lines, 60.7% (NBA 57%, NFL 70%), against 137 at 58.4% under the old rule (model 60%+, books 55%+). It was
+  picked from those same lines: `python research/yes_rule_tests.py` scores it on new ones (pre-registered from Dec 21). With no
+  price, YES is the model alone at 60%+ and the write-up says nothing confirms it. Env `PICKCHECK_MODEL_AT`,
+  `PICKCHECK_MARKET_AT`, `PICKCHECK_YES_AT` (no price); change them only if the owner asks.
 - Game markets blend the model with the book's line using backtested weights: the backtests showed the line is the
   best single predictor in every sport. Say so plainly if asked why a spread came out 50/50.
 - Data rules: never ESPN; MoneyPuck only the current-season shot file, max once a day; no FBref/Understat; never route
@@ -136,38 +140,45 @@ Recommend paying only when the data can't come from a free permitted source, and
 
 ## Pickcheck Pro (the owner's nightly board)
 
-- The artifact https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc: `app/pro/index.html` with four data files beside it
+- The artifact https://claude.ai/artifact/NjnLYT8GWk5TgKbv1o8GFc: `app/pro/index.html` with six data files beside it
   (all gitignored):
   - `data.json`: the board, plus `nba.corr` (same-game links for the slip, from `slip_corr`; adds ~2 minutes to a build);
   - `players.json`: each player's simulated distributions and last 15 games;
   - `cards.json`: write-up data per line;
-  - `shots.json`: shot charts (board players' shots this season, each defense's zones allowed, league zones).
-- Rebuild: `python -m pickcheck.pro`, then republish the same file path with all four files as ABSOLUTE paths
-  (relative ones fail): `files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": ".../players.json", "cards.json": ".../cards.json", "shots.json": ".../shots.json"}`.
+  - `shots.json`: shot charts (board players' shots this season, each defense's zones allowed, league zones);
+  - `show.json`, `show.mp3`: tonight's show (`pickcheck.show`: the script with its timings, and the recording).
+- Rebuild: `python -m pickcheck.pro`, then republish the same file path with all six files as ABSOLUTE paths
+  (relative ones fail): `files: {"data.json": "/home/user/refactored-sniffle/app/pro/data.json", "players.json": ".../players.json", "cards.json": ".../cards.json", "shots.json": ".../shots.json", "show.json": ".../show.json", "show.mp3": ".../show.mp3"}`.
   Leave `capabilities` out so they stay as stored: db (rule: `picks` read view, write owner), sample with web search,
   user, downloads (share images).
-  - `--rerun`: a free re-run of the model on the newest injury report, at the morning's lines. Run it before tip-off.
+  - `--rerun`: a free re-run of the model on the newest injury report, at the lines already pulled. Run it before tip-off.
+    Games under way keep their numbers. When a rotation player's status changed after the pull, the books' old number is
+    moved for it (`pickcheck/latenews.py`) and the line is flagged "late news". It saves its own scan, and the Results tab
+    grades that last version. It refuses an injury report that doesn't cover the night.
   - `--reuse-lines`: a free refresh of injuries, cards and the NFL board, keeping the model's chances.
   - `--nfl-props-hours 34 --nfl-credits 10`: the next NFL games' player lines (1 credit per stat per game).
-- **Daily update (owner, Dec 19, 2026).** The scheduled task "Pickcheck Pro daily board" (`trig_01HYBFszdtNLhjECRKbKoE8m`)
-  fires at 4:07 PM ET every day into the session "Pickcheck Pro daily runner" (`session_01VAHTYVSTVjt1Ero8ePfvpY`).
-  That session has the repo attached with push access to this branch. Each run:
-  - checks credits;
-  - grades yesterday's scans and every pending pick in `picks`;
-  - builds today's NBA board within the credit rules: all three stats through Dec 31; points only from Jan 1 unless 1,000+
-    credits are left (a paid plan); always 40 credits in reserve for the owner's own checks;
-  - updates the app, then commits `logs/` (the day's scan) and pushes.
-
-  A firing before 10 AM ET is a test: setup and grading only, no build. Pull before working here, since the runner pushes
-  daily. A first version that started a fresh session per run was deleted: fresh scheduled sessions can't push (the git
-  proxy only serves repos attached to the session). The owner plans to buy The
-  Odds API's ~$30/month plan if the free 500 credits don't reset on Jan 1.
-- Fresh container: fetch the four published data files first (Artifact `read`, the URL above,
-  `paths: ["data.json", "players.json", "cards.json", "shots.json"]`) and copy them into `app/pro/`.
+- **Daily update.** The scheduled task "Pickcheck Pro daily board" (`trig_01HYBFszdtNLhjECRKbKoE8m`) fires at 4:07 PM ET every
+  day into the session "Pickcheck Pro daily runner" (`session_01VAHTYVSTVjt1Ero8ePfvpY`), which has the repo attached with push
+  access to this branch. `docs/runner_prompt.md` is a copy of what it runs. Each run:
+  - `python -m pickcheck.nightly` (free): the plan. It counts tonight's games and the credits, and says which board command to
+    run, when to refresh before tip-off, and whether tomorrow needs an early board. 40 credits always stay in reserve.
+  - grades last night's scans and every pending pick in `picks`;
+  - collects coach notes for the bigger games (`logs/reporter/nba_<date>.json`), builds the board, records the show, updates the app;
+  - between football game days, rebuilds the football week ahead (free);
+  - commits `logs/` and pushes, then schedules itself a free `--rerun` about 20 minutes before the evening's first tips and, when
+    tomorrow has a game before 4:30 PM ET (Christmas, New Year's Eve, weekends), a morning board.
+- **Credits:** rebounds first, then assists, then points. Books post points near 50/50, so no points line has ever made a YES (0 of
+  423 close lines); every NBA call has come from rebounds and assists. The planner adds stats only while the month's remaining
+  games stay covered. The free 500 a month gives rebounds for every game plus football; the ~$30 plan gives everything, every
+  night. The owner plans to buy it if the free credits don't reset on Jan 1.
+- Pull before working here, since the runner pushes daily. Fresh scheduled sessions can't push (the git proxy only serves repos
+  attached to the session), so the task always fires into the same one.
+- Fresh container: fetch the published data files first (Artifact `read`, the URL above,
+  `paths: ["data.json", "players.json", "cards.json", "shots.json", "show.json", "show.mp3"]`) and copy them into `app/pro/`.
 - What's in it:
-  - Tonight (since Dec 22, 2026): the YES calls as swipeable team-colored cards, ranked by how calls of that kind have
-    really done (`provenP`), last night's record, Game plans (reporters), then every game with its YES count. The 60% bar
-    chart is in a fold at the bottom. On a day-old board the labels say which day it is.
+  - Tonight (rebuilt Dec 22, 2026): an arena with the YES calls as jerseys hung from the rafters (best real chance first), the
+    show, late news, last night's record, your guys, the slip builder, You vs the model, game plans, then every game. On a
+    day-old board the labels say which day it is. A dock at the bottom (Tonight, Lines, Ask, Picks, More) and an NBA/NFL switch.
   - "His lines, side by side" on every player's page and `compare_lines` in the Ask: which of a player's lines is the best
     one, or that none is a YES (after the owner's LeBron question, Dec 21).
   - Charts and the ladder are colored by the side picked (green = that side), and a line 10+ points from the books shows
@@ -206,14 +217,14 @@ Recommend paying only when the data can't come from a free permitted source, and
 
 ## Pickcheck NFL (the owner's NFL app, Dec 19, 2026)
 
-- The artifact https://claude.ai/artifact/QTmN2rGfXxAfPmcdoS3kam: `app/nfl/index.html` with `data.json`,
-  `players.json` and `cards.json` beside it (gitignored). Same layout as Pro, NFL data. The page is its own copy of
-  the Pro page: change both when a feature should reach both.
+- The artifact https://claude.ai/artifact/QTmN2rGfXxAfPmcdoS3kam: `app/nfl/index.html` with `data.json`, `players.json`,
+  `cards.json`, `show.json` and `show.mp3` beside it (gitignored). Same layout as Pro, NFL data. The page is its own copy of
+  the Pro page: change both when a feature should reach both (`app/shared/` reaches both by itself).
 - Rebuild: `python -m pickcheck.pro_nfl --hours H --credits N --td-credits T` (fresh lines for games starting within
   H hours: 1 credit per stat per game, 4 per game, plus 1 per game for anytime touchdowns up to T) or `--reuse-lines`
   (free: every saved NFL scan with games still to come, yards and touchdowns, a later pull of a line winning). Rerun with
   `--reuse-lines`, never the credit flags again: the cap only counts fresh pulls. Then republish the same file path
-  with the three files as ABSOLUTE paths and leave `capabilities` out: db (`picks` read view, write owner), sample with
+  with the five files as ABSOLUTE paths and leave `capabilities` out: db (`picks` read view, write owner), sample with
   web search and images, user, downloads. Commit the new `logs/scans/nfl_*.json`.
 - Anytime TD: most books post only "Yes"; the market's chance is then estimated (Yes price / the median Yes+No total of
   the books posting both) and the page says so. The model is `nfl/td.py` (team implied points x his inside-10, usage and
@@ -255,7 +266,7 @@ Recommend paying only when the data can't come from a free permitted source, and
   `pro_soccer`, then the app update (above).
 - "Pickcheck NFL game-day board" (`trig_01KFLbvXFno9aW6k4SbLfp3B`), 11:43 AM ET, in the session that built the apps
   (session_01VAHTYXFevJFkdtVrZtpMZ8): only on days with NFL games in the next 12 hours; 5 credits a game, pulling only as
-  many games as fit after a 40-credit reserve and tonight's NBA board.
+  many games as fit after a 40-credit reserve and tonight's NBA board (`python -m pickcheck.nightly` prints the command).
 - Between game days the daily runner keeps the football app on the coming week, free: `python -m pickcheck.pro_nfl --week`
   (45 s; games, matchups, mismatches, weather, injuries, reporter notes, no player lines), then the NFL app update. It
   stops by itself when saved lines still have games to come, so it can't replace a game-day board: if it says so, skip it.
@@ -264,8 +275,9 @@ Recommend paying only when the data can't come from a free permitted source, and
 ## Shared page code and the Ask (Dec 20, 2026)
 
 - `app/shared/ask.js` (multi-pick Ask, bet cards, the queue, screenshots) and `app/shared/analytics.js` (hit-rate grid,
-  role table, matchup vs position), with their CSS, are injected into all three pages by `python3 app/shared/inject.py`.
-  Edit the shared file, run it, and the three pages change together; each page's own config sits above the markers.
+  role table, matchup vs position), with their CSS, are injected into all three pages by `python3 app/shared/inject.py`;
+  `app/shared/stage.js` (Dec 22, 2026: everything in "The Dec 22 rebuild" below) goes into the NBA and NFL pages only.
+  Edit the shared file, run it, and the pages change together; each page's own config sits above the markers (`STG` for stage.js).
 - **Everything on Claude in the apps runs on Opus 5.6** (`ASKM` in ask.js; owner, Dec 21, 2026): the Ask, the reporters and
   every search at high effort, reading picks and bet-slip screenshots at low effort. When the viewer's account can't use it,
   the answer says so. Several picks: verdict list, chance all hit, then each pick's bet card, write-up and analytics.
@@ -287,23 +299,35 @@ Recommend paying only when the data can't come from a free permitted source, and
   chance 35-65% (soccer: the model's). The Results tab in each app shows each day's close lines with ✓ / ✗, the record
   by kind of call and by stat and side. `python -m pickcheck.grade --results` prints it.
 - A kind with 20+ close lines and a record clearly under 50% has its YES paused (apps and CLI say NO with the reason)
-  until it recovers; since Dec 22, 2026 also when 20+ YES calls have shown they aren't 60% shots (90% upper bound under
-  60%). Say so in write-ups when a pick falls in a paused kind. The Results tab's "What to trust right now" lists each kind.
+  until it recovers; since Dec 22, 2026 also when 20+ YES calls have shown they aren't 55% shots (90% upper bound under
+  55%). NBA assists unders are paused (16 of 40). Say so in write-ups when a pick falls in a paused kind. The Results tab's
+  "What to trust right now" lists each kind.
 - Scans save what the model expected (`mean`, `min_proj`), so each miss says why: by a hair, a different workload, or
   production.
 - Soccer builds save their close lines to `logs/scans/soccer_*.json` (commit them with the other scans); they're graded
   from FPL (Premier League) and the Highlightly box scores (La Liga).
 
-## Review and the YES rule (Dec 20, 2026)
+## The Dec 22 rebuild (the owner: "full reins, do anything, make it a billion times better")
 
-- 833 graded book lines (Dec 14-19): the model's 60%+ side hit 48.4% (190); with the market at 55%+ too, 55.0% (80);
-  when they disagreed the market won 56.7%. Tracked picks: the one YES lost; NO calls right 8 of 13.
-- `python -m pickcheck.grade --scans --fit` tests a recalibration on that record (leave-one-day-out) and keeps it only
-  if it beats the market; it doesn't yet, so chances are unchanged and the apps show the record beside a lone model YES.
-- Since Dec 20 (owner: "whatever you want"), YES needs the model at 60%+ AND the market at 55%+ when a price is known
-  (ground rules above): in the CLI (`common.MARKET_AT`), the apps (`verdictOf` in app/shared/ask.js) and the Ask rules.
-- Daily runner: its prompt can only be changed from its own conversation (done Dec 22, 2026); `docs/runner_prompt.md` is a
-  copy of what it runs.
+Dream up features, never numbers: every number on the pages comes from the data. What it added, all in `app/shared/stage.js` + `.css`
+unless a file is named:
+- **One honest number.** `anchorPlayers()` moves each player's simulated games onto the real chance at his posted line, so the
+  lab, the ladder, the slip and the Ask all show the same chance. The rule in words for the Ask is `ruleText()`.
+- **Every book's own number** (`pickcheck/books.py`; rows carry `bk` and `ladder`), "my book" (kept in the app's `prefs`), and the
+  chance at each one. A number that sticks out from the other books is not a bargain (NBA: 52% of 195, where a gap that size
+  should have hit 59%).
+- **Tonight's show** (`pickcheck/show.py`): a two-host rundown written from the board's own data by templates, recorded here with an
+  open voice model (Kokoro; its files download into `data/tts` on first use, 355 MB). About a minute to record, free. With no
+  recording it plays as captions. The page says the voices are computer-made; keep that line.
+- **You vs the model**: ten big-name lines a day, over or under, settled from the next build's results (`duel` in the app's db).
+- **Slip builder** and "run 100 nights": the likeliest legs, one per game, the chance all hit, how slips built that way have done.
+- **In-game check** (NBA points, rebounds, assists): what he has at the end of a quarter -> the chance from there. Checked on 14,000
+  real quarter breaks (`research/nba_live_calc.py`).
+- **What if he sits**: lines with a questionable teammate, run both ways (`both_ways` in `pro.py`).
+- **Late news** (`pickcheck/latenews.py`): on 120 graded lines whose teammate was ruled out after the line was posted, the over hit
+  62% and the books' old number had said 50% (`research/late_news.py`). Books move within minutes, so say to check the number.
+- Your guys (follow a player), jerseys drawn in team colors, the dock, the More sheet.
+- Tried and dropped: correcting each stat from its own past results (made predictions worse), chasing the odd-number book.
 
 ## Two model corrections (Dec 22, 2026; after the app leaned LeBron rebounds over assists and was wrong on both)
 
