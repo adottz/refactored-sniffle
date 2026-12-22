@@ -602,6 +602,34 @@ page, the player's Write-up tab and bet card, as a news flag on his Props row, a
 **Daily runner.** The scheduled task's prompt can only be changed from its own conversation. `docs/runner_prompt.md` has
 the new version (adds `--fit`, the images capability for bet-slip screenshots, and the free soccer rebuild).
 
+## Dec 22, 2026: reporters for game plans, two model corrections, better front pages
+
+Asked for after a night when the app leaned LeBron over 5.5 rebounds (58%) and under 6.5 assists: he finished with 5 and 9.
+
+**Reporters** (`app/shared/ask.js`) look for what the coaches said, each side's plan and role changes, not injuries, on
+Opus 5.6 with web search. Saved notes (`logs/reporter/`) ship with a build.
+
+**Two corrections to the model**, both walk-forward and both live in the scans, the apps and typed picks:
+
+| what | where | on graded real lines (Brier, lower is better) |
+|---|---|---|
+| daily self-check: this season's projections against what happened, by size | `nba/selfcheck.py` | NBA .2558 -> .2542 with the lean; the books .2497 |
+| the shared lean against the books, taken out per stat (prices only, no results) | `lean.py` | NFL .2592 -> .2550; the books .2451 |
+
+The books are still sharper than the model in both sports, so a YES still needs both. YES calls on the graded lines: NBA
+51-38 before, 54-40 with the corrections; NFL 24-16 before, 22-13 after (small samples). What failed: reading a player's role from the
+prices on his other stats, and a separate trust weight per stat (`research/lines_results_dec22.json`). Re-run the tests with
+`python research/lean_tests.py` and `python research/nba_tests16_selfcheck.py`; the first also scores the Dec 21 board's old
+and new chances, saved before grading (`research/newmodel_20261221.json`).
+
+**Commands**
+
+- `python -m pickcheck.pro_nfl --week`: free, between game days. The coming NFL week with matchups, mismatches, weather,
+  injuries and reporter notes, no player lines. It stops when saved lines still have games to come.
+- The front pages lead with the YES calls ranked by how calls of that kind have done, last night's record and the game plans.
+
+Fixed: the NFL board read the injury file without downloading it, so a fresh container showed nobody hurt.
+
 ## The app (Nov 28, 2026)
 
 `app/index.html` is a phone-first page published as a private claude.ai artifact. It has NBA, NFL and Premier League

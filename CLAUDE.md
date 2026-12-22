@@ -51,6 +51,9 @@ check with `python -m pickcheck.odds --credits` and say what a step costs before
      secret on the environment, x-api-key header). It prints the `--odds` string to use. The scout then covers news only.
    - When a price comes back, run with `--odds "<pick price>/<other side price>"` so the market's no-vig chance shows
      next to the model's.
+   - **What the coach said and the game plan matter more to the owner than injury lists (Dec 21, 2026).** Look for each
+     coach by name plus the opponent or "postgame" / "press conference", and work their words into the write-up with the
+     outlet and day. Quotation marks only for words a source shows inside quotation marks.
    - Confirmed news that changes an input -> re-run with an override and say so:
      `--out "Name, Name"` (players out), `--minutes 24` (NBA minutes limit for the player), `--qb "PIT=Name"` (NFL starter),
      `--lineup start|bench` (soccer player prop once the lineup is out; it sharpens every soccer prop market),
@@ -162,8 +165,13 @@ Recommend paying only when the data can't come from a free permitted source, and
 - Fresh container: fetch the four published data files first (Artifact `read`, the URL above,
   `paths: ["data.json", "players.json", "cards.json", "shots.json"]`) and copy them into `app/pro/`.
 - What's in it:
-  - Tonight: swipeable team-colored cards of the lines where model and market both say 60%+, the 60% bar chart (with
-    real-line hit rates at any bar from `record.pairs`), and matchup posters for every game.
+  - Tonight (since Dec 22, 2026): the YES calls as swipeable team-colored cards, ranked by how calls of that kind have
+    really done (`provenP`), last night's record, Game plans (reporters), then every game with its YES count. The 60% bar
+    chart is in a fold at the bottom. On a day-old board the labels say which day it is.
+  - "His lines, side by side" on every player's page and `compare_lines` in the Ask: which of a player's lines is the best
+    one, or that none is a YES (after the owner's LeBron question, Dec 21).
+  - Charts and the ladder are colored by the side picked (green = that side), and a line 10+ points from the books shows
+    what calls like that have really done.
   - Player pages: a team-colored hero with the chance ring, court shot charts (his zones vs the league, the opponent's
     zones allowed) and an Image button that draws a share card (PNG).
   - Ask: an analyst running on the viewer's Claude, with tools over the app's data, including the slip.
@@ -234,28 +242,38 @@ Recommend paying only when the data can't come from a free permitted source, and
   into `app/soccer/index.html`. Log the owner's soccer picks to this app's `picks` (same fields, sport `Soccer`); the
   older soccer picks (Vinícius, Thiago) stay in Pro's.
 
-## Daily NFL and soccer updates (owner, Dec 21, 2026)
+## Daily NFL updates; soccer only when asked (owner, Dec 21, 2026)
 
-- Two scheduled tasks fire into the session that built the apps (session_01VAHTYXFevJFkdtVrZtpMZ8), which can push:
-  - "Pickcheck Soccer daily refresh" (`trig_01HTe4oyukT629JFniTkGFLn`), 6:47 AM ET: La Liga box-score pull, `pro_soccer`,
-    app update, commit the soccer scans. Free. On Mondays it also writes the owner a "where we can do better" note
-    from `grade --results`.
-  - "Pickcheck NFL game-day board" (`trig_01KFLbvXFno9aW6k4SbLfp3B`), 11:43 AM ET: only on days with NFL games in the next
-    12 hours; 5 credits a game, pulling only as many games as fit after a 40-credit reserve and tonight's NBA board.
+- **Soccer: "Only update it when I tell you to."** The daily refresh (`trig_01HTe4oyukT629JFniTkGFLn`) is turned off; don't
+  rebuild or publish the soccer app, or pull box scores, unless the owner asks. When asked: `highlightly --pull`, then
+  `pro_soccer`, then the app update (above).
+- "Pickcheck NFL game-day board" (`trig_01KFLbvXFno9aW6k4SbLfp3B`), 11:43 AM ET, in the session that built the apps
+  (session_01VAHTYXFevJFkdtVrZtpMZ8): only on days with NFL games in the next 12 hours; 5 credits a game, pulling only as
+  many games as fit after a 40-credit reserve and tonight's NBA board.
+- Between game days the daily runner keeps the football app on the coming week, free: `python -m pickcheck.pro_nfl --week`
+  (45 s; games, matchups, mismatches, weather, injuries, reporter notes, no player lines), then the NFL app update. It
+  stops by itself when saved lines still have games to come, so it can't replace a game-day board: if it says so, skip it.
+- Mondays: the runner's report ends with a short "where we can do better" note from `grade --results`.
 
 ## Shared page code and the Ask (Dec 20, 2026)
 
 - `app/shared/ask.js` (multi-pick Ask, bet cards, the queue, screenshots) and `app/shared/analytics.js` (hit-rate grid,
   role table, matchup vs position), with their CSS, are injected into all three pages by `python3 app/shared/inject.py`.
   Edit the shared file, run it, and the three pages change together; each page's own config sits above the markers.
-- The Ask runs on Opus 5.5 at high effort (owner's request). Several picks: verdict list, chance all hit, then each pick's
-  bet card, write-up and analytics.
-- Reporters (owner, Dec 20: "news checkers... like reporters... to see if a player's role has changed"): one per game,
-  on the viewer's Claude with web search, from the game page (Reporter tab) or "Send reporters to every game" on
-  Tonight. Each returns the coaches' comments, role changes (up or down), availability and anything else, with sources
-  and times; results stay on that device for the day. They show on the game page, the player's Write-up tab, his bet
-  card, as a "news ↑/↓" flag on his Props row, and they go into the Ask's write-up prompt. A build can ship notes in
-  `game.reporter` (same shape) and the page shows whichever is newer.
+- **Everything on Claude in the apps runs on Opus 5.6** (`ASKM` in ask.js; owner, Dec 21, 2026): the Ask, the reporters and
+  every search at high effort, reading picks and bet-slip screenshots at low effort. When the viewer's account can't use it,
+  the answer says so. Several picks: verdict list, chance all hit, then each pick's bet card, write-up and analytics.
+- A question about a coach, a game plan or the news searches the web first (`PLANQ`), then answers with the app's numbers
+  and shows its sources. The search box hands anything that isn't a name to the Ask.
+- **Reporters are for game plans and what the coaches said, not injury reports** (owner, Dec 21, 2026, after they came back
+  with injuries). One per game (Game plan tab, or a tap on the front page's list), one per player (Write-up tab), one per
+  pick in the Ask. They look up who coaches each side, search that name, and return quotes, each side's plan, role changes and who it
+  touches, every item with its source and day. `repClean` drops injury-only items, ESPN, and links the search didn't
+  return. Notes stay on that device for the day and show as "plan ↑/↓" on Props rows and in the Ask's prompt.
+- A build ships saved notes: `logs/reporter/<sport>_*.json` ({"at", "games": {game id or "2026-12-22 NY@CLE": notes}}), the
+  same shape; the page shows whichever is newer. When writing them here: WebSearch works, the news sites themselves can't
+  be opened, so put words in quotation marks only when two searches show the same words, and paraphrase the rest.
+- `mk_soccer.py` no longer matches the NFL page (its docstring lists the five rules to fix first).
 
 ## Results and paused kinds (Dec 20, 2026)
 
@@ -263,7 +281,10 @@ Recommend paying only when the data can't come from a free permitted source, and
   chance 35-65% (soccer: the model's). The Results tab in each app shows each day's close lines with ✓ / ✗, the record
   by kind of call and by stat and side. `python -m pickcheck.grade --results` prints it.
 - A kind with 20+ close lines and a record clearly under 50% has its YES paused (apps and CLI say NO with the reason)
-  until it recovers. Say so in write-ups when a pick falls in a paused kind.
+  until it recovers; since Dec 22, 2026 also when 20+ YES calls have shown they aren't 60% shots (90% upper bound under
+  60%). Say so in write-ups when a pick falls in a paused kind. The Results tab's "What to trust right now" lists each kind.
+- Scans save what the model expected (`mean`, `min_proj`), so each miss says why: by a hair, a different workload, or
+  production.
 - Soccer builds save their close lines to `logs/scans/soccer_*.json` (commit them with the other scans); they're graded
   from FPL (Premier League) and the Highlightly box scores (La Liga).
 
@@ -277,6 +298,18 @@ Recommend paying only when the data can't come from a free permitted source, and
   (ground rules above): in the CLI (`common.MARKET_AT`), the apps (`verdictOf` in app/shared/ask.js) and the Ask rules.
 - Daily runner: its prompt can only be changed from its own conversation; `docs/runner_prompt.md` has the new version
   (adds `--fit`, the images capability, the soccer rebuild) for the owner to hand it.
+
+## Two model corrections (Dec 22, 2026; after the app leaned LeBron rebounds over assists and was wrong on both)
+
+- `nba/selfcheck.py`: a daily walk-forward check of this season's NBA projections by size; rates are scaled by how
+  projections of that size have come in (points and assists always, rebounds only when they've drifted).
+- `lean.py`: the average gap between the model and the books on a stat is a bias, not a hundred opinions, so it's taken out
+  of every line of that stat (this slate plus two weeks at half weight; prices only, never results). `scan` measures it and
+  saves `calibration/lean.json`; typed picks use the saved one for 10 days. `model_raw` keeps the untouched chance.
+- Graded real lines, Brier: NFL .2592 -> .2550, NBA .2558 -> .2542. **The books are still sharper (.2451, .2497)**, so the YES
+  rule stands. Tests: `python research/lean_tests.py` (it also scores the Dec 21 board's old and new chances, saved before
+  grading), `research/nba_tests16_selfcheck.py`; the ideas that failed are in `research/lines_results_dec22.json` and the Lab.
+- LeBron himself barely moves with either: that call was a normal miss. Say so if asked; don't claim it's fixed.
 
 ## Keeping it current
 
