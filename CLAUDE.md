@@ -298,6 +298,20 @@ Recommend paying only when the data can't come from a free permitted source, and
   be opened, so put words in quotation marks only when two searches show the same words, and paraphrase the rest.
 - `mk_soccer.py` no longer matches the NFL page (its docstring lists the five rules to fix first).
 
+## You vs the app: the owner's real bets (Dec 22, 2026)
+
+- In the NBA app only (More, or the card on My picks): `app/shared/bets.js` + `.css`, injected between the BETS markers. The owner
+  is on a phone and has far too many bets to type or screenshot; Pikkit has no public API, so they scroll the settled bets while
+  screen recording and pick the video. The page cuts it into stills on the phone (one per half screen of scroll), Claude reads
+  them (Opus 5.6, low effort, 5 pictures a call, two at a time, only after a tap), the owner checks the list, then it saves.
+- Saved to the app's db, collection `bets` (owner only: read and write), 120 bets a doc. It isn't `picks`: imported bets never
+  enter the app's own record. Any sport. Never store stakes, payouts or balances.
+- The page: record by number of legs, by kind, by player, parlays that missed by one leg, and legs on the app's YES against legs it
+  didn't call (`appOn`, from the graded close lines, which go back two weeks; the call is stamped on the leg when it's saved).
+  Under 20 of a kind says "too few to judge". The Ask reads it with `my_bets`.
+- Tested on made-up histories: 58 of 58 bets at a slow scroll, 49 of 58 whole at four times that speed with the cut ones flagged.
+  Not yet proven on a real phone or on Pikkit's real screens.
+
 ## Results and paused kinds (Dec 20, 2026)
 
 - Owner: grade the apps' calls, but only lines "close to the actual real line" (no -1000 picks). Close = the market's

@@ -3288,11 +3288,11 @@ function lateHTML() {   // on the front page: who changed since the lines, and t
 }
 
 /* ---------------- what's new: once per device, until it's tapped away ---------------- */
-const NEWV = "2026-12-22";
+const NEWV = STG.key === "nba" ? "2026-12-22b" : "2026-12-22";
 let newSeen = false; try { newSeen = localStorage.getItem(STG.key + "-new") === NEWV; } catch (e) {}
 function newHTML() {
   if (newSeen) return ""; const nfl = STG.key === "nfl", top = callRows().L[0];
-  const L = [["One honest number", "The big % is mostly the books, a little us. YES means both like it.", null],
+  const L = [nfl ? null : ["You vs the app", "Record your bet history, load the video, see which bets are hurting you.", `href="#bets"`, "Open"], ["One honest number", "The big % is mostly the books, a little us. YES means both like it.", null],
     ["Your sportsbook", "Pick it once and every call shows the number there.", "data-more", "Pick"],
     ["Your guys", "Star a player on his page and he's up front every day.", null],
     nfl ? null : ["Halftime check", "On a player's Live tab, put in what he has. You get the chance from there.", top ? `href="#p-${propKey(top)}"` : null, "Try it"],
@@ -3317,7 +3317,7 @@ function mountDock() {
   n.innerHTML = [["tonight", STG.key === "nfl" ? "Games" : "Tonight"], ["props", "Lines"], ["ask", "Ask"], ["picks", "Picks"], ["more", "More"]].map(([k, l]) => `${k === "more" ? `<button type="button" data-more` : `<a href="#${k}"`} data-dk="${k}"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><span>${l}</span>${k === "more" ? "</button>" : "</a>"}`).join("");
   document.body.appendChild(n); document.body.classList.add("dock-on");
 }
-function markDock(h) { const k = h === "tonight" || h.startsWith("g-") ? "tonight" : h === "props" || h.startsWith("p-") ? "props" : h === "ask" ? "ask" : h === "picks" ? "picks" : "more"; document.querySelectorAll("#dock [data-dk]").forEach(a => { const on = a.dataset.dk === k; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); }
+function markDock(h) { const k = h === "tonight" || h.startsWith("g-") ? "tonight" : h === "props" || h.startsWith("p-") ? "props" : h === "ask" ? "ask" : h === "picks" || h === "bets" ? "picks" : "more"; document.querySelectorAll("#dock [data-dk]").forEach(a => { const on = a.dataset.dk === k; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); }
 function openMore() {
   const sh = $("#sheet"), sc = $("#scrim"); if (!sh.hidden) return; SHEET_RET = document.activeElement; SHEET_MODE = "more";
   let bks = [...new Set((D.nba.props || []).flatMap(r => (r.bk || []).map(b => b[0])))]; if (!bks.length) bks = ["draftkings", "fanduel", "betmgm", "betrivers", "betonlineag", "bovada"];   // no lines up yet: the books the feed usually has

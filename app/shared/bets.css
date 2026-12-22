@@ -1,0 +1,15 @@
+/* ===== You vs the app (app/shared/bets.css) ===== */
+.bfile{display:inline-flex;align-items:center;cursor:pointer;position:relative}.bfile input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;padding:0;cursor:pointer}.bfile:focus-within{outline:2px solid var(--ac);outline-offset:2px}
+.bhow{margin:12px 0 18px;padding-left:1.3em;display:grid;gap:8px}
+#bimp h3{margin-bottom:6px}#bimp .btns{margin-top:14px}#bimp .card+.card{margin-top:12px}
+.bvh{margin:26px 0 0}.bvh .big{font-size:clamp(68px,20vw,104px);line-height:.88}.bvh p{margin:10px 0 0;font-size:17px;max-width:46ch}
+.bvf p{margin:0;padding:11px 0;border-top:1px solid var(--line)}.bvf p:first-child{border:0;padding-top:0}.bvf p:last-child{padding-bottom:0}
+.bvs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bvs b{display:block;font:700 46px/1 var(--fd)}.bvs span{display:block;font-weight:600;margin-top:4px}.bvs small{color:var(--ink2);font-size:14px}
+.bvr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.bvr:first-child{border:0;padding-top:0}.bvr:last-child{padding-bottom:0}
+.bvr small,.bbr small{display:block;font-size:14px;color:var(--ink2);line-height:1.4}.bvr strong{font:700 30px/1 var(--fd);grid-column:2;grid-row:1}.bvr i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--ink3) 0 calc(50% + 1px),transparent 0) var(--sf2);overflow:hidden;position:relative}
+.bvr u{position:absolute;inset:0 auto 0 0;background:var(--mk);opacity:.75}.bvr u.good{background:var(--yes)}.bvr u.bad{background:var(--no)}
+.bbr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid var(--line);text-align:left}.bbr:first-child{border-top:0}.bbr small.w{color:var(--yes)}.bbr small.l{color:var(--no)}
+.brow{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:16px/1.4 var(--fb);padding:0 0 10px;cursor:pointer;text-align:left}.brow:first-child{border:0}.brow .bbr{padding-bottom:4px}.brow .chip{white-space:normal}
+.bed{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:14px}.bed label{display:block;font:600 14px var(--fb);color:var(--ink2)}.bed input,.bed select{display:block;width:100%;margin-top:4px}.bed input[type=text],.bed input[type=date]{font:16px var(--fb);color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.bed fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 0;display:grid;gap:10px}.bed legend{font:700 19px var(--fd);padding:0 8px 0 0}.bg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#bimp+.fold{margin-top:28px}
