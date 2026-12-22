@@ -83,6 +83,16 @@ def board_command(left, games, have, rest):
     return None, 0, f"only {left} credits left and {RESERVE} stay in reserve"
 
 
+def next_day(after, ev=None):
+    """The next day with NBA games after `after`, for the app: {date, games, first, lands (when its board goes up)}."""
+    ev = [t for t in (tips() if ev is None else ev) if t.date() > after]
+    if not ev:
+        return None
+    day = [t for t in ev if t.date() == ev[0].date()]
+    up = max(day[0] - timedelta(minutes=88), datetime.combine(day[0].date(), clock(9, 50), ET)) if day[0].time() < clock(16, 30) else datetime.combine(day[0].date(), clock(16, 20), ET)
+    return dict(date=str(day[0].date()), games=len(day), first=day[0].strftime("%-I:%M %p"), lands=(up + timedelta(minutes=(-up.minute) % 5)).strftime("%-I:%M %p"))
+
+
 def plan(now=None):
     now = now or datetime.now(ET)
     ev, ko = tips(), kickoffs()

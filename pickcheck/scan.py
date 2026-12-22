@@ -1,6 +1,6 @@
 """Slate scan: every posted player line for today's games, the model's chance next to the market's, sorted.
 
-    python -m pickcheck.scan --sport nba                        # points, every game today (1 credit per game)
+    python -m pickcheck.scan --sport nba                        # rebounds, every game today (1 credit per game)
     python -m pickcheck.scan --sport nba --stats pts,reb,ast    # 1 credit per stat per game
     python -m pickcheck.scan --sport nfl --stats pass_yds,rush_yds,rec_yds,rec
     python -m pickcheck.scan --sport nba --max-credits 6        # stop pulling after 6 credits
@@ -223,12 +223,12 @@ def render(res, top=15):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sport", choices=["nba", "nfl"], required=True)
-    ap.add_argument("--stats", default=None, help="comma-separated pickcheck stat keys (NBA default pts; NFL default pass_yds,rush_yds,rec_yds,rec)")
+    ap.add_argument("--stats", default=None, help="comma-separated pickcheck stat keys (NBA default reb: points lines sit near 50/50 and never make a YES; NFL default pass_yds,rush_yds,rec_yds,rec)")
     ap.add_argument("--hours", type=float, default=24.0, help="games starting within this many hours")
     ap.add_argument("--max-credits", type=int, default=12)
     ap.add_argument("--top", type=int, default=15)
     a = ap.parse_args(argv)
-    stats = a.stats.split(",") if a.stats else (["pts"] if a.sport == "nba" else ["pass_yds", "rush_yds", "rec_yds", "rec"])
+    stats = a.stats.split(",") if a.stats else (["reb"] if a.sport == "nba" else ["pass_yds", "rush_yds", "rec_yds", "rec"])
     for s in stats:
         if s not in O.MARKET[a.sport]:
             raise SystemExit(f"unknown stat {s}; options: {sorted(O.MARKET[a.sport])}")

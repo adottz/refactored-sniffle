@@ -15,3 +15,5 @@ app/soccer/players.json
 app/soccer/cards.json
 app/*/show.json
 app/*/show.mp3
+app/*/show.wav
+app/*/show.new.mp3

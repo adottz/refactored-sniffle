@@ -728,13 +728,15 @@ def nfl_board(log=print, from_now=False):
                                  (y.practice_primary_injury if isinstance(y.practice_primary_injury, str) else "")))
             rows.sort(key=lambda z: ({"Out": 0, "Doubtful": 1, "Questionable": 2}.get(z["status"], 3), z["pos"] not in ("QB", "RB", "WR", "TE")))
             injs[t] = rows
-        qbs, qb_id, qb_alt = {}, {}, {}
+        qbs, qb_id, qb_alt, qb_said = {}, {}, {}, {}
         for t in (r.away_team, r.home_team):         # who's expected to start (nfl.data.expected_qb), and the other name when the sources disagree
             q = ND.expected_qb(g, pg, S, wk, t, out=[z["player"] for z in injs[t] if z["status"] in ("Out", "Doubtful")])
             if q:
                 qbs[t], qb_id[t] = q["name"], q["id"]
                 if q["alt"]:
                     qb_alt[t] = dict(name=q["alt"], why=q["why"])
+                if q.get("said"):                    # named by the coach, or expected by the beat (logs/reporter)
+                    qb_said[t] = q["said"]
         defense = {t: {lab: dict(v=_r(met.get(t, {}).get(key), 3), r=rank.get(t, {}).get(lab, {}).get("r"),
                                  v4=_r(lm.get(t, {}).get(key), 3), r4=rank.get(t, {}).get(lab, {}).get("r4"))
                        for key, lab in NFL_DEF} for t in (r.away_team, r.home_team)}
@@ -742,7 +744,7 @@ def nfl_board(log=print, from_now=False):
                           spread_home=sl, total=tl,
                           implied={r.home_team: _r(tl / 2 + sl / 2), r.away_team: _r(tl / 2 - sl / 2)} if (sl is not None and tl is not None) else None,
                           roof=roof, weather=W.describe(wx, roof) if roof != "indoors" else "indoors",
-                          wind=_r((wx or {}).get("wind")) if wx and not wx.get("error") else None, qbs=qbs, qb_id=qb_id, qb_alt=qb_alt, injuries=injs, defense=defense,
+                          wind=_r((wx or {}).get("wind")) if wx and not wx.get("error") else None, qbs=qbs, qb_id=qb_id, qb_alt=qb_alt, qb_said=qb_said, injuries=injs, defense=defense,
                           games_played={t: int(len(dg[(dg.defteam == t) & dg.game_id.str.startswith(str(S))])) for t in (r.away_team, r.home_team)}))
     try:                                 # the quarterbacks' jersey numbers, for the app's art
         no = nfl_numbers()
@@ -1126,6 +1128,11 @@ def build(stats=None, max_credits=60, n_cards=None, log=print, reuse_lines=False
     except Exception as e:
         data["nba"]["corr"] = dict(error=f"{type(e).__name__}: {str(e)[:200]}")
         log(f"slip links failed: {data['nba']['corr']['error']}")
+    try:                                  # when the next board lands, for the days after this one
+        from .nightly import next_day
+        data["nba"]["next"] = next_day(today_et())
+    except Exception as e:
+        log(f"next game day unknown: {type(e).__name__}: {str(e)[:120]}")
     data["changes"] = changes(old, data)
     data["record"] = record()
     data["lab"] = lab()

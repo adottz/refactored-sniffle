@@ -1,6 +1,8 @@
 """NFL data from nflverse (public GitHub releases). Finished seasons are kept forever; the current season refreshes."""
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pandas as pd
 
@@ -49,6 +51,21 @@ def injuries(season: int) -> pd.DataFrame:
         return pd.DataFrame()
 
 
+def announced_qb(season, week, team):
+    """A starter the coach named or the beat expects this week: the "starters" in logs/reporter/nfl_<season>_w<week>.json
+    ({"PIT": {name, sure, note, source, url, time}}). -> dict(id, name, sure, note, source, time) or None."""
+    from ..common import ROOT, norm_name
+    try:
+        x = (json.loads((ROOT / "logs" / "reporter" / f"nfl_{season}_w{week}.json").read_text()).get("starters") or {}).get(team)
+        if not x or not x.get("name"):
+            return None
+        P = pd.read_parquet(path("nfl", "players.parquet"), columns=["gsis_id", "display_name", "position", "last_season"])
+    except (OSError, ValueError, KeyError):
+        return None
+    P = P[(P.position == "QB") & (P.display_name.map(norm_name) == norm_name(x["name"]))].dropna(subset=["gsis_id"]).sort_values("last_season")
+    return dict(x, id=P.gsis_id.iloc[-1], name=P.display_name.iloc[-1]) if len(P) else None
+
+
 def expected_qb(g, pg, season, week, team, out=()):
     """The quarterback to expect for `team` in this week's game: dict(id, name, alt, why) or None.
 
@@ -56,8 +73,9 @@ def expected_qb(g, pg, season, week, team, out=()):
     time (the last starter 89.4%; when those are two different players, 63% against 20%). The schedule file carries its
     listed starter forward from week to week, so it goes stale exactly when a quarterback changes (it was wrong for
     Miami and Jacksonville in week 15 of 2026). So: last game's leading passer, unless the listing was changed for this
-    week. `alt`/`why` name the other quarterback when the two sources disagree. `g`: the schedule; `pg`: weekly stats
-    (nfl.insights.pgames), games before this one only; `out`: names ruled out this week."""
+    week. A starter the coach or the beat has named this week (announced_qb) beats both. `alt`/`why` name the other
+    quarterback when the sources disagree. `g`: the schedule; `pg`: weekly stats (nfl.insights.pgames), games before this
+    one only; `out`: names ruled out this week."""
     from ..common import norm_name
     ruled = {norm_name(x) for x in out}
 
@@ -85,7 +103,11 @@ def expected_qb(g, pg, season, week, team, out=()):
         nxt = alt if alt and norm_name(alt[1]) not in ruled else (rest.index[0] if len(rest) else None)
         if nxt:
             pick, alt, why = nxt, pick, "out on this week's report"
-    return dict(id=pick[0], name=pick[1], alt=alt[1] if alt else None, why=why if alt else None)
+    say = announced_qb(season, week, team)
+    if say and say["id"] != pick[0] and norm_name(say["name"]) not in ruled:
+        pick, alt, why = (say["id"], say["name"]), last if last[0] != say["id"] else pick, "led the passing last game" if last[0] != say["id"] else why
+    return dict(id=pick[0], name=pick[1], alt=alt[1] if alt else None, why=why if alt else None,
+                said={k: say[k] for k in ("sure", "note", "source", "time", "say") if k in say} if say and say["id"] == pick[0] else None)
 
 
 def starter_warnings(gm, g, only=None):

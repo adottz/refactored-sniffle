@@ -473,6 +473,18 @@ def script_week(data):
                  else (pick("Best spot of the week: ", "Circle this one: ") if i == 0 else "Also worth knowing: " if ok else "Now the tough one: ") + "{o} throwing against {d}.", o=nick(g, m["o"]), d=nick(g, m["d"])),
             line("b", ("The " + ("run" if m["lab"] == "run" else "pass") + " game ranks {a}. The defense across from it ranks {b}."), a=Ord(m["a"]), b=V("last", "last") if m["b"] == 32 else Ord(m["b"])),
             line("a", ("That runs through {w}." if ok else "That's a hard spot for {w}."), w=join([Name(n) for n in tail])) if tail else None)
+    # who the coaches have named, and who the beat expects (reporter notes)
+    S = [(g, t, q) for g in up for t, q in (g.get("qb_said") or {}).items() if (g.get("qbs") or {}).get(t)]
+    S.sort(key=lambda z: not z[2].get("sure"))
+    if S:
+        ls = []
+        for i, (g, t, q) in enumerate(S[:5]):
+            fmt = q.get("say") or ("{q} starts for {t}." if q.get("sure") else "{t} haven't named a quarterback yet. {q} is expected.")
+            x = line("ab"[i % 2], ("Quarterback news. " if i == 0 else "") + fmt, q=Name(g["qbs"][t]), t=nick(g, t))
+            if q.get("say"):                      # a written line: say the names in it the way they're said
+                x["say"] = " ".join(SAY.get(w.rstrip(".,'"), w) if w.rstrip(".,'") in SAY else w for w in plain(x["t"]).split())
+            ls.append(x)
+        add(dict(k="qbn", rows=[[t, g["qbs"][t], bool(q.get("sure")), (g.get("qb_no") or {}).get(t)] for g, t, q in S[:5]]), *ls)
     # quarterback changes that move a passing game's rank
     Q = []
     for g in up:
@@ -483,7 +495,7 @@ def script_week(data):
                 Q.append((abs(q["rank"] - season[1]), g, t, q, season[1]))
     Q.sort(key=lambda z: -z[0])
     if Q:
-        ls = [line("ab"[(i + 1) % 2], ("Quarterback changes. " if i == 0 else "") + "{t} rank {s} in passing this season, but most of that was {m}. With {q}, call it about {r}.",
+        ls = [line("ab"[(i + 1) % 2], ("What a new quarterback does to a ranking. " if i == 0 else "") + "{t} rank {s} in passing this season, but most of that was {m}. With {q}, call it about {r}.",
                    t=nick(g, t), s=Ord(s), m=Name(q["main"]), q=Name(q["name"]), r=Ord(q["rank"])) for i, (_, g, t, q, s) in enumerate(Q[:3])]
         add(dict(k="qb", rows=[[t, q["name"], s, q["rank"], (g.get("qb_no") or {}).get(t)] for _, g, t, q, s in Q[:3]]), *ls)
     n = 0
@@ -581,10 +593,11 @@ def record(segs, out, log=print, workers=1):
             i += 1
         s["e"] = round(at, 2)
     buf.append(hush(.5))
-    tmp = out.with_suffix(".wav")
+    tmp, new = out.with_suffix(".wav"), out.with_suffix(".new.mp3")
     sf.write(tmp, np.concatenate(buf), sr)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-af", "loudnorm=I=-17:TP=-1.5:LRA=11", "-ar", "24000", "-ac", "1",
-                    "-c:a", "libmp3lame", "-b:a", "56k", str(out)], check=True)
+                    "-c:a", "libmp3lame", "-b:a", "56k", str(new)], check=True)
+    new.replace(out)                          # only a finished recording takes the old one's place
     tmp.unlink()
     log(f"show: {at:.0f}s of speech recorded in {time.time() - t0:.0f}s ({out.stat().st_size / 1024:.0f} KB)")
     return round(at, 1)
@@ -617,7 +630,7 @@ def write(sport="nba", audio=True, log=print):
     sig = hashlib.sha1("|".join(x["say"] for s in segs for x in s["lines"]).encode()).hexdigest()[:16]
     try:                                       # the same words as the last recording: keep it
         old = json.loads(out.read_text())
-        if old.get("sig") == sig and old.get("audio") and mp3.exists():
+        if old.get("sig") == sig and old.get("audio") and mp3.exists() and mp3.stat().st_size > 5000 * (old.get("dur") or 0):
             out.write_text(json.dumps(dict(old, date=B["date"], built_et=data.get("built_et")), separators=(",", ":")))
             log("show: the script hasn't changed, so the last recording stands")
             return segs, True

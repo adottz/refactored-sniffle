@@ -60,6 +60,7 @@ function jersey(team, no, name, w, o) {   // a jersey in the team's colors: his 
 
 /* ---------------- tonight's calls, best first ---------------- */
 const isYes = r => side(r).yes;
+const isPaused = r => { const s = side(r); return !s.yes && s.pk != null && s.pk >= BOTH_AT - 1e-9 && s.pm >= BOTH_AT - 1e-9 && !!pausedKind(r.stat, s.over ? "over" : "under"); };   // it met the rule, but this kind of call keeps losing
 function callRows() {   // the YES calls by real chance, not started ones first; with none, the closest
   const P = (D.nba.props || []).filter(r => r.blend != null && r.stat !== "atd"), live = P.filter(isLive), X = live.length ? live : P, by = (a, b) => side(b).pb - side(a).pb;
   const Y = X.filter(isYes).sort(by);
@@ -120,15 +121,25 @@ function playBtn() {
 
 /* ---------------- tonight's show: a full-screen rundown, with its recording when there is one ---------------- */
 let SHOW = null, showP = null;
-const SH = {on: false, i: -1, ln: -1, t: 0, play: false, au: null, ok: false, raf: 0, at: 0, ret: null, muted: false, hold: 0, copy: 0, seen: 0, since: 0};
-function shAudio() {   // the recording; a phone that won't stream it gets a downloaded copy on the same (already unlocked) player
-  const au = new Audio(); au.preload = "auto"; au.src = SHOW.audio;
-  const quit = () => { SH.ok = false; SH.au = null; SHOW.audio = null; if (SH.on) shBtns(); };   // no sound here: the captions carry on alone
-  SH.fallback = () => { SH.ok = false; if (SH.copy) return quit(); SH.copy = 1;
-    fetch("show.mp3").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { au.src = URL.createObjectURL(new Blob([b], {type: "audio/mpeg"})); au.muted = SH.muted; if (SH.on && SH.play) shStart(); }).catch(quit); };
-  au.onerror = SH.fallback; return au;
+const SH = {on: false, i: -1, ln: -1, t: 0, play: false, au: null, ok: false, raf: 0, at: 0, ret: null, muted: false, hold: 0, seen: 0, since: 0, url: null, want: null, wantAt: 0};
+let showCopy = null;
+function copyShow() {   // the recording as a local copy: some servers can't skip around inside a sound file, a copy always can
+  if (!showCopy && SHOW && SHOW.audio) showCopy = fetch(SHOW.audio).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => (SH.url = URL.createObjectURL(new Blob([b], {type: "audio/mpeg"})))).catch(() => null);
+  return showCopy || Promise.resolve(null);
 }
-function shStart() { const au = SH.au; if (!au) return; const go = () => { try { au.currentTime = SH.t; } catch (e) {} }; if (au.readyState) go(); else au.addEventListener("loadedmetadata", go, {once: true}); SH.since = 0; au.play().then(() => { SH.ok = true; }).catch(() => { SH.ok = false; SH.hold = 0; }); }
+function shAudio() {   // plays inside the tap (phones insist), from the copy when it's here, else from the server until it is
+  const au = new Audio(); au.preload = "auto"; au.src = SH.url || SHOW.audio;
+  const quit = () => { SH.ok = false; SH.au = null; SHOW.audio = null; SH.want = null; if (SH.on) shBtns(); };   // no sound here: the captions carry on alone
+  const swap = u => { if (!u) return quit(); if (SH.au !== au || au.src === u) return; SH.ok = false; au.src = u; au.muted = SH.muted; if (SH.on && SH.play) shStart(); };
+  SH.fallback = () => { SH.ok = false; SH.want = null; if (au.src.startsWith("blob:")) return quit(); copyShow().then(swap); };
+  if (!SH.url) copyShow().then(u => { if (u) swap(u); });
+  au.onerror = SH.fallback;
+  au.onpause = () => { if (SH.on && SH.play && SH.ok && !au.ended) { SH.play = false; shBtns(); } };   // a call came in: the show waits
+  au.onended = () => { if (SH.on && SH.play && SH.t < SHOW.segs[SHOW.segs.length - 1].e - 1) { SH.ok = false; SH.hold = 0; } };   // the sound ran out early: captions carry on
+  return au;
+}
+function shTo(t) { SH.t = t; if (SH.au && SH.au.readyState) { SH.want = t; SH.wantAt = performance.now(); try { SH.au.currentTime = t; } catch (e) {} } }
+function shStart() { const au = SH.au; if (!au) return; const go = () => shTo(SH.t); if (au.readyState) go(); else au.addEventListener("loadedmetadata", go, {once: true}); SH.since = 0; au.play().then(() => { SH.ok = true; }).catch(() => { if (SH.au === au && au.paused) { SH.ok = false; SH.hold = 0; } }); }
 function loadShow() { if (!showP) showP = getJSON("show.json").then(x => (SHOW = x && x.date === D.nba.date && (x.segs || []).length ? x : null)).catch(() => null); return showP; }
 const rowOf = (nm, st) => (D.nba.props || []).find(r => (r.name || r.player) === nm && r.stat === st) || propsOf(nm)[0] || null;
 const jOf = (nm, w, o) => { const r = propsOf(nm)[0]; return r ? jersey(r.team, jnum(nm), nm, w, o) : ""; };
@@ -137,6 +148,7 @@ function slideHTML(g) {
   const qbJ = (t, w) => { const g = gameOfTeam(t) || {}; return jersey(t, (g.qb_no || {})[t], (g.qbs || {})[t] || t, w); };
   if (s.k === "open" && !s.lines) return `<div class="sh-row">${(s.qbs || []).flat().slice(0, 6).map(t => qbJ(t, 74)).join("")}</div>${big(s.games, "games this week")}<div class="sh-s">${esc(s.day)}</div>`;
   if (s.k === "mm") return `<div class="sh-c"><div>${s.who ? jersey(s.o, s.no, s.who, 150) : qbJ(s.o, 150)}</div><div><span class="chip ${s.good ? "yes" : "out"}">${s.good ? "good spot" : "tough spot"}</span><div class="sh-p" style="margin-top:8px">${esc(s.o)} ${esc(s.lab)}</div><div class="sh-t">${ord(s.a)} best offense</div><div class="sh-p" style="margin-top:12px">${esc(s.d)}</div><div class="sh-t">${ord(s.b)} best defense</div></div></div>`;
+  if (s.k === "qbn") return `<div class="sh-qb">${s.rows.map(([t, n, sure, no]) => `<div>${jersey(t, no, n, 62)}<span><b>${esc(n)}</b><small>${sure ? "starts for" : "expected, not announced:"} ${esc(t)}</small></span></div>`).join("")}</div>`;
   if (s.k === "qb") return `<div class="sh-qb">${s.rows.map(([t, n, was, now, no]) => `<div>${jersey(t, no, n, 62)}<span><b>${esc(n)}</b><small>${esc(t)} passing: ${ord(was)} on the season</small></span><strong>${ord(now)}</strong></div>`).join("")}</div>`;
   if (s.k === "tot") return `<div class="sh-bars">${[["Most points", s.hi], ["Fewest", s.lo]].map(([l, x]) => `<div><span>${l}: ${esc(x[0])} at ${esc(x[1])}</span><i><u style="width:${Math.min(100, x[2] / 60 * 100).toFixed(0)}%"></u></i><b>${num(x[2])}</b></div>`).join("")}</div>${s.wind ? `<div class="sh-s">Windiest: ${esc(s.wind[0])} at ${esc(s.wind[1])}, ${num(s.wind[2], 0)} mph</div>` : ""}`;
   if (s.k === "open") return `<div class="sh-row">${callRows().L.slice(0, 5).map(r => jersey(r.team, jnum(r.name || r.player), r.name || r.player, 84)).join("")}</div>${big(s.yes || "0", `call${s.yes === 1 ? "" : "s"} made the cut`)}<div class="sh-s">${esc(s.day)} · ${s.games} games · ${s.lines} lines</div>`;
@@ -176,7 +188,9 @@ function shTick(ts) {
   if (!SH.on) return;
   const dt = SH.at ? Math.min(.25, (ts - SH.at) / 1000) : 0; SH.at = ts;
   if (SH.play) {
-    if (SH.ok && SH.au && !SH.au.paused) {
+    if (SH.ok && SH.au && !SH.au.paused && SH.want != null) {   // it was told to skip: wait until it's there
+      if (Math.abs(SH.au.currentTime - SH.want) < 1.5) { SH.want = null; SH.since = 0; } else if (ts - SH.wantAt > 1200) SH.fallback();
+    } else if (SH.ok && SH.au && !SH.au.paused) {
       if (SH.au.currentTime !== SH.seen || !SH.since) { SH.seen = SH.au.currentTime; SH.since = ts; if (SH.seen || SH.t < 1) SH.t = SH.seen; }
       else if (ts - SH.since > 4000 && !SH.au.ended) { SH.hold = 0; SH.fallback(); }   // it says it's playing but nothing moves
     } else if (!SH.ok && (!SH.au || ts > SH.hold)) SH.t += dt;
@@ -199,7 +213,7 @@ function shPlay(on) {
   if (SH.au) { if (on) { SH.hold = performance.now() + 2500; shStart(); } else SH.au.pause(); }
   shBtns();
 }
-function shSeek(i) { const S_ = SHOW.segs; i = Math.max(0, Math.min(S_.length - 1, i)); SH.t = S_[i].s; if (SH.au && SH.au.readyState) SH.au.currentTime = SH.t; if (SH.i !== i) { SH.i = i; paintShow(); } }
+function shSeek(i) { const S_ = SHOW.segs; i = Math.max(0, Math.min(S_.length - 1, i)); shTo(S_[i].s); if (SH.i !== i) { SH.i = i; paintShow(); } }
 function openShow(i) {
   if (!SHOW) return; let el = $("#show");
   if (!el) { el = document.createElement("section"); el.id = "show"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Tonight's show"); document.body.appendChild(el); }
@@ -371,6 +385,20 @@ function lateHTML() {   // on the front page: who changed since the lines, and t
     <p class="tiny" style="margin:12px 0 0">${lr && T.some(({x}) => x.b === "Out") ? `When a teammate was ruled out after a line was posted, the over hit ${pct(lr.over_hit)} of ${lr.n}; the books had said ${pct(lr.books_said)}. ` : ""}Books catch up within minutes, so check your number first.</p></div>`;
 }
 
+/* ---------------- what's new: once per device, until it's tapped away ---------------- */
+const NEWV = "2026-12-22";
+let newSeen = false; try { newSeen = localStorage.getItem(STG.key + "-new") === NEWV; } catch (e) {}
+function newHTML() {
+  if (newSeen) return ""; const nfl = STG.key === "nfl", top = callRows().L[0];
+  const L = [["One honest number", "The big % is mostly the books, a little us. YES means both like it.", null],
+    SHOW ? ["The show", "Two hosts read you the board. Tap play, put the phone down.", `data-show="0"`, "Play"] : null,
+    ["Your sportsbook", "Pick it once and every call shows the number there.", "data-more", "Pick"],
+    ["Your guys", "Star a player on his page and he's up front every day.", null],
+    nfl ? null : ["Halftime check", "On a player's Live tab, put in what he has. You get the chance from there.", top ? `href="#p-${propKey(top)}"` : null, "Try it"],
+    ["You vs the model", "Ten big names, over or under. We keep score.", null]].filter(Boolean);
+  return `<div class="card newc"><div class="row"><h3>What's new</h3><button type="button" class="btn ghost" data-newok>Got it</button></div>${L.map(([t, x, act, lab]) => `<div class="nw-r"><span><b>${t}</b><small>${x}</small></span>${act ? (act.startsWith("href") ? `<a class="btn ghost" ${act}>${lab}</a>` : `<button type="button" class="btn ghost" ${act}>${lab}</button>`) : ""}</div>`).join("")}</div>`;
+}
+
 /* ---------------- your guys on the front page ---------------- */
 function guysHTML() {
   const L = ME.guys.map(n => ({n, r: propsOf(n).filter(r => r.blend != null).sort((a, b) => (side(b).yes - side(a).yes) || side(b).pb - side(a).pb)[0]}));
@@ -391,7 +419,7 @@ function mountDock() {
 function markDock(h) { const k = h === "tonight" || h.startsWith("g-") ? "tonight" : h === "props" || h.startsWith("p-") ? "props" : h === "ask" ? "ask" : h === "picks" ? "picks" : "more"; document.querySelectorAll("#dock [data-dk]").forEach(a => { const on = a.dataset.dk === k; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); }
 function openMore() {
   const sh = $("#sheet"), sc = $("#scrim"); if (!sh.hidden) return; SHEET_RET = document.activeElement; SHEET_MODE = "more";
-  const bks = [...new Set((D.nba.props || []).flatMap(r => (r.bk || []).map(b => b[0])))];
+  let bks = [...new Set((D.nba.props || []).flatMap(r => (r.bk || []).map(b => b[0])))]; if (!bks.length) bks = ["draftkings", "fanduel", "betmgm", "betrivers", "betonlineag", "bovada"];   // no lines up yet: the books the feed usually has
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="row"><h3 id="sheet-h" tabindex="-1">More</h3><button type="button" class="iconbtn" data-sclose aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="mo">${[["results", "Results", "every call, right or wrong"], ["teams", "Teams", "form, rotations, matchups"], ["injuries", "Injuries", "who's out and who gains"], ["defense", "Defense", "what each team gives up"], ["record", "Record", "the model against the books"], ["lab", "Lab", "what worked and what failed"], ...(STG.more || [])].map(([k, t, s]) => `<a href="#${k}"><b>${t}</b><span>${s}</span></a>`).join("")}</div>
   ${bks.length ? `<h4 style="margin-top:22px">Your sportsbook</h4><p class="small muted" style="margin:4px 0 10px">Every call then shows that book's number too.</p><div class="chips">${bks.map(b => `<button type="button" class="chp${ME.book === b ? " on" : ""}" data-mybook="${esc(b)}" aria-pressed="${ME.book === b}">${esc(bookName(b))}</button>`).join("")}</div>` : ""}
@@ -402,9 +430,10 @@ function openMore() {
 if (!window.__stgBound) {   // one listener for every stage button, whatever page drew it
   window.__stgBound = true;
   document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("[data-show],[data-duel],[data-more],[data-star],[data-mybook],[data-bn],[data-badd],[data-brun],[data-lvq],[data-lvs]"); if (!b) return;
+    const b = e.target.closest && e.target.closest("[data-newok],[data-show],[data-duel],[data-more],[data-star],[data-mybook],[data-bn],[data-badd],[data-brun],[data-lvq],[data-lvs]"); if (!b) return;
     const d = b.dataset;
-    if ("show" in d) openShow(+d.show || 0); else if ("duel" in d) openDuel(); else if ("more" in d) openMore();
+    if ("newok" in d) { newSeen = true; try { localStorage.setItem(STG.key + "-new", NEWV); } catch (x) {} route(true); }
+    else if ("show" in d) openShow(+d.show || 0); else if ("duel" in d) openDuel(); else if ("more" in d) openMore();
     else if (d.star) { e.preventDefault(); const i = ME.guys.indexOf(d.star); if (i >= 0) ME.guys.splice(i, 1); else ME.guys.unshift(d.star); ME.guys = ME.guys.slice(0, 12); saveMe(); toast(i >= 0 ? `Stopped following ${d.star}` : `Following ${d.star}: on your front page now`); route(true); }
     else if (d.mybook) { ME.book = ME.book === d.mybook ? "" : d.mybook; saveMe(); toast(ME.book ? `Your book: ${bookName(ME.book)}` : "No book set"); if (SHEET_MODE === "more" && !$("#sheet").hidden) document.querySelectorAll("#sheet [data-mybook]").forEach(x => { const on = x.dataset.mybook === ME.book; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); route(true); }
     else if (d.bn) { BLD.n = +d.bn; BLD.run = null; repaintBuilder(); }
@@ -418,10 +447,10 @@ function repaintBuilder() { const b = $("#builder"); if (!b) return; const w = d
 
 /* ---------------- the Ask's share of all this: the rule in words, and four more tools ---------------- */
 function ruleText() {   // the verdict rule and what it has really done, for both apps' Ask
-  const T = (rsData().T || {})["both 55%+"], g = ((D.record || {}).by_sport || {})[STG.key] || (D.record || {}).all || {}, pc = v => Math.round(v * 100) + "%";
+  const K = rsData().T || {}, T = K["both 55%+"], did = k => K[k] && K[k].n >= 20 ? ` (those hit ${Math.round(K[k].hit * 100)}% of ${K[k].n})` : "", g = ((D.record || {}).by_sport || {})[STG.key] || (D.record || {}).all || {}, pc = v => Math.round(v * 100) + "%";
   return `- THE NUMBER: always lead with the REAL CHANCE (tools call it real_chance): three parts the books' no-vig chance, one part our model. It has been honest on graded book lines. Our model alone hasn't: it's a second opinion, not the headline.
 - VERDICT: for any single pick the first line is "VERDICT: YES" or "VERDICT: NO", then the real chance. YES = the books AND our model both have that side at 55%+ (check_line's verdict_for_side already applies it)${T ? `; graded lines like that hit ${pc(T.hit)} of ${T.n} (the app said ${pc(T.said)})` : ""}. With no book number at all, YES needs the model alone at 60%+, and say nothing confirms it. If kind_record says paused, it's a NO: that kind of call keeps losing (give its record).
-- For a NO, say which it is: too close, the books like it and our model doesn't (those have hit about half), only our model likes it (those have lost more than they've won), or it leans the other way.
+- For a NO, say which it is: too close, the books like it and our model doesn't${did("books yes, model no")}, only our model likes it${did("model yes, books no")}, or it leans the other way.
 - If the model and the books are 10+ points apart, say so plainly${g.gap_n ? `: our side has won ${g.gap_model_won} of ${g.gap_n} of those` : ""}, so go by the real chance.
 - Books hang different numbers on the same player. If the owner names a book or a number, check THAT number (every_book, check_line). ${ME.book ? `Their book is ${bookName(ME.book)}: use its number when it differs.` : ""} A number that sticks out from the rest is not a bargain: in the NBA those have hit about half the time.`;
 }

@@ -11,8 +11,10 @@ exactly one `scout` agent per pick (picks from the same game share one). Never l
 unless the owner asks.
 
 ## Slate questions ("what looks good today?", building parlay legs)
-`python -m pickcheck.scan --sport nba` (points; 1 credit per game, cap 12) or `--sport nfl` (4 credits per game). It lists
-where model and market lean the same way and 10+ point disagreements (warnings). Present it as data, not picks; the owner
+Tonight's board is usually built already: read it from the NBA or NFL app first (free: Artifact `read`, path "data.json"; the
+YES calls are lines with books and model both at 55%+, paused kinds left out). No board yet: `python -m pickcheck.scan --sport
+nba` (rebounds; 1 credit per game, cap 12; `--stats reb,ast` for two) or `--sport nfl` (4 credits per game). Points lines have
+never made a YES (books post them near 50/50), so don't spend credits scanning them. Present it as data, not picks; the owner
 chooses. Scans are saved to logs/scans/ and graded the next morning with `pickcheck.grade --scans`.
 
 ## 0. Memory (first pick of a chat only)
@@ -53,8 +55,8 @@ python -m pickcheck "<pick>" --live --exchanges       # + Kalshi/Novig ladder wh
 - No `--live` for soccer player props (not mapped): the scout finds those prices.
 - If the owner's line isn't posted, quote the market between the posted lines (shown) and the most-posted line.
 - If a run fails, report exactly what failed (player not found, no game, a source down). Don't guess numbers.
-- NBA: against real lines the model averages ~2.8 points under the market on overs, more on stars (Mem0 "FINDING",
-  ungraded). When the model says NO on a star's over, say part of that is this known lean.
+- The model's standing lean against the books is measured on every slate and taken out (`pickcheck/lean.py`, Dec 22, 2026), so
+  don't explain a NO with it.
 
 ## 4. Context tools (free; use what the pick needs)
 ```

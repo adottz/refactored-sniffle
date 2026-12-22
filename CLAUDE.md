@@ -70,8 +70,8 @@ check with `python -m pickcheck.odds --credits` and say what a step costs before
      volume, weather, the tested adjustments), each with its size.
    - Form context: hit rate vs this line (season / last 10 / last 5), median vs line, consistency.
    - What would flip it (e.g. a teammate ruled out, a different line, a QB change) and the main risk.
-   - For a NO, say which it is: "too close" (neither side reaches 55%), "the books like it, our model doesn't" (those hit about
-     half), "only our model likes it" (those have lost more than they've won), or "the data leans the other way".
+   - For a NO, say which it is: "too close" (neither side reaches 55%), "the books like it, our model doesn't" (NBA 49% of 110, NFL
+     54% of 39), "only our model likes it" (NBA 45% of 108, NFL 55% of 124), or "the data leans the other way".
    **Write-up depth (owner, Dec 15, 2026: supersedes the length rules below).** Long and data-dense, modeled on the
    owner's two examples in `docs/writeup_style.md` (read it before writing). For every NBA or NFL prop run
    `python -m pickcheck "<pick>" --live --insights` and build the write-up from its sections: who's out (with/without
@@ -237,8 +237,10 @@ Recommend paying only when the data can't come from a free permitted source, and
   Reporters in the app read the latest news.
 - Player lines cost 4-5 credits a game: the game-day board pulls them on its own (below), and otherwise build it when the
   owner asks for a game.
-- **Who's at quarterback (Dec 22, 2026).** `nfl/data.py expected_qb`: last game's leading passer, unless the schedule's listed
-  starter was changed for this week; when the two disagree the app and the CLI name both. The schedule file carries its
+- **Who's at quarterback (Dec 22, 2026).** `nfl/data.py expected_qb`: a starter the coach named or the beat expects (the `starters`
+  map in `logs/reporter/nfl_<season>_w<week>.json`: team -> name, sure, note, source, url, time) beats everything; otherwise last
+  game's leading passer, unless the schedule's listed starter was changed for this week. When the sources disagree the app and
+  the CLI name both. The schedule file carries its
   listing forward and goes stale exactly when a quarterback changes, so never quote it alone. When the expected starter
   has under half of the team's season dropbacks, the season's passing rank is mostly somebody else's: the app shows how
   the passing rates with him (`nfl_more.qb_form`, the game model's own rating). A typed pick prints the `--qb` to add.
@@ -270,7 +272,11 @@ Recommend paying only when the data can't come from a free permitted source, and
 - Between game days the daily runner keeps the football app on the coming week, free: `python -m pickcheck.pro_nfl --week`
   (45 s; games, matchups, mismatches, weather, injuries, reporter notes, no player lines), then the NFL app update. It
   stops by itself when saved lines still have games to come, so it can't replace a game-day board: if it says so, skip it.
-- Mondays: the runner's report ends with a short "where we can do better" note from `grade --results`.
+- Mondays: the runner's report ends with a short "where we can do better" note from `grade --results`. Tuesdays: it collects
+  the football week's coach notes and announced quarterbacks (coaches talk on Mondays).
+- "Pickcheck morning results" (`trig_01JcRQniCMNxJisdSXTTpdb4`), 8:12 AM ET every day, in the daily runner's session: last night's
+  calls graded and on the front page by breakfast (`pro --record-only`; free). Set up by Claude on Dec 22, 2026, under the owner's
+  "full reins"; the owner can pause it like any scheduled task.
 
 ## Shared page code and the Ask (Dec 20, 2026)
 
