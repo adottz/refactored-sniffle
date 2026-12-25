@@ -433,7 +433,7 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
         lines, left = nba_game_lines(pull and max_credits >= 2)
     log(f"NBA: {len(lines)} games with spreads/totals")
     inj, src = nba_injuries(date)
-    pull, news = LATE.at_pull(reuse) if reuse else None, {}
+    pulled, news = LATE.at_pull(reuse) if reuse else None, {}
     if rerun and not inj:                      # e.g. after midnight, when the newest report is about tomorrow
         raise SystemExit(f"the newest injury report ({_report_time(src) if src else 'none found'}) says nothing about {date}: nothing re-run, the board stays as it was")
     spreads = {}
@@ -467,7 +467,7 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
         from .common import OVERRIDES as OV, norm_name
         from .pricing import blend
         skipped, now, kept = [], _now(), set()
-        news = LATE.changed(pull, LATE.statuses([dict(injuries=inj)]), reuse.get("teams") or {})
+        news = LATE.changed(pulled, LATE.statuses([dict(injuries=inj)]), reuse.get("teams") or {})
         log("NBA: since the lines were pulled: " + ("; ".join(f"{t} {LATE.words(x)}" for t, L in sorted(news.items()) for x in L) or "no rotation player's status changed"))
         for old in reuse["props"]:
             if LATE.started(old, now):
@@ -609,7 +609,7 @@ def nba_board(stats, max_credits, n_cards, pull=True, log=print, reuse=None, rer
     return dict(date=str(date), season=season, injury_report=dict(file=src, time=_report_time(src) if src else None),
                 games=list(games.values()), props=props, cards=cards, players=players, calib=calib, teams=teams,
                 defense=dict(teams=dfn, league=league, games=gp, metrics=[[lab, stat] for _, lab, stat in NBA_DEF]), dvp=dvp,
-                skipped=res["skipped"], credits_left=res.get("credits_left") or left, scan_file=res["file"], lean=res["lean"], at_pull=pull if rerun else (reuse or {}).get("at_pull"), news=news or (reuse or {}).get("news") or {},
+                skipped=res["skipped"], credits_left=res.get("credits_left") or left, scan_file=res["file"], lean=res["lean"], at_pull=pulled if rerun else (reuse or {}).get("at_pull"), news=news or (reuse or {}).get("news") or {},
                 selfcheck=getattr(E, "selfcheck", None))
 
 

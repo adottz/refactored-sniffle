@@ -1,0 +1,6244 @@
+{
+ "sport": "nba",
+ "at": "2026-12-25T21:12:18+00:00",
+ "rows": [
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Walker Kessler",
+   "stat": "pts",
+   "line": 12.5,
+   "books": 4,
+   "market": 0.5214437501915554,
+   "model": 0.45061478969311713,
+   "blend": 0.5037059285061666,
+   "gap": -0.07082896049843829,
+   "mean": 12.23,
+   "min_proj": 32.8,
+   "bk": [
+    [
+     "draftkings",
+     13.5,
+     0.472
+    ],
+    [
+     "fanduel",
+     12.5,
+     0.52
+    ],
+    [
+     "betmgm",
+     12.5,
+     0.522
+    ],
+    [
+     "betrivers",
+     11.5,
+     0.543
+    ],
+    [
+     "betonlineag",
+     12.5,
+     0.514
+    ],
+    [
+     "bovada",
+     13.5,
+     0.466
+    ]
+   ],
+   "ladder": [
+    [
+     10.5,
+     0.683
+    ],
+    [
+     11.5,
+     0.612
+    ],
+    [
+     12.5,
+     0.534
+    ],
+    [
+     13.5,
+     0.466
+    ],
+    [
+     14.5,
+     0.399
+    ],
+    [
+     15.5,
+     0.34
+    ]
+   ],
+   "model_raw": 0.4398460188176627
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Dean Wade",
+   "stat": "pts",
+   "line": 3.5,
+   "books": 6,
+   "market": 0.5022598153702081,
+   "model": 0.7557834672703071,
+   "blend": 0.5718013472196998,
+   "gap": 0.25352365190009896,
+   "mean": 6.63,
+   "min_proj": 28.7,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.499
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.526
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.51
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.491
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.506
+    ],
+    [
+     "bovada",
+     3.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     2.5,
+     0.628
+    ],
+    [
+     3.5,
+     0.489
+    ],
+    [
+     4.5,
+     0.372
+    ],
+    [
+     5.5,
+     0.278
+    ]
+   ],
+   "model_raw": 0.747646549969564
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Ziaire Williams",
+   "stat": "pts",
+   "line": 8.5,
+   "books": 4,
+   "market": 0.4701238566385388,
+   "model": 0.49993579907009295,
+   "blend": 0.47756519208979065,
+   "gap": 0.02981194243155416,
+   "mean": 9.15,
+   "min_proj": 22.1,
+   "bk": [
+    [
+     "draftkings",
+     8.5,
+     0.474
+    ],
+    [
+     "fanduel",
+     8.5,
+     0.459
+    ],
+    [
+     "betmgm",
+     7.5,
+     0.539
+    ],
+    [
+     "betrivers",
+     7.5,
+     0.508
+    ],
+    [
+     "betonlineag",
+     8.5,
+     0.466
+    ],
+    [
+     "bovada",
+     8.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     6.5,
+     0.654
+    ],
+    [
+     7.5,
+     0.56
+    ],
+    [
+     8.5,
+     0.478
+    ],
+    [
+     9.5,
+     0.399
+    ],
+    [
+     10.5,
+     0.323
+    ]
+   ],
+   "model_raw": 0.48903755612802996
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Jaylen Brown",
+   "stat": "pts",
+   "line": 22.5,
+   "books": 5,
+   "market": 0.48409094110947776,
+   "model": 0.4803455447486276,
+   "blend": 0.48315440797799925,
+   "gap": -0.0037453963608501395,
+   "mean": 23.16,
+   "min_proj": 31.8,
+   "bk": [
+    [
+     "draftkings",
+     22.5,
+     0.484
+    ],
+    [
+     "fanduel",
+     22.5,
+     0.468
+    ],
+    [
+     "betmgm",
+     21.5,
+     0.522
+    ],
+    [
+     "betrivers",
+     22.5,
+     0.475
+    ],
+    [
+     "betonlineag",
+     22.5,
+     0.486
+    ],
+    [
+     "bovada",
+     22.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     18.5,
+     0.707
+    ],
+    [
+     19.5,
+     0.654
+    ],
+    [
+     20.5,
+     0.601
+    ],
+    [
+     21.5,
+     0.545
+    ],
+    [
+     22.5,
+     0.489
+    ],
+    [
+     23.5,
+     0.44
+    ],
+    [
+     24.5,
+     0.388
+    ]
+   ],
+   "model_raw": 0.4694734262491458
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Matisse Thybulle",
+   "stat": "pts",
+   "line": 6.5,
+   "books": 6,
+   "market": 0.4645832358356178,
+   "model": 0.4210359059607113,
+   "blend": 0.4536189456595398,
+   "gap": -0.043547329874906504,
+   "mean": 6.13,
+   "min_proj": 22.9,
+   "bk": [
+    [
+     "draftkings",
+     6.5,
+     0.463
+    ],
+    [
+     "fanduel",
+     6.5,
+     0.453
+    ],
+    [
+     "betmgm",
+     6.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     6.5,
+     0.445
+    ],
+    [
+     "betonlineag",
+     6.5,
+     0.466
+    ],
+    [
+     "bovada",
+     6.5,
+     0.466
+    ]
+   ],
+   "ladder": [
+    [
+     4.5,
+     0.669
+    ],
+    [
+     5.5,
+     0.57
+    ],
+    [
+     6.5,
+     0.466
+    ],
+    [
+     7.5,
+     0.38
+    ],
+    [
+     8.5,
+     0.293
+    ]
+   ],
+   "model_raw": 0.4104459034384311
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Jake LaRavia",
+   "stat": "pts",
+   "line": 7.5,
+   "books": 5,
+   "market": 0.5386616051460363,
+   "model": 0.4954851706137053,
+   "blend": 0.5278964622722485,
+   "gap": -0.043176434532331054,
+   "mean": 8.0,
+   "min_proj": 28.5,
+   "bk": [
+    [
+     "draftkings",
+     8.5,
+     0.466
+    ],
+    [
+     "fanduel",
+     7.5,
+     0.532
+    ],
+    [
+     "betmgm",
+     7.5,
+     0.539
+    ],
+    [
+     "betrivers",
+     7.5,
+     0.522
+    ],
+    [
+     "betonlineag",
+     7.5,
+     0.544
+    ],
+    [
+     "bovada",
+     8.5,
+     0.455
+    ]
+   ],
+   "ladder": [
+    [
+     6.5,
+     0.638
+    ],
+    [
+     7.5,
+     0.545
+    ],
+    [
+     8.5,
+     0.455
+    ],
+    [
+     9.5,
+     0.38
+    ],
+    [
+     10.5,
+     0.305
+    ]
+   ],
+   "model_raw": 0.4845899299297211
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Collin Sexton",
+   "stat": "pts",
+   "line": 13.5,
+   "books": 5,
+   "market": 0.49223836128158116,
+   "model": 0.334072942546025,
+   "blend": 0.45122015478491756,
+   "gap": -0.15816541873555617,
+   "mean": 10.97,
+   "min_proj": 17.8,
+   "bk": [
+    [
+     "draftkings",
+     13.5,
+     0.491
+    ],
+    [
+     "fanduel",
+     12.5,
+     0.526
+    ],
+    [
+     "betmgm",
+     13.5,
+     0.51
+    ],
+    [
+     "betrivers",
+     13.5,
+     0.492
+    ],
+    [
+     "betonlineag",
+     13.5,
+     0.494
+    ],
+    [
+     "bovada",
+     13.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     10.5,
+     0.707
+    ],
+    [
+     11.5,
+     0.628
+    ],
+    [
+     12.5,
+     0.56
+    ],
+    [
+     13.5,
+     0.489
+    ],
+    [
+     14.5,
+     0.417
+    ],
+    [
+     15.5,
+     0.362
+    ],
+    [
+     16.5,
+     0.305
+    ]
+   ],
+   "model_raw": 0.3244445098669562
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Anfernee Simons",
+   "stat": "pts",
+   "line": 6.5,
+   "books": 6,
+   "market": 0.48595740483536387,
+   "model": 0.7041390199689815,
+   "blend": 0.5435475513921842,
+   "gap": 0.21818161513361767,
+   "mean": 10.66,
+   "min_proj": 22.1,
+   "bk": [
+    [
+     "draftkings",
+     6.5,
+     0.475
+    ],
+    [
+     "fanduel",
+     6.5,
+     0.498
+    ],
+    [
+     "betmgm",
+     6.5,
+     0.528
+    ],
+    [
+     "betrivers",
+     6.5,
+     0.477
+    ],
+    [
+     "betonlineag",
+     6.5,
+     0.494
+    ],
+    [
+     "bovada",
+     6.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     4.5,
+     0.683
+    ],
+    [
+     5.5,
+     0.583
+    ],
+    [
+     6.5,
+     0.478
+    ],
+    [
+     7.5,
+     0.388
+    ],
+    [
+     8.5,
+     0.305
+    ]
+   ],
+   "model_raw": 0.694975846462
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Tyrese Maxey",
+   "stat": "pts",
+   "line": 25.5,
+   "books": 5,
+   "market": 0.48409094110947776,
+   "model": 0.4396054880204478,
+   "blend": 0.47291800021030606,
+   "gap": -0.04448545308902996,
+   "mean": 24.64,
+   "min_proj": 34.9,
+   "bk": [
+    [
+     "draftkings",
+     25.5,
+     0.484
+    ],
+    [
+     "fanduel",
+     24.5,
+     0.526
+    ],
+    [
+     "betmgm",
+     25.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     25.5,
+     0.49
+    ],
+    [
+     "betonlineag",
+     25.5,
+     0.482
+    ],
+    [
+     "bovada",
+     25.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     21.5,
+     0.695
+    ],
+    [
+     22.5,
+     0.648
+    ],
+    [
+     23.5,
+     0.592
+    ],
+    [
+     24.5,
+     0.545
+    ],
+    [
+     25.5,
+     0.489
+    ],
+    [
+     26.5,
+     0.44
+    ],
+    [
+     27.5,
+     0.388
+    ]
+   ],
+   "model_raw": 0.4288944200072764
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Adem Bona",
+   "stat": "pts",
+   "line": 4.5,
+   "books": 5,
+   "market": 0.502224926114764,
+   "model": 0.5497607862685429,
+   "blend": 0.5141464429760119,
+   "gap": 0.047535860153778864,
+   "mean": 5.54,
+   "min_proj": 20.2,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.493
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.532
+    ],
+    [
+     "betmgm",
+     5.5,
+     0.436
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.502
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.506
+    ],
+    [
+     "bovada",
+     4.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.612
+    ],
+    [
+     4.5,
+     0.489
+    ],
+    [
+     5.5,
+     0.388
+    ],
+    [
+     6.5,
+     0.293
+    ]
+   ],
+   "model_raw": 0.5389469975109404
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Quentin Grimes",
+   "stat": "pts",
+   "line": 17.5,
+   "books": 5,
+   "market": 0.4954567915682514,
+   "model": 0.2620475532700604,
+   "blend": 0.43230121932126464,
+   "gap": -0.233409238298191,
+   "mean": 12.81,
+   "min_proj": 30.3,
+   "bk": [
+    [
+     "draftkings",
+     17.5,
+     0.472
+    ],
+    [
+     "fanduel",
+     17.5,
+     0.495
+    ],
+    [
+     "betmgm",
+     17.5,
+     0.5
+    ],
+    [
+     "betrivers",
+     18.5,
+     0.481
+    ],
+    [
+     "betonlineag",
+     17.5,
+     0.5
+    ],
+    [
+     "bovada",
+     16.5,
+     0.522
+    ]
+   ],
+   "ladder": [
+    [
+     13.5,
+     0.711
+    ],
+    [
+     14.5,
+     0.648
+    ],
+    [
+     15.5,
+     0.583
+    ],
+    [
+     16.5,
+     0.522
+    ],
+    [
+     17.5,
+     0.466
+    ],
+    [
+     18.5,
+     0.399
+    ],
+    [
+     19.5,
+     0.346
+    ]
+   ],
+   "model_raw": 0.2537041272991557
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "VJ Edgecombe",
+   "stat": "pts",
+   "line": 12.5,
+   "books": 5,
+   "market": 0.5112817450940611,
+   "model": 0.559221700062467,
+   "blend": 0.5233210595038796,
+   "gap": 0.04793995496840586,
+   "mean": 14.44,
+   "min_proj": 35.4,
+   "bk": [
+    [
+     "draftkings",
+     12.5,
+     0.514
+    ],
+    [
+     "fanduel",
+     12.5,
+     0.536
+    ],
+    [
+     "betmgm",
+     12.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     13.5,
+     0.472
+    ],
+    [
+     "betonlineag",
+     12.5,
+     0.511
+    ],
+    [
+     "bovada",
+     12.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     9.5,
+     0.711
+    ],
+    [
+     10.5,
+     0.638
+    ],
+    [
+     11.5,
+     0.56
+    ],
+    [
+     12.5,
+     0.489
+    ],
+    [
+     13.5,
+     0.417
+    ],
+    [
+     14.5,
+     0.352
+    ],
+    [
+     15.5,
+     0.293
+    ]
+   ],
+   "model_raw": 0.5484485038668504
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Austin Reaves",
+   "stat": "pts",
+   "line": 28.5,
+   "books": 5,
+   "market": 0.5033954753003396,
+   "model": 0.38507441730735054,
+   "blend": 0.47331797605769405,
+   "gap": -0.11832105799298903,
+   "mean": 25.63,
+   "min_proj": 37.0,
+   "bk": [
+    [
+     "draftkings",
+     28.5,
+     0.516
+    ],
+    [
+     "fanduel",
+     28.5,
+     0.502
+    ],
+    [
+     "betmgm",
+     27.5,
+     0.539
+    ],
+    [
+     "betrivers",
+     28.5,
+     0.475
+    ],
+    [
+     "betonlineag",
+     28.5,
+     0.503
+    ],
+    [
+     "bovada",
+     28.5,
+     0.511
+    ]
+   ],
+   "ladder": [
+    [
+     25.5,
+     0.654
+    ],
+    [
+     26.5,
+     0.612
+    ],
+    [
+     27.5,
+     0.56
+    ],
+    [
+     28.5,
+     0.511
+    ],
+    [
+     29.5,
+     0.466
+    ],
+    [
+     30.5,
+     0.417
+    ],
+    [
+     31.5,
+     0.372
+    ]
+   ],
+   "model_raw": 0.37480337399649544
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "LeBron James",
+   "stat": "pts",
+   "line": 19.5,
+   "books": 5,
+   "market": 0.4909754767731684,
+   "model": 0.5113283260524403,
+   "blend": 0.49606352005018856,
+   "gap": 0.02035284927927189,
+   "mean": 20.8,
+   "min_proj": 34.9,
+   "bk": [
+    [
+     "draftkings",
+     19.5,
+     0.493
+    ],
+    [
+     "fanduel",
+     19.5,
+     0.474
+    ],
+    [
+     "betmgm",
+     19.5,
+     0.5
+    ],
+    [
+     "betrivers",
+     18.5,
+     0.496
+    ],
+    [
+     "betonlineag",
+     19.5,
+     0.491
+    ],
+    [
+     "bovada",
+     19.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     16.5,
+     0.669
+    ],
+    [
+     17.5,
+     0.612
+    ],
+    [
+     18.5,
+     0.545
+    ],
+    [
+     19.5,
+     0.489
+    ],
+    [
+     20.5,
+     0.43
+    ],
+    [
+     21.5,
+     0.38
+    ],
+    [
+     22.5,
+     0.331
+    ]
+   ],
+   "model_raw": 0.5004302649102382
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Walker Kessler",
+   "stat": "reb",
+   "line": 11.5,
+   "books": 5,
+   "market": 0.5346918278767518,
+   "model": 0.5254450029587376,
+   "blend": 0.5323821062434119,
+   "gap": -0.009246824918014207,
+   "mean": 12.31,
+   "min_proj": 32.8,
+   "bk": [
+    [
+     "draftkings",
+     11.5,
+     0.535
+    ],
+    [
+     "fanduel",
+     11.5,
+     0.532
+    ],
+    [
+     "betmgm",
+     11.5,
+     0.55
+    ],
+    [
+     "betrivers",
+     12.5,
+     0.468
+    ],
+    [
+     "betonlineag",
+     11.5,
+     0.535
+    ],
+    [
+     "bovada",
+     11.5,
+     0.534
+    ]
+   ],
+   "ladder": [
+    [
+     10.5,
+     0.648
+    ],
+    [
+     11.5,
+     0.534
+    ],
+    [
+     12.5,
+     0.43
+    ]
+   ],
+   "model_raw": 0.5523
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Dean Wade",
+   "stat": "reb",
+   "line": 3.5,
+   "books": 6,
+   "market": 0.5084509953563543,
+   "model": 0.6785914659763093,
+   "blend": 0.5528473697738515,
+   "gap": 0.17014047061995496,
+   "mean": 5.0,
+   "min_proj": 28.7,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.506
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.495
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.539
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.521
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.511
+    ],
+    [
+     "bovada",
+     3.5,
+     0.5
+    ]
+   ],
+   "ladder": [
+    [
+     2.5,
+     0.707
+    ],
+    [
+     3.5,
+     0.5
+    ],
+    [
+     4.5,
+     0.323
+    ]
+   ],
+   "model_raw": 0.7017
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Tyrese Maxey",
+   "stat": "reb",
+   "line": 3.5,
+   "books": 6,
+   "market": 0.469591876190951,
+   "model": 0.42237922027053487,
+   "blend": 0.45770367600250583,
+   "gap": -0.047212655920416124,
+   "mean": 3.46,
+   "min_proj": 34.9,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.475
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.464
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.45
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.51
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.462
+    ],
+    [
+     "bovada",
+     3.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     2.5,
+     0.683
+    ],
+    [
+     3.5,
+     0.478
+    ],
+    [
+     4.5,
+     0.293
+    ]
+   ],
+   "model_raw": 0.44895
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Jaylen Brown",
+   "stat": "reb",
+   "line": 5.5,
+   "books": 6,
+   "market": 0.4841671538976164,
+   "model": 0.44566266046123115,
+   "blend": 0.47450532834485254,
+   "gap": -0.038504493436385234,
+   "mean": 5.57,
+   "min_proj": 31.8,
+   "bk": [
+    [
+     "draftkings",
+     5.5,
+     0.494
+    ],
+    [
+     "fanduel",
+     5.5,
+     0.48
+    ],
+    [
+     "betmgm",
+     5.5,
+     0.461
+    ],
+    [
+     "betrivers",
+     5.5,
+     0.49
+    ],
+    [
+     "betonlineag",
+     5.5,
+     0.475
+    ],
+    [
+     "bovada",
+     5.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     4.5,
+     0.654
+    ],
+    [
+     5.5,
+     0.489
+    ],
+    [
+     6.5,
+     0.34
+    ]
+   ],
+   "model_raw": 0.4725
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Jake LaRavia",
+   "stat": "reb",
+   "line": 4.5,
+   "books": 6,
+   "market": 0.5370004410846674,
+   "model": 0.4650314975976317,
+   "blend": 0.5190355272845079,
+   "gap": -0.0719689434870357,
+   "mean": 4.71,
+   "min_proj": 28.5,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.533
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.541
+    ],
+    [
+     "betmgm",
+     4.5,
+     0.51
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.543
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.53
+    ],
+    [
+     "bovada",
+     4.5,
+     0.545
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.722
+    ],
+    [
+     4.5,
+     0.545
+    ],
+    [
+     5.5,
+     0.38
+    ]
+   ],
+   "model_raw": 0.492
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "LeBron James",
+   "stat": "reb",
+   "line": 6.5,
+   "books": 6,
+   "market": 0.5039042680892087,
+   "model": 0.4815092626399982,
+   "blend": 0.49830347364961824,
+   "gap": -0.022395005449210525,
+   "mean": 6.8,
+   "min_proj": 34.9,
+   "bk": [
+    [
+     "draftkings",
+     6.5,
+     0.515
+    ],
+    [
+     "fanduel",
+     6.5,
+     0.474
+    ],
+    [
+     "betmgm",
+     6.5,
+     0.511
+    ],
+    [
+     "betrivers",
+     6.5,
+     0.46
+    ],
+    [
+     "betonlineag",
+     6.5,
+     0.497
+    ],
+    [
+     "bovada",
+     6.5,
+     0.511
+    ]
+   ],
+   "ladder": [
+    [
+     5.5,
+     0.66
+    ],
+    [
+     6.5,
+     0.511
+    ],
+    [
+     7.5,
+     0.372
+    ]
+   ],
+   "model_raw": 0.508525
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Quentin Grimes",
+   "stat": "reb",
+   "line": 3.5,
+   "books": 6,
+   "market": 0.5732549833550695,
+   "model": 0.43316589803427885,
+   "blend": 0.5384542811518747,
+   "gap": -0.14008908532079067,
+   "mean": 3.53,
+   "min_proj": 30.3,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.569
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.602
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.574
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.576
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.572
+    ],
+    [
+     "bovada",
+     3.5,
+     0.57
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.459875
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Adem Bona",
+   "stat": "reb",
+   "line": 5.5,
+   "books": 6,
+   "market": 0.4853688099840547,
+   "model": 0.4448202276293367,
+   "blend": 0.47519249979007044,
+   "gap": -0.04054858235471798,
+   "mean": 5.62,
+   "min_proj": 20.2,
+   "bk": [
+    [
+     "draftkings",
+     5.5,
+     0.491
+    ],
+    [
+     "fanduel",
+     5.5,
+     0.468
+    ],
+    [
+     "betmgm",
+     5.5,
+     0.489
+    ],
+    [
+     "betrivers",
+     5.5,
+     0.521
+    ],
+    [
+     "betonlineag",
+     5.5,
+     0.482
+    ],
+    [
+     "bovada",
+     5.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     4.5,
+     0.638
+    ],
+    [
+     5.5,
+     0.478
+    ],
+    [
+     6.5,
+     0.331
+    ]
+   ],
+   "model_raw": 0.47165
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "VJ Edgecombe",
+   "stat": "reb",
+   "line": 5.5,
+   "books": 6,
+   "market": 0.4876281465774681,
+   "model": 0.44184816734620996,
+   "blend": 0.47613332212794807,
+   "gap": -0.04577997923125815,
+   "mean": 5.53,
+   "min_proj": 35.4,
+   "bk": [
+    [
+     "draftkings",
+     5.5,
+     0.51
+    ],
+    [
+     "fanduel",
+     5.5,
+     0.484
+    ],
+    [
+     "betmgm",
+     5.5,
+     0.45
+    ],
+    [
+     "betrivers",
+     5.5,
+     0.497
+    ],
+    [
+     "betonlineag",
+     5.5,
+     0.486
+    ],
+    [
+     "bovada",
+     5.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     4.5,
+     0.654
+    ],
+    [
+     5.5,
+     0.489
+    ],
+    [
+     6.5,
+     0.34
+    ]
+   ],
+   "model_raw": 0.46865
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Austin Reaves",
+   "stat": "reb",
+   "line": 4.5,
+   "books": 6,
+   "market": 0.484238300912048,
+   "model": 0.4467778822311122,
+   "blend": 0.47483994992634393,
+   "gap": -0.0374604186809358,
+   "mean": 4.57,
+   "min_proj": 37.0,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.494
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.48
+    ],
+    [
+     "betmgm",
+     4.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.496
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.48
+    ],
+    [
+     "bovada",
+     4.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.669
+    ],
+    [
+     4.5,
+     0.489
+    ],
+    [
+     5.5,
+     0.323
+    ]
+   ],
+   "model_raw": 0.473625
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Matisse Thybulle",
+   "stat": "reb",
+   "line": 2.5,
+   "books": 5,
+   "market": 0.5112817450940611,
+   "model": 0.49018305115542854,
+   "blend": 0.5060079033647247,
+   "gap": -0.021098693938632562,
+   "mean": 2.85,
+   "min_proj": 22.9,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.528
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.5
+    ],
+    [
+     "betrivers",
+     2.5,
+     0.504
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.511
+    ],
+    [
+     "bovada",
+     2.5,
+     0.522
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.5172
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Ziaire Williams",
+   "stat": "reb",
+   "line": 2.5,
+   "books": 5,
+   "market": 0.5870108213254447,
+   "model": 0.5115241703546796,
+   "blend": 0.5683795024511588,
+   "gap": -0.07548665097076512,
+   "mean": 2.92,
+   "min_proj": 22.1,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.596
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.583
+    ],
+    [
+     "betrivers",
+     2.5,
+     0.55
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.587
+    ],
+    [
+     "bovada",
+     2.5,
+     0.601
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.538475
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Collin Sexton",
+   "stat": "reb",
+   "line": 2.5,
+   "books": 5,
+   "market": 0.37985091262685977,
+   "model": 0.31463624861359946,
+   "blend": 0.3630226350998792,
+   "gap": -0.06521466401326032,
+   "mean": 2.06,
+   "min_proj": 17.8,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.38
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.384
+    ],
+    [
+     "betrivers",
+     2.5,
+     0.383
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.374
+    ],
+    [
+     "bovada",
+     2.5,
+     0.38
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.3384
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Quentin Grimes",
+   "stat": "ast",
+   "line": 3.5,
+   "books": 5,
+   "market": 0.5724629887690513,
+   "model": 0.3504462519858539,
+   "blend": 0.5161595847945192,
+   "gap": -0.22201673678319744,
+   "mean": 2.99,
+   "min_proj": 30.3,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.586
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.565
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.564
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.396
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.572
+    ],
+    [
+     "bovada",
+     3.5,
+     0.583
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.353
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Tyrese Maxey",
+   "stat": "ast",
+   "line": 4.5,
+   "books": 6,
+   "market": 0.5319402189593937,
+   "model": 0.5632217445921504,
+   "blend": 0.5397939723318758,
+   "gap": 0.03128152563275666,
+   "mean": 5.15,
+   "min_proj": 34.9,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.53
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.541
+    ],
+    [
+     "betmgm",
+     4.5,
+     0.522
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.519
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.54
+    ],
+    [
+     "bovada",
+     4.5,
+     0.534
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.718
+    ],
+    [
+     4.5,
+     0.534
+    ],
+    [
+     5.5,
+     0.362
+    ]
+   ],
+   "model_raw": 0.565975
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Jaylen Brown",
+   "stat": "ast",
+   "line": 3.5,
+   "books": 5,
+   "market": 0.4310891713758248,
+   "model": 0.5233318560986976,
+   "blend": 0.45395390233204996,
+   "gap": 0.09224268472287278,
+   "mean": 3.9,
+   "min_proj": 31.8,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.433
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.431
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.616
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.408
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.435
+    ],
+    [
+     "bovada",
+     3.5,
+     0.43
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.526125
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "LeBron James",
+   "stat": "ast",
+   "line": 6.5,
+   "books": 4,
+   "market": 0.5788084077117681,
+   "model": 0.5376921156802368,
+   "blend": 0.568608602459705,
+   "gap": -0.04111629203153133,
+   "mean": 7.08,
+   "min_proj": 34.9,
+   "bk": [
+    [
+     "draftkings",
+     6.5,
+     0.567
+    ],
+    [
+     "fanduel",
+     7.5,
+     0.435
+    ],
+    [
+     "betmgm",
+     6.5,
+     0.604
+    ],
+    [
+     "betrivers",
+     7.5,
+     0.447
+    ],
+    [
+     "betonlineag",
+     6.5,
+     0.588
+    ],
+    [
+     "bovada",
+     6.5,
+     0.57
+    ]
+   ],
+   "ladder": [
+    [
+     5.5,
+     0.722
+    ],
+    [
+     6.5,
+     0.57
+    ],
+    [
+     7.5,
+     0.417
+    ]
+   ],
+   "model_raw": 0.540475
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "VJ Edgecombe",
+   "stat": "ast",
+   "line": 3.5,
+   "books": 4,
+   "market": 0.5820987716100183,
+   "model": 0.6976427443885574,
+   "blend": 0.6124377305097819,
+   "gap": 0.11554397277853912,
+   "mean": 4.98,
+   "min_proj": 35.4,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.41
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.591
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.55
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.415
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.581
+    ],
+    [
+     "bovada",
+     3.5,
+     0.583
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.7
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Austin Reaves",
+   "stat": "ast",
+   "line": 6.5,
+   "books": 6,
+   "market": 0.5,
+   "model": 0.3586696543303277,
+   "blend": 0.4637423232720929,
+   "gap": -0.14133034566967229,
+   "mean": 5.79,
+   "min_proj": 37.0,
+   "bk": [
+    [
+     "draftkings",
+     6.5,
+     0.496
+    ],
+    [
+     "fanduel",
+     6.5,
+     0.495
+    ],
+    [
+     "betmgm",
+     6.5,
+     0.5
+    ],
+    [
+     "betrivers",
+     6.5,
+     0.51
+    ],
+    [
+     "betonlineag",
+     6.5,
+     0.54
+    ],
+    [
+     "bovada",
+     6.5,
+     0.5
+    ]
+   ],
+   "ladder": [
+    [
+     5.5,
+     0.66
+    ],
+    [
+     6.5,
+     0.5
+    ],
+    [
+     7.5,
+     0.352
+    ]
+   ],
+   "model_raw": 0.36125
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Collin Sexton",
+   "stat": "ast",
+   "line": 2.5,
+   "books": 6,
+   "market": 0.5497898657514709,
+   "model": 0.3525642560064585,
+   "blend": 0.49947990351040433,
+   "gap": -0.1972256097450124,
+   "mean": 2.12,
+   "min_proj": 17.8,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.553
+    ],
+    [
+     "fanduel",
+     2.5,
+     0.547
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.539
+    ],
+    [
+     "betrivers",
+     2.5,
+     0.571
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.545
+    ],
+    [
+     "bovada",
+     2.5,
+     0.56
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.355125
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Walker Kessler",
+   "stat": "ast",
+   "line": 2.5,
+   "books": 5,
+   "market": 0.4265210477248779,
+   "model": 0.36913799748448917,
+   "blend": 0.4119224344587792,
+   "gap": -0.057383050240388755,
+   "mean": 2.19,
+   "min_proj": 32.8,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.429
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.426
+    ],
+    [
+     "betrivers",
+     2.5,
+     0.415
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.427
+    ],
+    [
+     "bovada",
+     2.5,
+     0.43
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.37175
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Jake LaRavia",
+   "stat": "ast",
+   "line": 1.5,
+   "books": 1,
+   "market": 0.6027392963536887,
+   "model": 0.5720854391188824,
+   "blend": 0.5951411717058485,
+   "gap": -0.030653857234806292,
+   "mean": 2.0,
+   "min_proj": 28.5,
+   "bk": [
+    [
+     "betrivers",
+     1.5,
+     0.603
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.574825
+  },
+  {
+   "game": "Philadelphia 76ers @ Los Angeles Lakers",
+   "start": "2026-12-25T22:00:00Z",
+   "player": "Adem Bona",
+   "stat": "ast",
+   "line": 0.5,
+   "books": 1,
+   "market": 0.4259530220589124,
+   "model": 0.5377922033783431,
+   "blend": 0.4536528777860957,
+   "gap": 0.11183918131943071,
+   "mean": 0.82,
+   "min_proj": 20.2,
+   "bk": [
+    [
+     "betmgm",
+     0.5,
+     0.426
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.540575
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "LaMelo Ball",
+   "stat": "pts",
+   "line": 22.5,
+   "books": 5,
+   "market": 0.49660452469966065,
+   "model": 0.4713676718918118,
+   "blend": 0.4902886540090515,
+   "gap": -0.025236852807848875,
+   "mean": 22.74,
+   "min_proj": 34.6,
+   "bk": [
+    [
+     "draftkings",
+     22.5,
+     0.491
+    ],
+    [
+     "fanduel",
+     22.5,
+     0.5
+    ],
+    [
+     "betmgm",
+     22.5,
+     0.5
+    ],
+    [
+     "betrivers",
+     21.5,
+     0.521
+    ],
+    [
+     "betonlineag",
+     22.5,
+     0.497
+    ],
+    [
+     "bovada",
+     22.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     18.5,
+     0.707
+    ],
+    [
+     19.5,
+     0.654
+    ],
+    [
+     20.5,
+     0.601
+    ],
+    [
+     21.5,
+     0.545
+    ],
+    [
+     22.5,
+     0.489
+    ],
+    [
+     23.5,
+     0.44
+    ],
+    [
+     24.5,
+     0.388
+    ]
+   ],
+   "model_raw": 0.46051867774143534
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Jaden McDaniels",
+   "stat": "pts",
+   "line": 19.5,
+   "books": 4,
+   "market": 0.4807399753604277,
+   "model": 0.41071599491475236,
+   "blend": 0.4630524098926691,
+   "gap": -0.07002398044567532,
+   "mean": 18.1,
+   "min_proj": 38.7,
+   "bk": [
+    [
+     "draftkings",
+     18.5,
+     0.528
+    ],
+    [
+     "fanduel",
+     19.5,
+     0.48
+    ],
+    [
+     "betmgm",
+     19.5,
+     0.489
+    ],
+    [
+     "betrivers",
+     18.5,
+     0.513
+    ],
+    [
+     "betonlineag",
+     19.5,
+     0.482
+    ],
+    [
+     "bovada",
+     19.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     15.5,
+     0.711
+    ],
+    [
+     16.5,
+     0.654
+    ],
+    [
+     17.5,
+     0.592
+    ],
+    [
+     18.5,
+     0.534
+    ],
+    [
+     19.5,
+     0.478
+    ],
+    [
+     20.5,
+     0.417
+    ],
+    [
+     21.5,
+     0.362
+    ]
+   ],
+   "model_raw": 0.4002061355850042
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Alex Caruso",
+   "stat": "pts",
+   "line": 8.5,
+   "books": 5,
+   "market": 0.4683527300859204,
+   "model": 0.5060435969288547,
+   "blend": 0.4777584352611783,
+   "gap": 0.03769086684293432,
+   "mean": 9.35,
+   "min_proj": 23.8,
+   "bk": [
+    [
+     "draftkings",
+     8.5,
+     0.472
+    ],
+    [
+     "fanduel",
+     8.5,
+     0.468
+    ],
+    [
+     "betmgm",
+     7.5,
+     0.539
+    ],
+    [
+     "betrivers",
+     8.5,
+     0.492
+    ],
+    [
+     "betonlineag",
+     8.5,
+     0.466
+    ],
+    [
+     "bovada",
+     8.5,
+     0.466
+    ]
+   ],
+   "ladder": [
+    [
+     6.5,
+     0.648
+    ],
+    [
+     7.5,
+     0.56
+    ],
+    [
+     8.5,
+     0.466
+    ],
+    [
+     9.5,
+     0.388
+    ],
+    [
+     10.5,
+     0.312
+    ]
+   ],
+   "model_raw": 0.4951440439602424
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Kenrich Williams",
+   "stat": "pts",
+   "line": 9.5,
+   "books": 6,
+   "market": 0.47757418034290006,
+   "model": 0.5945125378723295,
+   "blend": 0.5070846098738047,
+   "gap": 0.11693835752942944,
+   "mean": 11.68,
+   "min_proj": 31.5,
+   "bk": [
+    [
+     "draftkings",
+     9.5,
+     0.482
+    ],
+    [
+     "fanduel",
+     9.5,
+     0.464
+    ],
+    [
+     "betmgm",
+     9.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     9.5,
+     0.49
+    ],
+    [
+     "betonlineag",
+     9.5,
+     0.472
+    ],
+    [
+     "bovada",
+     9.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     7.5,
+     0.648
+    ],
+    [
+     8.5,
+     0.56
+    ],
+    [
+     9.5,
+     0.478
+    ],
+    [
+     10.5,
+     0.399
+    ],
+    [
+     11.5,
+     0.331
+    ]
+   ],
+   "model_raw": 0.5839601881162866
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Isaiah Hartenstein",
+   "stat": "pts",
+   "line": 9.5,
+   "books": 6,
+   "market": 0.5237970053548124,
+   "model": 0.4983363484744592,
+   "blend": 0.517438258497804,
+   "gap": -0.02546065688035326,
+   "mean": 10.05,
+   "min_proj": 31.5,
+   "bk": [
+    [
+     "draftkings",
+     9.5,
+     0.548
+    ],
+    [
+     "fanduel",
+     9.5,
+     0.526
+    ],
+    [
+     "betmgm",
+     9.5,
+     0.5
+    ],
+    [
+     "betrivers",
+     9.5,
+     0.5
+    ],
+    [
+     "betonlineag",
+     9.5,
+     0.522
+    ],
+    [
+     "bovada",
+     10.5,
+     0.466
+    ]
+   ],
+   "ladder": [
+    [
+     7.5,
+     0.711
+    ],
+    [
+     8.5,
+     0.628
+    ],
+    [
+     9.5,
+     0.545
+    ],
+    [
+     10.5,
+     0.466
+    ],
+    [
+     11.5,
+     0.388
+    ],
+    [
+     12.5,
+     0.323
+    ]
+   ],
+   "model_raw": 0.4874389858230677
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Bennett Stirtz",
+   "stat": "pts",
+   "line": 8.5,
+   "books": 6,
+   "market": 0.48867881304512306,
+   "model": 0.56541092330364,
+   "blend": 0.5079539767125391,
+   "gap": 0.0767321102585169,
+   "mean": 10.21,
+   "min_proj": 25.9,
+   "bk": [
+    [
+     "draftkings",
+     8.5,
+     0.495
+    ],
+    [
+     "fanduel",
+     8.5,
+     0.489
+    ],
+    [
+     "betmgm",
+     8.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     8.5,
+     0.478
+    ],
+    [
+     "betonlineag",
+     8.5,
+     0.489
+    ],
+    [
+     "bovada",
+     8.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     6.5,
+     0.669
+    ],
+    [
+     7.5,
+     0.57
+    ],
+    [
+     8.5,
+     0.489
+    ],
+    [
+     9.5,
+     0.408
+    ],
+    [
+     10.5,
+     0.331
+    ]
+   ],
+   "model_raw": 0.5546685350711178
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Jared McCain",
+   "stat": "pts",
+   "line": 15.5,
+   "books": 6,
+   "market": 0.512371853422532,
+   "model": 0.5408377790423649,
+   "blend": 0.5195031222560541,
+   "gap": 0.028465925619832855,
+   "mean": 17.32,
+   "min_proj": 33.2,
+   "bk": [
+    [
+     "draftkings",
+     15.5,
+     0.522
+    ],
+    [
+     "fanduel",
+     15.5,
+     0.489
+    ],
+    [
+     "betmgm",
+     15.5,
+     0.511
+    ],
+    [
+     "betrivers",
+     15.5,
+     0.487
+    ],
+    [
+     "betonlineag",
+     15.5,
+     0.514
+    ],
+    [
+     "bovada",
+     15.5,
+     0.522
+    ]
+   ],
+   "ladder": [
+    [
+     12.5,
+     0.718
+    ],
+    [
+     13.5,
+     0.654
+    ],
+    [
+     14.5,
+     0.592
+    ],
+    [
+     15.5,
+     0.522
+    ],
+    [
+     16.5,
+     0.455
+    ],
+    [
+     17.5,
+     0.399
+    ],
+    [
+     18.5,
+     0.34
+    ]
+   ],
+   "model_raw": 0.5299929001348394
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Shai Gilgeous-Alexander",
+   "stat": "pts",
+   "line": 31.5,
+   "books": 6,
+   "market": 0.5112428782864089,
+   "model": 0.4364401259882653,
+   "blend": 0.4924577533986518,
+   "gap": -0.0748027522981436,
+   "mean": 30.29,
+   "min_proj": 37.6,
+   "bk": [
+    [
+     "draftkings",
+     31.5,
+     0.511
+    ],
+    [
+     "fanduel",
+     31.5,
+     0.5
+    ],
+    [
+     "betmgm",
+     31.5,
+     0.511
+    ],
+    [
+     "betrivers",
+     31.5,
+     0.519
+    ],
+    [
+     "betonlineag",
+     31.5,
+     0.511
+    ],
+    [
+     "bovada",
+     31.5,
+     0.511
+    ]
+   ],
+   "ladder": [
+    [
+     28.5,
+     0.648
+    ],
+    [
+     29.5,
+     0.601
+    ],
+    [
+     30.5,
+     0.56
+    ],
+    [
+     31.5,
+     0.511
+    ],
+    [
+     32.5,
+     0.466
+    ],
+    [
+     33.5,
+     0.417
+    ],
+    [
+     34.5,
+     0.38
+    ]
+   ],
+   "model_raw": 0.42574758883703256
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Trey Lyles",
+   "stat": "pts",
+   "line": 10.5,
+   "books": 5,
+   "market": 0.4863656045498883,
+   "model": 0.379854546742626,
+   "blend": 0.45922705359537597,
+   "gap": -0.10651105780726233,
+   "mean": 9.22,
+   "min_proj": 25.4,
+   "bk": [
+    [
+     "draftkings",
+     10.5,
+     0.486
+    ],
+    [
+     "fanduel",
+     10.5,
+     0.468
+    ],
+    [
+     "betmgm",
+     10.5,
+     0.489
+    ],
+    [
+     "betrivers",
+     9.5,
+     0.508
+    ],
+    [
+     "betonlineag",
+     10.5,
+     0.48
+    ],
+    [
+     "bovada",
+     10.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     8.5,
+     0.648
+    ],
+    [
+     9.5,
+     0.57
+    ],
+    [
+     10.5,
+     0.489
+    ],
+    [
+     11.5,
+     0.417
+    ],
+    [
+     12.5,
+     0.346
+    ],
+    [
+     13.5,
+     0.282
+    ]
+   ],
+   "model_raw": 0.3696390402235307
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Donte DiVincenzo",
+   "stat": "pts",
+   "line": 8.5,
+   "books": 4,
+   "market": 0.4701238566385388,
+   "model": 0.492776468894399,
+   "blend": 0.47577913210555617,
+   "gap": 0.02265261225586024,
+   "mean": 9.18,
+   "min_proj": 23.5,
+   "bk": [
+    [
+     "draftkings",
+     7.5,
+     0.529
+    ],
+    [
+     "fanduel",
+     8.5,
+     0.474
+    ],
+    [
+     "betrivers",
+     8.5,
+     0.483
+    ],
+    [
+     "betonlineag",
+     8.5,
+     0.466
+    ],
+    [
+     "bovada",
+     7.5,
+     0.534
+    ]
+   ],
+   "ladder": [
+    [
+     5.5,
+     0.722
+    ],
+    [
+     6.5,
+     0.628
+    ],
+    [
+     7.5,
+     0.534
+    ],
+    [
+     8.5,
+     0.44
+    ],
+    [
+     9.5,
+     0.372
+    ],
+    [
+     10.5,
+     0.293
+    ]
+   ],
+   "model_raw": 0.48188389996033526
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Aday Mara",
+   "stat": "pts",
+   "line": 12.5,
+   "books": 6,
+   "market": 0.4977283957841257,
+   "model": 0.5187599062854676,
+   "blend": 0.5029884287124758,
+   "gap": 0.021031510501341943,
+   "mean": 13.62,
+   "min_proj": 28.9,
+   "bk": [
+    [
+     "draftkings",
+     12.5,
+     0.495
+    ],
+    [
+     "fanduel",
+     12.5,
+     0.536
+    ],
+    [
+     "betmgm",
+     12.5,
+     0.5
+    ],
+    [
+     "betrivers",
+     12.5,
+     0.491
+    ],
+    [
+     "betonlineag",
+     12.5,
+     0.518
+    ],
+    [
+     "bovada",
+     12.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     9.5,
+     0.711
+    ],
+    [
+     10.5,
+     0.638
+    ],
+    [
+     11.5,
+     0.56
+    ],
+    [
+     12.5,
+     0.489
+    ],
+    [
+     13.5,
+     0.417
+    ],
+    [
+     14.5,
+     0.352
+    ],
+    [
+     15.5,
+     0.293
+    ]
+   ],
+   "model_raw": 0.507868067186596
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Rudy Gobert",
+   "stat": "pts",
+   "line": 10.5,
+   "books": 6,
+   "market": 0.505687355121596,
+   "model": 0.49839787215023545,
+   "blend": 0.503865089995687,
+   "gap": -0.007289482971360561,
+   "mean": 11.14,
+   "min_proj": 35.8,
+   "bk": [
+    [
+     "draftkings",
+     10.5,
+     0.508
+    ],
+    [
+     "fanduel",
+     10.5,
+     0.495
+    ],
+    [
+     "betmgm",
+     10.5,
+     0.511
+    ],
+    [
+     "betrivers",
+     10.5,
+     0.475
+    ],
+    [
+     "betonlineag",
+     10.5,
+     0.503
+    ],
+    [
+     "bovada",
+     10.5,
+     0.511
+    ]
+   ],
+   "ladder": [
+    [
+     8.5,
+     0.669
+    ],
+    [
+     9.5,
+     0.592
+    ],
+    [
+     10.5,
+     0.511
+    ],
+    [
+     11.5,
+     0.44
+    ],
+    [
+     12.5,
+     0.372
+    ],
+    [
+     13.5,
+     0.305
+    ]
+   ],
+   "model_raw": 0.48750047151584497
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Ayo Dosunmu",
+   "stat": "pts",
+   "line": 18.5,
+   "books": 5,
+   "market": 0.49660452469966065,
+   "model": 0.47550880110770416,
+   "blend": 0.4913265209873577,
+   "gap": -0.021095723591956494,
+   "mean": 18.84,
+   "min_proj": 37.4,
+   "bk": [
+    [
+     "draftkings",
+     18.5,
+     0.511
+    ],
+    [
+     "fanduel",
+     18.5,
+     0.495
+    ],
+    [
+     "betmgm",
+     18.5,
+     0.492
+    ],
+    [
+     "betrivers",
+     17.5,
+     0.549
+    ],
+    [
+     "betonlineag",
+     18.5,
+     0.497
+    ],
+    [
+     "bovada",
+     18.5,
+     0.5
+    ]
+   ],
+   "ladder": [
+    [
+     15.5,
+     0.683
+    ],
+    [
+     16.5,
+     0.62
+    ],
+    [
+     17.5,
+     0.56
+    ],
+    [
+     18.5,
+     0.5
+    ],
+    [
+     19.5,
+     0.44
+    ],
+    [
+     20.5,
+     0.388
+    ],
+    [
+     21.5,
+     0.331
+    ]
+   ],
+   "model_raw": 0.46464827065785286
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "LaMelo Ball",
+   "stat": "reb",
+   "line": 4.5,
+   "books": 5,
+   "market": 0.561996872509958,
+   "model": 0.5373599091085364,
+   "blend": 0.5558614097061746,
+   "gap": -0.02463696340142163,
+   "mean": 5.12,
+   "min_proj": 34.6,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.551
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.58
+    ],
+    [
+     "betmgm",
+     4.5,
+     0.574
+    ],
+    [
+     "betrivers",
+     5.5,
+     0.436
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.562
+    ],
+    [
+     "bovada",
+     4.5,
+     0.545
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.722
+    ],
+    [
+     4.5,
+     0.545
+    ],
+    [
+     5.5,
+     0.38
+    ]
+   ],
+   "model_raw": 0.5641
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Shai Gilgeous-Alexander",
+   "stat": "reb",
+   "line": 3.5,
+   "books": 4,
+   "market": 0.5851579413747469,
+   "model": 0.5660096216514051,
+   "blend": 0.5803925675717194,
+   "gap": -0.019148319723341745,
+   "mean": 4.21,
+   "min_proj": 37.6,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.58
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.394
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.592
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.455
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.587
+    ],
+    [
+     "bovada",
+     3.5,
+     0.583
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.59235
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Jaden McDaniels",
+   "stat": "reb",
+   "line": 5.5,
+   "books": 5,
+   "market": 0.560918225688673,
+   "model": 0.6719534895029946,
+   "blend": 0.5897484366558183,
+   "gap": 0.1110352638143216,
+   "mean": 7.2,
+   "min_proj": 38.7,
+   "bk": [
+    [
+     "draftkings",
+     5.5,
+     0.568
+    ],
+    [
+     "fanduel",
+     5.5,
+     0.559
+    ],
+    [
+     "betmgm",
+     5.5,
+     0.539
+    ],
+    [
+     "betrivers",
+     6.5,
+     0.408
+    ],
+    [
+     "betonlineag",
+     5.5,
+     0.561
+    ],
+    [
+     "bovada",
+     6.5,
+     0.43
+    ]
+   ],
+   "ladder": [
+    [
+     5.5,
+     0.57
+    ],
+    [
+     6.5,
+     0.43
+    ],
+    [
+     7.5,
+     0.293
+    ]
+   ],
+   "model_raw": 0.695325
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Isaiah Hartenstein",
+   "stat": "reb",
+   "line": 11.5,
+   "books": 6,
+   "market": 0.4887959885212434,
+   "model": 0.5047174360956798,
+   "blend": 0.49277548137747273,
+   "gap": 0.015921447574436365,
+   "mean": 12.15,
+   "min_proj": 31.5,
+   "bk": [
+    [
+     "draftkings",
+     11.5,
+     0.489
+    ],
+    [
+     "fanduel",
+     11.5,
+     0.516
+    ],
+    [
+     "betmgm",
+     11.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     11.5,
+     0.527
+    ],
+    [
+     "betonlineag",
+     11.5,
+     0.489
+    ],
+    [
+     "bovada",
+     11.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     9.5,
+     0.711
+    ],
+    [
+     10.5,
+     0.601
+    ],
+    [
+     11.5,
+     0.489
+    ]
+   ],
+   "model_raw": 0.5317
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Aday Mara",
+   "stat": "reb",
+   "line": 8.5,
+   "books": 6,
+   "market": 0.47757418034290006,
+   "model": 0.4844070470227616,
+   "blend": 0.4792817104798465,
+   "gap": 0.006832866679861549,
+   "mean": 8.88,
+   "min_proj": 28.9,
+   "bk": [
+    [
+     "draftkings",
+     8.5,
+     0.482
+    ],
+    [
+     "fanduel",
+     8.5,
+     0.453
+    ],
+    [
+     "betmgm",
+     8.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     8.5,
+     0.51
+    ],
+    [
+     "betonlineag",
+     8.5,
+     0.47
+    ],
+    [
+     "bovada",
+     8.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     7.5,
+     0.612
+    ],
+    [
+     8.5,
+     0.478
+    ],
+    [
+     9.5,
+     0.352
+    ]
+   ],
+   "model_raw": 0.511425
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Kenrich Williams",
+   "stat": "reb",
+   "line": 4.5,
+   "books": 6,
+   "market": 0.511785856619922,
+   "model": 0.5792529677096899,
+   "blend": 0.5287908656761773,
+   "gap": 0.06746711108976788,
+   "mean": 5.38,
+   "min_proj": 31.5,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.512
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.5
+    ],
+    [
+     "betmgm",
+     4.5,
+     0.522
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.54
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.506
+    ],
+    [
+     "bovada",
+     4.5,
+     0.511
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.688
+    ],
+    [
+     4.5,
+     0.511
+    ],
+    [
+     5.5,
+     0.346
+    ]
+   ],
+   "model_raw": 0.60535
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Jared McCain",
+   "stat": "reb",
+   "line": 2.5,
+   "books": 5,
+   "market": 0.583305061424049,
+   "model": 0.6163809927088238,
+   "blend": 0.5916572936780584,
+   "gap": 0.03307593128477482,
+   "mean": 3.38,
+   "min_proj": 33.2,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.578
+    ],
+    [
+     "fanduel",
+     2.5,
+     0.602
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.592
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.4
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.581
+    ],
+    [
+     "bovada",
+     2.5,
+     0.583
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.6416
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Bennett Stirtz",
+   "stat": "reb",
+   "line": 2.5,
+   "books": 6,
+   "market": 0.40861450371552355,
+   "model": 0.4593862658173769,
+   "blend": 0.42116925211897394,
+   "gap": 0.05077176210185336,
+   "mean": 2.67,
+   "min_proj": 25.9,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.406
+    ],
+    [
+     "fanduel",
+     2.5,
+     0.409
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.417
+    ],
+    [
+     "betrivers",
+     2.5,
+     0.421
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.404
+    ],
+    [
+     "bovada",
+     2.5,
+     0.408
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.486325
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Ayo Dosunmu",
+   "stat": "reb",
+   "line": 4.5,
+   "books": 6,
+   "market": 0.4426740293555461,
+   "model": 0.431214027411664,
+   "blend": 0.43980280934567034,
+   "gap": -0.011460001943882137,
+   "mean": 4.49,
+   "min_proj": 37.4,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.445
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.431
+    ],
+    [
+     "betmgm",
+     4.5,
+     0.446
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.468
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.438
+    ],
+    [
+     "bovada",
+     4.5,
+     0.44
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.62
+    ],
+    [
+     4.5,
+     0.44
+    ],
+    [
+     5.5,
+     0.282
+    ]
+   ],
+   "model_raw": 0.4579
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Rudy Gobert",
+   "stat": "reb",
+   "line": 11.5,
+   "books": 6,
+   "market": 0.4829993119538411,
+   "model": 0.5064746755494565,
+   "blend": 0.48886516760664694,
+   "gap": 0.02347536359561536,
+   "mean": 12.18,
+   "min_proj": 35.8,
+   "bk": [
+    [
+     "draftkings",
+     11.5,
+     0.496
+    ],
+    [
+     "fanduel",
+     11.5,
+     0.48
+    ],
+    [
+     "betmgm",
+     11.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     11.5,
+     0.473
+    ],
+    [
+     "betonlineag",
+     11.5,
+     0.486
+    ],
+    [
+     "bovada",
+     11.5,
+     0.5
+    ]
+   ],
+   "ladder": [
+    [
+     10.5,
+     0.612
+    ],
+    [
+     11.5,
+     0.5
+    ],
+    [
+     12.5,
+     0.399
+    ]
+   ],
+   "model_raw": 0.53345
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Alex Caruso",
+   "stat": "reb",
+   "line": 3.5,
+   "books": 6,
+   "market": 0.46969827898789107,
+   "model": 0.42351346783319266,
+   "blend": 0.4580716048195424,
+   "gap": -0.04618481115469841,
+   "mean": 3.5,
+   "min_proj": 23.8,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.47
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.459
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.5
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.497
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.47
+    ],
+    [
+     "bovada",
+     3.5,
+     0.466
+    ]
+   ],
+   "ladder": [
+    [
+     2.5,
+     0.669
+    ],
+    [
+     3.5,
+     0.466
+    ],
+    [
+     4.5,
+     0.289
+    ]
+   ],
+   "model_raw": 0.4501
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Trey Lyles",
+   "stat": "reb",
+   "line": 6.5,
+   "books": 5,
+   "market": 0.44499457781445373,
+   "model": 0.3341825024153374,
+   "blend": 0.41629078367247274,
+   "gap": -0.1108120753991163,
+   "mean": 5.74,
+   "min_proj": 25.4,
+   "bk": [
+    [
+     "draftkings",
+     6.5,
+     0.444
+    ],
+    [
+     "betmgm",
+     6.5,
+     0.461
+    ],
+    [
+     "betrivers",
+     6.5,
+     0.478
+    ],
+    [
+     "betonlineag",
+     6.5,
+     0.445
+    ],
+    [
+     "bovada",
+     6.5,
+     0.44
+    ]
+   ],
+   "ladder": [
+    [
+     5.5,
+     0.592
+    ],
+    [
+     6.5,
+     0.44
+    ],
+    [
+     7.5,
+     0.305
+    ]
+   ],
+   "model_raw": 0.35865
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "LaMelo Ball",
+   "stat": "ast",
+   "line": 7.5,
+   "books": 6,
+   "market": 0.5022403055002672,
+   "model": 0.5161784674809344,
+   "blend": 0.5057260193188409,
+   "gap": 0.013938161980667219,
+   "mean": 7.95,
+   "min_proj": 34.6,
+   "bk": [
+    [
+     "draftkings",
+     7.5,
+     0.504
+    ],
+    [
+     "fanduel",
+     7.5,
+     0.495
+    ],
+    [
+     "betmgm",
+     7.5,
+     0.522
+    ],
+    [
+     "betrivers",
+     7.5,
+     0.508
+    ],
+    [
+     "betonlineag",
+     7.5,
+     0.5
+    ],
+    [
+     "bovada",
+     7.5,
+     0.5
+    ]
+   ],
+   "ladder": [
+    [
+     6.5,
+     0.648
+    ],
+    [
+     7.5,
+     0.5
+    ],
+    [
+     8.5,
+     0.362
+    ]
+   ],
+   "model_raw": 0.518975
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Jaden McDaniels",
+   "stat": "ast",
+   "line": 3.5,
+   "books": 4,
+   "market": 0.5820987716100183,
+   "model": 0.5042753680455888,
+   "blend": 0.5628709070939444,
+   "gap": -0.07782340356442952,
+   "mean": 3.77,
+   "min_proj": 38.7,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.58
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.406
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.592
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.436
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.581
+    ],
+    [
+     "bovada",
+     3.5,
+     0.583
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.507075
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Alex Caruso",
+   "stat": "ast",
+   "line": 2.5,
+   "books": 6,
+   "market": 0.4826510039078835,
+   "model": 0.46376360473018163,
+   "blend": 0.47792238288823957,
+   "gap": -0.01888739917770188,
+   "mean": 2.6,
+   "min_proj": 23.8,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.494
+    ],
+    [
+     "fanduel",
+     2.5,
+     0.474
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     2.5,
+     0.483
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.482
+    ],
+    [
+     "bovada",
+     2.5,
+     0.489
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.46655
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Isaiah Hartenstein",
+   "stat": "ast",
+   "line": 3.5,
+   "books": 5,
+   "market": 0.5598270164425229,
+   "model": 0.4826028740172699,
+   "blend": 0.5406453329772958,
+   "gap": -0.07722414242525294,
+   "mean": 3.65,
+   "min_proj": 31.5,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.559
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.398
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.583
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.55
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.576
+    ],
+    [
+     "bovada",
+     3.5,
+     0.56
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.4854
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Ayo Dosunmu",
+   "stat": "ast",
+   "line": 3.5,
+   "books": 6,
+   "market": 0.5416751055644993,
+   "model": 0.5490034450896654,
+   "blend": 0.5435090074735744,
+   "gap": 0.007328339525166094,
+   "mean": 3.99,
+   "min_proj": 37.4,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.548
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.551
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.539
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.532
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.534
+    ],
+    [
+     "bovada",
+     3.5,
+     0.545
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.551775
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Shai Gilgeous-Alexander",
+   "stat": "ast",
+   "line": 5.5,
+   "books": 5,
+   "market": 0.4351150362535865,
+   "model": 0.49430021439606736,
+   "blend": 0.4498049575456077,
+   "gap": 0.059185178142480865,
+   "mean": 5.72,
+   "min_proj": 37.6,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.57
+    ],
+    [
+     "fanduel",
+     5.5,
+     0.445
+    ],
+    [
+     "betmgm",
+     5.5,
+     0.426
+    ],
+    [
+     "betrivers",
+     5.5,
+     0.44
+    ],
+    [
+     "betonlineag",
+     5.5,
+     0.435
+    ],
+    [
+     "bovada",
+     4.5,
+     0.57
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.4971
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Rudy Gobert",
+   "stat": "ast",
+   "line": 2.5,
+   "books": 4,
+   "market": 0.3638784600390228,
+   "model": 0.46246463787919523,
+   "blend": 0.3878085158588047,
+   "gap": 0.09858617784017243,
+   "mean": 2.57,
+   "min_proj": 35.8,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.368
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.366
+    ],
+    [
+     "betrivers",
+     1.5,
+     0.61
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.361
+    ],
+    [
+     "bovada",
+     2.5,
+     0.362
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.46525
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Jared McCain",
+   "stat": "ast",
+   "line": 1.5,
+   "books": 5,
+   "market": 0.47757418034290006,
+   "model": 0.6120439639221854,
+   "blend": 0.5116617337676879,
+   "gap": 0.13446978357928535,
+   "mean": 2.14,
+   "min_proj": 33.2,
+   "bk": [
+    [
+     "draftkings",
+     1.5,
+     0.478
+    ],
+    [
+     "betmgm",
+     1.5,
+     0.5
+    ],
+    [
+     "betrivers",
+     1.5,
+     0.466
+    ],
+    [
+     "betonlineag",
+     1.5,
+     0.482
+    ],
+    [
+     "bovada",
+     1.5,
+     0.478
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.6147
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Bennett Stirtz",
+   "stat": "ast",
+   "line": 1.5,
+   "books": 5,
+   "market": 0.5779495875983685,
+   "model": 0.6206917317739685,
+   "blend": 0.5887723701004492,
+   "gap": 0.04274214417560007,
+   "mean": 2.21,
+   "min_proj": 25.9,
+   "bk": [
+    [
+     "draftkings",
+     1.5,
+     0.578
+    ],
+    [
+     "betmgm",
+     1.5,
+     0.574
+    ],
+    [
+     "betrivers",
+     1.5,
+     0.543
+    ],
+    [
+     "betonlineag",
+     1.5,
+     0.58
+    ],
+    [
+     "bovada",
+     1.5,
+     0.583
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.623325
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Kenrich Williams",
+   "stat": "ast",
+   "line": 1.5,
+   "books": 5,
+   "market": 0.5403519372583722,
+   "model": 0.6487520959858081,
+   "blend": 0.5682486549652138,
+   "gap": 0.10840015872743591,
+   "mean": 2.3,
+   "min_proj": 31.5,
+   "bk": [
+    [
+     "draftkings",
+     1.5,
+     0.542
+    ],
+    [
+     "betmgm",
+     1.5,
+     0.539
+    ],
+    [
+     "betrivers",
+     1.5,
+     0.51
+    ],
+    [
+     "betonlineag",
+     1.5,
+     0.54
+    ],
+    [
+     "bovada",
+     1.5,
+     0.545
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.6513
+  },
+  {
+   "game": "Oklahoma City Thunder @ Minnesota Timberwolves",
+   "start": "2026-12-26T01:00:00Z",
+   "player": "Aday Mara",
+   "stat": "ast",
+   "line": 2.5,
+   "books": 5,
+   "market": 0.4504960980130702,
+   "model": 0.47065875409064645,
+   "blend": 0.45552415360511517,
+   "gap": 0.020162656077576224,
+   "mean": 2.62,
+   "min_proj": 28.9,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.451
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.45
+    ],
+    [
+     "betrivers",
+     2.5,
+     0.432
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.449
+    ],
+    [
+     "bovada",
+     2.5,
+     0.455
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.47345
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Brandin Podziemski",
+   "stat": "pts",
+   "line": 15.5,
+   "books": 6,
+   "market": 0.5049900357443187,
+   "model": 0.5581974035292453,
+   "blend": 0.5183499997780712,
+   "gap": 0.05320736778492663,
+   "mean": 17.69,
+   "min_proj": 34.5,
+   "bk": [
+    [
+     "draftkings",
+     15.5,
+     0.52
+    ],
+    [
+     "fanduel",
+     15.5,
+     0.5
+    ],
+    [
+     "betmgm",
+     15.5,
+     0.49
+    ],
+    [
+     "betrivers",
+     15.5,
+     0.51
+    ],
+    [
+     "betonlineag",
+     15.5,
+     0.497
+    ],
+    [
+     "bovada",
+     15.5,
+     0.522
+    ]
+   ],
+   "ladder": [
+    [
+     12.5,
+     0.718
+    ],
+    [
+     13.5,
+     0.654
+    ],
+    [
+     14.5,
+     0.592
+    ],
+    [
+     15.5,
+     0.522
+    ],
+    [
+     16.5,
+     0.455
+    ],
+    [
+     17.5,
+     0.399
+    ],
+    [
+     18.5,
+     0.34
+    ]
+   ],
+   "model_raw": 0.547419433241422
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Cameron Johnson",
+   "stat": "pts",
+   "line": 13.5,
+   "books": 6,
+   "market": 0.47907769196102645,
+   "model": 0.4338550482691835,
+   "blend": 0.46771037266793647,
+   "gap": -0.04522264369184298,
+   "mean": 12.94,
+   "min_proj": 29.3,
+   "bk": [
+    [
+     "draftkings",
+     13.5,
+     0.478
+    ],
+    [
+     "fanduel",
+     13.5,
+     0.493
+    ],
+    [
+     "betmgm",
+     13.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     13.5,
+     0.487
+    ],
+    [
+     "betonlineag",
+     13.5,
+     0.48
+    ],
+    [
+     "bovada",
+     13.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     10.5,
+     0.695
+    ],
+    [
+     11.5,
+     0.62
+    ],
+    [
+     12.5,
+     0.545
+    ],
+    [
+     13.5,
+     0.478
+    ],
+    [
+     14.5,
+     0.417
+    ],
+    [
+     15.5,
+     0.352
+    ],
+    [
+     16.5,
+     0.293
+    ]
+   ],
+   "model_raw": 0.423178287222788
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Stephen Curry",
+   "stat": "pts",
+   "line": 26.5,
+   "books": 6,
+   "market": 0.5169371830943319,
+   "model": 0.43848137828977735,
+   "blend": 0.4972498025317052,
+   "gap": -0.07845580480455455,
+   "mean": 25.75,
+   "min_proj": 29.7,
+   "bk": [
+    [
+     "draftkings",
+     26.5,
+     0.518
+    ],
+    [
+     "fanduel",
+     26.5,
+     0.516
+    ],
+    [
+     "betmgm",
+     26.5,
+     0.522
+    ],
+    [
+     "betrivers",
+     26.5,
+     0.504
+    ],
+    [
+     "betonlineag",
+     26.5,
+     0.511
+    ],
+    [
+     "bovada",
+     27.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     23.5,
+     0.669
+    ],
+    [
+     24.5,
+     0.62
+    ],
+    [
+     25.5,
+     0.57
+    ],
+    [
+     26.5,
+     0.522
+    ],
+    [
+     27.5,
+     0.478
+    ],
+    [
+     28.5,
+     0.43
+    ],
+    [
+     29.5,
+     0.38
+    ]
+   ],
+   "model_raw": 0.42777679193386586
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Derrick Jones Jr.",
+   "stat": "pts",
+   "line": 11.5,
+   "books": 5,
+   "market": 0.47757418034290006,
+   "model": 0.40727887628959447,
+   "blend": 0.4598046541803176,
+   "gap": -0.07029530405330559,
+   "mean": 10.56,
+   "min_proj": 26.0,
+   "bk": [
+    [
+     "draftkings",
+     11.5,
+     0.476
+    ],
+    [
+     "fanduel",
+     11.5,
+     0.531
+    ],
+    [
+     "betmgm",
+     11.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     12.5,
+     0.475
+    ],
+    [
+     "betonlineag",
+     11.5,
+     0.494
+    ],
+    [
+     "bovada",
+     11.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     8.5,
+     0.707
+    ],
+    [
+     9.5,
+     0.628
+    ],
+    [
+     10.5,
+     0.56
+    ],
+    [
+     11.5,
+     0.478
+    ],
+    [
+     12.5,
+     0.408
+    ],
+    [
+     13.5,
+     0.34
+    ]
+   ],
+   "model_raw": 0.3967977462494013
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Jamal Murray",
+   "stat": "pts",
+   "line": 23.5,
+   "books": 5,
+   "market": 0.5068151849858697,
+   "model": 0.5542036068152713,
+   "blend": 0.5187073319251547,
+   "gap": 0.047388421829401506,
+   "mean": 26.7,
+   "min_proj": 36.8,
+   "bk": [
+    [
+     "draftkings",
+     23.5,
+     0.507
+    ],
+    [
+     "fanduel",
+     23.5,
+     0.507
+    ],
+    [
+     "betmgm",
+     23.5,
+     0.5
+    ],
+    [
+     "betrivers",
+     24.5,
+     0.482
+    ],
+    [
+     "betonlineag",
+     23.5,
+     0.509
+    ],
+    [
+     "bovada",
+     23.5,
+     0.511
+    ]
+   ],
+   "ladder": [
+    [
+     20.5,
+     0.669
+    ],
+    [
+     21.5,
+     0.62
+    ],
+    [
+     22.5,
+     0.56
+    ],
+    [
+     23.5,
+     0.511
+    ],
+    [
+     24.5,
+     0.455
+    ],
+    [
+     25.5,
+     0.408
+    ],
+    [
+     26.5,
+     0.362
+    ]
+   ],
+   "model_raw": 0.5434079018519266
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Draymond Green",
+   "stat": "pts",
+   "line": 5.5,
+   "books": 5,
+   "market": 0.4613383948539638,
+   "model": 0.4723775721061255,
+   "blend": 0.4640950626773774,
+   "gap": 0.011039177252161747,
+   "mean": 5.63,
+   "min_proj": 26.0,
+   "bk": [
+    [
+     "draftkings",
+     5.5,
+     0.456
+    ],
+    [
+     "fanduel",
+     5.5,
+     0.464
+    ],
+    [
+     "betmgm",
+     5.5,
+     0.461
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.564
+    ],
+    [
+     "betonlineag",
+     5.5,
+     0.5
+    ],
+    [
+     "bovada",
+     5.5,
+     0.455
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.677
+    ],
+    [
+     4.5,
+     0.56
+    ],
+    [
+     5.5,
+     0.455
+    ],
+    [
+     6.5,
+     0.362
+    ],
+    [
+     7.5,
+     0.278
+    ]
+   ],
+   "model_raw": 0.4615256272879639
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Nikola Jokic",
+   "stat": "pts",
+   "line": 24.5,
+   "books": 5,
+   "market": 0.48646030463369283,
+   "model": 0.46131643339874523,
+   "blend": 0.48016290636925896,
+   "gap": -0.0251438712349476,
+   "mean": 24.33,
+   "min_proj": 36.8,
+   "bk": [
+    [
+     "draftkings",
+     23.5,
+     0.514
+    ],
+    [
+     "fanduel",
+     24.5,
+     0.479
+    ],
+    [
+     "betmgm",
+     24.5,
+     0.51
+    ],
+    [
+     "betrivers",
+     24.5,
+     0.489
+    ],
+    [
+     "betonlineag",
+     24.5,
+     0.486
+    ],
+    [
+     "bovada",
+     23.5,
+     0.511
+    ]
+   ],
+   "ladder": [
+    [
+     20.5,
+     0.669
+    ],
+    [
+     21.5,
+     0.62
+    ],
+    [
+     22.5,
+     0.56
+    ],
+    [
+     23.5,
+     0.511
+    ],
+    [
+     24.5,
+     0.455
+    ],
+    [
+     25.5,
+     0.408
+    ],
+    [
+     26.5,
+     0.362
+    ]
+   ],
+   "model_raw": 0.4505016306765512
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Gui Santos",
+   "stat": "pts",
+   "line": 9.5,
+   "books": 4,
+   "market": 0.4762772346904155,
+   "model": 0.4762706693731838,
+   "blend": 0.4762755933603389,
+   "gap": -6.565317231699286e-06,
+   "mean": 9.77,
+   "min_proj": 23.5,
+   "bk": [
+    [
+     "draftkings",
+     9.5,
+     0.475
+    ],
+    [
+     "fanduel",
+     9.5,
+     0.469
+    ],
+    [
+     "betmgm",
+     9.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     8.5,
+     0.54
+    ],
+    [
+     "betonlineag",
+     8.5,
+     0.558
+    ],
+    [
+     "bovada",
+     9.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     7.5,
+     0.648
+    ],
+    [
+     8.5,
+     0.56
+    ],
+    [
+     9.5,
+     0.478
+    ],
+    [
+     10.5,
+     0.399
+    ],
+    [
+     11.5,
+     0.331
+    ]
+   ],
+   "model_raw": 0.4654081787393139
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Kris Dunn",
+   "stat": "pts",
+   "line": 6.5,
+   "books": 5,
+   "market": 0.47757418034290006,
+   "model": 0.4140422528824746,
+   "blend": 0.461540484347725,
+   "gap": -0.06353192746042546,
+   "mean": 6.0,
+   "min_proj": 22.8,
+   "bk": [
+    [
+     "draftkings",
+     6.5,
+     0.481
+    ],
+    [
+     "fanduel",
+     6.5,
+     0.469
+    ],
+    [
+     "betrivers",
+     6.5,
+     0.502
+    ],
+    [
+     "betonlineag",
+     6.5,
+     0.472
+    ],
+    [
+     "bovada",
+     6.5,
+     0.478
+    ]
+   ],
+   "ladder": [
+    [
+     4.5,
+     0.683
+    ],
+    [
+     5.5,
+     0.583
+    ],
+    [
+     6.5,
+     0.478
+    ],
+    [
+     7.5,
+     0.388
+    ],
+    [
+     8.5,
+     0.305
+    ]
+   ],
+   "model_raw": 0.40350555977081987
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Yaxel Lendeborg",
+   "stat": "pts",
+   "line": 18.5,
+   "books": 5,
+   "market": 0.5248455297394224,
+   "model": 0.42890690953936167,
+   "blend": 0.5007549862944956,
+   "gap": -0.09593862020006078,
+   "mean": 17.58,
+   "min_proj": 32.5,
+   "bk": [
+    [
+     "draftkings",
+     18.5,
+     0.526
+    ],
+    [
+     "fanduel",
+     18.5,
+     0.542
+    ],
+    [
+     "betmgm",
+     19.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     18.5,
+     0.517
+    ],
+    [
+     "betonlineag",
+     18.5,
+     0.525
+    ],
+    [
+     "bovada",
+     18.5,
+     0.522
+    ]
+   ],
+   "ladder": [
+    [
+     15.5,
+     0.707
+    ],
+    [
+     16.5,
+     0.638
+    ],
+    [
+     17.5,
+     0.583
+    ],
+    [
+     18.5,
+     0.522
+    ],
+    [
+     19.5,
+     0.466
+    ],
+    [
+     20.5,
+     0.408
+    ],
+    [
+     21.5,
+     0.352
+    ]
+   ],
+   "model_raw": 0.4182619558318676
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Christian Braun",
+   "stat": "pts",
+   "line": 10.5,
+   "books": 4,
+   "market": 0.5232007115614683,
+   "model": 0.49981277642297167,
+   "blend": 0.5173592524004214,
+   "gap": -0.02338793513849663,
+   "mean": 11.17,
+   "min_proj": 30.5,
+   "bk": [
+    [
+     "draftkings",
+     10.5,
+     0.528
+    ],
+    [
+     "fanduel",
+     11.5,
+     0.493
+    ],
+    [
+     "betrivers",
+     10.5,
+     0.496
+    ],
+    [
+     "betonlineag",
+     10.5,
+     0.518
+    ],
+    [
+     "bovada",
+     10.5,
+     0.534
+    ]
+   ],
+   "ladder": [
+    [
+     8.5,
+     0.695
+    ],
+    [
+     9.5,
+     0.612
+    ],
+    [
+     10.5,
+     0.534
+    ],
+    [
+     11.5,
+     0.455
+    ],
+    [
+     12.5,
+     0.388
+    ],
+    [
+     13.5,
+     0.323
+    ]
+   ],
+   "model_raw": 0.48891459327539455
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Cameron Johnson",
+   "stat": "reb",
+   "line": 3.5,
+   "books": 6,
+   "market": 0.4887959885212434,
+   "model": 0.4570257742251229,
+   "blend": 0.4808348496747573,
+   "gap": -0.03177021429612048,
+   "mean": 3.66,
+   "min_proj": 29.3,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.489
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.489
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.511
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.427
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.497
+    ],
+    [
+     "bovada",
+     3.5,
+     0.489
+    ]
+   ],
+   "ladder": [
+    [
+     2.5,
+     0.707
+    ],
+    [
+     3.5,
+     0.489
+    ],
+    [
+     4.5,
+     0.317
+    ]
+   ],
+   "model_raw": 0.48395
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Derrick Jones Jr.",
+   "stat": "reb",
+   "line": 4.5,
+   "books": 6,
+   "market": 0.5346886146139571,
+   "model": 0.375382955318257,
+   "blend": 0.4942340774433585,
+   "gap": -0.15930565929570012,
+   "mean": 4.16,
+   "min_proj": 26.0,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.536
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.536
+    ],
+    [
+     "betmgm",
+     4.5,
+     0.522
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.564
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.528
+    ],
+    [
+     "bovada",
+     4.5,
+     0.534
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.711
+    ],
+    [
+     4.5,
+     0.534
+    ],
+    [
+     5.5,
+     0.372
+    ]
+   ],
+   "model_raw": 0.40105
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Nikola Jokic",
+   "stat": "reb",
+   "line": 10.5,
+   "books": 6,
+   "market": 0.5407189609766987,
+   "model": 0.4777897730176971,
+   "blend": 0.5250298514012198,
+   "gap": -0.0629291879590016,
+   "mean": 10.79,
+   "min_proj": 36.8,
+   "bk": [
+    [
+     "draftkings",
+     10.5,
+     0.538
+    ],
+    [
+     "fanduel",
+     10.5,
+     0.546
+    ],
+    [
+     "betmgm",
+     10.5,
+     0.55
+    ],
+    [
+     "betrivers",
+     10.5,
+     0.518
+    ],
+    [
+     "betonlineag",
+     10.5,
+     0.544
+    ],
+    [
+     "bovada",
+     10.5,
+     0.534
+    ]
+   ],
+   "ladder": [
+    [
+     9.5,
+     0.648
+    ],
+    [
+     10.5,
+     0.534
+    ],
+    [
+     11.5,
+     0.417
+    ]
+   ],
+   "model_raw": 0.5048
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Jamal Murray",
+   "stat": "reb",
+   "line": 4.5,
+   "books": 6,
+   "market": 0.43421498734185815,
+   "model": 0.418313027561986,
+   "blend": 0.4302254445066718,
+   "gap": -0.015901959779872132,
+   "mean": 4.41,
+   "min_proj": 36.8,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.433
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.42
+    ],
+    [
+     "betmgm",
+     4.5,
+     0.45
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.45
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.435
+    ],
+    [
+     "bovada",
+     4.5,
+     0.43
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.444825
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Draymond Green",
+   "stat": "reb",
+   "line": 4.5,
+   "books": 5,
+   "market": 0.5336835053940976,
+   "model": 0.4323751670111527,
+   "blend": 0.508289750238352,
+   "gap": -0.1013083383829449,
+   "mean": 4.51,
+   "min_proj": 26.0,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.532
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.536
+    ],
+    [
+     "betmgm",
+     4.5,
+     0.55
+    ],
+    [
+     "betrivers",
+     5.5,
+     0.44
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.534
+    ],
+    [
+     "bovada",
+     4.5,
+     0.534
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.711
+    ],
+    [
+     4.5,
+     0.534
+    ],
+    [
+     5.5,
+     0.372
+    ]
+   ],
+   "model_raw": 0.459075
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Gui Santos",
+   "stat": "reb",
+   "line": 3.5,
+   "books": 6,
+   "market": 0.5664476034736533,
+   "model": 0.4885820502054748,
+   "blend": 0.5471368596364415,
+   "gap": -0.07786555326817851,
+   "mean": 3.84,
+   "min_proj": 23.5,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.582
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.557
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.554
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.571
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.562
+    ],
+    [
+     "bovada",
+     3.5,
+     0.583
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.5156
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Brandin Podziemski",
+   "stat": "reb",
+   "line": 5.5,
+   "books": 6,
+   "market": 0.45135976609972805,
+   "model": 0.3731384512007904,
+   "blend": 0.4314156458866149,
+   "gap": -0.07822131489893763,
+   "mean": 5.09,
+   "min_proj": 34.5,
+   "bk": [
+    [
+     "draftkings",
+     5.5,
+     0.435
+    ],
+    [
+     "fanduel",
+     5.5,
+     0.454
+    ],
+    [
+     "betmgm",
+     5.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     5.5,
+     0.46
+    ],
+    [
+     "betonlineag",
+     5.5,
+     0.449
+    ],
+    [
+     "bovada",
+     5.5,
+     0.43
+    ]
+   ],
+   "ladder": [
+    [
+     4.5,
+     0.592
+    ],
+    [
+     5.5,
+     0.43
+    ],
+    [
+     6.5,
+     0.289
+    ]
+   ],
+   "model_raw": 0.39875
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Stephen Curry",
+   "stat": "reb",
+   "line": 3.5,
+   "books": 6,
+   "market": 0.5511291901369558,
+   "model": 0.4793371163203053,
+   "blend": 0.5332635306448364,
+   "gap": -0.07179207381665054,
+   "mean": 3.8,
+   "min_proj": 29.7,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.553
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.516
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.55
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.553
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.535
+    ],
+    [
+     "bovada",
+     3.5,
+     0.56
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.50635
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Yaxel Lendeborg",
+   "stat": "reb",
+   "line": 7.5,
+   "books": 5,
+   "market": 0.45454254417645334,
+   "model": 0.38029054910090826,
+   "blend": 0.4356516452818284,
+   "gap": -0.07425199507554509,
+   "mean": 7.04,
+   "min_proj": 32.5,
+   "bk": [
+    [
+     "draftkings",
+     7.5,
+     0.455
+    ],
+    [
+     "fanduel",
+     7.5,
+     0.443
+    ],
+    [
+     "betmgm",
+     7.5,
+     0.461
+    ],
+    [
+     "betrivers",
+     6.5,
+     0.555
+    ],
+    [
+     "betonlineag",
+     7.5,
+     0.442
+    ],
+    [
+     "bovada",
+     7.5,
+     0.455
+    ]
+   ],
+   "ladder": [
+    [
+     6.5,
+     0.592
+    ],
+    [
+     7.5,
+     0.455
+    ],
+    [
+     8.5,
+     0.323
+    ]
+   ],
+   "model_raw": 0.406075
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Christian Braun",
+   "stat": "reb",
+   "line": 4.5,
+   "books": 5,
+   "market": 0.44017298355747725,
+   "model": 0.3638306653514392,
+   "blend": 0.4206662218884772,
+   "gap": -0.07634231820603804,
+   "mean": 4.09,
+   "min_proj": 30.5,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.447
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.426
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.46
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.435
+    ],
+    [
+     "bovada",
+     4.5,
+     0.44
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.62
+    ],
+    [
+     4.5,
+     0.44
+    ],
+    [
+     5.5,
+     0.282
+    ]
+   ],
+   "model_raw": 0.3892
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Cameron Johnson",
+   "stat": "ast",
+   "line": 2.5,
+   "books": 5,
+   "market": 0.44017298355747725,
+   "model": 0.4894259500476109,
+   "blend": 0.45241429192287935,
+   "gap": 0.049252966490133665,
+   "mean": 2.7,
+   "min_proj": 29.3,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.444
+    ],
+    [
+     "fanduel",
+     2.5,
+     0.43
+    ],
+    [
+     "betrivers",
+     2.5,
+     0.471
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.438
+    ],
+    [
+     "bovada",
+     2.5,
+     0.44
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.492225
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Jamal Murray",
+   "stat": "ast",
+   "line": 6.5,
+   "books": 6,
+   "market": 0.5078447980456029,
+   "model": 0.5113018140327815,
+   "blend": 0.508709135301132,
+   "gap": 0.0034570159871786243,
+   "mean": 6.88,
+   "min_proj": 36.8,
+   "bk": [
+    [
+     "draftkings",
+     6.5,
+     0.516
+    ],
+    [
+     "fanduel",
+     6.5,
+     0.489
+    ],
+    [
+     "betmgm",
+     6.5,
+     0.489
+    ],
+    [
+     "betrivers",
+     6.5,
+     0.519
+    ],
+    [
+     "betonlineag",
+     6.5,
+     0.5
+    ],
+    [
+     "bovada",
+     6.5,
+     0.534
+    ]
+   ],
+   "ladder": [
+    [
+     5.5,
+     0.688
+    ],
+    [
+     6.5,
+     0.534
+    ],
+    [
+     7.5,
+     0.388
+    ]
+   ],
+   "model_raw": 0.5141
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Nikola Jokic",
+   "stat": "ast",
+   "line": 9.5,
+   "books": 5,
+   "market": 0.44582631543951334,
+   "model": 0.5445486415841245,
+   "blend": 0.47041100400828917,
+   "gap": 0.09872232614461118,
+   "mean": 10.26,
+   "min_proj": 36.8,
+   "bk": [
+    [
+     "draftkings",
+     8.5,
+     0.559
+    ],
+    [
+     "fanduel",
+     9.5,
+     0.449
+    ],
+    [
+     "betmgm",
+     9.5,
+     0.446
+    ],
+    [
+     "betrivers",
+     9.5,
+     0.451
+    ],
+    [
+     "betonlineag",
+     9.5,
+     0.438
+    ],
+    [
+     "bovada",
+     8.5,
+     0.56
+    ]
+   ],
+   "ladder": [
+    [
+     7.5,
+     0.695
+    ],
+    [
+     8.5,
+     0.56
+    ],
+    [
+     9.5,
+     0.43
+    ]
+   ],
+   "model_raw": 0.547325
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Draymond Green",
+   "stat": "ast",
+   "line": 6.5,
+   "books": 6,
+   "market": 0.466442787179969,
+   "model": 0.3934988717463806,
+   "blend": 0.44794423918151277,
+   "gap": -0.07294391543358841,
+   "mean": 6.02,
+   "min_proj": 26.0,
+   "bk": [
+    [
+     "draftkings",
+     6.5,
+     0.452
+    ],
+    [
+     "fanduel",
+     6.5,
+     0.43
+    ],
+    [
+     "betmgm",
+     6.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     6.5,
+     0.498
+    ],
+    [
+     "betonlineag",
+     6.5,
+     0.5
+    ],
+    [
+     "bovada",
+     6.5,
+     0.455
+    ]
+   ],
+   "ladder": [
+    [
+     5.5,
+     0.62
+    ],
+    [
+     6.5,
+     0.455
+    ],
+    [
+     7.5,
+     0.312
+    ]
+   ],
+   "model_raw": 0.396175
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Stephen Curry",
+   "stat": "ast",
+   "line": 4.5,
+   "books": 6,
+   "market": 0.4537587593607279,
+   "model": 0.4894759398011366,
+   "blend": 0.462657940960403,
+   "gap": 0.03571718044040867,
+   "mean": 4.74,
+   "min_proj": 29.7,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.458
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.43
+    ],
+    [
+     "betmgm",
+     4.5,
+     0.478
+    ],
+    [
+     "betrivers",
+     4.5,
+     0.44
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.452
+    ],
+    [
+     "bovada",
+     4.5,
+     0.455
+    ]
+   ],
+   "ladder": [
+    [
+     3.5,
+     0.648
+    ],
+    [
+     4.5,
+     0.455
+    ],
+    [
+     5.5,
+     0.282
+    ]
+   ],
+   "model_raw": 0.492275
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Christian Braun",
+   "stat": "ast",
+   "line": 2.5,
+   "books": 5,
+   "market": 0.44499457781445373,
+   "model": 0.4921754696289322,
+   "blend": 0.45673050086188555,
+   "gap": 0.04718089181447849,
+   "mean": 2.71,
+   "min_proj": 30.5,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.448
+    ],
+    [
+     "fanduel",
+     2.5,
+     0.479
+    ],
+    [
+     "betrivers",
+     2.5,
+     0.44
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.445
+    ],
+    [
+     "bovada",
+     2.5,
+     0.44
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.494975
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Brandin Podziemski",
+   "stat": "ast",
+   "line": 3.5,
+   "books": 6,
+   "market": 0.5834070115202172,
+   "model": 0.671082569247623,
+   "blend": 0.6060773126867125,
+   "gap": 0.08767555772740576,
+   "mean": 4.73,
+   "min_proj": 34.5,
+   "bk": [
+    [
+     "draftkings",
+     3.5,
+     0.595
+    ],
+    [
+     "fanduel",
+     3.5,
+     0.587
+    ],
+    [
+     "betmgm",
+     3.5,
+     0.574
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.54
+    ],
+    [
+     "betonlineag",
+     3.5,
+     0.58
+    ],
+    [
+     "bovada",
+     3.5,
+     0.592
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.67355
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Gui Santos",
+   "stat": "ast",
+   "line": 2.5,
+   "books": 6,
+   "market": 0.4401359123988271,
+   "model": 0.47000916558125877,
+   "blend": 0.4475722344829477,
+   "gap": 0.02987325318243167,
+   "mean": 2.63,
+   "min_proj": 23.5,
+   "bk": [
+    [
+     "draftkings",
+     2.5,
+     0.464
+    ],
+    [
+     "fanduel",
+     2.5,
+     0.435
+    ],
+    [
+     "betmgm",
+     2.5,
+     0.417
+    ],
+    [
+     "betrivers",
+     2.5,
+     0.42
+    ],
+    [
+     "betonlineag",
+     2.5,
+     0.445
+    ],
+    [
+     "bovada",
+     2.5,
+     0.466
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.4728
+  },
+  {
+   "game": "Denver Nuggets @ Golden State Warriors",
+   "start": "2026-12-26T03:30:00Z",
+   "player": "Yaxel Lendeborg",
+   "stat": "ast",
+   "line": 4.5,
+   "books": 5,
+   "market": 0.41669493857595097,
+   "model": 0.533363537356767,
+   "blend": 0.445503904986464,
+   "gap": 0.11666859878081604,
+   "mean": 4.98,
+   "min_proj": 32.5,
+   "bk": [
+    [
+     "draftkings",
+     4.5,
+     0.414
+    ],
+    [
+     "fanduel",
+     4.5,
+     0.426
+    ],
+    [
+     "betmgm",
+     4.5,
+     0.417
+    ],
+    [
+     "betrivers",
+     3.5,
+     0.592
+    ],
+    [
+     "betonlineag",
+     4.5,
+     0.416
+    ],
+    [
+     "bovada",
+     4.5,
+     0.417
+    ]
+   ],
+   "ladder": null,
+   "model_raw": 0.53615
+  }
+ ],
+ "skipped": [
+  "Jonathan Kuminga pts 15.5: Jonathan Kuminga is Out on the official injury report (Injury/Illness - Right Foot / Heel ",
+  "Jonathan Kuminga reb 5.5: Jonathan Kuminga is Out on the official injury report (Injury/Illness - Right Foot / Heel ",
+  "Jonathan Kuminga ast 2.5: Jonathan Kuminga is Out on the official injury report (Injury/Illness - Right Foot / Heel "
+ ],
+ "notes": [],
+ "lean": {
+  "pts": {
+   "lean": -0.0436,
+   "n": 38,
+   "n_hist": 555
+  },
+  "reb": {
+   "lean": 0.1081,
+   "n": 35,
+   "n_hist": 411
+  },
+  "ast": {
+   "lean": 0.0112,
+   "n": 30,
+   "n_hist": 349
+  }
+ },
+ "credits_spent": 9,
+ "credits_left": "242"
+}

@@ -1,0 +1,35 @@
+{
+ "at": "2026-12-25T21:12:17+00:00",
+ "games": {
+  "2026-12-25 PHI@LAL": {
+   "summary": "The Lakers play this one without Luka Doncic, so the ball goes to other hands. The reporting points to Quentin Grimes stepping in, with Austin Reaves running more of the offense.",
+   "coach": [
+    {
+     "team": "LAL",
+     "who": "JJ Redick, head coach",
+     "quote": "brought relevancy back to the Lakers",
+     "note": "On LeBron James, before facing him on Christmas.",
+     "source": "Wire Report, citing Law Murray",
+     "url": "https://wire.report/article/jj-redick-credits-lebron-james-for-bringing-relevancy-back-t-2026-12-25",
+     "time": "Dec 25"
+    }
+   ],
+   "plan": [],
+   "role_changes": [
+    {
+     "player": "Quentin Grimes",
+     "team": "LAL",
+     "change": "expected to take on more with Doncic out",
+     "direction": "up",
+     "who": "",
+     "quote": "",
+     "source": "BasketballNews",
+     "url": "https://www.basketballnews.com/news/basketballnews-nba-active-news-will-luka-doncic-play-christmas-game-vs-philadelphia-sixers-los-angeles-lakers-stars-latest-injury-update-emerges/",
+     "time": "Dec 25"
+    }
+   ],
+   "affects": [],
+   "late": []
+  }
+ }
+}
