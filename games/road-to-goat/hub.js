@@ -35,7 +35,7 @@ function soFar() {
 A.readit = () => { U.read = !U.read; draw(U.read ? 1 : 0); if (!U.read) $('#pane').scrollTop = 0; }; A.more2 = () => { U.more2 = 1; draw(); };
 
 // ---------- what you can do ----------
-const pTile = (a, v, img, h, t, o = '') => `<button class="pt" data-a="${a}" data-v="${esc(v)}" ${o}>${img}<span><b>${esc(h)}</b>${t ? `<em>${esc(t)}</em>` : ''}</span></button>`;
+const pTile = (a, v, img, h, t, o = '') => `<button class="ptl" data-a="${a}" data-v="${esc(v)}" ${o}>${img}<span><b>${esc(h)}</b>${t ? `<em>${esc(t)}</em>` : ''}</span></button>`;
 const OUT = () => [['Play on the street court', 'court', 'The street court', 'Concrete, loose tooth, no cameras'], ['Dinner somewhere small', 'dinner', 'Dinner', 'Bread on the table before you sit'], ['Go out and meet somebody new', 'party', 'Out tonight', 'Loud music, late bed'], ['A walk by the water', 'beach', 'The water', 'Phone off for an hour'], ['Music studio with a friend', 'studio', 'The studio', 'Somebody is always recording'], ['Drive home the long way', 'car', 'Drive', 'City lights, windows down']];
 const RST = () => [['Ice bath, phone off, sleep', 'physio', 'Ice bath and sleep', 'Legs back, quiet head'], ['Stay in and cook', 'kitchen', 'Stay in and cook', 'One lamp, one pan'], ['Go home for a day', 'villa', 'A day at home', 'Your old bed is too small now']];
 A.tray = v => {

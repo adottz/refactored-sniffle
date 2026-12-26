@@ -19,18 +19,18 @@ const farC = () => ['Copenhagen', 'Lisbon', 'Vienna'].find(c => c !== CT());
 const rivC = () => { const f = fl('left'); if (f.c && CLUB[f.c] && f.c !== S.club) return f.c; const l = (S.lg[lgOf(S.club)] || []).filter(c => c !== S.club).sort((a, b) => R(b) - R(a)); return l[1] || l[0] || 'Inter'; };
 const attk = () => /ST|W|AM|CM/.test(S.p.pos), tally = () => attk() ? S.tot.g : S.sm.filter(m => m.w > 0).length + (S.y - (fl('left').y0 || S.y)) * 40;
 // What somebody who only listens would know about your last match.
-const heard = () => { const m = S.sm.find(x => x.mi) || S.sm[0], g = m?.gl?.find(x => x[2] === '*'); return !m || !m.mi ? 'They said your name in the warm-up and then not again. You sat down hard. You always sat down hard.' : g ? `${g[0]} minutes. You hit it before they had finished breathing in. The whole ground was a half second behind you.` : m.r > 7 ? 'You asked for the ball forty-one times. I counted. You got it thirty.' : 'You stopped asking for the ball after the half hour. One bad touch and you went quiet. You did that when you were nine.'; };
+const heard = () => { const m = S.sm.find(x => x.mi) || S.sm[0], g = m?.gl?.find(x => x[2] === '*'); return !m || !m.mi ? 'They said your name in the warm-up and then not again. You sat down hard. You always sat down hard.' : g ? `${g[0]} minutes. You hit it before they had finished breathing in. The whole ground was a half second behind you.` : m.mi < 46 ? 'You came on and they clapped the man going off, not you. You asked for the ball four times. You got it once. The fourth time you did not ask, you apologised.' : m.r > 7 ? 'You asked for the ball forty-one times. I counted. You got it thirty.' : 'You stopped asking for the ball after the half hour. One bad touch and you went quiet. You did that when you were nine.'; };
 
 const ARCS = {
   // ---------- 1 ----------
-  caller: { n: 'No Caller ID', bg: 'pent', tag: 'Somebody is writing to you after every match. They know too much.', c: () => S.sm.length > 0,
+  caller: { n: 'No Caller ID', bg: 'pent', tag: 'Somebody is writing to you after every match. They know too much.', c: () => S.sm[0]?.mi || S.sm.length > 4,
     gist: 'An unknown number texts the player after every match with details that can only be heard, never seen. It is Elias Moreau, his first coach, who has gone blind and listens to matches on the radio.',
     ends: {
       row: ['Row one', 'Elias has a seat by the tunnel. He hears you before anybody sees you.', { mor: 10, fans: 4 }, { sho: 1, men: 1 }],
       ears: ['The man who listens', 'The academy has a scout who has never seen a player and has not been wrong yet.', { mgr: 6, team: 4 }, { pas: 1, men: 1 }],
       quiet: ['Silence', 'You fixed the shoulder yourself. Some nights you still check the phone.', { aura: 7, mor: -4 }, { men: 2 }]
     }, eps: [
-      { n: 'The shoulder', bg: 'pent', w: 'Eleven minutes past one at night, your kitchen', who: 'elias', g: 0, t: () => `The flat is dark except for the fridge. You are eating cereal out of the box, standing up, because sitting down would mean the night is over.
+      { n: 'The shoulder', bg: 'pent', w: 'Eleven minutes past one at night, your kitchen', who: 'elias', g: 0, pl: 1, t: () => `The flat is dark except for the fridge. You are eating cereal out of the box, standing up, because sitting down would mean the night is over.
 
 Your phone lights the ceiling. No name. No picture. A number with too many digits.
 
@@ -122,7 +122,7 @@ On the third night it lights the ceiling.
 
 You lie there with it on your chest, going up and down. It is the first message that does not mention football, and it is the first one you read more than twice.` }]
       ] },
-      { n: 'What he never says', bg: 'bus', w: 'The team bus, somewhere after midnight', who: 'elias', g: 4, t: () => `Everybody is asleep. ${pal()} is asleep on your shoulder, in fact, with his mouth open. You have your phone turned down to almost nothing and you are reading all of it from the start.
+      { n: 'What he never says', bg: 'bus', w: 'The team bus, somewhere after midnight', who: 'elias', g: 4, pl: 1, t: () => `Everybody is asleep. ${pal()} is asleep on your shoulder, in fact, with his mouth open. You have your phone turned down to almost nothing and you are reading all of it from the start.
 
 There is something wrong with the messages. It has been bothering you for weeks, like a word you cannot find.
 
@@ -1544,9 +1544,11 @@ const arcS = id => { S.arc = S.arc || {}; return S.arc[id] = S.arc[id] || { e: 0
 const arcLive = id => S.arc?.[id] && !S.arc[id].end, arcRun = id => { const c = S.story.find(c => c.o && c.sn && EPS.get(c.sn[0])?.arc === id); return c; };
 const arcOrder = () => ['caller', ...Object.keys(ARCS).filter(k => k !== 'caller').sort((a, b) => hf(S.cid || S.p.n, a) - hf(S.cid || S.p.n, b))];
 const arcWait = id => { const a = S.arc[id], e = ARCS[id].eps[a.e]; return e ? Math.max(0, a.at + e.g - slot1()) : 0; };
+// Some episodes need a match you really played in. If the coach leaves you out for long enough they come anyway.
+const arcPl = (id, e) => !e.pl || S.sm[0]?.mi || slot1() - (S.arc[id].at + e.g) > 3;
 // The episode that is ready right now: the next one of a chapter you are in, or the first one of a new chapter.
 function arcReady() {
-  if (!S || pend() >= 0 || S.must) return null; const on = Object.keys(ARCS).filter(arcLive), gone = id => id === 'two' && !ch('love'); const l = on.filter(id => !gone(id) && !arcRun(id) && !arcWait(id)).sort((a, b) => S.arc[a].at - S.arc[b].at); if (l.length) return ARCS[l[0]].eps[S.arc[l[0]].e]; const n1 = Object.keys(S.arc || {}).length; if (on.filter(id => !gone(id)).length >= (S.sm.length > 14 ? 3 : 2) || n1 && slot1() - (S.arcN || 0) < 4) return null; const id = arcOrder().find(k => !S.arc?.[k] && ARCS[k].c()); return id ? ARCS[id].eps[0] : null;
+  if (!S || pend() >= 0 || S.must) return null; const on = Object.keys(ARCS).filter(arcLive), gone = id => id === 'two' && !ch('love'); const l = on.filter(id => !gone(id) && !arcRun(id) && !arcWait(id) && arcPl(id, ARCS[id].eps[S.arc[id].e])).sort((a, b) => S.arc[a].at - S.arc[b].at); if (l.length) return ARCS[l[0]].eps[S.arc[l[0]].e]; const n1 = Object.keys(S.arc || {}).length; if (on.filter(id => !gone(id)).length >= (S.sm.length > 14 ? 3 : 2) || n1 && slot1() - (S.arcN || 0) < 4) return null; const id = arcOrder().find(k => !S.arc?.[k] && ARCS[k].c()); return id ? ARCS[id].eps[0] : null;
 }
 function arcPlay(e) { if (!e) return 0; const a = arcS(e.arc); if (!e.ix) S.arcN = slot1(); if (e.who && CAST[e.who]) joinCast(e.who); if (e.arc === 'page' && e.ix > 0) joinCast('sol'); S.arcT = slot1(); return startScene(e.id); }
 // One chapter scene after a match, never two in the same week.

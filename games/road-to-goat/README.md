@@ -11,6 +11,10 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 | `engine.js` | Season calendar, growth, contracts, transfers, awards. `S` is the whole save |
 | `match.js`, `moments.js`, `matchui.js` | The match engine, your moments in it, and the match screens |
 | `story.js`, `scenes.js`, `talk.js`, `acts.js` | Written story: events, branching scenes, replies per person, answers to whatever is typed |
+| `arcs.js` | The chapters: six storylines of five episodes, three endings each, and the engine that decides when the next episode is due |
+| `cine.js`, `cine.css` | Cinema mode: plays any story card as full-screen beats with faces, choices, timed answers and an end card |
+| `hub.js` | The home screen, header, tab bar, season overview, and what people remember about you |
+| `games.js` | The goal in perspective (canvas), swipe shooting, real-time saves, and the training games |
 | `live.js` | The live narrator (streamed), phone calls, sounds, voices, dictation |
 | `feed.js`, `tabs.js`, `phone.js`, `ui.js` | Story feed, season and legacy, the phone, saving and everything else on screen |
 | `pics.js`, `art.js`, `img/` | Photos, shirts painted in club colours, badges |
@@ -22,6 +26,12 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 - `tools/keeper.py` renders the goalkeepers and the goal backdrop.
 - `tools/build-squads.py` writes `squads.js` from saved squad lists. `tools/build-media.sh` builds `media.js`.
 
+## How a chapter works
+
+`ARCS` in `arcs.js` holds each chapter: when it can start (`c`), its episodes (`eps`) and endings (`ends`). An episode is a scene tree like those in `scenes.js`. An option is `[label, effects, trust, next, lock]`; `next` can carry `fl` (flags for later episodes), `rm` (what the person remembers), `mini` (a game, with `w` and `l` branches) and `end`. Progress lives in `S.arc[id]` as `{ e, f, at, log, end }`. Typed answers go through `myWords` in `live.js`: the live narrator writes a short reaction and picks the closest road, so a chapter can never be derailed.
+
+Load order matters: `arcs.js` and `games.js` come after `ui.js`.
+
 ## Rules the game keeps
 
 - Real players and coaches appear by shirt or place, never with a face, and only in light football moments. People with faces are invented adults.
@@ -30,4 +40,4 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 
 ## Publishing
 
-It runs as a claude.ai artifact with the `sample`, `db`, `user`, `ui`, `tts` and `dictation` capabilities. Each is optional: without `sample` the written story answers, without `db` saves stay in the browser. Send every script, `style.css`, `index.html` and all of `img/`. Saves are keyed by slot, so keep old `S` fields loadable when the engine changes.
+It runs as a claude.ai artifact with the `sample`, `db`, `user`, `ui`, `tts` and `dictation` capabilities. Each is optional: without `sample` the written story answers, without `db` saves stay in the browser. Send every script, `style.css`, `cine.css`, `index.html` and all of `img/`. Saves are keyed by slot, so keep old `S` fields loadable when the engine changes.

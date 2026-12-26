@@ -6,12 +6,12 @@ const REV = new WeakMap();       // story card -> { t0, s: [start time of each w
 const fresh2 = c => { if (pace()) REV.set(c, { t0: 0 }); return c; };
 const words = t => (t || '').split(/\s+/).filter(Boolean).length;
 // Names that can be tapped: people in your phone, then the squad.
-function nameMap() { const m = new Map(); if (!S) return m; S.chat.forEach(c => { if (c.grp) return; const f = c.n.split(' ')[0]; if (f.length > 2 && f !== first()) m.set(f, ['who', c.id]); }); findP(' '); findP.c?.forEach((p, k) => { const l = k.split(' ').pop(); if (l === sn(p.n) && l.length > 3 && !AMBN.test(nzz(l)) && !m.has(l)) m.set(l, ['pl', p.k]); }); return m; }
+function nameMap() { const m = new Map(); if (!S) return m; S.chat.forEach(c => { if (c.grp) return; const f = c.n.split(' ')[0]; if (f.length > 2 && f !== first()) m.set(f, ['who', c.id, c.n.split(' ').slice(1)]); }); findP(' '); findP.c?.forEach((p, k) => { const l = k.split(' ').pop(); if (l === sn(p.n) && l.length > 3 && !AMBN.test(nzz(l)) && !m.has(l)) m.set(l, ['pl', p.k]); }); return m; }
 // One paragraph as words. q marks speech. ctx keeps the running word number and which names were already linked.
 function para(p, x) {
-  let q = 0, o = ''; for (const w of p.split(/\s+/)) {
-    if (!w) continue; if (/^[(\[]*["“]/.test(w)) q = 1; const i = x.i++, c = q ? ' q' : '', b = w.replace(/^[^\p{L}]+|[^\p{L}]+$|['’]s\W*$/gu, ''), l = x.nm?.get(b), d = x.s ? x.s[i] === undefined ? null : Math.round(x.s[i] - x.now) : undefined;
-    const anim = d !== undefined && d !== null && d > -600, cut = d === null, h = l && !x.used.has(b) ? (x.used.add(b), `<button class="nm" data-a="${l[0]}" data-v="${esc(l[1])}">${esc(w)}</button>`) : esc(w);
+  let q = 0, o = '', on = null; for (const w of p.split(/\s+/)) {
+    if (!w) continue; if (/^[(\[]*["“]/.test(w)) q = 1; const i = x.i++, c = q ? ' q' : '', b = w.replace(/^[^\p{L}]+|[^\p{L}]+$|['’]s\W*$/gu, ''), l0 = x.nm?.get(b), nx = on && on[1][0] === b, l = nx ? on[0] : l0, d = x.s ? x.s[i] === undefined ? null : Math.round(x.s[i] - x.now) : undefined;
+    const anim = d !== undefined && d !== null && d > -600, cut = d === null, h = l && (nx || !x.used.has(b)) ? (on = nx ? (on[1].length > 1 ? [on[0], on[1].slice(1)] : null) : l[2]?.length ? [l, l[2]] : null, x.used.add(b), `<button class="nm" data-a="${l[0]}" data-v="${esc(l[1])}"${nx ? ' tabindex="-1"' : ''}>${esc(w)}</button>`) : (on = null, esc(w));
     o += cut ? '' : anim ? `<span class="wd${c}" style="animation-delay:${d}ms">${h}</span> ` : c || l ? `<span class="${c.trim()}">${h}</span> ` : h + ' '; if (/["”][.,!?…)]*$/.test(w) && !/^["“]$/.test(w)) q = 0;
   } return o;
 }

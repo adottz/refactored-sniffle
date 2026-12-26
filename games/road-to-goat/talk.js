@@ -52,7 +52,7 @@ Inside, everything is quieter than you expected. A corridor of photographs. A tr
 
 "Number ${S.p.num}," he says. "${S.p.num < 12 ? 'That is a heavy one. The last three who wore it asked me for a smaller size.' : 'Nobody has made that one famous yet. I will leave room on the wall.'}"
 
-You put it on. It is cold, and it fits, and in the mirror there is a ${age()}-year-old from ${h} with ${esc(last())} written across the shoulders. Behind you the door opens and the noise stops. ${S.pals[0]} is standing there with a coffee, half the squad behind him.
+You put it on. It is cold, and it fits, and in the mirror there is ${age() === 18 ? 'an' : 'a'} ${age()}-year-old from ${S.p.home || 'nowhere in particular'} with ${esc(last())} written across the shoulders. Behind you the door opens and the noise stops. ${S.pals[0]} is standing there with a coffee, half the squad behind him.
 
 [${S.pals[0]}] "So this is the one," he says. He walks once around you, slowly. "Okay. Two rules. You sing at dinner, and you never, ever take the seat by the window."
 
