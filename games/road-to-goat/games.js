@@ -75,7 +75,7 @@ function handSwipe(cv, V, on) {
 
 // ---------- the training ground ----------
 const DRILL = { fk: ['Free kicks', 'sho', 'Swipe over or around the wall. Hit the ring for two.', 'train'], pens: ['Penalties', 'men', 'Eleven metres. Wait for him to lean.', 'net'], rondo: ['Rondo', 'pas', 'Tap the free man before they close you down.', 'court'], slalom: ['Close control', 'dri', 'Drag the ball through the gates, away from the boots.', 'dressing'], reflex: ['Reflexes', 'def', 'Get a glove to it. Tap where the ball is going.', 'goal'] };
-const trKey = () => S.y + '|' + S.s, trLeft = () => S.gy?.[0] === trKey() ? Math.max(0, 2 - S.gy[1]) : 2;
+const trKey = () => dkey(), trLeft = () => S.gy?.[0] === trKey() ? Math.max(0, 2 - S.gy[1]) : 2;
 A.train1 = () => { const n = trLeft(), gk = S.p.pos === 'GK', l = gk ? ['reflex', 'rondo', 'pens'] : ['fk', 'rondo', 'slalom', 'pens']; sheet('Train', `<p class="mut" style="margin-bottom:12px">${S.p.inj ? 'The physio has locked the balls away. Not while you are injured.' : n ? `${n} session${n > 1 ? 's' : ''} before the next match. Each one costs a little fitness and makes you better.` : 'Enough for today. More after the next match.'}</p><div class="ptg">${l.map(k => pTile('drill', k, pic1(DRILL[k][3]), DRILL[k][0], `${k === 'reflex' ? 'Shot-stopping' : (gk ? GKN : ATTN)[DRILL[k][1]]}${S.gb?.[k] ? ', best ' + S.gb[k] : ''}`, !n || S.p.inj || S.must ? 'disabled' : '')).join('')}</div><button class="btn alt wide" style="margin-top:14px" data-a="do" data-v="Extra finishing with ${esc(sn(S.pals[0]))}" ${U.busy || pend() >= 0 ? 'disabled' : ''}>Or just stay out with ${esc(sn(S.pals[0]))}</button>`); };
 A.drill = k => { shut(); playGame(k, {}, r => drillDone(k, r)); };
 function drillDone(k, r) {

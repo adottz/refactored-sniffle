@@ -26,7 +26,7 @@ const TALKS = {
 const PHOT = { mom: ['kitchen'], love: ['street', 'dinner', 'beach', 'bus', 'court'], x: ['street', 'studio', 'bus', 'court', 'party', 'papers'] };
 function offTalk(c, t) {
   const k = isMate(c) && c.id !== 'gaffer' ? 'pal' : TALKS[c.id] ? c.id : 'x', i = intent(t), T = TALKS[k], used = c.m.slice(-24).map(m => m.t), z = [...(T[i] || []), ...(i === 'x' ? [] : T[i]?.length > 1 ? [] : T.x)].filter(l => !used.includes(l)), l = z.length ? z : (T[i] || T.x), a = l[Math.floor(Math.random() * l.length)], m = [a];
-  const tr = { love: 2, meet: 2, sorry: 3, thanks: 2, mad: -5, no: -1, how: 1, sad: 1 }[i] || 0; if (i === 'photo' && PHOT[k]) m[0] = { t: a, img: PHOT[k][Math.floor(Math.random() * PHOT[k].length)] }; else if (PHOT[k] && Math.random() < .14 && !c.m.slice(-12).some(x => x.img)) m.push({ t: k === 'mom' ? 'Look.' : 'look at this', img: PHOT[k][Math.floor(Math.random() * PHOT[k].length)] });
+  const tr = { love: 2, meet: 2, sorry: 3, thanks: 2, mad: -5, no: -1, how: 1, sad: 1 }[i] || 0; const PK = (PHOT[k] || []).filter(x => x !== 'party' || adult()); if (i === 'photo' && PHOT[k]) m[0] = { t: a, img: PK[Math.floor(Math.random() * PK.length)] }; else if (PHOT[k] && Math.random() < .14 && !c.m.slice(-12).some(x => x.img)) m.push({ t: k === 'mom' ? 'Look.' : 'look at this', img: PK[Math.floor(Math.random() * PK.length)] });
   if (m.length < 2 && Math.random() < .35) { const y = { mom: ['And eat.', 'Hat.', 'Call me.'], love: ['also hi', 'ok bye', '❤️'], agent: ['Delete this.', 'Talk tomorrow.'], pal: ['😂', 'seriously tho'], x: ['Anyway.', 'Speak soon.'] }[k]?.filter(x => !used.includes(x)); if (y?.length) m.push(y[Math.floor(Math.random() * y.length)]); } return { m, tr };
 }
 

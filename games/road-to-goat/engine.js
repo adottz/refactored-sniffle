@@ -45,7 +45,10 @@ const R = c => S.r[c] ?? CLUB[c]?.r ?? 65, NR = n => S.nr[n];
 const need = r => r * .9 + 5;                       // overall you need to start at a club of strength r
 const lgOf = c => { for (const k in S.lg) if (S.lg[k].includes(c)) return k; return null; };
 const ovr = (p = S.p) => { const w = WT[p.pos]; let s = 0; for (const k in w) s += w[k] * p.a[k]; return Math.round(s); };
-const age = () => S.y - S.p.by;
+// How old you are today. Careers with a birthday count it to the day; older saves count by season.
+const age = () => { const b = S.p.bd; if (!b) return S.y - S.p.by; const d = slotDate(S.ps ? undefined : Math.min(S.s, SLOTS.length - 1)); return d.getUTCFullYear() - S.p.by - ((d.getUTCMonth() + 1) * 100 + d.getUTCDate() < b[0] * 100 + b[1] ? 1 : 0); };
+// One key per day you can live through, preseason days included.
+const dkey = () => S.y + '|' + S.s + (S.ps ? 'p' + S.ps.i : '');
 const LN = {}, lastNames = l => LN[l] || (LN[l] = l.split(/ (?=[A-ZÀ-ŽŁÇŞa-z])/).reduce((o, w) => { if (o.length && /^(van|de|El|Al)$/.test(o[o.length - 1].split(' ').pop())) o[o.length - 1] += ' ' + w; else o.push(w); return o; }, []));
 const genName = nm => { const [f, l] = DATA.names[nm]; return pick(f) + ' ' + pick(lastNames(l)); };
 for (const k in DATA.names) DATA.names[k][0] = DATA.names[k][0].split(' ');
@@ -71,7 +74,7 @@ const SLOTS = (function () {
   o.push({ t: 'ROLL', w: 48, d: 0 });
   return o;
 })();
-function slotDate(i = S.s, y = S.y) { const d = new Date(Date.UTC(y, 7, 15)); d.setUTCDate(d.getUTCDate() + (6 - d.getUTCDay() + 7) % 7 + SLOTS[i].w * 7 + SLOTS[i].d); return d; }
+function slotDate(i, y = S.y) { if (i === undefined) { if (S.ps) { const d = slotDate(0, y); d.setUTCDate(d.getUTCDate() - S.ps.d); return d; } i = S.s; } const d = new Date(Date.UTC(y, 7, 15)); d.setUTCDate(d.getUTCDate() + (6 - d.getUTCDay() + 7) % 7 + SLOTS[i].w * 7 + SLOTS[i].d); return d; }
 const fmtDate = d => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const windowOpen = () => { const w = SLOTS[S.s].w; return w <= 2 && !S.wc || (w >= 20 && w <= 24 && S.wo); };
 const rounds = lg => { const n = S.lg[lg].length; return n >= 30 ? n - 1 : 2 * (n - 1); };
@@ -89,10 +92,10 @@ const rank = tb => Object.keys(tb).sort((x, y) => { const a = tb[x], b = tb[y]; 
 // ---------- new career ----------
 function newGame(o) {
   S = { v: 1, sd: (Date.now() ^ Math.random() * 1e9) | 0 }; if (o.seed) S.sd = o.seed;
-  const T = { prodigy: [68, 95, 97], prospect: [62, 91, 95], underdog: [55, 87, 93], star: [82, 95, 98] }[o.talent || 'prospect'];
+  const tl = o.talent || 'prospect', yr = o.age || 18, T = [tgtOf(tl, yr), ...potOf(tl, yr)];
   const a = {}, w = WT[o.pos], tgt = T[0], arch = ARCH[o.pos][o.arch] || {};
-  ATT.forEach(k => { a[k] = tgt + (w[k] >= .15 ? 3 : w[k] ? 0 : -16) + (arch[k] || 0) + ri(-2, 2); });
-  const p = { n: o.name, nat: o.nat, by: YEAR0 - (o.age || 18), pos: o.pos, arch: o.arch, foot: o.foot || 'Right', h: o.h || 180, num: o.num || 10, look: o.look || {}, face: o.face, tone: o.tone, a, pot: ri(T[1], T[2]), home: o.home || '', inj: 0, sus: 0, fit: 100 };
+  ATT.forEach(k => { a[k] = tgt + (w[k] >= .15 ? 3 : w[k] ? 0 : -16) + (arch[k] || 0) + (o.adj?.[k] || 0) + ri(-2, 2); });
+  const p = { n: o.name, nat: o.nat, by: o.bd ? byOf(yr, o.bd) : YEAR0 - yr, bd: o.bd, pos: o.pos, arch: o.arch, foot: o.foot || 'Right', h: o.h || 180, num: o.num || 10, look: o.look || {}, face: o.face, tone: o.tone, a, pot: ri(Math.round(T[1]), Math.round(T[2])), home: o.home || '', inj: 0, sus: 0, fit: 100 };
   Object.assign(S, { p, dif: o.dif || 'real', v: 2, cid: o.cid || 0, pc: {}, rt: {}, inj: {}, tm: {}, trn: [], love: o.love || '', y: YEAR0, s: 0, club: o.club, wc: 0, wo: 0 });
   const d = tgt - ovr(p); ATT.forEach(k => a[k] = clamp(a[k] + d, 20, 99));
   S.r = {}; for (const c in CLUB) S.r[c] = CLUB[c].r;
@@ -100,9 +103,9 @@ function newGame(o) {
   S.lg = {}; for (const k in DATA.leagues) S.lg[k] = DATA.leagues[k].t.trim().split(';').map(l => l.trim().split('|')[0]);
   S.pool = {}; for (const k in DATA.pool) S.pool[k] = DATA.pool[k].split(';').map(l => l.split('|')[0]);
   S.st = DATA.stars.split(';').map(l => { const a = l.split('|'); return { n: a[0], nat: a[1], by: +a[2], pos: a[3], o: +a[4], p: +a[5], c: a[6] }; }); tieStars();
-  S.fame = { prodigy: 30, prospect: 15, underdog: 5, star: 62 }[o.talent || 'prospect']; S.aura = { prodigy: 40, prospect: 30, underdog: 20, star: 60 }[o.talent || 'prospect'];
-  S.rel = { mgr: 50, team: 50, fans: 45 }; S.mor = 70; S.form = [6.8]; S.cash = { prodigy: 6e4, prospect: 2e4, underdog: 4e3, star: 2e6 }[o.talent || 'prospect'];
-  S.fol = { prodigy: 4e5, prospect: 4e4, underdog: 3e3, star: 9e6 }[o.talent || 'prospect'];
+  S.fame = { prodigy: 30, prospect: 15, underdog: 5, gen: 42, star: 62 }[tl]; S.aura = { prodigy: 40, prospect: 30, underdog: 20, gen: 48, star: 60 }[tl];
+  S.rel = { mgr: 50, team: 50, fans: 45 }; S.mor = 70; S.form = [6.8]; S.cash = { prodigy: 6e4, prospect: 2e4, underdog: 4e3, gen: 9e4, star: 2e6 }[tl];
+  S.fol = { prodigy: 4e5, prospect: 4e4, underdog: 3e3, gen: 1.3e6, star: 9e6 }[tl];
   S.train = 'all'; S.inten = 1; S.own = {}; S.tot = { ap: 0, g: 0, a: 0, cs: 0, xg: 0, mom: 0, yc: 0, rc: 0, nap: 0, ng: 0, na: 0, hat: 0 }; S.car = []; S.tro = []; S.aw = []; S.hist = []; S.rec = {}; S.off = []; S.q = []; S.natp = 0;
   S.mgr = mkMgr(o.club); S.age0 = o.age || 18;
   S.gala = { y: YEAR0, real: 1, l: DATA.gala26.map((n, i) => ({ n, c: S.st.find(x => x.n === n)?.c, sc: 100 - i * 6 })) };
@@ -166,7 +169,7 @@ function myFixture(sl = SLOTS[S.s]) {
 }
 function calledUp(sl) { S.cu = S.cu || {}; const k = S.y + '-' + sl.w; if (!(k in S.cu)) { S.cu = {}; const gap = ovr() - (NR(S.p.nat) * .88 + 5); S.cu[k] = S.p.inj <= 1 && gap + (formAvg() - 6.9) * 3 + rnd() * 3 > 0 ? 1 : 0; if (S.cu[k] && !S.tot.nap && !S.first_cu) { S.first_cu = 1; S.q.push({ t: 'callup' }); } } return S.cu[k]; }
 function natOpp(sl) { const me = NAT[S.p.nat], k = sl.w + '-' + sl.r; const l = Object.values(NAT).filter(n => n.id !== me.id && n.conf === me.conf && Math.abs(NR(n.id) - NR(me.id)) < 14); const o = (l.length ? pick(l) : pick(Object.values(NAT).filter(n => n.id !== me.id))).id; S.iopp = S.iopp || {}; if (Object.keys(S.iopp).length > 8) S.iopp = {}; S.iopp[k] = o; return o; }
-function nextFixtures(n = 5) { const o = []; for (let i = S.s; i < SLOTS.length && o.length < n; i++) { const s = SLOTS[i]; if (s.t === 'L' || s.t === 'X' || (s.t === 'E' && s.r < 8) || i === S.s) { const f = myFixture(s); if (f) o.push({ i, f, d: slotDate(i) }); } } return o; }
+function nextFixtures(n = 5) { const o = S.ps ? psFixtures(n) : []; for (let i = S.s; i < SLOTS.length && o.length < n; i++) { const s = SLOTS[i]; if (s.t === 'L' || s.t === 'X' || (s.t === 'E' && s.r < 8) || i === S.s) { const f = myFixture(s); if (f) o.push({ i, f, d: slotDate(i) }); } } return o; }
 
 // ---------- resolve a slot for the whole world ----------
 const SG = { ST: .33, W: .19, AM: .16, CM: .085, DM: .04, FB: .03, CB: .04, GK: 0 }, SA = { ST: .1, W: .17, AM: .2, CM: .13, DM: .06, FB: .09, CB: .02, GK: 0 };
@@ -349,18 +352,21 @@ function rollover() {
   if (S.con.to <= S.y || homeless) { const o = ovr(); let t = 0; S.free = 1; while (S.off.length < 4 && t++ < 40) { const l = clubFor(o, -9 - t * .3, 2 + t * .2, S.off.map(z => z.c)); if (l.length) { const f = mkOffer(wpick(Object.fromEntries(l.map(a => [a[0], a[2]])))); f.t = homeless && S.con.to > S.y ? 'buy' : 'free'; if (f.t === 'free') f.fee = 0; S.off.push(f); } } S.must = 1; if (!homeless) { const r = renewOffer(); r.stay = 1; S.off.unshift(r); } S.q.push({ t: 'must' }); }
   else { genOffers(age() < 23 ? .3 : 0); if (S.con.to - S.y === 1 && S.rel.mgr > 35) { S.off.push(renewOffer()); S.q.push({ t: 'renew' }); } else if (ovr() - need(R(S.club)) > 3 && wage(ovr(), lgOf(S.club)) > S.con.w * 1.5) { S.off.push(renewOffer()); S.q.push({ t: 'renew' }); } }
   S.q.push({ t: 'season' });
-  if (age() >= 41) S.forced = 1;
+  if (age() >= 41) S.forced = 1; else psStart('next');
 }
 function takeOffer(o) { if (o.t === 'renew') { if (o.stay) { S.must = 0; S.free = 0; S.off = []; } acceptRenew(o); } else { join(o); } S.must = 0; S.free = 0; }
 
 function goat() { let p = 0; const c = {}; const add = (k, v) => { p += v; c[k] = (c[k] || 0) + v; }; S.aw.forEach(a => add('awards', a.k === 'BO' ? 120 : /Golden Shoe/.test(a.n) ? 35 : /Golden Boot|Player of the Season$/.test(a.n) && !/Young/.test(a.n) ? 14 : /Kopa/.test(a.n) ? 18 : 4)); S.tro.forEach(t => add('trophies', t.k === 'cup' ? 8 : t.k.startsWith('lg:') ? Math.round(22 * DATA.leagues[t.k.slice(3)].q) : DATA.conts[t.k]?.w || DATA.tours[t.k]?.w || 8)); add('numbers', S.tot.g * .35 + S.tot.a * .2 + S.tot.nap * .15 + (/CB|GK|DM|FB/.test(S.p.pos) ? S.tot.cs * .5 : 0)); add('aura', S.aura * .3 + S.fame * .3); return { p: Math.round(p), c }; }
 
+// Your birthday comes round once a year, wherever you are.
+function bday() { if (!S.p.bd) return 0; const a = age(); if (S.bdn === undefined) S.bdn = a; if (a <= S.bdn) return 0; S.bdn = a; S.q.push({ t: 'bday', n: a }); return 1; }
 // One press of "Continue": runs the world until something needs you.
 // Returns {t:'match', fx} | {t:'scene'} | {t:'retire'}.
 function advance() {
   for (let i = 0; i < 90; i++) {
     if (S.q.length) return { t: 'scene' }; if (S.must) return { t: 'must' };
-    if (S.forced) return { t: 'retire' };
+    if (S.forced) return { t: 'retire' }; if (bday()) return { t: 'scene' };
+    if (S.ps) { const r = psNext(); if (r) return r; continue; }
     const sl = SLOTS[S.s];
     if (sl.t === 'GALA') { S.s++; if (!S.gala.done) { S.q.push({ t: 'gala' }); return { t: 'scene' }; } continue; }
     if (sl.t === 'END') { endSeason(); S.s++; continue; }

@@ -3,7 +3,7 @@
 const PRE = /^(van|von|der|den|de|del|della|di|da|dos|du|el|al|ben|le|la|ter|ten|st\.|mac|san|af)$/i;
 function sn(n) { if (!n) return ''; const w = n.replace(/\s+(Júnior|Junior|Jr\.?|Filho|Neto)$/i, '').split(' '); if (w.length < 2) return w[0]; if (/^[A-Z][a-z]+-[a-z]+$/.test(w[1]) && w.length === 2) return w[0]; let i = w.length - 1; while (i > 1 && PRE.test(w[i - 1])) i--; return w.slice(i).join(' '); }
 const say = (M, t, x = {}) => { const e = { m: M.min, t, ...x }; M.log.push(e); return e; };
-const tname = x => NAT[x]?.n || (x?.[0] === '#' ? 'a lower-league side' : x);
+const tname = x => NAT[x]?.n || (x?.[0] === '#' ? /^#[A-Za-z ]{4}/.test(x) ? x.slice(1) : 'a lower-league side' : x);
 const wsel = (l, f) => { let t = 0; const w = l.map(p => { const v = Math.max(0, f(p)); t += v; return v; }); let u = rnd() * t; for (let i = 0; i < l.length; i++) if ((u -= w[i]) < 0) return l[i]; return l[l.length - 1]; };
 const strOf = (x, nat) => x[0] === '#' ? 60 : nat ? NR(x) : R(x);
 
@@ -30,11 +30,11 @@ function team(M, s, st) {
 }
 function mkMatch(fx, w) {
   S.fx = fx; const me = fx.nat ? S.p.nat : S.club, side = fx.h === me ? 0 : 1, q = w ? { s: 'start' } : squad(fx), str = x => strOf(x, fx.nat);
-  let st = q.s || (chance(q.p) ? 'start' : chance(q.b) ? 'bench' : 'out'); const deb = S.tot.ap === 0 && !S.car.length && !fx.nat && !q.s; if (deb && st === 'out') st = 'bench'; if (st === 'out' && !q.why) q.why = 'Not in the squad';
+  let st = fx.mn && !w ? S.p.inj ? 'out' : fx.mn[0] ? 'bench' : 'start' : q.s || (chance(q.p) ? 'start' : chance(q.b) ? 'bench' : 'out'); const deb = S.tot.ap === 0 && !S.car.length && !fx.nat && !q.s && !fx.mn; if (deb && st === 'out') st = 'bench'; if (st === 'out' && !q.s && S.con.mn && !fx.nat) st = 'bench'; if (st === 'out' && !q.why) q.why = 'Not in the squad';
   const M = { fx, side, st, why: q.why, from: 0, to: 90, sc: [0, 0], min: 0, ev: [], log: [], pt: 0, bg: gauss() * .28 + clamp((ovr() - need(str(me))) * .02, -.4, .5), s: zst(), ti: 50, opp: str(side ? fx.h : fx.a), mine: str(me), me, them: side ? fx.h : fx.a, done: 0, gl: [], mo: Array(24).fill(0) };
-  if (st === 'bench') { if (deb || chance(.68)) M.from = deb ? ri(52, 62) : ri(54, 80); else { M.from = M.to = 90; } } if (st === 'out') M.from = M.to = 0; if (st === 'start' && !w && chance(.3)) M.to = ri(66, 88);
+  if (st === 'bench') { if (deb || chance(.68)) M.from = deb ? ri(52, 62) : ri(54, 80); else { M.from = M.to = 90; } } if (st === 'out') M.from = M.to = 0; if (st === 'start' && !w && chance(.3)) M.to = ri(66, 88); if (fx.mn && !w && st !== 'out') [M.from, M.to] = fx.mn;
   M.T = [team(M, 0, st), team(M, 1, st)]; const h = hsh(fx.h + S.y + S.s);
-  const sd = fx.neu ? null : DATA.stadx[fx.h]; M.stad = fx.neu ? 'Neutral ground' : fx.nat ? 'National stadium, ' + tname(fx.h) : sd ? sd[0] : fx.h + ' stadium'; const cap = sd ? sd[1] * 1e3 : fx.nat || fx.neu ? 62e3 : Math.max(4e3, (str(fx.h) - 55) * 1100); M.att = Math.round(cap * clamp((fx.nat || fx.neu ? .93 : .8) + (str(fx.a) - 74) * .008 + hf(h + '', 1) * .1, .45, .995)); M.ref = nameBy(pick2(['en', 'es', 'it', 'de', 'fr', 'nl', 'pt'], hf(h + '', 2)), hf(h + '', 3), hf(h + '', 4));
+  const sd = fx.neu ? null : DATA.stadx[fx.h]; M.stad = fx.stad || fx.neu ? fx.stad || 'Neutral ground' : fx.nat ? 'National stadium, ' + tname(fx.h) : sd ? sd[0] : fx.h + ' stadium'; const cap = sd ? sd[1] * 1e3 : fx.nat || fx.neu ? 62e3 : Math.max(4e3, (str(fx.h) - 55) * 1100); M.att = Math.round(cap * clamp((fx.nat || fx.neu ? .93 : .8) + (str(fx.a) - 74) * .008 + hf(h + '', 1) * .1, .45, .995)); M.ref = nameBy(pick2(['en', 'es', 'it', 'de', 'fr', 'nl', 'pt'], hf(h + '', 2)), hf(h + '', 3), hf(h + '', 4));
   const mo = slotDate().getUTCMonth(), cf = (fx.nat ? NAT[fx.h] : CLUB[fx.h])?.conf, warm = cf === 'AFC' || cf === 'CONCACAF' || cf === 'CAF', south = cf === 'CONMEBOL', cold = !warm && (south ? mo > 4 && mo < 9 : mo > 9 || mo < 3), u = hf(h + '', 5), tmp = Math.round((cold ? 6 : south || mo > 4 && mo < 9 ? 21 : 14) + (warm ? 11 : 0) + hg(h + '', 6) * 3); M.wx = [u < .46 ? 'Clear' : u < .72 ? 'Cloudy' : u < .9 ? (tmp < 2 ? 'Snow' : 'Rain') : 'Wind', tmp];
   const on = (M.to - M.from) / 90, l = lam(str(fx.h), str(fx.a), fx.neu), my = l[side], th = l[1 - side], P = S.p.pos, df = 'CB FB DM GK'.includes(P);
   const nm = on > 0 ? clamp(Math.round(NMOM[P] * on * (P === 'GK' ? .55 + th * .38 : .8 + my * .16) + gauss() * .8), on > .2 ? 1 : 0, 8) : 0;
@@ -183,19 +183,19 @@ function finish(M) {
   const all = rate(M), top = all.slice().sort((a, b) => b.rt - a.rt || (a.me ? -1 : 1))[0]; M.motm = top;
   if (mi > 0) {
     const r = M.r; s.ap = 1; s.st = M.st === 'start' ? 1 : 0; s.min = mi; s.rs = r; s.cs = th === 0 && mi > 60 ? 1 : 0; s.mom = top.me ? 1 : 0; s.ti = clamp(Math.round(M.ti + win * 6), 5, 99);
-    const B = S.ss[f.comp === 'T' ? (f.nat ? 'I' : 'E') : f.comp]; for (const k in s) B[k] = (B[k] || 0) + s[k];
-    if (f.nat) { T.nap++; T.ng += s.g; T.na += s.a; } T.ap++; T.g += s.g; T.a += s.a; T.cs += s.cs; T.xg += s.xg; T.mom += s.mom; T.yc += s.yc; T.rc += s.rc; if (s.g >= 3) T.hat++; T.wg = (T.wg || 0) + (s.wg || 0); T.wa = (T.wa || 0) + (s.wa || 0); if (M.wrm) T.wm = (T.wm || 0) + 1;
+    const B = f.comp === 'F' ? S.ps.ss = S.ps.ss || zst() : S.ss[f.comp === 'T' ? (f.nat ? 'I' : 'E') : f.comp]; for (const k in s) B[k] = (B[k] || 0) + s[k];
+    if (f.comp !== 'F') { if (f.nat) { T.nap++; T.ng += s.g; T.na += s.a; } T.ap++; T.g += s.g; T.a += s.a; T.cs += s.cs; T.xg += s.xg; T.mom += s.mom; T.yc += s.yc; T.rc += s.rc; if (s.g >= 3) T.hat++; T.wg = (T.wg || 0) + (s.wg || 0); T.wa = (T.wa || 0) + (s.wa || 0); if (M.wrm) T.wm = (T.wm || 0) + 1; }
     S.form.push(r); if (S.form.length > 6) S.form.shift();
     const d = r - 6.75; if (!f.nat) { bump('mgr', clamp(d * 1.9, -4, 4)); bump('fans', clamp(d * 1.6 + s.g * .7, -4, 5)); } bump('team', clamp(d * .9 + s.a * .8, -2, 3)); bump('mor', clamp(d * 3 + win * 1.5, -7, 7));
-    const big = f.fin ? 2.5 : f.comp === 'E' || f.comp === 'T' ? 1.5 : 1; bump('fame', (s.g * .55 + s.a * .3 + Math.max(0, d) * .35) * big * (S.fame > 85 ? .4 : S.fame > 65 ? .65 : 1)); bump('aura', clamp((d * .8 + s.g * .5 - s.rc * 4) * big, -4, 5) * (S.aura > 85 ? .4 : 1)); S.fol *= 1 + clamp(.002 + s.g * .007 * big + s.a * .003 + (r > 8 ? .004 : 0), 0, .06);
-    S.p.fit = clamp(S.p.fit - mi * .3, 15, 100); M.inj = 0; if (chance((mi / 90) * .014 * (1 + Math.max(0, 78 - S.p.fit) / 18) * (S.own.physio ? .65 : 1) * (age() > 31 ? 1.4 : 1))) { S.p.inj = pick([2, 2, 3, 3, 4, 5, 7, 10, 18, 30]); M.inj = S.p.inj; S.q.push({ t: 'injury', n: S.p.inj }); }
-    if (s.rc) S.p.sus = 3; if (f.nat) S.natp += win * .5 + (r > 7.5 ? .3 : 0); if (S.con.gb && s.g && !f.nat) S.cash += S.con.gb * 1e3 * s.g;
+    const big = f.fin ? 2.5 : f.comp === 'F' ? .4 : f.comp === 'E' || f.comp === 'T' ? 1.5 : 1; bump('fame', (s.g * .55 + s.a * .3 + Math.max(0, d) * .35) * big * (S.fame > 85 ? .4 : S.fame > 65 ? .65 : 1)); bump('aura', clamp((d * .8 + s.g * .5 - s.rc * 4) * big, -4, 5) * (S.aura > 85 ? .4 : 1)); S.fol *= 1 + clamp(.002 + s.g * .007 * big + s.a * .003 + (r > 8 ? .004 : 0), 0, .06);
+    S.p.fit = clamp(S.p.fit - mi * .3, 15, 100); M.inj = 0; if (f.comp !== 'F' && chance((mi / 90) * .014 * (1 + Math.max(0, 78 - S.p.fit) / 18) * (S.own.physio ? .65 : 1) * (age() > 31 ? 1.4 : 1))) { S.p.inj = pick([2, 2, 3, 3, 4, 5, 7, 10, 18, 30]); M.inj = S.p.inj; S.q.push({ t: 'injury', n: S.p.inj }); }
+    if (s.rc && f.comp !== 'F') S.p.sus = 3; if (f.nat) S.natp += win * .5 + (r > 7.5 ? .3 : 0); if (S.con.gb && s.g && !f.nat && f.comp !== 'F') S.cash += S.con.gb * 1e3 * s.g; if (S.con.csb && s.cs && !f.nat && f.comp !== 'F') S.cash += S.con.csb * 1e3;
     if (f.comp === 'L') { const m = slotDate().getUTCMonth(), Q = S.pm; if (Q && Q.m !== m) { month(Q); S.pm = null; } S.pm = S.pm || { m, n: 0, r: 0, g: 0, a: 0 }; S.pm.n++; S.pm.r += r; S.pm.g += s.g; S.pm.a += s.a; }
   } else { if (!f.nat && M.st === 'out' && !S.p.inj && !S.p.sus) { bump('mor', -1.5); } else if (M.st === 'bench') bump('mor', -.8); }
   if (S.p.sus > 0 && M.st === 'out' && !f.nat) S.p.sus--;
-  if (!f.nat) { all.forEach(p => { if (p.me || p.k[0] === 'z') return; const s1 = M.T[M.side].on.includes(p) || M.T[M.side].off.includes(p), g = M.gl.filter(x => x.k === p.k).length, a = M.gl.filter(x => x.a === p.k).length; if (s1) { const t = S.tm[p.k] = S.tm[p.k] || [0, 0, 0, 0, 0, 0]; t[0]++; t[1] += g; t[2] += a; t[3] = +(t[3] + p.rt).toFixed(1); if (f.comp === 'L') { t[4] += g; t[5] += a; } } track(p.k, g, a, f.comp); }); }
+  if (!f.nat && f.comp !== 'F') { all.forEach(p => { if (p.me || p.k[0] === 'z') return; const s1 = M.T[M.side].on.includes(p) || M.T[M.side].off.includes(p), g = M.gl.filter(x => x.k === p.k).length, a = M.gl.filter(x => x.a === p.k).length; if (s1) { const t = S.tm[p.k] = S.tm[p.k] || [0, 0, 0, 0, 0, 0]; t[0]++; t[1] += g; t[2] += a; t[3] = +(t[3] + p.rt).toFixed(1); if (f.comp === 'L') { t[4] += g; t[5] += a; } } track(p.k, g, a, f.comp); }); }
   S.sm.unshift({ d: S.s, c: f.comp, n: f.name, rd: f.rd, h: f.h, a: f.a, sc: M.sc.slice(), r: M.r, g: s.g, as: s.a, w: win, p: M.pw !== undefined ? 1 : 0, mi, st: M.st, gl: M.gl.map(x => [x.m, x.s, x.me ? '*' : sn(x.n), x.am ? '*' : x.an ? sn(x.an) : '']), wr: M.wrm ? 2 : M.wr ? 1 : undefined, mm: top.me ? '*' : sn(top.n) }); if (S.sm.length > 70) S.sm.pop(); S.sm.slice(24).forEach(x => { if (x.gl) x.gl = x.gl.filter(g => g[2] === '*' || g[4] === '*'); });
-  if (S.bet) settle(M); marks(M); const g = M.sc.slice(); if (M.pw !== undefined) g[2] = M.pw; resolveSlot(g);
+  if (f.comp === 'F') { psDone(M); return M; } if (S.bet) settle(M); marks(M); lifeAfter(M); const g = M.sc.slice(); if (M.pw !== undefined) g[2] = M.pw; resolveSlot(g);
   if (f.fin) { const k = f.key; if (win > 0) trophy(f.comp === 'C' ? DATA.leagues[k].cup : f.comp === 'E' ? DATA.conts[k].n : DATA.tours[k].n, f.comp === 'C' ? 'cup' : k); else S.lost.push(f.name); }
   return M;
 }

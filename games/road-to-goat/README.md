@@ -11,6 +11,10 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 | `engine.js` | Season calendar, growth, contracts, transfers, awards. `S` is the whole save |
 | `match.js`, `moments.js`, `matchui.js` | The match engine, your moments in it, and the match screens |
 | `story.js`, `scenes.js`, `talk.js`, `acts.js` | Written story: events, branching scenes, replies per person, answers to whatever is typed |
+| `bio.js`, `start.js`, `begin.css` | How a life begins: reads a biography in plain words (age, people, club, wishes, who does the contracts), the creation screens, and what the world makes of it |
+| `pre.js`, `summer.js` | The summer: the calendar of steps from the last night at home to the first match, friendlies, the tour, later summers, birthdays |
+| `city.js`, `town.js` | The city between matches: scenes at eighteen places, the map, what comes back to you later, and what changes when you move to another club or city |
+| `say.js` | Typed sentences that really do something (number, position, transfers, buying, places, skipping time), questions and feelings |
 | `arcs.js` | The chapters: six storylines of five episodes, three endings each, and the engine that decides when the next episode is due |
 | `cine.js`, `cine.css` | Cinema mode: plays any story card as full-screen beats with faces, choices, timed answers and an end card |
 | `hub.js` | The home screen, header, tab bar, season overview, and what people remember about you |
@@ -24,20 +28,30 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 
 - `tools/pics.py <folder>` cuts the generated picture sheets into `img/`. A new picture also needs its name in `HAVE` (`pics.js`).
 - `tools/keeper.py` renders the goalkeepers and the goal backdrop.
+- The place pictures (market, chapel, mosque, studio, boxing gym, ward, shelter, barber, car park, classroom, lake, stands, bedroom) are 3D scenes rendered in Blender.
 - `tools/build-squads.py` writes `squads.js` from saved squad lists. `tools/build-media.sh` builds `media.js`.
 
 ## How a chapter works
 
 `ARCS` in `arcs.js` holds each chapter: when it can start (`c`), its episodes (`eps`) and endings (`ends`). An episode is a scene tree like those in `scenes.js`. An option is `[label, effects, trust, next, lock]`; `next` can carry `fl` (flags for later episodes), `rm` (what the person remembers), `mini` (a game, with `w` and `l` branches) and `end`. Progress lives in `S.arc[id]` as `{ e, f, at, log, end }`. Typed answers go through `myWords` in `live.js`: the live narrator writes a short reaction and picks the closest road, so a chapter can never be derailed.
 
-Load order matters: `arcs.js` and `games.js` come after `ui.js`.
+Load order matters: `arcs.js` and `games.js` come after `ui.js`, and `pre.js`, `summer.js`, `city.js`, `town.js`, `say.js`, `start.js` come after those, in that order.
+
+## How the summer and the city work
+
+`S.ps = { k, l, i, d }` is the summer: `l` is a list of steps (a scene, a free day or a friendly), `i` is where you are, `d` is days until matchday one. Scenes are written with `SCN(id, { n, who, bg, w }, text, options)`; `{coach}`, `{pal}`, `{barber1}` and the other tokens in `TK` are filled in when the scene plays.
+
+`SPOT` in `town.js` holds the places. Each has story steps (`s`), waiting days between them (`gap`), what a step needs (`g`), and short visits for afterwards (`r`). Progress is in `S.lv`. `moveWorld()` swaps the people who belong to a club or a city when you transfer and brings them back when you return.
+
+`doIt(text)` in `say.js` checks typed text against the rules in order. A rule returns what is now true (`n`), a scene text for when there is no narrator (`t`), effects, or something to run.
 
 ## Rules the game keeps
 
 - Real players and coaches appear by shirt or place, never with a face, and only in light football moments. People with faces are invented adults.
+- Before the 18th birthday there is no dating, nightclub, drinking, smoking or betting, whatever the biography says (`adult()`, `NOT18`). Text about hurting yourself opens a page with help lines instead of a scene (`HURT`).
 - Trophies, badges and shirts are generic. Player ratings are this game's own estimates.
 - Squads are real for the top divisions of England, Spain, Italy, Germany and France (except Le Mans) and 12 other big clubs. Everybody else is generated.
 
 ## Publishing
 
-It runs as a claude.ai artifact with the `sample`, `db`, `user`, `ui`, `tts` and `dictation` capabilities. Each is optional: without `sample` the written story answers, without `db` saves stay in the browser. Send every script, `style.css`, `cine.css`, `index.html` and all of `img/`. Saves are keyed by slot, so keep old `S` fields loadable when the engine changes.
+It runs as a claude.ai artifact with the `sample`, `db`, `user`, `ui`, `tts` and `dictation` capabilities. Each is optional: without `sample` the written story answers, without `db` saves stay in the browser. Send every script, `style.css`, `cine.css`, `begin.css`, `index.html` and all of `img/`. Saves are keyed by slot, so keep old `S` fields loadable when the engine changes.
