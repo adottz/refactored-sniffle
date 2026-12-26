@@ -1,7 +1,7 @@
 // Road to GOAT: the interface core. Saves, new career, story, time, writing matches.
 // What is on screen lives in U. The career itself is S (engine.js). Screens: tabs.js, phone.js, matchui.js.
 const $ = s => document.querySelector(s), app = $('#app'), over = $('#over'), sheetEl = $('#sheet');
-const U = { tab: 'story', scr: 'home', seg: 'table', lg: null, chat: null, busy: 0, slot: 1, pf: null, pm: null, mk: null, draft: '', nego: {}, ai: true, metas: {}, wire: null, snaps: [], w: null };
+const U = { tab: 'story', scr: 'home', seg: 'over', lg: null, chat: null, busy: 0, slot: 1, pf: null, pm: null, mk: null, draft: '', nego: {}, ai: true, metas: {}, wire: null, snaps: [], w: null };
 const A = {};      // every button on the page: data-a="name" runs A.name(data-v, element)
 const LS = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch { } } };
 let DBX = null, UIDX = null, LIVE = false, READY = false;
@@ -127,7 +127,7 @@ function jump(kind, until) {
     if (x.t !== 'match') break; if (until && slotDate() > until) break; if (kind === 'big' && bigOne(x.fx) && (n || U.pf !== x.fx)) break;
     const M = simOne(x.fx); n++; g += M.s.g; a += M.s.a; M.win > 0 ? w++ : M.win < 0 ? l++ : d0++; if (!best || M.r > best.r) best = { r: M.r, t: tname(M.them), g: M.s.g }; if (M.s.g > 2 || M.fx.fin) { afterMatch(M, ''); S.story[S.story.length - 1].mk = 0; }
   }
-  if (n) tell(`${n} match${n > 1 ? 'es go' : ' goes'} by: ${w} won, ${d0} drawn, ${l} lost. You score ${g} and set up ${a}.${best?.r > 7.4 ? ` Your best night was ${best.r.toFixed(1)} against ${best.t}.` : ''}${stop ? ' ' + stop : ''}`, 'Time passes'); U.pf = null; U.lm = null; BUF.off = 0; S.story.slice(0, -1).forEach(c => REV.delete(c)); shut(); closeOver(); go();
+  if (n) tell(`${n} match${n > 1 ? 'es go' : ' goes'} by: ${w} won, ${d0} drawn, ${l} lost. You score ${g} and set up ${a}.${best?.r > 7.4 ? ` Your best night was ${best.r.toFixed(1)} against ${best.t}.` : ''}${stop ? ' ' + stop : ''}`, 'Time passes'); U.pf = null; U.lm = null; BUF.off = 0; S.story.slice(0, -1).forEach(c => { REV.delete(c); NEWC.delete(c); }); shut(); closeOver(); go();
 }
 // Life between matches: a scene without moving the calendar.
 function timeSheet() {
@@ -206,13 +206,13 @@ Object.assign(A, {
   load: v => load(+v), new() { S = null; const L = pick(['ESP', 'ENG', 'ITA', 'GER']); U.mk = { name: '', bio: '', ppl: [], num: 10, age: 18, nat: 'USA', home: '', pos: 'W', arch: 'Inside forward', foot: 'Right', look: { s: 3, h: 1, c: 0, b: 0, x: 0 }, face: pick(YOUNG), talent: 'prodigy', dif: 'real', love: '', agent: '', lg: L, club: { ESP: 'Real Madrid', ENG: 'Arsenal', ITA: 'Inter', GER: 'Bayern Munich' }[L] }; make(); $('.make').scrollTop = 0; },
   dice() { readMk(); U.mk.name = rollName(); make(); }, mk(v, e) { readMk(); U.mk[e.dataset.f] = v; if (e.dataset.f === 'pos') U.mk.arch = Object.keys(ARCH[v])[0]; make(); }, club(v) { readMk(); U.mk.club = v; make(); },
   start() { readMk(); const m = U.mk; if (!m.name) m.name = rollName(); const free = [1, 2, 3].find(k => !U.metas[k]); if (!free) { sheet('Which career do you replace?', `<p style="margin-bottom:12px">You have three saves already. The one you pick is gone for good.</p>${[1, 2, 3].map(k => `<button class="li" data-a="replace" data-v="${k}">${badge(U.metas[k].c, 34)}<span><b>${esc(U.metas[k].n)}</b><p>${esc(U.metas[k].c)}, ${seasonName(+U.metas[k].y)}</p></span></button>`).join('')}<button class="btn alt wide" data-a="shut">Keep them all</button>`); return; } begin2(free); },
-  replace: v => { shut(); begin2(+v); }, tab(v) { U.tab = v; if (v === 'chats') { U.scr = 'chats'; U.chat = null; } if (v === 'phone' && /chat/.test(U.scr)) U.scr = 'home'; draw(v === 'story'); if (v !== 'story') $('#pane').scrollTop = 0; },
-  opt(v, e) { const i = +e.dataset.i, c = S.story[i]; if (!c?.o) return; showAll(); snd('pick'); snap({ k: 'opt', v: [i, v] }); const r = chooseEvent(c, +v); if (r?.no) { U.snaps.pop(); return toast(r.no); } go(); }, go: () => go(),
+  replace: v => { shut(); begin2(+v); }, tab(v) { U.tab = v; if (v === 'chats') { U.scr = 'chats'; U.chat = null; } if (v === 'phone' && /chat/.test(U.scr)) U.scr = 'home'; draw(v === 'story'); if (v !== 'story') $('#pane').scrollTop = 0; if (v === 'story') U.read = 0; },
+  opt(v, e) { const i = +e.dataset.i, c = S.story[i]; if (!c?.o) return; if (c.lk?.[+v]) return toast(c.lk[+v]); const gm = c.sn && nodeAt(c).o[+v][3]?.mini; if (gm && !U.mres) return playGame(gm[0], { story: 1, ...val(gm[1]) }, r => { U.mres = r.w ? 'w' : 'l'; if (CN) CN.adv = 1; A.opt(v, { dataset: { i: String(S.story.indexOf(c)) } }); }); showAll(); snd('pick'); snap({ k: 'opt', v: [i, v] }); const r = chooseEvent(c, +v); if (r?.no) { U.snaps.pop(); return toast(r.no); } go(); }, go: () => go(),
   sim() { if (!U.pf || pend() >= 0) return; showAll(); snap({ k: 'sim' }); const m = simOne(U.pf); snd(m.win > 0 ? 'goal' : 'whistle'); U.pf = null; afterMatch(m, ''); afterBeat(m); go(); },
   idea(v, e) { send(e.textContent); },
   retell() { const c = S.story[S.story.length - 1]; if (!c?.mk || U.busy) return; snap(0); c.mk = 0; tellLive('Notes: ' + bare(c.t), null, 'match').then(() => { save(); draw(1); }).catch(e => { if (e?.code === 'gone') return; c.mk = 1; fail(e); draw(1); }); },
   menu() { sheet('Menu', `<div class="stack"><button class="btn alt wide" data-a="time">${ic('ff', 20)}Move time on</button><button class="btn alt wide" data-a="hist">${ic('story', 20)}Your history</button><button class="btn alt wide" data-a="looks">${ic('user', 20)}Change your look</button><button class="btn alt wide" data-a="appm" data-v="set">${ic('gear', 20)}Settings and saves</button><button class="btn alt wide" data-a="title">Save and go to the title screen</button></div><p class="mut sm" style="margin-top:12px">${LIVE ? 'Saved to your account.' : 'Saved in this browser.'}</p>`); },
-  appm(v) { shut(); closeOver(); A.app(v); }, close: () => closeOver(), title() { if (S) { save(); push(); } S = null; U.mk = null; U.pf = U.pm = U.lm = null; U.snaps = []; shut(); closeOver(); document.documentElement.removeAttribute('style'); title(); },
+  appm(v) { shut(); closeOver(); A.app(v); }, close: () => closeOver(), title() { if (S) { save(); push(); } S = null; U.mk = null; U.pf = U.pm = U.lm = null; U.snaps = []; shut(); closeOver(); cineClose(1); document.documentElement.removeAttribute('style'); title(); },
   retire: () => retire(0), unret() { S.over = 0; closeOver(); go(); }
 });
 function closeOver() { over.hidden = true; over.innerHTML = ''; }
@@ -226,7 +226,7 @@ const FORMS = {
   cmp: () => send($('#say').value), jd() { const v = $('#jdv').value, d = v && new Date(v + 'T23:59:00Z'); if (!d || isNaN(d) || d <= slotDate()) return toast('Pick a later date.'); jump('date', d); },
   ed() { const c = S.story[S.story.length - 1], t = $('#edt').value.trim(); if (t) { c.t = t; c.mk = 0; save(); } shut(); draw(1); }, wf: () => A.wgo()
 };
-document.addEventListener('click', e => { ac(); const b = e.target.closest('[data-a]'); if (b) { if (!b.disabled) A[b.dataset.a]?.(b.dataset.v, b); return; } if (S && e.target.closest('.st .tx, .st .shot') && showAll()) return draw(); const g = e.target.closest('#goal'); if (g && aim) aimAt(g, e); });
+document.addEventListener('click', e => { ac(); const b = e.target.closest('[data-a]'); if (b) { if (b.disabled) return; if (CN && LEAVE.has(b.dataset.a)) cineClose(1); A[b.dataset.a]?.(b.dataset.v, b); return; } if (S && e.target.closest('.st .tx, .st .shot') && showAll()) return draw(); const g = e.target.closest('#goal'); if (g && aim) aimAt(g, e); });
 document.addEventListener('submit', e => { e.preventDefault(); FORMS[e.target.id]?.(e.target); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!sheetEl.hidden) shut(); return; } if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && /^(say|ctext|wmt|callt)$/.test(e.target.id)) { e.preventDefault(); e.target.form.requestSubmit(); } });
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'say') U.draft = t.value; if (t.id === 'ctext') U.cd = t.value; if (t.id === 'm-name') $('#pn').textContent = t.value || 'Your name'; if (t.id === 'm-num') $('#pnum').textContent = t.value; if (t.id === 'm-name' || t.id === 'm-num') { clearTimeout(U.mkt); U.mkt = setTimeout(() => { const b = $('.mkb'), n = $('#m-name')?.value.trim(); if (b) { b.innerHTML = kit('shirt', U.mk.club, clamp(+$('#m-num').value || 10, 1, 99), n ? sn(n) : '', 0); } }, 260); } if (t.id === 'n-w') $('#nw').textContent = money(+t.value * 100); });

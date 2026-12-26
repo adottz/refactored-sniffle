@@ -37,7 +37,7 @@ function guessPic(c) {
 const realCoach = n => Object.values(DATA.coaches || {}).some(x => (Array.isArray(x) ? x[0] : x) === n || String(x).split('|')[0] === n);
 const findP = n => { if (!S || !n) return null; const k = S.club + S.y + '.' + S.s; if (!findP.c || findP.k !== k) { findP.k = k; findP.c = new Map(); squadOf(S.club).concat(S.cap ? natSquad(S.p.nat) : []).forEach(p => { if (!findP.c.has(p.n)) findP.c.set(p.n, p); if (!findP.c.has(sn(p.n))) findP.c.set(sn(p.n), p); }); } return findP.c.get(n) || null; };
 // A footballer: real ones by their shirt, generated ones by a portrait.
-const pAv = (p, cls = '', c) => isReal(p.k) ? kit('mini', c || clubOfP(p.k) || S.club, p.num || numOf(p) || '', sn(p.n), 0, 'av ' + cls, 176, 176) : px(YOUNG[hsh(p.k || p.n) % YOUNG.length], 'av ' + cls);
+const pAv = (p, cls = '', c) => isReal(p.k) ? kit('mini', c || clubOfP(p.k) || S.club, numOf(p) || '', sn(p.n), 0, 'av ' + cls, 176, 176) : px(YOUNG[hsh(p.k || p.n) % YOUNG.length], 'av ' + cls);
 const picOf = c => c.pic === 'own' ? LS.get('rtg_c_' + S.cid + '_' + c.id) || (c.pic = guessPic({ ...c, pic: 0 })) : c.pic || (c.pic = guessPic(c));
 const isMate = c => c.k || c.id === 'pal' || /^f\d/.test(c.id);
 // Real people in your phone: team-mates and most head coaches. They text, they never get a face or a voice.

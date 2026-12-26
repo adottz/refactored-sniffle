@@ -91,16 +91,17 @@ function sentOff(M, t) { M.s.rc = 1; M.X.rc[M.side]++; M.T[M.side].rc++; M.to = 
 
 // ---------- playing a moment ----------
 // aim: {x:-1..1, y:0..1, st:'placed'|'power'|'chip'}; omit for auto-play.
+// aim.b is how much the swipe bent: it fools the keeper a little and costs a little accuracy.
 function play(M, mo, i, aim) {
   const o = mo.o[i], s = M.s, kind = o[1], C = mo.C, F = l => fill(pick(l), C, M), us = M.side; let p = optP(M, mo, o), ok = chance(p), t = '', next = null, goalN = 0;
   if (kind === 'go') return { t: '', next: mkMom(M, o[2], C) };
   if (kind === 'shot') {
     s.sh++; s.xg += mo.xg; M.X.sh[us]++; M.X.xg[us] += mo.xg; mark(M, us, .2); let land = null;
-    if (aim) { const sg = sigma(o[2], aim.st, mo.k === 'pen'); land = { x: aim.x + gauss() * sg, y: Math.max(0, aim.y + gauss() * sg * .8) }; const on = Math.abs(land.x) < 1 && land.y < 1, far = clamp(Math.hypot(land.x - mo.kx, (land.y - .35) * .8), 0, 1.2), q = clamp(p * (.45 + .63 * far) * (aim.st === 'power' ? 1.2 : aim.st === 'chip' ? (mo.k === 'one' || mo.k === 'lob' ? 1.4 : .7) : 1), .01, .95); ok = on && chance(q); land.on = on; }
+    if (aim) { const bn = Math.abs(aim.b || 0), sg = sigma(o[2], aim.st, mo.k === 'pen') * (1 + .28 * bn); land = { x: aim.x + gauss() * sg, y: Math.max(0, aim.y + gauss() * sg * .8) }; const on = Math.abs(land.x) < 1 && land.y < 1, far = clamp(Math.hypot(land.x - mo.kx, (land.y - .35) * .8), 0, 1.2), q = clamp(p * (.45 + .63 * far) * (1 + .16 * bn) * (aim.st === 'power' ? 1.2 : aim.st === 'chip' ? (mo.k === 'one' || mo.k === 'lob' ? 1.4 : .7) : 1), .01, .95); ok = on && chance(q); land.on = on; }
     else if (!ok) ok = chance(p * .2);   // no aiming in a simmed match, so average finishing is built in
     const on = land ? land.on : ok || chance(.4); if (on) { s.sot++; M.X.sot[us]++; }
     if (ok) { goalN = 1; s.g++; M.pt += .84; M.lastGoal = { k: mo.k, st: aim?.st, m: M.min }; goalMe(M, mo.k); t = F(GOALT[mo.k] || GOALT.x); }
-    else { M.pt += on ? .1 : -.1; if (C.k && on) C.k.r += .15 + mo.xg; if (mo.k === 'pen') { M.pt -= .7; t = on ? fill('Saved! {k} guessed right.', C, M) : 'You have put it wide. Hands on heads.'; } else t = F(on ? SAVET : MISST); say(M, t, { you: 1 }); }
+    else { M.pt += on ? .1 : -.1; if (C.k && on) C.k.r += .15 + mo.xg; if (mo.k === 'pen') { M.pt -= .7; t = on ? fill('Saved! {k} guessed right.', C, M) : 'You have put it wide. Hands on heads.'; } else t = F(!land ? on ? SAVET : MISST : on ? Math.abs(land.x) > .4 ? SAVET.filter(x => !/^Straight/.test(x)) : SAVET : MISST.filter(x => /bar|Row Z/.test(x) === land.y >= 1)); say(M, t, { you: 1 }); }
     return { ok, t, goal: goalN, land, p };
   }
   if (kind === 'pass') {
