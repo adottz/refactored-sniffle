@@ -46,7 +46,7 @@ const need = r => r * .9 + 5;                       // overall you need to start
 const lgOf = c => { for (const k in S.lg) if (S.lg[k].includes(c)) return k; return null; };
 const ovr = (p = S.p) => { const w = WT[p.pos]; let s = 0; for (const k in w) s += w[k] * p.a[k]; return Math.round(s); };
 // How old you are today. Careers with a birthday count it to the day; older saves count by season.
-const age = () => { const b = S.p.bd; if (!b) return S.y - S.p.by; const d = slotDate(S.ps ? undefined : Math.min(S.s, SLOTS.length - 1)); return d.getUTCFullYear() - S.p.by - ((d.getUTCMonth() + 1) * 100 + d.getUTCDate() < b[0] * 100 + b[1] ? 1 : 0); };
+const age = () => { const b = S.p.bd; if (!b) return S.y - S.p.by; const d = typeof dayNow === 'function' ? dayNow() : slotDate(S.ps ? undefined : Math.min(S.s, SLOTS.length - 1)); return d.getUTCFullYear() - S.p.by - ((d.getUTCMonth() + 1) * 100 + d.getUTCDate() < b[0] * 100 + b[1] ? 1 : 0); };
 // One key per day you can live through, preseason days included.
 const dkey = () => S.y + '|' + S.s + (S.ps ? 'p' + S.ps.i : '');
 const LN = {}, lastNames = l => LN[l] || (LN[l] = l.split(/ (?=[A-ZÀ-ŽŁÇŞa-z])/).reduce((o, w) => { if (o.length && /^(van|de|El|Al)$/.test(o[o.length - 1].split(' ').pop())) o[o.length - 1] += ' ' + w; else o.push(w); return o; }, []));
@@ -164,7 +164,7 @@ function myFixture(sl = SLOTS[S.s]) {
     if (sl.r < 8) { const p = pairs(E.t, sl.r).find(x => x.includes(c)); return { comp: 'E', key: k, name: nm, rd: 'League phase, match ' + (sl.r + 1), h: p[0], a: p[1] }; }
     if (!E.al || (sl.r < 10 && DATA.conts[k].size < 36)) return null; const t = E.al.find(x => x.includes(c)); if (!t) return null;
     if (sl.r === 16) return { comp: 'E', key: k, name: nm, rd: 'Final', h: t[0], a: t[1], ko: 1, neu: 1, fin: 1 };
-    const leg2 = sl.r % 2; return leg2 ? { comp: 'E', key: k, name: nm, rd: KO[sl.r], h: t[0], a: t[1], ko: 1, l1: [E.l1[E.al.indexOf(t)][1], E.l1[E.al.indexOf(t)][0]] } : { comp: 'E', key: k, name: nm, rd: KO[sl.r], h: t[1], a: t[0] };
+    const leg2 = sl.r % 2; return leg2 ? { comp: 'E', key: k, name: nm, rd: KO[sl.r], h: t[0], a: t[1], ko: 1, ...(E.l1 ? { l1: [E.l1[E.al.indexOf(t)][1], E.l1[E.al.indexOf(t)][0]] } : {}) } : { comp: 'E', key: k, name: nm, rd: KO[sl.r], h: t[1], a: t[0] };
   }
   if (sl.t === 'I') { if (!calledUp(sl)) return null; const n = S.p.nat, o = ntOpp(n, sl.w, sl.r); return { comp: 'I', name: sl.w < 30 ? 'International' : 'Qualifier', rd: sl.r ? 'Second match' : 'First match', h: sl.r ? o : n, a: sl.r ? n : o, nat: 1 }; }
   if (sl.t === 'T') return tourFixture(sl);
@@ -172,7 +172,14 @@ function myFixture(sl = SLOTS[S.s]) {
 }
 // You are only on the list if your country asked and you said yes (natl.js asks).
 function calledUp(sl) { return S.cu?.[S.y + '-' + sl.w] === 1 && ntS().my && S.p.inj <= 1 ? 1 : 0; }
-function nextFixtures(n = 5) { const o = S.ps ? psFixtures(n) : []; for (let i = S.s; i < SLOTS.length && o.length < n; i++) { const s = SLOTS[i]; if (/^[LXI]$/.test(s.t) || (s.t === 'E' && s.r < 8) || i === S.s) { const f = myFixture(s); if (f) o.push({ i, f, d: slotDate(i) }); } } return o; }
+// What is coming up: every league date, and of the cups only the round whose pairs are known by now.
+function nextFixtures(n = 5) {
+  const o = S.ps ? psFixtures(n) : []; let c = 0, e = -1; for (let i = S.s; i < SLOTS.length && o.length < n; i++) {
+    const s = SLOTS[i]; let ok = /^[LXI]$/.test(s.t) || i === S.s || s.t === 'T' && s.r < 3; if (s.t === 'C' && !c) { c = 1; ok = ok || s.w - SLOTS[Math.min(S.s, SLOTS.length - 1)].w < 5; }
+    if (s.t === 'E') { if (s.r < 8) ok = true; else { const k = euComp(S.club); if (e < 0 && !(k && DATA.conts[k].size < 36 && s.r < 10)) e = s.r; ok = ok || s.r === e || e < 16 && s.r === (e | 1); } }
+    if (ok) { const f = myFixture(s); if (f) o.push({ i, f, d: slotDate(i) }); }
+  } return o;
+}
 
 // ---------- resolve a slot for the whole world ----------
 const SG = { ST: .33, W: .19, AM: .16, CM: .085, DM: .04, FB: .03, CB: .04, GK: 0 }, SA = { ST: .1, W: .17, AM: .2, CM: .13, DM: .06, FB: .09, CB: .02, GK: 0 };
@@ -187,6 +194,11 @@ function credit(c, n, cp) {
 function add1(x, k, cp) { x[k]++; if (cp === 'L') x['l' + k] = (x['l' + k] || 0) + 1; else if (cp === 'E' && k === 'g') x.eg = (x.eg || 0) + 1; }
 // Your own matches are played out in full, so their scorers come from the match itself.
 function track(k, g, a, cp) { const l = [ST[k], ...Object.values(S.gen).map(z => z.find(x => x.k === k))].filter(Boolean); const x = l[0]; if (!x) return; if ('ap' in x) x.ap++; for (; g > 0; g--) add1(x, 'g', cp); for (; a > 0; a--) add1(x, 'a', cp); }
+// The league is won on the night nobody can catch you any more, not on a date in June.
+function titleNight() {
+  const lg = lgOf(S.club), tb = lg && S.tb[lg]; if (!tb || S.ttl === S.y || !tb[S.club] || S.ss.L.ap < 5 && !gT('lg')) return; const n = rounds(lg), me = tb[S.club], l = rank(tb); if (l[0] !== S.club || me[0] < n / 2) return;
+  const left = n - me[0]; if (l.slice(1).some(c => tb[c][6] + 3 * (n - tb[c][0]) > me[6] || left && tb[c][6] + 3 * (n - tb[c][0]) === me[6])) return; S.ttl = S.y; S.ttr = left; trophy(DATA.leagues[lg].n, 'lg:' + lg);
+}
 function resolveSlot(g) {   // g = [home, away, penWinner?] for your own match, if you had one
   const sl = SLOTS[S.s], fx = g ? S.fx : null, mine = (h, a) => fx && fx.h === h && fx.a === a; cached(); trackers();
   const pl = (h, a, cp, neu) => { if (mine(h, a)) return g; const q = gScore(h, a, sim(strOf(h), strOf(a), neu), cp); credit(h, q[0], cp); credit(a, q[1], cp); return q; };
@@ -194,6 +206,7 @@ function resolveSlot(g) {   // g = [home, away, penWinner?] for your own match, 
     const r = roundAt(k, sl); if (r < 0) continue;
     pairs(S.ord[k], r).forEach(([h, a]) => addRes(S.tb[k], h, a, pl(h, a, 'L')));
   }
+  if (sl.t === 'L' || sl.t === 'X') titleNight();
   if (sl.t === 'C') for (const k in S.cup) { const C = S.cup[k], w = []; for (let i = 0; i < C.al.length; i += 2) { const [h, a] = [C.al[i], C.al[i + 1]]; let u; if (mine(h, a)) u = g[2] ?? (g[0] > g[1] ? 0 : 1); else u = koWin(strOf(h), strOf(a), pl(h, a, 'C', sl.r === 4)); w.push(u ? a : h); } C.al = w; C.rd = sl.r + 1; if (w.length === 1) C.win = w[0]; }
   if (sl.t === 'E') for (const k in S.eu) {
     const E = S.eu[k], direct = DATA.conts[k].size < 36;
@@ -296,7 +309,7 @@ function acceptRenew(o) { S.con = { w: o.w, to: S.y + 1 + o.y, role: o.role, gb:
 const sum = k => S.ss.L[k] + S.ss.C[k] + S.ss.E[k] + S.ss.I[k];
 function endSeason() {
   const lg = lgOf(S.club); if (lg && gT('lg')) gFirst(lg); for (const k in gOn() && S.god.own || {}) if (k.startsWith('lg:')) gFirst(k.slice(3), S.god.own[k][0]); const L = { tab: {}, cup: {}, win: {} }; for (const k in S.lg) L.tab[k] = rank(S.tb[k]); for (const k in S.cup) L.cup[k] = S.cup[k].win; for (const k in S.eu) L.win[k] = S.eu[k].win; S.last = L;
-  const n0 = S.tro.length; if (lg && L.tab[lg][0] === S.club && (S.ss.L.ap >= 5 || gT('lg'))) trophy(DATA.leagues[lg].n, 'lg:' + lg);
+  const n0 = S.tro.length; if (lg && S.ttl !== S.y && L.tab[lg][0] === S.club && (S.ss.L.ap >= 5 || gT('lg'))) trophy(DATA.leagues[lg].n, 'lg:' + lg);
   const mine = { n: S.p.n, me: 1, c: S.club, g: S.ss.L.g, a: S.ss.L.a };
   const aw = n => { S.aw.push({ y: S.y + 1, n }); S.q.push({ t: 'award', n }); bump('fame', 4); bump('aura', 4); };
   if (lg && (S.ss.L.ap > 10 || GAW.some(gT))) {
@@ -367,11 +380,11 @@ function advance() {
     if (S.q.length) return { t: 'scene' }; if (S.must) return { t: 'must' };
     if (S.forced) return { t: 'retire' }; if (bday()) return { t: 'scene' };
     if (S.ps) { const r = psNext(); if (r) return r; continue; }
-    const sl = SLOTS[S.s];
+    const sl = SLOTS[S.s], wt = typeof dayWait === 'function' && dayWait(S.s); if (wt && /^(GALA|END|ROLL)$/.test(sl.t)) return { t: 'idle', day: 1 };
     if (sl.t === 'GALA') { S.s++; if (!S.gala.done) { S.q.push({ t: 'gala' }); return { t: 'scene' }; } continue; }
-    if (sl.t === 'END') { endSeason(); S.s++; continue; }
+    if (sl.t === 'END') { endSeason(); S.s++; if (SK.on) return { t: 'end' }; continue; }
     if (sl.t === 'ROLL') { rollover(); continue; }
-    if (sl.t === 'I' && !sl.r && ntRound()) return { t: 'scene' }; const fx = myFixture(sl); if (S.q.length) return { t: 'scene' }; if (fx) return { t: 'match', fx };
+    if (sl.t === 'I' && !sl.r && ntRound()) return { t: 'scene' }; const fx = myFixture(sl); if (S.q.length) return { t: 'scene' }; if (fx) return { t: 'match', fx }; if (wt) return { t: 'idle', day: 1 };
     resolveSlot();
   }
   return { t: 'idle' };

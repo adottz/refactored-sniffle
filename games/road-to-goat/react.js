@@ -39,7 +39,7 @@ const KST = { 0: ['Secret', 'Only the people who were there'], 1: ['Somebody saw
 const knL = () => S.kn = S.kn || [];
 // n strangers saw it, risk how badly it wants to get out, h how big it would be, w who was there, a good thing (g) can get out as well.
 function kn(k, t, o = {}) {
-  const L = knL(), n = prNow(), z = { id: (S.knn = (S.knn || 0) + 1), k, t: tf(t).slice(0, 200), at: n, st: o.st || 0, w: (o.w || []).filter(Boolean), n: o.n || 0, r: o.r ?? .1, h: o.h ?? 30, ...(o.g ? { g: 1 } : {}), ...(o.d ? { d: o.d } : {}), ...(o.c ? { c: o.c } : {}) };
+  const L = knL(), n = prNow(), z = { id: (S.knn = (S.knn || 0) + 1), k, t: tf(t).slice(0, 200), at: n, st: o.st || 0, w: (o.w || []).filter(Boolean), ...(typeof dnow === 'function' && !S.ps ? { dt: dnow() } : {}), n: o.n || 0, r: o.r ?? .1, h: o.h ?? 30, ...(o.g ? { g: 1 } : {}), ...(o.d ? { d: o.d } : {}), ...(o.c ? { c: o.c } : {}) };
   L.unshift(z); if (L.length > 30) { const i = L.map((x, j) => [x.st === 0 ? 1e4 - x.h : n - x.at < 6 ? 0 : 5e3 + n - x.at, j]).sort((a, b) => b[0] - a[0])[0][1]; if (i) L.splice(i, 1); else L.length = 30; } return z;
 }
 const knF = id => knL().find(f => f.id === id), knK = (k, n = 99) => knL().find(f => f.k === k && prNow() - f.at <= n), knPub = f => f.st > 1 && f.st < 9, knows = (who, f) => !!f && (knPub(f) || f.w.includes(who));

@@ -530,8 +530,10 @@ function prList(k, n, p) {
 
 // ---------- sitting down ----------
 function press(k, o = {}) {
+  // What isn't about tonight waits for the noon before the next match.
+  if (dOn() && S.dt && PREVE.test(k) && !o.fl && !o.now && dkind() === 'after') { const N = nxF1(), P = prs0(), d = N ? Math.max(dnow() + 1, dnum(N.d) - 1) : dnow() + 2; (S.dq = S.dq || []).push({ d, k: 'q', q: { t: 'press', k } }); P.at = P[k] = prNow(); return 1; }
   const P = prs0(), p = pcx(), l = prList(k, o.n || PRQN[k] || 3, p); if (!l.length) return 0; P.at = P[k] = prNow(); P.n = (P.n || 0) + 1; delete P.q;
-  const eve = PREVE.test(k), sit = eve || /^(hat|bait|red|tro|vyes|vno)$/.test(k) || chance(.35), w = o.fl ? 'By the pitch, two minutes after the whistle' : k === 'tro' ? 'Later that night' : k === 'final' || k === 'riv' ? `The press room, ${nxDay() === 'Monday' ? 'Sunday' : 'the day before'}` : eve ? 'The press room, Friday, noon' : sit ? 'The press room, after the match' : 'The way to the bus, after the match';
+  const eve = PREVE.test(k), sit = eve || /^(hat|bait|red|tro|vyes|vno)$/.test(k) || chance(.35), w = o.fl ? 'By the pitch, two minutes after the whistle' : k === 'tro' ? 'Later that night' : k === 'final' || k === 'riv' ? `The press room, ${nxDay() === 'Monday' ? 'Sunday' : 'the day before'}` : eve ? `The press room, ${dOn() && S.dt ? dyName(dnow()) : 'Friday'}, noon` : sit ? 'The press room, after the match' : 'The way to the bus, after the match';
   S.prx = { n: P.n, k, l, i: 0, m: l.length, w, h: 0, s: [], fx: {}, sit: sit && !o.fl ? 1 : 0, ...(o.fl ? { fl: 1 } : {}) }; const T = PRTOP[k], T0 = tf(o.fl ? fresh1('ptfl', PRFLASH) : T ? fresh1('pt' + k, T) : fresh1(sit ? 'prr' : 'prm', sit ? PRROOM : PRMIX)); prAsk(l.shift(), T0, [], 1); return 1;
 }
 const PRUP = ["That's enough. Get up.", 'Stand up. The microphone comes with you.', 'Look at {offi1} until she ends it'], PRNO = ['Keep walking', 'Point at the bus and keep walking', 'Put your headphones on'];
@@ -543,7 +545,7 @@ const prQ1 = t => { const m = /["“]([^"”]{2,})["”]/.exec(t); return m ? m[
 // One answer goes into the notebook: what you said, how they will print it, and what it does to the room.
 function prTake(X, t, hd, x, by) {
   const q = prQ1(t) || (x.typed ? t : ''), p = pcx(), h = val(hd, p), z = { t: stars(q).slice(0, 140), h: stars(Array.isArray(h) ? val(h[0], p) : h || ''), b: stars(Array.isArray(h) ? val(h[1], p) : '').toUpperCase(), n: (x.h || 0) + (x.typed ? .4 : 0), k: x.tone, by }; X.h += x.h || 0; X.s.push(z); if (x.fd) { X.fd = (X.fd || 0) + x.fd; feudUp(x.fc || (/^(k\d|w7)$/.test(x.id) ? cb0().c : /^o2$/.test(x.id) ? rivalOf(S.club) : p.nf ? (p.nf.h === (p.nf.nat ? S.p.nat : S.club) ? p.nf.a : p.nf.h) : ''), x.fd); }
-  if (x.vow && !S.vw && p.nf && !p.nf.nat) { S.vw = { k: x.vow, t: z.t || z.h.replace(/^["“]|["”]$/g, ''), y: S.y, s: S.s }; X.vow = 1; } if (z.t && (z.h || x.h || x.vow)) { const L = S.prs.said; if (!L.some(o => o.t === z.t)) L.unshift({ t: z.t, at: prNow(), w: slotDate().toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }) }); if (L.length > 14) L.length = 14; }
+  if (x.vow && !S.vw && p.nf && !p.nf.nat) { S.vw = { k: x.vow, t: z.t || z.h.replace(/^["“]|["”]$/g, ''), y: S.y, s: S.s }; X.vow = 1; } if (z.t && (z.h || x.h || x.vow)) { const L = S.prs.said; if (!L.some(o => o.t === z.t)) L.unshift({ t: z.t, at: prNow(), w: today().toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }) }); if (L.length > 14) L.length = 14; }
 }
 function choosePress(c, i) {
   const X = S.prx, q = c.pq && PQS.get(c.pq), a = q?.a[i], p = pcx(); c.ch = c.o[i]; delete c.o; if (!X || X.n !== c.pn || !q) { tell(`{Offi1} says that's all, thank you, and it is.`.replace('{Offi1}', cap1(TK.offi1())), c.w, null, { bg: 'press' }); return {}; }

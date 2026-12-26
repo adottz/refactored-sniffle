@@ -53,9 +53,9 @@ function tlThin() {
 const BIGSC = /^(p_open|p_deal|p_first|p_knee|p_final|p_eve|p_list|b_18|h_|arc)/;
 // Called on every save, before the career is written: is this a moment you have not been to yet?
 function tlMark() {
-  if (!S || S.over || U.nomark) return 0; if (!S.cid) { S.cid = Math.random().toString(36).slice(2, 10); fresh(); } tlOpen(); const p = pend(), c = p >= 0 ? S.story[p] : null, k = c ? '' : (U.pf ? 'm' + U.pf.h + U.pf.a : 'd') + dkey(); let id = 0;
+  if (!S || S.over || U.nomark) return 0; if (!S.cid) { S.cid = Math.random().toString(36).slice(2, 10); fresh(); } tlOpen(); const p = pend(), c = p >= 0 ? S.story[p] : null, mt = !c && !!U.pf && atMatch(), k = c ? '' : mt ? 'm' + U.pf.h + U.pf.a + dkey() : 'd' + (S.ps || !S.dt ? dkey() : S.y + '|' + (S.dm || 0) + '|' + Math.floor((dnow() - (S.dm || 0)) / 7)); let id = 0;
   if (c) { if (c.pt || c.sn?.[1]?.length) return 0; const s = c.sn && sceneOf(c.sn[0]), w = s && whoOf(s); c.pt = '?'; id = tlAdd({ k: 's', t: cardLine(c).slice(0, 90), w: String(c.w || '').slice(0, 60), th: SHOTS(c) || c.bg || '', f: w && ch(w) && !isRealC(ch(w)) ? w : c.x?.find(x => x.k === 'who')?.id, b: s && (BIGSC.test(c.sn[0]) || s.arc) ? 1 : 0 }); c.pt = id; }
-  else if (S.pmk !== k && !S.must) { const f = U.pf; S.pmk = k; id = f ? tlAdd({ k: 'm', t: `${tname(f.h)} v ${tname(f.a)}`, w: `${f.name}, ${f.rd}`, h: f.h, v: f.a, b: f.fin || f.ko && !/Round of 32/.test(f.rd) || !S.tot.ap && f.comp !== 'F' ? 1 : 0 }) : tlAdd(!S.tot.ap && S.story.length < 3 ? { k: 'd', t: 'Day one', w: homeName(), b: 1 } : { k: 'd', t: S.ps ? 'A free day' : 'A quiet day', w: '' }); }
+  else if (S.pmk !== k && !S.must) { const f = mt && U.pf; S.pmk = k; id = f ? tlAdd({ k: 'm', t: `${tname(f.h)} v ${tname(f.a)}`, w: `${f.name}, ${f.rd}`, h: f.h, v: f.a, b: f.fin || f.ko && !/Round of 32/.test(f.rd) || !S.tot.ap && f.comp !== 'F' ? 1 : 0 }) : tlAdd(!S.tot.ap && S.story.length < 3 ? { k: 'd', t: 'Day one', w: homeName(), b: 1 } : { k: 'd', t: S.ps ? 'A free day' : dyMark(), w: '' }); }
   return id;
 }
 const typedPt = (t, j) => { if (S && !S.over) tlAdd({ k: 'y', t: `“${String(t).slice(0, 80)}”`, w: 'Just before you wrote this' }, j); };
@@ -69,7 +69,7 @@ async function tlGo(id, then) {
   const K = CARRY(), chat = S.chat.map(c => [c.id, c.n, c.pic, c.lk]); try { cineClose(1); open1(j); } catch (x) { console.error(x); return toast('That moment could not be opened.'); }
   for (const k in K.p) if (K.p[k] !== undefined) S.p[k] = K.p[k]; for (const k in K.S) if (K.S[k] !== undefined) S[k] = K.S[k]; chat.forEach(([i, n, pic, lk]) => { const c = ch(i); if (c && c.n === n) { if (pic) c.pic = pic; if (lk) c.lk = lk; } });
   S.pt = id; S.sd = (S.sd ^ Date.now()) | 0; Object.assign(U, { fq: null, full: null, pf: null, pm: null, lm: null, snaps: [], read: 0, tab: 'story', scr: 'home', tl: 0, note: '' }); shut(); closeOver(); theme(); shell(); go(1); U.back2 = id; tlSave();
-  if (then) return then(); const p = pend(); if (p >= 0 && cineMode()) { const c = S.story[p]; return cineOpen([{ c, pre: preOf(c) }]); } if (U.pf && e.k === 'm') A.play(); else toast('You are back on ' + tlD(e, 1));
+  if (then) return then(); const p = pend(); if (p >= 0 && cineMode()) { const c = S.story[p]; return cineOpen([{ c, pre: preOf(c) }]); } if (U.pf && e.k === 'm' && atMatch()) A.play(); else toast('You are back on ' + tlD(e, 1));
 }
 const tlD = (e, y) => new Date(e.u + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: y ? undefined : 'short', day: 'numeric', month: y ? 'long' : 'short', year: y ? 'numeric' : undefined, timeZone: 'UTC' });
 

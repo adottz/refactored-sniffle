@@ -58,9 +58,9 @@ function psStart(k) {
     const s = P.sit || 'signing', star = s === 'signing' && (S.fame > 45), app = [23, 45], half = [45, 90];
     l = [sc(35, 'p_open'), sc(35, 'p_last'), s === 'trial' ? sc(33, 'p_trial') : sc(33, 'p_deal'), ...(star ? [sc(33, 'p_show')] : []), sc(33, 'p_num'), sc(32, s === 'comeback' ? 'p_knee' : 'p_first'), sc(31, 'p_house'), free(30), ...(age() < 24 && S.fame < 55 ? [sc(29, 'cr_teo')] : []), sc(28, 'p_elev'), ...(S.y === 2026 ? [sc(27, 'p_final')] : []), sc(25, 'p_plane'), fr(23, { o: '#' + pick(loc), stad: 'a pitch with cows behind one goal', neu: 1, mn: half, n: 1 }), sc(21, hm ? 'p_homec' : to === 'alp' ? 'p_camp' : 'p_tour'), ...(hm && P.li?.includes('street') ? [sc(21, 'p_block')] : []), fr(20, { o: T.c.length ? op(T.c) : sel, stad: T.s[0].toUpperCase() + T.s.slice(1), neu: 1, mn: s === 'trial' ? [60, 90] : [0, 62], n: 2 }), free(19, { tour: 1 }), sc(16, 'p_press'), fr(14, { o: op(null, clamp(me - 3, 70, 87), clamp(me + 6, 76, 95)), stad: '', neu: 1, mn: [64, 90], n: 3 }), free(12), sc(11, 'p_cut'), free(9), fr(7, { o: op(null, me - 9, me - 2), h: 1, mn: [0, 60], n: 4 }), free(5), sc(3, '@list'), sc(1, 'p_eve')];
   } else {
-    const v = (S.y - YEAR0) % 4; l = [sc(37, 'h_hol' + v), sc(30, 'h_back' + v % 3), free(29), fr(24, { o: T.c.length && chance(.6) ? op(T.c) : op(null, me - 12, me - 4), stad: T.c.length ? T.s[0].toUpperCase() + T.s.slice(1) : '', neu: 1, mn: [0, 45], n: 1 }), free(16), fr(9, { o: op(null, me - 5, me + 5), h: 1, mn: [0, 72], n: 2 }), free(4)];
+    const v = (S.y - YEAR0) % 4; l = [sc(30, 'h_back' + v % 3), free(29), fr(24, { o: T.c.length && chance(.6) ? op(T.c) : op(null, me - 12, me - 4), stad: T.c.length ? T.s[0].toUpperCase() + T.s.slice(1) : '', neu: 1, mn: [0, 45], n: 1 }), free(16), fr(9, { o: op(null, me - 5, me + 5), h: 1, mn: [0, 72], n: 2 }), free(4)];
   }
-  S.ps = { k, i: 0, d: l[0].d, l, to: k === 'first' ? to : T.c.length ? to : '', hm: hm ? 1 : undefined, nr: near && !hm ? 1 : undefined }; S.sm = [];
+  delete S.dt; S.dy = null; S.ps = { k, i: 0, d: l[0].d, l, to: k === 'first' ? to : T.c.length ? to : '', hm: hm ? 1 : undefined, nr: near && !hm ? 1 : undefined }; S.sm = [];
   // A number you asked for during the season is yours now, if nobody else wears it.
   const nw = S.lv?.num; if (k !== 'first' && nw) { delete S.lv.num; if (nw !== S.p.num && !squadOf(S.club).some(p => p.num === nw)) { const w = S.p.num; setNum(nw); fact(`You changed your number from ${w} to ${nw}, as it was written on the wall`); gsay(S.pals[0], `${kn0()} has ironed a ${nw} on ${last()}. the wall does not forget`); post('dressing', `#${nw}`); } }
 }
@@ -82,7 +82,7 @@ function psJudge() {
   if (s === 'trial') return v > -4.2 ? 'p_yes' : 'p_no'; if (v < -5.5 && age() < 24 && !S.loan) return 'p_loan'; P.up = v > 1.5 && S.con.role !== 'Star' ? { Prospect: 'Rotation', Rotation: 'Starter', Starter: 'Star' }[S.con.role] : ''; if (P.up) S.con.role = P.up; return 'p_list';
 }
 function psEnd() {
-  const P = S.ps, z = P.ss; S.ps = null; S.psr = { y: S.y, n: S.sm.length, g: z?.g || 0, a: z?.a || 0, r: z?.ap ? +(z.rs / z.ap).toFixed(1) : 0, sm: S.sm.slice(0, 4) }; S.sm = []; S.p.fit = Math.max(S.p.fit, 88); S.arcT = 0;
+  const P = S.ps, z = P.ss; S.ps = null; S.dt = SLN(0) - Math.max(0, P.d - 1); delete S.dm; S.dy = null; S.psr = { y: S.y, n: S.sm.length, g: z?.g || 0, a: z?.a || 0, r: z?.ap ? +(z.rs / z.ap).toFixed(1) : 0, sm: S.sm.slice(0, 4) }; S.sm = []; S.p.fit = Math.max(S.p.fit, 88); S.arcT = 0;
   if (P.k === 'first') fact(`Your first summer at ${S.club}: ${S.psr.n} friendlies, ${S.psr.g} goals${P.to ? `, a trip to ${TOURS[P.to].n}` : ''}`);
 }
 // Texts that arrive on free days, so the summer has other voices in it.

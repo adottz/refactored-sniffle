@@ -139,8 +139,8 @@ function local(t, f, c0) {
   const id = findScene(t); if (id) startScene(id); else offline(t); save(); draw(1);
 }
 // Life between matches: a scene without moving the calendar.
-function life(label) { shut(); snap({ k: 'life', v: label }); if (aiOn()) { S.story.push({ me: 1, t: label, i: S.s, y: S.y }); return tellLive(`${label}. Skip ahead and show me one interesting scene from my life between matches, with my people, and leave me something to react to.`, null).then(() => { save(); draw(1); }).catch(e => { if (e?.code === 'gone') return; fail(e); beat(label); }); } beat(label); }
-function beat(label) { const k = dkey(); if (S.lf?.[0] !== k) S.lf = [k, 0]; S.lf[1]++; if (S.lf[1] > 4 || !runEvent()) tell(fresh1('quiet', QUIET), label, null, { shot: homeBG() }); save(); draw(1); }
+function life(label) { shut(); if (label === 'Tomorrow' && dOn() && S.dt && !atMatch()) return dayNext(); if (!dyLeft()) return toast(dyOver()); snap({ k: 'life', v: label }); if (aiOn()) { S.story.push({ me: 1, t: label, i: S.s, y: S.y }); return tellLive(`${label}. Skip ahead and show me one interesting scene from my life between matches, with my people, and leave me something to react to.`, null).then(() => { save(); draw(1); }).catch(e => { if (e?.code === 'gone') return; fail(e); beat(label); }); } beat(label); }
+function beat(label) { dyUse(1); const k = dkey(); if (S.lf?.[0] !== k) S.lf = [k, 0]; S.lf[1]++; if (S.lf[1] > 4 || !runEvent()) tell(fresh1('quiet', QUIET), label, null, { shot: homeBG() }); save(); draw(1); }
 
 // ---------- sound ----------
 let AC, noiseB, ringT; const sndOn = () => LS.get('rtg_snd') !== '0';

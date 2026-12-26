@@ -34,7 +34,7 @@ const sceneOf = id => PSC.get(id) || EPS.get(id), whoOf = s => s && (SCNK = s.id
 const val = (f, ...a) => typeof f === 'function' ? f(...a) : f;
 function playNode(id, path) {
   SCNK = id;
-  const s = sceneOf(id), n = path.reduce(stepN, s), t = val(n.t); const w = path.length ? S.story.slice().reverse().find(z => z.sn?.[0] === id)?.w || val(s.w) : val(s.w), b0 = val(s.bg), c = { sn: [id, path], bg: b0 }; if (!path.length && typeof s.n === 'function') c.nm = val(s.n); if (!path.length) { c.shot = b0; const who = whoOf(s); if (who && ch(who)) c.x = [{ k: 'who', id: who }]; } if (n.bg) c.shot = c.bg = val(n.bg); if (n.o) { c.o = n.o.map(o => val(o[0])); const lk = {}; n.o.forEach((o, i) => { const z = o[4] && val(o[4]); if (z) lk[i] = z; }); if (Object.keys(lk).length) c.lk = lk; if (n.tm) c.tm = n.tm; } return { t, w, c, n };
+  const s = sceneOf(id), n = path.reduce(stepN, s), t = val(n.t); const w = path.length ? S.story.slice().reverse().find(z => z.sn?.[0] === id)?.w || val(s.w) : typeof wdFix === 'function' ? wdFix(val(s.w)) : val(s.w), b0 = val(s.bg), c = { sn: [id, path], bg: b0 }; if (!path.length && typeof s.n === 'function') c.nm = val(s.n); if (!path.length) { c.shot = b0; const who = whoOf(s); if (who && ch(who)) c.x = [{ k: 'who', id: who }]; } if (n.bg) c.shot = c.bg = val(n.bg); if (n.o) { c.o = n.o.map(o => val(o[0])); const lk = {}; n.o.forEach((o, i) => { const z = o[4] && val(o[4]); if (z) lk[i] = z; }); if (Object.keys(lk).length) c.lk = lk; if (n.tm) c.tm = n.tm; } return { t, w, c, n };
 }
 function startScene(id) { S.snn = (S.snn || 0) + 1; const { t, w, c } = playNode(id, []); S.scs = S.scs || []; if (SCENES.some(s => s.id === id)) S.scs.push(id); if (S.scs.length > SCENES.length - 4) S.scs.shift(); tell(t, w, null, c); return 1; }
 function chooseScene(c, i) {
@@ -45,6 +45,6 @@ function chooseScene(c, i) {
 const sceneOk = s => (!S.scs || !S.scs.includes(s.id)) && (!s.c || s.c());
 // A scene that fits what was typed, or a surprise when nothing was.
 function findScene(t, who) {
-  const l = SCENES.filter(sceneOk), w = s => val(s.who) || ''; if (who) { const z = l.filter(s => w(s) === who); return z.length ? pick(z).id : null; } if (!t) return l.length ? pickD(l, catS).id : null;
+  const l = SCENES.filter(s => sceneOk(s) && (t || who || typeof wdOk !== 'function' || wdOk(s))), w = s => val(s.who) || ''; if (who) { const z = l.filter(s => w(s) === who); return z.length ? pick(z).id : null; } if (!t) return l.length ? pickD(l, catS).id : null;
   const nid = S.chat.find(c => !c.grp && nzz(t).split(/[^\p{L}]+/u).includes(nzz(c.n.split(' ')[0])))?.id, z = l.filter(s => s.tg?.test(t) && (!nid || !w(s) || w(s) === nid)); return z.length ? z.sort((a, b) => (w(b) === nid) - (w(a) === nid))[0].id : null;
 }

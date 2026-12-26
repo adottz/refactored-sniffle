@@ -31,7 +31,7 @@ function ntRound() {
 }
 // Runs once after every date in the calendar. Most of the time there is nothing to do.
 function ntStep() {
-  if (S.ps || S.over) return; const N = ntS(), sl = SLOTS[S.s]; ntTick(); if (S.q.some(q => q.t === 'nt')) return; if (ntRound()) return;
+  if (S.ps || S.over) return; const N = ntS(), f1 = typeof dOn === 'function' && dOn() && nxF1(), sl = SLOTS[f1 && SLOTS[f1.i].t === 'I' ? f1.i : S.s]; ntTick(); if (S.q.some(q => q.t === 'nt')) return; if (ntRound()) return;
   if (sl?.t === 'I' && !SK.on) {
     const n = N.my || N.now, c = ntc(n); if (ntOn()) { N.now = n; if (!sl.r && !c.cp) { c.cp = 1; ntNowQ('nt_camp', n); return; } if (sl.r && !c.md && ntOth(n)) { c.md = 1; ntNowQ('nt_mid', n); return; } }
     else if (!sl.r && S.p.inj < 2 && N.fr !== S.y + '-' + sl.w) { N.fr = S.y + '-' + sl.w; const z = !N.q.some(x => /free/.test(x.id)) && chance(natL().some(x => ntc(x).r) ? .85 : .45) && ntFree(); if (z) { N.now = N.now || S.p.nat; ntNowQ(z, N.now); return; } }

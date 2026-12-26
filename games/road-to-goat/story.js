@@ -39,7 +39,7 @@ function tell(t, w, sc, x = {}) { if (!x.ai) { VK.kid = isKidT(pastOf({ w, t, sn
 function msg(id, t, raw) { const c = ch(id); if (!c) return; if (!raw) t = vMsg(t, c); buf({ k: 'msg', id, t }); c.m.push({ t, w: when() }); if (c.m.length > 40) c.m.shift(); c.un++; c.at = S.y * 100 + S.s; }
 function chirp(by, h, t) { t = vCon(vTok(t)); S.chirp.unshift({ by, h, t, l: Math.round(S.fol * (.002 + rnd() * .02)) + ri(3, 90), w: when() }); if (by !== S.p.n) buf({ k: 'tw', by, h, t, l: S.chirp[0].l }); S.chirp.length = Math.min(S.chirp.length, 40); }
 function post(sc, cap, by) { if (!by) buf({ k: 'pic', sc, cap }); S.gram.unshift({ by: by || '', sc, cap, l: Math.round((by ? .25 : 1) * S.fol * (.05 + rnd() * .1)) + ri(20, 300), c: Math.round(S.fol * .002) + ri(2, 40), w: when(), club: S.club }); S.gram.length = Math.min(S.gram.length, 24); }
-function paper(h, b, x = {}) { h = vTok(h); b = vTok(b || ''); buf({ k: 'news', h, b, o: x.o, y: x.y }); S.news.unshift({ h, b, o: x.o, y: x.y, w: when() + ', ' + slotDate().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) }); S.news.length = Math.min(S.news.length, 24); }
+function paper(h, b, x = {}) { h = vTok(h); b = vTok(b || ''); buf({ k: 'news', h, b, o: x.o, y: x.y }); S.news.unshift({ h, b, o: x.o, y: x.y, w: when() + ', ' + today().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) }); S.news.length = Math.min(S.news.length, 24); }
 function fact(f) { if (f && !S.mem.includes(f)) { S.mem.push(String(f).slice(0, 160)); if (S.mem.length > 40) S.mem.shift(); } }
 const FANS = [['Matchday Marta', 'martamatchday'], ['Touchline Tactics', 'touchlinetac'], ['Block 112', 'block112'], ['Stat Attack', 'statattack'], ['The Away End', 'awayend'], ['Gegen Greg', 'gegengreg']];
 const fanChirp = t => { const f = pick(FANS); chirp(f[0], f[1], t); };
@@ -130,7 +130,13 @@ function wrapUp() {
   return { y: S.y, c: S.club, ap, g: sum('g'), a: sum('a'), min: sum('min'), xg: +sum('xg').toFixed(1), r: (sum('rs') / ap).toFixed(2), o: ovr(), best: b && [b.r, `${tname(b.h)} ${b.sc[0]}-${b.sc[1]} ${tname(b.a)}`, b.n, b.g], mate: top(mates), vic: v && v[1] > 1 ? [tname(v[0]), v[1] + ' goals'] : null, wr: S.sm.filter(m => m.wr === 2).length, tr: T.map(t => t.n).slice(0, 4) };
 }
 // What follows a match: sometimes press, sometimes life.
-function afterBeat(M) { const s = M.s; if (M.fx.comp === 'F') return maybeCall(); acAfter(M); moveAfter(M); arcAfter(M); maybeCall(); if (!M.fx.nat && !M.fx.fin && pend() < 0 && chance(prWant(M) * 1.15 - .2) && prAfter(M)) return; if (S.q.length || arcBeat()) { prVow(M); if (S.crb?.at === prNow() && !M.fx.nat && prNow() - (prs0().bait ?? -99) > 2 && chance(.75)) S.q.push({ t: 'press', k: 'bait' }); return; } if (prAfter(M) || M.fx.nat) return; weekAfter(M); if (S.q.length || pend() >= 0) return; const due = dueS(); if (due) return void startScene(due); if (chance(.5)) runEvent(); }
+function afterBeat(M) {
+  const s = M.s, D = dOn() && !!S.dt; if (M.fx.comp === 'F') return maybeCall(); acAfter(M); moveAfter(M); arcAfter(M); maybeCall(); try { afterB1(M, D); } finally { if (D) dayPlan(M); }
+}
+// The night itself belongs to the press and to promises. Everything else finds its own day in the week.
+function afterB1(M, D) {
+  if (!M.fx.nat && !M.fx.fin && pend() < 0 && chance(prWant(M) * 1.15 - .2) && prAfter(M) && (!D || pend() >= 0)) return; if (S.q.length || !D && arcBeat()) { prVow(M); if (S.crb?.at === prNow() && !M.fx.nat && prNow() - (prs0().bait ?? -99) > 2 && chance(.75)) S.q.push({ t: 'press', k: 'bait' }); return; } if (prAfter(M) && (!D || pend() >= 0)) return; if (M.fx.nat) return; weekAfter(M); if (S.q.length || pend() >= 0) return; if (D) return void dayNightSc(); const due = dueS(); if (due) return void startScene(due); if (chance(.5)) runEvent();
+}
 
 // ---------- offline replies: used when the live narrator is unavailable ----------
 // ---------- live narrator ----------

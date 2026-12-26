@@ -58,7 +58,7 @@ const spotOn = k => !SPOT[k].c || SPOT[k].c(), spotLow = k => SPOT[k].low?.() ||
 function spotNext(k) {
   const P = SPOT[k], L = LV(); let i = L.pl[k] || 0; if (spotLow(k)) return {}; for (; i < P.s.length; i++) { const g = P.g?.[i] ? P.g[i]() : ''; if (g === 'skip') continue; if (g) return { hint: g }; const d = dayN() - (L.on[k] ?? -99); if (d < (i ? P.gap[i] || 1 : 0) || i && d < 1) return { soon: 1 }; return { id: P.s[i], i }; } return {};
 }
-const mvMax = () => psFree() ? 3 : 2, mvLeft = () => { const m = S.lv?.mv; return m && m[0] === dkey() ? Math.max(0, mvMax() - m[1]) : mvMax(); }, mvUse = n => { const L = LV(); L.mv = [dkey(), mvMax() - mvLeft() + n]; };
+const mvMax = () => dyMax(), mvLeft = () => dyLeft(), mvUse = (n, l) => dyUse(n, l);
 const AWAY = () => S.ps?.to === 'alp' ? ['a_lake', 'a_cards'] : ['a_roof', 'a_mom', 'a_park'], AWP = { a_roof: ['The tallest thing in the city', 'You can see the sea from it, says {pal}', 'pent'], a_mom: ['Something for your mother', 'Nine shops, and everything says {tour} on it', 'street'], a_park: ['A park with jumpers for goalposts', 'They always need one more', 'court'], a_lake: ['The lake', 'Nineteen degrees, says the board', 'lake'], a_cards: ['The inn, in the rain', 'A farmer is playing cards against himself', 'dinner'] };
 const newN = () => onTour() ? AWAY().filter(id => !(LV().aw || []).includes(id + S.y)).length : Object.keys(SPOT).filter(k => spotOn(k) && spotNext(k).id).length;
 

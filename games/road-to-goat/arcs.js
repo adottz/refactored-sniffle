@@ -1549,8 +1549,8 @@ const arcWait = id => { const a = S.arc[id], e = ARCS[id].eps[a.e]; return e ? M
 // Some episodes need a match you really played in. If the coach leaves you out for long enough they come anyway.
 const arcPl = (id, e) => !e.pl || S.sm[0]?.mi || slot1() - (S.arc[id].at + e.g) > 3;
 // The episode that is ready right now: the next one of a chapter you are in, or the first one of a new chapter.
-function arcReady() {
-  if (!S || pend() >= 0 || S.must) return null; const on = Object.keys(ARCS).filter(arcLive), gone = id => id === 'two' && !ch('love'); const l = on.filter(id => !gone(id) && !arcRun(id) && !arcWait(id) && arcPl(id, ARCS[id].eps[S.arc[id].e])).sort((a, b) => S.arc[a].at - S.arc[b].at); if (l.length) return ARCS[l[0]].eps[S.arc[l[0]].e]; if (S.arcq && !S.arc?.[S.arcq] && arcCan(S.arcq)) return ARCS[S.arcq].eps[0]; const n1 = Object.keys(S.arc || {}).length; if (on.filter(id => !gone(id)).length >= (S.sm.length > 14 ? 3 : 2) || n1 && slot1() - (S.arcN || 0) < 4) return null; const id = arcOrder().find(k => !S.arc?.[k] && !arcNo(k) && ARCS[k].c()); return id ? ARCS[id].eps[0] : null;
+function arcReady(any) {
+  if (!S || !any && pend() >= 0 || S.must) return null; const on = Object.keys(ARCS).filter(arcLive), gone = id => id === 'two' && !ch('love'); const l = on.filter(id => !gone(id) && !arcRun(id) && !arcWait(id) && arcPl(id, ARCS[id].eps[S.arc[id].e])).sort((a, b) => S.arc[a].at - S.arc[b].at); if (l.length) return ARCS[l[0]].eps[S.arc[l[0]].e]; if (S.arcq && !S.arc?.[S.arcq] && arcCan(S.arcq)) return ARCS[S.arcq].eps[0]; const n1 = Object.keys(S.arc || {}).length; if (on.filter(id => !gone(id)).length >= (S.sm.length > 14 ? 3 : 2) || n1 && slot1() - (S.arcN || 0) < 4) return null; const id = arcOrder().find(k => !S.arc?.[k] && !arcNo(k) && ARCS[k].c()); return id ? ARCS[id].eps[0] : null;
 }
 function arcPlay(e) { if (!e) return 0; const a = arcS(e.arc); if (!e.ix) S.arcN = slot1(); if (e.who && CAST[e.who]) joinCast(e.who); if (e.arc === 'page' && e.ix > 0) joinCast('sol'); S.arcT = slot1(); return startScene(e.id); }
 // One chapter scene after a match, never two in the same week.

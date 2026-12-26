@@ -404,7 +404,7 @@ Then he takes his cap off. ${pub ? `"I'm not going to ask why you said no," he s
 
 "Well, that's honest," says Rick. "I sell gutters." He puts his cap back on. "I'd have done it for nothing, though," he says. "I'd have *paid*." Somewhere behind him a dryer goes off.
 
-He doesn't cut it out. He puts it at the start.`), { do: () => { acKnown('rick', -10); aud('casual', -3, '"I play for money", in a garage in Ohio'); const c = S.nt?.c?.USA; if (c) c.m = clamp(c.m - 6, 0, 100); storm('nay', { q: "I play for money. That's all I do.", h: 26 }); (S.prs || prs0()).said?.unshift({ t: "I play for money. That's all I do", at: prNow(), w: slotDate().toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }) }); }, rx: /\b(?:money|paid|pay|cash|business)\b/i }],
+He doesn't cut it out. He puts it at the start.`), { do: () => { acKnown('rick', -10); aud('casual', -3, '"I play for money", in a garage in Ohio'); const c = S.nt?.c?.USA; if (c) c.m = clamp(c.m - 6, 0, 100); storm('nay', { q: "I play for money. That's all I do.", h: 26 }); (S.prs || prs0()).said?.unshift({ t: "I play for money. That's all I do", at: prNow(), w: today().toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }) }); }, rx: /\b(?:money|paid|pay|cash|business)\b/i }],
   [`"I want to"`, { mor: 4, fans: 3 }, 0, () => tf(`He looks at something next to the camera. He's got his hand flat on the freezer.
 
 "Give me a second," says Rick. He walks out of the picture. You can hear a garage door go up, and a man on a street in Ohio saying "*HE WANTS TO*" to nobody. A dog answers.`), { do: () => { acKnown('rick', 24); const c = S.nt?.c?.USA; if (c) c.m = clamp(c.m + 14, 0, 100); }, who: 'ac_rick', rx: /\b(?:want to|yes|yeah|i will|of course|love to)\b/i }],
