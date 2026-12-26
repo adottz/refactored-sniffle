@@ -22,7 +22,7 @@ const meP = () => ({ k: 'me', me: 1, n: S.p.n, pos: S.p.pos, o: ovr(), num: S.p.
 const lower = c => GT.map((pos, i) => { const k = 'z' + c + '.' + i; return { k, n: nameBy(DATA.lgNames[lgOf(S.club)] || 'en', hf(k + S.y, 1), hf(k + S.y, 2)), pos, o: Math.round(58 + hg(k, 3) * 2), num: i + 1, fill: 1 }; });
 function team(M, s, st) {
   const f0 = M.fx, c = s ? f0.a : f0.h, mine = s === M.side, l = (f0.nat ? natSquad(c) : c[0] === '#' ? lower(c) : squadOf(c)).filter(p => !out4(p.k)), f = f0.nat ? pick2(['4-3-3', '4-2-3-1', '3-4-2-1'], hf(c + S.y, 1)) : mine ? S.mgr.f || formOf(c) : formOf(c);
-  const rot = f0.comp === 'C' && strOf(c, f0.nat) > strOf(s ? f0.h : f0.a, f0.nat) + 6 ? 3.4 : f0.fin || f0.ko ? .5 : 1.2, xi = lineup(l, f, rot), cp = p => ({ k: p.k, n: p.n, pos: p.pos, o: p.o, num: f0.nat ? p.nn : p.num, r: 0, from: 0 });
+  const rot = f0.comp === 'C' && strOf(c, f0.nat) > strOf(s ? f0.h : f0.a, f0.nat) + 6 ? 3.4 : f0.fin || f0.ko ? .5 : 1.2, xi = lineup(l, f, rot, f0.nat ? '' : c), cp = p => ({ k: p.k, g: p.g, n: p.n, pos: p.pos, o: p.o, num: f0.nat ? p.nn : p.num, r: 0, from: 0 });
   const T = { c, f, sty: mine && !f0.nat ? S.mgr.st : styleOf(c), on: xi.map((p, i) => ({ ...cp(p), sl: i })), bench: [], off: [], subs: [], rc: 0 };
   if (mine && st === 'start') { const i = mySlots(f).sort((a, b) => T.on[a].o - T.on[b].o)[0]; T.bench.push(T.on[i]); T.on[i] = { ...meP(), sl: i, r: 0, from: 0 }; }
   const used = new Set(T.on.concat(T.bench).map(p => p.k)), rest = l.filter(p => !used.has(p.k)), g = rest.find(p => p.pos === 'GK'); T.bench.push(...(g ? [g] : []).concat(rest.filter(p => p !== g).slice(0, 8 - T.bench.length)).map(cp)); if (mine && st === 'bench') T.bench.push({ ...meP(), r: 0 });
@@ -135,7 +135,7 @@ function writeMom(M, mo, r, t) {
 
 // ---------- the clock ----------
 function subOut(M, s, p, who, why) {
-  const T = M.T[s], sv = x => fitP(x.pos, FORM[T.f][p.sl][0]) - x.o * .12, b = who || T.bench.filter(x => !x.me && (x.pos === 'GK') === (p.pos === 'GK')).sort((x, y) => sv(x) - sv(y))[0]; if (!b) return null; T.bench = T.bench.filter(x => x !== b); p.to = M.min; p.gone = 1; T.off.push(p); b.sl = p.sl; b.from = M.min; b.r = b.r || 0; T.on[p.sl] = b; T.subs.push({ m: M.min, off: p.n, on: b.n, inj: why }); return b;
+  const T = M.T[s], sv = x => fitX(x, FORM[T.f][p.sl]) - x.o * .12, b = who || T.bench.filter(x => !x.me && (x.pos === 'GK') === (p.pos === 'GK')).sort((x, y) => sv(x) - sv(y))[0]; if (!b) return null; T.bench = T.bench.filter(x => x !== b); p.to = M.min; p.gone = 1; T.off.push(p); b.sl = p.sl; b.from = M.min; b.r = b.r || 0; T.on[p.sl] = b; T.subs.push({ m: M.min, off: p.n, on: b.n, inj: why }); return b;
 }
 // Advance to the next event. Returns {type, mo?, us?, quiet?} or null when time is up.
 function step(M) {

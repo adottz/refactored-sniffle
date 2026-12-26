@@ -71,17 +71,19 @@ function logMoves(l) { S.trn = l.concat(S.trn || []).slice(0, 60); }
 // ---------- line-ups ----------
 const out4 = k => (S.inj?.[k] || 0) > S.y * 100 + S.s;
 const fitP = (pos, slot) => pos === slot ? 0 : FIT[pos]?.[slot] ?? (pos === 'GK' || slot === 'GK' ? 60 : 13);
-function lineup(l, f, noise = 0) {   // l: people. Natural positions first, then whoever is good enough to play out of position.
-  const sl = FORM[f], xi = Array(11).fill(null), v = l.map(p => [p, p.o + (noise ? gauss() * noise : 0)]).sort((a, b) => b[1] - a[1]), use = new Set(), put = (i, x) => { if (xi[i]) use.delete(xi[i][0].k); xi[i] = x; use.add(x[0].k); };
-  v.forEach(x => { const i = sl.findIndex((s, j) => !xi[j] && s[0] === x[0].pos); if (i >= 0) put(i, x); });
-  const best = i => { let b = null, bv = -99; v.forEach(x => { if (use.has(x[0].k)) return; const q = x[1] - fitP(x[0].pos, sl[i][0]); if (q > bv) { bv = q; b = x; } }); return [b, bv]; };
-  sl.forEach((_, i) => { const [b, q] = best(i); if (b && (!xi[i] || q > xi[i][1] - fitP(xi[i][0].pos, sl[i][0]) + 2.5)) put(i, b); }); return xi.map(x => x && x[0]);
+// l: people, c: the club, if it is one. First the eleven the real coach picks (this season only), then natural positions on the right side of the pitch, then whoever is good enough to play out of position.
+function lineup(l, f, noise = 0, c) {
+  const sl = FORM[f], W = c && wishOf(c, f), FX = S.wx?.[c]?.f === f ? S.wx[c].k : null, xi = Array(11).fill(null), v = l.map(p => [p, p.o + (noise ? gauss() * noise : 0)]).sort((a, b) => b[1] - a[1]), use = new Set(), put = (i, x) => { if (xi[i]) use.delete(xi[i][0].k); xi[i] = x; use.add(x[0].k); }, at = (x, i) => FX?.[i] === x[0].k ? 0 : W?.[i] === x[0].k ? 0 : fitX(x[0], sl[i]);
+  sl.forEach((_, i) => { const w = FX?.[i] ? v.find(x => x[0].k === FX[i]) : W?.[i] && !(FX && FX.includes(W[i])) ? v.find(x => x[0].k === W[i]) : null; if (w && !use.has(w[0].k)) { w[1] += FX?.[i] ? 40 : noise > 3 ? 1.5 : 8; put(i, w); } });
+  v.forEach(x => { if (use.has(x[0].k)) return; const o = sl.map((_, j) => j).filter(j => !xi[j] && !at(x, j)); if (!o.length) return; const i = o.length < 2 || sideOf(x[0]) ? o[0] : o.map(j => [j, Math.max(0, ...v.filter(y => y !== x && !use.has(y[0].k) && sideOf(y[0]) && !at(y, j)).map(y => y[1]))]).sort((a, b) => a[1] - b[1])[0][0]; put(i, x); });
+  const best = i => { let b = null, bv = -99; v.forEach(x => { if (use.has(x[0].k)) return; const q = x[1] - at(x, i); if (q > bv) { bv = q; b = x; } }); return [b, bv]; };
+  sl.forEach((_, i) => { const [b, q] = best(i); if (b && (!xi[i] || q > xi[i][1] - at(xi[i], i) + 2.5)) put(i, b); }); return xi.map(x => x && x[0]);
 }
 const formOf = c => FORMOF[c] && S.y === YEAR0 ? FORMOF[c] : pick2(['4-3-3', '4-2-3-1', '4-2-3-1', '4-4-2', '3-4-2-1', '3-5-2'], hf(c + (S.y >> 1), 'f'));
 const styleOf = c => pick2(Object.keys(STYLES), hf(c + (S.y >> 1), 's'));
-const mySlots = f => { const l = FORM[f].map((s, i) => [i, fitP(S.p.pos, s[0])]), m = Math.min(...l.map(x => x[1])); return l.filter(x => x[1] === m).map(x => x[0]); };
+const mySlots = f => { const l = FORM[f].map((s, i) => [i, fitX(S.p, s)]), m = Math.min(...l.map(x => x[1])); return l.filter(x => x[1] === m).map(x => x[0]); };
 // The players in front of you or behind you for your place.
 function depth(nat) {
-  const l = (nat ? natSquad(S.p.nat) : squadOf(S.club)).filter(p => !out4(p.k)), f = nat ? '4-3-3' : S.mgr.f || formOf(S.club), sl = mySlots(f), xi = lineup(l, f), riv = sl.map(i => xi[i]).filter(Boolean).sort((a, b) => a.o - b.o);
-  return { f, spots: sl.length, xi, riv: riv[0], pen: fitP(S.p.pos, FORM[f][sl[0]][0]), list: l.filter(p => p.pos === S.p.pos || riv.includes(p)).slice(0, 7) };
+  const l = (nat ? natSquad(S.p.nat) : squadOf(S.club)).filter(p => !out4(p.k)), f = nat ? '4-3-3' : S.mgr.f || formOf(S.club), sl = mySlots(f), xi = lineup(l, f, 0, nat ? '' : S.club), riv = sl.map(i => xi[i]).filter(Boolean).sort((a, b) => a.o - b.o);
+  return { f, spots: sl.length, xi, riv: riv[0], pen: fitP(S.p.pos, FORM[f][sl[0]][0]), list: l.filter(p => p.pos === S.p.pos && !(sideOf(p) * sideOf(S.p) < 0) || riv.includes(p)).slice(0, 7) };
 }

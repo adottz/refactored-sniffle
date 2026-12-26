@@ -29,7 +29,7 @@ function figOf(n) {
   if (/^(your )?(mother|mum|mama|mommy)$/i.test(n) && ch('mom')) n = ch('mom').n; const z = nzz(n), c = S.chat.find(x => !x.grp && (nzz(x.n) === z || nzz(x.n.split(' ')[0]) === z || nzz(sn(x.n)) === z)), shirt1 = (p, r) => ({ k: 'p' + p.k, n: sn(p.n), r, h: kit('shirt', S.club, numOf(p) || '', sn(p.n), 0), sh: 1 });
   if (z === nzz(S.p.n) || z === nzz(first()) || z === 'you') return { k: 'me', n: 'You', h: px(myFace()) };
   if (c && !isMate(c)) return isRealC(c) ? { k: 'gaffer', n: sn(c.n), r: 'Head coach', h: px('bench'), pl: 1 } : { k: c.id + picOf(c), n: c.n.split(' ')[0], r: c.role, h: px(picOf(c)), id: c.id };
-  const p = findP(c ? c.n : n) || findP(n.split(' ').pop()); if (p) return isReal(p.k) ? shirt1(p, POSN[p.pos]) : { k: 'g' + p.k, n: sn(p.n), r: POSN[p.pos], h: pAv(p) }; if (c) return { k: c.id, n: c.n.split(' ')[0], r: c.role, h: kit('shirt', S.club, '', sn(c.n), 0), sh: 1 };
+  const p = findP(c ? c.n : n) || findP(n.split(' ').pop()); if (p) return isReal(p.k) ? shirt1(p, posT(p)) : { k: 'g' + p.k, n: sn(p.n), r: POSN[p.pos], h: pAv(p) }; if (c) return { k: c.id, n: c.n.split(' ')[0], r: c.role, h: kit('shirt', S.club, '', sn(c.n), 0), sh: 1 };
   // Children never get a face: you see the place instead.
   if (CHILD.test(z) || S.lv?.wn && z === nzz(S.lv.wn)) return { k: '', n };
   // Somebody you are only just meeting already has the face they will have in your phone.

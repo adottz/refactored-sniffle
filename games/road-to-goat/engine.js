@@ -325,7 +325,7 @@ function gala() { const G = S.gala; S.gala.done = 1; if (!G.real) { if (G.l[0].m
 function rollover() {
   const L = S.last, lg = lgOf(S.club), pos = lg ? L.tab[lg].indexOf(S.club) + 1 : 0, y1 = S.y + 1;
   const T = S.tr?.find(x => x.k === S.mytour);
-  S.gala = ballon(); const ap = sum('ap'); if (typeof wrapUp === 'function') S.wrap = wrapUp();
+  S.gala = ballon(); goatYear(); const ap = sum('ap'); if (typeof wrapUp === 'function') S.wrap = wrapUp();
   S.car.push({ y: S.y, c: S.club, lg, pos, ap, g: sum('g'), a: sum('a'), cs: sum('cs'), xg: +sum('xg').toFixed(1), r: ap ? +(sum('rs') / ap).toFixed(2) : 0, o: ovr(), v: Math.round(myValue()), nap: S.ss.I.ap, ng: S.ss.I.g, bo: S.gala.mr, tr: S.tro.filter(t => t.y === y1).map(t => t.n), aw: S.aw.filter(t => t.y === y1).map(t => t.n), ln: S.loan ? 1 : 0 });
   S.hist.push({ y: S.y, L: Object.fromEntries(['ENG', 'ESP', 'ITA', 'GER', 'FRA', lg].filter(Boolean).map(k => [k, L.tab[k][0]])), CL: L.win.CL, T: (S.tr || []).filter(x => x.win).map(x => [x.k, x.win]) });
   // promotion and relegation
