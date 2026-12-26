@@ -37,7 +37,7 @@ function load(k) { try { open1(U.metas[k].j); U.slot = k; U.opened = U.metas[k].
 
 // ---------- take it back, do it again ----------
 function snap(again) { U.snaps.push({ j: JSON.stringify(S), again }); if (U.snaps.length > 5) U.snaps.shift(); }
-function undo() { const z = U.snaps.pop(); if (!z) return null; S = JSON.parse(z.j); S.sd = (S.sd ^ Date.now()) | 0; fresh(); U.pf = U.pm = U.lm = null; closeOver(); theme(); go(1); return z; }
+function undo() { const z = U.snaps.pop(); if (!z) return null; S = JSON.parse(z.j); U.fq = U.full = null; S.sd = (S.sd ^ Date.now()) | 0; fresh(); U.pf = U.pm = U.lm = null; closeOver(); theme(); go(1); return z; }
 
 // ---------- colours follow the club ----------
 const autoLook = () => LS.get('rtg_look') === 'auto';
@@ -81,7 +81,7 @@ const today = () => S.ps ? slotDate() : slotDate(Math.min(S.s, SLOTS.length - 1)
 
 // ---------- flow ----------
 function go(quiet) {
-  if (!S) return; for (let i = 0; i < 14; i++) { if (pend() >= 0) break; const r = advance(); if (r.t === 'scene') { const q = S.q.shift(), h = handle(q); if (h.full) { save(); full(h.full); return; } if (pend() >= 0 || h.stop) break; continue; } if (r.t === 'live') { U.pf = null; theme(); save(); openLive(); return; } if (r.t === 'match') { U.pf = r.fx; break; } if (r.t === 'must') { U.pf = null; if (!S.off.length) { S.off = [renewOffer()]; S.off[0].stay = 1; } break; } if (r.t === 'retire') { retire(1); return; } break; }
+  if (!S || U.full && !over.hidden && !CN) return; for (let i = 0; i < 14; i++) { if (pend() >= 0 || U.fq) break; const r = advance(); if (r.t === 'scene') { const q = S.q.shift(), h = handle(q); if (h.full) { save(); if (CN) { U.fq = h.full; return draw(1); } full(h.full); return; } if (pend() >= 0 || h.stop) break; continue; } if (r.t === 'live') { U.pf = null; theme(); save(); openLive(); return; } if (r.t === 'match') { U.pf = r.fx; break; } if (r.t === 'must') { U.pf = null; if (!S.off.length) { S.off = [renewOffer()]; S.off[0].stay = 1; } break; } if (r.t === 'retire') { retire(1); return; } break; }
   if (U.pf && S.q.length && pend() < 0) U.pf = null; theme(); save(); draw(1);
 }
 // The line-up for the next match is decided once, so opening and closing the preview changes nothing.
