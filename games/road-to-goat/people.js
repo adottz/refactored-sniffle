@@ -32,7 +32,7 @@ function person(k) {
   if (x) p = { k, n: x.n, pos: x.pos, o: x.o, p: x.p, by: x.by, nat: x.nat, star: 1 };
   else {
     let g = 0, by = b.by, n = b.n, nat = b.nat || b.ln, start = YEAR0, o = b.o, a0 = YEAR0 - by; const peak = a0 > 31 ? b.o + (a0 - 31) * 1.3 : b.o + (a0 <= 19 ? 9 : a0 <= 21 ? 5 : a0 <= 23 ? 2 : 0);
-    let pot = b.o + Math.max(0, a0 <= 19 ? 10 + hg(k, 'p') * 3 : a0 <= 21 ? 6 + hg(k, 'p') * 2.4 : a0 <= 23 ? 3.5 + hg(k, 'p') * 1.6 : a0 <= 26 ? 1.4 + hg(k, 'p') : 0);
+    let pot = b.o + clamp((98 - b.o) / 22, .3, 1) * Math.max(0, a0 <= 19 ? 10 + hg(k, 'p') * 3 : a0 <= 21 ? 6 + hg(k, 'p') * 2.4 : a0 <= 23 ? 3.5 + hg(k, 'p') * 1.6 : a0 <= 26 ? 1.4 + hg(k, 'p') : 0);
     let ret = S.rt?.[k] || Math.max(by + retAge(k, 0, b.pos), YEAR0 + 1 + (hf(k, 'q') < .5 ? 1 : 0));
     while (Y >= ret) { g++; start = ret; const s = k + '#' + g; by = ret - 18 - Math.floor(hf(s, 1) * 3); const N = NAT[b.nat] || Object.values(NAT)[Math.floor(hf(s, 7) * 60)]; nat = b.gen ? b.ln : N.id; n = nameBy(b.gen ? DATA.lgNames[CLUB[b.c].lg] || 'es' : N.nm, hf(s, 2), hf(s, 3)); pot = clamp(peak + 1 + hg(s, 4) * 2.2, 55, 95); o = pot - 11 + hg(s, 5) * 1.6; ret = by + retAge(k, g, b.pos); }
     for (let y = start; y < Y; y++) { const a = y - by; o += growth(a, o, pot) * (.75 + hf(k + y, 'g') * .5); }

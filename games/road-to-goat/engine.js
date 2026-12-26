@@ -96,7 +96,7 @@ function newGame(o) {
   const a = {}, w = WT[o.pos], tgt = T[0], arch = ARCH[o.pos][o.arch] || {};
   ATT.forEach(k => { a[k] = tgt + (w[k] >= .15 ? 3 : w[k] ? 0 : -16) + (arch[k] || 0) + (o.adj?.[k] || 0) + ri(-2, 2); });
   const p = { n: o.name, nat: o.nat, by: o.bd ? byOf(yr, o.bd) : YEAR0 - yr, bd: o.bd, pos: o.pos, arch: o.arch, foot: o.foot || 'Right', h: o.h || 180, num: o.num || 10, look: o.look || {}, face: o.face, tone: o.tone, a, pot: ri(Math.round(T[1]), Math.round(T[2])), home: o.home || '', inj: 0, sus: 0, fit: 100 };
-  Object.assign(S, { p, dif: o.dif || 'real', v: 2, cid: o.cid || 0, pc: {}, rt: {}, inj: {}, tm: {}, trn: [], love: o.love || '', y: YEAR0, s: 0, club: o.club, wc: 0, wo: 0 });
+  Object.assign(S, { p, dif: o.dif || 'real', v: 2, rv: RV, cid: o.cid || 0, pc: {}, rt: {}, inj: {}, tm: {}, trn: [], love: o.love || '', y: YEAR0, s: 0, club: o.club, wc: 0, wo: 0 });
   const d = tgt - ovr(p); ATT.forEach(k => a[k] = clamp(a[k] + d, 20, 99));
   S.r = {}; for (const c in CLUB) S.r[c] = CLUB[c].r;
   S.nr = {}; for (const n in NAT) S.nr[n] = NAT[n].r;

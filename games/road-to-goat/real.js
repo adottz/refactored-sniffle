@@ -83,6 +83,9 @@ const posT = p => POSS2[p.pos]?.[sideOf(p) + 1] || POSN[p.pos], posS = p => ({ F
 const slotS = s => ({ FB: ['LB', 'RB'], W: ['LW', 'RW'] })[s[0]]?.[s[1] > 0 ? 1 : 0] || s[0];
 const altT = p => { const l = altOf(p).map(x => (POSN[x] || x).toLowerCase()); return l.length ? 'Also ' + l.join(' and ') : ''; };
 // Careers that were started before the real line-ups came in: same season, same coach, but now he plays the way he really does.
+const RV = 27;      // which set of overalls a save was made with
 function realFix() {
-  if (!S || S.y !== YEAR0) return; S.st.forEach(x => { const b = PL[x.k]; if (b && b.n === x.n && b.pos !== x.pos) x.pos = b.pos; }); const w = XIK[S.club]; if (w && S.mgr && (S.mgr.real || S.mgr.f !== w.f) && !S.mgr.set) S.mgr.f = w.f; const P = S.prof; if (P?.pos2 && !S.p.pos2) S.p.pos2 = P.pos2; fresh();
+  if (!S || S.y !== YEAR0) return;
+  if (S.rv !== RV) { const D = Object.fromEntries(DATA.stars.split(';').map(l => l.split('|')).map(a => [a[0] + a[2], a])); S.st.forEach(x => { const a = D[x.n + x.by]; if (a) { x.o = +a[4]; x.p = +a[5]; } }); for (const c in S.r) if (CLUB[c]) S.r[c] = CLUB[c].r; S.rv = RV; }
+  S.st.forEach(x => { const b = PL[x.k]; if (b && b.n === x.n && b.pos !== x.pos) x.pos = b.pos; }); const w = XIK[S.club]; if (w && S.mgr && (S.mgr.real || S.mgr.f !== w.f) && !S.mgr.set) S.mgr.f = w.f; const P = S.prof; if (P?.pos2 && !S.p.pos2) S.p.pos2 = P.pos2; fresh();
 }
