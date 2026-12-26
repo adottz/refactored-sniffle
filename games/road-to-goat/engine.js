@@ -50,8 +50,11 @@ const age = () => { const b = S.p.bd; if (!b) return S.y - S.p.by; const d = slo
 // One key per day you can live through, preseason days included.
 const dkey = () => S.y + '|' + S.s + (S.ps ? 'p' + S.ps.i : '');
 const LN = {}, lastNames = l => LN[l] || (LN[l] = l.split(/ (?=[A-ZÀ-ŽŁÇŞa-z])/).reduce((o, w) => { if (o.length && /^(van|de|El|Al)$/.test(o[o.length - 1].split(' ').pop())) o[o.length - 1] += ' ' + w; else o.push(w); return o; }, []));
-const genName = nm => { const [f, l] = DATA.names[nm]; return pick(f) + ' ' + pick(lastNames(l)); };
+// Two lists of invented names: the short one that careers begun before names.js keep, and the long one for everybody else.
 for (const k in DATA.names) DATA.names[k][0] = DATA.names[k][0].split(' ');
+for (const k in DATA.names2) { const z = DATA.names2[k], o = DATA.names[k]; DATA.names2[k] = [[...new Set(o[0].concat(z[0].split(' ')))], [...new Set(lastNames(o[1]).concat(lastNames(z[1])))]]; }
+const nmList = (nm, old) => old ? [DATA.names[nm][0], lastNames(DATA.names[nm][1])] : DATA.names2[nm];
+const genName = nm => { const [f, l] = nmList(nm); return pick(f) + ' ' + pick(l); };
 function value(o, a, pot = o) { let v = Math.exp((o - 60) * .165) * (a <= 20 ? 1.4 : a <= 25 ? 1.25 : a <= 28 ? 1 : a === 29 ? .8 : a === 30 ? .6 : a === 31 ? .45 : a === 32 ? .32 : a === 33 ? .2 : .1); if (a < 24) v *= 1 + clamp(pot - o, 0, 25) * .025; return v > 150 ? 150 + (v - 150) * .3 : v; }
 const myValue = () => value(ovr(), age(), S.p.pot);
 function wage(o, lg) { return 1.5 * Math.exp((o - 55) * .142) * (DATA.leagues[lg]?.m || .5); }
@@ -96,7 +99,7 @@ function newGame(o) {
   const a = {}, w = WT[o.pos], tgt = T[0], arch = ARCH[o.pos][o.arch] || {};
   ATT.forEach(k => { a[k] = tgt + (w[k] >= .15 ? 3 : w[k] ? 0 : -16) + (arch[k] || 0) + (o.adj?.[k] || 0) + ri(-2, 2); });
   const p = { n: o.name, nat: o.nat, by: o.bd ? byOf(yr, o.bd) : YEAR0 - yr, bd: o.bd, pos: o.pos, arch: o.arch, foot: o.foot || 'Right', h: o.h || 180, num: o.num || 10, look: o.look || {}, face: o.face, tone: o.tone, a, pot: ri(Math.round(T[1]), Math.round(T[2])), home: o.home || '', inj: 0, sus: 0, fit: 100 };
-  Object.assign(S, { p, dif: o.dif || 'real', v: 2, rv: RV, cid: o.cid || 0, pc: {}, rt: {}, inj: {}, tm: {}, trn: [], love: o.love || '', y: YEAR0, s: 0, club: o.club, wc: 0, wo: 0 });
+  Object.assign(S, { p, dif: o.dif || 'real', v: 2, nv: 2, rv: RV, cid: o.cid || 0, pc: {}, rt: {}, inj: {}, tm: {}, trn: [], love: o.love || '', y: YEAR0, s: 0, club: o.club, wc: 0, wo: 0 });
   const d = tgt - ovr(p); ATT.forEach(k => a[k] = clamp(a[k] + d, 20, 99));
   S.r = {}; for (const c in CLUB) S.r[c] = CLUB[c].r;
   S.nr = {}; for (const n in NAT) S.nr[n] = NAT[n].r;
@@ -338,7 +341,7 @@ function rollover() {
   for (const n in S.nr) S.nr[n] = clamp(S.nr[n] + (NAT[n].r - S.nr[n]) * .2 + gauss() * .7, 55, 94);
   S.y++; S.natp *= .5; if (gA('ageless')) S.p.by++;
   // stars age, move and retire; the best young players in the world take their places
-  const news = []; S.st = S.st.filter(x => { const a = S.y - x.by, go = a >= 36 && chance(.45) || a >= 41; if (go) { S.rt[x.k] = S.y; news.push({ n: x.n, from: x.c, ret: 1, o: x.o, y: S.y }); } return !go && (x.o >= 76 || a < 23); }); fresh();
+  const news = []; S.st = S.st.filter(x => { const a = S.y - x.by, go = a >= 36 && chance(.45) || a >= 41; if (go) { S.rt[x.k] = S.y; news.push({ n: x.n, from: x.c, ret: 1, o: x.o, y: S.y, a, num: base(x.k)?.num || 0 }); } return !go && (x.o >= 76 || a < 23); }); fresh();
   S.st.forEach(x => { const a = S.y - x.by; x.o = Math.round(clamp(x.o + growth(a, x.o, x.p) * (.7 + rnd() * .6) * (a > 30 && x.o > 88 ? .75 : 1), 60, 97)); }); fresh();
   S.st.forEach(x => { const a = S.y - x.by; if (lgOf(x.c)) return; const l = []; for (const k in S.lg) for (const c of S.lg[k]) { const d = R(c) - x.o; if (c !== x.c && Math.abs(d + 1) < (a > 32 ? 12 : 4)) l.push([c, k === 'KSA' || k === 'MLS' ? (a > 31 ? 3 : .1) : DATA.leagues[k].q]); } if (!l.length) return; const o = x.c, c = wpick(Object.fromEntries(l)); if (!swapIn(x.k, c)) move(x.k, c); x.c = c; cached(); news.push({ k: x.k, n: x.n, pos: x.pos, o: x.o, from: o, to: c, fee: a > 32 ? 0 : Math.round(value(x.o, a, x.p) * (.8 + rnd() * .4)), y: S.y, star: 1 }); });
   logMoves(news); cached();

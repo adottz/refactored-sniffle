@@ -12,7 +12,8 @@ const PL = {}, HOME = {}, BYF = { 'Barış Alper Yılmaz': 2000 };      // a wro
 })();
 const GT = 'GK GK FB FB FB CB CB CB CB DM DM CM CM CM AM AM W W W W ST ST ST'.split(' ');
 const homeKeys = c => HOME[c] || (HOME[c] = CLUB[c] ? GT.map((_, i) => 'g' + CI[c] + '.' + i) : []);
-function nameBy(pool, a, b) { const N = DATA.names[pool] || DATA.names.en, l = lastNames(N[1]); return N[0][Math.floor(a * N[0].length)] + ' ' + l[Math.floor(b * l.length)]; }
+const oldNm = () => !!S && !S.nv;
+function nameBy(pool, a, b) { const [f, l] = nmList(DATA.names[pool] ? pool : 'en', oldNm()); return f[Math.floor(a * f.length)] + ' ' + l[Math.floor(b * l.length)]; }
 function base(k) {
   if (PL[k]) return PL[k]; const [ci, i] = k.slice(1).split('.').map(Number), c = CK[ci], pos = GT[i], lg = CLUB[c].lg || '', r = CLUB[c].r * .9 + 5, first = GT.indexOf(pos) === i || (GT.indexOf(pos) === i - 1 && 'FB CB W CM'.includes(pos));
   const pool = DATA.lgNames[lg] || { UEFA: 'sl', CONMEBOL: 'es', CONCACAF: 'es', AFC: 'ar' }[CLUB[c].conf] || 'en', loc = hf(k, 1) < .72;
@@ -20,8 +21,8 @@ function base(k) {
 }
 const pick2 = (a, u) => a[Math.floor(u * a.length)];
 
-let PC = new Map(), PCY = '', MV = null, ST = {};      // caches, rebuilt whenever the season or the save changes
-function fresh() { PC = new Map(); PCY = S.y + '|' + S.cid; ST = {}; S.st.forEach(x => { if (x.k) ST[x.k] = x; }); MV = {}; for (const k in S.pc) (MV[CK[S.pc[k]]] = MV[CK[S.pc[k]]] || []).push(k); NSQ = {}; }
+let PC = new Map(), PCY = '', MV = null, ST = {}, PLO = null;      // caches, rebuilt whenever the season or the save changes
+function fresh() { if (PLO !== oldNm()) { PLO = oldNm(); for (const k in PL) if (PL[k].gen) delete PL[k]; } PC = new Map(); PCY = S.y + '|' + S.cid; ST = {}; S.st.forEach(x => { if (x.k) ST[x.k] = x; }); MV = {}; for (const k in S.pc) (MV[CK[S.pc[k]]] = MV[CK[S.pc[k]]] || []).push(k); NSQ = {}; }
 const cached = () => { if (!MV || PCY !== S.y + '|' + S.cid) fresh(); };
 const retAge = (k, g, pos) => (pos === 'GK' ? 37 : 34) + Math.floor(hf(k, 'r' + g) * 4);
 // Your number is yours: whoever had it takes the first free one.
