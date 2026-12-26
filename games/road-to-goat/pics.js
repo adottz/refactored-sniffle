@@ -1,6 +1,6 @@
 // Road to GOAT: photos. Portraits of invented people, places, and shirts painted in any club's colours on the fly.
 // Real footballers and coaches never get a face here: they are shown by their club shirt or a place.
-const HAVE = new Set('f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 f13 g1 g2 g3 g4 g5 g6 g7 g8 g9 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 mo1 mo2 mo3 mo4 da1 da2 ag1 ag2 co1 co2 co3 co4 jo1 ph1 title cup plate medal ride watch villa tunnel dressing train press pent dinner car jet court physio studio party gold flares kitchen beach street net bench bus airport papers tv market chapel mosque music boxing ward shelter barber carpark classroom lake stands bedroom'.split(' '));
+const HAVE = new Set('f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 f13 g1 g2 g3 g4 g5 g6 g7 g8 g9 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13 y14 y15 y16 y17 mo1 mo2 mo3 mo4 da1 da2 ag1 ag2 co1 co2 co3 co4 jo1 ph1 title cup plate medal ride watch villa tunnel dressing train press pent dinner car jet court physio studio party gold flares kitchen beach street net bench bus airport papers tv market chapel mosque music boxing ward shelter barber carpark classroom lake stands bedroom'.split(' '));
 const IMG = id => /^(data:|blob:)/.test(id) ? id : 'img/' + id + '.webp';
 // Portrait: [gender, skin tone 0-5, what you see]. The description helps the live narrator pick one for a new person.
 const FACES = {
@@ -10,7 +10,7 @@ const FACES = {
   g7: ['m', 5, 'long dreadlocks, denim shirt, music studio'], g8: ['m', 2, 'slick hair, bomber jacket, taco stand'], g9: ['m', 5, 'round glasses, cream sweater, bookshelves'],
   mo1: ['f', 2, 'mother, dark hair up, apron, steaming kitchen'], mo2: ['f', 4, 'mother, short natural hair, purple coat, church'], mo3: ['f', 0, 'mother, greying blonde hair, cardigan'], mo4: ['f', 1, 'mother, short black hair, small restaurant'], da1: ['m', 2, 'father, moustache, work jacket, garage'], da2: ['m', 4, 'father, grey beard, flat cap'],
   ag1: ['m', 1, 'agent, navy suit, on the phone, hotel lobby'], ag2: ['f', 1, 'agent, black blazer, office at night'], jo1: ['f', 1, 'journalist, notebook, press room'], ph1: ['m', 2, 'physio, grey polo, treatment room'], co1: ['m', 2, 'coach, shaved head, beard, training pitch'], co2: ['m', 0, 'coach, glasses, ginger hair, green parka'], co3: ['m', 5, 'coach, beard, black overcoat, dugout'], co4: ['m', 2, 'coach, bald, white moustache, tracksuit'],
-  y1: ['m', 3, 'curly fade'], y2: ['m', 5, 'buzz cut'], y3: ['m', 2, 'wavy dark hair'], y4: ['m', 5, 'short dreads'], y5: ['m', 1, 'light brown hair'], y6: ['m', 1, 'textured black hair'], y7: ['m', 2, 'bleached buzz cut'], y8: ['m', 5, 'short afro'], y9: ['m', 2, 'tight curls and beard'], y10: ['m', 4, 'cornrows'], y11: ['m', 3, 'thick black hair and beard']
+  y1: ['m', 3, 'curly fade'], y2: ['m', 5, 'buzz cut'], y3: ['m', 2, 'wavy dark hair'], y4: ['m', 5, 'short dreads'], y5: ['m', 1, 'light brown hair'], y6: ['m', 1, 'textured black hair'], y7: ['m', 2, 'bleached buzz cut'], y8: ['m', 5, 'short afro'], y9: ['m', 2, 'tight curls and beard'], y10: ['m', 4, 'cornrows'], y11: ['m', 3, 'thick black hair and beard'], y12: ['m', 3, 'long curls in a bun, moustache'], y13: ['m', 3, 'long loose curls, moustache'], y14: ['m', 3, 'long curls tied back, moustache'], y15: ['m', 3, 'half-up long curls, moustache'], y16: ['m', 3, 'long curls in a bun, thin beard'], y17: ['m', 3, 'long curls with a headband, moustache']
 };
 const FID = p => Object.keys(FACES).filter(k => p.test(k) && HAVE.has(k)), YOUNG = FID(/^y/), WOMEN = FID(/^f/), MEN = FID(/^g/), MOMS = FID(/^mo/), DADS = FID(/^da/), BOSSES = FID(/^co/), TALKERS = FID(/^(ag|jo|ph)/);
 const SKINS = ['#f4cbab', '#e6b48c', '#d09a6d', '#b07a4e', '#825033', '#57331f'];
@@ -37,7 +37,7 @@ function guessPic(c) {
 const realCoach = n => Object.values(DATA.coaches || {}).some(x => (Array.isArray(x) ? x[0] : x) === n || String(x).split('|')[0] === n);
 const findP = n => { if (!S || !n) return null; const k = S.club + S.y + '.' + S.s; if (!findP.c || findP.k !== k) { findP.k = k; findP.c = new Map(); squadOf(S.club).concat(S.cap ? natSquad(S.p.nat) : []).forEach(p => { if (!findP.c.has(p.n)) findP.c.set(p.n, p); if (!findP.c.has(sn(p.n))) findP.c.set(sn(p.n), p); }); } return findP.c.get(n) || null; };
 // A footballer: real ones by their shirt, generated ones by a portrait.
-const pAv = (p, cls = '', c) => isReal(p.k) ? kit('mini', c || clubOfP(p.k) || S.club, numOf(p) || '', sn(p.n), 0, 'av ' + cls, 176, 176) : px(YOUNG[hsh(p.k || p.n) % YOUNG.length], 'av ' + cls);
+const pAv = (p, cls = '', c) => isReal(p.k) ? kit('mini', c || clubOfP(p.k) || S.club, numOf(p) || '', sn(p.n), 0, 'av ' + cls, 176, 176) : px('y' + (1 + hsh(p.k || p.n) % 11), 'av ' + cls);
 const picOf = c => c.pic === 'own' ? LS.get('rtg_c_' + S.cid + '_' + c.id) || (c.pic = guessPic({ ...c, pic: 0 })) : c.pic || (c.pic = guessPic(c));
 const isMate = c => c.k || c.id === 'pal' || /^f\d/.test(c.id);
 // Real people in your phone: team-mates and most head coaches. They text, they never get a face or a voice.

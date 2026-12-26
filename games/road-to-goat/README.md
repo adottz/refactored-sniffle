@@ -14,7 +14,7 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 | `bio.js`, `start.js`, `begin.css` | How a life begins: reads a biography in plain words (age, people, club, wishes, who does the contracts), the creation screens, and what the world makes of it |
 | `pre.js`, `summer.js` | The summer: the calendar of steps from the last night at home to the first match, friendlies, the tour, later summers, birthdays |
 | `city.js`, `town.js` | The city between matches: scenes at eighteen places, the map, what comes back to you later, and what changes when you move to another club or city |
-| `face.js`, `img/y*m.webp` | The character designer: skin, face and hair, hair colour, own photo. The `y*m` pictures are masks (left half skin, right half hair) for repainting `y*.webp`. Also reads skin and hair words out of the biography |
+| `face.js`, `img/y*m.webp` | The character designer: skin, face and hair (`y12` to `y17` are the long curly ones), hair colour, own photo. The `y*m` pictures are masks (left half skin, right half hair) for repainting `y*.webp`. Also reads skin and hair words out of the biography |
 | `mine.js` | What the player decides: what you call your mother, your people and friends, the "You decide" page (make it happen, make it true, more or less of something, chapters), house parties and what they cost |
 | `say.js` | Typed sentences that really do something (number, position, transfers, buying, places, skipping time), questions and feelings |
 | `arcs.js` | The chapters: six storylines of five episodes, three endings each, and the engine that decides when the next episode is due |
