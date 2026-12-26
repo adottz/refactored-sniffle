@@ -1,0 +1,88 @@
+// Road to GOAT: the stadium. How big a night is, what the stands do with it, what you do to them, and what it costs you.
+
+// ---------- how big is this one ----------
+// 0 a friendly, 1 any Saturday, 3 a big night, 5 a city on fire. w: the reasons, the biggest first.
+const EXC = c => S.car.some(x => x.c === c) || S.tr?.some?.(t => t.c === c) || false;
+function decider(f) {
+  if (!f || f.comp !== 'L' || f.nat) return null; const lg = lgOf(S.club), tb = lg && S.tb[lg]; if (!tb) return null; const r = rank(tb), op = f.h === S.club ? f.a : f.h, i = r.indexOf(S.club), j = r.indexOf(op), n = tb[S.club]?.[0] || 0, all = (r.length - 1) * 2, d = Math.abs(tb[S.club]?.[6] - tb[op]?.[6]), left = all - n;
+  if (i < 0 || j < 0 || n < 8) return null; if (i < 3 && j < 3 && d <= 3) return { k: left <= 10 ? 'title' : 'top', d, left, i, j }; const z = r.length - 4; return i >= z && j >= z && left <= 12 ? { k: 'drop', d, left, i, j } : null;
+}
+// Grounds that are loud whoever turns up.
+const LOUDG = new Set(['Galatasaray', 'Fenerbahçe', 'Beşiktaş', 'Trabzonspor', 'Borussia Dortmund', 'Union Berlin', 'Liverpool', 'Newcastle United', 'Celtic', 'Rangers', 'Napoli', 'Real Betis', 'Athletic Club', 'Atlético Madrid', 'Marseille', 'Lens', 'Saint-Étienne', 'Paris Saint-Germain', 'Feyenoord', 'Olympiacos', 'Flamengo', 'Corinthians', 'Atlético Mineiro', 'Boca Juniors', 'River Plate', 'Racing Club', 'San Lorenzo']);
+function heatOf(f) {
+  if (!f || f.comp === 'F') return { v: 0, w: [], n: '' };
+  const me = f.nat ? S.p.nat : S.club, op = f.h === me ? f.a : f.h, r = riv(me, op), fd = feudOf(op), big = f.comp === 'E' || f.comp === 'T', w = []; let v = 1; const D = decider(f);
+  if (f.fin) { v += big ? 3.6 : 2.6; w.push(f.comp === 'T' ? `The ${f.name} final` : `${f.name} final`); } else if (/Semi/.test(f.rd)) { v += big ? 2 : 1.2; w.push(f.rd); } else if (/Quarter/.test(f.rd)) { v += big ? 1.5 : .8; w.push(f.rd); } else if (f.ko || /leg/.test(f.rd || '')) { v += big ? .8 : .3; if (big) w.push(f.rd); }
+  if (r.v) { v += [0, .3, .7, 1.4, 2.2, 3][r.v]; if (r.v > 2) w[f.fin ? 'push' : 'unshift'](r.n ? r.n[0].toUpperCase() + r.n.slice(1) : 'Bad blood'); }
+  if (D) { v += D.k === 'title' ? 2 : D.k === 'top' ? .7 : 1; w.push(D.k === 'drop' ? 'Whoever loses goes down' : D.d ? `${D.d} point${D.d > 1 ? 's' : ''} between you at the top` : 'Level on points at the top'); }
+  if (fd > 15) { v += Math.min(1.5, fd / 50); w.push('They hate you here'.replace('here', f.a === me && !f.neu ? 'here' : 'over there')); } if (!f.nat && op !== S.club && EXC(op)) { v += 1.2; w.push('Your old club'); }
+  if (f.comp === 'E') v += .4; if (f.comp === 'T') v += .8; if (!f.neu && LOUDG.has(f.h)) v += .5; if (!f.nat && op[0] !== '#' && R(op) > 87) v += .4; if (!S.tot.ap) v += .5; return { v: clamp(v, 1, 5), w, n: r.v > 2 ? r.n : '', r: r.v, fd, D };
+}
+// Where finals and tournaments are played. The awarded ones first (year of the final), then a big ground picked for good.
+const FINAT = { CL2027: ['Estadio Metropolitano, Madrid', 70.5], CL2028: ['Allianz Arena, Munich', 75], CL2029: ['Camp Nou, Barcelona', 99], EL2027: ['Waldstadion, Frankfurt', 59.5], EL2028: ['National Arena, Bucharest', 55], EL2029: ['National Stadium, Belgrade', 52], ENG: ['Wembley Stadium, London', 90], ESP: ['La Cartuja, Seville', 70], ITA: ['Stadio Olimpico, Rome', 70.6], GER: ['Olympiastadion, Berlin', 74.5], FRA: ['Stade de France, Saint-Denis', 80], POR: ['Estádio Nacional, Oeiras', 37.5], NED: ['De Kuip, Rotterdam', 47.5], KSA: ['King Abdullah Sports City, Jeddah', 60] };
+const BIGG = [['Wembley Stadium, London', 90], ['Allianz Arena, Munich', 75], ['Stadio Olimpico, Rome', 70.6], ['Stade de France, Saint-Denis', 80], ['Estádio da Luz, Lisbon', 68], ['Olympiastadion, Berlin', 74.5], ['Santiago Bernabéu, Madrid', 83], ['Puskás Aréna, Budapest', 65], ['Atatürk Olympic Stadium, Istanbul', 74.8]];
+const TOUG = { EURO2028: [['Wembley Stadium, London', 90], ['National Stadium of Wales, Cardiff', 74], ['Tottenham Hotspur Stadium, London', 62.8], ['Etihad Stadium, Manchester', 61], ["St James' Park, Newcastle", 52], ['Villa Park, Birmingham', 50], ['Hampden Park, Glasgow', 51], ['Aviva Stadium, Dublin', 51]], WC2030: [['Santiago Bernabéu, Madrid', 83], ['Camp Nou, Barcelona', 99], ['Estadio Metropolitano, Madrid', 70.5], ['Estádio da Luz, Lisbon', 68], ['Estádio do Dragão, Porto', 50], ['Grand Stade Hassan II, Casablanca', 115], ['Grand Stade de Tanger, Tangier', 75]], AFCON2027: [['Talanta Stadium, Nairobi', 60], ['Benjamin Mkapa Stadium, Dar es Salaam', 60], ['Mandela National Stadium, Kampala', 45]], ASIA2027: [['King Fahd Stadium, Riyadh', 70], ['King Abdullah Sports City, Jeddah', 60]], GOLD: [['SoFi Stadium, Los Angeles', 70], ['MetLife Stadium, New Jersey', 82], ['AT&T Stadium, Dallas', 80], ['NRG Stadium, Houston', 72]], COPA: [['Maracanã, Rio de Janeiro', 78], ['Estadio Monumental, Buenos Aires', 85], ['Estadio Centenario, Montevideo', 60]] };
+function finalAt(f) { const y = S.y + 1, k = f.key || '', h = hsh(k + S.y + (f.rd || '')); if (f.comp === 'T') { const l = TOUG[k + y] || TOUG[k] || BIGG; return f.fin && l !== BIGG ? l[0] : l[h % l.length]; } return f.fin ? FINAT[k + y] || FINAT[k] || (/^(CL|EL|ECL)$/.test(k) ? BIGG[hsh(k + y) % BIGG.length] : null) : null; }
+const HL = (v, away) => ['Quiet', 'Normal', 'Loud', 'Boiling', away ? 'Hostile' : 'Deafening', 'Madness'][Math.min(5, Math.floor(v + .3))], hx = M => M.ht || (M.ht = heatOf(M.fx)), hotM = M => hx(M).v >= 2.7, awayG = M => !M.fx.neu && M.fx.a === M.me, homeG = M => !M.fx.neu && M.fx.h === M.me;
+const visN = M => Math.max(90, Math.round(M.att * (M.fx.neu ? .5 : hx(M).v > 2 ? .055 : .025) / 10) * 10).toLocaleString('en-GB'), dbB = v => [58, 78, 88, 97, 105, 111][Math.floor(v)] + (v % 1) * 7;
+// What the stands are doing, in decibels. Everything loud decays again.
+function dbNow(M) { const v = hx(M).v, i = Math.min(23, Math.floor((M.min || 0) / 5)), d = Math.abs(M.sc[0] - M.sc[1]), sp = MT.dbs ? MT.dbs[0] * Math.exp(-(Date.now() - MT.dbs[1]) / 5200) : 0; return clamp(Math.round(dbB(v) + Math.min(4, Math.abs(M.mo[i] || 0) * 3) + (M.min > 78 && d < 2 ? 4 : 0) - (d > 2 && M.min > 60 ? 6 : 0) + sp + (Math.random() - .5) * 3), 44, 127); }
+const dbUp = n => { MT.dbs = [n, Date.now()]; const z = M && dbNow(M); if (M && (!M.pkd || z > M.pkd)) M.pkd = z; };
+
+// ---------- the sound of it ----------
+// Made on the spot out of noise, voices, drums and whistles. Nothing plays when sound is off.
+const CRA = { n: null, x: 0 }, CHN = [[[0, 0, .9], [1, 0, .9], [2, 3, .9], [3, 5, 1.7], [5, 3, .8], [6, 0, 1.7]], [[0, 0, 1.8], [2, -2, 1.8], [4, 0, 1.8], [6, 3, 1.8]], [[0, 5, .8], [1, 3, .8], [2, 0, 1.6], [4, 5, .8], [5, 3, .8], [6, -2, 1.6]]];
+function crOn(v, home) {
+  const a = ac(); if (!a || document.hidden) return; if (CRA.n) { CRA.n.v = v; CRA.n.home = home; return; } if (!noiseB) hiss(a, .1, .0002, 400, .5); const out = a.createGain(), T = a.currentTime; out.gain.setValueAtTime(.0001, T); out.gain.linearRampToValueAtTime(1, T + 1.6); out.connect(a.destination);
+  const src = (f, q) => { const s = a.createBufferSource(), k = a.createBiquadFilter(), g = a.createGain(); s.buffer = noiseB; s.loop = true; s.playbackRate.value = .88 + Math.random() * .24; k.type = 'bandpass'; k.frequency.value = f; k.Q.value = q; g.gain.value = 0; s.connect(k).connect(g).connect(out); s.start(0, Math.random() * 2); return [s, g]; };
+  CRA.n = { a, out, lo: src(430, .6), hi: src(1450, .8), v, home, k: 0 }; CRA.n.iv = setInterval(crPulse, 520); crPulse();
+}
+function crPulse() {
+  const q = CRA.n; if (!q) return; if (document.hidden || !sndOn() || over.hidden || !M) return crOff(); const { a, v } = q, T = a.currentTime, d = M.done ? .5 : 1, x = (.014 + .024 * v) * (.82 + Math.random() * .36) * d; q.lo[1].gain.setTargetAtTime(x, T, .45); q.hi[1].gain.setTargetAtTime(x * (.22 + v * .05), T, .6); q.k++;
+  if (v < 1.8 || M.done) return; const every = v > 3.4 ? 13 : v > 2.4 ? 19 : 34; if (q.k % every === 4) crSing(.5 + v * .12); else if (q.k % every === Math.floor(every / 2) + 3 && v > 2.4) crDrum(v); if (!q.home && v > 2.6 && MT.atk === M.side && MT.ph === 'run' && Math.random() < .28) crEv('whis', .5);
+}
+function crOff(s = .7) { const q = CRA.n; if (!q) return; CRA.n = null; clearInterval(q.iv); try { const T = q.a.currentTime; q.out.gain.cancelScheduledValues(T); q.out.gain.setTargetAtTime(.0001, T, s / 3); setTimeout(() => { [q.lo, q.hi].forEach(z => { try { z[0].stop(); } catch { } }); q.out.disconnect(); }, s * 1000 + 300); } catch { } }
+// A few thousand people singing, badly, together.
+function crSing(g = 1, far) {
+  const q = CRA.n; if (!q) return; const { a, out } = q, T = a.currentTime + .05, P = CHN[Math.floor(Math.random() * CHN.length)], b = .52 + Math.random() * .08, f0 = 146.8 * Math.pow(2, Math.floor(Math.random() * 5) / 12), G = a.createGain(), F = [[540, 3.2], [930, 4]].map(([f, k]) => { const z = a.createBiquadFilter(); z.type = 'bandpass'; z.frequency.value = f * (far ? .8 : 1); z.Q.value = k; z.connect(G); return z; }); G.gain.value = .05 * g * (far ? .35 : 1); G.connect(out);
+  for (let i = 0; i < 7; i++) { const o = a.createOscillator(), e = a.createGain(), oct = i > 4 ? 2 : 1, off = (Math.random() - .5) * .07; o.type = 'sawtooth'; o.detune.value = (Math.random() - .5) * 46; e.gain.setValueAtTime(.0001, T); P.forEach(([at, st, len]) => { const t = T + at * b + off + .04; o.frequency.setTargetAtTime(f0 * oct * Math.pow(2, st / 12), t, .035); e.gain.setTargetAtTime(oct > 1 ? .1 : .2, t, .05); e.gain.setTargetAtTime(.02, t + len * b * .8, .07); }); o.connect(e); F.forEach(z => e.connect(z)); o.start(T); o.stop(T + 8.6 * b); }
+  setTimeout(() => { try { G.disconnect(); } catch { } }, 9000 * b);
+}
+function crDrum(v) { const q = CRA.n; if (!q) return; const { a } = q, g = .035 + v * .014; for (let r = 0; r < 2; r++) [0, 1, 2, 2.5, 3].forEach((z, i) => { const t = (r * 4.6 + z) * .42; tone(a, 92, t, .16, g * 1.7, 'sine', 48); if (i !== 2) hissAt(a, t, .07, g * .9, 1900); }); }
+function hissAt(a, t, d, g, f) { if (!noiseB) return; const s = a.createBufferSource(), v = a.createGain(), k = a.createBiquadFilter(), T = a.currentTime + t; s.buffer = noiseB; k.type = 'bandpass'; k.frequency.value = f; k.Q.value = .7; v.gain.setValueAtTime(g, T); v.gain.exponentialRampToValueAtTime(.0001, T + d); s.connect(k).connect(v).connect(a.destination); s.start(T, Math.random() * 2); s.stop(T + d + .05); }
+// One thing the crowd does. f: how much of it.
+function crEv(k, f = 1) {
+  const a = ac(); if (!a || document.hidden) return; const T = a.currentTime, voice = (n, f1, f2, d, g, bp) => { const G = a.createGain(), z = a.createBiquadFilter(); z.type = 'bandpass'; z.frequency.value = bp; z.Q.value = 1.1; G.gain.value = g * f; z.connect(G).connect(a.destination); for (let i = 0; i < n; i++) { const o = a.createOscillator(), e = a.createGain(), t = T + Math.random() * .16, m = .86 + Math.random() * .3; o.type = 'sawtooth'; o.frequency.setValueAtTime(f1 * m, t); o.frequency.linearRampToValueAtTime(f2 * m, t + d); e.gain.setValueAtTime(.0001, t); e.gain.linearRampToValueAtTime(1 / n, t + .09); e.gain.setTargetAtTime(.0001, t + d * .62, d * .16); o.connect(e).connect(z); o.start(t); o.stop(t + d + .4); } setTimeout(() => { try { G.disconnect(); } catch { } }, (d + 1) * 1000); };
+  if (k === 'roar') { hiss(a, 4.4 * (.6 + f * .5), .5 * f, 760, .5, .1); hiss(a, 4.8 * (.6 + f * .5), .34 * f, 1500, .7, .24); voice(12, 190, 330, 1.9, .16, 780); tone(a, 92, .02, .5, .2 * f, 'sine', 50); }
+  if (k === 'stun') { const q = CRA.n; if (q) { q.out.gain.cancelScheduledValues(T); q.out.gain.setTargetAtTime(.05, T, .12); q.out.gain.setTargetAtTime(1, T + 3.6, 1); } hiss(a, 2.8, .09 * f, 950, .9, .12); voice(5, 210, 330, 1.4, .035, 900); }
+  if (k === 'boo') { voice(12, 128, 108, 2.5, .2, 400); hiss(a, 2.6, .16 * f, 330, .8, .3); }
+  if (k === 'ooh') { voice(10, 262, 176, 1.05, .16, 700); hiss(a, 1.3, .2 * f, 520, .8, .12); }
+  if (k === 'whis') for (let i = 0; i < 13; i++) { const o = a.createOscillator(), e = a.createGain(), m = a.createOscillator(), mg = a.createGain(), t = T + Math.random() * 1.1, d = .45 + Math.random() * .9, fr = 2350 + Math.random() * 1250; o.frequency.setValueAtTime(fr * .92, t); o.frequency.linearRampToValueAtTime(fr, t + .08); o.frequency.linearRampToValueAtTime(fr * .95, t + d); m.frequency.value = 19 + Math.random() * 12; mg.gain.value = 24; m.connect(mg).connect(o.frequency); e.gain.setValueAtTime(.0001, t); e.gain.linearRampToValueAtTime((.005 + Math.random() * .009) * f, t + .05); e.gain.setValueAtTime(.006 * f, t + d * .8); e.gain.linearRampToValueAtTime(.0001, t + d); o.connect(e).connect(a.destination); o.start(t); m.start(t); o.stop(t + d + .05); m.stop(t + d + .05); }
+  if (k === 'bang') { tone(a, 88, 0, .9, .32 * f, 'sine', 30); hissAt(a, 0, .5, .3 * f, 500); hissAt(a, .05, 1.1, .09 * f, 2200); }
+  if (k === 'song') { crOn(M ? hx(M).v : 3, 1); crSing(1.1 * f); }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) crOff(.2); else if (M && !over.hidden && /^(run|out|crd|cel|res|mom|ht|pk)$/.test(MT.ph || '')) crOn(hx(M).v, homeG(M)); });
+
+// ---------- the stand above the pitch ----------
+const SKN = ['#e8b894', '#c68a63', '#8d5a3c', '#5b3a29', '#f0cbaa'];
+function standSVG(M) {
+  if (M.std) return M.std; const f = M.fx, H = clubOf(f.h), W = clubOf(f.a), v = hx(M).v, dens = clamp(.42 + v * .19, .4, .98), split = f.neu ? 182 : 312, g = ['', '', '']; let n = 0;
+  for (let y = 0; y < 6; y++) for (let x = 0; x < 53; x++) { const X = 2 + x * 6.9 + (y % 2) * 3.4, k = hf(f.h + f.a + S.y, n), u = hf(f.a + f.h, n); n++; if (k > dens || Math.abs(X - split) < 5) continue; const C = X > split ? W : H, c = u < .46 ? C.c1 : u < .72 ? C.c2 : u < .82 ? '#20242c' : SKN[n % 5]; g[n % 3] += `<circle cx="${X.toFixed(1)}" cy="${(9 + y * 8.6 + k * 2).toFixed(1)}" r="${(2.7 + y * .13).toFixed(1)}" fill="${c}"/>`; }
+  const fl = v < 2.7 ? '' : [...Array(Math.round(v * 1.6))].map((_, i) => { const X = 14 + hf(f.h, i + 40) * (split - 30), Y = 8 + hf(f.a, i + 40) * 36; return `<g class="flr" style="animation-delay:-${(i * .37).toFixed(2)}s"><circle cx="${X.toFixed(0)}" cy="${Y.toFixed(0)}" r="19" fill="url(#flg)"/><circle cx="${X.toFixed(0)}" cy="${Y.toFixed(0)}" r="1.8" fill="#fff3d8"/></g>`; }).join('');
+  const fg = v < 1.9 ? '' : [...Array(v > 3.4 ? 4 : 2)].map((_, i) => { const X = 26 + i * (split - 40) / (v > 3.4 ? 4 : 2) + hf(f.h, i + 9) * 24, C = i % 2 ? [H.c2, H.c1] : [H.c1, H.c2]; return `<g class="flw" style="animation-delay:-${i * .6}s"><path d="M${X.toFixed(0)} 52V14" stroke="#ddd" stroke-width="1.2"/><path d="M${X.toFixed(0)} 14h22v14h-22z" fill="${C[0]}"/><path d="M${X.toFixed(0)} 19h22v4h-22z" fill="${C[1]}"/></g>`; }).join('');
+  return M.std = `<svg viewBox="0 0 360 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="flg"><stop offset="0" stop-color="#ff5a36" stop-opacity=".95"/><stop offset=".35" stop-color="#ff3a20" stop-opacity=".42"/><stop offset="1" stop-color="#ff2a10" stop-opacity="0"/></radialGradient></defs><rect width="360" height="60" fill="#0b0d12"/>${g.map((x, i) => `<g class="cw${i}">${x}</g>`).join('')}${fg}${fl}<path d="M0 58.4H360" stroke="#c9d2da" stroke-width="1.6" opacity=".5"/></svg>`;
+}
+const eqH = '<i class="eq" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></i>';
+const standH = M => { const v = hx(M).v; return `<div class="stnd l${Math.min(5, Math.floor(v + .3))} ${MT.cm || ''}">${standSVG(M)}<div class="stn"><b id="db">${dbNow(M)}</b><span>dB</span>${eqH}<em id="crl">${esc(crLine(M))}</em></div></div>`; };
+// One short line: what the ground sounds like right now.
+function crLine(M) {
+  const v = hx(M).v, aw = awayG(M), d = (M.sc[M.side] - M.sc[1 - M.side]) * (aw ? -1 : 1), m = M.min || 0, b = M.bait, L = v < 1.9 ? d < -1 ? ['Seats folding up', 'Grumbling'] : m > 80 && Math.abs(d) < 2 ? ['On their feet'] : ['Murmur', 'A song in one corner', 'Polite', 'Sunflower seeds'] : M.fx.neu ? ['Both ends at once', 'Half of it yours', 'Nobody sitting'] : aw ? b && b.n > 1 ? ['Whistles. Every touch', 'Your name, and not nicely', 'Waiting for your next touch'] : d < 0 ? ['Whistles', 'Getting nasty', 'They want blood'] : d > 1 ? ['Olé. Olé', 'Bouncing', 'Singing at your end'] : ['Whistles. Every touch', 'Drums', 'Deafening', 'Nobody sitting'] : d > 1 ? ['Party', 'Singing your name', 'Olé. Olé'] : d < 0 ? ['Nervous', 'Whistling their own', 'Begging for one'] : ['Drums', 'Bouncing', 'Nobody sitting', 'One voice'];
+  return L[Math.floor(m / 9 + hsh(M.stad)) % L.length];
+}
+function crTick() { const e = $('#db'); if (!e || !M) return; if ((MT.dbk = (MT.dbk || 0) + 1) % 3) return; e.textContent = dbNow(M); const l = $('#crl'), t = crLine(M); if (l && l.textContent !== t) l.textContent = t; }
+const stand = (c, ms = 4200) => { MT.cm = c; const e = $('#over .stnd'); if (e) e.className = e.className.replace(/ (jump|hush|mad)\b/g, '') + ' ' + c; clearTimeout(MT.cmt); MT.cmt = setTimeout(() => { MT.cm = ''; $('#over .stnd')?.classList.remove(c); }, ms); };
+// A goal, as the stands hear it.
+function crGoal(us) {
+  const v = hx(M).v, aw = awayG(M), f = clamp(.35 + v * .17, .35, 1.2); if (M.fx.neu) { crEv('roar', f * .85); dbUp(13); stand('jump'); } else if (us !== aw) { crEv('roar', f); dbUp(9 + v * 1.6); stand('jump'); if (us && v > 2.6) setTimeout(() => CRA.n && crSing(1.2), 3200); } else { if (v > 1.8) crEv('stun', f); else crEv('ooh', f * .7); dbUp(v > 1.8 ? -34 : -10); stand('hush', 3200); }
+  if (v > 3.2 && !calm()) { const e = $('#over .mt'); if (e) { e.classList.remove('quake'); void e.offsetWidth; e.classList.add('quake'); } }
+}

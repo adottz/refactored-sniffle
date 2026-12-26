@@ -78,7 +78,7 @@ const HURT = /\b(?:kill|hurt|harm|cut) my ?self\b|\bsuicid\w*|\bend (?:my life|i
 function send(t, raw) {
   t = momIn(t.trim()); if (!t || U.busy) return; if (HURT.test(t)) return hurtSheet(); showAll(); snap({ k: 'say', v: t }); U.draft = ''; const s = $('#say'); if (s) s.value = ''; const i = pend(); let c0 = null; if (i >= 0) { c0 = S.story[i]; if (c0.sn && (EPS.has(c0.sn[0]) || PSC.has(c0.sn[0])) && !(U.pf && wordsMatch(t))) { S.ideas = null; return myWords(t, c0); } if (aiOn() || !c0.sn) { c0.ch = t; delete c0.o; } } S.ideas = null;
   let gk = '', D = i < 0 && !raw ? doIt(t) : null; if (D?.run) { U.snaps.pop(); return D.run(); } if (D?.go) { const k = D.go; if (!mvLeft()) D = { n: `${V(SPOT[k].n)} is closed by now, it is late. The player has already filled this day.`, w: 'Late', bg: 'street', fx: { mor: 1 }, t: `By the time you get there the lights are off. A guy's pulling the shutter down with a hook. He looks at you, he looks at his watch, and he shakes his head.\nYou take the long way home. That was the day. Move time on, and the city opens again.` }; else if (!aiOn() || t.length < 46 && spotNext(k).id || SPOT[k].say) { if (spotNext(k).id || !SPOT[k].say) { if (!/^go to /i.test(t)) S.story.push({ me: 1, t, i: S.s, y: S.y }); return visitTo(k, t); } beenTo(k); D = null; } else { U.note = spotNote(k); beenTo(k); gk = k; D = null; } } if (D?.sc) { S.story.push({ me: 1, t, i: S.s, y: S.y }); startScene(D.sc); save(); return draw(1); }
-  if (i < 0) S.story.push({ me: 1, t, i: S.s, y: S.y }); const f = U.pf; if (aiOn()) { if (D) U.note = sayTrue(D); const ap = D?.app; return tellLive(t, f).then(m => { if (ap) S.story[S.story.length - 1].app = ap; if (m && f && U.pf === f) wrote(f, m, 1); else { save(); draw(1); } }).catch(e => { if (e?.code === 'gone') return; U.note = ''; fail(e); if (gk) return again1(gk, t); if (D) { sayScene({ t: D.t, w: D.w, bg: D.bg, app: D.app, tail: D.tail }, t); save(); return draw(1); } local(t, f, c0); }); } if (D) { sayScene(D, t); save(); return draw(1); } local(t, f, c0);
+  if (i < 0) S.story.push({ me: 1, t, i: S.s, y: S.y }); const f = U.pf; if (aiOn()) { if (D) U.note = sayTrue(D); const ap = D?.app; return tellLive(t, f).then(m => { if (ap) S.story[S.story.length - 1].app = ap; if (m && f && U.pf === f) wrote(f, m, 1, t); else { save(); draw(1); } }).catch(e => { if (e?.code === 'gone') return; U.note = ''; fail(e); if (gk) return again1(gk, t); if (D) { sayScene({ t: D.t, w: D.w, bg: D.bg, app: D.app, tail: D.tail }, t); save(); return draw(1); } local(t, f, c0); }); } if (D) { sayScene(D, t); save(); return draw(1); } local(t, f, c0);
 }
 // Which answer is closest to what was typed.
 function closest(t, c) {
@@ -107,7 +107,7 @@ Reply with only this JSON: {"road":1,"back":""}`, 40000); if (S !== S0) return; 
 }
 // Without Claude: a written match, then a scene that fits, then a shorter answer.
 function local(t, f, c0) {
-  const m = f && wordsMatch(t); if (m) return wrote(f, m, 0); if (c0?.o && c0.sn) return road(c0, closest(t, c0), t);
+  const m = f && wordsMatch(t); if (m) return wrote(f, m, 0, t); if (c0?.o && c0.sn) return road(c0, closest(t, c0), t);
   if (/\b(call|ring|phone|facetime|llam)\w*\b/i.test(t)) { const c = S.chat.find(c => !c.grp && !isRealC(c) && nzz(t).split(/\W+/).includes(nzz(c.n.split(' ')[0]))) || (/\b(mom|mum|mama)\b/i.test(t) ? ch('mom') : /agent/i.test(t) ? ch('agent') : null); if (c) { save(); draw(1); return A.ring(c.id); } }
   const id = findScene(t); if (id) startScene(id); else offline(t); save(); draw(1);
 }

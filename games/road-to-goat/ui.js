@@ -103,7 +103,7 @@ function historySheet() {
 A.hist = historySheet;
 
 // ---------- typing your story ----------
-function wrote(f, m, told) { U.pm = null; snd(m.us > m.them ? 'goal' : 'whistle'); const d = S.s, M = writtenMatch(f, m); U.lm = M; if (f.comp !== 'F') medAdd(M, d); U.pf = null; afterMatch(M, '', told); go(); }
+function wrote(f, m, told, txt) { U.pm = null; const d = S.s, M = writtenMatch(f, m), bk = txt ? baitWords(M, txt) : ''; snd(m.us > m.them ? 'goal' : 'whistle'); U.lm = M; if (f.comp !== 'F') medAdd(M, d); U.pf = null; afterMatch(M, bk, told); go(); }
 A.undo = () => { if (undo()) toast('Taken back.'); };
 A.again = () => { const z = undo(); if (!z?.again) return; const { k, v } = z.again; if (k === 'say') send(v); else if (k === 'life') life(v); else if (k === 'skip') skipTo(v); else if (k === 'sim') A.sim(); else if (k === 'opt') { A.opt(v[1], { dataset: { i: v[0] } }); } else if (k === 'write') { U.w = v; A.wgo(); } };
 A.edit = () => { const c = S.story[S.story.length - 1]; if (!c || c.me) return; sheet('Edit the story', `<form id="ed" class="stack"><textarea id="edt" rows="9" maxlength="1600" aria-label="Story text">${esc(c.t)}</textarea><button class="btn wide">Save</button><p class="mut sm">This changes the words. Scores and stats stay as they are. To change those, take it back.</p></form>`); };
@@ -120,8 +120,8 @@ A.wsc = v => { const w = U.w, r = w.us - w.g; w.t = $('#wt').value; w.on = 1; if
 A.wpk = v => { U.w.t = $('#wt').value; U.w.pk = +v; U.w.on = 1; writeSheet(1); };
 A.wgo = () => {
   const w = U.w, f = U.pf; if (!w || !f) return; if ($('#wt')) w.t = $('#wt').value.trim(); if (!w.t && !w.on) w.on = 1; const p = w.t ? wordsMatch(w.t, 1) : null, num = { us: w.us, them: w.th, goals: w.g, assists: w.a, scorers: w.sc, won_if_level: w.pk === 1 }, m = w.on || !p ? num : p; if (w.on && p?.minutes) m.minutes = p.minutes; if (w.on && p?.red) m.red = true;
-  shut(); snap({ k: 'write', v: w }); S.ideas = null; if (!w.t) return wrote(f, m, 0); S.story.push({ me: 1, t: w.t, i: S.s, y: S.y }); draw(1); if (!aiOn()) return wrote(f, m, 0);
-  tellLive(`This is how the match goes: ${w.t}${w.on ? ` Final numbers, use exactly these: ${tname(f.nat ? S.p.nat : S.club)} ${w.us}, opponents ${w.th}, my goals ${w.g}, my assists ${w.a}${w.sc.length ? ', other scorers ' + w.sc.join(', ') : ''}.` : ''}`, f).then(z => { wrote(f, w.on ? { ...num, minutes: z?.minutes, rating: z?.rating, red: z?.red } : z || m, 1); }).catch(e => { if (e?.code === 'gone') return; fail(e); wrote(f, m, 0); });
+  shut(); snap({ k: 'write', v: w }); S.ideas = null; if (!w.t) return wrote(f, m, 0); S.story.push({ me: 1, t: w.t, i: S.s, y: S.y }); draw(1); if (!aiOn()) return wrote(f, m, 0, w.t);
+  tellLive(`This is how the match goes: ${w.t}${w.on ? ` Final numbers, use exactly these: ${tname(f.nat ? S.p.nat : S.club)} ${w.us}, opponents ${w.th}, my goals ${w.g}, my assists ${w.a}${w.sc.length ? ', other scorers ' + w.sc.join(', ') : ''}.` : ''}`, f).then(z => { wrote(f, w.on ? { ...num, minutes: z?.minutes, rating: z?.rating, red: z?.red } : z || m, 1, w.t); }).catch(e => { if (e?.code === 'gone') return; fail(e); wrote(f, m, 0, w.t); });
 };
 // Reads a dictated match out of plain words, clause by clause: who scores, how many, who sets up whom, the score, the minutes.
 // force: the player said this is the match, so it is never treated as a plan.
