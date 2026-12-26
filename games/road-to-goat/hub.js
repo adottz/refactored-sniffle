@@ -27,7 +27,7 @@ function peopleH() {
   const l = S.chat.filter(c => !c.grp).sort((a, b) => (b.un > 0) - (a.un > 0) || trOf(b) - trOf(a)).slice(0, 12); return `<section class="sec"><div class="row sp"><h2>Your people</h2><button class="lk1" data-a="circle">Choose them</button></div><div class="ppl">${l.map(c => `<button data-a="who" data-v="${esc(c.id)}"><span style="--v:${Math.round(trOf(c))}">${cav(c, 'rd')}</span>${esc(isMate(c) || c.id === 'gaffer' ? sn(c.n) : c.n.split(' ')[0])}${c.un ? '<em></em>' : ''}</button>`).join('')}</div></section>`;
 }
 // Is this card the next step of the scene right before it? Those are shown as one.
-const follows = i => { const c = S.story[i], b = S.story[i - 1]; return !!(c?.sn?.[1].length && b?.sn && b.sn[0] === c.sn[0]); };
+const follows = i => { const c = S.story[i], b = S.story[i - 1]; return !!(c?.sn?.[1].length && b?.sn && b.sn[0] === c.sn[0] || c?.pn && b?.pn === c.pn); };
 const chainOf = i => { const l = [S.story[i]]; while (follows(i + 1)) l.push(S.story[++i]); return l; };
 function soFar() {
   const L = S.story.map((c, i) => [c, i]).filter(([c, i]) => !c.me && !follows(i)).slice(-(U.more2 ? 40 : 6)).reverse(); if (!L.length) return ''; const lc = S.story[S.story.length - 1];
