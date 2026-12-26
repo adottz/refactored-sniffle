@@ -42,9 +42,9 @@ POL UKR RUS CZE SVK HUN BLR LTU LVA EST ROU MDA|0011112|2,1,4
 CRO SRB BIH SVN MNE MKD ALB KOS BUL GEO ARM AZE|1111222|1,0,2`.split('\n').forEach(l => { const [n, s, h] = l.split('|'); n.split(' ').forEach(k => NLK[k] = [[...s].map(Number), h.split(',').map(Number)]); });
 const nlk = n => NLK[n] || [[0, 1, 2, 3, 4, 5, 6], [0, 1, 2]];
 // A made-up footballer: the same face every time, from his name and his country.
-function mug(k, nat) { const h = hsh(String(k)), [sk, hr] = nlk(nat), s = sk[h % sk.length], l = s > 4 ? ['y2', 'y4', 'y8', 'y10', 'y1', 'y2', 'y8'] : s > 2 ? ['y1', 'y3', 'y6', 'y10', 'y11', 'y9', 'y13'] : ['y3', 'y5', 'y6', 'y5', 'y9', 'y3'], f = l[(h >> 5) % l.length]; return fcId({ f, s: s === skN(f) ? -1 : s, h: s > 4 ? -1 : hr[(h >> 9) % hr.length] }); }
+function mug(k, nat) { const h = hsh(String(k)), [sk, hr] = nlk(nat), s = sk[h % sk.length], l = s > 4 ? ['y2', 'y4', 'y8', 'y10', 'y1', 'y2', 'y8'] : s > 2 ? ['y1', 'y3', 'y6', 'y10', 'y11', 'y9', 'y13'] : ['y3', 'y5', 'y6', 'y5', 'y9', 'y3'], f = l[(h >>> 5) % l.length]; return fcId({ f, s: s === skN(f) ? -1 : s, h: s > 4 ? -1 : hr[(h >>> 9) % hr.length] }); }
 // Somebody invented who is only passing through: a portrait plus the colours of the country they are from.
-function natLook(f, nat, seed) { if (!nat || !FBASE[f]) return f; const h = hsh(f + seed), [sk, hr] = nlk(nat), s = sk[h % sk.length]; return fcId({ f, s: s === skN(f) ? -1 : s, h: /^(da|co|mo3|f5|f8|f10|ag2|jo1|g7)/.test(f) || s > 4 ? -1 : hr[(h >> 7) % hr.length] }); }
+function natLook(f, nat, seed) { if (!nat || !FBASE[f]) return f; const h = hsh(f + seed), [sk, hr] = nlk(nat), s = sk[h % sk.length]; return fcId({ f, s: s === skN(f) ? -1 : s, h: /^(da|co|mo3|f5|f8|f10|ag2|jo1|g7)/.test(f) || s > 4 ? -1 : hr[(h >>> 7) % hr.length] }); }
 
 // ---------- the register: one name, one face ----------
 function castOf(n, mk) { const z = nzz(n), K = S.cast = S.cast || {}; if (!K[z]) { const l = Object.keys(K); if (l.length > 90) delete K[l[0]]; K[z] = mk(); } return K[z]; }

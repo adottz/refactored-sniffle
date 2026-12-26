@@ -92,7 +92,7 @@ function handle(q) {
   return {};
 }
 // One line on where you stand in the squad right now.
-function squadLine() { const D = depth(), r = D.riv, f = D.f; if (!r) return ''; const d = ovr() - r.o; return d >= 1 ? `In a ${f}, your place is yours to lose. ${sn(r.n)} is behind you.` : d >= -2 ? `It is you or ${r.n} for the same shirt in a ${f}.` : `${r.n} (${r.o}) is ahead of you in the ${f}. You are ${ovr()}.`; }
+function squadLine() { const D = depth(), r = D.riv, f = D.f; if (!r) return ''; const d = ovr() - r.o; return d >= 1 ? `In a ${f}, your place is yours to lose. ${sn(r.n)} is behind you.` : d >= -2 ? `It's you or ${r.n} for one shirt in a ${f}.` : `${r.n} (${r.o}) is ahead of you in the ${f}. You're rated ${ovr()}.`; }
 const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 
 // Picks a line and remembers it, so the same one does not come round again soon.

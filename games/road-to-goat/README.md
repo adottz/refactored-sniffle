@@ -25,6 +25,15 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 | `feed.js`, `tabs.js`, `phone.js`, `ui.js` | Story feed, season and legacy, the phone, saving and everything else on screen |
 | `pics.js`, `art.js`, `img/` | Photos, shirts painted in club colours, badges |
 | `tv.js`, `media.js` | TV shows and newspapers, loaded only when opened |
+| `past.js`, `skip.js` | The timeline (play on from any earlier moment) and skipping by days, matches, dates or years |
+| `god.js`, `godui.js`, `fate.js` | God mode: typed orders and the page with sliders, and how a decided result is played out |
+| `cast.js`, `bond.js`, `homes.js` | One fixed, editable face per person (grown and as a kid), the friend group, and where you live |
+| `vox.js`, `names.js` | How people talk by country or borough, the swearing switch, and invented names by country |
+| `goat.js`, `real.js`, `trade.js`, `moves.js` | The GOAT points, ratings on the FC 27 scale, transfer windows and coaches, and the scenes they cause |
+| `days.js`, `runs.js`, `weeks.js`, `weeks2.js` | Preseason scenes, long street storylines and the scenes between matches |
+| `heat.js`, `crowd.js`, `crowd2.js`, `after.js`, `press.js` | Rivalries, stadium noise and baiting, the match report, and press conferences |
+| `natl.js` to `natl4.js` | National teams that call you, wait for you, or get told no |
+| `react.js`, `acc.js`, `post.js`, `storm.js`, `cre.js`, `echo.js` | What the world makes of what you do: seven crowds, facts and who knows them, storms, creators, comments, the press officer, and meters that find their own level |
 
 ## Rebuilding parts
 
