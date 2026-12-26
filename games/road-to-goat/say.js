@@ -40,7 +40,7 @@ You put it in your bag. It's still warm.` };
 They murder you with it for two days. ${x} this, ${x} that, ${x}, pass the salt.
 On the third day somebody shouts it at you across the pitch because he needs the ball. You turn round. And that's that. It's yours.` }; }],
   ['pos', t => {
-    if (!/\b(play|switch|change|move|try|become|put me|convert|train)\b.{0,34}\b(as|at|to|in|on|a|an|up|position|behind)\b/i.test(t) || /\b(sign|club|transfer|love|watch)\b/i.test(t)) return; const p = POSS.find(x => x[1].test(t))?.[0], sd = sideW(t) || 0; if (!p || p === S.p.pos && (!sd || sd === (S.p.side || 0) || !/^(W|FB)$/.test(p)) || !askOnce('pos')) return; const c = co0(), nm = (POSS2[p]?.[sd + 1] || POSN[p]).toLowerCase(), same = p === S.p.pos, near1 = same || POSA[S.p.pos].split(' ').includes(p), gd = [{ op: 'player', pos: p, side: sd }];
+    if (!/\b(play(?:ing)?|switch(?:ing)?|change|mov(?:e|ing)|try(?:ing)?|become|put me|convert|train(?:ing)?)\b.{0,34}\b(as|at|to|in|on|a|an|up|position|behind)\b/i.test(t) || /\b(sign|club|transfer|love|watch)\b/i.test(t)) return; const p = POSS.find(x => x[1].test(t))?.[0], sd = sideW(t) || 0; if (!p || p === S.p.pos && (!sd || sd === (S.p.side || 0) || !/^(W|FB)$/.test(p)) || !askOnce('pos')) return; const c = co0(), nm = (POSS2[p]?.[sd + 1] || POSN[p]).toLowerCase(), same = p === S.p.pos, near1 = same || POSA[S.p.pos].split(' ').includes(p), gd = [{ op: 'player', pos: p, side: sd }];
     if (p === 'GK' || S.p.pos === 'GK') return { gd, n: `The player asked ${c} to change position to ${nm}. ${c} said no, with a smile.`, bg: 'train', w: 'After training', fx: { mgr: 1 }, t: `${c} looks at you for some time.
 [${c}] "${p === 'GK' ? 'In goal' : 'Out of the goal'}," he says.
 You say yeah.
@@ -181,7 +181,7 @@ It's the bone that gets you. You go quiet, and your foot starts tapping by itsel
 [Tattooist] "What's it for?" she says after an hour. You tell her. She stops the needle and wipes it, and she doesn't say anything, she just does that last bit again, slower.` }; }],
   // ---- places ----
   ['place', t => {
-    if (t.length > 220) return; const k = Object.keys(SPOT).find(k => SPOT[k].q && spotOn(k) && SPOT[k].q.test(t)); if (!k) return; if (k === 'night' && !adult()) return { gd: [{ op: 'player', age: 18 }], n: `The player is ${age()}. The door said no.`, bg: 'street', w: 'A door with a rope in front of it', fx: { mor: 1 }, t: `[Doorman] "Date of birth," he says.
+    if (t.length > 220) return; const k = Object.keys(SPOT).find(k => SPOT[k].q && (spotOn(k) || k === 'night') && !(k === 'home' && /\bparty\b/i.test(t)) && SPOT[k].q.test(t)); if (!k) return; if (k === 'quiet') { const m = /\b(mosque|masjid)\b/i.test(t) ? 'm' : /\b(church|mass|chapel|cathedral|candle)\b/i.test(t) ? 'c' : ''; if (m) LV().pr = m; } if (k === 'night' && !adult()) return { gd: [{ op: 'player', age: 18 }], n: `The player is ${age()}. The door said no.`, bg: 'street', w: 'A door with a rope in front of it', fx: { mor: 1 }, t: `[Doorman] "Date of birth," he says.
 You give him one. It isn't yours.
 He looks at your face. Then he looks over your shoulder, at the bus stop, where there's a poster with your face on it, two metres high, with your actual age in the slogan.
 [Doorman] "Go home, kid," he says. "I've got money on you Saturday."` }; if (spotLow(k)) return { n: `${V(SPOT[k].n)}: ${spotLow(k).toLowerCase()}. So not yet.`, t: `[Player care] "${spotLow(k)}," she says. She's got it on a list. Everything about you's on a list.`, bg: 'street', w: 'The training ground', fx: {} };

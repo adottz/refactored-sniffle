@@ -836,7 +836,7 @@ You put it back.
 ], { p: 'ground' });
 
 // ---------- the quiet place ----------
-const mosq = () => /MAR|ALG|TUN|EGY|SEN|MLI|GUI|GAM|TUR|KSA|IRN|IRQ|JOR|UAE|QAT|SYR|LBN|PLE|IDN|UZB|BHR|OMA|KOS|ALB|BIH/.test(prof().her || S.p.nat);
+const mosq = () => S.lv?.pr ? S.lv.pr === 'm' : /MAR|ALG|TUN|EGY|SEN|MLI|GUI|GAM|TUR|KSA|IRN|IRQ|JOR|UAE|QAT|SYR|LBN|PLE|IDN|UZB|BHR|OMA|KOS|ALB|BIH/.test(prof().her || S.p.nat);
 cityS('t_quiet0', 'A weekday', 'priest', QBG, () => mosq() ? 'The small mosque behind the market' : 'The small church behind the market', () => `There is nobody here at eleven in the morning, apart from an old man asleep, and {priest1}, who has the keys. She is standing on a ladder with a light bulb in her teeth.
 
 She takes it out.

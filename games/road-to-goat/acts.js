@@ -67,7 +67,7 @@ You look at the pizza box. It was a really good arrow.
 You both know somebody who had a plan like that. You still send his kid a shirt every Christmas. He signs the thank-you card from inside.`
   ]],
   // ---- people ----
-  [/\b(mom|mum|mama|mother|family|dad|papa|brother|sister|grandma|abuela|go home|visit home|hometown)\b/i, { mor: 7 }, 'home', [
+  [/\b(mom|mum|mama|mother|family|go home|visit home|hometown)\b/i, { mor: 7 }, 'home', [
     () => `She's got the door open before you're out of the lift. She heard the car. The whole building heard the car.
 [Mom] "You're too thin," she says. "And that car's too loud. Come in before somebody asks you for something."
 There's a pile of letters by the toaster, all to her, all from people you went to school with. She's opened every one. She's answered the first six by hand.
