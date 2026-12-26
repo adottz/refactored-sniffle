@@ -291,7 +291,7 @@ There is a noise from the others that you have not heard for eleven months.
 ]);
 
 // ---------- where you live ----------
-const homeAt = k => () => { S.lv = S.lv || {}; S.lv.home = k; };
+const homeAt = k => () => { moveHome(k, { force: 1, free: 1 }); };
 SCN('p_house', { n: 'A key', who: '', bg: 'street', w: 'Wednesday 15 July, {nb}' }, () => `The lady from player care has three keys on a ring and a car full of brochures. She drives with her knees when she talks.
 
 [Player care] "Most of you want the one with the pool," she says. "Then you ring me in November because the pool is green."

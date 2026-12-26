@@ -68,7 +68,7 @@ const ANY = [
   () => `Nobody asked you to. That is the part you like about it.\n${mt(1)} falls into step beside you on the way back. He says nothing for a while. The gravel makes the same noise under both of you.\n[${mt(1)}] "You are a strange one," he says in the end. "I mean it nicely. My last club had no strange ones. It was terrible."`
 ];
 // Words in quotation marks are what you say out loud, so they are spoken in the scene.
-const spoken = t => { const m = /["“]([^"”]{3,160})["”]/.exec(t) || /\b(?:say|tell (?:him|her|them|everyone|everybody|the \w+|\w+))\s+(?:that\s+)?(i .{3,120})$/i.exec(t); if (!m) return ''; const s = m[1].trim(); return `[${first()}] "${s[0].toUpperCase() + s.slice(1).replace(/\bi\b/g, 'I')}${/[.!?]$/.test(s) ? '' : '.'}"\n`; };
+const spoken = t => { const m = /["“]([^"”]{3,160})["”]/.exec(t) || /\b(?:say|tell (?:him|her|them|everyone|everybody|the \w+|\w+))\s+(?:that\s+)?(i .{3,120})$/i.exec(t); if (!m) return ''; const s = m[1].trim(); return `[${first()}] "\u2063${s[0].toUpperCase() + s.slice(1).replace(/\bi\b/g, 'I')}${/[.!?]$/.test(s) ? '' : '.'}"\n`; };
 function offline(t) {
   const q1 = asked(t); if (q1) return tell(q1, null, null, { fx: fx({ mor: 1 }), bg: 'dressing' });
   const ec = echoed(t), m0 = ACT.find(a => a[0].test(t)), m = m0 && ec && !m0[5] && ec && inf1(t).split(' ').length > 5 ? null : adult() || !m0 || !/date|party|bet/.test(String(m0[0])) ? m0 : null, e = m ? m[1] : { mor: 2 }, k = m ? m[2] : 'street', ai = ACT.indexOf(m), had = (S.acd = S.acd || []).includes(ai); if (m && !had) S.acd.push(ai);

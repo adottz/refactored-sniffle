@@ -1,6 +1,6 @@
 // Road to GOAT: the city between matches. The map, how a place remembers you, what comes back to you later, and what happens when you type something you want to do.
 const LV = () => { const L = S.lv = S.lv || {}; L.pl = L.pl || {}; L.on = L.on || {}; return L; }, dayN = () => Math.round(+today() / 864e5), wardN = () => { const L = LV(); return L.wn = L.wn || nmNew(DATA.lgNames[lgOf(S.club)] || 'en', '', 'm').split(' ')[0]; }, newAg = () => { const L = LV(); return L.agn = L.agn || nmNew(pick(['en', 'es', 'it', 'pt', 'fr'].filter(k => FEMN[k]))); };
-const hasLic = () => !S.prof || !!S.lv?.lic, homeH = () => S.lv?.home || 'flat', withMom = () => homeH() === 'mom', ownT = () => /flat|house/.test(homeH()), leagueN = () => S.ps ? 0 : S.sm.filter(m => m.mi).length;
+const hasLic = () => !S.prof || !!S.lv?.lic, withMom = () => homeH() === 'mom', ownT = () => /flat|house/.test(homeH()), leagueN = () => S.ps ? 0 : S.sm.filter(m => m.mi).length;
 
 // ---------- the places ----------
 // n name, d one line, p whose photo or im a picture, at on the map, s the story step by step, gap days between steps, g what a step needs, r what happens once the story is told.
@@ -138,11 +138,9 @@ function moveWorld() {
   const back = key => { const o = W[key]; S.chat.forEach(c => { if (c.wid?.[0] === key) { c.id = c.wid[1]; c.role = c.wid[2]; delete c.wid; } }); if (o) Object.assign(N, o.npc); delete W[key]; return o; };
   put('c:' + w.c, CLUBP, w.c, { kmn: S.kmn }); const km = ch('kitm'); if (km) { km.wid = ['c:' + w.c, 'kitm', km.role]; km.id = 'o' + hsh(w.c + 'km').toString(36); km.role = 'Kit man at ' + w.c; }
   if (city) { const lv = {}; for (const k of CITYL2) if (L[k] !== undefined) { lv[k] = L[k]; delete L[k]; } put('t:' + w.t, CITYP, w.t, { lv, pl: { ...L.pl } }); (L.langs = L.langs || {})[w.k] = L.lang; if (L.langs[n.k] === undefined) delete L.lang; else L.lang = L.langs[n.k]; }
-  const c1 = back('c:' + n.c), t1 = city ? back('t:' + n.t) : null; S.kmn = c1?.kmn; if (!S.kmn) delete S.kmn; if (city) { if (t1) Object.assign(L, t1.lv); else L.home = lv0h(w); }
+  const c1 = back('c:' + n.c), t1 = city ? back('t:' + n.t) : null; S.kmn = c1?.kmn; if (!S.kmn) delete S.kmn; if (city) { if (t1) Object.assign(L, t1.lv); else { L.home = 'hotel'; L.with = []; if (!S.q.some(q => q.id === 'hm_pick')) S.q.push({ t: 'sc', id: 'hm_pick' }); } }
   // What is told is told: in a new city a finished place goes straight on, with somebody new behind the counter.
   L.nw = {}; for (const k in SPOT) { const P = SPOT[k], ours = P.p && gone.includes(P.p) || city && /water|home/.test(k); if (!ours) continue; if (t1 && t1.pl[k] !== undefined) { L.pl[k] = t1.pl[k]; continue; } const done = (L.pl[k] || 0) >= P.s.length && k !== 'home' && !(k === 'drive' && L.lic); if (done && P.p) L.nw[k] = 1; else if (!done) { delete L.pl[k]; delete L.on[k]; if (k === 'ward') delete L.prom; } }
   if (L.nw.ward && L.prom) L.prom.ok = 1; for (const k of ['kit', 'knee']) { const a = S.arc?.[k]; if (!a || a.end) continue; if (a.off === n.c) delete a.off; else if (!a.off) a.off = w.c; }
   const ks = Object.keys(W); if (ks.length > 10) delete W[ks[0]];
 }
-// Where you live in the new place: your mother only comes along if she lives round the corner.
-const lv0h = () => adult() ? 'flat' : nearT() ? 'mom' : 'host';

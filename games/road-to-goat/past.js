@@ -62,7 +62,7 @@ const typedPt = (t, j) => { if (S && !S.over) tlAdd({ k: 'y', t: `“${String(t)
 
 // ---------- going back ----------
 // What you look like, how other people look and your god mode switches come with you. Everything else is as it was.
-const CARRY = () => { const p = S.p; return { p: { look: p.look, face: p.face, face0: p.face0, dz: p.dz, tone: p.tone }, S: { cast: S.cast, god: S.god } }; };
+const CARRY = () => { const p = S.p; const g = S.god && { ...S.god }; if (g) { delete g.fix; g.plans = undefined; } return { p: { look: p.look, face: p.face, face0: p.face0, dz: p.dz, tone: p.tone }, S: { cast: S.cast, god: g } }; };
 async function tlGo(id, then) {
   const e = tlE(id); if (!e || U.busy || TLN.go) return; TLN.go = 1; const tm = setTimeout(() => toast('Going back to ' + tlD(e, 1)), 500), j = await tlGet(id); clearTimeout(tm); TLN.go = 0; if (!j || !S) return toast('That moment is not on this device any more.');
   const last = S.pt && tlE(S.pt); if (!(last?.k === 'n' && last.n === S.story.length && last.y === S.y && last.s === S.s)) tlAdd({ k: 'n', t: 'Where you left off', w: 'Before you went back', n: S.story.length, b: 1 }, JSON.stringify(S));
@@ -85,6 +85,12 @@ function pastV(more) {
 }
 // Careers from before the timeline have scenes you can watch, but no saved moments to return to.
 function oldH() { const l = S.story.map((c, i) => [c, i]).filter(([c, i]) => !c.me && !c.pt && !follows(i)).slice(-24).reverse(); return `${l.length ? `<h3 class="tl-y">Older scenes<span>Watch only, they were not kept as moments</span></h3>${l.map(([c, i]) => `<button class="tl-r old" data-a="cineat" data-v="${i}"><i></i><span class="s-t">${cardThumb(c)}</span><span class="grow"><small>${esc(c.w)}</small><b>${esc(cardLine(c))}</b></span></button>`).join('')}` : ''}<button class="btn alt wide" style="margin-top:16px" data-a="relive">${ic('redo', 19)}Live this life again from day one</button>`; }
+const cpj = o => JSON.parse(JSON.stringify(o));
+// Everything you told the game when this life began, ready to begin again.
+function lifeMk() {
+  if (S.mk0) return Object.assign(mk0(), cpj(S.mk0), { own: S.own ? '' : LS.get('rtg_me_' + S.cid) || FMEM[S.cid] || undefined, st: 'rev', src: [] }); const p = S.p, P = prof(), c0 = S.car[0], lg = Object.keys(DATA.leagues).find(k => S.lg[k]?.includes(c0?.c || S.club)) || 'ESP';
+  return Object.assign(mk0(), { st: 'rev', name: p.n, nick: P.nick || S.nick || '', bio: S.bio || '', num: p.num, age: clamp(YEAR0 - p.by, 15, 35), bd: p.bd || [1, 1], h: p.h, nat: p.nat, her: P.her || '', home: p.home || '', pos: p.pos, pos2: p.pos2 || '', side: p.side, arch: p.arch, foot: p.foot, two: p.two || 0, look: p.look, face: p.face, fset: 1, dz: p.dz, tone: p.tone, own: LS.get('rtg_me_' + S.cid) || FMEM[S.cid] || undefined, dif: S.dif, agk: P.agk || 'pro', agr: P.agr || 'dad', tr: P.tr || [], li: P.li || [], idol: P.idol || [], wish: P.wish || '', dream: P.dream || '', nolove: P.nolove, sit: P.sit || 'signing', ac: P.ac || '', momk: S.momk || '', momn: S.momn || '', lg, club: c0?.c || S.club, ppl: S.chat.filter(c => !c.grp && !isRealC(c) && !isMate(c) && !/^(mom|gaffer|agent)$/.test(c.id)).slice(0, 10).map(c => ({ n: c.n, r: c.role, d: (c.d || '').replace(NOTE1, ''), tr: 70 })) });
+}
 Object.assign(A, {
   past() { if (!S || U.busy) return; shut(); cineClose(1); U.full = null; U.tl = 40; TLN.f = 'all'; pastV(); over.scrollTop = 0; }, tlc() { U.tl = 0; closeOver(); draw(); }, tlf(v) { TLN.f = v; U.tl = 40; pastV(); }, tlm() { pastV(1); },
   tlk() { sheet('Keep this moment', `<form id="tlk" class="stack"><label>Name it<input type="text" id="tlkn" maxlength="60" value="${esc(`${S.club}, ${dshort(today())}`)}"></label><button class="btn wide">Keep it</button></form>`); },
@@ -92,7 +98,8 @@ Object.assign(A, {
     const e = tlE(v); if (!e) return; const i = S.story.findIndex(c => c.pt === e.i), life = !tlWay().has(e.i);
     sheet(e.k === 'n' ? 'The life you left' : tlD(e, 1), `<div class="tl-c"><span class="s-t">${tlIm(e)}</span><div><h3>${esc(e.k === 'n' ? `${e.c}, aged ${e.a}` : e.t)}</h3><p class="mut">${esc([e.w, e.k === 'n' ? tlD(e, 1) : `${e.c}, aged ${e.a}, rated ${e.o}`].filter(Boolean).join('. '))}</p></div></div>${e.r ? `<p class="tl-w">What happened: ${esc(e.r)}</p>` : ''}<div class="stack" style="margin-top:14px"><button class="btn wide" data-a="tlg" data-v="${e.i}">${ic('play', 20)}${life ? 'Go on with this life' : 'Play from here'}</button>${life ? '' : `<button class="btn alt wide" data-a="tlgod" data-v="${e.i}">${ic('bolt', 20)}Go back and change something first</button>`}${i >= 0 ? `<button class="btn alt wide" data-a="cineat" data-v="${i}">${ic('eye', 20)}Only watch it again</button>` : ''}</div><p class="mut sm" style="margin-top:12px">${life ? 'The life you are living now is kept too.' : 'Everything that came after stays safe under Other lives, and you can return to it whenever you want.'}</p>`);
   },
-  tlg(v) { shut(); tlGo(v); }, tlgod(v) { shut(); tlGo(v, () => { if (A.god) A.god(); else A.steer(); }); },
+  tlg(v) { shut(); tlGo(v); }, tlgod(v) { shut(); tlGo(v, () => A.god()); },
+  relive1() { const m = lifeMk(); save(); push(); shut(); closeOver(); cineClose(1); S = null; U.pf = U.pm = U.lm = null; U.snaps = []; U.mk = m; make(); $('.nb').scrollTop = 0; },
   relive() { sheet('Live this life again', `<p>The same person, the same family and friends, from the first evening. You can change anything on the way in.</p><p class="mut sm" style="margin-top:8px">The career you are playing now stays in its save.</p><button class="btn wide" style="margin-top:14px" data-a="relive1">Start again</button>`); }
 });
 FORMS.tlk = () => { const t = $('#tlkn').value.trim() || 'A moment'; const p = S.pt && tlE(S.pt); if (p && p.k !== 'n' && !p.kp && p.y === S.y && p.s === S.s && S.story[S.story.length - 1]?.pt === p.i) { Object.assign(p, { t, b: 1, kp: 1 }); tlSave(); } else tlAdd({ k: 'k', t, w: 'You kept this one', b: 1, kp: 1 }, JSON.stringify(S)); shut(); save(); if (U.tl) pastV(); toast('Kept.'); };
