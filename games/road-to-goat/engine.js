@@ -263,7 +263,7 @@ function tick() {
   const w = WT[p.pos]; ATT.forEach(k => { const f = S.train === 'all' ? 1 : S.train === k ? 1 + 1.3 * (1 - (w[k] || 0)) : 1 - 1.3 * (w[S.train] || .05); let d = g / N * (g > 0 ? f : k === 'pac' || k === 'phy' ? 1.7 : k === 'men' || k === 'pas' ? .35 : 1); if (g <= 0 && S.train === k) d += .02 * lift; p.a[k] = clamp(p.a[k] + d, 20, 99); });
   p.fit = clamp(p.fit + 15 - S.inten * 1.8 + (S.own.physio ? 2 : 0) - (age() > 32 ? 2 : 0), 10, 100); if (p.inj > 0 && --p.inj === 0) S.q.push({ t: 'back' });
   S.mor += (62 - S.mor) * .03; if (sl.t === 'L') { S.cash += S.con.w * 1e3 * .55 + (S.spon || []).reduce((s, x) => s + x.w, 0) * 1e3; for (const k in S.own) S.cash -= (SHOP[k]?.up || 0); if (S.cash < 0) S.cash = 0; }
-  if (S.inten > 1 && chance(.012)) { p.inj = Math.max(p.inj, 2); S.q.push({ t: 'injury', n: 2, tr: 1 }); }
+  if (S.inten > 1 && !S.noinj && chance(.012)) { p.inj = Math.max(p.inj, 2); S.q.push({ t: 'injury', n: 2, tr: 1 }); }
 }
 const SHOP = {
   coach: { n: 'Personal coach', d: 'Attributes grow about 12% faster', c: 60e3, up: 2500 }, physio: { n: 'Private physio', d: 'Fewer injuries, slower ageing', c: 90e3, up: 3000 }, chef: { n: 'Private chef', d: 'Better growth, better recovery', c: 40e3, up: 1500 }, psych: { n: 'Sports psychologist', d: 'Calmer in big moments', c: 50e3, up: 1500 },

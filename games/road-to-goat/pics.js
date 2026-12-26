@@ -19,7 +19,7 @@ const px = (id, cls = '', alt = '') => `<img class="px ${cls}" src="${esc(IMG(id
 // ---------- you ----------
 // Old saves described a drawn face: hair and skin pick the closest portrait.
 const faceFrom = (l = {}) => { const h = l.h ?? 1, s = l.s ?? 3; return h === 6 ? 'y4' : h === 5 ? 'y10' : h === 4 ? 'y8' : (l.c ?? 0) > 3 && s < 4 ? 'y7' : s > 3 ? (h ? 'y4' : 'y2') : l.b === 2 ? (s > 2 ? 'y11' : 'y9') : s < 2 ? ((l.c ?? 0) > 0 ? 'y5' : 'y6') : h === 3 || h === 7 ? 'y3' : 'y1'; };
-const myFace = () => S.p.face === 'own' ? LS.get('rtg_me_' + S.cid) || S.p.face0 || 'y1' : S.p.face || (S.p.face = faceFrom(S.p.look));
+const myFace = () => S.p.face === 'own' ? FMEM[S.cid] || LS.get('rtg_me_' + S.cid) || S.p.face0 || 'y1' : S.p.face || (S.p.face = faceFrom(S.p.look));
 const myTone = () => S.p.tone ?? FACES[S.p.face]?.[1] ?? S.p.look?.s ?? 3;
 const meAv = (cls = '') => px(myFace(), 'av ' + cls);
 
@@ -32,7 +32,7 @@ function guessPic(c) {
   const r = nzz(c.role + ' ' + (c.d || '')), h = hsh(c.n + c.id), t = S ? myTone() : 3, u = used(), near = l => { const z = l.filter(x => !u.has(x)); return z.length ? z : l; }, tn = l => near(l).slice().sort((a, b) => Math.abs(FACES[a][1] - t) - Math.abs(FACES[b][1] - t))[0], pk = l => { const z = near(l); return z[h % z.length]; };
   if (c.id === 'mom' || /\b(mom|mother|aunt|grandma|abuela|tia)\b/.test(r)) return tn(MOMS); if (/\b(dad|father|uncle|grandfather|abuelo|tio)\b/.test(r)) return tn(DADS); const f = isFem(c.n);
   if (/\bagent\b/.test(r)) return f ? 'ag2' : 'ag1'; const w = nzz(c.role); if (/\b(journalist|reporter|press|media|presenter)\b/.test(w)) return 'jo1'; if (/\b(physio|doctor)\b/.test(w)) return 'ph1'; if (/\bcoach\b/.test(w)) return pk(BOSSES);
-  if (/\b(brother|sister|cousin|childhood)\b/.test(r)) { const l = near(/sister/.test(r) || f && !/brother/.test(r) ? WOMEN : MEN).slice().sort((a, b) => Math.abs(FACES[a][1] - t) - Math.abs(FACES[b][1] - t)); return l[h % Math.min(2, l.length)]; } return pk(f ? WOMEN : MEN);
+  if (/\b(brother|sister|cousin|childhood|twin|block|best friend)\b/.test(r)) { const l = near(/sister/.test(r) || f && !/brother/.test(r) ? WOMEN : MEN).slice().sort((a, b) => Math.abs(FACES[a][1] - t) - Math.abs(FACES[b][1] - t)); return l[h % Math.min(2, l.length)]; } return pk(f ? WOMEN : MEN);
 }
 const realCoach = n => Object.values(DATA.coaches || {}).some(x => (Array.isArray(x) ? x[0] : x) === n || String(x).split('|')[0] === n);
 const findP = n => { if (!S || !n) return null; const k = S.club + S.y + '.' + S.s; if (!findP.c || findP.k !== k) { findP.k = k; findP.c = new Map(); squadOf(S.club).concat(S.cap ? natSquad(S.p.nat) : []).forEach(p => { if (!findP.c.has(p.n)) findP.c.set(p.n, p); if (!findP.c.has(sn(p.n))) findP.c.set(sn(p.n), p); }); } return findP.c.get(n) || null; };

@@ -1,7 +1,7 @@
 // Road to GOAT: colours, badges, flags and icons. People and places are photos: see pics.js.
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lum = h => { const [r, g, b] = hex(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
 const mix = (a, b, t) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); }, onc = h => lum(h) > .36 ? '#141414' : '#ffffff', cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => momT(String(s ?? '')).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let uid = 0;
 const clubOf = c => CLUB[c] || natKit(c);
 const FC = { r: '#d3212d', w: '#ffffff', b: '#1f4fa8', n: '#12215c', g: '#138a4b', y: '#fccb12', k: '#181818', o: '#f3801f', s: '#74b8e8', m: '#7d1b3f' };

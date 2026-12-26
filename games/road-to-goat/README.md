@@ -14,6 +14,8 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 | `bio.js`, `start.js`, `begin.css` | How a life begins: reads a biography in plain words (age, people, club, wishes, who does the contracts), the creation screens, and what the world makes of it |
 | `pre.js`, `summer.js` | The summer: the calendar of steps from the last night at home to the first match, friendlies, the tour, later summers, birthdays |
 | `city.js`, `town.js` | The city between matches: scenes at eighteen places, the map, what comes back to you later, and what changes when you move to another club or city |
+| `face.js`, `img/y*m.webp` | The character designer: skin, face and hair, hair colour, own photo. The `y*m` pictures are masks (left half skin, right half hair) for repainting `y*.webp`. Also reads skin and hair words out of the biography |
+| `mine.js` | What the player decides: what you call your mother, your people and friends, the "You decide" page (make it happen, make it true, more or less of something, chapters), house parties and what they cost |
 | `say.js` | Typed sentences that really do something (number, position, transfers, buying, places, skipping time), questions and feelings |
 | `arcs.js` | The chapters: six storylines of five episodes, three endings each, and the engine that decides when the next episode is due |
 | `cine.js`, `cine.css` | Cinema mode: plays any story card as full-screen beats with faces, choices, timed answers and an end card |
@@ -35,7 +37,7 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 
 `ARCS` in `arcs.js` holds each chapter: when it can start (`c`), its episodes (`eps`) and endings (`ends`). An episode is a scene tree like those in `scenes.js`. An option is `[label, effects, trust, next, lock]`; `next` can carry `fl` (flags for later episodes), `rm` (what the person remembers), `mini` (a game, with `w` and `l` branches) and `end`. Progress lives in `S.arc[id]` as `{ e, f, at, log, end }`. Typed answers go through `myWords` in `live.js`: the live narrator writes a short reaction and picks the closest road, so a chapter can never be derailed.
 
-Load order matters: `arcs.js` and `games.js` come after `ui.js`, and `pre.js`, `summer.js`, `city.js`, `town.js`, `say.js`, `start.js` come after those, in that order.
+Load order matters: `arcs.js` and `games.js` come after `ui.js`, and `pre.js`, `summer.js`, `city.js`, `town.js`, `say.js`, `start.js`, `mine.js` come after those, in that order. `face.js` comes after `ui.js`.
 
 ## How the summer and the city work
 
@@ -48,7 +50,7 @@ Load order matters: `arcs.js` and `games.js` come after `ui.js`, and `pre.js`, `
 ## Rules the game keeps
 
 - Real players and coaches appear by shirt or place, never with a face, and only in light football moments. People with faces are invented adults.
-- Before the 18th birthday there is no dating, nightclub, drinking, smoking or betting, whatever the biography says (`adult()`, `NOT18`). Text about hurting yourself opens a page with help lines instead of a scene (`HURT`).
+- Before the 18th birthday there is no dating, nightclub, smoking or betting, whatever the biography says (`adult()`, `NOT18`). House parties and drinking exist, unglamorous, with a price (fitness, the coach, the family) and no brands or instructions. Text about hurting yourself opens a page with help lines instead of a scene (`HURT`).
 - Trophies, badges and shirts are generic. Player ratings are this game's own estimates.
 - Squads are real for the top divisions of England, Spain, Italy, Germany and France (except Le Mans) and 12 other big clubs. Everybody else is generated.
 

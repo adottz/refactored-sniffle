@@ -6,7 +6,7 @@ const A = {};      // every button on the page: data-a="name" runs A.name(data-v
 const LS = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem(k); } catch { } } };
 let DBX = null, UIDX = null, LIVE = false, READY = false;
 const wide = () => innerWidth >= 980;
-let tt; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(tt); tt = setTimeout(() => e.className = '', 2800); };
+let tt; const toast = t => { const e = $('#toast'); e.textContent = momT(String(t)); e.className = 'on'; clearTimeout(tt); tt = setTimeout(() => e.className = '', 2800); };
 
 // ---------- saving: this browser at once, the player's own cloud slot shortly after ----------
 let dirty = 0, writing = 0, timer;
@@ -17,7 +17,7 @@ async function push() { if (!DBX || !UIDX || !READY || !dirty || writing) return
 function loadMetas() { for (const k of [1, 2, 3]) { try { const d = JSON.parse(LS.get('rtg_s' + k)); if (d?.j) U.metas[k] = d; } catch { } } }
 async function cloud() {
   if (!window.claude?.use) { aiState = 'off'; return; }
-  claude.use('sample').then(s => { AI = s; aiState = s ? 'on' : 'off'; if (S) dock(); else if (U.mk) { readMk(); make(); } }).catch(() => aiState = 'off');
+  claude.use('sample').then(s => { AI = momAI(s); aiState = s ? 'on' : 'off'; if (S) dock(); else if (U.mk) { readMk(); make(); } }).catch(() => aiState = 'off');
   try {
     const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]); if (!d || !u) return; const id = await u.id(); if (!id) return; DBX = d; UIDX = id;
     // Nothing is written until the stored saves have really been read, so a slow start can never overwrite them.
@@ -32,7 +32,7 @@ async function cloud() {
   } catch { }
 }
 // Opens a saved career. Saves from the first version get real squads and a real dressing room here.
-function open1(j) { const s = JSON.parse(j); if (!s?.p) throw 0; const old = !(s.v >= 2); S = s; if (old) { migrate(); S.pals = []; newRoom(); S.old1 = 1; } else fresh(); if (S.club && !S.wat) S.wat = wat0(); }
+function open1(j) { const s = JSON.parse(j); if (!s?.p) throw 0; const old = !(s.v >= 2); S = s; if (old) { migrate(); S.pals = []; newRoom(); S.old1 = 1; } else fresh(); if (S.club && !S.wat) S.wat = wat0(); oneMom(); faceBack(); }
 function load(k) { try { open1(U.metas[k].j); U.slot = k; U.opened = U.metas[k].at; LS.set('rtg_last', k); LS.set('rtg_s' + k, JSON.stringify(U.metas[k])); U.pf = U.pm = null; U.snaps = []; U.tab = 'story'; U.scr = 'home'; theme(); shell(); go(1); if (S.old1) { delete S.old1; sheet('Your career got bigger', `<p>${esc(S.club)} now have their real squad, with a dressing-room chat and a fight for your place.</p><p style="margin-top:8px">You no longer pick between earning it and writing it. Every match can be played, written or simmed, and you can write a single moment in the middle of a match.</p><button class="btn wide" style="margin-top:14px" data-a="shut">Carry on</button>`); } } catch (e) { console.error(e); S = null; toast('That save could not be opened.'); title(); } }
 
 // ---------- take it back, do it again ----------
@@ -177,7 +177,7 @@ Object.assign(A, {
   sim() { if (!U.pf || pend() >= 0) return; showAll(); snap({ k: 'sim' }); const m = simOne(U.pf); snd(m.win > 0 ? 'goal' : 'whistle'); U.pf = null; afterMatch(m, ''); afterBeat(m); go(); },
   idea(v, e) { send(e.textContent); },
   retell() { const c = S.story[S.story.length - 1]; if (!c?.mk || U.busy) return; snap(0); c.mk = 0; tellLive('Notes: ' + bare(c.t), null, 'match').then(() => { save(); draw(1); }).catch(e => { if (e?.code === 'gone') return; c.mk = 1; fail(e); draw(1); }); },
-  menu() { sheet('Menu', `<div class="stack"><button class="btn alt wide" data-a="time">${ic('ff', 20)}Move time on</button><button class="btn alt wide" data-a="hist">${ic('story', 20)}Your history</button><button class="btn alt wide" data-a="looks">${ic('user', 20)}Change your look</button><button class="btn alt wide" data-a="appm" data-v="set">${ic('gear', 20)}Settings and saves</button><button class="btn alt wide" data-a="title">Save and go to the title screen</button></div><p class="mut sm" style="margin-top:12px">${LIVE ? 'Saved to your account.' : 'Saved in this browser.'}</p>`); },
+  menu() { sheet('Menu', `<div class="stack"><button class="btn wide" data-a="steer">${ic('pen', 20)}You decide what happens</button><button class="btn alt wide" data-a="circle">${ic('user', 20)}Your people</button><button class="btn alt wide" data-a="time">${ic('ff', 20)}Move time on</button><button class="btn alt wide" data-a="hist">${ic('story', 20)}Your history</button><button class="btn alt wide" data-a="looks">${ic('user', 20)}Change your look</button><button class="btn alt wide" data-a="appm" data-v="set">${ic('gear', 20)}Settings and saves</button><button class="btn alt wide" data-a="title">Save and go to the title screen</button></div><p class="mut sm" style="margin-top:12px">${LIVE ? 'Saved to your account.' : 'Saved in this browser.'}</p>`); },
   appm(v) { shut(); closeOver(); A.app(v); }, close: () => closeOver(), title() { if (S) { save(); push(); } S = null; U.mk = null; U.pf = U.pm = U.lm = null; U.snaps = []; shut(); closeOver(); cineClose(1); document.documentElement.removeAttribute('style'); title(); },
   retire: () => retire(0), unret() { S.over = 0; closeOver(); go(); }
 });
