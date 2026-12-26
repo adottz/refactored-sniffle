@@ -93,7 +93,7 @@ const NTHD = {
 };
 function ntPub(n, how = 'list') {
   const N = ntS(), c = ntc(n), y = c.st === 'in' || N.my === n; if (c.pub === c.at) return; c.pub = c.at || prNow(); N.now = n; const H = NTHD[y ? 'y' : 'n'], z = H[n] || H[ntKd(n)], b0 = BUF.off; BUF.off = 1; paper(tf(z[0]), tf(z[1]).replace('{sp}', NTSP[n] || 'weather'), { o: `${natAdj(n)} press`, y: 'o' }); const k = ntLoud(n); for (let i = 0; i < k; i++) ntSay(n, !y && c.why === 'money' && how === 'me' && i < 2 ? 'm' : y ? 'y' : 'n', i); BUF.off = b0;
-  if (!y) { N.hot = { n, at: prNow() }; fx({ fame: 1 + ntM(n) * 2 }); S.fol *= 1 + .01 * ntM(n); } return 1;
+  acAct(y ? 'yay' : 'nay', { x: natThe(n) }); if (!y) { if (typeof storm === 'function' && !SK.on) storm('nay', { t: `You said no to ${natThe(n)}`, h: 10 + ntM(n) * 44, c: '' }); N.hot = { n, at: prNow() }; fx({ fame: 1 + ntM(n) * 2 }); S.fol *= 1 + .01 * ntM(n); } return 1;
 }
 // After every match: who has found out what, and what they do about it. It costs nothing on a day when nothing happened.
 function ntTick() {

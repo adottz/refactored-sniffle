@@ -44,7 +44,7 @@ async function dzSet(k, v) {
   const m = lkT(); if (!m) return; if (!S) readMk(); if (k === 's' && lkOwn(m)) { if (+v >= 0) m.tone = SKT[+v][2]; } else { const own = lkOwn(m), D = { ...lkD(m), [k]: k === 'f' ? v : +v }; m.dz = D; if (own) { const h = $('#lkh'); if (h) h.hidden = false; } }
   document.querySelectorAll(`[data-g="${k}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v)))); try { await dzApply(m); } catch { toast('That picture did not load. Try once more.'); } if (S) { save(); draw(); } if (k !== 'f') lkThumbs();
 }
-Object.assign(A, { dzs: v => dzSet('s', v), dzf: v => dzSet('f', v), dzh: v => dzSet('h', v) });
+Object.assign(A, { dzs: v => dzSet('s', v), dzf: v => dzSet('f', v), dzh: v => { dzSet('h', v); if (S) onLook('your hair'); } });
 A.looks = k => { sheet('Your look', lookUI(S.p), k); lkThumbs(); };
 // On another phone the picture is painted again from the recipe.
 function faceBack() { const p = S?.p; if (p?.dz && p.face === 'own' && !LS.get('rtg_me_' + S.cid) && !FMEM[S.cid]) dzApply(p).then(() => { if (S?.p === p) draw(); }).catch(() => { }); }

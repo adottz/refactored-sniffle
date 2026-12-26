@@ -210,7 +210,7 @@ function resolveSlot(g) {   // g = [home, away, penWinner?] for your own match, 
   if (sl.t === 'T') tourResolve(sl, g, mine);
   if (sl.t === 'WC') { if (sl.w > 10) S.wo = 0; else S.wc = 1; S.off = S.off.filter(o => o.t === 'renew'); }
   if (sl.t === 'WO') { S.wo = 1; genOffers(); worldWindow(1); S.q.push({ t: 'moves', w: 1 }); }
-  S.fx = null; tick(); S.s++; ntStep();
+  S.fx = null; tick(); S.s++; ntStep(); if (typeof wkStep === 'function') wkStep();
 }
 
 // ---------- summer tournaments ----------
@@ -249,9 +249,9 @@ function tourResolve(sl, g, mine) {
 const formAvg = () => S.form.reduce((a, b) => a + b, 0) / S.form.length;
 function bump(k, v) { if (k in S.rel) S.rel[k] = clamp(S.rel[k] + v, 0, 100); else if (k === 'fit') S.p.fit = clamp(S.p.fit + v, 10, 100); else if (k === 'cash') S.cash += v; else if (k in S) S[k] = clamp(S[k] + v, 0, 100); }
 function settle(M) { const b = S.bet; if (!M.s.min) return; b.done = M.s.g >= (b.g || 0) && M.s.a >= (b.a || 0) && (!b.w || M.win > 0); S.q.push({ t: 'bet', b }); if (b.done) { bump('aura', 5); bump('team', 3); } else { bump('aura', -3); bump('team', 1); if (b.cost) S.cash -= Math.min(S.cash * .1, b.cost); } S.bet = null; }
-function marks(M) { const T = S.tot, s = M.s, r = S.rec; if (!s.min) return; const q = (k, t) => { if (!r[k]) { r[k] = 1; S.q.push({ t: 'mile', k, x: t }); } };
+function marks(M) { const T = S.tot, s = M.s, r = S.rec; if (!s.min) return; const q = (k, t) => { if (!r[k]) { r[k] = 1; S.q.push({ t: 'mile', k, x: t }); if (/^g\d{2}/.test(k)) S.recb = S.y * 90 + S.s; } };
   if (T.ap === 1) q('debut', 'Professional debut'); if (T.g >= 1) q('g1', 'First senior goal'); if (s.g >= 3) q('hat', 'First hat-trick'); if (T.nap === 1) q('cap', 'First cap for ' + NAT[S.p.nat].n); [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000].forEach(n => { if (T.g >= n) q('g' + n, n + ' career goals'); }); r.best = Math.max(r.best || 0, M.r); r.mostg = Math.max(r.mostg || 0, s.g); }
-function trophy(n, k) { S.tro.push({ y: S.y + 1, n, k, c: NAT_K(k) ? S.p.nat : S.club }); bump('fame', 6); bump('aura', 6); bump('fans', 8); bump('mor', 15); S.fol *= 1.12; S.q.push({ t: 'trophy', n, k }); }
+function trophy(n, k) { S.tro.push({ y: S.y + 1, n, k, c: NAT_K(k) ? S.p.nat : S.club }); bump('fame', 6); bump('aura', 6); bump('fans', 8); bump('mor', 15); S.fol *= 1.12; S.q.push({ t: 'trophy', n, k }); if (typeof onTrophy === 'function') onTrophy(n, k); }
 const NAT_K = k => DATA.tours[k] && k !== 'CWC';
 
 // ---------- life between matches ----------
@@ -270,7 +270,7 @@ const SHOP = {
   coach: { n: 'Personal coach', d: 'Attributes grow about 12% faster', c: 60e3, up: 2500 }, physio: { n: 'Private physio', d: 'Fewer injuries, slower ageing', c: 90e3, up: 3000 }, chef: { n: 'Private chef', d: 'Better growth, better recovery', c: 40e3, up: 1500 }, psych: { n: 'Sports psychologist', d: 'Calmer in big moments', c: 50e3, up: 1500 },
   boots: { n: 'Custom boots', d: 'Aura +4', c: 5e3, aura: 4 }, watch: { n: 'Luxury watch', d: 'Aura +6', c: 45e3, aura: 6 }, car: { n: 'Sports car', d: 'Aura +8, fame +2', c: 220e3, aura: 8, fame: 2 }, mom: { n: 'House for your mom', d: 'Morale +25, aura +10', c: 600e3, aura: 10, mor: 25 }, pent: { n: 'City penthouse', d: 'Aura +8, morale +10', c: 2.4e6, aura: 8, mor: 10 }, found: { n: 'Your own foundation', d: 'Fans +15, aura +12', c: 1.5e6, aura: 12, fans: 15 }, jet: { n: 'Private jet share', d: 'Aura +12, fame +4', c: 9e6, aura: 12, fame: 4 }, club: { n: 'Buy your hometown club', d: 'Aura +20, fans +10', c: 45e6, aura: 20, fans: 10 }
 };
-function buy(k) { const x = SHOP[k]; if (S.own[k] || S.cash < x.c) return false; S.cash -= x.c; S.own[k] = S.y;['aura', 'fame', 'mor', 'fans'].forEach(f => x[f] && bump(f, x[f])); return true; }
+function buy(k) { const x = SHOP[k]; if (S.own[k] || S.cash < x.c) return false; S.cash -= x.c; S.own[k] = S.y;['aura', 'fame', 'mor', 'fans'].forEach(f => x[f] && bump(f, x[f])); if (typeof onBuy === 'function') onBuy(k, x); return true; }
 
 // ---------- transfers ----------
 function clubFor(o, lo, hi, not = []) { const l = []; for (const k in S.lg) for (const c of S.lg[k]) { const d = need(R(c)) - o; if (c !== S.club && !not.includes(c) && d >= lo && d <= hi) l.push([c, k, DATA.leagues[k].q * (k === 'KSA' ? (age() > 29 ? 1.6 : .35) : 1) * (1.2 - Math.abs(d) * .06)]); } return l; }
@@ -286,11 +286,11 @@ function pitch0(c) { const d = ovr() + (S.fame - 40) * .04 + (formAvg() - 6.9) *
 function negotiate(o, ask) { const R2 = { Prospect: 0, Rotation: 1, Starter: 2, Star: 3 }; let str = ask.w / o.w - 1 + (R2[ask.role] - R2[o.role]) * .1 + (ask.cl ? .05 : 0) + ask.gb / Math.max(1, o.w) * .22 - (o.gb / Math.max(1, o.w) * .22); if (str <= .001 || str < (o.cap - 1) * rnd()) { Object.assign(o, ask); o.agreed = 1; return 'yes'; } o.pat--; if (str > (o.cap - 1) * 2.4 || o.pat <= 0) { S.off = S.off.filter(x => x !== o); return 'walk'; } o.w = Math.round((o.w + (ask.w - o.w) * .35 * clamp(o.cap - 1, .1, .4) * 3) * 10) / 10; return 'counter'; }
 function join(o) {
   const from = S.club; if (o.t === 'loan') { S.loan = { from, con: S.con, y: S.y }; S.con = { ...S.con, role: o.role }; } else { S.con = { w: o.w, to: S.y + o.y, role: o.role, gb: o.gb || 0, cl: o.cl || 0 }; if (o.t === 'buy') S.rec.fee = Math.max(S.rec.fee || 0, o.fee); S.cash += o.w * 1e3 * 6; }
-  (S.moves = S.moves || []).push({ y: S.y, from, to: o.c, fee: o.fee, t: o.t }); setClub(o.c); S.off = []; bump('fame', R(o.c) > R(from) ? 5 : 1); S.fol *= 1 + clamp((R(o.c) - 70) * .006, 0, .2); S.q.push({ t: 'signed', c: o.c, from, fee: o.fee, k: o.t });
+  (S.moves = S.moves || []).push({ y: S.y, from, to: o.c, fee: o.fee, t: o.t }); setClub(o.c); S.off = []; bump('fame', R(o.c) > R(from) ? 5 : 1); S.fol *= 1 + clamp((R(o.c) - 70) * .006, 0, .2); S.q.push({ t: 'signed', c: o.c, from, fee: o.fee, k: o.t }); if (typeof onMove === 'function') onMove(from, o.c);
 }
 function setClub(c) { if (S.club && S.club !== c && S.mgr) chSet(S.club, S.mgr.n, S.mgr.f, S.mgr.st); S.club = c; S.rel = { mgr: 55, team: 48, fans: 52 }; S.mgr = mkMgr(c); const k = lgOf(c); S.tm = {}; if (k && !S.gen[k]) genFor(k); }
 function renewOffer() { const o = mkOffer(S.club, 'renew'); o.w = Math.round(Math.max(S.con.w * 1.05, wage(ovr(), lgOf(S.club)) * (.95 + rnd() * .2)) * 10) / 10; o.y = age() > 31 ? 1 : ri(2, 4); return o; }
-function acceptRenew(o) { S.con = { w: o.w, to: S.y + 1 + o.y, role: o.role, gb: o.gb || 0, cl: o.cl || 0 }; S.off = S.off.filter(x => x !== o); bump('mgr', 5); bump('fans', 6); S.q.push({ t: 'renewed' }); }
+function acceptRenew(o) { S.con = { w: o.w, to: S.y + 1 + o.y, role: o.role, gb: o.gb || 0, cl: o.cl || 0 }; S.off = S.off.filter(x => x !== o); bump('mgr', 5); bump('fans', 6); S.q.push({ t: 'renewed' }); if (typeof onDeal === 'function') onDeal(o); }
 
 // ---------- season end and awards ----------
 const sum = k => S.ss.L[k] + S.ss.C[k] + S.ss.E[k] + S.ss.I[k];

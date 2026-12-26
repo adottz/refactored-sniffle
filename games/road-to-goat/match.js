@@ -176,6 +176,7 @@ function shootout(M) { if (!M.pens) pkStart(M); let n; while (n = pkNext(M)) pkT
 function rate(M) {   // ratings for all players, yours included
   const o = []; [0, 1].forEach(s => { const T = M.T[s], ag = M.sc[1 - s], d = M.sc[s] - ag; T.on.concat(T.off).filter(Boolean).forEach(p => { const mins = (p.to ?? (M.et ? 120 : 90)) - (p.from || 0); let r; if (p.me) r = M.r; else r = 6.5 + p.r + hg(p.k + S.s + S.y, 'r') * .28 + clamp((p.o - T.kn) * .025, -.2, .25) + Math.sign(d) * .22 + clamp(d, -3, 3) * .06 + (mins > 45 && 'GK CB FB DM'.includes(p.pos) ? (ag === 0 ? .55 : -.14 * Math.max(0, ag - 1)) : 0); p.rt = p.me ? r : clamp(Math.round((mins < 25 ? 6.4 + (r - 6.4) * .7 : r) * 10) / 10, 3.5, 10); p.min = mins; o.push(p); }); }); return o;
 }
+const mSoft = (k, v) => typeof soft === 'function' ? soft(k, v) : v;
 function finish(M) {
   M.wd = when();
   const s = M.s, mi = Math.max(0, Math.min(M.et ? 120 : 90, M.to) - M.from), us = M.sc[M.side], th = M.sc[1 - M.side], f = M.fx; let win = us > th ? 1 : us < th ? -1 : 0; if (M.pw !== undefined) win = M.pw === M.side ? 1 : -1;
@@ -187,8 +188,8 @@ function finish(M) {
     const B = f.comp === 'F' ? S.ps.ss = S.ps.ss || zst() : S.ss[f.comp === 'T' ? (f.nat ? 'I' : 'E') : f.comp]; for (const k in s) B[k] = (B[k] || 0) + s[k];
     if (f.comp !== 'F') { if (f.nat) { T.nap++; T.ng += s.g; T.na += s.a; } T.ap++; T.g += s.g; T.a += s.a; T.cs += s.cs; T.xg += s.xg; T.mom += s.mom; T.yc += s.yc; T.rc += s.rc; if (s.g >= 3) T.hat++; T.wg = (T.wg || 0) + (s.wg || 0); T.wa = (T.wa || 0) + (s.wa || 0); if (M.wrm) T.wm = (T.wm || 0) + 1; }
     S.form.push(r); if (S.form.length > 6) S.form.shift();
-    const d = r - 6.75; if (!f.nat) { bump('mgr', clamp(d * 1.9, -4, 4)); bump('fans', clamp(d * 1.6 + s.g * .7, -4, 5)); } bump('team', clamp(d * .9 + s.a * .8, -2, 3)); bump('mor', clamp(d * 3 + win * 1.5, -7, 7));
-    const big = f.fin ? 2.5 : f.comp === 'F' ? .4 : f.comp === 'E' || f.comp === 'T' ? 1.5 : 1; bump('fame', (s.g * .55 + s.a * .3 + Math.max(0, d) * .35) * big * (S.fame > 85 ? .4 : S.fame > 65 ? .65 : 1)); bump('aura', clamp((d * .8 + s.g * .5 - s.rc * 4) * big, -4, 5) * (S.aura > 85 ? .4 : 1)); S.fol *= 1 + clamp(.002 + s.g * .007 * big + s.a * .003 + (r > 8 ? .004 : 0), 0, .06);
+    const d = r - 6.75; if (!f.nat) { bump('mgr', mSoft('mgr', clamp(d * 1.9, -4, 4))); bump('fans', mSoft('fans', clamp(d * 1.6 + s.g * .7, -4, 5))); } bump('team', mSoft('team', clamp(d * .9 + s.a * .8, -2, 3))); bump('mor', clamp(d * 3 + win * 1.5, -7, 7));
+    const big = f.fin ? 2.5 : f.comp === 'F' ? .4 : f.comp === 'E' || f.comp === 'T' ? 1.5 : 1; bump('fame', mSoft('fame', (s.g * .8 + s.a * .4 + Math.max(0, d) * .5) * big)); bump('aura', mSoft('aura', clamp((d * .8 + s.g * .7 - s.rc * 4) * big, -4, 5))); S.fol *= 1 + clamp(.002 + s.g * .007 * big + s.a * .003 + (r > 8 ? .004 : 0), 0, .06);
     S.p.fit = gA('fresh') ? 100 : clamp(S.p.fit - mi * .3, 15, 100); M.inj = 0; if (f.comp !== 'F' && !S.noinj && chance((mi / 90) * .014 * (1 + Math.max(0, 78 - S.p.fit) / 18) * (S.own.physio ? .65 : 1) * (age() > 31 ? 1.4 : 1))) { S.p.inj = pick([2, 2, 3, 3, 4, 5, 7, 10, 18, 30]); M.inj = S.p.inj; S.q.push({ t: 'injury', n: S.p.inj }); }
     if (s.rc && f.comp !== 'F') S.p.sus = s.yc > 1 ? 1 : 3; if (f.nat) S.natp += win * .5 + (r > 7.5 ? .3 : 0); if (S.con.gb && s.g && !f.nat && f.comp !== 'F') S.cash += S.con.gb * 1e3 * s.g; if (S.con.csb && s.cs && !f.nat && f.comp !== 'F') S.cash += S.con.csb * 1e3;
     if (f.nat) ntPlayed(M); if (f.comp === 'L') { const m = slotDate().getUTCMonth(), Q = S.pm; if (Q && Q.m !== m) { month(Q); S.pm = null; } S.pm = S.pm || { m, n: 0, r: 0, g: 0, a: 0 }; S.pm.n++; S.pm.r += r; S.pm.g += s.g; S.pm.a += s.a; }
