@@ -129,3 +129,8 @@
 .wd-d{display:flex;gap:8px;align-items:center;width:100%;text-align:left;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line)}.wd-d>.ic{color:var(--mut);flex:none;margin:0 -3px}.wd-d .grow{margin-left:6px;min-width:0}.wd-d b{display:block;font-weight:600;font-size:16.5px;line-height:1.2}.wd-d small{color:var(--mut);font-size:14px;line-height:1.3;display:block}.wd-d strong{font:800 21px/1 var(--h);white-space:nowrap}.wd-d>.av{width:46px;height:46px;flex:none}
 .wd-t{list-style:none;padding:0;margin:0}.wd-t li{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--line)}.wd-t li b{font:800 21px/1 var(--h);min-width:26px}.wd-t .us{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 22%,transparent),transparent);margin:0 -10px;padding:0 10px;border-radius:10px;font-weight:700}
 .wd-go{padding:26px 18px 6px}.wd-go .btn{min-height:54px;font-size:18px;background:#f4f2ed;color:#0b0c10}.wd .vs1{border-color:var(--line)}
+
+/* ---------- your countries ---------- */
+.ntc{display:grid;gap:11px;margin-bottom:12px}.ntc.on{box-shadow:inset 0 0 0 2px var(--ac)}.ntc h3{font:800 24px/1.05 var(--h)}.ntc .btn{flex:1 1 auto}
+.ntn{font:800 34px/.9 var(--h);text-align:right;font-variant-numeric:tabular-nums}.ntn small{display:block;font-size:13px;line-height:1.3;font-weight:500;font-family:Barlow,system-ui,sans-serif;color:var(--mut);margin-top:4px}
+.ntb{height:8px;border-radius:9px;background:var(--card2);overflow:hidden}.ntb i{display:block;height:100%;min-width:6px;border-radius:9px;background:var(--ac)}

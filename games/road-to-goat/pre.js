@@ -33,10 +33,10 @@ const tf = s => { const t = typeof s === 'function' ? s() : s; return typeof t =
 // ---------- writing scenes short ----------
 // SCN(id, { n title, who, bg, w when, c when it can happen, ch label }, text, answers). Answer: [label, effects, trust, result, extra].
 // Result: text, or [text, more answers], or { mini: [game, options], w: result, l: result }. Extra: do, why, fact, msg, post, news, tw, grp, roll, att, lk, bg.
-const PSC = new Map(), optsN = l => l.map(([lab, f, tr, r, x]) => [() => tf(lab), f, tr, nodeN(r, x), x?.lk]);
+const PSC = new Map(), optsN = l => l.map(([lab, f, tr, r, x]) => [() => tf(lab), f, tr, nodeN(r, x), x?.lk, x?.rx]);
 function nodeN(r, x = {}) {
   if (r?.mini) return { mini: [r.mini[0], () => ({ ...(typeof r.mini[1] === 'function' ? r.mini[1]() : r.mini[1]) })], w: nodeN(r.w, { ...x, ...r.wx }), l: nodeN(r.l, { ...x, ...r.lx }) }; const z = () => val(r), o = { t: () => { const y = z(); return tf(Array.isArray(y) ? y[0] : y); } }; if (Array.isArray(r)) o.o = optsN(r[1]); else if (typeof r === 'function') { let L = null, K = null; Object.defineProperty(o, 'o', { get() { const y = z(); if (!Array.isArray(y)) return undefined; if (K !== y[1]) { K = y[1]; L = optsN(K); } return L; } }); }
-  const { do: d, why, roll, att, bg, w, rm, fl: f1, end, inj, ...y } = x; if (d) o.do = d; if (f1) o.fl = f1; if (end) o.end = end; if (inj) o.inj = inj; if (why) o.why = why; if (roll) o.roll = roll; if (att) o.att = att; if (bg) o.bg = bg; if (rm) o.rm = rm; if (Object.keys(y).some(k => k !== 'lk')) o.x = { ...y, fact: y.fact && (() => tf(y.fact)) }; return o;
+  const { do: d, why, roll, att, bg, w, rm, fl: f1, end, inj, rx, ...y } = x; if (d) o.do = d; if (f1) o.fl = f1; if (end) o.end = end; if (inj) o.inj = inj; if (why) o.why = why; if (roll) o.roll = roll; if (att) o.att = att; if (bg) o.bg = bg; if (rm) o.rm = rm; if (Object.keys(y).some(k => k !== 'lk')) o.x = { ...y, fact: y.fact && (() => tf(y.fact)) }; return o;
 }
 function SCN(id, m, t, o) { PSC.set(id, { id, any: 1, ...m, w: () => tf(m.w), t: () => tf(t), o: optsN(o) }); }
 

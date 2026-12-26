@@ -80,13 +80,40 @@ function send(t, raw) {
   let gk = '', D = i < 0 && !raw ? doIt(t) : null; if (D?.run) { U.snaps.pop(); return D.run(); } if (D?.go) { const k = D.go; if (!mvLeft()) D = { n: `${V(SPOT[k].n)} is closed by now, it is late. The player has already filled this day.`, w: 'Late', bg: 'street', fx: { mor: 1 }, t: `By the time you get there the lights are off. A guy's pulling the shutter down with a hook. He looks at you, he looks at his watch, and he shakes his head.\nYou take the long way home. That was the day. Move time on, and the city opens again.` }; else if (!aiOn() || t.length < 46 && spotNext(k).id || SPOT[k].say) { if (spotNext(k).id || !SPOT[k].say) { if (!/^go to /i.test(t)) S.story.push({ me: 1, t, i: S.s, y: S.y }); return visitTo(k, t); } beenTo(k); D = null; } else { U.note = spotNote(k); beenTo(k); gk = k; D = null; } } if (D?.sc) { S.story.push({ me: 1, t, i: S.s, y: S.y }); startScene(D.sc); save(); return draw(1); }
   if (i < 0) S.story.push({ me: 1, t, i: S.s, y: S.y }); const f = U.pf; if (aiOn()) { if (D) U.note = sayTrue(D); const ap = D?.app; return tellLive(t, f).then(m => { if (ap) S.story[S.story.length - 1].app = ap; if (m && f && U.pf === f) wrote(f, m, 1, t); else { save(); draw(1); } }).catch(e => { if (e?.code === 'gone') return; U.note = ''; fail(e); if (gk) return again1(gk, t); if (D) { sayScene({ t: D.t, w: D.w, bg: D.bg, app: D.app, tail: D.tail }, t); save(); return draw(1); } local(t, f, c0); }); } if (D) { sayScene(D, t); save(); return draw(1); } local(t, f, c0);
 }
+// What kind of thing was said. The same test runs over your words and over the answers, and what they have in common decides.
+const SAYIN = {
+  money: /\b(?:money|cash|paid|pay|pays|bread|bag|dollars?|euros?|salary|price|cheques?|checks?|broke|rich|deal|contract|cut)\b/i,
+  no: /(?:^|[.,!?"“]\s*|\b(?:hell|fuck|absolutely|say|said) )(?:no|nah|nope|never|pass)\b|\b(?:don'?t (?:want|think|care|need|like)|not (?:going|coming|playing|interested|doing|happening|today)|won'?t|can'?t|refuse|decline|reject|leave me|forget it|i'?m (?:out|good|done|not)|it'?s (?:over|a no))\b/i,
+  yes: /(?:^|[.,!?"“]\s*|\b(?:hell|fuck|say|said) )(?:yes|yeah|yep|yup|ok(?:ay)?|sure|fine|deal|done|d[aá]le|s[ií]|vamos|bet|facts|true)\b|\b(?:i'?m in|let'?s (?:go|do it)|i'?ll (?:do it|come|go|play|be there)|count me in|of course|sounds good|i (?:agree|accept|promise|want to))\b/i,
+  later: /\b(?:not now|later|next (?:time|week|month|year)|tomorrow|another (?:time|day)|busy|wait|some other|not yet|give me (?:time|a (?:day|week|minute|sec\w*))|think about it)\b/i,
+  rude: /\b(?:fuck(?:ing)? (?:you|off|him|her|them|that|this)|shut up|idiots?|assholes?|bitch|puta|cabr[oó]n|gilipollas|mierda|clown|trash|stupid|dumb|piss off|screw (?:you|them|him|her)|get (?:out|lost)|punch|hit (?:him|her|them)|slap|swing|fight)\b/i,
+  sorry: /\b(?:sorry|apologi[sz]e|my (?:bad|fault)|forgive|i was wrong|perd[oó]n|lo siento)\b/i,
+  love: /\b(?:love|miss(?:ed)? you|proud|thank(?:s| you)|gracias|hug|kiss|beautiful|together)\b/i,
+  quiet: /\b(?:say nothing|stay (?:quiet|silent)|ignore|don'?t (?:answer|reply|say)|no answer|silence|keep quiet|look away|nod|let it (?:ring|go))\b/i,
+  go: /\b(?:walk (?:out|away|off)|leave|hang up|go home|get up|run|drive (?:off|away|home)|door)\b/i,
+  truth: /\b(?:truth|honest\w*|tell (?:him|her|them) (?:the|everything|what)|admit|confess|for real)\b/i,
+  lie: /\b(?:lie|lying|make (?:something|it) up|pretend|deny|it wasn'?t me|i don'?t know|no idea)\b/i,
+  joke: /\b(?:joke|laugh|lol|lmao|haha|kidding)\b|😂|🤣/i,
+  ask: /\?\s*["”]?\s*$|^(?:why|what|who|how|when|where|which)\b/i
+};
+function saidAs(t, l, lk, only) {
+  const K = Object.keys(SAYIN), k = K.filter(z => SAYIN[z].test(t)); if (!k.length) return -1; const has = z => k.includes(z);
+  const sc = l.map((o, i) => { if (lk?.[i] || only && !only.includes(i)) return -9; const s = String(val(o[0])), m = K.filter(z => SAYIN[z].test(s)), tr = +val(o[2]) || 0; let p = 0; k.forEach(z => { if (m.includes(z)) p += z === 'ask' ? .6 : 2; }); if (has('yes') && !has('no') && m.includes('no')) p -= 2; if (has('no') && !has('yes') && m.includes('yes')) p -= 2; if (has('rude')) p += clamp(-tr / 8, -1, 1.2); if (has('sorry') || has('love')) p += clamp(tr / 8, -1, 1.2); return p; });
+  const b = Math.max(...sc), i = sc.indexOf(b); return b >= .8 && sc.filter(x => x === b).length === 1 ? i : -1;
+}
+// Several answers claim the sentence: the one with more of your words in it, then the one that means the same, then the later one, because the first is usually the polite one.
+const pickSay = (t, l, h) => { const w = new Set(nzz(t).split(/\W+/).filter(x => x.length > 2)), n = h.map(i => nzz(val(l[i][0])).split(/\W+/).filter(x => w.has(x)).length), b = Math.max(...n), z = h.filter((_, j) => n[j] === b); if (b && z.length === 1) return h.indexOf(z[0]); const s = saidAs(t, l, null, h); return s >= 0 ? h.indexOf(s) : h.length - 1; };
 // Which answer is closest to what was typed.
 function closest(t, c) {
-  const w = new Set(nzz(t).split(/\W+/).filter(x => x.length > 3)), n = nodeAt(c).o; return n.map((o, i) => [nzz(val(o[0])).split(/\W+/).filter(x => w.has(x)).length + (/\b(yes|sure|ok|si|love|thank|sorry|right)\b/i.test(t) && !i ? .5 : 0) + (/\b(no|not|never|later|busy)\b/i.test(t) && i === n.length - 1 ? .7 : 0), i]).filter(x => !c.lk?.[x[1]]).sort((a, b) => b[0] - a[0])[0][1];
+  const n0 = nodeAt(c).o, h = n0.map((o, i) => o[5]?.test?.(t) && !c.lk?.[i] ? i : -1).filter(i => i >= 0); if (h.length === 1) return h[0]; if (h.length > 1) return h[pickSay(t, n0, h)]; const g = saidAs(t, n0, c.lk); if (g >= 0) return g; const w = new Set(nzz(t).split(/\W+/).filter(x => x.length > 3)), n = nodeAt(c).o; return n.map((o, i) => [nzz(val(o[0])).split(/\W+/).filter(x => w.has(x)).length + (/\b(yes|sure|ok|si|love|thank|sorry|right)\b/i.test(t) && !i ? .5 : 0) + (/\b(no|not|never|later|busy)\b/i.test(t) && i === n.length - 1 ? .7 : 0), i]).filter(x => !c.lk?.[x[1]]).sort((a, b) => b[0] - a[0])[0][1];
+}
+// "No. I play for money." answers two questions at once. The first half goes to the first one, the rest to the one that comes back.
+function also(c, t, back) {
+  const m = /^(.{1,60}?[.,!?;:]|(?:no|nah|nope|yes|yeah)\b)\s*(?:because|cause|cuz|and|but)?\s*(\S.{5,})$/is.exec(t), j = pend(), d = S.story[j]; if (!m || back || j < 0 || d === c || d.sn?.[0] !== c.sn[0] || !d.o) return; const l = nodeAt(d).o, h = l.map((o, i) => o[5]?.test?.(m[2]) && !d.lk?.[i] && !o[3]?.mini ? i : -1).filter(i => i >= 0); if (h.length !== 1) return; c.ch = m[1].replace(/[,;:]$/, '.'); chooseScene(d, h[0]); d.ch = cap1(m[2]);
 }
 // The scene goes on down that road, but with your own words in it, and with whatever somebody said back to them.
 function road(c, i, t, back) {
-  const go1 = () => { chooseScene(c, i); c.ch = t; const k = EPS.get(c.sn[0])?.arc, l = k && S.arc[k]?.log; if (l?.length) l[l.length - 1][1] = t.slice(0, 90); const z = S.story[S.story.length - 1]; if (back) z.t = back + '\n' + z.t; save(); draw(1); }, gm = nodeAt(c).o[i][3]?.mini;
+  const go1 = () => { chooseScene(c, i); c.ch = t; also(c, t, back); const k = EPS.get(c.sn[0])?.arc, l = k && S.arc[k]?.log; if (l?.length) l[l.length - 1][1] = t.slice(0, 90); const z = S.story[S.story.length - 1]; if (back) z.t = back + '\n' + z.t; save(); draw(1); }, gm = nodeAt(c).o[i][3]?.mini;
   if (!gm) return go1(); if (CN) paintBeat(1); playGame(gm[0], { story: 1, ...val(gm[1]) }, r => { U.mres = r.w ? 'w' : 'l'; if (CN) CN.adv = 1; go1(); });
 }
 // Your own words inside a chapter. Claude lets somebody in the scene answer them, then the written story goes on from there.

@@ -76,7 +76,7 @@ const gWeak = (l, st) => l.filter(c => c !== S.club && c !== S.p.nat).sort((a, b
 function gEnter(k, c = S.club) {
   if (k === 'cup') { const lg = lgOf(c), C = S.cup[lg === 'CHA' ? 'ENG' : lg]; if (!C) return 'next'; if (C.win) return 'over'; if (!C.al.includes(c)) C.al[C.al.indexOf(gWeak(C.al, strOf))] = c; return 'in'; }
   const E = S.eu[k]; if (E) { if (E.win) return 'over'; const l = E.al ? E.al.flat().concat(E.seeds && S.s < SLOTS.findIndex(s => s.t === 'E' && s.r === 10) ? E.seeds : []) : E.t; if (l.includes(c)) return 'in'; const x = gWeak(l, R); if (E.t.includes(c)) S.eu[k] = gSwap(E, c, x); else S.eu = gSwap(S.eu, c, x); return 'in'; }
-  const i = (S.tr || []).findIndex(T => T.k === k), T = S.tr?.[i]; if (!T || SLOTS[S.s].t !== 'T') return 'next'; if (T.win) return 'over'; const me = T.club ? S.club : S.p.nat, l = T.al ? T.al.flat() : T.t; if (!l.includes(me)) S.tr[i] = gSwap(T, me, gWeak(l, T.club ? R : NR)); S.mytour = k; return 'in';
+  const i = (S.tr || []).findIndex(T => T.k === k), T = S.tr?.[i]; if (!T || SLOTS[S.s].t !== 'T') return 'next'; if (T.win) return 'over'; const me = T.club ? S.club : S.p.nat, l = T.al ? T.al.flat() : T.t; if (!l.includes(me)) S.tr[i] = gSwap(T, me, gWeak(l, T.club ? R : NR)); S.mytour = k; if (!T.club && ntS().my !== me) ntYes(me, { q: 1, tour: 1 }); return 'in';
 }
 // The next summer tournament: your side is there, and so are you.
 const gField = (k, t) => { const me = k === 'CWC' ? S.club : S.p.nat; if (gT(k) && !t.includes(me)) { const cf = k === 'CWC' ? CLUB[me]?.conf : NAT[me]?.conf, i = t.map((c, j) => [(k === 'CWC' ? CLUB[c]?.conf : NAT[c]?.conf) === cf, j]).filter(x => x[0]).pop()?.[1] ?? t.length - 1; t[i] = me; } return t; };

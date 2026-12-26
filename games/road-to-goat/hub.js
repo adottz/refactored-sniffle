@@ -4,7 +4,7 @@
 // A photo of any place or shirt, painted small.
 function pic1(id, o = {}) { const c = o.c || S.club, l = (PLACES[id] || [HAVE.has(id) || SHOT[id] ? id : 'tunnel']).filter(x => SHOT[x] || x === 'nat' || HAVE.has(x)), p = l[(o.v || 0) % (l.length || 1)] || 'tunnel', q = p === 'nat' ? 'arms' : p; if (SHOT[q]) { const s = SHOT[q]; return kit(q, p === 'nat' ? S.p.nat : c, S.p.num, onBack(), myTone(), 's1-' + q, Math.round(s.w * .55), Math.round(s.h * .55)); } return px(p); }
 const cardThumb = c => { const s = SHOTS(c) || c.bg; if (s) return pic1(s, { c: c.cl || (c.sb && NAT[c.sb[0]] ? S.p.nat : S.club), v: hsh(c.t || '') % 2 }); const w = c.x?.find(x => x.k === 'who' && ch(x.id)); return w ? cav(ch(w.id)) : px('pent'); };
-const cardLine = c => { if (c.sb) return `${tname(c.sb[0])} ${c.sb[1]}-${c.sb[2]} ${tname(c.sb[3])}`; const s = c.sn && sceneOf(c.sn[0]); if (s?.n) return val(s.n); const t = strip(c.t).replace(/\s+/g, ' ').trim(), a = t.split(/(?<=[.!?])\s/)[0]; return a.length > 92 ? a.slice(0, a.lastIndexOf(' ', 88)) + '…' : a; };
+const cardLine = c => { if (c.sb) return `${tname(c.sb[0])} ${c.sb[1]}-${c.sb[2]} ${tname(c.sb[3])}`; if (c.nm) return c.nm; const s = c.sn && sceneOf(c.sn[0]); if (s?.n) return val(s.n); const t = strip(c.t).replace(/\s+/g, ' ').trim(), a = t.split(/(?<=[.!?])\s/)[0]; return a.length > 92 ? a.slice(0, a.lastIndexOf(' ', 88)) + '…' : a; };
 
 // ---------- the day ----------
 function hub() {

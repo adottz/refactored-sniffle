@@ -72,7 +72,7 @@ PQ('w5', 'win hat', 'r_club', 0, "And how happy are you, out of ten?", [
   ['"Is there food after this?"', { fans: 6, aura: 1 }, `That's the clip. Two million people watch you ask a woman if there's food. There is. It's pasta. It's always pasta.`, '"Is there food?"'],
   ['"Ask me when I\'ve slept."', { mor: 2 }, `She asks what you're going to dream about. You tell her sleep.`]
 ]);
-PQ('w6', 'win', 'r_old', p => p.pl > 24 && p.pos === 1 && p.gap > 5, p => `${numw(p.gap)[0] + String(numw(p.gap)).slice(1).toLowerCase()} points clear. Are you going to say the word, or do I have to?`, [
+PQ('w6', 'win', 'r_old', p => p.pl > 24 && p.pos === 1 && p.gap > 5, p => `${cap1(NWDS[p.gap] || String(p.gap))} points clear. Are you going to say the word, or do I have to?`, [
   ['"You say it."', { mgr: 3, aura: 2 }, `"I'm seventy-one," he says. "I don't jinx things."`],
   ['"Champions."', { aura: 6, fans: 6, mgr: -5 }, `{offi1} shuts her eyes. Somewhere in this building there's a coach with this on in the background.`, ['"Champions"', () => `${last()}: IT'S OVER`], { h: 1, vow: 'win' }],
   ['"What word?"', { team: 3, mgr: 4 }, `He nearly smiles. It gets as far as one side.`]
@@ -512,7 +512,7 @@ Then there's a chair, and a table, and a lot of light, and behind the light ther
   vno: [`She's in the front row today. She never sits in the front row.`]
 };
 const PRTI = { own: 'You called them', first: 'First press conference', bench: 'They want to know why', final: 'The day before', riv: 'The day before', bait: 'They want to talk about it', red: 'After the red card', spot: 'Two names on one page', comp: 'The new man', left: 'An empty square', new: 'New faces', rum: 'Yes or no', con: 'The pen', pap: 'There\'s a photograph', inj: 'Back', nat: 'Another flag', tro: 'Three hours later', boss: 'A new name on the door', vyes: 'You said so', vno: 'You said so' };
-const PRQN = { own: 3, first: 3, win: 3, loss: 3, draw: 2, hat: 3, bench: 3, final: 4, riv: 3, bait: 4, red: 2, spot: 3, comp: 3, left: 3, new: 3, rum: 3, con: 3, pap: 3, inj: 2, nat: 3, rec: 2, tro: 2, boss: 2, any: 3, vyes: 2, vno: 2 }, PREVE = /^(final|riv|bench|spot|comp|left|new|rum|con|boss|any|nat|inj|pap|first|own)$/;
+const PRQN = { own: 3, first: 3, win: 3, loss: 3, draw: 2, hat: 3, bench: 3, final: 4, riv: 3, bait: 4, red: 2, spot: 3, comp: 3, left: 3, new: 3, rum: 3, con: 3, pap: 3, inj: 2, nat: 3, rec: 2, tro: 2, boss: 2, any: 3, vyes: 2, vno: 2 }, PREVE = /^(final|riv|bench|spot|comp|left|new|rum|con|boss|any|nat|nt|inj|pap|first|own)$/;
 const prNow = () => S.y * 90 + S.s, prs0 = () => { const p = S.prs = S.prs || {}; p.ask = p.ask || {}; p.said = p.said || []; return p; };
 // A quote from at least two months ago, one that was worth writing down.
 const prOldQ = () => (S.prs?.said || []).find(z => prNow() - z.at > 11 && !z.used && z.t.length < 90), prOldUse = () => { const z = prOldQ(); if (z) z.used = 1; };
@@ -520,7 +520,7 @@ const pressOk = (k, gap) => { const n = prNow(), p = S.prs || {}; return n - (p.
 const prFit = (id, p, gap = 60) => { const q = PQS.get(id), a = S.prs.ask[id]; if (a !== undefined && prNow() - a < gap) return 0; try { return !q.c || !!q.c(p); } catch { return 0; } };
 // What else is going on around you at the moment. It comes up whether you like it or not.
 function prAlso(p) {
-  const n = prNow(), o = []; if (S.vwd) o.push(S.vwd.ok ? 'vyes' : 'vno'); if (S.spot && n - S.spot.at < 8) o.push('spot'); if (S.comp && n - S.comp.at < 8) o.push('comp'); if (S.pap0 && n - S.pap0 < 5) o.push('pap'); if (S.off.some(x => x.t === 'buy')) o.push('rum'); if (S.wnd && n - S.wnd < 6) { if (wmv(-1)) o.push('left'); if (wmv(1)) o.push('new'); } if (S.con.to - S.y <= 1 && !S.loan) o.push('con'); if (prOldQ()) o.push('mem'); return o;
+  const n = prNow(), o = []; if (S.nt?.hot && n - S.nt.hot.at < 14) o.push('nt'); if (S.vwd) o.push(S.vwd.ok ? 'vyes' : 'vno'); if (S.spot && n - S.spot.at < 8) o.push('spot'); if (S.comp && n - S.comp.at < 8) o.push('comp'); if (S.pap0 && n - S.pap0 < 5) o.push('pap'); if (S.off.some(x => x.t === 'buy')) o.push('rum'); if (S.wnd && n - S.wnd < 6) { if (wmv(-1)) o.push('left'); if (wmv(1)) o.push('new'); } if (S.con.to - S.y <= 1 && !S.loan) o.push('con'); if (prOldQ()) o.push('mem'); return o;
 }
 function prList(k, n, p) {
   const P1 = k => shuffle([...PQS.values()].filter(q => q.k.includes(k) && prFit(q.id, p)).map(q => q.id)), l = [], add = (z, m) => { for (const id of z) if (l.length < n && m-- > 0 && !l.includes(id)) l.push(id); };
@@ -692,7 +692,7 @@ function prVow(M) {
 // After a match: who wants to talk to you, and what about. Returns 1 when you are in front of the microphones.
 function prAfter(M) {
   const s = M.s, P = prs0(), n = prNow(), gap = n - (P.at ?? -99), nat = M.fx.nat; prVow(M); if (S.pap0 && n - S.pap0 > 6) delete S.pap0; const nf = nextFixtures(1)[0]?.f, go1 = (k, g, c) => n - (P[k] ?? -99) >= g && chance(c) && press(k);
-  if (S.y === YEAR0 && !P.n && s.min && S.sm.length > 1 && !nat) return press('first'); if (S.crb?.at === n && gap > 0 && go1('bait', 3, .75)) return 1; if (s.rc && go1('red', 4, .6)) return 1; if (s.g > 2 && go1('hat', 4, .75)) return 1; if (nat) return 0;
+  if (S.y === YEAR0 && !P.n && s.min && S.sm.length > 1 && !nat) return press('first'); if (S.crb?.at === n && gap > 0 && go1('bait', 3, .75)) return 1; if (s.rc && go1('red', 4, .6)) return 1; if (s.g > 2 && go1('hat', 4, .75)) return 1; if (nat) return 0; if (gap > 1 && ntPress(n, go1)) return 1;
   if (nf?.fin && !nf.nat && go1('final', 1, .9)) return 1; if (gap < 3) return 0; if (S.vwd && go1(S.vwd.ok ? 'vyes' : 'vno', 3, .8)) return 1; if (S.spot && n - S.spot.at < 8 && go1('spot', 18, .6)) return 1; if (S.comp && n - S.comp.at < 8 && go1('comp', 18, .6)) return 1; if (S.pap0 && go1('pap', 10, .6)) return 1; if (S.wnd && n - S.wnd < 6 && (wmv(-1) && go1('left', 18, .4) || wmv(1) && go1('new', 18, .35))) return 1;
   if (nf && !nf.nat && nf.comp !== 'F' && riv(S.club, nf.h === S.club ? nf.a : nf.h).v > 2.4 && go1('riv', 7, .4)) return 1; if (M.st !== 'start' && !S.p.inj && S.sm.slice(0, 3).every(x => x.st !== 'start') && go1('bench', 11, .35)) return 1; if (S.off.some(o => o.t === 'buy') && go1('rum', 9, .4)) return 1; if (S.con.to - S.y <= 1 && !S.loan && go1('con', 20, .2)) return 1;
   if (s.min && gap >= 5 && chance(.16)) return press(M.win > 0 ? 'win' : M.win < 0 ? 'loss' : 'draw'); return 0;
