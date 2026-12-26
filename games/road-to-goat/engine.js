@@ -114,7 +114,7 @@ function newGame(o) {
   startSeason(DATA.eu26);
   return S;
 }
-function mkMgr(c) { const real = S.y === YEAR0 && DATA.coaches[c]; const l = lgOf(c); return { n: real || genName(DATA.lgNames[l] || 'en'), real: !!real, st: R(c) > 84 ? pick(['Possession', 'High press', 'High press', 'Counter-attack']) : pick(Object.keys(STYLES)), f: formOf(c) }; }
+function mkMgr(c) { const n = coach0(c); return { n, real: REALC(n), st: styleOf(c), f: formOf(c) }; }
 function mkContract(c, yrs, role, w) { return { w: Math.round((w || wage(ovr(), lgOf(c))) * 10) / 10, to: S.y + yrs, role, gb: 0, cl: 0 }; }
 const GAW = ['BOOT', 'PLAY', 'GLOVE', 'POTS', 'SHOE'], zst = () => ({ ap: 0, st: 0, min: 0, g: 0, a: 0, xg: 0, xa: 0, sh: 0, sot: 0, kp: 0, dr: 0, tk: 0, sv: 0, cs: 0, yc: 0, rc: 0, rs: 0, mom: 0, ti: 0 });
 
@@ -206,7 +206,7 @@ function resolveSlot(g) {   // g = [home, away, penWinner?] for your own match, 
   }
   if (sl.t === 'T') tourResolve(sl, g, mine);
   if (sl.t === 'WC') { if (sl.w > 10) S.wo = 0; else S.wc = 1; S.off = S.off.filter(o => o.t === 'renew'); }
-  if (sl.t === 'WO') { S.wo = 1; genOffers(); logMoves(market(14).map(x => ({ ...x, w: 1, y: S.y }))); if (S.trn.length) S.q.push({ t: 'moves', w: 1 }); }
+  if (sl.t === 'WO') { S.wo = 1; genOffers(); worldWindow(1); S.q.push({ t: 'moves', w: 1 }); }
   S.fx = null; tick(); S.s++;
 }
 
@@ -287,7 +287,7 @@ function join(o) {
   const from = S.club; if (o.t === 'loan') { S.loan = { from, con: S.con, y: S.y }; S.con = { ...S.con, role: o.role }; } else { S.con = { w: o.w, to: S.y + o.y, role: o.role, gb: o.gb || 0, cl: o.cl || 0 }; if (o.t === 'buy') S.rec.fee = Math.max(S.rec.fee || 0, o.fee); S.cash += o.w * 1e3 * 6; }
   (S.moves = S.moves || []).push({ y: S.y, from, to: o.c, fee: o.fee, t: o.t }); setClub(o.c); S.off = []; bump('fame', R(o.c) > R(from) ? 5 : 1); S.fol *= 1 + clamp((R(o.c) - 70) * .006, 0, .2); S.q.push({ t: 'signed', c: o.c, from, fee: o.fee, k: o.t });
 }
-function setClub(c) { S.club = c; S.rel = { mgr: 55, team: 48, fans: 52 }; S.mgr = mkMgr(c); const k = lgOf(c); S.tm = {}; if (k && !S.gen[k]) genFor(k); }
+function setClub(c) { if (S.club && S.club !== c && S.mgr) chSet(S.club, S.mgr.n, S.mgr.f, S.mgr.st); S.club = c; S.rel = { mgr: 55, team: 48, fans: 52 }; S.mgr = mkMgr(c); const k = lgOf(c); S.tm = {}; if (k && !S.gen[k]) genFor(k); }
 function renewOffer() { const o = mkOffer(S.club, 'renew'); o.w = Math.round(Math.max(S.con.w * 1.05, wage(ovr(), lgOf(S.club)) * (.95 + rnd() * .2)) * 10) / 10; o.y = age() > 31 ? 1 : ri(2, 4); return o; }
 function acceptRenew(o) { S.con = { w: o.w, to: S.y + 1 + o.y, role: o.role, gb: o.gb || 0, cl: o.cl || 0 }; S.off = S.off.filter(x => x !== o); bump('mgr', 5); bump('fans', 6); S.q.push({ t: 'renewed' }); }
 
@@ -340,13 +340,12 @@ function rollover() {
   // stars age, move and retire; the best young players in the world take their places
   const news = []; S.st = S.st.filter(x => { const a = S.y - x.by, go = a >= 36 && chance(.45) || a >= 41; if (go) { S.rt[x.k] = S.y; news.push({ n: x.n, from: x.c, ret: 1, o: x.o, y: S.y }); } return !go && (x.o >= 76 || a < 23); }); fresh();
   S.st.forEach(x => { const a = S.y - x.by; x.o = Math.round(clamp(x.o + growth(a, x.o, x.p) * (.7 + rnd() * .6) * (a > 30 && x.o > 88 ? .75 : 1), 60, 97)); }); fresh();
-  S.st.forEach(x => { const a = S.y - x.by; if (lgOf(x.c) && !chance(.1)) return; const l = []; for (const k in S.lg) for (const c of S.lg[k]) { const d = R(c) - x.o; if (c !== x.c && Math.abs(d + 1) < (a > 32 ? 12 : 4)) l.push([c, k === 'KSA' || k === 'MLS' ? (a > 31 ? 3 : .1) : DATA.leagues[k].q]); } if (!l.length) return; const o = x.c, c = wpick(Object.fromEntries(l)); if (!swapIn(x.k, c)) move(x.k, c); x.c = c; cached(); news.push({ k: x.k, n: x.n, pos: x.pos, o: x.o, from: o, to: c, fee: a > 32 ? 0 : Math.round(value(x.o, a, x.p) * (.8 + rnd() * .4)), y: S.y, star: 1 }); });
-  news.push(...market(60).map(x => ({ ...x, y: S.y }))); logMoves(news.sort((a, b) => (b.star || 0) - (a.star || 0) || (b.ret || 0) - (a.ret || 0) || b.o - a.o).slice(0, 34)); cached();
+  S.st.forEach(x => { const a = S.y - x.by; if (lgOf(x.c)) return; const l = []; for (const k in S.lg) for (const c of S.lg[k]) { const d = R(c) - x.o; if (c !== x.c && Math.abs(d + 1) < (a > 32 ? 12 : 4)) l.push([c, k === 'KSA' || k === 'MLS' ? (a > 31 ? 3 : .1) : DATA.leagues[k].q]); } if (!l.length) return; const o = x.c, c = wpick(Object.fromEntries(l)); if (!swapIn(x.k, c)) move(x.k, c); x.c = c; cached(); news.push({ k: x.k, n: x.n, pos: x.pos, o: x.o, from: o, to: c, fee: a > 32 ? 0 : Math.round(value(x.o, a, x.p) * (.8 + rnd() * .4)), y: S.y, star: 1 }); });
+  logMoves(news); cached();
   if (S.st.length < 80) { const l = []; for (const k in S.lg) if (DATA.leagues[k].q > .55) S.lg[k].forEach(c => keysOf(c).forEach(q => { if (ST[q]) return; const p = person(q); if (p.age <= 23 && p.age >= 18) l.push([p.p + (p.o - 75) * .5 + ('ST W AM'.includes(p.pos) ? 1.5 : 0), p, c]); })); l.sort((a, b) => b[0] - a[0]); l.slice(0, 80 - S.st.length).forEach(([, p, c]) => S.st.push({ k: p.k, n: p.n, nat: NAT[p.nat] ? p.nat : S.p.nat === 'ESP' ? 'FRA' : 'ESP', by: p.by, pos: p.pos, o: p.o, p: clamp(p.p + ri(1, 5), 84, 97), c, new: 1 })); fresh(); }
   for (const k in S.inj) if (S.inj[k] < S.y * 100) delete S.inj[k];
   if (S.loan) { const l = S.loan; S.loan = null; S.con = l.con; setClub(l.from); S.q.push({ t: 'loanback', c: l.from }); }
-  startSeason();
-  if (S.trn.length) S.q.push({ t: 'moves' }); if (S.mgr.real && chance(.3) || !S.mgr.real && chance(.25)) { S.mgr = mkMgr(S.club); S.mgr.real = false; if (DATA.coaches[S.club]) S.mgr.n = genName(DATA.lgNames[lgOf(S.club)] || 'en'); S.rel.mgr = 50; S.q.push({ t: 'newmgr' }); }
+  startSeason(); worldWindow(0); S.q.push({ t: 'moves' });
   S.rel.mgr += (52 - S.rel.mgr) * .3; S.off = []; S.p.fit = 100; if (S.p.inj) S.p.inj = Math.max(0, S.p.inj - 8); S.p.sus = 0;
   const homeless = !lgOf(S.club); if (down) S.q.push({ t: down === 1 ? 'down' : 'up' });
   if (S.con.to <= S.y || homeless) { const o = ovr(); let t = 0; S.free = 1; while (S.off.length < 4 && t++ < 40) { const l = clubFor(o, -9 - t * .3, 2 + t * .2, S.off.map(z => z.c)); if (l.length) { const f = mkOffer(wpick(Object.fromEntries(l.map(a => [a[0], a[2]])))); f.t = homeless && S.con.to > S.y ? 'buy' : 'free'; if (f.t === 'free') f.fee = 0; S.off.push(f); } } S.must = 1; if (!homeless) { const r = renewOffer(); r.stay = 1; S.off.unshift(r); } S.q.push({ t: 'must' }); }

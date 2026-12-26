@@ -5,10 +5,10 @@ const CK = Object.keys(CLUB), CI = Object.fromEntries(CK.map((c, i) => [c, i]));
 const LGNAT = { ENG: 'ENG', CHA: 'ENG', ESP: 'ESP', ITA: 'ITA', GER: 'GER', FRA: 'FRA', POR: 'POR', NED: 'NED', TUR: 'TUR', MLS: 'USA', KSA: 'KSA', BRA: 'BRA', ARG: 'ARG', MEX: 'MEX' };
 function hsh(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 13; return h >>> 0; }
 const hf = (s, i) => hsh(s + '/' + i) / 4294967296, hg = (s, i) => (hf(s, i) + hf(s, i + 'b') + hf(s, i + 'c')) * 2 - 3;   // 0..1, and roughly -3..3 around 0
-const PL = {}, HOME = {};
+const PL = {}, HOME = {}, BYF = { 'Barış Alper Yılmaz': 2000 };      // a wrong birth year in the squad file; the key stays as it was
 (function () {
   const F = { D: ['CB', 'FB', 'CB', 'FB'], M: ['CM', 'DM', 'CM', 'AM'], A: ['ST', 'W', 'W', 'ST'] };
-  for (const c in DATA.squads) { let i = 0; HOME[c] = DATA.squads[c].split(';').map(l => { const a = l.split('|'), k = hsh(a[0] + a[3]).toString(36); PL[k] = { k, n: a[0], pos: F[a[1]] ? F[a[1]][i++ % 4] : a[1], num: +a[2], by: +a[3], o: +a[4], nat: a[5], c }; return k; }); }
+  for (const c in DATA.squads) { let i = 0; HOME[c] = DATA.squads[c].split(';').map(l => { const a = l.split('|'), k = hsh(a[0] + a[3]).toString(36); PL[k] = { k, n: a[0], pos: F[a[1]] ? F[a[1]][i++ % 4] : a[1], num: +a[2], by: BYF[a[0]] || +a[3], o: +a[4], nat: a[5], c }; return k; }); }
 })();
 const GT = 'GK GK FB FB FB CB CB CB CB DM DM CM CM CM AM AM W W W W ST ST ST'.split(' ');
 const homeKeys = c => HOME[c] || (HOME[c] = CLUB[c] ? GT.map((_, i) => 'g' + CI[c] + '.' + i) : []);
@@ -31,10 +31,10 @@ function person(k) {
   const x = ST[k], b = base(k), Y = S.y;
   if (x) p = { k, n: x.n, pos: x.pos, o: x.o, p: x.p, by: x.by, nat: x.nat, star: 1 };
   else {
-    let g = 0, by = b.by, n = b.n, nat = b.nat || b.ln, start = YEAR0, o = b.o, a0 = YEAR0 - by; const peak = a0 > 31 ? b.o + (a0 - 31) * 1.3 : b.o + (a0 <= 19 ? 9 : a0 <= 21 ? 5 : a0 <= 23 ? 2 : 0);
+    let g = 0, by = b.by, n = b.n, nat = b.nat || b.ln, start = YEAR0, o = b.o, a0 = YEAR0 - by; const peak = a0 > 31 ? Math.min(b.o + Math.min(6, (a0 - 31) * 1.3), 91) : b.o + (a0 <= 19 ? 9 : a0 <= 21 ? 5 : a0 <= 23 ? 2 : 0);
     let pot = b.o + clamp((98 - b.o) / 22, .3, 1) * Math.max(0, a0 <= 19 ? 10 + hg(k, 'p') * 3 : a0 <= 21 ? 6 + hg(k, 'p') * 2.4 : a0 <= 23 ? 3.5 + hg(k, 'p') * 1.6 : a0 <= 26 ? 1.4 + hg(k, 'p') : 0);
     let ret = S.rt?.[k] || Math.max(by + retAge(k, 0, b.pos), YEAR0 + 1 + (hf(k, 'q') < .5 ? 1 : 0));
-    while (Y >= ret) { g++; start = ret; const s = k + '#' + g; by = ret - 18 - Math.floor(hf(s, 1) * 3); const N = NAT[b.nat] || Object.values(NAT)[Math.floor(hf(s, 7) * 60)]; nat = b.gen ? b.ln : N.id; n = nameBy(b.gen ? DATA.lgNames[CLUB[b.c].lg] || 'es' : N.nm, hf(s, 2), hf(s, 3)); pot = clamp(peak + 1 + hg(s, 4) * 2.2, 55, 95); o = pot - 11 + hg(s, 5) * 1.6; ret = by + retAge(k, g, b.pos); }
+    while (Y >= ret) { g++; start = ret; const s = k + '#' + g; by = ret - 18 - Math.floor(hf(s, 1) * 3); const N = NAT[b.nat] || Object.values(NAT)[Math.floor(hf(s, 7) * 60)]; nat = b.gen ? b.ln : N.id; n = nameBy(b.gen ? DATA.lgNames[CLUB[b.c].lg] || 'es' : N.nm, hf(s, 2), hf(s, 3)); pot = clamp(peak + 1 + hg(s, 4) * 2.2, 55, 94); o = Math.min(pot - 11 + hg(s, 5) * 1.6, 78); ret = by + retAge(k, g, b.pos); }
     for (let y = start; y < Y; y++) { const a = y - by; o += growth(a, o, pot) * (.75 + hf(k + y, 'g') * .5); }
     o += S.po?.[k] || 0; p = { k, n, pos: b.pos, o: Math.round(clamp(o, 45, 99)), p: Math.round(pot), by, nat, num: g ? 0 : b.num, g };
   }
@@ -66,7 +66,7 @@ function market(n) {
   }
   S.mvd = {}; return out;
 }
-function logMoves(l) { S.trn = l.concat(S.trn || []).slice(0, 60); }
+function logMoves(l) { S.trn = l.concat(S.trn || []).slice(0, 118); }
 
 // ---------- line-ups ----------
 const out4 = k => (S.inj?.[k] || 0) > S.y * 100 + S.s;
@@ -79,8 +79,9 @@ function lineup(l, f, noise = 0, c) {
   const best = i => { let b = null, bv = -99; v.forEach(x => { if (use.has(x[0].k)) return; const q = x[1] - at(x, i); if (q > bv) { bv = q; b = x; } }); return [b, bv]; };
   sl.forEach((_, i) => { const [b, q] = best(i); if (b && (!xi[i] || q > xi[i][1] - at(xi[i], i) + 2.5)) put(i, b); }); return xi.map(x => x && x[0]);
 }
-const formOf = c => FORMOF[c] && S.y === YEAR0 ? FORMOF[c] : pick2(['4-3-3', '4-2-3-1', '4-2-3-1', '4-4-2', '3-4-2-1', '3-5-2'], hf(c + (S.y >> 1), 'f'));
-const styleOf = c => pick2(Object.keys(STYLES), hf(c + (S.y >> 1), 's'));
+// How a side plays belongs to the coach: it stays until he goes.
+const formOf = c => S?.cch?.[CI[c]]?.[1] || FORMOF[c] || pick2(['4-3-3', '4-2-3-1', '4-2-3-1', '4-4-2', '3-4-2-1', '3-5-2'], hf(c, 'f'));
+const styleOf = c => S?.cch?.[CI[c]]?.[2] || (R(c) > 84 ? pick2(['Possession', 'High press', 'High press', 'Counter-attack'], hf(c, 's')) : pick2(Object.keys(STYLES), hf(c, 's')));
 const mySlots = f => { const l = FORM[f].map((s, i) => [i, fitX(S.p, s)]), m = Math.min(...l.map(x => x[1])); return l.filter(x => x[1] === m).map(x => x[0]); };
 // The players in front of you or behind you for your place.
 function depth(nat) {
