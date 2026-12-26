@@ -46,7 +46,8 @@ const need = r => r * .9 + 5;                       // overall you need to start
 const lgOf = c => { for (const k in S.lg) if (S.lg[k].includes(c)) return k; return null; };
 const ovr = (p = S.p) => { const w = WT[p.pos]; let s = 0; for (const k in w) s += w[k] * p.a[k]; return Math.round(s); };
 const age = () => S.y - S.p.by;
-const genName = nm => { const [f, l] = DATA.names[nm]; return pick(f) + ' ' + pick(l.split(/ (?=[A-ZÀ-ŽŁÇŞa-z])/).reduce((o, w) => { if (o.length && /^(van|de|El|Al)$/.test(o[o.length - 1].split(' ').pop())) o[o.length - 1] += ' ' + w; else o.push(w); return o; }, [])); };
+const LN = {}, lastNames = l => LN[l] || (LN[l] = l.split(/ (?=[A-ZÀ-ŽŁÇŞa-z])/).reduce((o, w) => { if (o.length && /^(van|de|El|Al)$/.test(o[o.length - 1].split(' ').pop())) o[o.length - 1] += ' ' + w; else o.push(w); return o; }, []));
+const genName = nm => { const [f, l] = DATA.names[nm]; return pick(f) + ' ' + pick(lastNames(l)); };
 for (const k in DATA.names) DATA.names[k][0] = DATA.names[k][0].split(' ');
 function value(o, a, pot = o) { let v = Math.exp((o - 60) * .165) * (a <= 20 ? 1.4 : a <= 25 ? 1.25 : a <= 28 ? 1 : a === 29 ? .8 : a === 30 ? .6 : a === 31 ? .45 : a === 32 ? .32 : a === 33 ? .2 : .1); if (a < 24) v *= 1 + clamp(pot - o, 0, 25) * .025; return v > 150 ? 150 + (v - 150) * .3 : v; }
 const myValue = () => value(ovr(), age(), S.p.pot);
@@ -91,14 +92,14 @@ function newGame(o) {
   const T = { prodigy: [68, 95, 97], prospect: [62, 91, 95], underdog: [55, 87, 93], star: [82, 95, 98] }[o.talent || 'prospect'];
   const a = {}, w = WT[o.pos], tgt = T[0], arch = ARCH[o.pos][o.arch] || {};
   ATT.forEach(k => { a[k] = tgt + (w[k] >= .15 ? 3 : w[k] ? 0 : -16) + (arch[k] || 0) + ri(-2, 2); });
-  const p = { n: o.name, nat: o.nat, by: YEAR0 - (o.age || 18), pos: o.pos, arch: o.arch, foot: o.foot || 'Right', h: o.h || 180, num: o.num || 10, look: o.look || {}, a, pot: ri(T[1], T[2]), home: o.home || '', inj: 0, sus: 0, fit: 100 };
-  Object.assign(S, { p, mode: o.mode || 'earn', love: o.love || '', y: YEAR0, s: 0, club: o.club, wc: 0, wo: 0 });
+  const p = { n: o.name, nat: o.nat, by: YEAR0 - (o.age || 18), pos: o.pos, arch: o.arch, foot: o.foot || 'Right', h: o.h || 180, num: o.num || 10, look: o.look || {}, face: o.face, tone: o.tone, a, pot: ri(T[1], T[2]), home: o.home || '', inj: 0, sus: 0, fit: 100 };
+  Object.assign(S, { p, dif: o.dif || 'real', v: 2, cid: o.cid || 0, pc: {}, rt: {}, inj: {}, tm: {}, trn: [], love: o.love || '', y: YEAR0, s: 0, club: o.club, wc: 0, wo: 0 });
   const d = tgt - ovr(p); ATT.forEach(k => a[k] = clamp(a[k] + d, 20, 99));
   S.r = {}; for (const c in CLUB) S.r[c] = CLUB[c].r;
   S.nr = {}; for (const n in NAT) S.nr[n] = NAT[n].r;
   S.lg = {}; for (const k in DATA.leagues) S.lg[k] = DATA.leagues[k].t.trim().split(';').map(l => l.trim().split('|')[0]);
   S.pool = {}; for (const k in DATA.pool) S.pool[k] = DATA.pool[k].split(';').map(l => l.split('|')[0]);
-  S.st = DATA.stars.split(';').map(l => { const a = l.split('|'); return { n: a[0], nat: a[1], by: +a[2], pos: a[3], o: +a[4], p: +a[5], c: a[6] }; });
+  S.st = DATA.stars.split(';').map(l => { const a = l.split('|'); return { n: a[0], nat: a[1], by: +a[2], pos: a[3], o: +a[4], p: +a[5], c: a[6] }; }); tieStars();
   S.fame = { prodigy: 30, prospect: 15, underdog: 5, star: 62 }[o.talent || 'prospect']; S.aura = { prodigy: 40, prospect: 30, underdog: 20, star: 60 }[o.talent || 'prospect'];
   S.rel = { mgr: 50, team: 50, fans: 45 }; S.mor = 70; S.form = [6.8]; S.cash = { prodigy: 6e4, prospect: 2e4, underdog: 4e3, star: 2e6 }[o.talent || 'prospect'];
   S.fol = { prodigy: 4e5, prospect: 4e4, underdog: 3e3, star: 9e6 }[o.talent || 'prospect'];
@@ -110,7 +111,7 @@ function newGame(o) {
   startSeason(DATA.eu26);
   return S;
 }
-function mkMgr(c) { const real = S.y === YEAR0 && DATA.coaches[c]; const l = lgOf(c); return { n: real || genName(DATA.lgNames[l] || 'en'), real: !!real, st: pick(['Possession', 'High press', 'Counter-attack', 'Direct', 'Low block']) }; }
+function mkMgr(c) { const real = S.y === YEAR0 && DATA.coaches[c]; const l = lgOf(c); return { n: real || genName(DATA.lgNames[l] || 'en'), real: !!real, st: R(c) > 84 ? pick(['Possession', 'High press', 'High press', 'Counter-attack']) : pick(Object.keys(STYLES)), f: formOf(c) }; }
 function mkContract(c, yrs, role, w) { return { w: Math.round((w || wage(ovr(), lgOf(c))) * 10) / 10, to: S.y + yrs, role, gb: 0, cl: 0 }; }
 const zst = () => ({ ap: 0, st: 0, min: 0, g: 0, a: 0, xg: 0, xa: 0, sh: 0, sot: 0, kp: 0, dr: 0, tk: 0, sv: 0, cs: 0, yc: 0, rc: 0, rs: 0, mom: 0, ti: 0 });
 
@@ -120,8 +121,16 @@ function startSeason(eu) {
   for (const k in S.lg) if (k !== 'CHA') { let t = S.lg[k].slice(); if (k === 'ENG') t = t.concat(shuffle(S.lg.CHA)); else t = t.concat(S.pool[k] || [], []); while (t.length < 32) t.push('#' + t.length); let l = t.slice(0, 32); if (lgOf(S.club) === (k === 'ENG' ? 'CHA' : k) && !l.includes(S.club)) l[31] = S.club; S.cup[k] = { al: shuffle(l), rd: 0 }; }
   for (const k in DATA.conts) { const q = eu?.[k] ? eu[k].split(';') : qualify(k); S.eu[k] = { t: shuffle(q), tb: blank(q), al: null, seeds: null, l1: null, win: null, rd: 0 }; }
   S.ss = { L: zst(), C: zst(), E: zst(), I: zst() }; S.sm = [];
-  S.st.forEach(x => { x.g = x.a = x.ap = 0; x.av = .62 + rnd() * .38; x.hot = .8 + rnd() * .45; });
-  S.gen = {}; for (const k in S.lg) if (DATA.leagues[k].q >= .85 || k === lgOf(S.club)) S.gen[k] = S.lg[k].filter(c => !S.st.some(x => x.c === c && 'ST W'.includes(x.pos))).map(c => ({ n: genName(DATA.lgNames[k]), c, g: 0, a: 0, h: .6 + rnd() * .8 }));
+  S.st.forEach(x => { x.g = x.a = x.ap = x.lg = x.la = x.eg = 0; x.av = .72 + rnd() * .28; x.hot = .85 + rnd() * .35; }); S.tm = {}; S.pm = null;
+  S.gen = {}; for (const k in S.lg) if (DATA.leagues[k].q >= .85 || k === lgOf(S.club)) genFor(k);
+}
+// The best scorers each club has outside the tracked stars, so league charts are full of real names.
+function genFor(k) { S.gen[k] = S.lg[k].flatMap(c => squadOf(c).filter(p => !ST[p.k] && 'ST W AM'.includes(p.pos)).sort((a, b) => b.o + SG[b.pos] * 14 - a.o - SG[a.pos] * 14).slice(0, 2).map(p => ({ k: p.k, c, g: 0, a: 0, lg: 0, la: 0, h: +(.8 + rnd() * .45).toFixed(2) }))); }
+// Every tracked star sits in a squad slot. Stars at clubs without a real squad list take over a generated slot.
+function tieStars() {
+  const taken = new Set(); S.st.forEach(x => { if (x.k && base(x.k)) taken.add(x.k); }); ST = {};
+  S.st.forEach(x => { if (x.k) return; const nm = nzz(x.n), l = homeKeys(x.c).filter(k => !taken.has(k)), hit = l.find(k => nzz(base(k).n) === nm) || Object.keys(PL).find(k => !taken.has(k) && !PL[k].gen && nzz(PL[k].n) === nm && Math.abs(PL[k].by - x.by) < 2) || l.find(k => k[0] === 'g' && base(k).pos === x.pos) || l.find(k => base(k).pos === x.pos) || l[l.length - 1]; if (!hit) return; x.k = hit; taken.add(hit); if (base(hit).c !== x.c) S.pc[hit] = CI[x.c]; });
+  S.st = S.st.filter(x => x.k); MV = null;
 }
 function qualify(k) {
   const C = DATA.conts[k], got = new Set(), taken = k === 'EL' ? new Set(S.q26.CL) : new Set();
@@ -160,34 +169,41 @@ function natOpp(sl) { const me = NAT[S.p.nat], k = sl.w + '-' + sl.r; const l = 
 function nextFixtures(n = 5) { const o = []; for (let i = S.s; i < SLOTS.length && o.length < n; i++) { const s = SLOTS[i]; if (s.t === 'L' || s.t === 'X' || (s.t === 'E' && s.r < 8) || i === S.s) { const f = myFixture(s); if (f) o.push({ i, f, d: slotDate(i) }); } } return o; }
 
 // ---------- resolve a slot for the whole world ----------
-function starRound(teams, w) {
-  const set = new Set(teams);
-  S.st.forEach(x => { if (!set.has(x.c) || !chance(x.av)) return; x.ap++; const e = Math.exp((R(x.c) - 82) * .012) * x.hot * w; const k = Math.exp((x.o - 85) * .055) * e; x.g += pois(({ ST: .6, W: .37, AM: .27, CM: .12, DM: .05 }[x.pos] || .05) * k); x.a += pois(({ ST: .15, W: .29, AM: .31, CM: .2, DM: .1 }[x.pos] || .05) * k); });
+const SG = { ST: .33, W: .19, AM: .16, CM: .085, DM: .04, FB: .03, CB: .04, GK: 0 }, SA = { ST: .1, W: .17, AM: .2, CM: .13, DM: .06, FB: .09, CB: .02, GK: 0 };
+let TRK = null;      // club -> tracked players, rebuilt for every slot
+function trackers() { TRK = {}; S.st.forEach(x => (TRK[x.c] = TRK[x.c] || []).push([x, x.pos, x.o, x.hot, x.av])); for (const k in S.gen) S.gen[k].forEach(x => { if (ST[x.k]) return; const p = person(x.k); (TRK[x.c] = TRK[x.c] || []).push([x, p.pos, p.o, x.h, .85]); }); }
+// Shares a club's goals out between its players, so scoring charts add up with the results.
+function credit(c, n, cp) {
+  const l = TRK[c]; if (!l) return; const nd = need(R(c)), on = l.filter(t => chance(t[4]) && !out4(t[0].k)); on.forEach(t => { if ('ap' in t[0]) t[0].ap++; }); if (!n) return;
+  const sh = on.map(t => Math.min(.43, SG[t[1]] * Math.exp((t[2] - nd) * .028 + (t[2] - 82) * .012) * t[3])), as = on.map(t => SA[t[1]] * Math.exp((t[2] - nd) * .035) * t[3]), a0 = sh.reduce((a, b) => a + b, 0), b0 = as.reduce((a, b) => a + b, 0), ka = a0 > .9 ? .9 / a0 : 1, kb = b0 > .68 ? .68 / b0 : 1;
+  for (let i = 0; i < n; i++) { let u = rnd(), w = -1; for (let j = 0; j < on.length; j++) if ((u -= sh[j] * ka) < 0) { w = j; add1(on[j][0], 'g', cp); break; } u = rnd(); for (let j = 0; j < on.length; j++) if ((u -= as[j] * kb) < 0) { if (j !== w) add1(on[j][0], 'a', cp); break; } }
 }
+function add1(x, k, cp) { x[k]++; if (cp === 'L') x['l' + k] = (x['l' + k] || 0) + 1; else if (cp === 'E' && k === 'g') x.eg = (x.eg || 0) + 1; }
+// Your own matches are played out in full, so their scorers come from the match itself.
+function track(k, g, a, cp) { const l = [ST[k], ...Object.values(S.gen).map(z => z.find(x => x.k === k))].filter(Boolean); const x = l[0]; if (!x) return; if ('ap' in x) x.ap++; for (; g > 0; g--) add1(x, 'g', cp); for (; a > 0; a--) add1(x, 'a', cp); }
 function resolveSlot(g) {   // g = [home, away, penWinner?] for your own match, if you had one
-  const sl = SLOTS[S.s], fx = g ? S.fx : null, mine = (h, a) => fx && fx.h === h && fx.a === a;
+  const sl = SLOTS[S.s], fx = g ? S.fx : null, mine = (h, a) => fx && fx.h === h && fx.a === a; cached(); trackers();
+  const pl = (h, a, cp, neu) => { if (mine(h, a)) return g; const q = sim(strOf(h), strOf(a), neu); credit(h, q[0], cp); credit(a, q[1], cp); return q; };
   if (sl.t === 'L' || sl.t === 'X') for (const k in S.lg) {
-    const r = roundAt(k, sl); if (r < 0) continue; const av = S.lg[k].reduce((s, c) => s + R(c), 0) / S.lg[k].length;
-    pairs(S.ord[k], r).forEach(([h, a]) => addRes(S.tb[k], h, a, mine(h, a) ? g : sim(R(h), R(a))));
-    starRound(S.lg[k], 1); S.gen[k]?.forEach(x => { x.g += pois(.36 * x.h * Math.exp((R(x.c) - av) * .035)); x.a += pois(.16 * x.h); });
+    const r = roundAt(k, sl); if (r < 0) continue;
+    pairs(S.ord[k], r).forEach(([h, a]) => addRes(S.tb[k], h, a, pl(h, a, 'L')));
   }
-  if (sl.t === 'C') for (const k in S.cup) { const C = S.cup[k], w = []; for (let i = 0; i < C.al.length; i += 2) { const [h, a] = [C.al[i], C.al[i + 1]]; let u; if (mine(h, a)) u = g[2] ?? (g[0] > g[1] ? 0 : 1); else u = koWin(h[0] === '#' ? 60 : R(h), a[0] === '#' ? 60 : R(a), sim(h[0] === '#' ? 60 : R(h), a[0] === '#' ? 60 : R(a), sl.r === 4)); w.push(u ? a : h); } C.al = w; C.rd = sl.r + 1; if (w.length === 1) C.win = w[0]; }
+  if (sl.t === 'C') for (const k in S.cup) { const C = S.cup[k], w = []; for (let i = 0; i < C.al.length; i += 2) { const [h, a] = [C.al[i], C.al[i + 1]]; let u; if (mine(h, a)) u = g[2] ?? (g[0] > g[1] ? 0 : 1); else u = koWin(strOf(h), strOf(a), pl(h, a, 'C', sl.r === 4)); w.push(u ? a : h); } C.al = w; C.rd = sl.r + 1; if (w.length === 1) C.win = w[0]; }
   if (sl.t === 'E') for (const k in S.eu) {
     const E = S.eu[k], direct = DATA.conts[k].size < 36;
-    if (sl.r < 8) { pairs(E.t, sl.r).forEach(([h, a]) => addRes(E.tb, h, a, mine(h, a) ? g : sim(R(h), R(a)))); starRound(E.t, .9); if (sl.r === 7) { const o = rank(E.tb); E.fin = o; if (direct) { E.seeds = o.slice(0, 8); E.al = null; E.po = o.slice(8, 16); E.al = E.seeds.map((c, i) => [c, E.po[7 - i]]); } else { E.seeds = o.slice(0, 8); E.al = o.slice(8, 16).map((c, i) => [c, o[23 - i]]); } } continue; }
+    if (sl.r < 8) { pairs(E.t, sl.r).forEach(([h, a]) => addRes(E.tb, h, a, pl(h, a, 'E'))); if (sl.r === 7) { const o = rank(E.tb); E.fin = o; if (direct) { E.seeds = o.slice(0, 8); E.al = null; E.po = o.slice(8, 16); E.al = E.seeds.map((c, i) => [c, E.po[7 - i]]); } else { E.seeds = o.slice(0, 8); E.al = o.slice(8, 16).map((c, i) => [c, o[23 - i]]); } } continue; }
     if (sl.r < 10 && direct) continue;
     if (!E.al) continue;
-    starRound(E.al.flat(), .9);
-    if (sl.r === 16) { const [h, a] = E.al[0]; const u = mine(h, a) ? g[2] ?? (g[0] > g[1] ? 0 : 1) : koWin(R(h), R(a), sim(R(h), R(a), 1)); E.win = u ? a : h; E.al = [[h, a]]; continue; }
-    if (sl.r % 2 === 0) E.l1 = E.al.map(([s, l]) => mine(l, s) ? g.slice(0, 2) : sim(R(l), R(s)));
+    if (sl.r === 16) { const [h, a] = E.al[0]; const u = mine(h, a) ? g[2] ?? (g[0] > g[1] ? 0 : 1) : koWin(R(h), R(a), pl(h, a, 'E', 1)); E.win = u ? a : h; E.al = [[h, a]]; continue; }
+    if (sl.r % 2 === 0) E.l1 = E.al.map(([s, l]) => pl(l, s, 'E').slice(0, 2));
     else {
-      const w = E.al.map(([s, l], i) => { const f = E.l1[i]; let u; if (mine(s, l)) { const t = [g[0] + f[1], g[1] + f[0]]; u = g[2] ?? (t[0] > t[1] ? 0 : 1); } else { const x = sim(R(s), R(l)); u = koWin(R(s), R(l), [x[0] + f[1], x[1] + f[0]]); } return u ? l : s; });
+      const w = E.al.map(([s, l], i) => { const f = E.l1[i]; let u; if (mine(s, l)) { const t = [g[0] + f[1], g[1] + f[0]]; u = g[2] ?? (t[0] > t[1] ? 0 : 1); } else { const x = pl(s, l, 'E'); u = koWin(R(s), R(l), [x[0] + f[1], x[1] + f[0]]); } return u ? l : s; });
       if (sl.r === 9) E.al = E.seeds.map((c, i) => [c, w[7 - i]]); else { E.al = []; for (let i = 0; i < w.length / 2; i++) E.al.push([w[i], w[w.length - 1 - i]]); } E.l1 = null; E.rd = sl.r;
     }
   }
   if (sl.t === 'T') tourResolve(sl, g, mine);
   if (sl.t === 'WC') { if (sl.w > 10) S.wo = 0; else S.wc = 1; S.off = S.off.filter(o => o.t === 'renew'); }
-  if (sl.t === 'WO') { S.wo = 1; genOffers(); }
+  if (sl.t === 'WO') { S.wo = 1; genOffers(); logMoves(market(14).map(x => ({ ...x, w: 1, y: S.y }))); if (S.trn.length) S.q.push({ t: 'moves', w: 1 }); }
   S.fx = null; tick(); S.s++;
 }
 
@@ -225,156 +241,8 @@ function tourResolve(sl, g, mine) {
   });
 }
 
-// ---------- match moments ----------
-// option: [label, kind, attribute, base chance, extra]  kinds: shot pass drib safe tkl int foul save
-const MOM = {
-  one: { t: ['You time the run and you are through. Only the keeper to beat.', 'The line breaks. One on one.'], xg: .37, o: [['Shoot', 'shot', 'sho'], ['Dribble round the keeper', 'drib', 'dri', .46, 'tap'], ['Square it for the open man', 'pass', 'pas', .74, .6]] },
-  cut: { t: ['You cut inside. A yard of space, sixteen metres out.', 'The ball drops to you inside the box.'], xg: .2, o: [['Shoot', 'shot', 'sho'], ['One more touch', 'drib', 'dri', .42, 'one'], ['Slip in the runner', 'pass', 'pas', .5, .36]] },
-  head: { t: ['The cross hangs in the air. You attack it.', 'Corner swings in toward your run.'], xg: .14, o: [['Head for goal', 'shot', 'phy'], ['Nod it down for a team-mate', 'pass', 'phy', .55, .26]] },
-  edge: { t: ['Second ball falls to you, twenty-five metres out.', 'They back off. You have a sight of goal from range.'], xg: .065, o: [['Hit it', 'shot', 'sho'], ['Drive at them', 'drib', 'dri', .42, 'cut'], ['Thread it through', 'pass', 'pas', .4, .36], ['Keep the ball', 'safe', 'pas', .9]] },
-  volley: { t: ['It drops over your shoulder. First time?', 'The clearance loops up and falls perfectly.'], xg: .11, o: [['Volley it', 'shot', 'sho'], ['Bring it down', 'drib', 'dri', .52, 'cut']] },
-  tap: { t: ['Loose ball, open goal, bodies flying in.', 'The keeper spills it right at your feet.'], xg: .68, o: [['Finish it', 'shot', 'sho']] },
-  pen: { t: ['Penalty. The stadium holds its breath. You have the ball.'], xg: .77, o: [['Take it', 'shot', 'men']] },
-  fk: { t: ['Free kick, twenty-two metres, just left of centre. This is yours.'], xg: .085, o: [['Over the wall', 'shot', 'pas'], ['Whip it to the back post', 'pass', 'pas', .5, .2]] },
-  thru: { t: ['You turn between the lines. A runner points to where he wants it.', 'Space opens and the back line is flat.'], o: [['Slide the through ball', 'pass', 'pas', .47, .38], ['Clip it over the top', 'pass', 'pas', .37, .46], ['Shoot from range', 'go', 'edge'], ['Play it wide', 'safe', 'pas', .88]] },
-  cross: { t: ['You reach the byline with bodies arriving.', 'Overlap. You are in behind the full-back.'], o: [['Whip it across', 'pass', 'pas', .44, .25], ['Cut it back low', 'pass', 'pas', .37, .4], ['Go at goal', 'drib', 'dri', .36, 'cut'], ['Recycle it', 'safe', 'pas', .9]] },
-  drib: { t: ['Isolated against the full-back. The crowd gets up.', 'You pick it up at speed with one man in front.'], o: [['Take them on', 'drib', 'dri', .47, 'cut'], ['Nutmeg', 'drib', 'dri', .33, 'one'], ['Burn them for pace', 'drib', 'pac', .45, 'cross'], ['Lay it off', 'safe', 'pas', .92]] },
-  switch: { t: ['You have time on the ball and the far side is open.', 'Your team needs someone to set the tempo.'], o: [['Hit the diagonal', 'pass', 'pas', .55, .15], ['Carry it through midfield', 'drib', 'dri', .44, 'edge'], ['Keep it simple', 'safe', 'pas', .93]] },
-  hold: { t: ['Long ball up to you, centre-back tight on your back.'], o: [['Hold it and lay off', 'pass', 'phy', .62, .14], ['Spin him', 'drib', 'phy', .36, 'one'], ['Win the foul', 'foul', 'men', .45]] },
-  press: { t: ['Their centre-back takes a heavy touch.', 'They try to play out. You smell it.'], o: [['Sprint and press', 'drib', 'pac', .28, 'one'], ['Cut the passing lane', 'int', 'men', .5, .04], ['Hold the shape', 'safe', 'men', .95]] },
-  tackle: { t: ['He runs straight at you.', 'Their playmaker turns and drives toward your box.'], o: [['Stand him up', 'tkl', 'def', .62, .17], ['Slide in', 'tkl', 'def', .54, .28, .2], ['Take the tactical foul', 'fouls', 'men', .97, .03]] },
-  inter: { t: ['You read the pass before he plays it.', 'A ball into the channel. Step in or drop off?'], o: [['Step in', 'int', 'def', .5, .2], ['Drop and cover', 'int', 'men', .66, .11]] },
-  aerial: { t: ['High ball into your box.', 'Their big man is attacking the free kick.'], o: [['Attack the ball', 'int', 'phy', .57, .19], ['Hold position and block him off', 'int', 'def', .6, .15]] },
-  block: { t: ['He shapes to shoot from twelve metres.'], o: [['Throw yourself in front', 'int', 'def', .55, .3], ['Stay big, show him wide', 'int', 'men', .52, .22]] },
-  track: { t: ['Counter-attack. Sixty metres to run and you are the one who can get there.'], o: [['Sprint back', 'int', 'pac', .54, .25], ['Trust your team-mates', 'safe', 'men', .6]] },
-  build: { t: ['They press high. The ball is at your feet.'], o: [['Pass through the press', 'pass', 'pas', .56, .12], ['Carry it out', 'drib', 'dri', .5, 'switch'], ['Clear it', 'safe', 'def', .95]] },
-  last: { t: ['You are the last man. He is quick.'], o: [['Go for the ball', 'tkl', 'def', .46, .5, .35], ['Shepherd him wide', 'int', 'pac', .54, .34]] },
-  save: { t: ['Shot coming.', 'He pulls the trigger.', 'He gets half a yard and lets fly.'], o: [['Dive', 'save', 'sho']] },
-  spen: { t: ['Penalty against you. He places the ball and will not look at you.'], xg: .77, o: [['Dive', 'save', 'men']] },
-  sweep: { t: ['Ball over the top. You are out of your box already?'], o: [['Rush out', 'int', 'pac', .6, .45], ['Stay home and set yourself', 'go', 'save']] },
-  claim: { t: ['Corner under the bar. Bodies everywhere.'], o: [['Come and claim it', 'int', 'dri', .62, .28], ['Punch', 'int', 'phy', .72, .13], ['Stay on the line', 'int', 'def', .55, .18]] },
-  dist: { t: ['You have the ball in your hands and they are all upfield.'], o: [['Throw it early', 'pass', 'pas', .52, .16], ['Go long', 'pass', 'pas', .34, .26], ['Slow it down', 'safe', 'men', .97]] }
-};
-const MIX = {
-  ST: { one: 13, cut: 16, head: 14, edge: 12, volley: 8, tap: 6, drib: 9, thru: 6, press: 6, hold: 8 }, W: { one: 8, cut: 13, edge: 9, drib: 22, cross: 18, thru: 8, press: 6, tap: 3, track: 6 },
-  AM: { edge: 14, thru: 24, cut: 12, one: 6, drib: 14, switch: 8, press: 6, volley: 5, tap: 2 }, CM: { thru: 16, switch: 14, edge: 12, inter: 14, tackle: 12, drib: 10, press: 8, cut: 6 },
-  DM: { tackle: 22, inter: 22, switch: 16, press: 10, edge: 6, aerial: 8, thru: 8, build: 8 }, FB: { tackle: 18, inter: 12, cross: 22, drib: 12, block: 8, track: 12, switch: 6 },
-  CB: { tackle: 18, inter: 18, aerial: 20, block: 16, build: 14, head: 7, last: 9 }, GK: { save: 62, sweep: 10, claim: 14, dist: 12 }
-};
-const NMOM = { ST: 3.7, W: 4.1, AM: 4.2, CM: 4, DM: 3.8, FB: 4, CB: 3.8, GK: 3.6 };
+// ---------- form ----------
 const formAvg = () => S.form.reduce((a, b) => a + b, 0) / S.form.length;
-
-function squad(fx) {
-  const p = S.p; if (p.inj > 0) return { s: 'out', why: 'Injured' }; if (p.sus > 0 && !fx.nat) return { s: 'out', why: 'Suspended' };
-  const st = fx.nat ? NR(p.nat) * .88 + 5 : need(R(S.club)), role = fx.nat ? 1 : { Star: 4, Starter: 2.4, Rotation: 0, Prospect: -.8 }[S.con.role] || 0;
-  const x = ovr() - st + (fx.nat ? 0 : (S.rel.mgr - 50) / 9) + (formAvg() - 6.8) * 2 + role + (age() < 20 ? 1.2 : 0) - (p.fit < 55 ? 5 : 0) + (S.y === YEAR0 && S.s < 1 ? 1 : 0);
-  // A named first-team player almost always makes the bench; it is minutes that have to be earned.
-  return { x, p: logis(x / 2.4 + .3), b: fx.nat ? logis((x + 6) / 2.3) : Math.max(.78, logis((x + 6) / 2.3)) };
-}
-function mkMatch(fx) {
-  S.fx = fx; const me = fx.nat ? S.p.nat : S.club, side = fx.h === me ? 0 : 1, q = squad(fx), str = x => x[0] === '#' ? 60 : fx.nat ? NR(x) : R(x);
-  let st = q.s || (chance(q.p) ? 'start' : chance(q.b) ? 'bench' : 'out'); const deb = S.tot.ap === 0 && !S.car.length && !fx.nat && !q.s; if (deb && st === 'out') st = 'bench'; if (st === 'out' && !q.why) q.why = 'Not in the squad';
-  const M = { fx, side, st, why: q.why, from: 0, to: 90, sc: [0, 0], min: 0, ev: [], log: [], pt: 0, bg: gauss() * .28 + clamp((ovr() - need(str(me))) * .02, -.4, .5), s: zst(), ti: 50, opp: str(side ? fx.h : fx.a), mine: str(me), me, them: side ? fx.h : fx.a, done: 0, eff: 0 };
-  if (st === 'bench') { if (deb || chance(.68)) M.from = deb ? ri(52, 62) : ri(54, 80); else { M.from = M.to = 90; } } if (st === 'out') M.from = M.to = 0;
-  if (st === 'start' && chance(.3)) M.to = ri(68, 88);
-  const on = (M.to - M.from) / 90, l = lam(str(fx.h), str(fx.a), fx.neu), my = l[side], th = l[1 - side], P = S.p.pos;
-  const df = 'CB FB DM GK'.includes(P), nm = on > 0 ? clamp(Math.round(NMOM[P] * on * (P === 'GK' ? .55 + th * .38 : .8 + my * .16) + gauss() * .8), on > .2 ? 1 : 0, 8) : 0;
-  const att = { ST: .5, W: .42, AM: .42, CM: .27, DM: .16, FB: .2, CB: .08, GK: .02 }[P], dg = { CB: .4, FB: .26, DM: .3, CM: .14, GK: .72 }[P] || .05;
-  l[side] = Math.max(my * .3, my - att * nm / 4.2 * clamp(my / 1.6, .5, 1.6)); if (on) l[1 - side] = th * (1 - dg * on) * (1 - clamp((ovr() - need(M.opp)) * .006, -.15, .15) * (df ? 1 : .3));
-  [0, 1].forEach(s => { const n = pois(l[s]); for (let i = 0; i < n; i++) M.ev.push({ m: ri(2, 93), t: 'goal', s, w: scorer(s ? fx.a : fx.h, fx.nat) }); });
-  const mix = { ...MIX[P] }; for (let i = 0; i < nm; i++) M.ev.push({ m: ri(M.from + 1, Math.max(M.from + 2, M.to - 1)), t: 'mom', k: wpick(mix) });
-  if (on && P !== 'GK' && !df && S.con.role !== 'Prospect' && chance(.1 * on)) M.ev.push({ m: ri(M.from + 1, M.to - 1), t: 'mom', k: 'pen' });
-  if (on && P !== 'GK' && S.p.a.pas >= 76 && !'CB'.includes(P) && chance(.2 * on)) M.ev.push({ m: ri(M.from + 1, M.to - 1), t: 'mom', k: 'fk' });
-  if (on && P === 'GK' && chance(.11 * on)) M.ev.push({ m: ri(M.from + 1, M.to - 1), t: 'mom', k: 'spen' });
-  for (let i = 0; i < 5; i++) M.ev.push({ m: ri(3, 92), t: 'txt', s: chance(my / (my + th)) ? side : 1 - side });
-  M.ev.push({ m: 45, t: 'ht' }); if (M.from > 0 && on > 0) M.ev.push({ m: M.from, t: 'on' }); if (M.to < 90 && on > 0) M.ev.push({ m: M.to, t: 'off' });
-  const pr = { on: 0, goal: 2, txt: 2, mom: 2, ht: 3, off: 4 }; M.ev.sort((a, b) => a.m - b.m || pr[a.t] - pr[b.t]);
-  return M;
-}
-function scorer(c, nat) { const l = S.st.filter(x => nat ? x.nat === c : x.c === c); const g = !nat && Object.values(S.gen).flat().find(x => x.c === c); if (g && chance(.4)) return g.n; if (l.length && chance(.72)) return pick(l.concat(l.filter(x => x.pos === 'ST'))).n; if (nat) return genName(NAT[c].nm); const k = CLUB[c]?.lg; return genName(DATA.lgNames[k] || 'sl'); }
-function mate(M) { const l = S.st.filter(x => M.fx.nat ? x.nat === M.me : x.c === M.me); return l.length && chance(.75) ? pick(l).n : scorer(M.me, M.fx.nat); }
-// How your attribute compares with an average opponent, on the logit scale.
-function edge(M, k) { const A = S.p.a[k]; return clamp((A - need(M.opp)) * .035 + (formAvg() - 6.9) * .12 + (S.mor - 60) * .003 - (S.p.fit < 60 ? (60 - S.p.fit) * .012 : 0) + (S.own.psych ? .05 : 0), -1.6, 1.9); }
-function shotP(M, xg, k) { return clamp(logis(logit(xg) + (S.p.a[k] - 76) * .022 - (M.opp - 80) * .012 + (formAvg() - 6.9) * .1 + (S.mor - 60) * .003), .01, .95); }
-const optP = (M, mo, o) => o[1] === 'shot' ? shotP(M, mo.xg, o[2]) : o[1] === 'save' ? 1 - clamp(logis(logit(mo.xg) - edge(M, o[2]) * .8), .03, .95) : o[1] === 'go' ? 0 : clamp(logis(logit(o[3]) + edge(M, o[2]) * (o[1] === 'safe' ? .5 : 1)), .04, .97);
-function mkMom(k) { const D = MOM[k]; return { k, t: pick(D.t), xg: k === 'save' ? pick([.05, .08, .1, .14, .2, .3, .4]) : D.xg || 0, o: D.o, kx: (rnd() - .5) * .9, tx: (rnd() < .5 ? -1 : 1) * (.25 + rnd() * .68), ty: rnd() * .85 + .08 }; }
-const say = (M, t, x = {}) => { const e = { m: M.min, t, ...x }; M.log.push(e); return e; };
-function goalFor(M, w, me) { M.sc[M.side]++; say(M, me ? 'GOAL. ' + S.p.n + '!' : 'GOAL for ' + tname(M.me) + '. ' + w + '.', { g: 1, us: 1, me }); }
-function goalAg(M, why) { M.sc[1 - M.side]++; say(M, 'Goal for ' + tname(M.them) + '. ' + why, { g: 1 }); }
-const tname = x => NAT[x]?.n || (x?.[0] === '#' ? 'a lower-league side' : x);
-const sigma = (k, st, pen) => clamp(.36 - (S.p.a[k] - 50) * .0052, .1, .4) * (st === 'power' ? 1.3 : st === 'chip' ? 1.1 : 1) * (pen ? .55 : 1);
-// aim: {x:-1..1, y:0..1, st:'placed'|'power'|'chip'}; omit for auto-play.
-function play(M, mo, i, aim) {
-  const o = mo.o[i], s = M.s, kind = o[1]; let p = optP(M, mo, o), ok = chance(p), t = '', next = null, goal = 0; const T = tname(M.them);
-  if (kind === 'go') return { t: '', next: mkMom(o[2]) };
-  if (kind === 'shot') {
-    s.sh++; s.xg += mo.xg; let land = null;
-    if (aim) { const sg = sigma(o[2], aim.st, mo.k === 'pen'); land = { x: aim.x + gauss() * sg, y: Math.max(0, aim.y + gauss() * sg * .8) }; const on = Math.abs(land.x) < 1 && land.y < 1; const far = clamp(Math.hypot(land.x - mo.kx, (land.y - .35) * .8), 0, 1.25); const q = clamp(p * (.41 + .62 * far) * (aim.st === 'power' ? 1.22 : aim.st === 'chip' ? (mo.k === 'one' ? 1.4 : .7) : 1), .01, .97); ok = on && chance(q); land.on = on; }
-    const on = land ? land.on : ok || chance(.4); if (on) s.sot++;
-    if (ok) { goal = 1; s.g++; M.pt += .84; M.lastGoal = { k: mo.k, st: aim?.st, m: M.min }; goalFor(M, '', 1); t = pick(mo.k === 'edge' ? ['From distance! That is a screamer.', 'Top corner from way out. Unreal.'] : mo.k === 'pen' ? ['Sent the keeper the wrong way. Ice cold.'] : mo.k === 'fk' ? ['Up, over, in. The wall never moved.'] : mo.k === 'head' ? ['Bullet header. Net bulging.'] : ['Buried it.', 'Clinical. The keeper had no chance.', 'Off the post and in. You will take it.']); }
-    else { M.pt += on ? .1 : -.1; if (mo.k === 'pen') { M.pt -= .7; t = on ? 'Saved! He guessed right.' : 'You have put it wide. Hands on heads.'; } else t = on ? pick(['Big save.', 'Straight at the keeper.', 'He gets fingertips to it.']) : pick(['Just wide.', 'Over the bar.', 'Dragged past the post.']); say(M, t); }
-    return { ok, t, goal, land, p };
-  }
-  if (kind === 'pass') {
-    if (ok) { s.kp++; s.xa += o[4]; M.pt += .16; M.ti += 7; if (chance(o[4])) { const w = mate(M); s.a++; M.pt += .6; goalFor(M, w + ', set up by ' + S.p.n); t = 'What a ball. ' + slast(w) + ' finishes it.'; return { ok, t, goal: 2, p, w }; } t = pick(['Perfect ball, but the finish is wasted.', 'You carve them open. The keeper saves it.', 'Great vision. The shot is blocked.']); }
-    else { M.pt -= .09; M.ti -= 3; t = pick(['Cut out.', 'Overhit. Goal kick.', 'The defender reads it.']); if (mo.k === 'build' && chance(.2)) { goalAg(M, 'Your pass out was picked off.'); M.pt -= .6; t = 'Picked off, and they punish it.'; } }
-  } else if (kind === 'drib') {
-    if (ok) { s.dr++; M.pt += .17; M.ti += 4; t = pick(['Gone past him.', 'He is on the floor.', 'You ghost through.']); next = mkMom(o[4]); } else { M.pt -= .08; M.ti -= 3; t = pick(['Good tackle on you.', 'You run into traffic.', 'Lost it.']); }
-  } else if (kind === 'safe') { if (ok) { M.pt += .05; M.ti += 2; t = pick(['Simple, sensible, keeps it moving.', 'Ball kept. The coach nods.']); } else { M.pt -= .12; t = 'Sloppy. Ball gone.'; } }
-  else if (kind === 'foul') { if (ok) { M.pt += .12; t = 'You draw the foul. Free kick in a good spot.'; if (S.p.a.pas >= 72 && chance(.5)) next = mkMom('fk'); } else { M.pt -= .06; t = 'The referee waves play on.'; } }
-  else if (kind === 'fouls') { M.pt += .02; M.ti += 3; t = 'You stop the attack at a cost.'; if (chance(.65)) { card(M); t += ' Yellow card.'; } }
-  else if (kind === 'tkl' || kind === 'int') {
-    if (ok) { s.tk++; M.pt += .24; M.ti += 7; t = pick(kind === 'tkl' ? ['Clean as a whistle.', 'Ball won. The crowd roars.'] : ['Read it perfectly.', 'Cleared. Danger over.']); }
-    else { M.pt -= .17; M.ti -= 4; t = pick(['He gets away from you.', 'Half a second late.']); if (o[5] && chance(o[5])) { if (mo.k === 'last' && chance(.6)) { s.rc = 1; M.pt -= 1.4; M.to = M.min; t = 'Last man. Red card.'; say(M, 'Red card for ' + S.p.n + '.'); return { ok, t, p, red: 1 }; } card(M); t += ' Yellow card.'; } else if (chance(o[4])) { goalAg(M, 'They get in behind.'); M.pt -= .35; t += ' And they score.'; } }
-  } else if (kind === 'save') {
-    let q = p; if (aim) { const d = Math.hypot(aim.x - mo.tx, (aim.y - mo.ty) * .7); q = clamp(p * (1.42 - 1.05 * d), .02, .98); } ok = chance(q); s.sv += ok ? 1 : 0;
-    if (ok) { M.pt += mo.k === 'spen' ? 1.3 : .2 + mo.xg * 1.1; t = pick(mo.xg > .25 ? ['What a save!', 'Strong hand. Unbelievable stop.'] : ['Held.', 'Comfortable in the end.', 'Tipped round the post.']); } else { goalAg(M, 'It beats you.'); M.pt -= mo.k === 'spen' ? .1 : clamp(.62 - mo.xg, .12, .6); t = 'It is in. Nothing you could do?'; } say(M, t); return { ok, t, p: q, land: { x: mo.tx, y: mo.ty, on: true } };
-  }
-  say(M, t); return { ok, t, next, p };
-}
-function card(M) { M.s.yc++; if (M.s.yc === 2) { M.s.rc = 1; M.to = M.min; M.pt -= 1.2; say(M, 'Second yellow. ' + S.p.n + ' is off.'); } }
-const TXT = ['{t} pin them back.', '{t} hit the side netting.', 'Long spell of possession for {t}.', '{t} win a corner.', '{t} head one wide.', '{t} go close from distance.', 'Scrappy spell. {t} trying to slow it down.', 'The crowd wants more from {t}.'];
-// Advance to the next event. Returns {type, mo?} or null when 90 minutes are done.
-function step(M) {
-  const e = M.ev.shift(); if (!e) return null; M.min = e.m;
-  if (e.t === 'goal') { if (e.s === M.side) goalFor(M, e.w); else goalAg(M, e.w + '.'); return { type: 'goal', us: e.s === M.side }; }
-  if (e.t === 'txt') { say(M, pick(TXT).replace('{t}', tname(e.s === M.side ? M.me : M.them))); return { type: 'txt', us: e.s === M.side }; }
-  if (e.t === 'ht') { say(M, 'Half-time.'); return { type: 'ht' }; }
-  if (e.t === 'on') { say(M, S.p.n + ' comes on.'); return { type: 'on' }; } if (e.t === 'off') { if (M.s.rc || M.min >= 90) return { type: 'txt' }; say(M, S.p.n + ' comes off.'); return { type: 'off' }; }
-  if (M.s.rc || e.m > M.to) return { type: 'txt' }; return { type: 'mom', mo: mkMom(e.k) };
-}
-function autoMom(M, mo) { let n = 0; while (mo && n++ < 4) { let b = 0, bv = -9; mo.o.forEach((o, i) => { const p = optP(M, mo, o), v = o[1] === 'shot' ? p * 1.05 : o[1] === 'pass' ? p * (o[4] * .75 + .15) : o[1] === 'drib' ? p * .3 : o[1] === 'safe' ? .06 : o[1] === 'go' ? .03 : p * .24 - (1 - p) * (o[4] || 0) + .1; if (v + rnd() * .08 > bv) { bv = v; b = i; } }); mo = play(M, mo, b).next; } }
-function autoPlay(M) { let e; while (e = step(M)) if (e.type === 'mom') autoMom(M, e.mo); }
-// Extra time and penalties. Returns null if not needed.
-function needsET(M) { const f = M.fx; if (!f.ko) return false; const t = agg(M); return t[0] === t[1]; }
-const agg = M => { const l = M.fx.l1 || [0, 0]; return [M.sc[0] + l[0], M.sc[1] + l[1]]; };
-function extra(M) { M.et = 1; const s = x => M.fx.nat ? NR(x) : x[0] === '#' ? 60 : R(x), l = lam(s(M.fx.h), s(M.fx.a), 1);[0, 1].forEach(i => { for (let n = pois(l[i] / 3); n > 0; n--) { M.min = ri(92, 119); if (i === M.side) goalFor(M, scorer(M.me, M.fx.nat)); else goalAg(M, scorer(M.them, M.fx.nat) + '.'); } }); M.min = 120; }
-// Shootout: `mine` is the outcome of your own kick (true/false) or undefined if you are not taking one.
-function shootout(M, mine) { const h = [[], []], k = () => chance(.76); let n = 0; const add = (s, i) => h[s].push(s === M.side && i === 2 && mine !== undefined ? mine : s !== M.side && S.p.pos === 'GK' && M.to >= 90 && M.st !== 'out' ? chance(.7) : k()); for (; n < 5; n++) { add(0, n); add(1, n); } const c = a => a.filter(Boolean).length; while (c(h[0]) === c(h[1])) { h[0].push(k()); h[1].push(k()); } M.pens = h; M.pw = c(h[0]) > c(h[1]) ? 0 : 1; return M.pw === M.side; }
-
-function finish(M) {
-  const s = M.s, mi = Math.max(0, M.to - M.from), us = M.sc[M.side], th = M.sc[1 - M.side], f = M.fx; let win = us > th ? 1 : us < th ? -1 : 0; if (f.fin || (f.ko && M.pw !== undefined)) win = M.pw !== undefined ? (M.pw === M.side ? 1 : -1) : win;
-  M.done = 1; M.win = win; const D = 'CB FB DM GK'.includes(S.p.pos), P = S.p.pos; M.r = 0;
-  if (mi > 0) {
-    let r = 6.45 + M.bg + M.pt * (mi < 30 ? .8 : 1) + win * .28 + (D ? (th === 0 && mi > 60 ? (P === 'GK' || P === 'CB' ? .65 : .4) : -.14 * Math.max(0, th - 1)) : 0) - s.yc * .12;
-    r = clamp(Math.round(r * 10) / 10, 3, 10); M.r = r; s.ap = 1; s.st = M.st === 'start' ? 1 : 0; s.min = mi; s.rs = r; s.cs = th === 0 && mi > 60 ? 1 : 0; s.mom = r >= 8.2 && win >= 0 && chance((r - 7.4) / 2) ? 1 : 0; s.ti = clamp(Math.round(M.ti + (win * 6)), 5, 99);
-    const B = S.ss[f.comp === 'T' ? (f.nat ? 'I' : 'E') : f.comp]; for (const k in s) B[k] += s[k];
-    const T = S.tot; if (f.nat) { T.nap++; T.ng += s.g; T.na += s.a; } T.ap++; T.g += s.g; T.a += s.a; T.cs += s.cs; T.xg += s.xg; T.mom += s.mom; T.yc += s.yc; T.rc += s.rc; if (s.g >= 3) T.hat++;
-    S.form.push(r); if (S.form.length > 6) S.form.shift();
-    const d = r - 6.75; if (!f.nat) { bump('mgr', clamp(d * 1.9, -4, 4)); bump('fans', clamp(d * 1.6 + s.g * .7, -4, 5)); } bump('team', clamp(d * .9 + s.a * .8, -2, 3)); bump('mor', clamp(d * 3 + win * 1.5, -7, 7));
-    const big = f.fin ? 2.5 : f.comp === 'E' || f.comp === 'T' ? 1.5 : 1; bump('fame', (s.g * .55 + s.a * .3 + Math.max(0, d) * .35) * big * (S.fame > 85 ? .4 : S.fame > 65 ? .65 : 1)); bump('aura', clamp((d * .8 + s.g * .5 - s.rc * 4) * big, -4, 5) * (S.aura > 85 ? .4 : 1)); S.fol *= 1 + clamp(.002 + s.g * .007 * big + s.a * .003 + (r > 8 ? .004 : 0), 0, .06);
-    S.p.fit = clamp(S.p.fit - mi * .3, 15, 100); M.inj = 0; if (chance((mi / 90) * .014 * (1 + Math.max(0, 78 - S.p.fit) / 18) * (S.own.physio ? .65 : 1) * (age() > 31 ? 1.4 : 1))) { S.p.inj = pick([2, 2, 3, 3, 4, 5, 7, 10, 18, 30]); M.inj = S.p.inj; S.q.push({ t: 'injury', n: S.p.inj }); }
-    if (s.rc) S.p.sus = 3; if (f.nat) S.natp += win * .5 + (r > 7.5 ? .3 : 0);
-    if (S.con.gb && s.g && !f.nat) S.cash += S.con.gb * 1e3 * s.g;
-  } else { if (!f.nat && M.st === 'out' && !S.p.inj && !S.p.sus) { bump('mor', -1.5); } else if (M.st === 'bench') bump('mor', -.8); }
-  if (S.p.sus > 0 && M.st === 'out' && !f.nat) S.p.sus--;
-  S.sm.unshift({ d: S.s, c: f.comp, n: f.name, rd: f.rd, h: f.h, a: f.a, sc: M.sc.slice(), r: M.r, g: s.g, as: s.a, w: win, p: M.pw !== undefined ? 1 : 0, mi, st: M.st }); if (S.sm.length > 70) S.sm.pop();
-  if (S.bet) settle(M); marks(M);
-  const wasFin = f.fin, key = f.comp, k = f.key; const g = M.sc.slice(); if (M.pw !== undefined) g[2] = M.pw;
-  resolveSlot(g);
-  if (wasFin) { if (win > 0) trophy(key === 'C' ? DATA.leagues[k].cup : key === 'E' ? DATA.conts[k].n : DATA.tours[k].n, key === 'C' ? 'cup' : k); else S.lost.push(f.name); }
-  return M;
-}
 function bump(k, v) { if (k in S.rel) S.rel[k] = clamp(S.rel[k] + v, 0, 100); else if (k === 'fit') S.p.fit = clamp(S.p.fit + v, 10, 100); else if (k === 'cash') S.cash += v; else if (k in S) S[k] = clamp(S[k] + v, 0, 100); }
 function settle(M) { const b = S.bet; if (!M.s.min) return; b.done = M.s.g >= (b.g || 0) && M.s.a >= (b.a || 0) && (!b.w || M.win > 0); S.q.push({ t: 'bet', b }); if (b.done) { bump('aura', 5); bump('team', 3); } else { bump('aura', -3); bump('team', 1); if (b.cost) S.cash -= Math.min(S.cash * .1, b.cost); } S.bet = null; }
 function marks(M) { const T = S.tot, s = M.s, r = S.rec; if (!s.min) return; const q = (k, t) => { if (!r[k]) { r[k] = 1; S.q.push({ t: 'mile', k, x: t }); } };
@@ -416,7 +284,7 @@ function join(o) {
   const from = S.club; if (o.t === 'loan') { S.loan = { from, con: S.con, y: S.y }; S.con = { ...S.con, role: o.role }; } else { S.con = { w: o.w, to: S.y + o.y, role: o.role, gb: o.gb || 0, cl: o.cl || 0 }; if (o.t === 'buy') S.rec.fee = Math.max(S.rec.fee || 0, o.fee); S.cash += o.w * 1e3 * 6; }
   (S.moves = S.moves || []).push({ y: S.y, from, to: o.c, fee: o.fee, t: o.t }); setClub(o.c); S.off = []; bump('fame', R(o.c) > R(from) ? 5 : 1); S.fol *= 1 + clamp((R(o.c) - 70) * .006, 0, .2); S.q.push({ t: 'signed', c: o.c, from, fee: o.fee, k: o.t });
 }
-function setClub(c) { S.club = c; S.rel = { mgr: 55, team: 48, fans: 52 }; S.mgr = mkMgr(c); const k = lgOf(c); if (k && !S.gen[k]) S.gen[k] = S.lg[k].map(x => ({ n: genName(DATA.lgNames[k]), c: x, g: 0, a: 0, h: .6 + rnd() * .8 })); }
+function setClub(c) { S.club = c; S.rel = { mgr: 55, team: 48, fans: 52 }; S.mgr = mkMgr(c); const k = lgOf(c); S.tm = {}; if (k && !S.gen[k]) genFor(k); }
 function renewOffer() { const o = mkOffer(S.club, 'renew'); o.w = Math.round(Math.max(S.con.w * 1.05, wage(ovr(), lgOf(S.club)) * (.95 + rnd() * .2)) * 10) / 10; o.y = age() > 31 ? 1 : ri(2, 4); return o; }
 function acceptRenew(o) { S.con = { w: o.w, to: S.y + 1 + o.y, role: o.role, gb: o.gb || 0, cl: o.cl || 0 }; S.off = S.off.filter(x => x !== o); bump('mgr', 5); bump('fans', 6); S.q.push({ t: 'renewed' }); }
 
@@ -436,7 +304,10 @@ function endSeason() {
   buildTours();
   S.pre = { L };
 }
-function lgStars(lg) { return S.st.filter(x => S.lg[lg].includes(x.c)).map(x => ({ n: x.n, c: x.c, g: Math.round(x.g * (euComp(x.c) ? .8 : 1)), a: Math.round(x.a * (euComp(x.c) ? .8 : 1)) })).concat(S.gen[lg] || []); }
+function lgStars(lg) {
+  const o = [], seen = new Set(), add = (k, n, c, g, a) => { if (seen.has(k)) return; seen.add(k); o.push({ k, n, c, g: g || 0, a: a || 0 }); };
+  S.st.forEach(x => { if (S.lg[lg].includes(x.c)) add(x.k, x.n, x.c, x.lg, x.la); }); (S.gen[lg] || []).forEach(x => add(x.k, person(x.k).n, x.c, x.lg, x.la)); if (lgOf(S.club) === lg) for (const k in S.tm) add(k, person(k).n, S.club, S.tm[k][4], S.tm[k][5]); return o;
+}
 function scorers(lg, k = 'g') { const l = lgStars(lg); if (lgOf(S.club) === lg) l.push({ n: S.p.n, me: 1, c: S.club, g: S.ss.L.g, a: S.ss.L.a }); return l.sort((a, b) => b[k] - a[k] || (a.me ? -1 : 1)); }
 function ballon() {
   const L = S.last, tour = {}; (S.tr || []).forEach(T => { if (T.win && !T.club) tour[T.win] = T.k === 'WC' ? 26 : T.k === 'EURO' || T.k === 'COPA' ? 15 : T.k === 'NL' ? 5 : 8; });
@@ -451,7 +322,7 @@ function gala() { const G = S.gala; S.gala.done = 1; if (!G.real) { if (G.l[0].m
 function rollover() {
   const L = S.last, lg = lgOf(S.club), pos = lg ? L.tab[lg].indexOf(S.club) + 1 : 0, y1 = S.y + 1;
   const T = S.tr?.find(x => x.k === S.mytour);
-  S.gala = ballon(); const ap = sum('ap');
+  S.gala = ballon(); const ap = sum('ap'); if (typeof wrapUp === 'function') S.wrap = wrapUp();
   S.car.push({ y: S.y, c: S.club, lg, pos, ap, g: sum('g'), a: sum('a'), cs: sum('cs'), xg: +sum('xg').toFixed(1), r: ap ? +(sum('rs') / ap).toFixed(2) : 0, o: ovr(), v: Math.round(myValue()), nap: S.ss.I.ap, ng: S.ss.I.g, bo: S.gala.mr, tr: S.tro.filter(t => t.y === y1).map(t => t.n), aw: S.aw.filter(t => t.y === y1).map(t => t.n), ln: S.loan ? 1 : 0 });
   S.hist.push({ y: S.y, L: Object.fromEntries(['ENG', 'ESP', 'ITA', 'GER', 'FRA', lg].filter(Boolean).map(k => [k, L.tab[k][0]])), CL: L.win.CL, T: (S.tr || []).filter(x => x.win).map(x => [x.k, x.win]) });
   // promotion and relegation
@@ -463,14 +334,16 @@ function rollover() {
   for (const c in S.r) { const k = lgOf(c), i = k && L.tab[k] ? L.tab[k].indexOf(c) : -1, ex = k ? S.lg[k].slice().sort((a, b) => S.r[b] - S.r[a]).indexOf(c) : 0; S.r[c] = clamp(S.r[c] + (CLUB[c].r - S.r[c]) * .22 + gauss() * 1.1 + (i >= 0 ? clamp((ex - i) * .07, -.6, .6) : 0), 55, 95); }
   for (const n in S.nr) S.nr[n] = clamp(S.nr[n] + (NAT[n].r - S.nr[n]) * .2 + gauss() * .7, 55, 94);
   S.y++; S.natp *= .5;
-  // rivals age, move, retire; new talents arrive
-  S.st = S.st.filter(x => !(S.y - x.by >= 36 && chance(.45)) && !(S.y - x.by >= 41) && x.o >= 76 || (S.y - x.by < 23));
-  S.st.forEach(x => { const a = S.y - x.by; x.o = Math.round(clamp(x.o + growth(a, x.o, x.p) * (.7 + rnd() * .6) * (a > 30 && x.o > 88 ? .75 : 1), 60, 97)); if (!lgOf(x.c) || chance(.09)) { const l = []; for (const k in S.lg) for (const c of S.lg[k]) { const d = R(c) - x.o; if (Math.abs(d + 1) < (a > 32 ? 12 : 4)) l.push([c, k === 'KSA' || k === 'MLS' ? (a > 31 ? 3 : .1) : DATA.leagues[k].q]); } if (l.length) { const o = x.c; x.c = wpick(Object.fromEntries(l)); if (o !== x.c && x.o > 84) (S.wire = S.wire || []).push([x.n, o, x.c]); } } });
-  while (S.st.length < 78) { const n = pick(Object.values(NAT).filter(z => z.r > 76)), po = pick(['ST', 'ST', 'W', 'W', 'AM', 'CM', 'DM']), o = ri(74, 81), l = []; for (const k in S.lg) if (DATA.leagues[k].q > .7) l.push(...S.lg[k].filter(c => R(c) > 77)); S.st.push({ n: genName(n.nm), nat: n.id, by: S.y - ri(17, 20), pos: po, o, p: ri(86, 97), c: pick(l), new: 1 }); }
-  if (S.wire) S.wire = S.wire.slice(-6);
+  // stars age, move and retire; the best young players in the world take their places
+  const news = []; S.st = S.st.filter(x => { const a = S.y - x.by, go = a >= 36 && chance(.45) || a >= 41; if (go) { S.rt[x.k] = S.y; news.push({ n: x.n, from: x.c, ret: 1, o: x.o, y: S.y }); } return !go && (x.o >= 76 || a < 23); }); fresh();
+  S.st.forEach(x => { const a = S.y - x.by; x.o = Math.round(clamp(x.o + growth(a, x.o, x.p) * (.7 + rnd() * .6) * (a > 30 && x.o > 88 ? .75 : 1), 60, 97)); }); fresh();
+  S.st.forEach(x => { const a = S.y - x.by; if (lgOf(x.c) && !chance(.1)) return; const l = []; for (const k in S.lg) for (const c of S.lg[k]) { const d = R(c) - x.o; if (c !== x.c && Math.abs(d + 1) < (a > 32 ? 12 : 4)) l.push([c, k === 'KSA' || k === 'MLS' ? (a > 31 ? 3 : .1) : DATA.leagues[k].q]); } if (!l.length) return; const o = x.c, c = wpick(Object.fromEntries(l)); if (!swapIn(x.k, c)) move(x.k, c); x.c = c; cached(); news.push({ k: x.k, n: x.n, pos: x.pos, o: x.o, from: o, to: c, fee: a > 32 ? 0 : Math.round(value(x.o, a, x.p) * (.8 + rnd() * .4)), y: S.y, star: 1 }); });
+  news.push(...market(60).map(x => ({ ...x, y: S.y }))); logMoves(news.sort((a, b) => (b.star || 0) - (a.star || 0) || (b.ret || 0) - (a.ret || 0) || b.o - a.o).slice(0, 34)); cached();
+  if (S.st.length < 80) { const l = []; for (const k in S.lg) if (DATA.leagues[k].q > .55) S.lg[k].forEach(c => keysOf(c).forEach(q => { if (ST[q]) return; const p = person(q); if (p.age <= 23 && p.age >= 18) l.push([p.p + (p.o - 75) * .5 + ('ST W AM'.includes(p.pos) ? 1.5 : 0), p, c]); })); l.sort((a, b) => b[0] - a[0]); l.slice(0, 80 - S.st.length).forEach(([, p, c]) => S.st.push({ k: p.k, n: p.n, nat: NAT[p.nat] ? p.nat : S.p.nat === 'ESP' ? 'FRA' : 'ESP', by: p.by, pos: p.pos, o: p.o, p: clamp(p.p + ri(1, 5), 84, 97), c, new: 1 })); fresh(); }
+  for (const k in S.inj) if (S.inj[k] < S.y * 100) delete S.inj[k];
   if (S.loan) { const l = S.loan; S.loan = null; S.con = l.con; setClub(l.from); S.q.push({ t: 'loanback', c: l.from }); }
   startSeason();
-  if (S.mgr.real && chance(.3) || !S.mgr.real && chance(.25)) { S.mgr = mkMgr(S.club); S.mgr.real = false; if (DATA.coaches[S.club]) S.mgr.n = genName(DATA.lgNames[lgOf(S.club)] || 'en'); S.rel.mgr = 50; S.q.push({ t: 'newmgr' }); }
+  if (S.trn.length) S.q.push({ t: 'moves' }); if (S.mgr.real && chance(.3) || !S.mgr.real && chance(.25)) { S.mgr = mkMgr(S.club); S.mgr.real = false; if (DATA.coaches[S.club]) S.mgr.n = genName(DATA.lgNames[lgOf(S.club)] || 'en'); S.rel.mgr = 50; S.q.push({ t: 'newmgr' }); }
   S.rel.mgr += (52 - S.rel.mgr) * .3; S.off = []; S.p.fit = 100; if (S.p.inj) S.p.inj = Math.max(0, S.p.inj - 8); S.p.sus = 0;
   const homeless = !lgOf(S.club); if (down) S.q.push({ t: down === 1 ? 'down' : 'up' });
   if (S.con.to <= S.y || homeless) { const o = ovr(); let t = 0; S.free = 1; while (S.off.length < 4 && t++ < 40) { const l = clubFor(o, -9 - t * .3, 2 + t * .2, S.off.map(z => z.c)); if (l.length) { const f = mkOffer(wpick(Object.fromEntries(l.map(a => [a[0], a[2]])))); f.t = homeless && S.con.to > S.y ? 'buy' : 'free'; if (f.t === 'free') f.fee = 0; S.off.push(f); } } S.must = 1; if (!homeless) { const r = renewOffer(); r.stay = 1; S.off.unshift(r); } S.q.push({ t: 'must' }); }
@@ -496,5 +369,10 @@ function advance() {
     resolveSlot();
   }
   return { t: 'idle' };
+}
+// Saves from the first version have no squads, moves or injuries yet.
+function migrate() {
+  if (S.v >= 2) return; S.pc = {}; S.rt = {}; S.inj = {}; S.tm = {}; S.trn = []; S.dif = 'real'; S.cid = S.cid || 1; S.st.forEach(x => { x.lg = Math.round((x.g || 0) * .8); x.la = Math.round((x.a || 0) * .8); x.eg = 0; }); tieStars(); if (!S.mgr.f) S.mgr.f = formOf(S.club);
+  S.gen = {}; for (const k in S.lg) if (DATA.leagues[k].q >= .85 || k === lgOf(S.club)) genFor(k); S.v = 2; fresh();
 }
 if (typeof module !== 'undefined') module.exports = {};

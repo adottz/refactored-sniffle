@@ -1,0 +1,58 @@
+--- a/src/engine/world.js
++++ b/src/engine/world.js
+@@ -89,9 +89,11 @@
+   return wd >= 1 && wd <= 5;
+ };
+ 
+-export function buildWorld(rawState) {
++// tail: write shows, articles and posts only for the last few games; older games still count for fame and history.
++export function buildWorld(rawState, { tail = Infinity } = {}) {
+   const state = migrate(rawState);
+   const entries = sortedEntries(state);
++  let left = entries.length;
+   let fs = initialFame(state);
+   const startFame = snapshot(fs);
+   const mem = newMemory();
+@@ -116,6 +118,21 @@
+   };
+ 
+   for (const en of entries) {
++    left -= 1;
++    if (left >= tail) {
++      const x = en.item;
++      if (en.kind === 'event') {
++        const fromClub = currentClub;
++        if (x.type === 'transfer') { currentClub = x.to; x.fromShort = fromClub.short; }
++        fs = applyEvent(fs, x, { fromTier: fromClub.tier, nationDepth: nationInfo(state).depth }).fs;
++        eventsSoFar.push(x);
++      } else {
++        const c = clubAt(state, x.date);
++        fs = applyMatch(fs, x, { years: ageAt(state, x.date)?.years ?? 22, clubTier: c.tier, leagueLevel: REG.leagues.get(c.league)?.level || 1, nationDepth: nationInfo(state).depth, rng: rngFor(state.seed, x.id, 'fame') }).fs;
++        played.push(x);
++      }
++      continue;
++    }
+     if (en.kind === 'event') {
+       const e = en.item;
+       const fromClub = currentClub;
+--- a/src/engine/career.js
++++ b/src/engine/career.js
+@@ -112,6 +112,7 @@
+       number: p.number ?? 9,
+       pronoun: ['he', 'she', 'they'].includes(p.pronoun) ? p.pronoun : 'he',
+       startStatus: START_STATUS.some((s) => s.id === p.startStatus) ? p.startStatus : 'young',
++      startFame: Number.isFinite(p.startFame) ? p.startFame : null,
+     },
+     club: makeClub(input.club || { id: 'dortmund' }),
+     matches: [],
+--- a/src/engine/fame.js
++++ b/src/engine/fame.js
+@@ -60,7 +60,7 @@
+ export function initialFame(state) {
+   const st = START_STATUS.find((s) => s.id === state.player.startStatus) || START_STATUS[1];
+   const tierBonus = { giant: 5, elite: 3, big: 1, mid: 0, lower: -3 }[state.club.tier] ?? 0;
+-  const fame = clamp(st.fame + tierBonus, 0, 60);
++  const fame = state.player.startFame != null ? clamp(state.player.startFame, 0, 98) : clamp(st.fame + tierBonus, 0, 60);
+   const ig = Math.round(followerTarget(fame) * 0.9);
+   return {
+     fame: round(fame, 2),

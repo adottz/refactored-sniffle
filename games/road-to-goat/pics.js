@@ -1,0 +1,89 @@
+// Road to GOAT: photos. Portraits of invented people, places, and shirts painted in any club's colours on the fly.
+// Real footballers and coaches never get a face here: they are shown by their club shirt or a place.
+const HAVE = new Set('f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 f13 g1 g2 g3 g4 g5 g6 g7 g8 g9 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 mo1 mo2 mo3 mo4 da1 da2 ag1 ag2 co1 co2 co3 co4 jo1 ph1 title cup plate medal ride watch villa tunnel dressing train press pent dinner car jet court physio studio party gold flares kitchen beach street net bench bus airport papers tv'.split(' '));
+const IMG = id => /^(data:|blob:)/.test(id) ? id : 'img/' + id + '.webp';
+// Portrait: [gender, skin tone 0-5, what you see]. The description helps the live narrator pick one for a new person.
+const FACES = {
+  f1: ['f', 3, 'big dark curls, gold hoops, candlelit restaurant'], f2: ['f', 5, 'long braids, camel coat, neon street'], f3: ['f', 2, 'brown updo, sunglasses, old-town balcony'], f4: ['f', 1, 'black bob, grey scarf, snow'], f5: ['f', 0, 'red hair, freckles, denim jacket, beach'], f6: ['f', 2, 'long dark hair, car at night'], f7: ['f', 3, 'dark updo, black turtleneck, rainy window over the city'],
+  f8: ['f', 2, 'sun-streaked waves, laughing, beach bar'], f9: ['f', 5, 'short natural hair, black blazer, gallery'], f10: ['f', 0, 'blonde, navy turtleneck, foggy harbour'], f11: ['f', 3, 'long dark braid, mustard sweater, bookshop'], f12: ['f', 1, 'dark bob, red lipstick, trench coat, cafe'], f13: ['f', 4, 'curly bun, freckles, headphones, night train'],
+  g1: ['m', 3, 'fresh fade, grey hoodie, basketball court'], g2: ['m', 5, 'short twists, laughing, barbershop'], g3: ['m', 2, 'messy dark hair, stubble, leather jacket, bar'], g4: ['m', 3, 'dark curls, denim jacket, rooftop'], g5: ['m', 1, 'glasses, black turtleneck, music studio'], g6: ['m', 0, 'light brown hair, scarf, rainy street'],
+  g7: ['m', 5, 'long dreadlocks, denim shirt, music studio'], g8: ['m', 2, 'slick hair, bomber jacket, taco stand'], g9: ['m', 5, 'round glasses, cream sweater, bookshelves'],
+  mo1: ['f', 2, 'mother, dark hair up, apron, steaming kitchen'], mo2: ['f', 4, 'mother, short natural hair, purple coat, church'], mo3: ['f', 0, 'mother, greying blonde hair, cardigan'], mo4: ['f', 1, 'mother, short black hair, small restaurant'], da1: ['m', 2, 'father, moustache, work jacket, garage'], da2: ['m', 4, 'father, grey beard, flat cap'],
+  ag1: ['m', 1, 'agent, navy suit, on the phone, hotel lobby'], ag2: ['f', 1, 'agent, black blazer, office at night'], jo1: ['f', 1, 'journalist, notebook, press room'], ph1: ['m', 2, 'physio, grey polo, treatment room'], co1: ['m', 2, 'coach, shaved head, beard, training pitch'], co2: ['m', 0, 'coach, glasses, ginger hair, green parka'], co3: ['m', 5, 'coach, beard, black overcoat, dugout'], co4: ['m', 2, 'coach, bald, white moustache, tracksuit'],
+  y1: ['m', 3, 'curly fade'], y2: ['m', 5, 'buzz cut'], y3: ['m', 2, 'wavy dark hair'], y4: ['m', 5, 'short dreads'], y5: ['m', 1, 'light brown hair'], y6: ['m', 1, 'textured black hair'], y7: ['m', 2, 'bleached buzz cut'], y8: ['m', 5, 'short afro'], y9: ['m', 2, 'tight curls and beard'], y10: ['m', 4, 'cornrows'], y11: ['m', 3, 'thick black hair and beard']
+};
+const FID = p => Object.keys(FACES).filter(k => p.test(k) && HAVE.has(k)), YOUNG = FID(/^y/), WOMEN = FID(/^f/), MEN = FID(/^g/), MOMS = FID(/^mo/), DADS = FID(/^da/), BOSSES = FID(/^co/), TALKERS = FID(/^(ag|jo|ph)/);
+const SKINS = ['#f4cbab', '#e6b48c', '#d09a6d', '#b07a4e', '#825033', '#57331f'];
+const px = (id, cls = '', alt = '') => `<img class="px ${cls}" src="${esc(IMG(id))}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+
+// ---------- you ----------
+// Old saves described a drawn face: hair and skin pick the closest portrait.
+const faceFrom = (l = {}) => { const h = l.h ?? 1, s = l.s ?? 3; return h === 6 ? 'y4' : h === 5 ? 'y10' : h === 4 ? 'y8' : (l.c ?? 0) > 3 && s < 4 ? 'y7' : s > 3 ? (h ? 'y4' : 'y2') : l.b === 2 ? (s > 2 ? 'y11' : 'y9') : s < 2 ? ((l.c ?? 0) > 0 ? 'y5' : 'y6') : h === 3 || h === 7 ? 'y3' : 'y1'; };
+const myFace = () => S.p.face === 'own' ? LS.get('rtg_me_' + S.cid) || S.p.face0 || 'y1' : S.p.face || (S.p.face = faceFrom(S.p.look));
+const myTone = () => S.p.tone ?? FACES[S.p.face]?.[1] ?? S.p.look?.s ?? 3;
+const meAv = (cls = '') => px(myFace(), 'av ' + cls);
+
+// ---------- everybody else ----------
+const FEM = /^(ana|maria|mia|lena|luna|emma|ella|eva|zoe|chloe|noor|noa|ines|carmen|raquel|isabel|miriam|ruth|grace|alice|jade|jasmine|yasmin|destiny|brooke|paige|faith|hope|skye?|riley|aaliyah|beatriz|abigail|rachel|megan|lauren|kaitlyn|kate|jane|rose|claire|nicole|michelle|charlotte|margot|camille|solange|ingrid|astrid|freya|siobhan|niamh|mercedes|dolores|pilar|consuelo|rocio|belen|flor|sol|nour|mom|mum|mama|grandma|abuela|aunt|tia|ashley|brittany|kimberly|jennifer|scarlett|harper|madison|addison|avery|taylor|quinn|jordyn|kylie|kelly|holly|molly|lily|ruby|emily|amy|daisy|lucy|sophie|sofie|zoey|chelsea|courtney|savannah|val|vale)$/, MALE = /^(luca|nicola|andrea|joshua|noah|elijah|ezra|dakota|mustafa|musa|isa|costa|garcia|issa|moussa|sacha|sasha|mika|kai|mattia|elia|tobia|juma|kobina|yaya|dre|tito|nico|leo|theo)$/;
+const isFem = n => { const f = nzz(n || '').split(/[\s-]/)[0]; return FEM.test(f) || !MALE.test(f) && /(a|ia|elle|ette|ine|lyn|lynn|isse|ah|ie|ey)$/.test(f) && !/(ey|ie)$/.test(f) || /(elle|ette|lynn?|ina|isha|esha)$/.test(f); };
+const used = () => new Set(S.chat.map(c => c.pic).concat(myFace()));
+// First guess for a contact's photo. The player can change it or use their own.
+function guessPic(c) {
+  const r = nzz(c.role + ' ' + (c.d || '')), h = hsh(c.n + c.id), t = S ? myTone() : 3, u = used(), near = l => { const z = l.filter(x => !u.has(x)); return z.length ? z : l; }, tn = l => near(l).slice().sort((a, b) => Math.abs(FACES[a][1] - t) - Math.abs(FACES[b][1] - t))[0], pk = l => { const z = near(l); return z[h % z.length]; };
+  if (c.id === 'mom' || /\b(mom|mother|aunt|grandma|abuela|tia)\b/.test(r)) return tn(MOMS); if (/\b(dad|father|uncle|grandfather|abuelo|tio)\b/.test(r)) return tn(DADS); const f = isFem(c.n);
+  if (/\bagent\b/.test(r)) return f ? 'ag2' : 'ag1'; const w = nzz(c.role); if (/\b(journalist|reporter|press|media|presenter)\b/.test(w)) return 'jo1'; if (/\b(physio|doctor)\b/.test(w)) return 'ph1'; if (/\bcoach\b/.test(w)) return pk(BOSSES);
+  if (/\b(brother|sister|cousin|childhood)\b/.test(r)) { const l = near(/sister/.test(r) || f && !/brother/.test(r) ? WOMEN : MEN).slice().sort((a, b) => Math.abs(FACES[a][1] - t) - Math.abs(FACES[b][1] - t)); return l[h % Math.min(2, l.length)]; } return pk(f ? WOMEN : MEN);
+}
+const realCoach = n => Object.values(DATA.coaches || {}).some(x => (Array.isArray(x) ? x[0] : x) === n || String(x).split('|')[0] === n);
+const findP = n => { if (!S || !n) return null; const k = S.club + S.y + '.' + S.s; if (!findP.c || findP.k !== k) { findP.k = k; findP.c = new Map(); squadOf(S.club).concat(S.cap ? natSquad(S.p.nat) : []).forEach(p => { if (!findP.c.has(p.n)) findP.c.set(p.n, p); if (!findP.c.has(sn(p.n))) findP.c.set(sn(p.n), p); }); } return findP.c.get(n) || null; };
+// A footballer: real ones by their shirt, generated ones by a portrait.
+const pAv = (p, cls = '', c) => isReal(p.k) ? kit('mini', c || clubOfP(p.k) || S.club, p.num || numOf(p) || '', sn(p.n), 0, 'av ' + cls, 176, 176) : px(YOUNG[hsh(p.k || p.n) % YOUNG.length], 'av ' + cls);
+const picOf = c => c.pic === 'own' ? LS.get('rtg_c_' + S.cid + '_' + c.id) || (c.pic = guessPic({ ...c, pic: 0 })) : c.pic || (c.pic = guessPic(c));
+const isMate = c => c.k || c.id === 'pal' || /^f\d/.test(c.id);
+// Real people in your phone: team-mates and most head coaches. They text, they never get a face or a voice.
+const isRealC = c => isMate(c) ? (p => p ? isReal(p.k) : true)(findP(c.n)) : c.id === 'gaffer' ? !!S.mgr.real : false;
+function cav(c, cls = '') {
+  if (c.grp) return kit('mini', S.club, S.p.num, last(), 0, 'av ' + cls, 176, 176); if (c.pic && !isMate(c)) return px(picOf(c), 'av ' + cls);
+  if (isMate(c)) { const p = findP(c.n); return p ? pAv(p, cls) : kit('mini', S.club, '', sn(c.n), 0, 'av ' + cls, 176, 176); } if (c.id === 'gaffer' && isRealC(c)) return px('bench', 'av ' + cls); return px(picOf(c), 'av ' + cls);
+}
+const ABS = ['flares', 'street', 'net', 'court', 'tunnel', 'beach', 'papers', 'bus', 'party', 'pent', 'train', 'dressing', 'airport'];
+// A round picture for any name in a feed: you, your people, players, or an account with a picture of a place.
+const ini = (n, s = '') => { if (n === S.p.n || n === last()) return meAv('rd ' + s); const c = S.chat.find(x => x.n === n && !x.grp); if (c) return cav(c, 'rd ' + s); const p = findP(n); if (p) return pAv(p, 'rd ' + s); if (CLUB[n]) return kit('mini', n, '', '', 0, 'av rd ' + s, 176, 176); return px(ABS[hsh(n) % ABS.length], 'av rd ' + s); };
+
+// ---------- shirts ----------
+// Where the name and number sit in each photo: centre x, name y, number y, number size, tilt, shirt box.
+const SHOT = {
+  shirt: { w: 640, h: 640, x: 320, n: 150, u: 312, z: 232, b: [70, 40, 510, 640] }, mini: { f: 'shirt', w: 640, h: 640, x: 320, n: 0, u: 300, z: 350, b: [70, 40, 510, 640], cut: [62, 34, 516, 516] },
+  arms: { w: 860, h: 860, x: 432, n: 432, u: 610, z: 236, b: [95, 310, 675, 600], s: 1 }, walk: { w: 864, h: 770, x: 436, n: 340, u: 486, z: 186, b: [195, 240, 475, 560], s: 1 }, slide: { w: 900, h: 750, x: 402, n: 308, u: 402, z: 128, b: [200, 236, 420, 520], s: 1, r: -.02 }
+};
+const IM = {}, KC = new Map(), getIm = n => IM[n] || (IM[n] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'img/' + n + '.webp'; }));
+const kit = (shot, club, num, name, tone, cls = '', w = 0, h = 0) => { const s = SHOT[shot]; return `<canvas class="kt ${cls}" width="${w || s.w}" height="${h || s.h}" data-kit="${esc(JSON.stringify([shot, club, num, name, tone]))}" role="img" aria-label="${esc((name ? name + ', ' : '') + tname2(club) + ' shirt' + (num ? ', number ' + num : ''))}"></canvas>`; };
+const tname2 = c => NAT[c]?.n || c;
+async function paint(el) {
+  const key = el.dataset.kit, ck = key + el.width; if (el.dataset.ok === ck) return; el.dataset.ok = ck; const [shot, club, num, name, tone] = JSON.parse(key), s = SHOT[shot], f = s.f || shot;
+  try {
+    let o = KC.get(ck); if (!o) {
+      const [base, sh, sk] = await Promise.all([getIm(f), getIm(f + '-k'), s.s ? getIm(f + '-s') : null]); try { await document.fonts.load('800 100px "Barlow Condensed"'); } catch { }
+      const k = clubOf(club), mk = () => { const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; return c; }, a = mk(), x = a.getContext('2d'), [bx, by, bw, bh] = s.b; x.fillStyle = k.c1; x.fillRect(0, 0, s.w, s.h); x.fillStyle = k.c2; const n = 9, sw = bw / n;
+      if (k.k === 's') for (let i = 1; i < n; i += 2) x.fillRect(bx + i * sw, by, sw, bh); else if (k.k === 'h') for (let i = 1; i < 12; i += 2) x.fillRect(bx, by + i * bh / 11, bw, bh / 11); else if (k.k === 'v') x.fillRect(s.x, 0, s.w, s.h); else if (k.k === 'd') { x.beginPath(); x.moveTo(bx + bw * .16, by); x.lineTo(bx + bw * .36, by); x.lineTo(bx + bw * .86, by + bh); x.lineTo(bx + bw * .62, by + bh); x.fill(); } else if (k.k === 'b') x.fillRect(bx, by + bh * .3, bw, bh * .11);
+      const busy = /[shvd]/.test(k.k), ink = busy ? '#ffffff' : cr(k.c1, k.c2) > 3.4 ? k.c2 : onc(k.c1); x.save(); x.translate(s.x, 0); if (s.r) x.rotate(s.r); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const wr = (t, y, z, m) => { x.font = `800 ${z}px "Barlow Condensed","Arial Narrow",sans-serif`; if (busy) { x.strokeStyle = '#101014'; x.lineWidth = z * .1; x.strokeText(t, 0, y, m); } x.fillStyle = ink; x.fillText(t, 0, y, m); };
+      if (name && s.n) wr(String(name).toUpperCase(), s.n, s.z * .3, bw * .5); if (num) wr(String(num), s.u, s.z, bw * .62); x.restore();
+      x.globalCompositeOperation = 'multiply'; x.drawImage(sh, 0, 0, s.w, s.h); if (lum(k.c1) < .06) { x.globalCompositeOperation = 'screen'; x.globalAlpha = .13; x.drawImage(sh, 0, 0, s.w, s.h); x.globalAlpha = 1; } x.globalCompositeOperation = 'destination-in'; x.drawImage(sh, 0, 0, s.w, s.h);
+      o = mk(); const y = o.getContext('2d'); y.drawImage(base, 0, 0, s.w, s.h);
+      if (sk) { const c = mk(), z = c.getContext('2d'); z.fillStyle = SKINS[tone ?? 3] || SKINS[3]; z.fillRect(0, 0, s.w, s.h); z.globalCompositeOperation = 'multiply'; z.drawImage(sk, 0, 0, s.w, s.h); z.globalCompositeOperation = 'destination-in'; z.drawImage(sk, 0, 0, s.w, s.h); y.drawImage(c, 0, 0); }
+      y.drawImage(a, 0, 0); if (el.width < 400) { const c = document.createElement('canvas'); c.width = el.width; c.height = el.height; const q = s.cut || [0, 0, s.w, s.h]; const z = c.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(o, ...q, 0, 0, c.width, c.height); o = c; } KC.set(ck, o); if (KC.size > 90) KC.delete(KC.keys().next().value);
+    }
+    if (el.dataset.ok === ck) { el.getContext('2d').drawImage(o, 0, 0, el.width, el.height); el.classList.add('up'); }
+  } catch { el.classList.add('no'); }
+}
+new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.dataset?.kit) paint(n); else n.querySelectorAll?.('canvas[data-kit]').forEach(paint); } }).observe(document.documentElement, { childList: true, subtree: true });
+
+// ---------- places ----------
+const PLACES = { goal: ['slide', 'arms', 'net'], nation: ['nat'], trophy: ['cup', 'plate', 'gold'], medal: ['medal', 'gold'], award: ['gold'], train: ['train'], city: ['street', 'pent'], dinner: ['dinner'], plane: ['jet', 'airport'], party: ['party'], press: ['press'], home: ['kitchen'], flat: ['pent'], car: ['car', 'ride'], phone: ['bus'], beach: ['beach'], sign: ['shirt'], injury: ['physio'], bench: ['bench'], walk: ['walk'], tunnel: ['tunnel'], dressing: ['dressing'], tv: ['tv'], papers: ['papers'], court: ['court'], studio: ['studio'], crowd: ['flares'], bus: ['bus'], airport: ['airport'], net: ['net'], loss: ['bench', 'tunnel'] };
+function scene(id, c, o = {}) {
+  const l = (PLACES[id] || [HAVE.has(id) || SHOT[id] ? id : 'tunnel']).filter(x => SHOT[x] || x === 'nat' || HAVE.has(x)), p = l[(o.v || 0) % (l.length || 1)] || 'tunnel', cl = c || S?.club;
+  if (p === 'nat') return `<div class="scn">${kit('arms', S.p.nat, S.p.num, last(), myTone())}</div>`; if (SHOT[p]) return `<div class="scn s-${p}">${kit(p, cl, S ? S.p.num : 10, S ? last() : 'YOU', S ? myTone() : 3)}</div>`; return `<div class="scn">${px(p)}</div>`;
+}
+// Which photo a prize gets: leagues a plate, cups a cup, the Ballon d'Or the golden ball, everything else a medal.
+const prizePic = x => /Ballon/.test(x.n) ? 'gold' : x.t || x.k && x.k !== 'BO' ? DATA.leagues[x.k] ? 'plate' : 'cup' : 'medal';
+const bgOf = id => { const l = (PLACES[id] || [id]).filter(x => HAVE.has(x)); return IMG(l[0] || 'tunnel'); };
