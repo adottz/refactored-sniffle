@@ -110,7 +110,7 @@ function local(t, f, c0) {
 }
 // Life between matches: a scene without moving the calendar.
 function life(label) { shut(); snap({ k: 'life', v: label }); if (aiOn()) { S.story.push({ me: 1, t: label, i: S.s, y: S.y }); return tellLive(`${label}. Skip ahead and show me one interesting scene from my life between matches, with my people, and leave me something to react to.`, null).then(() => { save(); draw(1); }).catch(e => { if (e?.code === 'gone') return; fail(e); beat(label); }); } beat(label); }
-function beat(label) { const k = dkey(); if (S.lf?.[0] !== k) S.lf = [k, 0]; S.lf[1]++; const id = S.lf[1] < 4 && Math.random() < .72 && findScene(); if (id) startScene(id); else if (S.lf[1] > 4 || !runEvent()) tell(air('home') + '\n' + pick(['Nothing dramatic happens. You eat, you stretch, you watch a match you are not in and shout at the television anyway.', 'You answer messages, ice your ankle and fall asleep before ten with one sock on.', `You and ${sn(S.pals[0])} kill two hours on the sofa arguing about the best goal ever scored. Neither of you changes your mind.`]), label, null, { shot: 'pent' }); save(); draw(1); }
+function beat(label) { const k = dkey(); if (S.lf?.[0] !== k) S.lf = [k, 0]; S.lf[1]++; if (S.lf[1] > 4 || !runEvent()) tell(fresh1('quiet', QUIET), label, null, { shot: homeBG() }); save(); draw(1); }
 
 // ---------- sound ----------
 let AC, noiseB, ringT; const sndOn = () => LS.get('rtg_snd') !== '0';

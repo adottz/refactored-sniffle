@@ -31,8 +31,14 @@ async function cloud() {
     READY = true; LIVE = true; tlPush(); if (S) { save(); tlCloud(); } else if (!U.mk) title();
   } catch { }
 }
+// A save can hold a question from a scene that has been rewritten since. The words stay in your story, the old answers go.
+function tidy() {
+  const has = id => id === '@list' || !!sceneOf(id);
+  S.story.forEach(c => { if (!c.sn) return; let ok = 0; try { const n = nodeAt(c); ok = !!n && (!c.o || n.o?.length === c.o.length); } catch { } if (ok) return; for (const k of ['sn', 'o', 'lk', 'tm']) delete c[k]; });
+  S.q = (S.q || []).filter(q => q.t !== 'sc' || has(q.id)); if (S.lat) S.lat = S.lat.filter(x => has(x.id)); for (const k in S.arc || {}) if (!ARCS[k]) delete S.arc[k];
+}
 // Opens a saved career. Saves from the first version get real squads and a real dressing room here.
-function open1(j) { const s = JSON.parse(j); if (!s?.p) throw 0; const old = !(s.v >= 2); S = s; if (old) { migrate(); S.pals = []; newRoom(); S.old1 = 1; } else fresh(); realFix(); if (S.club && !S.wat) S.wat = wat0(); oneMom(); faceBack(); }
+function open1(j) { const s = JSON.parse(j); if (!s?.p) throw 0; const old = !(s.v >= 2); S = s; if (old) { migrate(); S.pals = []; newRoom(); S.old1 = 1; } else fresh(); tidy(); realFix(); if (S.club && !S.wat) S.wat = wat0(); oneMom(); faceBack(); }
 function load(k) { try { open1(U.metas[k].j); U.slot = k; U.opened = U.metas[k].at; LS.set('rtg_last', k); LS.set('rtg_s' + k, JSON.stringify(U.metas[k])); U.pf = U.pm = null; U.snaps = []; U.tab = 'story'; U.scr = 'home'; theme(); shell(); go(1); if (S.old1) { delete S.old1; sheet('Your career got bigger', `<p>${esc(S.club)} now have their real squad, with a dressing-room chat and a fight for your place.</p><p style="margin-top:8px">You no longer pick between earning it and writing it. Every match can be played, written or simmed, and you can write a single moment in the middle of a match.</p><button class="btn wide" style="margin-top:14px" data-a="shut">Carry on</button>`); } } catch (e) { console.error(e); S = null; toast('That save could not be opened.'); title(); } }
 
 // ---------- take it back, do it again ----------

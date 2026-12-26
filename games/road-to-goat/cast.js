@@ -99,7 +99,9 @@ function famSync(old) { if (!S) return; const d = skMe() - old; if (!d) return; 
 // ---------- your friends are a group ----------
 const CREWR = /\b(friend|cousin|brother|twin|block|crew|homie|childhood|neighbou?r)\b/i;
 const crewL = () => S.chat.filter(c => !c.grp && !isMate(c) && !isRealC(c) && !/^(mom|agent|gaffer|love|journo|n_|dj|elias|kitm)/.test(c.id) && CREWR.test(c.role) && !/used to|old team|little|rival|god(father|mother)/i.test(c.role)).slice(0, 5);
-const crewN = () => crewL().length, cr1 = i => crewL()[i], crF = i => (c => c ? c.n.split(' ')[0] : '')(cr1(i) || cr1(0) || ch('mom'));
+// Everybody gets their turn at the front: which friend is {f1} depends on the scene, stays the same through all of it, and through its follow-ups.
+const CRK = { w_gun: 'w_chain', w_test: 'w_weed' }, CRX = { id: '' }, crK = () => { const s = SCNK && sceneOf(SCNK), k = s?.arc || SCNK; return !k || /^p_|^case$/.test(k) ? '' : CRK[k] || k.replace(/\d+$/, ''); };
+const crewN = () => crewL().length, cr1 = i => { const l = crewL(), n = l.length; if (n < 2 || i >= n) return l[i]; const k = crK(), r = CRX.id ? Math.max(0, l.findIndex(c => c.id === CRX.id)) : k ? hsh(k + (S.cid || '')) % n : 0; return l[(i + r) % n]; }, crF = i => (c => c ? c.n.split(' ')[0] : '')(cr1(i) || cr1(0) || ch('mom'));
 const isHer = c => !!c && FCE(picOf(c))?.[0] === 'f', PRO = { s: ['he', 'she'], S: ['He', 'She'], o: ['him', 'her'], p: ['his', 'her'], P: ['His', 'Her'] }, prn = (c, k) => PRO[k][isHer(c) ? 1 : 0];
 // The scene that is being told decides which friend is standing in it, so everybody gets their turn and nobody changes halfway through.
 let SCNK = ''; const bfC = () => { const l = crewL(); return l.length ? l[hsh(SCNK + (S.cid || '')) % l.length] : S.chat.find(c => /^p\d/.test(c.id)) || ch('mom'); };

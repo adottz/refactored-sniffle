@@ -69,8 +69,8 @@ FORMS.edf = f => {
 CHG.myvo = t => { S.p.vo = t.value || undefined; save(); toast('That is how you talk now.'); };
 // ---------- you are the writer ----------
 const DIAL = { fam: ['Family', 'Home, dinners, phone calls'], mates: ['The dressing room', 'Team-mates, jokes, the bus'], party: ['Parties and nights out', 'With the mornings after'], love: ['Romance', 'Meeting somebody'], drama: ['Drama and rivals', 'Fights, rumours, bad headlines'], money: ['Money and fame', 'Deals, cars, sponsors'] }, dialV = k => S.dial?.[k] ?? 1;
-const EVC = { fam: 'hood momcooks letter', party: 'party', love: 'love', drama: 'hater rumour rival shirtfight rest dinnerclash loss latetext', money: 'brand invest agentcall boot pod mural', mates: 'late veteran crossbar song rank tactic chef roomie nutmeg swap keeperbet bet capt' }, SCC = { mom: 'fam', love: 'love', pal: 'mates', agent: 'money' }, ARC1 = { debt: 'drama', leak: 'drama', needle: 'drama', case: 'drama', blood: 'fam', stand: 'drama', caller: 'drama', left: 'drama', page: 'money', two: 'love', kit: 'mates' };
-const catS = s => s.id === 'someone' ? 'love' : s.id === 'club' || s.bg === 'party' ? 'party' : SCC[s.who] || '', catE = e => Object.keys(EVC).find(k => EVC[k].split(' ').includes(e.id)) || '';
+const ARC1 = { debt: 'drama', leak: 'drama', needle: 'drama', case: 'drama', blood: 'fam', stand: 'drama', caller: 'drama', left: 'drama', page: 'money', two: 'love', kit: 'mates' };
+const catS = s => s.k || '';
 // Picks by chance, but the way you set it: nothing of what you switched off, three times as much of what you want more of.
 const pickD = (l, f) => { const z = l.filter(x => dialV(f(x)) > 0), w = []; (z.length ? z : l).forEach(x => { for (let i = dialV(f(x)) > 1 ? 3 : 1; i--;) w.push(x); }); return pick(w); };
 const controls = () => ({ player_is_the_author_and_decided: S.canon?.length ? S.canon : undefined, wants_more_of: Object.keys(DIAL).filter(k => dialV(k) > 1).map(k => DIAL[k][0]).join(', ') || undefined, never_show: Object.keys(DIAL).filter(k => !dialV(k)).map(k => DIAL[k][0]).concat(S.noinj ? 'injuries to the player' : []).join(', ') || undefined, friends_the_player_chose: S.palw?.length ? S.palw : undefined, keep_out_of_the_story: S.palx?.length ? S.palx : undefined });
@@ -81,10 +81,18 @@ const canon = t => { S.canon = (S.canon || []).filter(x => x !== t).concat(t.sli
 // "My dad shows up and I let him in" becomes "Your dad shows up and you let him in".
 const toYou = t => cap1(t.trim().replace(/\b(i'm|i am)\b/gi, 'you are').replace(/\bi was\b/gi, 'you were').replace(/\bi've\b/gi, 'you have').replace(/\bi'll\b/gi, 'you will').replace(/\bi'd\b/gi, 'you would').replace(/\bmyself\b/gi, 'yourself').replace(/\bmy\b/gi, 'your').replace(/\bmine\b/gi, 'yours').replace(/\b(?:me)\b/gi, 'you').replace(/\bi\b/gi, 'you').replace(/\bwe're\b/gi, 'you are').replace(/\bwe\b/gi, 'you').replace(/\bour\b/gi, 'your').replace(/\bus\b/g, 'you')).replace(/([.!?]\s+)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()).replace(/([^.!?…])$/, '$1.');
 const MADE = [
-  () => `It does not come with music. It comes on an ordinary day, between two other things, and it is only later, with your shoes off, that you understand how big it was.\nYou sit on the edge of the bed for a while. Then you tell somebody, because it is not real until you have told somebody.`,
-  () => `By the evening everybody who needs to know it knows it. {pal} says one word about it, and it is the right one.\nNothing else has changed. The kettle is the same kettle. You look at it for a long time.`,
-  () => `[Mom] "Say that again," says the phone. "Slowly."\nYou say it again, slowly. You can hear her sit down.\n[Mom] "Well," she says. "Then that is how it is now."`,
-  () => `You had thought about this moment, and in your head it was louder. In real life there is a fridge humming, and somebody upstairs is moving a chair.\nYou would not change it, though. You check, and you would not.`
+  () => `No music. It never comes with music. It comes on some nothing day between two other things, and it's only hours later, with your shoes off, that you get how big it was.
+You sit on the edge of the bed. Then you ring {f1}, because it isn't real till {f1s}'s heard it.
+[{f1}] "Say it again," says {f1}.
+You say it again. It's still true.`,
+  () => `By the evening everybody who needs to know knows. {pal} says one word about it, and it's the right one.
+You keep waiting for the street to look different. It looks exactly the same. Somebody's bin's fallen over. It's just that you're the one walking down it now, and you're not the one who walked up it this morning.`,
+  () => `[Mom] "Say that again," says Mom. "Slowly."
+You say it again, slowly. You can hear a chair.
+[Mom] "Okay," she says. And then nothing for a long time, just the tap running, and somebody's television. "Okay. Then that's how it is now." She sniffs. "Have you eaten?"`,
+  () => `In your head it was always louder than this. In real life there's a guy with a leaf blower, and you've got a stone in your shoe.
+You stand there on one leg with the shoe in your hand, and it goes through you slowly, from the top down. *So that happened.*
+The guy with the leaf blower nods at you. You nod back. He's got no idea.`
 ];
 FORMS.wsf = () => { const P = S.prof = S.prof || {}; P.wish = $('#ws-t').value.trim() || undefined; P.nolove = /\bno romance\b/i.test(P.wish || '') ? 1 : undefined; save(); if (U.gd) { U.gd.res = { ok: ['The story sticks to that now.'], no: [] }; gdV(); } else shut(); };
 // Chapters: which one starts next, and which one never does.
@@ -94,15 +102,32 @@ A.arcq = k => { S.arcq = S.arcq === k ? undefined : k; S.arcx = (S.arcx || []).f
 // ---------- house parties, and what they cost ----------
 const DRK = /\b(drink(?:s|ing)?|drunk|wasted|tipsy|hammered|beers?|vodka|rum|tequila|whisk(?:e)?y|hennessy|liquor|alcohol|booze|wine|a few cans)\b/i, PTY = /\b(house ?part(?:y|ies)|part(?:y|ies)|function|kickback)\b/i, DRX = /\b(water|coffee|tea|juice|milk|smoothie|protein|shake|soda|cola|electrolytes?|never|birthday party for|stop|quit|don'?t)\b/i;
 const DRINK = [
-  () => `Somebody’s kitchen, somebody’s parents are away. A plastic cup lands in your hand. It tastes like a chemistry lesson. The second one tastes less like it, and that is the trick.\nFor two hours you are the funniest person you have ever met. You dance with a mop. You tell a boy you have only just met that he is your brother, and you mean it.\nAt seven the alarm goes. Your tongue is a carpet. {coach} blows the whistle for the first sprint, and the whistle goes in through your eye.\n[${kn0()}] "Bucket," says ${kn0()}, and puts one next to the pitch without looking at you.`,
-  () => `You said two. You remember saying two.\nIn the morning you have brushed your teeth three times, and you stand as far away from everybody as you can. {coach} walks up anyway. He stands next to you and looks at the grass. He breathes in through his nose.\n[{coach}] "Run," he says.\nYou run until the others have showered. He does not shout. He drinks his coffee. On the way in he says one more sentence, and he says it quietly.\n[{coach}] "I was your age, too. I had a better left foot than you, and nobody knows my name as a player. Think about why."`,
-  () => `It is a good night until it is not. Somebody has fallen through a glass table. Nobody is really hurt. There is a lot of shouting, and a neighbour, and then a blue light goes round and round on the ceiling.\nYou walk home with one shoe. The club knows it before you do. A woman with a folder is waiting in the physio room, and she is kind, and that is worse.\n[Club doctor] "I am not going to give you a speech," she says. "I am going to show you your numbers." She turns the screen round. Sleep, sprint, heart. Every party is a hole in the line, you can count them.\nYou count them.`,
-  () => `This time it is not even fun. You are holding a warm can and looking at a fish tank. The same song comes on again. A boy is being sick into a plant.\nYou pour yours into the plant as well. You are home at half past one.\nIn the morning the legs are heavy and the head is clear enough to know why. Nobody says anything at training. ${pl0()} throws you a banana. Everybody has always known everything.`
+  () => `Somebody's kitchen. You never find out whose. There's a plastic cup in your hand before your coat's off, and it tastes like something you'd clean a bike with.
+The second one tastes better. That's how it gets you.
+For two hours you're the funniest person who ever lived. You tell a guy you've known for nine minutes that he's family, and you mean it so much that he cries.
+The alarm goes at seven. Your teeth itch. The whistle goes for the first sprint, and it goes in through one eye and out the back.
+[${kn0()}] "Bucket," says ${kn0()}, and puts one down by the post. He doesn't even look at you. He'd brought it out with the cones.`,
+  () => `You said two. You remember saying two. You said it quite a few times.
+You've brushed your teeth three times, you've got half a pack of gum in, and you're standing as far away from everybody as the pitch lets you. {coach} comes over anyway. He stands next to you and looks at the grass. He breathes in.
+[{coach}] "Run," he says.
+He doesn't say how far. So you run till the others have showered. You run till the groundsman turns his machine off to watch. Somewhere around minute thirty you're sick in a hedge, and when you look up, nobody's told you to stop.
+[${kn0()}] "He went in ages ago," says ${kn0()} in the end, from the touchline. He's holding a towel. "He said you'd know when."`,
+  () => `It's a good night till it isn't. Somebody goes through a glass table. He gets up laughing, and then he looks at his arm, and then everybody's shouting.
+You hold a towel on it. It's a white one. You keep thinking what a stupid colour that is for a towel. You hold it till there's a blue light going round on the ceiling, and a woman in gloves takes your hands off it, one finger at a time.
+[Paramedic] "You can let go now," she says. "You did that right." Then she looks at you properly. "Hang on. Aren't you—"
+You walk home with somebody else's blood on your shoes.
+[Club doctor] "I'm not going to give you a speech," says the club doctor at nine. She turns her screen round. It's your sleep, your sprints, your heart. "Every hole in that line's a party." You count the holes. There's more of them than you remember going to.`,
+  () => `It isn't even fun this time. You're holding something warm and looking at a fish tank. The same song comes on again. There's a guy being sick into a plant, very politely.
+You pour yours into the plant as well. You're home by half past one.
+[{f1}] "What was that?" says {f1} on the phone. "You didn't even say bye."
+You don't know what it was. You'd looked round the room and done the sum. Eleven people, and not one of them you could've told that you're scared about Saturday.
+{F1s} doesn't say anything for a bit.
+[{f1}] "Twelve," {f1s} says. "I was in the kitchen."`
 ];
 function drinkR(t) {
   const n = LV().dk || 0, again = dayN() - (S.lv.dkd ?? -99) < 9, i = n < 3 ? n : 2 + n % 2; S.lv.dk = n + 1; S.lv.dkd = dayN();
-  const D = { bg: 'party', w: 'Somebody else’s kitchen, late', fx: [{ mor: 5, fit: -8, mgr: -1 }, { mor: 2, fit: -9, mgr: -5 }, { mor: -4, fit: -10, mgr: -6, fans: -2 }, { mor: -1, fit: -5 }][i], t: DRINK[i](), n: `The player goes to a party or drinks${adult() ? '' : `, at ${age()}, the way teenagers do`}. It is fun for a while and then it costs: bad sleep, heavy legs and a head like a drum at training next morning${i > 0 ? ', and the coach can smell it' : ''}${i === 2 ? '. The club doctor has a serious, kind talk with them' : ''}. Show both halves, honest and unglamorous. Nobody drives.` };
-  if (i === 1) D.fact = '{coach} smelled last night on you and made you run until the others had showered'; if (i === 2) { D.fact = 'A party went wrong, and the club doctor showed you what it does to your numbers'; D.msg = ['mom', 'The club rang me. I am not going to shout. Ring me when you can talk.']; } if (again && i < 2) D.fx.fit -= 4; return D;
+  const D = { bg: 'party', w: 'Somebody else\'s kitchen, late', fx: [{ mor: 5, fit: -8, mgr: -1 }, { mor: 2, fit: -9, mgr: -5 }, { mor: -4, fit: -10, mgr: -6, fans: -2 }, { mor: -1, fit: -5 }][i], t: DRINK[i](), n: `The player goes to a party or drinks${adult() ? '' : `, at ${age()}, the way teenagers do`}. It is fun for a while and then it costs: bad sleep, heavy legs and a head like a drum at training next morning${i > 0 ? ', and the coach can smell it' : ''}${i === 2 ? '. The club doctor has a serious, kind talk with them' : ''}. Show both halves, honest and unglamorous. Nobody drives.` };
+  if (i === 1) D.fact = 'You came to training still smelling of last night and ran till the others had showered'; if (i === 2) { D.fact = 'A party went wrong, and the club doctor showed you what it does to your numbers'; D.msg = ['mom', 'The club rang me. I\'m not going to shout. Call me when you can stand up.']; } if (again && i < 2) D.fx.fit -= 4; return D;
 }
 const drinkIs = t => { const x = t.toLowerCase(); return !DRX.test(x) && t.length < 260 && (DRK.test(x) && /\b(i|i'm|we|let'?s|get|go|have|grab|take|try|drink|some|me)\b/.test(x) || !adult() && PTY.test(x)) && (adult() || !NOT18.test(t)); };
 const drinkF = t => drinkIs(t) ? drinkR(t) : null; drinkF.is = drinkIs; SAYS.unshift(['drink', drinkF]);

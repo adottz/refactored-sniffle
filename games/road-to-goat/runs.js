@@ -734,7 +734,7 @@ ${ch('agent') ? '{agent} has got three phones going.' : 'You\'ve got two phones 
 He drives a school bus.
 
 There's one message from {hot}. It just says *pls*.`, [
-    ['Sign what the club wrote', { mgr: 2, fans: -5, mor: -4 }, 1, `*I deeply regret my behaviour.* It goes out at 11.58.
+    ['Sign what the club wrote', { mgr: 2, fans: -5, mor: -4 }, 1, () => `*I deeply regret my behaviour.* It goes out at 11.58.
 
 By five past twelve it means: it was me. You hadn't thought of that. You read it again, and it's so obvious. ${ch('agent') ? '{agent} hadn\'t thought of it either. {agent} sits down.' : 'You sit down on the floor, next to the phone.'}
 
