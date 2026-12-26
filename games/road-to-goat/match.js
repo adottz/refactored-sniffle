@@ -9,7 +9,7 @@ const strOf = (x, nat) => x[0] === '#' ? 60 : nat ? NR(x) : R(x);
 
 // ---------- will you play? ----------
 function squad(fx) {
-  const p = S.p; if (p.inj > 0) return { s: 'out', why: 'Injured' }; if (p.sus > 0 && !fx.nat) return { s: 'out', why: 'Suspended' };
+  const p = S.p; if (gStart(fx)) { p.inj = p.sus = 0; const D = depth(fx.nat); return { s: 'start', x: 9, D, riv: D.riv, p: 1, b: 1 }; } if (p.inj > 0) return { s: 'out', why: 'Injured' }; if (p.sus > 0 && !fx.nat) return { s: 'out', why: 'Suspended' };
   const D = depth(fx.nat), base = fx.nat ? NR(p.nat) * .88 + 5 : need(R(S.club)), riv = clamp(D.riv ? D.riv.o : base, base - 5, base + 3), role = fx.nat ? 1 : { Star: 4, Starter: 2.4, Rotation: 0, Prospect: -.8 }[S.con.role] || 0;
   const easy = !fx.nat && fx.comp === 'C' && strOf(fx.h === S.club ? fx.a : fx.h) < R(S.club) - 8;
   const x = ovr() - base * .5 - riv * .5 - D.pen * .3 + (fx.nat ? 0 : (S.rel.mgr - 50) / 9) + (formAvg() - 6.8) * 2 + role + (age() < 20 ? 1.2 : 0) - (p.fit < 55 ? 5 : 0) + (easy ? (S.con.role === 'Star' ? -1.5 : 3) : 0) + (S.y === YEAR0 && S.s < 1 ? 1 : 0);
@@ -29,10 +29,10 @@ function team(M, s, st) {
   T.kn = T.on.filter(Boolean).reduce((a, p) => a + p.o, 0) / 11; return T;
 }
 function mkMatch(fx, w) {
-  S.fx = fx; const me = fx.nat ? S.p.nat : S.club, side = fx.h === me ? 0 : 1, q = w ? { s: 'start' } : squad(fx), str = x => strOf(x, fx.nat);
-  let st = fx.mn && !w ? S.p.inj ? 'out' : fx.mn[0] ? 'bench' : 'start' : q.s || (chance(q.p) ? 'start' : chance(q.b) ? 'bench' : 'out'); const deb = S.tot.ap === 0 && !S.car.length && !fx.nat && !q.s && !fx.mn; if (deb && st === 'out') st = 'bench'; if (st === 'out' && !q.s && S.con.mn && !fx.nat) st = 'bench'; if (st === 'out' && !q.why) q.why = 'Not in the squad';
+  S.fx = fx; const me = fx.nat ? S.p.nat : S.club, side = fx.h === me ? 0 : 1, q = w ? { s: 'start' } : squad(fx), str = x => strOf(x, fx.nat), gs = !w && gStart(fx);
+  let st = fx.mn && !w && !gs ? S.p.inj ? 'out' : fx.mn[0] ? 'bench' : 'start' : q.s || (chance(q.p) ? 'start' : chance(q.b) ? 'bench' : 'out'); const deb = S.tot.ap === 0 && !S.car.length && !fx.nat && !q.s && !fx.mn; if (deb && st === 'out') st = 'bench'; if (st === 'out' && !q.s && S.con.mn && !fx.nat) st = 'bench'; if (st === 'out' && !q.why) q.why = 'Not in the squad';
   const M = { fx, side, st, why: q.why, from: 0, to: 90, sc: [0, 0], min: 0, ev: [], log: [], pt: 0, bg: gauss() * .28 + clamp((ovr() - need(str(me))) * .02, -.4, .5), s: zst(), ti: 50, opp: str(side ? fx.h : fx.a), mine: str(me), me, them: side ? fx.h : fx.a, done: 0, gl: [], mo: Array(24).fill(0) };
-  if (st === 'bench') { if (deb || chance(.68)) M.from = deb ? ri(52, 62) : ri(54, 80); else { M.from = M.to = 90; } } if (st === 'out') M.from = M.to = 0; if (st === 'start' && !w && chance(.3)) M.to = ri(66, 88); if (fx.mn && !w && st !== 'out') [M.from, M.to] = fx.mn;
+  if (st === 'bench') { if (deb || chance(.68)) M.from = deb ? ri(52, 62) : ri(54, 80); else { M.from = M.to = 90; } } if (st === 'out') M.from = M.to = 0; if (st === 'start' && !w && chance(.3)) M.to = ri(66, 88); if (fx.mn && !w && !gs && st !== 'out') [M.from, M.to] = fx.mn; if (gA('cards') && !w) M.nocard = 1;
   M.T = [team(M, 0, st), team(M, 1, st)]; const h = hsh(fx.h + S.y + S.s);
   const sd = fx.neu ? null : DATA.stadx[fx.h]; M.stad = fx.stad || fx.neu ? fx.stad || 'Neutral ground' : fx.nat ? 'National stadium, ' + tname(fx.h) : sd ? sd[0] : fx.h + ' stadium'; const cap = sd ? sd[1] * 1e3 : fx.nat || fx.neu ? 62e3 : Math.max(4e3, (str(fx.h) - 55) * 1100); M.att = Math.round(cap * clamp((fx.nat || fx.neu ? .93 : .8) + (str(fx.a) - 74) * .008 + hf(h + '', 1) * .1, .45, .995)); M.ref = nameBy(pick2(['en', 'es', 'it', 'de', 'fr', 'nl', 'pt'], hf(h + '', 2)), hf(h + '', 3), hf(h + '', 4));
   const mo = slotDate().getUTCMonth(), cf = (fx.nat ? NAT[fx.h] : CLUB[fx.h])?.conf, warm = cf === 'AFC' || cf === 'CONCACAF' || cf === 'CAF', south = cf === 'CONMEBOL', cold = !warm && (south ? mo > 4 && mo < 9 : mo > 9 || mo < 3), u = hf(h + '', 5), tmp = Math.round((cold ? 6 : south || mo > 4 && mo < 9 ? 21 : 14) + (warm ? 11 : 0) + hg(h + '', 6) * 3); M.wx = [u < .46 ? 'Clear' : u < .72 ? 'Cloudy' : u < .9 ? (tmp < 2 ? 'Snow' : 'Rain') : 'Wind', tmp];
@@ -49,7 +49,7 @@ function mkMatch(fx, w) {
     mins(2).forEach(m => E.push({ m, t: 'txt', s })); let n = ri(3, 5); const my1 = s === M.side; if (my1 && M.from > 0 && on > 0) n--; if (my1 && st === 'start' && M.to < 90) n--; if (chance(.25)) { E.push({ m: 46, t: 'sub', s }); n--; } while (n > 0) { const m = ri(57, 87), k = Math.min(n, chance(.45) ? 2 : 1); for (let i = 0; i < k; i++) E.push({ m, t: 'sub', s }); n -= k; }
   });
   if (!w) moments(M, nm, on, P, df); E.push({ m: 45, t: 'ht' }); if (M.from > 0 && on > 0) E.push({ m: M.from, t: 'on' }); if (st === 'start' && M.to < 90) E.push({ m: M.to, t: 'off' });
-  sortEv(M); return M;
+  sortEv(M); return w ? M : gBuild(M);
 }
 const PR = { on: 0, sh: 2, txt: 2, mom: 2, ht: 3, off: 4 }, sortEv = M => M.ev.sort((a, b) => a.m - b.m || (PR[a.t] ?? 1) - (PR[b.t] ?? 1));
 function shots(M, s, l, a, b) {
@@ -77,7 +77,7 @@ function mkMom(M, k, C) { const D = MOM[k]; C = C || cast(M); return { k, C, t: 
 const DIF = { casual: .3, real: 0, brutal: -.35 }, hard = () => DIF[S.dif] || 0;
 function edge(M, k) { const A = S.p.a[k]; return clamp((A - need(M.opp)) * .033 + (formAvg() - 6.9) * .1 + (S.mor - 60) * .003 - (S.p.fit < 60 ? (60 - S.p.fit) * .012 : 0) + (S.own.psych ? .05 : 0) + hard(), -1.7, 1.7); }
 function shotP(M, xg, k) { return clamp(logis(logit(xg) + (S.p.a[k] - 78) * .019 - (M.opp - 80) * .012 + (formAvg() - 6.9) * .08 + (S.mor - 60) * .003 + hard()), .01, .93); }
-const optP = (M, mo, o) => o[1] === 'shot' ? shotP(M, mo.xg, o[2]) : o[1] === 'save' ? 1 - clamp(logis(logit(mo.xg) - edge(M, o[2]) * .8), .03, .95) : o[1] === 'go' ? 0 : clamp(logis(logit(o[3]) + edge(M, o[2]) * (o[1] === 'safe' ? .5 : 1)), .04, .97);
+const optP = (M, mo, o) => mo.sure ? 1 : o[1] === 'shot' ? shotP(M, mo.xg, o[2]) : o[1] === 'save' ? 1 - clamp(logis(logit(mo.xg) - edge(M, o[2]) * .8), .03, .95) : o[1] === 'go' ? 0 : clamp(logis(logit(o[3]) + edge(M, o[2]) * (o[1] === 'safe' ? .5 : 1)), .04, .97);
 const sigma = (k, st, pen) => clamp(.37 - (S.p.a[k] - 50) * .005 - hard() * .06, .1, .42) * (st === 'power' ? 1.3 : st === 'chip' ? 1.1 : 1) * (pen ? .55 : 1);
 
 // ---------- goals and cards ----------
@@ -86,36 +86,36 @@ function goal(M, s, by, as, x = {}) { M.sc[s]++; const G = { m: M.min, s, k: by.
 const mySelf = M => alive(M, M.side).find(p => p.me) || { ...meP(), r: 0 };
 function goalMe(M, how) { const as = rnd() < .72 && !/pen|fk|tap/.test(how) ? helper(M, M.side) : null; goal(M, M.side, mySelf(M), as, { how }); say(M, 'GOAL. ' + S.p.n + '!' + (as ? ' Set up by ' + sn(as.n) + '.' : ''), { g: 1, us: 1, me: 1, big: 1 }); }
 function goalAg(M, by, t) { by = by || shooter(M, 1 - M.side, 'box'); goal(M, 1 - M.side, by, null); say(M, 'Goal for ' + tname(M.them) + '. ' + (t || sn(by.n) + ' scores.'), { g: 1, big: 1 }); }
-function card(M) { M.s.yc++; M.X.yc[M.side]++; if (M.s.yc === 2) sentOff(M, 'Second yellow. ' + S.p.n + ' is off.'); }
+function card(M) { if (M.nocard) return 0; M.s.yc++; M.X.yc[M.side]++; if (M.s.yc === 2) sentOff(M, 'Second yellow. ' + S.p.n + ' is off.'); return 1; }
 function sentOff(M, t) { M.s.rc = 1; M.X.rc[M.side]++; M.T[M.side].rc++; M.to = M.min; M.pt -= 1.3; const p = mySelf(M); p.out = 1; say(M, t, { big: 1, c: 'rc' }); }
 
 // ---------- playing a moment ----------
 // aim: {x:-1..1, y:0..1, st:'placed'|'power'|'chip'}; omit for auto-play.
 // aim.b is how much the swipe bent: it fools the keeper a little and costs a little accuracy.
 function play(M, mo, i, aim) {
-  const o = mo.o[i], s = M.s, kind = o[1], C = mo.C, F = l => fill(pick(l), C, M), us = M.side; let p = optP(M, mo, o), ok = chance(p), t = '', next = null, goalN = 0;
-  if (kind === 'go') return { t: '', next: mkMom(M, o[2], C) };
+  const o = mo.o[i], s = M.s, kind = o[1], C = mo.C, F = l => fill(pick(l), C, M), us = M.side, on2 = x => mo.sure ? gSure(x, mo, M) : x; let p = optP(M, mo, o), ok = chance(p), t = '', next = null, goalN = 0;
+  if (kind === 'go') return { t: '', next: on2(mkMom(M, o[2], C)) };
   if (kind === 'shot') {
     s.sh++; s.xg += mo.xg; M.X.sh[us]++; M.X.xg[us] += mo.xg; mark(M, us, .2); let land = null;
-    if (aim) { const bn = Math.abs(aim.b || 0), sg = sigma(o[2], aim.st, mo.k === 'pen') * (1 + .28 * bn); land = { x: aim.x + gauss() * sg, y: Math.max(0, aim.y + gauss() * sg * .8) }; const on = Math.abs(land.x) < 1 && land.y < 1, far = clamp(Math.hypot(land.x - mo.kx, (land.y - .35) * .8), 0, 1.2), q = clamp(p * (.45 + .63 * far) * (1 + .16 * bn) * (aim.st === 'power' ? 1.2 : aim.st === 'chip' ? (mo.k === 'one' || mo.k === 'lob' ? 1.4 : .7) : 1), .01, .95); ok = on && chance(q); land.on = on; }
-    else if (!ok) ok = chance(p * .2);   // no aiming in a simmed match, so average finishing is built in
+    if (aim) { const bn = Math.abs(aim.b || 0), sg = sigma(o[2], aim.st, mo.k === 'pen') * (1 + .28 * bn); land = { x: aim.x + gauss() * sg, y: Math.max(0, aim.y + gauss() * sg * .8) }; if (mo.sure) { land.x = clamp(land.x, -.9, .9); land.y = clamp(land.y, .05, .9); } const on = Math.abs(land.x) < 1 && land.y < 1, far = clamp(Math.hypot(land.x - mo.kx, (land.y - .35) * .8), 0, 1.2), q = clamp(p * (.45 + .63 * far) * (1 + .16 * bn) * (aim.st === 'power' ? 1.2 : aim.st === 'chip' ? (mo.k === 'one' || mo.k === 'lob' ? 1.4 : .7) : 1), .01, .95); ok = mo.sure ? true : on && !gStop(M) && chance(q); land.on = on; }
+    else if (!mo.sure && gStop(M)) ok = false; else if (!ok) ok = chance(p * .2);   // no aiming in a simmed match, so average finishing is built in
     const on = land ? land.on : ok || chance(.4); if (on) { s.sot++; M.X.sot[us]++; }
     if (ok) { goalN = 1; s.g++; M.pt += .84; M.lastGoal = { k: mo.k, st: aim?.st, m: M.min }; goalMe(M, mo.k); t = F(GOALT[mo.k] || GOALT.x); }
     else { M.pt += on ? .1 : -.1; if (C.k && on) C.k.r += .15 + mo.xg; if (mo.k === 'pen') { M.pt -= .7; t = on ? fill('Saved! {k} guessed right.', C, M) : 'You have put it wide. Hands on heads.'; } else t = F(!land ? on ? SAVET : MISST : on ? Math.abs(land.x) > .4 ? SAVET.filter(x => !/^Straight/.test(x)) : SAVET : MISST.filter(x => /bar|Row Z/.test(x) === land.y >= 1)); say(M, t, { you: 1 }); }
     return { ok, t, goal: goalN, land, p };
   }
   if (kind === 'pass') {
-    if (ok) { s.kp++; s.xa += o[4]; M.pt += .16; M.ti += 7; mark(M, us, .15); const w = mo.k === 'corner' && i === 1 ? C.b : mo.k === 'cross' && i === 1 || mo.k === 'counter' && i === 2 || mo.k === 'hold' || mo.k === 'build' ? C.p : C.r; if (chance(o[4])) { s.a++; M.pt += .6; M.X.sh[us]++; M.X.sot[us]++; M.X.xg[us] += o[4]; goal(M, us, w, mySelf(M)); say(M, 'GOAL for ' + tname(M.me) + '. ' + sn(w.n) + ', set up by ' + S.p.n + '.', { g: 1, us: 1, big: 1, as: 1 }); t = fill(pick(PASST.ast), { ...C, r: w }, M); return { ok, t, goal: 2, p, w: w.n }; } if (o[4] > .1) { M.X.sh[us]++; M.X.xg[us] += o[4] * .7; w.r -= .1; } t = o[4] > .1 ? fill(pick(PASST.good), { ...C, r: w }, M) : pick(['Right to feet. The move keeps going.', 'Picked out perfectly. They have to turn and run.']); }
-    else { M.pt -= .09; M.ti -= 3; t = F(PASST.bad); if (mo.k === 'build' && chance(.18)) { goalAg(M, C.a.k ? C.a : null, 'Your pass out was picked off and ' + sn(C.a.n) + ' punished it.'); M.X.sh[1 - us]++; M.X.sot[1 - us]++; M.X.xg[1 - us] += .4; M.pt -= .6; t = fill('Picked off by {a}, and he punishes it.', C, M); return { ok, t, p, goal: -1 }; } }
-  } else if (kind === 'drib') { if (ok) { s.dr++; M.pt += .17; M.ti += 4; mark(M, us, .12); if (mo.C.d?.k) C.d.r -= .12; t = F(DRIBT.good); next = mkMom(M, o[4], { ...C, d: o[4] === 'one' || o[4] === 'tap' ? C.d : cast(M).d }); } else { M.pt -= .08; M.ti -= 3; if (C.d?.k) C.d.r += .1; t = F(DRIBT.bad); } }
+    if (ok) { s.kp++; s.xa += o[4]; M.pt += .16; M.ti += 7; mark(M, us, .15); const w = mo.who || (mo.k === 'corner' && i === 1 ? C.b : mo.k === 'cross' && i === 1 || mo.k === 'counter' && i === 2 || mo.k === 'hold' || mo.k === 'build' ? C.p : C.r); if (mo.sure || !gHold(M, us) && chance(o[4])) { s.a++; M.pt += .6; M.X.sh[us]++; M.X.sot[us]++; M.X.xg[us] += o[4]; goal(M, us, w, mySelf(M)); say(M, 'GOAL for ' + tname(M.me) + '. ' + sn(w.n) + ', set up by ' + S.p.n + '.', { g: 1, us: 1, big: 1, as: 1 }); t = fill(pick(PASST.ast), { ...C, r: w }, M); return { ok, t, goal: 2, p, w: w.n }; } if (o[4] > .1) { M.X.sh[us]++; M.X.xg[us] += o[4] * .7; w.r -= .1; } t = o[4] > .1 ? fill(pick(PASST.good), { ...C, r: w }, M) : pick(['Right to feet. The move keeps going.', 'Picked out perfectly. They have to turn and run.']); }
+    else { M.pt -= .09; M.ti -= 3; t = F(PASST.bad); if (mo.k === 'build' && chance(.18) && !gHold(M, 1 - us)) { goalAg(M, C.a.k ? C.a : null, 'Your pass out was picked off and ' + sn(C.a.n) + ' punished it.'); M.X.sh[1 - us]++; M.X.sot[1 - us]++; M.X.xg[1 - us] += .4; M.pt -= .6; t = fill('Picked off by {a}, and he punishes it.', C, M); return { ok, t, p, goal: -1 }; } }
+  } else if (kind === 'drib') { if (ok) { s.dr++; M.pt += .17; M.ti += 4; mark(M, us, .12); if (mo.C.d?.k) C.d.r -= .12; t = F(DRIBT.good); next = on2(mkMom(M, o[4], { ...C, d: o[4] === 'one' || o[4] === 'tap' ? C.d : cast(M).d })); } else { M.pt -= .08; M.ti -= 3; if (C.d?.k) C.d.r += .1; t = F(DRIBT.bad); } }
   else if (kind === 'safe') { if (ok) { M.pt += .05; M.ti += 2; t = F(['Simple, sensible, keeps it moving.', 'Ball kept. The coach nods.', '{p} gives you a thumbs up.', 'No drama. Sometimes that is the job.']); } else { M.pt -= .12; t = F(['Sloppy. Ball gone.', '{m} nips in. That one is on you.']); } }
   else if (kind === 'foul') { if (ok) { M.pt += .12; t = fill('{d} brings you down. Free kick in a good spot.', C, M); if (S.p.a.pas >= 72 && chance(.45)) next = mkMom(M, 'fk', C); } else { M.pt -= .06; t = 'The referee waves play on.'; } }
-  else if (kind === 'fouls') { M.pt += .02; M.ti += 3; t = fill('You stop {a} at a cost.', C, M); if (chance(.65)) { card(M); t += ' Yellow card.'; } }
+  else if (kind === 'fouls') { M.pt += .02; M.ti += 3; t = fill('You stop {a} at a cost.', C, M); if (chance(.65) && card(M)) t += ' Yellow card.'; }
   else if (kind === 'tkl' || kind === 'int') {
     if (ok) { s.tk++; M.pt += .24; M.ti += 7; mark(M, us, .1); t = F(DEFT[kind]); }
-    else { M.pt -= .17; M.ti -= 4; mark(M, 1 - us, .15); t = F(DEFT.bad); if (o[5] && chance(o[5])) { if (mo.k === 'last' && chance(.6)) { sentOff(M, 'Red card for ' + S.p.n + '.'); return { ok, t: 'Last man. Red card.', p, red: 1 }; } card(M); t += ' Yellow card.'; } else if (chance(o[4])) { M.X.sh[1 - us]++; M.X.sot[1 - us]++; M.X.xg[1 - us] += o[4]; goalAg(M, C.a.k ? C.a : null, sn(C.a.n) + ' gets in behind.'); M.pt -= .35; t += ' And they score.'; say(M, t, { you: 1 }); return { ok, t, p, goal: -1 }; } }
+    else { M.pt -= .17; M.ti -= 4; mark(M, 1 - us, .15); t = F(DEFT.bad); if (o[5] && !M.nocard && chance(o[5])) { if (mo.k === 'last' && chance(.6)) { sentOff(M, 'Red card for ' + S.p.n + '.'); return { ok, t: 'Last man. Red card.', p, red: 1 }; } card(M); t += ' Yellow card.'; } else if (chance(o[4]) && !gHold(M, 1 - us)) { M.X.sh[1 - us]++; M.X.sot[1 - us]++; M.X.xg[1 - us] += o[4]; goalAg(M, C.a.k ? C.a : null, sn(C.a.n) + ' gets in behind.'); M.pt -= .35; t += ' And they score.'; say(M, t, { you: 1 }); return { ok, t, p, goal: -1 }; } }
   } else if (kind === 'save') {
-    let q = p; if (aim) { const d = Math.hypot(aim.x - mo.tx, (aim.y - mo.ty) * .7); q = clamp(p * (1.42 - 1.05 * d), .02, .98); } ok = chance(q); s.sv += ok ? 1 : 0; M.X.sh[1 - us]++; M.X.sot[1 - us]++; M.X.xg[1 - us] += mo.xg; mark(M, 1 - us, .2);
+    let q = p; if (aim) { const d = Math.hypot(aim.x - mo.tx, (aim.y - mo.ty) * .7); q = clamp(p * (1.42 - 1.05 * d), .02, .98); } ok = chance(q) || gHold(M, 1 - us); s.sv += ok ? 1 : 0; M.X.sh[1 - us]++; M.X.sot[1 - us]++; M.X.xg[1 - us] += mo.xg; mark(M, 1 - us, .2);
     if (ok) { M.pt += mo.k === 'spen' ? 1.3 : .2 + mo.xg * 1.1; t = F(mo.xg > .2 ? GKT.big : GKT.ok); say(M, t, { you: 1 }); } else { t = F(GKT.goal); goalAg(M, C.a.k ? C.a : null); M.pt -= mo.k === 'spen' ? .1 : clamp(.62 - mo.xg, .12, .6); } return { ok, t, p: q, goal: ok ? 0 : -1, land: { x: mo.tx, y: mo.ty, on: true } };
   }
   say(M, t, { you: 1 }); return { ok, t, next, p };
@@ -139,11 +139,11 @@ function subOut(M, s, p, who, why) {
 }
 // Advance to the next event. Returns {type, mo?, us?, quiet?} or null when time is up.
 function step(M) {
-  const e = M.ev.shift(); if (!e) return null; M.min = e.m; const s = e.s, us = s === M.side, T = M.T[s];
+  const e = M.ev.shift(); if (!e) return null; M.min = e.m; const s = e.s, us = s === M.side, T = M.T[s], gz = gStep(M, e); if (gz) return gz;
   if (e.t === 'sh') {
     const rcs = T.rc, rco = M.T[1 - s].rc; if (rcs && chance(.35)) return { type: 'sh', quiet: 1 }; const x0 = shooter(M, s, e.c); if (!x0) return { type: 'sh', quiet: 1 }; const ast = e.c !== 'pen' && e.c !== 'fk' && chance(.76) ? helper(M, s, x0) : null, k = keep(M, 1 - s), d = wsel(outf(M, 1 - s), p => ({ CB: 4, FB: 2, DM: 2 }[p.pos] || .3));
     const q = clamp(logis(logit(e.x) + (x0.o - T.kn) * .018 + (rco ? .25 : 0)), .005, .92), X = M.X, C = { s: x0, as: ast, k, d, tn: tname(T.c) }, W = (l, o) => say(M, fill(pick(l), C, M), { us, ...o }); X.sh[s]++; X.xg[s] += e.x; mark(M, s, .12 + e.x);
-    if (chance(q)) { X.sot[s]++; goal(M, s, x0, ast, { c: e.c }); say(M, (us ? 'GOAL for ' : 'Goal for ') + tname(T.c) + '. ' + fill(pick(e.c === 'pen' ? CMT.goalP : e.c === 'head' && !ast ? CMT.goalH : e.c === 'far' || e.c === 'fk' ? CMT.goalF : ast ? CMT.goalA : CMT.goal), C, M), { g: 1, us, big: 1 }); return { type: 'goal', us }; }
+    if (!e.no && !gHold(M, s) && chance(q)) { X.sot[s]++; goal(M, s, x0, ast, { c: e.c }); say(M, (us ? 'GOAL for ' : 'Goal for ') + tname(T.c) + '. ' + fill(pick(e.c === 'pen' ? CMT.goalP : e.c === 'head' && !ast ? CMT.goalH : e.c === 'far' || e.c === 'fk' ? CMT.goalF : ast ? CMT.goalA : CMT.goal), C, M), { g: 1, us, big: 1 }); return { type: 'goal', us }; }
     const u = rnd(), sv = u < .3; if (sv || e.c === 'pen' && u < .75) { X.sot[s]++; if (k && !k.me) k.r += .12 + e.x * .8; x0.r += .05; if (k?.me) { M.s.sv++; M.pt += .06 + e.x * .4; } }
     if (e.c === 'pen') { x0.r -= .8; W(CMT.penm, { big: 1 }); return { type: 'big', us }; } if (e.x > .24) { x0.r -= .22; W(CMT.big, { big: 1 }); return { type: 'big', us }; } if (chance(.3)) { W(sv ? CMT.sv : CMT.ms); return { type: 'sh', us }; } return { type: 'sh', us, quiet: 1 };
   }
@@ -155,31 +155,31 @@ function step(M) {
   if (e.t === 'ht') { say(M, `Half-time. ${tname(M.fx.h)} ${M.sc[0]}, ${tname(M.fx.a)} ${M.sc[1]}.`, { c: 'ht' }); return { type: 'ht' }; }
   if (e.t === 'on') { const S1 = M.T[M.side], me = S1.bench.find(p => p.me), sl = mySlots(S1.f).filter(i => !S1.on[i].out).sort((a, b) => S1.on[a].o - S1.on[b].o)[0] ?? 10, p = S1.on[sl]; if (me && !p.out) subOut(M, M.side, p, me); say(M, `${S.p.n} comes on for ${sn(p.n)}.`, { us: 1, c: 'sub', you: 1 }); return { type: 'on', us: true }; }
   if (e.t === 'off') { if (M.s.rc || M.min >= 90) return { type: 'txt', quiet: 1 }; const p = M.T[M.side].on.find(x => x?.me); let b; if (p) b = subOut(M, M.side, p); say(M, `${S.p.n} comes off${b ? '. ' + sn(b.n) + ' takes your place' : ''}.`, { us: 1, c: 'sub', you: 1 }); return { type: 'off', us: true }; }
-  if (M.s.rc || e.m > M.to) return { type: 'txt', quiet: 1 }; return { type: 'mom', mo: mkMom(M, e.k) };
+  if (M.s.rc || e.m > M.to) return { type: 'txt', quiet: 1 }; const x = mkMom(M, e.k); return { type: 'mom', mo: e.sure ? gSure(x, e, M) : x };
 }
 const nzz = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-function autoMom(M, mo) { let n = 0; while (mo && n++ < 4) { let b = 0, bv = -9; mo.o.forEach((o, i) => { const p = optP(M, mo, o), v = o[1] === 'shot' ? p * 1.3 + .04 : o[1] === 'pass' ? p * (o[4] * .62 + .06) : o[1] === 'drib' ? p * .24 : o[1] === 'safe' ? .06 : o[1] === 'go' ? .03 : p * .24 - (1 - p) * (o[4] || 0) + .1; if (v + rnd() * .12 > bv) { bv = v + rnd() * .02; b = i; } }); mo = play(M, mo, b).next; } }
-function autoPlay(M) { let e; while (e = step(M)) if (e.type === 'mom') autoMom(M, e.mo); if (needsET(M) && !M.et) { extra(M); while (e = step(M)) if (e.type === 'mom') autoMom(M, e.mo); } if (needsET(M)) shootout(M); return M; }
+function autoMom(M, mo) { let n = 0; while (mo && n++ < 4) { let b = 0, bv = -9; mo.o.forEach((o, i) => { const p = optP(M, mo, o), v = o[1] === 'shot' ? p * 1.3 + .04 : o[1] === 'pass' ? p * (o[4] * .62 + .06) : o[1] === 'drib' ? p * .24 : o[1] === 'safe' ? .06 : o[1] === 'go' ? .03 : p * .24 - (1 - p) * (o[4] || 0) + .1; if (v + rnd() * .12 > bv) { bv = v + rnd() * .02; b = i; } }); if (mo.sure) b = Math.max(0, mo.o.findIndex(o => o[1] === (mo.sure === 1 ? 'shot' : 'pass'))); mo = play(M, mo, b).next; } }
+function autoPlay(M) { let e; const all = () => { do { while (e = step(M)) if (e.type === 'mom') autoMom(M, e.mo); } while (gLate(M)); }; all(); if (needsET(M) && !M.et) { extra(M); all(); } if (needsET(M)) shootout(M); return M; }
 
 // ---------- extra time and penalties ----------
 const agg = M => { const l = M.fx.l1 || [0, 0]; return [M.sc[0] + l[0], M.sc[1] + l[1]]; };
 function needsET(M) { if (!M.fx.ko || M.pw !== undefined) return false; const t = agg(M); return t[0] === t[1]; }
-function extra(M) { M.et = 1; const l = lam(strOf(M.fx.h, M.fx.nat), strOf(M.fx.a, M.fx.nat), 1);[0, 1].forEach(s => shots(M, s, l[s] / 3, 92, 120)); const on = M.to >= 90 && !M.s.rc && M.st !== 'out' && M.from < 90; if (on) { M.to = 120; M.ev.push({ m: ri(93, 118), t: 'mom', k: wpick(MIX[S.p.pos]) }); if (chance(.4)) M.ev.push({ m: ri(93, 118), t: 'mom', k: wpick(MIX[S.p.pos]) }); } M.ev.push({ m: 120, t: 'txt', s: chance(.5) ? 0 : 1 }); sortEv(M); M.min = 90; say(M, 'Level after ninety. Extra time.', { c: 'ht' }); }
+function extra(M) { M.et = 1; const l = lam(strOf(M.fx.h, M.fx.nat), strOf(M.fx.a, M.fx.nat), 1);[0, 1].forEach(s => shots(M, s, l[s] / 3, 92, 120)); if (M.god?.ex) M.ev.forEach(e => { if (e.t === 'sh') e.no = 1; }); const on = M.to >= 90 && !M.s.rc && M.st !== 'out' && M.from < 90; if (on) { M.to = 120; M.ev.push({ m: ri(93, 118), t: 'mom', k: wpick(MIX[S.p.pos]) }); if (chance(.4)) M.ev.push({ m: ri(93, 118), t: 'mom', k: wpick(MIX[S.p.pos]) }); } M.ev.push({ m: 120, t: 'txt', s: chance(.5) ? 0 : 1 }); sortEv(M); M.min = 90; say(M, 'Level after ninety. Extra time.', { c: 'ht' }); }
 // Penalties, one kick at a time. pkNext says who is up; pkTake records it.
 function pkStart(M) { const me = M.to >= 90 && !M.s.rc && alive(M, M.side).some(p => p.me); M.pens = [[], []]; M.pf1 = chance(.5) ? 0 : 1; M.pl = [0, 1].map(s => { const l = outf(M, s).sort((a, b) => b.o + (WS[b.pos] || 0) - a.o - (WS[a.pos] || 0)); if (s === M.side && me && S.p.pos !== 'GK') l.splice(ovr() > M.T[s].kn + 1 ? 4 : 2, 0, mySelf(M)); return l; }); say(M, 'Penalties.', { c: 'ht' }); }
 function pkNext(M) { const [a, b] = M.pens, c = x => x.filter(k => k.ok).length, left = x => Math.max(0, 5 - x.length); if (a.length === b.length && a.length >= 5 && c(a) !== c(b) || a.length <= 5 && b.length <= 5 && (c(a) > c(b) + left(b) || c(b) > c(a) + left(a))) { M.pw = c(a) > c(b) ? 0 : 1; return null; } const s = a.length === b.length ? M.pf1 : a.length < b.length ? 0 : 1, l = M.pl[s], p = l[M.pens[s].length % l.length]; return { s, p, me: p.me, save: s !== M.side && S.p.pos === 'GK' && alive(M, M.side).some(x => x.me) }; }
 function pkTake(M, n, ok) { M.pens[n.s].push({ n: n.p.n, ok: ok ? 1 : 0, me: n.me }); }
 const pkP = n => n.me ? clamp(.72 + (S.p.a.men - 75) * .006 + hard() * .1, .5, .93) : clamp(.75 + (n.p.o - 80) * .006, .6, .88) - (n.save ? clamp((S.p.a.sho - 70) * .004, 0, .12) : 0);
-function shootout(M) { if (!M.pens) pkStart(M); let n; while (n = pkNext(M)) pkTake(M, n, chance(pkP(n))); return M.pw === M.side; }
+function shootout(M) { if (!M.pens) pkStart(M); let n; while (n = pkNext(M)) pkTake(M, n, gPk(M, n) ?? chance(pkP(n))); return M.pw === M.side; }
 
 // ---------- full-time ----------
 function rate(M) {   // ratings for all players, yours included
   const o = []; [0, 1].forEach(s => { const T = M.T[s], ag = M.sc[1 - s], d = M.sc[s] - ag; T.on.concat(T.off).filter(Boolean).forEach(p => { const mins = (p.to ?? (M.et ? 120 : 90)) - (p.from || 0); let r; if (p.me) r = M.r; else r = 6.5 + p.r + hg(p.k + S.s + S.y, 'r') * .28 + clamp((p.o - T.kn) * .025, -.2, .25) + Math.sign(d) * .22 + clamp(d, -3, 3) * .06 + (mins > 45 && 'GK CB FB DM'.includes(p.pos) ? (ag === 0 ? .55 : -.14 * Math.max(0, ag - 1)) : 0); p.rt = p.me ? r : clamp(Math.round((mins < 25 ? 6.4 + (r - 6.4) * .7 : r) * 10) / 10, 3.5, 10); p.min = mins; o.push(p); }); }); return o;
 }
 function finish(M) {
-  const s = M.s, mi = Math.max(0, M.to - M.from), us = M.sc[M.side], th = M.sc[1 - M.side], f = M.fx; let win = us > th ? 1 : us < th ? -1 : 0; if (M.pw !== undefined) win = M.pw === M.side ? 1 : -1;
+  const s = M.s, mi = Math.max(0, Math.min(M.et ? 120 : 90, M.to) - M.from), us = M.sc[M.side], th = M.sc[1 - M.side], f = M.fx; let win = us > th ? 1 : us < th ? -1 : 0; if (M.pw !== undefined) win = M.pw === M.side ? 1 : -1;
   M.done = 1; M.win = win; const P = S.p.pos, D = 'CB FB DM GK'.includes(P), T = S.tot; M.r = 0;
-  if (mi > 0) { let r = 6.45 + M.bg * Math.min(1, mi / 70) + M.pt * (mi < 30 ? .85 : 1) + win * .28 + (D ? (th === 0 && mi > 60 ? (P === 'GK' || P === 'CB' ? .65 : .4) : -.14 * Math.max(0, th - 1)) : 0) - s.yc * .12; if (M.wrt) r = M.wrt; M.r = clamp(Math.round(r * 10) / 10, 3, 10); }
+  if (mi > 0) { let r = 6.45 + M.bg * Math.min(1, mi / 70) + M.pt * (mi < 30 ? .85 : 1) + win * .28 + (D ? (th === 0 && mi > 60 ? (P === 'GK' || P === 'CB' ? .65 : .4) : -.14 * Math.max(0, th - 1)) : 0) - s.yc * .12; if (M.wrt) r = M.wrt; if (M.god?.rating) r = M.god.one ? M.god.rating : Math.max(r, M.god.rating); M.r = clamp(Math.round(r * 10) / 10, 3, 10); }
   const all = rate(M), top = all.slice().sort((a, b) => b.rt - a.rt || (a.me ? -1 : 1))[0]; M.motm = top;
   if (mi > 0) {
     const r = M.r; s.ap = 1; s.st = M.st === 'start' ? 1 : 0; s.min = mi; s.rs = r; s.cs = th === 0 && mi > 60 ? 1 : 0; s.mom = top.me ? 1 : 0; s.ti = clamp(Math.round(M.ti + win * 6), 5, 99);
@@ -188,11 +188,11 @@ function finish(M) {
     S.form.push(r); if (S.form.length > 6) S.form.shift();
     const d = r - 6.75; if (!f.nat) { bump('mgr', clamp(d * 1.9, -4, 4)); bump('fans', clamp(d * 1.6 + s.g * .7, -4, 5)); } bump('team', clamp(d * .9 + s.a * .8, -2, 3)); bump('mor', clamp(d * 3 + win * 1.5, -7, 7));
     const big = f.fin ? 2.5 : f.comp === 'F' ? .4 : f.comp === 'E' || f.comp === 'T' ? 1.5 : 1; bump('fame', (s.g * .55 + s.a * .3 + Math.max(0, d) * .35) * big * (S.fame > 85 ? .4 : S.fame > 65 ? .65 : 1)); bump('aura', clamp((d * .8 + s.g * .5 - s.rc * 4) * big, -4, 5) * (S.aura > 85 ? .4 : 1)); S.fol *= 1 + clamp(.002 + s.g * .007 * big + s.a * .003 + (r > 8 ? .004 : 0), 0, .06);
-    S.p.fit = clamp(S.p.fit - mi * .3, 15, 100); M.inj = 0; if (f.comp !== 'F' && !S.noinj && chance((mi / 90) * .014 * (1 + Math.max(0, 78 - S.p.fit) / 18) * (S.own.physio ? .65 : 1) * (age() > 31 ? 1.4 : 1))) { S.p.inj = pick([2, 2, 3, 3, 4, 5, 7, 10, 18, 30]); M.inj = S.p.inj; S.q.push({ t: 'injury', n: S.p.inj }); }
+    S.p.fit = gA('fresh') ? 100 : clamp(S.p.fit - mi * .3, 15, 100); M.inj = 0; if (f.comp !== 'F' && !S.noinj && chance((mi / 90) * .014 * (1 + Math.max(0, 78 - S.p.fit) / 18) * (S.own.physio ? .65 : 1) * (age() > 31 ? 1.4 : 1))) { S.p.inj = pick([2, 2, 3, 3, 4, 5, 7, 10, 18, 30]); M.inj = S.p.inj; S.q.push({ t: 'injury', n: S.p.inj }); }
     if (s.rc && f.comp !== 'F') S.p.sus = 3; if (f.nat) S.natp += win * .5 + (r > 7.5 ? .3 : 0); if (S.con.gb && s.g && !f.nat && f.comp !== 'F') S.cash += S.con.gb * 1e3 * s.g; if (S.con.csb && s.cs && !f.nat && f.comp !== 'F') S.cash += S.con.csb * 1e3;
     if (f.comp === 'L') { const m = slotDate().getUTCMonth(), Q = S.pm; if (Q && Q.m !== m) { month(Q); S.pm = null; } S.pm = S.pm || { m, n: 0, r: 0, g: 0, a: 0 }; S.pm.n++; S.pm.r += r; S.pm.g += s.g; S.pm.a += s.a; }
   } else { if (!f.nat && M.st === 'out' && !S.p.inj && !S.p.sus) { bump('mor', -1.5); } else if (M.st === 'bench') bump('mor', -.8); }
-  if (S.p.sus > 0 && M.st === 'out' && !f.nat) S.p.sus--;
+  gUsed(f); if (S.p.sus > 0 && M.st === 'out' && !f.nat) S.p.sus--;
   if (!f.nat && f.comp !== 'F') { all.forEach(p => { if (p.me || p.k[0] === 'z') return; const s1 = M.T[M.side].on.includes(p) || M.T[M.side].off.includes(p), g = M.gl.filter(x => x.k === p.k).length, a = M.gl.filter(x => x.a === p.k).length; if (s1) { const t = S.tm[p.k] = S.tm[p.k] || [0, 0, 0, 0, 0, 0]; t[0]++; t[1] += g; t[2] += a; t[3] = +(t[3] + p.rt).toFixed(1); if (f.comp === 'L') { t[4] += g; t[5] += a; } } track(p.k, g, a, f.comp); }); }
   S.sm.unshift({ d: S.s, c: f.comp, n: f.name, rd: f.rd, h: f.h, a: f.a, sc: M.sc.slice(), r: M.r, g: s.g, as: s.a, w: win, p: M.pw !== undefined ? 1 : 0, mi, st: M.st, gl: M.gl.map(x => [x.m, x.s, x.me ? '*' : sn(x.n), x.am ? '*' : x.an ? sn(x.an) : '']), wr: M.wrm ? 2 : M.wr ? 1 : undefined, mm: top.me ? '*' : sn(top.n) }); if (S.sm.length > 70) S.sm.pop(); S.sm.slice(24).forEach(x => { if (x.gl) x.gl = x.gl.filter(g => g[2] === '*' || g[4] === '*'); });
   if (f.comp === 'F') { psDone(M); return M; } if (S.bet) settle(M); marks(M); lifeAfter(M); const g = M.sc.slice(); if (M.pw !== undefined) g[2] = M.pw; resolveSlot(g);
@@ -204,7 +204,7 @@ function month(Q) { if (Q.n < 3) return; const r = Q.r / Q.n; if (r >= 7.45 && c
 function writtenMatch(f, m) {
   const M = mkMatch(f, 1), n = (v, hi = 12) => clamp(Math.round(+v || 0), 0, hi), s = M.s, us = M.side, A = [n(m.us, 15), n(m.them, 15)], g = Math.min(n(m.goals), A[0]), a = Math.min(n(m.assists), A[0] - g), used = new Set(), mn = (x, lo = 3, hi = 92) => { let v = n(x, 120) || ri(lo, hi); while (used.has(v)) v++; used.add(v); return v; }, mm = Array.isArray(m.minutes) ? m.minutes : [], sc = (Array.isArray(m.scorers) ? m.scorers : []).filter(x => typeof x === 'string' && !nzz(S.p.n).includes(nzz(x))), so = (Array.isArray(m.their_scorers) ? m.their_scorers : []).filter(x => typeof x === 'string');
   M.wrm = 1; for (let i = 0; i < g; i++) M.ev.push({ m: mn(mm[i]), t: 'mg' }); for (let i = 0; i < A[0] - g; i++) M.ev.push({ m: mn(), t: 'g', s: us, n: sc[i], am: i < a }); for (let i = 0; i < A[1]; i++) M.ev.push({ m: mn(), t: 'g', s: 1 - us, n: so[i] });
-  [us, 1 - us].forEach((sd, i) => { for (let k = ri(5, 10) - A[i]; k > 0; k--) M.ev.push({ m: ri(2, 93), t: 'sh', s: sd, c: 'box', x: 1e-4 }); }); M.ev = M.ev.filter(e => e.t !== 'rc'); s.g = g; s.a = a; s.wg = g; s.wa = a; s.sh = g + ri(1, 3); s.sot = Math.min(s.sh, g + 1); s.xg = +(g * .42 + .2).toFixed(2); s.xa = a * .4; s.kp = a + ri(0, 3); if (S.p.pos === 'GK') s.sv = n(m.saves, 15) || ri(2, 6);
+  [us, 1 - us].forEach((sd, i) => { for (let k = ri(5, 10) - A[i]; k > 0; k--) M.ev.push({ m: ri(2, 93), t: 'sh', s: sd, c: 'box', x: 1e-4, no: 1 }); }); M.ev = M.ev.filter(e => e.t !== 'rc'); s.g = g; s.a = a; s.wg = g; s.wa = a; s.sh = g + ri(1, 3); s.sot = Math.min(s.sh, g + 1); s.xg = +(g * .42 + .2).toFixed(2); s.xa = a * .4; s.kp = a + ri(0, 3); if (S.p.pos === 'GK') s.sv = n(m.saves, 15) || ri(2, 6);
   sortEv(M); let e; while (e = step(M)); [us, 1 - us].forEach(sd => { M.X.xg[sd] = Math.max(M.X.xg[sd], M.X.sh[sd] * .07); }); M.X.sh[us] += s.sh - g; M.X.sot[us] += s.sot - g;
   if (m.red) { M.s.rc = 1; M.X.rc[us]++; } else if (m.yellow) { M.s.yc = 1; M.X.yc[us]++; } const auto = 6.6 + g * .9 + a * .65 + (A[0] > A[1] ? .3 : A[0] < A[1] ? -.3 : 0); M.wrt = clamp(+m.rating || auto, 3, 10); S.p.inj = 0;
   if (needsET(M)) { if (m.won_if_level === true || m.won_if_level === false) { pkStart(M); while (pkNext(M)) { const k = pkNext(M), good = (k.s === us) === (m.won_if_level !== false); pkTake(M, k, k.me ? m.won_if_level !== false : good ? chance(.9) : M.pens[k.s].length < 2 ? chance(.5) : false); } if ((M.pw === us) !== (m.won_if_level !== false)) M.pw = m.won_if_level === false ? 1 - us : us; } else shootout(M); }
