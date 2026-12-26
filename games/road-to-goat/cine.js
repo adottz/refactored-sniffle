@@ -61,10 +61,10 @@ function cineFeed(v) { const z = CN && cItem(); if (z?.v !== v) return; const b 
 // Written to the end: the live scene turns into a normal card, and you stay on the line you were reading.
 function cineDone(v, c) { const z = CN?.q.find(z => z.v === v); if (!z) return; z.c = c; z.live = 1; delete z.v; if (z === cItem()) { const b = beatsOf(z); if (CN.wt || CN.b >= b.length) { CN.wt = 0; CN.b = clamp(CN.b, 0, b.length - 1); paintBeat(); } else { if (b[CN.b].t !== CN.shown) growText(b[CN.b]); if (c.o) paintBeat(1); segs(); } } }
 const cineDead = v => { v.dead = 1; setTimeout(() => { if (CN?.q.some(z => z.v === v)) cineAdd([]); }, 500); };
-const cItem = () => CN.q[CN.i], cBeat = () => beatsOf(cItem())[CN.b];
+const cItem = () => CN?.q[CN.i], cBeat = () => { const z = cItem(); return z && beatsOf(z)[CN.b]; };
 const revOn = () => CN.rv && CN.rv.end > now();
 function cineNext(force) {
-  if (!CN) return; clearTimeout(CN.au); if (CN.end) return; if (!force && revOn()) return cineFull(); const z = cItem(), b = beatsOf(z);
+  if (!CN) return; clearTimeout(CN.au); if (CN.end) return; if (!force && revOn()) return cineFull(); const z = cItem(); if (!z) return cineClose(); const b = beatsOf(z);
   if (CN.b < b.length - 1) { CN.b++; return paintBeat(); } if (z.v || z.c?.o) return nudge(); if (CN.i < CN.q.length - 1) { CN.i++; CN.b = 0; return paintBeat(); } endCard();
 }
 function cineBack() { if (!CN || CN.end) return; clearTimeout(CN.au); if (CN.b > 0) CN.b--; else if (CN.i > 0) { CN.i--; CN.b = beatsOf(cItem()).length - 1; } else return; CN.wt = 0; paintBeat(1); }

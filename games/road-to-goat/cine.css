@@ -56,3 +56,6 @@ header{background:var(--bg);color:var(--ink);border-bottom:0;box-shadow:inset 0 
 @media(prefers-reduced-motion:reduce){.c-ly>*,.h-im .px,.h-im .kt{animation:none!important}.c-tm i{animation:tmr linear both!important}.g-m.go{animation:none!important;opacity:1}.c-fl.go{animation:none!important;opacity:1}}
 
 .c-t.say1 .q{color:inherit}.c-t.sms{align-self:flex-start;max-width:90%;background:rgb(44 47 55/.94);border-radius:20px 20px 20px 5px;padding:12px 17px;font-size:20px;font-weight:500}.c-t.sms .q{color:inherit}
+
+/* Small notes stay clear of the chips at the top of a scene. */
+.incine #toast{top:calc(150px + env(safe-area-inset-top,0px))}

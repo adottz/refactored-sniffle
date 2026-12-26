@@ -66,12 +66,35 @@ const strip = t => String(t || '').replace(/^\s*\[([^\]\n]{1,40})\]\s*:?\s*/gm, 
 
 // ---------- sending what you type ----------
 function send(t) {
-  t = t.trim(); if (!t || U.busy) return; showAll(); snap({ k: 'say', v: t }); U.draft = ''; const s = $('#say'); if (s) s.value = ''; const i = pend(); let c0 = null; if (i >= 0) { c0 = S.story[i]; if (aiOn() || !c0.sn) { c0.ch = t; delete c0.o; } } S.ideas = null;
+  t = t.trim(); if (!t || U.busy) return; showAll(); snap({ k: 'say', v: t }); U.draft = ''; const s = $('#say'); if (s) s.value = ''; const i = pend(); let c0 = null; if (i >= 0) { c0 = S.story[i]; if (c0.sn && EPS.has(c0.sn[0]) && !(U.pf && wordsMatch(t))) { S.ideas = null; return myWords(t, c0); } if (aiOn() || !c0.sn) { c0.ch = t; delete c0.o; } } S.ideas = null;
   if (i < 0) S.story.push({ me: 1, t, i: S.s, y: S.y }); const f = U.pf; if (aiOn()) return tellLive(t, f).then(m => { if (m && f && U.pf === f) wrote(f, m, 1); else { save(); draw(1); } }).catch(e => { if (e?.code === 'gone') return; fail(e); local(t, f, c0); }); local(t, f, c0);
+}
+// Which answer is closest to what was typed.
+function closest(t, c) {
+  const w = new Set(nzz(t).split(/\W+/).filter(x => x.length > 3)), n = nodeAt(c).o; return n.map((o, i) => [nzz(val(o[0])).split(/\W+/).filter(x => w.has(x)).length + (/\b(yes|sure|ok|si|love|thank|sorry|right)\b/i.test(t) && !i ? .5 : 0) + (/\b(no|not|never|later|busy)\b/i.test(t) && i === n.length - 1 ? .7 : 0), i]).filter(x => !c.lk?.[x[1]]).sort((a, b) => b[0] - a[0])[0][1];
+}
+// The scene goes on down that road, but with your own words in it, and with whatever somebody said back to them.
+function road(c, i, t, back) {
+  const go1 = () => { chooseScene(c, i); c.ch = t; const k = EPS.get(c.sn[0])?.arc, l = k && S.arc[k]?.log; if (l?.length) l[l.length - 1][1] = t.slice(0, 90); const z = S.story[S.story.length - 1]; if (back) z.t = back + '\n' + z.t; save(); draw(1); }, gm = nodeAt(c).o[i][3]?.mini;
+  if (!gm) return go1(); if (CN) paintBeat(1); playGame(gm[0], { story: 1, ...val(gm[1]) }, r => { U.mres = r.w ? 'w' : 'l'; if (CN) CN.adv = 1; go1(); });
+}
+// Your own words inside a chapter. Claude lets somebody in the scene answer them, then the written story goes on from there.
+async function myWords(t, c) {
+  if (!aiOn()) return road(c, closest(t, c), t); const S0 = S, n = nodeAt(c), ok = n.o.map((o, i) => i).filter(i => !c.lk?.[i]), keep = { o: c.o, lk: c.lk }; let i = -1, back = ''; U.busy = 1; const v = U.live = { raw: '', t: '', hdr: null, s: [] }; const so = S.story.filter(x => x.sn?.[0] === c.sn[0]).slice(-5).map(x => bare(x.t) + (x.ch ? '\nTHE PLAYER: ' + x.ch : '')).join('\n'); c.ch = t; delete c.o; delete c.lk; draw(1); cineLive(v, t);
+  try {
+    const r = await askQ(`You help narrate a chapter of "Road to GOAT", an interactive soccer life story, in second person present tense. The chapter is already written. The player was offered answers and used their own words instead.
+${RULES}
+THE SCENE SO FAR: ${JSON.stringify(so.slice(-3500))}
+THE PLAYER, IN THEIR OWN WORDS: ${JSON.stringify(t.slice(0, 600))}
+THE ROADS THE STORY CAN TAKE: ${JSON.stringify(ok.map((k, j) => { const z = n.o[k][3], y = z.mini ? z.w : z; return { road: j + 1, meaning: bare(val(n.o[k][0])), goes_on_with: bare(val(y.t)).slice(0, 420) }; }))}
+Pick the road whose meaning is closest to what the player said or did. Then write "back": 1 to 3 short lines, 60 words at most, in which the people in the scene react to exactly what the player wrote, and which lead straight into the start of that road without repeating it. Spoken lines go on their own line like this: [First name] "What they say." Only people who are in the scene speak. Never put words in the player's mouth, never reveal anything the scene has not revealed yet, and never settle anything. If the player wrote something that could not happen here, let the scene shrug it off with humour.
+Reply with only this JSON: {"road":1,"back":""}`, 40000); if (S !== S0) return; const k = ok[Math.round(+r?.road) - 1]; if (k !== undefined) { i = k; back = str(r.back, 700).replace(/\*\*?([^*\n]+)\*\*?/g, '$1'); }
+  } catch { } finally { if (S === S0) { U.busy = 0; U.live = null; } }
+  if (S !== S0) return; Object.assign(c, keep); if (!keep.lk) delete c.lk; delete c.ch; if (CN) { CN.q = CN.q.filter(z => z.v !== v); if (!CN.q.some(z => z.c === c)) CN.q.push({ c, pre: preOf(c) }); CN.i = CN.q.findIndex(z => z.c === c); CN.b = beatsOf(cItem()).length - 1; CN.wt = 0; CN.adv = 1; } road(c, i < 0 ? closest(t, c) : i, t, back);
 }
 // Without Claude: a written match, then a scene that fits, then a shorter answer.
 function local(t, f, c0) {
-  const m = f && wordsMatch(t); if (m) return wrote(f, m, 0); if (c0?.o && c0.sn) { const n = nodeAt(c0), w = new Set(nzz(t).split(/\W+/).filter(x => x.length > 3)), sc = n.o.map((o, i) => [nzz(o[0]).split(/\W+/).filter(x => w.has(x)).length + (/\b(yes|sure|ok|si|love|thank|sorry|right)\b/i.test(t) && !i ? .5 : 0) + (/\b(no|not|never|later|busy)\b/i.test(t) && i === n.o.length - 1 ? .7 : 0), i]).sort((a, b) => b[0] - a[0]); chooseScene(c0, sc[0][1]); c0.ch = t; save(); return draw(1); }
+  const m = f && wordsMatch(t); if (m) return wrote(f, m, 0); if (c0?.o && c0.sn) return road(c0, closest(t, c0), t);
   if (/\b(call|ring|phone|facetime|llam)\w*\b/i.test(t)) { const c = S.chat.find(c => !c.grp && !isRealC(c) && nzz(t).split(/\W+/).includes(nzz(c.n.split(' ')[0]))) || (/\b(mom|mum|mama)\b/i.test(t) ? ch('mom') : /agent/i.test(t) ? ch('agent') : null); if (c) { save(); draw(1); return A.ring(c.id); } }
   const id = findScene(t); if (id) startScene(id); else offline(t); save(); draw(1);
 }

@@ -13,7 +13,7 @@ const CAST = {
   anton: { n: 'Anton Vale', role: 'Club physio', d: 'Quiet hands, dry jokes, writes everything down in pencil. An adult.', pics: ['ph1'] },
   kitm: { n: '', role: 'Kit man for thirty-one years', d: 'Has folded every shirt this club has worn since before you were born. An adult.', pics: ['da1'] }
 };
-function join(id) { if (ch(id)) return; const c = CAST[id], u = used(), n = id === 'kitm' ? (S.kmn = S.kmn || KITMAN()) + ' ' + (genName(DATA.lgNames[lgOf(S.club)] || 'en').split(' ').pop()) : c.n; addChar({ id, n, role: c.role, d: c.d, pic: c.pic || c.pics.find(p => !u.has(p) && HAVE.has(p)) || c.pics[0], tr: id === 'elias' ? 40 : id === 'dario' ? 38 : 50, at: S.y * 100 + S.s }); }
+function joinCast(id) { if (ch(id)) return; const c = CAST[id], u = used(), n = id === 'kitm' ? (S.kmn = S.kmn || KITMAN()) + ' ' + (genName(DATA.lgNames[lgOf(S.club)] || 'en').split(' ').pop()) : c.n; addChar({ id, n, role: c.role, d: c.d, pic: c.pic || c.pics.find(p => !u.has(p) && HAVE.has(p)) || c.pics[0], tr: id === 'elias' ? 40 : id === 'dario' ? 38 : 50, at: S.y * 100 + S.s }); }
 const hT = () => S.p.home || 'your home town';
 const farC = () => ['Copenhagen', 'Lisbon', 'Vienna'].find(c => c !== CT());
 const rivC = () => { const f = fl('left'); if (f.c && CLUB[f.c] && f.c !== S.club) return f.c; const l = (S.lg[lgOf(S.club)] || []).filter(c => c !== S.club).sort((a, b) => R(b) - R(a)); return l[1] || l[0] || 'Inter'; };
@@ -1548,7 +1548,7 @@ const arcWait = id => { const a = S.arc[id], e = ARCS[id].eps[a.e]; return e ? M
 function arcReady() {
   if (!S || pend() >= 0 || S.must) return null; const on = Object.keys(ARCS).filter(arcLive), gone = id => id === 'two' && !ch('love'); const l = on.filter(id => !gone(id) && !arcRun(id) && !arcWait(id)).sort((a, b) => S.arc[a].at - S.arc[b].at); if (l.length) return ARCS[l[0]].eps[S.arc[l[0]].e]; const n1 = Object.keys(S.arc || {}).length; if (on.filter(id => !gone(id)).length >= (S.sm.length > 14 ? 3 : 2) || n1 && slot1() - (S.arcN || 0) < 4) return null; const id = arcOrder().find(k => !S.arc?.[k] && ARCS[k].c()); return id ? ARCS[id].eps[0] : null;
 }
-function arcPlay(e) { if (!e) return 0; const a = arcS(e.arc); if (!e.ix) S.arcN = slot1(); if (e.who && CAST[e.who]) join(e.who); if (e.arc === 'page' && e.ix > 0) join('sol'); S.arcT = slot1(); return startScene(e.id); }
+function arcPlay(e) { if (!e) return 0; const a = arcS(e.arc); if (!e.ix) S.arcN = slot1(); if (e.who && CAST[e.who]) joinCast(e.who); if (e.arc === 'page' && e.ix > 0) joinCast('sol'); S.arcT = slot1(); return startScene(e.id); }
 // One chapter scene after a match, never two in the same week.
 const arcBeat = () => S.arcT !== slot1() && arcPlay(arcReady());
 A.arcgo = () => { const e = arcReady(); shut(); if (!e || U.busy) return toast('Not yet. Play the next match first.'); snap(); arcPlay(e); save(); draw(1); };
