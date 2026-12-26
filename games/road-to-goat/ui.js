@@ -51,7 +51,7 @@ new MutationObserver(() => { if (S) theme(); else if (U.mk) theme(U.mk.club); })
 
 // ---------- sheets that slide up from the bottom ----------
 function sheet(t, html, keep) { const y = keep ? $('.shb')?.scrollTop || 0 : 0; if (!keep) U.back = document.activeElement; sheetEl.hidden = false; sheetEl.innerHTML = `<div class="shade" data-a="shut"></div><div class="sh${keep ? ' still' : ''}" role="dialog" aria-modal="true" aria-label="${esc(t)}"><div class="shh"><h2>${esc(t)}</h2><button data-a="shut" aria-label="Close">${ic('x')}</button></div><div class="shb">${html}</div></div>`; $('.shb').scrollTop = y; if (!keep) $('.shh button').focus({ preventScroll: true }); }
-function shut() { sheetEl.hidden = true; sheetEl.innerHTML = ''; U.w = null; if (U.back?.isConnected) U.back.focus({ preventScroll: true }); U.back = null; }
+function shut() { sheetEl.hidden = true; sheetEl.innerHTML = ''; U.w = null; if (U.hold) { U.hold = 0; if (M && MT.ph === 'run' && !over.hidden) loop(300); } if (U.back?.isConnected) U.back.focus({ preventScroll: true }); U.back = null; }
 A.shut = shut;
 
 // ---------- title ----------
@@ -82,7 +82,7 @@ const today = () => S.ps ? slotDate() : slotDate(Math.min(S.s, SLOTS.length - 1)
 // ---------- flow ----------
 function go(quiet) {
   if (!S || U.full && !over.hidden && !CN) return; for (let i = 0; i < 14; i++) { if (pend() >= 0 || U.fq) break; const r = advance(); if (r.t === 'scene') { const q = S.q.shift(), h = handle(q); if (h.full) { save(); if (CN) { U.fq = h.full; return draw(1); } full(h.full); return; } if (pend() >= 0 || h.stop) break; continue; } if (r.t === 'live') { U.pf = null; theme(); save(); openLive(); return; } if (r.t === 'match') { U.pf = r.fx; break; } if (r.t === 'must') { U.pf = null; if (!S.off.length) { S.off = [renewOffer()]; S.off[0].stay = 1; } break; } if (r.t === 'retire') { retire(1); return; } break; }
-  if (U.pf && S.q.length && pend() < 0) U.pf = null; theme(); save(); draw(1);
+  if (U.pf && S.q.length && pend() < 0) U.pf = null; theme(); save(); draw(1); if (S.gsc && pend() < 0 && !U.fq && !S.must && !S.over) { const t = S.gsc; delete S.gsc; setTimeout(() => { if (S && !U.busy && pend() < 0) gPlayS(t); }, 60); }
 }
 // The line-up for the next match is decided once, so opening and closing the preview changes nothing.
 const nextM = f => { const k = dkey() + '|' + S.club + '|' + f.h; if (!U.pm || U.pm.k !== k || U.pm.M.done || U.pm.M.min) U.pm = { k, M: mkMatch(f) }; return U.pm.M; };
@@ -177,7 +177,7 @@ Object.assign(A, {
   sim() { if (!U.pf || pend() >= 0) return; showAll(); snap({ k: 'sim' }); const m = simOne(U.pf); snd(m.win > 0 ? 'goal' : 'whistle'); U.pf = null; afterMatch(m, ''); afterBeat(m); go(); },
   idea(v, e) { send(e.textContent); },
   retell() { const c = S.story[S.story.length - 1]; if (!c?.mk || U.busy) return; snap(0); c.mk = 0; tellLive('Notes: ' + bare(c.t), null, 'match').then(() => { save(); draw(1); }).catch(e => { if (e?.code === 'gone') return; c.mk = 1; fail(e); draw(1); }); },
-  menu() { sheet('Menu', `<div class="stack"><button class="btn wide" data-a="steer">${ic('pen', 20)}You decide what happens</button><button class="btn alt wide" data-a="circle">${ic('user', 20)}Your people</button><button class="btn alt wide" data-a="time">${ic('ff', 20)}Move time on</button><button class="btn alt wide" data-a="past">${ic('undo', 20)}Go back in time</button><button class="btn alt wide" data-a="hist">${ic('story', 20)}Your history</button><button class="btn alt wide" data-a="looks">${ic('user', 20)}Change your look</button><button class="btn alt wide" data-a="appm" data-v="set">${ic('gear', 20)}Settings and saves</button><button class="btn alt wide" data-a="title">Save and go to the title screen</button></div><p class="mut sm" style="margin-top:12px">${LIVE ? 'Saved to your account.' : 'Saved in this browser.'}</p>`); },
+  menu() { sheet('Menu', `<div class="stack"><button class="btn wide" data-a="god">${ic('bolt', 20)}God mode</button><button class="btn alt wide" data-a="circle">${ic('user', 20)}Your people</button><button class="btn alt wide" data-a="time">${ic('ff', 20)}Move time on</button><button class="btn alt wide" data-a="past">${ic('undo', 20)}Go back in time</button><button class="btn alt wide" data-a="hist">${ic('story', 20)}Your history</button><button class="btn alt wide" data-a="looks">${ic('user', 20)}Change your look</button><button class="btn alt wide" data-a="appm" data-v="set">${ic('gear', 20)}Settings and saves</button><button class="btn alt wide" data-a="title">Save and go to the title screen</button></div><p class="mut sm" style="margin-top:12px">${LIVE ? 'Saved to your account.' : 'Saved in this browser.'}</p>`); },
   appm(v) { shut(); closeOver(); A.app(v); }, close: () => closeOver(), title() { if (S) { save(); push(); } S = null; U.mk = null; U.pf = U.pm = U.lm = null; U.snaps = []; shut(); closeOver(); cineClose(1); document.documentElement.removeAttribute('style'); title(); },
   retire: () => retire(0), unret() { S.over = 0; closeOver(); go(); }
 });

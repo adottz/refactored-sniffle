@@ -78,14 +78,18 @@ function sideOf(p) { if (p.me || p === S.p) return S.p.side || 0; if (!p.k) retu
 function fitX(p, s) { const a = altOf(p), b = a.includes(s[0]) ? Math.min(.4 + a.indexOf(s[0]) * .6, fitP(p.pos, s[0])) : fitP(p.pos, s[0]), d = sideOf(p); return b + (d && Math.abs(s[1]) > .6 && d * s[1] < 0 && (s[0] === 'FB' || s[0] === 'W') ? s[0] === 'FB' ? 4 : 1.2 : 0); }
 const wishOf = (c, f) => S.y === YEAR0 && XIK[c]?.f === f ? XIK[c].k : null;
 // What the shirt says about him: Right back, Left winger...
+// Which side of the pitch a text means: -1 left, 1 right, 0 not said. Being left-footed is not a side.
+const sideW = t => { const m = /\b(left|right)(?=[- ]?(?:wing|back|side|flank|mid|full|centre|center))|\b(l|r)(?=(?:w|b|wb|m|cb|f)\b)|\b(?:on|from|down|off|out|at|to) the (left|right)\b|\b(izquierd|derech)/i.exec(String(t || '').replace(/\b(?:left|right)[- ]?foot\w*/gi, ' ')); return m ? /^(l|izq)/i.test(m[1] || m[2] || m[3] || m[4]) ? -1 : 1 : 0; };
 const POSS2 = { FB: ['Left back', 'Full-back', 'Right back'], W: ['Left winger', 'Winger', 'Right winger'] };
 const posT = p => POSS2[p.pos]?.[sideOf(p) + 1] || POSN[p.pos], posS = p => ({ FB: ['LB', 'FB', 'RB'], W: ['LW', 'W', 'RW'] })[p.pos]?.[sideOf(p) + 1] || p.pos;
 const slotS = s => ({ FB: ['LB', 'RB'], W: ['LW', 'RW'] })[s[0]]?.[s[1] > 0 ? 1 : 0] || s[0];
 const altT = p => { const l = altOf(p).map(x => (POSN[x] || x).toLowerCase()); return l.length ? 'Also ' + l.join(' and ') : ''; };
 // Careers that were started before the real line-ups came in: same season, same coach, but now he plays the way he really does.
-const RV = 27;      // which set of overalls a save was made with
+const RV = 28;      // which set of overalls a save was made with
+// The long injuries that are real when the season starts.
+function outNow() { DATA.out0.forEach(l => { const [n, by, d] = l.split('|'), i = SLOTS.findIndex((s, j) => slotDate(j, YEAR0) >= new Date(d)); if (i > S.s && S.y === YEAR0) S.inj[hsh(n + by).toString(36)] = YEAR0 * 100 + i; }); }
 function realFix() {
   if (!S || S.y !== YEAR0) return;
-  if (S.rv !== RV) { const D = Object.fromEntries(DATA.stars.split(';').map(l => l.split('|')).map(a => [a[0] + a[2], a])); S.st.forEach(x => { const a = D[x.n + x.by]; if (a) { x.o = +a[4]; x.p = +a[5]; } }); for (const c in S.r) if (CLUB[c]) S.r[c] = CLUB[c].r; S.rv = RV; }
+  if (S.rv !== RV) { const D = Object.fromEntries(DATA.stars.split(';').map(l => l.split('|')).map(a => [a[0] + a[2], a])); S.st.forEach(x => { const a = D[x.n + x.by]; if (a) { x.o = +a[4]; x.p = +a[5]; } }); for (const c in S.r) if (CLUB[c]) S.r[c] = CLUB[c].r; outNow(); S.rv = RV; }
   S.st.forEach(x => { const b = PL[x.k]; if (b && b.n === x.n && b.pos !== x.pos) x.pos = b.pos; }); const w = XIK[S.club]; if (w && S.mgr && (S.mgr.real || S.mgr.f !== w.f) && !S.mgr.set) S.mgr.f = w.f; const P = S.prof; if (P?.pos2 && !S.p.pos2) S.p.pos2 = P.pos2; fresh();
 }

@@ -36,7 +36,7 @@ function person(k) {
     let ret = S.rt?.[k] || Math.max(by + retAge(k, 0, b.pos), YEAR0 + 1 + (hf(k, 'q') < .5 ? 1 : 0));
     while (Y >= ret) { g++; start = ret; const s = k + '#' + g; by = ret - 18 - Math.floor(hf(s, 1) * 3); const N = NAT[b.nat] || Object.values(NAT)[Math.floor(hf(s, 7) * 60)]; nat = b.gen ? b.ln : N.id; n = nameBy(b.gen ? DATA.lgNames[CLUB[b.c].lg] || 'es' : N.nm, hf(s, 2), hf(s, 3)); pot = clamp(peak + 1 + hg(s, 4) * 2.2, 55, 95); o = pot - 11 + hg(s, 5) * 1.6; ret = by + retAge(k, g, b.pos); }
     for (let y = start; y < Y; y++) { const a = y - by; o += growth(a, o, pot) * (.75 + hf(k + y, 'g') * .5); }
-    p = { k, n, pos: b.pos, o: Math.round(clamp(o, 45, 95)), p: Math.round(pot), by, nat, num: g ? 0 : b.num, g };
+    o += S.po?.[k] || 0; p = { k, n, pos: b.pos, o: Math.round(clamp(o, 45, 99)), p: Math.round(pot), by, nat, num: g ? 0 : b.num, g };
   }
   p.age = Y - p.by; if (!x || !p.num) p.num = p.g ? 2 + Math.floor(hf(k + p.g, 'n') * 60) : S.pc?.[k] !== undefined && CK[S.pc[k]] !== b.c ? 2 + Math.floor(hf(k + S.pc[k], 'n') * 48) : b.num; PC.set(k, p); return p;
 }

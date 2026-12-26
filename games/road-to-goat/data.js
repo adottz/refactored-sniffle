@@ -109,4 +109,6 @@ DATA.tours = {
 // Head coaches confirmed in Dec 2026 reporting; every other club gets a made-up coach.
 DATA.coaches = { 'Arsenal': 'Mikel Arteta', 'Manchester City': 'Enzo Maresca', 'Liverpool': 'Andoni Iraola', 'Chelsea': 'Xabi Alonso', 'Manchester United': 'Mauricio Pochettino', 'Tottenham': 'Roberto De Zerbi', 'Newcastle United': 'Matthias Jaissle', 'Aston Villa': 'Unai Emery', 'Barcelona': 'Hansi Flick', 'Real Madrid': 'José Mourinho', 'Atlético Madrid': 'Diego Simeone', 'Real Betis': 'Manuel Pellegrini', 'Sevilla': 'Luis García Plaza', 'Villarreal': 'Íñigo Pérez', 'Athletic Club': 'Edin Terzić', 'Inter': 'Cristian Chivu', 'Juventus': 'Luciano Spalletti', 'Napoli': 'Massimiliano Allegri', 'AS Roma': 'Gian Piero Gasperini', 'Marseille': 'Bruno Génésio', 'Paris Saint-Germain': 'Luis Enrique', 'Lyon': 'Carlos Vicens', 'Rennes': 'Walid Regragui' };
 DATA.mates = { 'Real Madrid': 'Thibaut Courtois, Dean Huijsen, Trent Alexander-Arnold, Eduardo Camavinga, Aurélien Tchouaméni, Rodrygo, Endrick, Antonio Rüdiger' };
+// Out for a long time when the season starts, and about when they are back.
+DATA.out0 = ['Rodrygo|2001|2027-01-03'];
 if (typeof module !== 'undefined') module.exports = DATA;

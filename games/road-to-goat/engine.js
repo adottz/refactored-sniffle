@@ -107,7 +107,7 @@ function newGame(o) {
   S.rel = { mgr: 50, team: 50, fans: 45 }; S.mor = 70; S.form = [6.8]; S.cash = { prodigy: 6e4, prospect: 2e4, underdog: 4e3, gen: 9e4, star: 2e6 }[tl];
   S.fol = { prodigy: 4e5, prospect: 4e4, underdog: 3e3, gen: 1.3e6, star: 9e6 }[tl];
   S.train = 'all'; S.inten = 1; S.own = {}; S.tot = { ap: 0, g: 0, a: 0, cs: 0, xg: 0, mom: 0, yc: 0, rc: 0, nap: 0, ng: 0, na: 0, hat: 0 }; S.car = []; S.tro = []; S.aw = []; S.hist = []; S.rec = {}; S.off = []; S.q = []; S.natp = 0;
-  S.mgr = mkMgr(o.club); S.age0 = o.age || 18;
+  if (typeof outNow === 'function') outNow(); S.mgr = mkMgr(o.club); S.age0 = o.age || 18;
   S.gala = { y: YEAR0, real: 1, l: DATA.gala26.map((n, i) => ({ n, c: S.st.find(x => x.n === n)?.c, sc: 100 - i * 6 })) };
   S.con = mkContract(o.club, 3, need(R(o.club)) + 3 < ovr() ? 'Star' : need(R(o.club)) - 3 < ovr() ? 'Starter' : 'Prospect');
   S.last = { tab: Object.fromEntries(Object.keys(S.lg).map(k => [k, S.lg[k].slice()])), cup: {}, win: { CL: 'Paris Saint-Germain' } }; S.q26 = {};
@@ -237,9 +237,9 @@ function tourFixture(sl) {
 function tourResolve(sl, g, mine) {
   (S.tr || []).forEach(T => {
     const st = x => T.club ? R(x) : NR(x);
-    if (sl.r < 3) { if (!T.g) return; T.g.forEach(gr => { const q = GP[sl.r]; for (let i = 0; i < 4; i += 2) { const h = gr[q[i]], a = gr[q[i + 1]]; addRes(T.tb, h, a, mine(h, a) ? g : sim(st(h), st(a), 1)); } }); if (sl.r === 2) { const f = [], s = [], t = [], v = x => T.tb[x][6] * 1e4 + (T.tb[x][4] - T.tb[x][5]) * 50 + T.tb[x][4]; T.g.forEach(gr => { const o = gr.slice().sort((x, y) => v(y) - v(x)); f.push(o[0]); s.push(o[1]); t.push(o[2]); }); const tgt = T.t.length === 48 ? 32 : T.t.length === 16 ? 8 : 16; const srt = l => l.sort((x, y) => v(y) - v(x)); const o = [...srt(f), ...srt(s), ...srt(t)].slice(0, tgt); T.al = []; for (let i = 0; i < tgt / 2; i++) T.al.push([o[i], o[tgt - 1 - i]]); } return; }
+    if (sl.r < 3) { if (!T.g) return; T.g.forEach(gr => { const q = GP[sl.r]; for (let i = 0; i < 4; i += 2) { const h = gr[q[i]], a = gr[q[i + 1]]; addRes(T.tb, h, a, mine(h, a) ? g : gScore(h, a, sim(st(h), st(a), 1), T.k)); } }); if (sl.r === 2) { const f = [], s = [], t = [], v = x => T.tb[x][6] * 1e4 + (T.tb[x][4] - T.tb[x][5]) * 50 + T.tb[x][4]; T.g.forEach(gr => { const o = gr.slice().sort((x, y) => v(y) - v(x)); f.push(o[0]); s.push(o[1]); t.push(o[2]); }); const tgt = T.t.length === 48 ? 32 : T.t.length === 16 ? 8 : 16; const srt = l => l.sort((x, y) => v(y) - v(x)); const o = [...srt(f), ...srt(s), ...srt(t)].slice(0, tgt); T.al = []; for (let i = 0; i < tgt / 2; i++) T.al.push([o[i], o[tgt - 1 - i]]); } return; }
     if (T.win || !T.al) return;
-    const w = T.al.map(([h, a]) => { const u = mine(h, a) ? g[2] ?? (g[0] > g[1] ? 0 : 1) : koWin(st(h), st(a), sim(st(h), st(a), 1)); return u ? a : h; });
+    const w = T.al.map(([h, a]) => { const u = mine(h, a) ? g[2] ?? (g[0] > g[1] ? 0 : 1) : koWin(st(h), st(a), gScore(h, a, sim(st(h), st(a), 1), T.k)); return u ? a : h; });
     if (w.length === 1) { T.win = w[0]; return; } T.last = T.al; T.al = []; for (let i = 0; i < w.length / 2; i++) T.al.push([w[i], w[w.length - 1 - i]]);
   });
 }
@@ -294,12 +294,12 @@ function acceptRenew(o) { S.con = { w: o.w, to: S.y + 1 + o.y, role: o.role, gb:
 // ---------- season end and awards ----------
 const sum = k => S.ss.L[k] + S.ss.C[k] + S.ss.E[k] + S.ss.I[k];
 function endSeason() {
-  const lg = lgOf(S.club); if (lg && gT('lg')) gFirst(lg); const L = { tab: {}, cup: {}, win: {} }; for (const k in S.lg) L.tab[k] = rank(S.tb[k]); for (const k in S.cup) L.cup[k] = S.cup[k].win; for (const k in S.eu) L.win[k] = S.eu[k].win; S.last = L;
+  const lg = lgOf(S.club); if (lg && gT('lg')) gFirst(lg); for (const k in gOn() && S.god.own || {}) if (k.startsWith('lg:')) gFirst(k.slice(3), S.god.own[k][0]); const L = { tab: {}, cup: {}, win: {} }; for (const k in S.lg) L.tab[k] = rank(S.tb[k]); for (const k in S.cup) L.cup[k] = S.cup[k].win; for (const k in S.eu) L.win[k] = S.eu[k].win; S.last = L;
   const n0 = S.tro.length; if (lg && L.tab[lg][0] === S.club && (S.ss.L.ap >= 5 || gT('lg'))) trophy(DATA.leagues[lg].n, 'lg:' + lg);
   const mine = { n: S.p.n, me: 1, c: S.club, g: S.ss.L.g, a: S.ss.L.a };
   const aw = n => { S.aw.push({ y: S.y + 1, n }); S.q.push({ t: 'award', n }); bump('fame', 4); bump('aura', 4); };
   if (lg && (S.ss.L.ap > 10 || GAW.some(gT))) {
-    if (gT('BOOT')) { [...S.st, ...(S.gen[lg] || [])].forEach(x => { if (S.lg[lg].includes(x.c) && (x.lg || 0) >= mine.g) x.lg = Math.max(0, mine.g - 1); }); for (const k in S.tm) if (S.tm[k][4] >= mine.g) S.tm[k][4] = Math.max(0, mine.g - 1); } const all = lgStars(lg), tg = Math.max(...all.map(x => x.g), 0), ta = Math.max(...all.map(x => x.a), 0), nm = DATA.leagues[lg].n, r = S.ss.L.rs / S.ss.L.ap;
+    if (gT('BOOT')) { [...S.st, ...(S.gen[lg] || [])].forEach(x => { if (S.lg[lg].includes(x.c) && (x.lg || 0) >= mine.g) x.lg = Math.max(0, mine.g - 1); }); for (const k in S.tm) if (S.tm[k][4] >= mine.g) S.tm[k][4] = Math.max(0, mine.g - 1); } if (gWho('BOOT')) { const k = gWho('BOOT'), l = lgStars(lg), top = Math.max(mine.g, ...l.map(x => x.g)) + 1, z = ST[k] || (S.gen[lg] || []).find(x => x.k === k); if (S.tm[k]) S.tm[k][4] = top; else if (z) z.lg = top; } const all = lgStars(lg), tg = Math.max(...all.map(x => x.g), 0), ta = Math.max(...all.map(x => x.a), 0), nm = DATA.leagues[lg].n, r = S.ss.L.rs / S.ss.L.ap;
     if (mine.g > 0 && mine.g >= tg || gT('BOOT')) aw(nm + ' Golden Boot'); if (mine.a > 0 && mine.a >= ta || gT('PLAY')) aw(nm + ' Playmaker award'); if (S.p.pos === 'GK' && S.ss.L.cs >= 16 || gT('GLOVE')) aw(nm + ' Golden Glove');
     if (r >= 7.55 && S.ss.L.ap > 22 && chance((r - 7.35) * 2.2) || gT('POTS')) aw(nm + ' Player of the Season'); if (r >= 7.2 && S.ss.L.ap > 20) aw(nm + ' Team of the Season'); if (age() <= 21 && r >= 7.1 && S.ss.L.ap > 18) aw(nm + ' Young Player of the Season');
     const q = k => { const z = DATA.leagues[k]?.q || .5; return z >= .85 ? 2 : z >= .7 ? 1.5 : 1; }, best = Math.max(...S.st.map(x => x.g * .8 * q(lgOf(x.c)))); if (DATA.leagues[lg].conf === 'UEFA' && mine.g * q(lg) > best && mine.g > 18 || gT('SHOE')) aw('European Golden Shoe');
@@ -316,9 +316,9 @@ function ballon() {
   const L = S.last, tour = {}; (S.tr || []).forEach(T => { if (T.win && !T.club) tour[T.win] = T.k === 'WC' ? 26 : T.k === 'EURO' || T.k === 'COPA' ? 15 : T.k === 'NL' ? 5 : 8; });
   const team = (c, nat) => { const k = lgOf(c); return (L.win.CL === c ? 19 : 0) + (L.win.EL === c ? 5 : 0) + (k && L.tab[k][0] === c ? 9 * DATA.leagues[k].q : 0) + (k && L.cup[k === 'CHA' ? 'ENG' : k] === c ? 3 : 0) + (tour[nat] || 0); };
   const W = { ST: [1, .7], W: [1.12, .85], AM: [1.15, .9], CM: [1.3, 1], DM: [1.4, 1.1], FB: [1.6, 1.3], CB: [2, 1.4], GK: [3, 2] };
-  const l = S.st.map(x => { const q = DATA.leagues[lgOf(x.c)]?.q || .5, w = W[x.pos] || [1, 1], base = 'CM DM CB GK FB'.includes(x.pos) ? 13 : 5; return { n: x.n, c: x.c, g: x.g, a: x.a, u: S.y - x.by <= 21, sc: (x.g * w[0] + x.a * w[1] * .8 + base) * (.35 + .65 * q) + (x.o - 80) * 1.1 + team(x.c, x.nat) }; });
+  const l = S.st.map(x => { const q = DATA.leagues[lgOf(x.c)]?.q || .5, w = W[x.pos] || [1, 1], base = 'CM DM CB GK FB'.includes(x.pos) ? 13 : 5; return { n: x.n, k: x.k, c: x.c, g: x.g, a: x.a, u: S.y - x.by <= 21, sc: (x.g * w[0] + x.a * w[1] * .8 + base) * (.35 + .65 * q) + (x.o - 80) * 1.1 + team(x.c, x.nat) }; });
   const ap = sum('ap'), r = ap ? sum('rs') / ap : 0, q = DATA.leagues[lgOf(S.club)]?.q || .5, w = W[S.p.pos], me = { n: S.p.n, me: 1, c: S.club, g: sum('g'), a: sum('a'), u: age() <= 21, sc: ap < 18 ? 0 : (sum('g') * w[0] + sum('a') * w[1] * .8 + ('CM DM CB GK FB'.includes(S.p.pos) ? 12 : 0) + sum('cs') * (S.p.pos === 'GK' || S.p.pos === 'CB' ? .8 : .1) + (r - 6.9) * 9) * (.35 + .65 * q) + (ovr() - 80) * 1.1 + team(S.club, S.p.nat) + (S.fame - 60) * .05 };
-  if (gT('BO')) me.sc = Math.max(me.sc, ...l.map(x => x.sc)) + 6; l.push(me); l.sort((a, b) => b.sc - a.sc); const kopa = gT('KOPA') ? me : l.find(x => x.u); return { y: S.y + 1, l: l.slice(0, 30), kopa: kopa && { n: kopa.n, me: kopa.me, c: kopa.c }, mr: me.sc ? l.indexOf(me) + 1 : 0 };
+  if (gT('BO')) me.sc = Math.max(me.sc, ...l.map(x => x.sc)) + 6; l.push(me); const bk = !gT('BO') && gWho('BO'); if (bk) { let z = l.find(x => x.k === bk); if (!z) { const p = person(bk); l.push(z = { n: p.n, k: bk, c: clubOfP(bk), g: ri(24, 38), a: ri(8, 18), u: p.age <= 21, sc: 0 }); } z.sc = Math.max(...l.map(x => x.sc)) + 6; } l.sort((a, b) => b.sc - a.sc); const kopa = gT('KOPA') ? me : l.find(x => x.u); return { y: S.y + 1, l: l.slice(0, 30), kopa: kopa && { n: kopa.n, me: kopa.me, c: kopa.c }, mr: me.sc ? l.indexOf(me) + 1 : 0 };
 }
 function gala() { const G = S.gala; S.gala.done = 1; if (!G.real) { if (G.l[0].me) { S.aw.push({ y: G.y, n: "Ballon d'Or", k: 'BO' }); bump('fame', 12); bump('aura', 15); S.fol *= 1.25; S.p.pot = Math.min(99, S.p.pot + .5); } if (G.kopa?.me) { S.aw.push({ y: G.y, n: 'Kopa Trophy' }); bump('fame', 5); bump('aura', 5); } } return G; }
 
