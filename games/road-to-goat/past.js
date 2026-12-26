@@ -64,7 +64,7 @@ const typedPt = (t, j) => { if (S && !S.over) tlAdd({ k: 'y', t: `“${String(t)
 // What you look like, how other people look and your god mode switches come with you. Everything else is as it was.
 const CARRY = () => { const p = S.p; return { p: { look: p.look, face: p.face, face0: p.face0, dz: p.dz, tone: p.tone }, S: { cast: S.cast, god: S.god } }; };
 async function tlGo(id, then) {
-  const e = tlE(id); if (!e || U.busy || TLN.go) return; TLN.go = 1; toast('Going back to ' + tlD(e, 1)); const j = await tlGet(id); TLN.go = 0; if (!j || !S) return toast('That moment is not on this device any more.');
+  const e = tlE(id); if (!e || U.busy || TLN.go) return; TLN.go = 1; const tm = setTimeout(() => toast('Going back to ' + tlD(e, 1)), 500), j = await tlGet(id); clearTimeout(tm); TLN.go = 0; if (!j || !S) return toast('That moment is not on this device any more.');
   const last = S.pt && tlE(S.pt); if (!(last?.k === 'n' && last.n === S.story.length && last.y === S.y && last.s === S.s)) tlAdd({ k: 'n', t: 'Where you left off', w: 'Before you went back', n: S.story.length, b: 1 }, JSON.stringify(S));
   const K = CARRY(), chat = S.chat.map(c => [c.id, c.n, c.pic, c.lk]); try { cineClose(1); open1(j); } catch (x) { console.error(x); return toast('That moment could not be opened.'); }
   for (const k in K.p) if (K.p[k] !== undefined) S.p[k] = K.p[k]; for (const k in K.S) if (K.S[k] !== undefined) S[k] = K.S[k]; chat.forEach(([i, n, pic, lk]) => { const c = ch(i); if (c && c.n === n) { if (pic) c.pic = pic; if (lk) c.lk = lk; } });

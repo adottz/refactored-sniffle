@@ -12,7 +12,7 @@ let tt; const toast = t => { const e = $('#toast'); e.textContent = momT(String(
 let dirty = 0, writing = 0, timer;
 const cidOf = d => { try { const s = typeof d.j === 'string' ? JSON.parse(d.j) : d; return s.cid || s.p.n; } catch { return ''; } };
 const pack = () => { if (!S.cid) { S.cid = Math.random().toString(36).slice(2, 10); fresh(); } let j = JSON.stringify(S); while (JSON.stringify(j).length > 225000 && S.story.length > 25) { S.story.splice(0, 10); j = JSON.stringify(S); } return { j, at: Date.now(), n: S.p.n, c: S.club, y: S.y, num: S.p.num, o: ovr() }; };
-function save() { if (!S) return; const pt = tlMark(), d = pack(); if (pt) tlPut(pt, d.j); if (!LS.set('rtg_s' + U.slot, JSON.stringify(d)) && !DBX && !U.full1) { U.full1 = 1; toast('This browser is out of space, so this career is not being saved.'); } LS.set('rtg_last', U.slot); U.metas[U.slot] = d; dirty = d; clearTimeout(timer); timer = setTimeout(push, 2500); }
+function save() { if (!S || SK.on) return; const pt = tlMark(), d = pack(); if (pt) tlPut(pt, d.j); if (!LS.set('rtg_s' + U.slot, JSON.stringify(d)) && !DBX && !U.full1) { U.full1 = 1; toast('This browser is out of space, so this career is not being saved.'); } LS.set('rtg_last', U.slot); U.metas[U.slot] = d; dirty = d; clearTimeout(timer); timer = setTimeout(push, 2500); }
 async function push() { if (!DBX || !UIDX || !READY || !dirty || writing) return; const d = dirty, k = U.slot; dirty = 0; writing = 1; try { await DBX.doc('data/users/' + UIDX + '/slot' + k).set(d); LIVE = true; } catch (e) { LIVE = false; } writing = 0; if (dirty) timer = setTimeout(push, 2500); }
 function loadMetas() { for (const k of [1, 2, 3]) { try { const d = JSON.parse(LS.get('rtg_s' + k)); if (d?.j) U.metas[k] = d; } catch { } } }
 async function cloud() {
@@ -89,22 +89,8 @@ const nextM = f => { const k = dkey() + '|' + S.club + '|' + f.h; if (!U.pm || U
 const fin = M => { const d = S.s; finish(M); U.lm = M; U.pm = null; if (M.fx.comp !== 'F') medAdd(M, d); return M; };
 function simOne(f) { const M = nextM(f); autoPlay(M); return fin(M); }
 const bigOne = f => f.comp !== 'F' && (f.fin || f.ko && !/Round of 32/.test(f.rd) || !f.nat && R(f.h === S.club ? f.a : f.h) > 88 || f.comp === 'T');
-function jump(kind, until) {
-  snap({ k: 'jump', v: [kind, until] }); BUF.off = 1; let n = 0, g = 0, a = 0, w = 0, d0 = 0, l = 0, y = S.y, stop = '', best = null; const lim = kind === 'five' ? 5 : 99; S.story.forEach(c => { if (c.o) { delete c.o; c.ch = 'Let it pass'; } });
-  while (n < lim && S.y === y) {
-    if (kind === 'ps' && !S.ps || until && S.ps && +slotDate() > +until) break; const x = advance(); if (x.t === 'live') { S.ps.noai = 1; continue; } if (x.free) { S.ps.i++; continue; } if (x.t === 'scene') { const q = S.q.shift(); if (/gala|trophy|signed/.test(q.t)) { S.q.unshift(q); break; } handle(q); const c = S.story[S.story.length - 1]; if (c?.o) { let z = c, n = 0; while (z?.o && n++ < 9) { chooseEvent(z, z.sn ? sceneOf(z.sn[0]).auto || 0 : 0); z = S.story[S.story.length - 1]; } } if (q.t === 'offers' && kind !== 'season') { stop = 'Offers have come in.'; break; } if (q.t === 'injury' && q.n > 4 && kind !== 'season') { stop = 'You are injured.'; break; } continue; }
-    if (x.t !== 'match') break; if (until && slotDate() > until) break; if (kind === 'big' && bigOne(x.fx) && (n || U.pf !== x.fx)) break;
-    if (n && (n % 4 === 0 || bigOne(x.fx))) { const f = x.fx; tlAdd({ k: 'm', t: `${tname(f.h)} v ${tname(f.a)}`, w: `${f.name}, ${f.rd}`, h: f.h, v: f.a, b: f.fin || f.ko && !/Round of 32/.test(f.rd) ? 1 : 0 }, JSON.stringify(S)); } const M = simOne(x.fx); n++; g += M.s.g; a += M.s.a; M.win > 0 ? w++ : M.win < 0 ? l++ : d0++; if (!best || M.r > best.r) best = { r: M.r, t: tname(M.them), g: M.s.g }; if (M.s.g > 2 || M.fx.fin) { afterMatch(M, ''); S.story[S.story.length - 1].mk = 0; }
-  }
-  if (n) tell(`${n} match${n > 1 ? 'es go' : ' goes'} by: ${w} won, ${d0} drawn, ${l} lost. You score ${g} and set up ${a}.${best?.r > 7.4 ? ` Your best night was ${best.r.toFixed(1)} against ${best.t}.` : ''}${stop ? ' ' + stop : ''}`, 'Time passes'); U.pf = null; U.lm = null; BUF.off = 0; S.story.slice(0, -1).forEach(c => { REV.delete(c); NEWC.delete(c); }); shut(); closeOver(); go();
-}
-// Life between matches: a scene without moving the calendar.
-function timeSheet() {
-  const nx = nextFixtures(40).filter(x => x.d >= today()), bigx = nx.find((x, i) => i && bigOne(x.f)), end = slotDate(SLOTS.findIndex(s => s.t === 'END')), dis = S.must || U.busy ? 'disabled' : '', b = (k, t, s) => `<button class="tj" data-a="jump" data-v="${k}" ${dis}><b>${t}</b><span>${s || ''}</span>${ic('fwd', 18)}</button>`; const f = nx[0];
-  sheet('Move time on', `${S.ps ? `<p class="mut" style="margin-bottom:8px">${esc(psNote())}</p>${b('ps', 'To the first league match', dshort(slotDate(0)) + '. The rest of preseason goes by on its own')}` : ''}<p class="mut">Now: ${fmtDate(today())} ${today().getUTCFullYear()}.${f ? ` Next match: ${esc(tname(f.f.h === S.club || f.f.h === S.p.nat ? f.f.a : f.f.h))}.` : ''}</p><h3>Stay between matches</h3><div class="tri" style="margin-top:7px"><button class="btn alt" data-a="life" data-v="Later today" ${dis}>Later today</button><button class="btn alt" data-a="life" data-v="Tomorrow" ${dis}>Tomorrow</button></div><h3 style="margin-top:16px">Skip matches</h3><p class="mut sm" style="margin:2px 0 8px">Matches on the way are simmed. It stops for trophies, finals night and serious offers.</p>${b('big', 'To the next big one', bigx ? esc(tname(bigx.f.h === S.club ? bigx.f.a : bigx.f.h)) + ', ' + dshort(bigx.d) : 'Finals, knockouts, giants')}${b('w1', 'One week later')}${b('m1', 'One month later')}${b('five', 'Five matches later')}${b('season', 'To the end of the season', dshort(end))}<form id="jd" class="row" style="margin-top:12px;align-items:flex-end"><label class="grow">Jump to a date<input type="date" id="jdv" min="${today().toISOString().slice(0, 10)}" max="${end.toISOString().slice(0, 10)}" value="${today().toISOString().slice(0, 10)}"></label><button class="btn" ${dis}>Go</button></form><button class="btn alt wide" style="margin-top:14px" data-a="past">${ic('undo', 19)}Go back in time</button>`);
-}
-A.time = timeSheet; A.life = v => life(v);
-A.jump = v => { const t = +slotDate(), D = 864e5; if (v === 'w1') jump('date', new Date(t + 7 * D)); else if (v === 'm1') jump('date', new Date(t + 30 * D)); else jump(v); };
+A.time = () => timeSheet(); A.life = v => life(v);
+A.jump = v => skipTo({ w1: { weeks: 1 }, m1: { months: 1 }, five: { matches: 5 }, ps: { to: 'start' }, big: { to: 'big' }, season: { to: 'end' } }[v] || { date: v });
 function historySheet() {
   const T = S.tro.concat(S.aw).sort((a, b) => b.y - a.y), sm = S.sm.slice(0, 12); sheet('Your history', `<h3>This season</h3>${sm.map((m, i) => mrow(m, i)).join('') || '<p class="mut">No matches yet.</p>'}${S.car.length ? `<h3 style="margin-top:18px">Seasons</h3>${S.car.slice().reverse().map(c => `<div class="fxr">${badge(c.c, 26)}<div class="grow"><b>${seasonName(c.y)}, ${esc(c.c)}</b><div class="mut sm">${c.ap} games, ${c.g} goals, ${c.a} assists${c.pos ? ', ' + ord(c.pos) : ''}</div></div><b>${c.o}</b></div>`).join('')}` : ''}${T.length ? `<h3 style="margin-top:18px">Honours</h3>${T.slice(0, 30).map(t => `<div class="fxr"><b class="grow">${esc(t.n)}</b><span class="mut">${t.y}</span></div>`).join('')}` : ''}${S.mem.length ? `<h3 style="margin-top:18px">Moments the story remembers</h3>${S.mem.slice().reverse().slice(0, 14).map(m => `<p class="chi">${esc(m)}</p>`).join('')}` : ''}`);
 }
@@ -113,7 +99,7 @@ A.hist = historySheet;
 // ---------- typing your story ----------
 function wrote(f, m, told) { U.pm = null; snd(m.us > m.them ? 'goal' : 'whistle'); const d = S.s, M = writtenMatch(f, m); U.lm = M; if (f.comp !== 'F') medAdd(M, d); U.pf = null; afterMatch(M, '', told); go(); }
 A.undo = () => { if (undo()) toast('Taken back.'); };
-A.again = () => { const z = undo(); if (!z?.again) return; const { k, v } = z.again; if (k === 'say') send(v); else if (k === 'life') life(v); else if (k === 'jump') jump(...v); else if (k === 'sim') A.sim(); else if (k === 'opt') { A.opt(v[1], { dataset: { i: v[0] } }); } else if (k === 'write') { U.w = v; A.wgo(); } };
+A.again = () => { const z = undo(); if (!z?.again) return; const { k, v } = z.again; if (k === 'say') send(v); else if (k === 'life') life(v); else if (k === 'skip') skipTo(v); else if (k === 'sim') A.sim(); else if (k === 'opt') { A.opt(v[1], { dataset: { i: v[0] } }); } else if (k === 'write') { U.w = v; A.wgo(); } };
 A.edit = () => { const c = S.story[S.story.length - 1]; if (!c || c.me) return; sheet('Edit the story', `<form id="ed" class="stack"><textarea id="edt" rows="9" maxlength="1600" aria-label="Story text">${esc(c.t)}</textarea><button class="btn wide">Save</button><p class="mut sm">This changes the words. Scores and stats stay as they are. To change those, take it back.</p></form>`); };
 
 // ---------- writing a match ----------
@@ -185,7 +171,7 @@ function closeOver() { over.hidden = true; over.innerHTML = ''; }
 
 // ---------- events ----------
 const FORMS = {
-  cmp: () => send($('#say').value), jd() { const v = $('#jdv').value, d = v && new Date(v + 'T23:59:00Z'); if (!d || isNaN(d) || d <= slotDate()) return toast('Pick a later date.'); jump('date', d); },
+  cmp: () => send($('#say').value),
   ed() { const c = S.story[S.story.length - 1], t = $('#edt').value.trim(); if (t) { c.t = t; c.mk = 0; save(); } shut(); draw(1); }, wf: () => A.wgo()
 };
 document.addEventListener('click', e => { ac(); const b = e.target.closest('[data-a]'); if (b) { if (b.disabled) return; if (CN && LEAVE.has(b.dataset.a)) cineClose(1); A[b.dataset.a]?.(b.dataset.v, b); return; } if (S && e.target.closest('.st .tx, .st .shot') && showAll()) return draw(); const g = e.target.closest('#goal'); if (g && aim) aimAt(g, e); });

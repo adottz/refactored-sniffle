@@ -137,7 +137,7 @@ const SIC = { aura: 'star', fame: 'live', mgr: 'mic', team: 'team', fans: 'heart
 // ---------- hands ----------
 const LEAVE = new Set(['openc', 'ring', 'app', 'visit', 'play', 'write', 'sim', 'report', 'retell', 'tab', 'arcs', 'train1', 'undo', 'again']);
 Object.assign(A, {
-  cx: () => cineClose(), csk() { if (!CN) return; const z = cItem(); if (z.v) return cineClose(); let i = CN.i; while (i < CN.q.length - 1 && !CN.q[i].c?.o) i++; CN.i = i; const y = cItem(); if (y.c?.o) { CN.b = beatsOf(y).length - 1; return paintBeat(1); } endCard(); if (CN) CN.end = 1; },
+  cx: () => cineClose(), csk() { if (!CN) return; const z = cItem(); if (z.v) return cineClose(); if (z.c?.o && CN.b >= beatsOf(z).length - 1) return cineAll(); let i = CN.i; while (i < CN.q.length - 1 && !CN.q[i].c?.o) i++; CN.i = i; const y = cItem(); if (y.c?.o) { CN.b = beatsOf(y).length - 1; return paintBeat(1); } endCard(); if (CN) CN.end = 1; },
   cau(v, b) { const on = !autoOn(); LS.set('rtg_au', on ? '1' : '0'); b.setAttribute('aria-pressed', on); if (on && CN && !CN.end) arm(words(cBeat()?.t || ''), CN.rv ? Math.max(0, CN.rv.end - now()) : 0); else clearTimeout(CN?.au); },
   cvo(v, b) { const on = !cvOn(); LS.set('rtg_cv', on ? '1' : '0'); b.setAttribute('aria-pressed', on); if (on && cBeat()) sayAloud(cBeat(), 1); else { TTS?.stop?.(); U.cspoke = 0; } },
   cpick(v, b, late) {
@@ -145,8 +145,17 @@ Object.assign(A, {
   },
   cineat(v) { const i = +v, c = S.story[i]; if (!c) return; if (c.o) return cineOpen([{ c, pre: preOf(c) }], { b: Math.max(0, beatsOf({ c, pre: preOf(c) }).length - 1) }); cineOpen(chainOf(i).map(c => ({ c, pre: preOf(c) }))); }
 });
+// Skip at a question: the scene plays itself to the end, and you see what came of it.
+function cineAll() {
+  const c = cItem()?.c; if (!c?.o || U.busy) return; showAll(); snap({ k: 'opt0' }); const i0 = S.story.indexOf(c) + 1; let k = c, n = 0; BUF.off = 1; while (k?.o && n++ < 14) { const a = k.sn ? sceneOf(k.sn[0]).auto || 0 : 0, l = k.o.map((o, i) => i).filter(i => !k.lk?.[i]), r = chooseEvent(k, l.includes(a) ? a : l[0] ?? 0); if (r?.no) { const j = l.find(i => i !== a); if (j === undefined || chooseEvent(k, j)?.no) break; } k = S.story[S.story.length - 1]; } BUF.off = 0;
+  const l = S.story.slice(i0).filter(x => !x.me); l.forEach(x => { NEWC.delete(x); REV.delete(x); }); CN.q = CN.q.concat(l.map(x => ({ c: x, pre: '' }))); CN.i = CN.q.length - 1; CN.b = Math.max(0, beatsOf(cItem()).length - 1); save(); endCard(); if (CN) CN.end = 1;
+}
 const buzz = () => { try { navigator.vibrate?.(12); } catch { } };
 FORMS.sayc = () => { const t = $('#sayt')?.value.trim(); if (!t || !CN || U.busy) return; CN.adv = 1; send(t); };
+// Press and hold: the scene runs until it needs you, or until you let go.
+{ let t = 0, iv = 0, on = 0; const off = () => { clearTimeout(t); clearInterval(iv); if (on) { cineEl.classList.remove('ff'); setTimeout(() => { on = 0; }, 60); } };
+  cineEl.addEventListener('pointerdown', e => { if (!CN || CN.end || e.target.closest('button,textarea,form,input,label')) return; clearTimeout(t); t = setTimeout(() => { if (!CN || CN.end) return; on = 1; cineEl.classList.add('ff'); buzz(); iv = setInterval(() => { const z = CN && !CN.end && cItem(); if (!z || z.v || z.c?.o && CN.b >= beatsOf(z).length - 1) return off(); cineNext(1); if (CN) CN.rv = null; }, 230); }, 420); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => cineEl.addEventListener(k, off)); cineEl.addEventListener('pointermove', e => { if (!on && Math.hypot(e.movementX || 0, e.movementY || 0) > 9) clearTimeout(t); }); cineEl.addEventListener('click', e => { if (on) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); cineEl.addEventListener('contextmenu', e => { if (on) e.preventDefault(); }); }
 { let x0 = 0, y0 = 0, mv = 0; cineEl.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; mv = 0; }, { passive: true }); cineEl.addEventListener('touchend', e => { if (!CN || CN.end || e.target.closest('button,textarea,form')) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) { mv = 1; dx < 0 ? cineNext(1) : cineBack(); } else if (dy > 110 && Math.abs(dy) > Math.abs(dx) * 1.8 && !cineEl.querySelector('.c-box').scrollTop) { mv = 1; cineClose(); } }, { passive: true });
   cineEl.addEventListener('click', e => { if (!CN || e.target.closest('button,textarea,form,input,label')) return; if (mv) { mv = 0; return; } if (CN.end) return; const w = cineEl.clientWidth; if (e.clientX < w * .22 && !revOn()) cineBack(); else cineNext(); }); }
 document.addEventListener('keydown', e => { if (!CN || !sheetEl.hidden || !over.hidden || e.metaKey || e.ctrlKey || /TEXTAREA|INPUT|SELECT/.test(e.target.tagName)) return; const c = !CN.end && cItem()?.c; if (e.key === 'Escape') { cineClose(); e.preventDefault(); } else if (e.key === 'ArrowLeft') cineBack(); else if (/^[1-9]$/.test(e.key) && c?.o?.[+e.key - 1] !== undefined && cineEl.querySelector('.c-o')) A.cpick(+e.key - 1); else if ((e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') && e.target.tagName !== 'BUTTON') { e.preventDefault(); cineNext(); } });

@@ -11,9 +11,7 @@ const SAYS = [
   // ---- time ----
   ['skip', t => {
     if (/^(?:ok(?:ay)?[, ]+)?(?:next day|the next day|continue|go on|move on|tomorrow|next morning)[.!]?$/i.test(t)) return { run: () => A.go() };
-    const m = /\b(?:skip|fast[- ]?forward|jump|sim(?:ulate)?|go|move)\b.{0,22}\b(?:to|until|till|past|through|ahead)?\b.{0,16}\b(next (?:game|match)|match ?day|(?:the )?season(?: start)?|first (?:league )?(?:match|game)|pre-?season|a week|one week|next week|a month|one month|next month|big (?:one|game|match)|final|end of (?:the )?season)\b/i.exec(t); if (!m || t.length > 90 || !/\b(skip|fast|jump|sim|go to|move (?:to|ahead|on)|ahead)/i.test(t)) return; const k = m[1].toLowerCase();
-    if (S.ps) { const nf = S.ps.l.slice(S.ps.i).find(s => s.fr); if (/next (game|match)|matchday/.test(k) && nf) { const d = slotDate(0); d.setUTCDate(d.getUTCDate() - nf.d - 1); return { run: () => jump('date', d) }; } if (/week|month/.test(k)) { const d = new Date(+today()); d.setUTCDate(d.getUTCDate() + (/week/.test(k) ? 7 : 30)); if (d < slotDate(0)) return { run: () => jump('date', d) }; } return { run: () => jump('ps') }; }
-    return { run: () => /week/.test(k) ? A.jump('w1') : /month/.test(k) ? A.jump('m1') : /big|final/.test(k) ? A.jump('big') : /end of|season/.test(k) ? A.jump('season') : toast('The next match is today. Press Play when you are ready.') };
+    const k = t.length < 120 && skCut(t); return k && !k[1].replace(/[^\p{L}\p{N}]+/gu, '') ? { run: () => skipTo(k[0]) } : undefined;
   }],
   // ---- phone ----
   ['call', t => {  const m = /^(?:i(?:'ll| will| want to| wanna| should|'m gonna)? )?(?:call|ring|phone|facetime|give) (?:up )?(.{2,40}?)(?: a (?:call|ring))?(?: now| right now| back| tonight)?[.!]?$/i.exec(t); const c = m && whoIn(m[1]); if (c && !isRealC(c) && m[1].split(' ').length < 4) return { run: () => A.ring(c.id) }; }],
