@@ -9,19 +9,19 @@ const words = t => (t || '').split(/\s+/).filter(Boolean).length;
 function nameMap() { const m = new Map(); if (!S) return m; S.chat.forEach(c => { if (c.grp) return; const f = c.n.split(' ')[0]; if (f.length > 2 && f !== first()) m.set(f, ['who', c.id, c.n.split(' ').slice(1)]); }); findP(' '); findP.c?.forEach((p, k) => { const l = k.split(' ').pop(); if (l === sn(p.n) && l.length > 3 && !AMBN.test(nzz(l)) && !m.has(l)) m.set(l, ['pl', p.k]); }); return m; }
 // One paragraph as words. q marks speech. ctx keeps the running word number and which names were already linked.
 function para(p, x) {
-  let q = 0, o = '', on = null; for (const w of p.split(/\s+/)) {
-    if (!w) continue; if (/^[(\[]*["“]/.test(w)) q = 1; const i = x.i++, c = q ? ' q' : '', b = w.replace(/^[^\p{L}]+|[^\p{L}]+$|['’]s\W*$/gu, ''), l0 = x.nm?.get(b), nx = on && on[1][0] === b, l = nx ? on[0] : l0, d = x.s ? x.s[i] === undefined ? null : Math.round(x.s[i] - x.now) : undefined;
+  let q = 0, o = '', on = null, em = 0; for (let w of p.split(/\s+/)) {
+    if (!w) continue; let e1 = em; if (w.includes('*')) { if (/^[(\["“'‘]*\*(?=[^\s*])/.test(w)) { e1 = em = 1; w = w.replace('*', ''); } if (/[^\s*]\*[.,!?;:…)\]"”'’]*$/.test(w)) { em = 0; w = w.replace(/\*(?=[.,!?;:…)\]"”'’]*$)/, ''); } } if (/^[(\[]*["“]/.test(w)) q = 1; const i = x.i++, c = (q ? ' q' : '') + (e1 ? ' em' : ''), b = w.replace(/^[^\p{L}]+|[^\p{L}]+$|['’]s\W*$/gu, ''), l0 = x.nm?.get(b), nx = on && on[1][0] === b, l = nx ? on[0] : l0, d = x.s ? x.s[i] === undefined ? null : Math.round(x.s[i] - x.now) : undefined;
     const anim = d !== undefined && d !== null && d > -600, cut = d === null, h = l && (nx || !x.used.has(b)) ? (on = nx ? (on[1].length > 1 ? [on[0], on[1].slice(1)] : null) : l[2]?.length ? [l, l[2]] : null, x.used.add(b), `<button class="nm" data-a="${l[0]}" data-v="${esc(l[1])}"${nx ? ' tabindex="-1"' : ''}>${esc(w)}</button>`) : (on = null, esc(w));
     o += cut ? '' : anim ? `<span class="wd${c}" style="animation-delay:${d}ms">${h}</span> ` : c || l ? `<span class="${c.trim()}">${h}</span> ` : h + ' '; if (/["”][.,!?…)]*$/.test(w) && !/^["“]$/.test(w)) q = 0;
   } return o;
 }
 // "[Valeria] "Stay a while."" on its own line becomes a line of dialogue with her picture.
 const SAY = /^\s*\[([^\]\n]{1,40})\]\s*:?\s*/;
-const person2 = n => { const z = nzz(n), c = S.chat.find(c => !c.grp && (nzz(c.n) === z || nzz(c.n.split(' ')[0]) === z)); return c ? { n: c.n.split(' ')[0], av: cav(c, 'rd'), a: 'who', v: c.id } : z === nzz(S.p.n) || z === nzz(first()) || z === 'you' ? { n: 'You', av: meAv('rd'), a: 'me', v: '' } : (p => p ? { n: sn(p.n), av: pAv(p, 'rd'), a: 'pl', v: p.k } : { n, av: ini(n), a: '', v: '' })(findP(n) || findP(n.split(' ').pop())); };
+const person2 = n => { const z = nzz(n), c = S.chat.find(c => !c.grp && (nzz(c.n) === z || nzz(c.n.split(' ')[0]) === z)) || z === nzz(sn(S.mgr.n)) && ch('gaffer') || null; return c ? { n: c.n.split(' ')[0], av: cav(c, 'rd'), a: 'who', v: c.id } : z === nzz(S.p.n) || z === nzz(first()) || z === 'you' ? { n: 'You', av: meAv('rd'), a: 'me', v: '' } : (p => p ? { n: sn(p.n), av: pAv(p, 'rd'), a: 'pl', v: p.k } : { n, av: ini(n), a: '', v: '' })(findP(n) || findP(n.split(' ').pop())); };
 function prose(t, rv) {
   const x = { i: 0, s: rv?.s, now: now(), nm: nameMap(), used: new Set() }; return String(t || '').split(/\n+/).map(p => { if (!p.trim()) return ''; const m = SAY.exec(p); if (!m) { const h = para(p, x); return h ? `<p>${h}</p>` : ''; } const at = x.i, h = para(p.slice(m[0].length), x); if (!h) return ''; const w = person2(m[1]), d = x.s?.[at] === undefined ? -9e3 : x.s[at] - x.now; return `<div class="say${d > -600 ? ' blk' : ''}" ${d > -600 ? `style="animation-delay:${Math.round(d)}ms"` : ''}><button ${w.a ? `data-a="${w.a}" data-v="${esc(w.v)}"` : 'disabled'} aria-label="${esc(w.n)}">${w.av}</button><div><b>${esc(w.n)}</b><p>${h}</p></div></div>`; }).join('');
 }
-const bare = t => String(t || '').replace(/^\s*\[([^\]\n]{1,40})\]\s*:?\s*/gm, '$1: ');     // for the narrator, chats and reading aloud
+const noEm = t => String(t || '').replace(/\*([^*\n]+)\*/g, '$1'), bare = t => noEm(t).replace(/^\s*\[([^\]\n]{1,40})\]\s*:?\s*/gm, '$1: ');     // for the narrator, chats and reading aloud
 const schedule = (n, t0, pc) => Array.from({ length: n }, (_, i) => t0 + i * pc);
 
 // ---------- your numbers ----------

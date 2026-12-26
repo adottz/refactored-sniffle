@@ -7,9 +7,9 @@ const NPS = {
   barber: ['Barber', 'm', ['g2', 'g8', 'g1']], cafe: ['Runs the corner café', 'f', ['f12', 'f3', 'f1']], teach: ['Language teacher', 'f', ['f11', 'f7', 'f4']], drive: ['Driving instructor', 'm', ['co2', 'co4', 'da2']], prod: ['Producer', 'm', ['g7', 'g5']], dogs: ['Runs the shelter', 'f', ['f5', 'f13', 'f10']], box: ['Boxing trainer', 'm', ['da2', 'co4', 'co3']], nurse: ['Nurse on the children’s ward', 'f', ['f9', 'f7', 'f2']], market: ['Fish and vegetables, row C', 'f', ['mo4', 'mo1', 'mo3', 'mo2']], ground: ['Head groundsman', 'm', ['co4', 'da2', 'co2']], priest: ['Keeps the door open', 'f', ['mo2', 'mo3', 'mo1', 'mo4']], kids: ['Coaches the under-nines', 'm', ['g9', 'g6', 'g4']], uncle: ['Runs the court', 'm', ['g1', 'g4', 'g6']]
 };
 function npc(k) {
-  const N = S.npc = S.npc || {}; if (N[k]) return N[k]; const [r, g, ps] = NPS[k], u = used(), nm = k === 'old' || k === 'uncle' ? NAT[prof().her || S.p.nat].nm : k === 'room' ? NAT[pick(['ESP', 'SEN', 'ARG', 'NOR', 'GHA', 'CRO', 'BRA', 'FRA'].filter(n => n !== S.p.nat))].nm : DATA.lgNames[lgOf(S.club)] || 'en'; let n = '';
-  for (let i = 0; i < 40; i++) { n = nmNew(nm, prof().her, g); const f = nzz(n.split(' ')[0]); if (!squadOf(S.club).some(p => nzz(p.n).split(' ').includes(f))) break; }
-  const pic = ps.find(p => !u.has(p) && HAVE.has(p)) || ps[0]; return N[k] = { n, r, pic };
+  const N = S.npc = S.npc || {}; if (N[k]) return N[k]; const [r, g, ps] = NPS[k], u = used(), nt = /^(old|uncle|lend)$/.test(k) ? prof().her || S.p.nat : k === 'room' ? pick(['ESP', 'SEN', 'ARG', 'NOR', 'GHA', 'CRO', 'BRA', 'FRA'].filter(n => n !== S.p.nat)) : LGNAT[lgOf(S.club)] || 'ENG', nm = /^(old|uncle|lend|room)$/.test(k) ? NAT[nt].nm : DATA.lgNames[lgOf(S.club)] || 'en'; let n = '';
+  for (let i = 0; i < 40; i++) { n = nmNew(nm, prof().her, g); const f = nzz(n.split(' ')[0]); if (!squadOf(S.club).some(p => nzz(p.n).split(' ').includes(f)) && !S.chat.some(c => nzz(c.n.split(' ')[0]) === f) && !Object.values(N).some(x => nzz(x.n.split(' ')[0]) === f) && f !== nzz(first())) break; }
+  const pic = natLook(ps.find(p => !u.has(p) && HAVE.has(p)) || ps[0], nt, n); return N[k] = { n, r, pic, nat: nt };
 }
 const np1 = k => npc(k).n.split(' ')[0];
 // Somebody you met often enough gives you their number.
@@ -19,7 +19,7 @@ function joinN(k, d, tr = 56) { const id = 'n_' + k; if (ch(id)) return ch(id); 
 const bfN = () => bfC().n.split(' ')[0], bfP = k => (c => { const f = FCE(picOf(c))?.[0] !== 'm'; return f ? { s: 'she', S: 'She', o: 'her', p: 'her', P: 'Her' }[k] : { s: 'he', S: 'He', o: 'him', p: 'his', P: 'His' }[k]; })(bfC());
 const nearT = () => { const h = HMX(), c = homeOf(CT()); return !!(h.to && c && h.to === c.to) || nzz(homeName()).includes(nzz(CT())); }, far = () => !nearT();
 const TK = {
-  club: () => S.club, first, last, home: homeName, nick: homeNick, city: CT, nb: NB, wk: WK, num: () => S.p.num, pal: () => sn(S.pals[0]), pal2: () => sn(S.pals[1]), pal3: () => sn(S.pals[2]), coach: () => S.mgr.n, bf: bfN, bfs: () => bfP('s'), Bfs: () => bfP('S'), bfo: () => bfP('o'), bfp: () => bfP('p'), Bfp: () => bfP('P'),
+  club: () => S.club, first, last, home: homeName, nick: homeNick, city: CT, nb: NB, wk: WK, num: () => S.p.num, pal: () => sn(S.pals[0]), pal2: () => sn(S.pals[1]), pal3: () => sn(S.pals[2]), coach: () => sn(S.mgr.n), bf: bfN, bfs: () => bfP('s'), Bfs: () => bfP('S'), bfo: () => bfP('o'), bfp: () => bfP('p'), Bfp: () => bfP('P'),
   food: () => HRX().food, mus: () => HRX().mus, dear: () => HRX().dear, st: () => HMX().st, snd: () => HMX().sd, crt: () => HMX().ct, way: () => HMX().tr, kit: () => S.kmn || (S.kmn = KITMAN()), dir: () => npc('dir').n, host: () => npc('host').n, host1: () => np1('host'), room: () => np1('room'), old: () => np1('old'),
   f1: () => crF(0), f2: () => crF(1), f3: () => crF(2), f1s: () => prn(cr1(0), 's'), f1o: () => prn(cr1(0), 'o'), f1p: () => prn(cr1(0), 'p'), f2s: () => prn(cr1(1) || cr1(0), 's'), f2o: () => prn(cr1(1) || cr1(0), 'o'), f2p: () => prn(cr1(1) || cr1(0), 'p'), crew: () => listy(crewL().map(c => c.n.split(' ')[0])) || bfN(), crewn: () => NWDS[crewN() + 1] || 'two',
   tour: () => TOURS[S.ps?.to]?.n || CT(), stad: () => TOURS[S.ps?.to]?.s || 'the ground', wage: () => money(S.con.w * 1e3), to: () => S.con.to, agent: () => ch('agent') ? nm1('agent') : 'You', agr: () => ({ dad: 'dad', mom: 'mother' })[prof().agr] || prof().agr || 'uncle', lang: () => DIALECT[lgOf(S.club)] || 'the language', idol: () => prof().idol?.[0] || 'nobody in particular', pos: () => POSN[S.p.pos].toLowerCase(), age, thing: () => S.things?.[0]?.n.replace(/^(A|The) /, m => m.toLowerCase()) || 'your old boots', par: () => S.loan?.from || prof().par || 'your own club', alt: () => altNum(), own: () => (p => p ? sn(p.n) : 'somebody')(numOwner()), riv: () => (r => r ? sn(r.n) : 'the other one')(depth().riv)
@@ -32,7 +32,7 @@ const tf = s => { const t = typeof s === 'function' ? s() : s; return typeof t =
 const PSC = new Map(), optsN = l => l.map(([lab, f, tr, r, x]) => [() => tf(lab), f, tr, nodeN(r, x), x?.lk]);
 function nodeN(r, x = {}) {
   if (r?.mini) return { mini: [r.mini[0], () => ({ ...(typeof r.mini[1] === 'function' ? r.mini[1]() : r.mini[1]) })], w: nodeN(r.w, { ...x, ...r.wx }), l: nodeN(r.l, { ...x, ...r.lx }) }; const z = () => val(r), o = { t: () => { const y = z(); return tf(Array.isArray(y) ? y[0] : y); } }; if (Array.isArray(r)) o.o = optsN(r[1]); else if (typeof r === 'function') { let L = null, K = null; Object.defineProperty(o, 'o', { get() { const y = z(); if (!Array.isArray(y)) return undefined; if (K !== y[1]) { K = y[1]; L = optsN(K); } return L; } }); }
-  const { do: d, why, roll, att, bg, w, rm, ...y } = x; if (d) o.do = d; if (why) o.why = why; if (roll) o.roll = roll; if (att) o.att = att; if (bg) o.bg = bg; if (rm) o.rm = rm; if (Object.keys(y).some(k => k !== 'lk')) o.x = { ...y, fact: y.fact && (() => tf(y.fact)) }; return o;
+  const { do: d, why, roll, att, bg, w, rm, fl: f1, end, inj, ...y } = x; if (d) o.do = d; if (f1) o.fl = f1; if (end) o.end = end; if (inj) o.inj = inj; if (why) o.why = why; if (roll) o.roll = roll; if (att) o.att = att; if (bg) o.bg = bg; if (rm) o.rm = rm; if (Object.keys(y).some(k => k !== 'lk')) o.x = { ...y, fact: y.fact && (() => tf(y.fact)) }; return o;
 }
 function SCN(id, m, t, o) { PSC.set(id, { id, any: 1, ...m, w: () => tf(m.w), t: () => tf(t), o: optsN(o) }); }
 
@@ -69,7 +69,7 @@ const psFree = () => !!S?.ps?.l[S.ps.i]?.free && S.ps.at === S.ps.i, onTour = ()
 function psNext() {
   const P = S.ps, st = P.l[P.i]; if (!st) { psEnd(); return S.q.length ? { t: 'scene' } : null; } if (P.d !== st.d) { const n = P.d - st.d; P.d = st.d; if (n > 0) S.p.fit = clamp(S.p.fit + n * 4, 10, 100); if (bday()) return { t: 'scene' }; } P.at = P.i;
   if (st.sc === 'p_open' && aiOn() && !P.noai) return { t: 'live' };
-  if (st.sc) { P.i++; if (/^p_(first|knee)$/.test(st.sc) && prof().sit !== 'trial') official(); const id = st.sc === '@list' ? psJudge() : st.sc; S.q.push({ t: 'sc', id }); return { t: 'scene' }; } if (st.fr) return { t: 'match', fx: psFx(st) }; if (!st.hi) { st.hi = 1; psMail(P.i); } return { t: 'idle', free: 1 };
+  if (st.sc) { P.i++; if (/^p_(first|knee)$/.test(st.sc) && prof().sit !== 'trial') official(); const id = st.sc === '@list' ? psJudge() : st.sc === 'p_house' && LV().pick ? 'p_movein' : st.sc; S.q.push({ t: 'sc', id }); return { t: 'scene' }; } if (st.fr) return { t: 'match', fx: psFx(st) }; if (!st.hi) { st.hi = 1; psMail(P.i); } return { t: 'idle', free: 1 };
 }
 function psDone(M) { const P = S.ps; P.i++; S.fx = null; if (M.s.min) { P.n = (P.n || 0) + 1; bump('mgr', clamp((M.r - 6.5) * 2.6, -3, 5)); } }
 // What five weeks add up to: the coach looks at training, the friendlies and who else plays there.

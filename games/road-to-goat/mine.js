@@ -69,7 +69,7 @@ FORMS.edf = f => {
 CHG.myvo = t => { S.p.vo = t.value || undefined; save(); toast('That is how you talk now.'); };
 // ---------- you are the writer ----------
 const DIAL = { fam: ['Family', 'Home, dinners, phone calls'], mates: ['The dressing room', 'Team-mates, jokes, the bus'], party: ['Parties and nights out', 'With the mornings after'], love: ['Romance', 'Meeting somebody'], drama: ['Drama and rivals', 'Fights, rumours, bad headlines'], money: ['Money and fame', 'Deals, cars, sponsors'] }, dialV = k => S.dial?.[k] ?? 1;
-const EVC = { fam: 'hood momcooks letter', party: 'party', love: 'love', drama: 'hater rumour rival shirtfight rest dinnerclash loss latetext', money: 'brand invest agentcall boot pod mural', mates: 'late veteran crossbar song rank tactic chef roomie nutmeg swap keeperbet bet capt' }, SCC = { mom: 'fam', love: 'love', pal: 'mates', agent: 'money' }, ARC1 = { caller: 'drama', left: 'drama', page: 'money', two: 'love', kit: 'mates' };
+const EVC = { fam: 'hood momcooks letter', party: 'party', love: 'love', drama: 'hater rumour rival shirtfight rest dinnerclash loss latetext', money: 'brand invest agentcall boot pod mural', mates: 'late veteran crossbar song rank tactic chef roomie nutmeg swap keeperbet bet capt' }, SCC = { mom: 'fam', love: 'love', pal: 'mates', agent: 'money' }, ARC1 = { debt: 'drama', leak: 'drama', needle: 'drama', case: 'drama', blood: 'fam', stand: 'drama', caller: 'drama', left: 'drama', page: 'money', two: 'love', kit: 'mates' };
 const catS = s => s.id === 'someone' ? 'love' : s.id === 'club' || s.bg === 'party' ? 'party' : SCC[s.who] || '', catE = e => Object.keys(EVC).find(k => EVC[k].split(' ').includes(e.id)) || '';
 // Picks by chance, but the way you set it: nothing of what you switched off, three times as much of what you want more of.
 const pickD = (l, f) => { const z = l.filter(x => dialV(f(x)) > 0), w = []; (z.length ? z : l).forEach(x => { for (let i = dialV(f(x)) > 1 ? 3 : 1; i--;) w.push(x); }); return pick(w); };
@@ -88,7 +88,7 @@ const MADE = [
 ];
 FORMS.wsf = () => { const P = S.prof = S.prof || {}; P.wish = $('#ws-t').value.trim() || undefined; P.nolove = /\bno romance\b/i.test(P.wish || '') ? 1 : undefined; save(); if (U.gd) { U.gd.res = { ok: ['The story sticks to that now.'], no: [] }; gdV(); } else shut(); };
 // Chapters: which one starts next, and which one never does.
-const arcCan = k => ARCS[k].c() || S.sm.length > 0 && (k === 'two' ? !!ch('love') && adult() : k === 'page' ? !!ch('agent') : k === 'knee' ? !S.p.inj && !S.noinj && S.sm.some(m => m.mi) : true), arcNo = k => (S.arcx || []).includes(k) || k === 'knee' && S.noinj || dialV(ARC1[k]) === 0;
+const arcCan = k => !(ARCS[k].ok && !ARCS[k].ok()) && (ARCS[k].c() || S.sm.length > 0 && (k === 'two' ? !!ch('love') && adult() : k === 'page' ? !!ch('agent') : k === 'knee' ? !S.p.inj && !S.noinj && S.sm.some(m => m.mi) : true)), arcNo = k => (S.arcx || []).includes(k) || k === 'knee' && S.noinj || dialV(ARC1[k]) === 0;
 A.arcq = k => { S.arcq = S.arcq === k ? undefined : k; S.arcx = (S.arcx || []).filter(x => x !== k); save(); draw(); A.arcs(1); }; A.arcx = k => { S.arcx = arcNo(k) ? (S.arcx || []).filter(x => x !== k) : [...(S.arcx || []), k]; if (S.arcq === k) delete S.arcq; save(); draw(); A.arcs(1); };
 
 // ---------- house parties, and what they cost ----------

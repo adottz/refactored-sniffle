@@ -1539,10 +1539,12 @@ On the first day of the new season your shirt comes in a plastic bag. It is perf
 const out1 = () => { const p = depth().riv || {}; return p.n ? sn(p.n) : 'The substitute'; };
 
 // ---------- the engine ----------
-for (const k in ARCS) ARCS[k].eps.forEach((e, i) => { e.arc = k; e.ix = i; e.id = `arc.${k}.${i}`; EPS.set(e.id, e); });
+const arcReg = k => ARCS[k].eps.forEach((e, i) => { e.arc = k; e.ix = i; e.id = `arc.${k}.${i}`; EPS.set(e.id, e); }); Object.keys(ARCS).forEach(arcReg);
+// ARC(id, { n, bg, tag, c, gist, ends }, [[name, { bg, w, who, g, pl }, text, answers], …]): written like a scene (SCN), so {words} work everywhere.
+const RUNS = [], ARC = (id, m, eps) => { RUNS.push(id); ARCS[id] = { ...m, eps: eps.map(([n, x, t, o]) => ({ n, g: 1, ...x, w: () => tf(x.w), t: () => tf(t), o: optsN(o) })) }; arcReg(id); };
 const arcS = id => { S.arc = S.arc || {}; return S.arc[id] = S.arc[id] || { e: 0, f: {}, at: slot1(), log: [] }; };
 const arcLive = id => S.arc?.[id] && !S.arc[id].end && !S.arc[id].off, arcRun = id => { const c = S.story.find(c => c.o && c.sn && EPS.get(c.sn[0])?.arc === id); return c; };
-const arcOrder = () => { const l = ['caller', ...Object.keys(ARCS).filter(k => k !== 'caller').sort((a, b) => hf(S.cid || S.p.n, a) - hf(S.cid || S.p.n, b))]; return S.arcq ? [S.arcq, ...l.filter(k => k !== S.arcq)] : l; };
+const arcOrder = () => { const l = [...RUNS, 'caller', ...Object.keys(ARCS).filter(k => k !== 'caller' && !RUNS.includes(k)).sort((a, b) => hf(S.cid || S.p.n, a) - hf(S.cid || S.p.n, b))]; return S.arcq ? [S.arcq, ...l.filter(k => k !== S.arcq)] : l; };
 const arcWait = id => { const a = S.arc[id], e = ARCS[id].eps[a.e]; return e ? Math.max(0, a.at + e.g - slot1()) : 0; };
 // Some episodes need a match you really played in. If the coach leaves you out for long enough they come anyway.
 const arcPl = (id, e) => !e.pl || S.sm[0]?.mi || slot1() - (S.arc[id].at + e.g) > 3;
