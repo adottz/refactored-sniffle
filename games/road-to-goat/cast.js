@@ -107,7 +107,7 @@ const isHer = c => !!c && FCE(picOf(c))?.[0] === 'f', PRO = { s: ['he', 'she'], 
 let SCNK = ''; const bfC = () => { const l = crewL(); return l.length ? l[hsh(SCNK + (S.cid || '')) % l.length] : S.chat.find(c => /^p\d/.test(c.id)) || ch('mom'); };
 function crewSync() { const l = crewL(); let g = ch('crew'); if (l.length < 2) return g; if (!g) { addChar({ id: 'crew', grp: 1, n: S.crn || (l.length === 2 ? 'The three of us' : 'The block'), role: '', tr: 80 }); g = ch('crew'); } g.role = listy(l.map(c => c.n.split(' ')[0]).concat('you')); return g; }
 // One of them writes in the group.
-function csay(c, t) { const g = crewSync(); if (!g || !c) return c && msg(c.id, t); t = vMsg(t, c); buf({ k: 'crew', by: c.n.split(' ')[0], t }); g.m.push({ t, by: c.n.split(' ')[0], w: when() }); if (g.m.length > 60) g.m.shift(); g.un++; g.at = S.y * 100 + S.s; }
+function csay(c, t) { const g = crewSync(); if (!g || !c) return c && msg(c.id, t); t = vMsg(t, c); buf({ k: 'crew', by: c.n.split(' ')[0], t }); g.m.push({ t, by: c.n.split(' ')[0], ...stp() }); if (g.m.length > 60) g.m.shift(); g.un++; g.at = S.y * 100 + S.s; }
 const crewAv = cls => { const l = crewL().slice(0, 3); return `<span class="cav3 av ${cls}">${l.map(c => px(picOf(c), 'av')).join('')}</span>`; };
 // What the group says back when Claude is not writing: they answer what you said, and they answer each other.
 const CSAY = [

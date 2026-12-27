@@ -273,6 +273,6 @@ ABOUT THE CAREER: ${JSON.stringify({ name: S.p.n, age: age(), position: posT(S.p
 CHANGES YOU CAN USE (JSON, use as many as needed, only the keys that are meant):
 ${GDOC}
 THE PLAYER TYPED: ${JSON.stringify(t.slice(0, 1200))}
-Rules: numbers exactly as typed. Do not invent wishes. What is about life, people, feelings or events and is not a change from the list goes into "scene" in the player's own words. Romance only between adults, never with a real footballer or coach.
+Rules: numbers exactly as typed. Do not invent wishes. Something they only say they are going to do one day ("I'm gonna move my friends in") is a plan: it goes into "scene", not into "ops". What is about life, people, feelings or events and is not a change from the list goes into "scene" in the player's own words. Romance only between adults, never with a real footballer or coach.
 Reply with only this JSON: {"ops":[...],"scene":"the part that should be played as a scene, or empty"}`, 30000); return { ops: Array.isArray(z?.ops) ? z.ops : [], scene: str(z?.scene, 600) };
 }

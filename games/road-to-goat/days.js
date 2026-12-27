@@ -328,7 +328,7 @@ SCN('p_house', { n: 'Where do you want to live?', who: '', bg: 'city', w: 'Wedne
 She parks in the middle of {nb} with two wheels on the pavement.
 
 [Player care] "Nobody's going to put you anywhere," she says. "Not the club, not your mother. You tell me what you want, and I'll tell you what it costs."${adult() ? '' : `\n\nYou're {age}, so your mom has to co-sign. She's on the phone already. She's said "hm" four times.`}`, [
-  [() => `"A condo. High up." ${hmL('condo')}`, { mor: 6 }, 0, () => moveT('condo', { sign: !adult() }), hmDo('condo', hmCr)],
+  [() => `"A condo. High up." ${hmL('condo')}`, { mor: 6 }, 0, () => moveT('condo', { sign: !adult() }), hmDo('condo')],
   [() => `"A normal apartment, my own key." ${hmL('flat')}`, { mor: 4 }, 0, () => moveT('flat', { sign: !adult() }), hmDo('flat')],
   [() => `"A house. My people are coming with me." ${hmL('house')}`, { mor: 7 }, 0, () => moveT('house', { sign: !adult() }), hmDo('house', hmCr)],
   [() => `"Something small and cheap. I'm saving." ${hmL('studio')}`, { mor: 1, mgr: 2 }, 0, () => moveT('studio', { sign: !adult() }), hmDo('studio')],

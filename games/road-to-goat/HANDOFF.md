@@ -4,7 +4,7 @@ Read `README.md` first (files, systems, rules). This is the rest: how to change 
 
 ## State (27 December 2026)
 - Everything asked for so far is built, tested and live. Branch: `claude/nifty-ramanujan-n6tt64`. No pull request unless asked for.
-- Live game: artifact slug `b9eef80d-66eb-404e-b120-88320905b87c`, last updated version `1798350365-ebdc`.
+- Live game: artifact slug `b9eef80d-66eb-404e-b120-88320905b87c`, last updated version `1798354640-5580`.
 
 ## Updating the live game
 1. `list_files` on the slug: it gives the live version and a hash per file. Compare with the local files.
@@ -26,6 +26,9 @@ Read `README.md` first (files, systems, rules). This is the rest: how to change 
 - Season slots 0 to 89, END is 80, ROLL is 89.
 - Old saves must keep loading: `city.js`, `town.js` and the old chapters in `arcs.js` stay for them.
 - CSS class `mt` belongs to the match screen, `.full` uses the club colour. Touch targets at least 44px, check 360px wide.
+
+- Truth: nobody goes into `S.lv.with` from a plan. Use `arrSet()` (they arrive on a day) or `moveHome(k, { late: 1 })`. New messages need `...stp()` for date and time, new facts from the model go through `factOk()`.
+- Texting tests: `cases/txt.js` (built-in answers) and `cases/txa.js '{"ai":1}'` (scripted model).
 
 ## Tone
 Second person, present tense, short concrete sentences, contractions, dark humour, swearing by default (there is a switch). No whimsy. People talk like where they are from. No slurs.

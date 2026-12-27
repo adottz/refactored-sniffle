@@ -379,7 +379,7 @@ function bday() { if (!S.p.bd) return 0; const a = age(); if (S.bdn === undefine
 // Returns {t:'match', fx} | {t:'scene'} | {t:'retire'}.
 function advance() {
   for (let i = 0; i < 90; i++) {
-    if (S.q.length) return { t: 'scene' }; if (S.must) return { t: 'must' };
+    if (S.ps) plTick(); if (S.q.length) return { t: 'scene' }; if (S.must) return { t: 'must' };
     if (S.forced) return { t: 'retire' }; if (bday()) return { t: 'scene' };
     if (S.ps) { const r = psNext(); if (r) return r; continue; }
     const sl = SLOTS[S.s], wt = typeof dayWait === 'function' && dayWait(S.s); if (wt && /^(GALA|END|ROLL)$/.test(sl.t)) return { t: 'idle', day: 1 };
