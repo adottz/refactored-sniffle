@@ -27,3 +27,4 @@
 .osum { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); } .osum p { margin-bottom: 9px; }
 .fitr { display: flex; align-items: center; gap: 14px; } .fitr .fitv { width: 84px; height: 110px; flex: none; } .fitr > b, .fitr strong { font: 700 40px/1 "Barlow Condensed", sans-serif; }
 .fitv { filter: drop-shadow(0 0 1px rgba(128, 128, 128, .95)); }
+.rlb { margin: 14px 0 4px; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line); } .rlb .btn { padding-inline: 8px; } .rlb p { margin: 0 0 6px; } .rlb p:first-child { display: flex; justify-content: space-between; gap: 12px; } .rlb p:first-child span { color: var(--h); font-weight: 600; text-align: right; } .rlb .g2 { margin-top: 10px; }

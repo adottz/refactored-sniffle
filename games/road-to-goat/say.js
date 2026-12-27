@@ -180,6 +180,7 @@ You're sure.
 It's the bone that gets you. You go quiet, and your foot starts tapping by itself.
 [Tattooist] "What's it for?" she says after an hour. You tell her. She stops the needle and wipes it, and she doesn't say anything, she just does that last bit again, slower.` }; }],
   // ---- places ----
+  ['dating', t => typeof rlSay === 'function' ? rlSay(t) : undefined],
   ['go out', t => typeof plcSay === 'function' ? plcSay(t) : undefined],
   ['place', t => {
     if (t.length > 220) return; const k = ['dogs', 'kids', 'teach', 'drive', 'studio', 'quiet', 'ground', 'water', 'market'].find(k => SPOT[k]?.q && spotOn(k) && !(k === 'home' && /\bparty\b/i.test(t)) && SPOT[k].q.test(t)); if (!k) return; if (k === 'quiet') { const m = /\b(mosque|masjid)\b/i.test(t) ? 'm' : /\b(church|mass|chapel|cathedral|candle)\b/i.test(t) ? 'c' : ''; if (m) LV().pr = m; } if (k === 'night' && !adult()) return { gd: [{ op: 'player', age: 18 }], n: `The player is ${age()}. The door said no.`, bg: 'street', w: 'A door with a rope in front of it', fx: { mor: 1 }, t: `[Doorman] "Date of birth," he says.
