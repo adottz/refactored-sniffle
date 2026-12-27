@@ -1,0 +1,1 @@
+T('offers',()=>{const n={};for(let i=0;i<150;i++){loansNow(3);S.off.forEach(o=>{const k=lgOf(o.c);n[k]=(n[k]||0)+1})}say('loans',n);const m={};S.s=5;for(let i=0;i<200;i++){S.off=[];genOffers(1);S.off.forEach(o=>{const k=lgOf(o.c);m[k]=(m[k]||0)+1})}say('offers',m)});

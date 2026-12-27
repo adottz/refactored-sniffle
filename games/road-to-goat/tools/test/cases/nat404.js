@@ -1,0 +1,1 @@
+T('every place has a picture',()=>{const bad=[];for(const k in PLACES)for(const u of [IMG(k)]){const n=u.slice(4,-5);if(!HAVE.has(n)&&!SHOT[n])bad.push(k+'>'+n)}ok(!bad.length,bad.join());say(IMG('nation'),IMG('f1_2_3'),IMG('goalbg'))});

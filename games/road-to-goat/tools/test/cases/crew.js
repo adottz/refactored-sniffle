@@ -1,0 +1,2 @@
+T('group follows friends',()=>{const g0=ch('crew')?.role;GO.person({n:'Tyrell',role:'Best friend'});ok(/Tyrell/.test(ch('crew').role),'in: '+ch('crew').role);A.bye(S.chat.find(c=>c.n==='Tyrell').id);ok(!/Tyrell/.test(ch('crew').role),'out: '+ch('crew').role);say(g0,ch('crew').role)});
+T('drills',()=>{for(const q of [1,.6,.1])for(let i=0;i<4;i++){S.gy=null;S.q=[];S.story.forEach(c=>{delete c.o});drillDone('fk',{p:q*10,max:10});say(S.story[S.story.length-1].t.slice(0,260))}});
