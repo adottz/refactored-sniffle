@@ -22,7 +22,7 @@ const dyAway = () => { const N = nxF1(); return !!N && !N.f.neu && !N.f.nat && N
 // How much of today is gone: 0 the morning, 1 the afternoon, 2 the evening, 3 all of it.
 const dyK = () => S.y + '|' + (S.ps ? 'p' + S.ps.i : dnow()), dyS = () => S.dy?.k === dyK() ? S.dy : S.dy = { k: dyK(), u: 0, l: [] }, dyX = d => S.dyx?.[d];
 function dyFrom(d = dnow()) { const k = dkind(d); if (S.ps) return psFree() ? 0 : 1; if (typeof tripOn === 'function' && tripOn()) return 0; return k === 'match' ? 3 : k === 'after' ? S.dma ? 3 : 2 : k === 'camp' ? 2 : dyWork(k) && !dyX(d) ? 1 : 0; }
-const dyPart = () => Math.max(dyS().u, dyFrom()), dyLeft = () => Math.max(0, 3 - dyPart()), dyMax = () => 3 - dyFrom();
+const dyPart = () => Math.max(dyS().u, dyFrom()), dyTop = () => S.trip && !S.ps && dnow() === S.trip.b ? 2 : 3, dyLeft = () => Math.max(0, dyTop() - dyPart()), dyMax = () => dyTop() - dyFrom();
 function dyUse(n, lab) { const z = dyS(), p = dyPart(); if (lab) for (let i = p; i < Math.min(3, p + n); i++) z.l[i] = String(lab).slice(0, 40); z.u = Math.min(3, p + n); }
 const dyOver = () => { const k = dkind(); return k === 'match' ? 'It\'s match day. After the match.' : k === 'camp' ? 'You\'re with the team. Not today.' : 'The day is over. Move on to tomorrow.'; }, dyMark = () => { const N = nxF1(); return N ? `Before ${tname(N.f.h === (N.f.nat ? S.p.nat : S.club) ? N.f.a : N.f.h)}` : 'Off season'; };
 const dyTo = (p, lab) => { const z = dyS(); z.u = Math.max(z.u, p); if (lab) z.l[p] = String(lab).slice(0, 40); };
@@ -38,7 +38,7 @@ const calWhen = o => o.d === dnow() ? ['This morning', 'This afternoon', 'Tonigh
 function calMiss(o, how) { o.st = 'miss'; const K = CALK[o.k]; if (K?.miss) return K.miss(o, how); if (o.w && ch(o.w)) trust(o.w, how ? -3 : -7, how ? `Cancelled: ${o.n}` : `Never turned up: ${o.n}`); }
 A.calyes = i => { const o = calO(i); shut(); if (!o) return; const z = calTaken(o.d, o.p); if (z) return calClash(o, z); o.st = 'yes'; CALK[o.k]?.yes?.(o); toast(`${calWhen(o)}: ${o.n}`); save(); draw(); };
 A.calno = i => { const o = calO(i); shut(); if (!o) return; const was = o.st; o.st = 'no'; const K = CALK[o.k]; if (was === 'yes') { if (K?.off) K.off(o); else calMiss(o, 1); o.st = 'no'; } else K?.no?.(o); save(); draw(); };
-A.calgo = i => { const o = calO(i); shut(); if (!o || !canGo0()) return; calGo(o); };
+A.calgo = i => { const o = calO(i); shut(); if (!o || !canGo0()) return; if (CALK[o.k]?.open) return CALK[o.k].open(o); calGo(o); };
 function calGo(o) { snap({ k: 'day' }); S.ideas = null; o.st = 'done'; dyTo(o.p); dyUse(1, o.n); const K = CALK[o.k]; if (K?.go) K.go(o); else if (o.sc) startScene(o.sc); save(); draw(1); }
 function calClash(o, z) { sheet('You\'re already somewhere', `<p>${esc(calWhen(o))} there's already this: <b>${esc(z.n)}</b>.</p><div class="stack" style="margin-top:14px"><button class="btn wide" data-a="calswap" data-v="${o.i}">${esc(o.n)} it is</button><button class="btn alt wide" data-a="calno" data-v="${o.i}">Stay with ${esc(z.n)}</button></div>`); }
 A.calswap = i => { const o = calO(i), z = o && calTaken(o.d, o.p); shut(); if (!o) return; if (z) { const K = CALK[z.k]; if (K?.off) K.off(z); else calMiss(z, 1); z.st = 'no'; } o.st = 'yes'; CALK[o.k]?.yes?.(o); save(); draw(); };
@@ -182,9 +182,9 @@ He waits, in case there's more. There isn't any more.
 ]);
 Object.assign(NPS, { doc: ['Club doctor', 'f', ['f9', 'f12', 'f3', 'f11']] }); Object.assign(TK, { doc: () => npc('doc').n, doc1: () => np1('doc') });
 function dySick(p, w) { const z = dyAsk(), n = (S.sicks || []).filter(d => dnow() - d < 70).length; S.dyr = chance(clamp(p - n * .24, .05, .95)) ? 1 : 0; S.sicks = (S.sicks || []).filter(d => dnow() - d < 200).concat(dnow()); dySet('sick', z.a, z.b); z.ok = -1; S.dyl = { d: dnow(), k: 'ill', w, b: z.b }; if (!S.dyr) S.dyv = dnow(); }
-SCF('dy_sick', { n: 'A very small voice', who: '', bg: () => homeBG(), w: 'Ten to eight, still in bed' }, () => tf((S.sicks || []).some(d => dnow() - d < 70) ? `{doc1} picks up on the first ring.
+SCF('dy_sick', { n: 'A very small voice', who: '', bg: () => S.trp ? 'airport' : homeBG(), w: () => S.trp ? 'Twenty to eight, in an airport toilet' : 'Ten to eight, still in bed' }, () => tf((S.sicks || []).some(d => dnow() - d < 70) ? `{doc1} picks up on the first ring.
 
-[{doc1}] "What is it *this* time?" she says.` : `You ring {doc1} lying down, because you read somewhere that it changes your voice.
+[{doc1}] "What is it *this* time?" she says.` : S.trp ? `You ring {doc1} from the last cubicle, with your suitcase between your knees, because it's the only place without announcements.` : `You ring {doc1} lying down, because you read somewhere that it changes your voice.
 
 [{doc1}] "You sound horizontal," the club doctor says. "What is it?"`), () => [
   [`"Stomach. Both ends."`, {}, 0, () => tf(S.dyr ? `There's a silence. Nobody has a follow-up question to that. That's why everybody uses it.
@@ -414,7 +414,7 @@ function dyCell(p, k) {
   const z = dyS(), at = dyPart(), o = calYes().find(x => x.p === p), T = typeof tripOn === 'function' && tripOn(), w = !T && p === 0 && dyWork(k), x = dyX(dnow()); let b = 'Free', t = ['Sleep in', 'What do you do?', 'What do you do?'][p], done = p < at;
   if (w) { b = k === 'rehab' ? 'Treatment' : k === 'rec' ? 'Recovery' : 'Training'; t = x === 'off' ? 'You\'ve got the day off' : x === 'sick' ? 'You\'re "ill"' : x === 'no' ? 'You\'re not there' : '10.30'; if (x) b = 'No training'; done = at > 0 && z.u > 0; } else if (k === 'after' && p < 2) { b = p ? 'The match' : 'Match day'; t = ''; done = 1; } else if (k === 'camp' && p < 2) { b = 'Camp'; t = 'With the team'; done = 0; }
   if (o && !done) { b = o.n; t = calLine(o); } else if (z.l[p]) { b = z.l[p]; t = 'Done'; done = 1; } else if (done && !w && !(k === 'after' && p < 2)) { b = 'Gone'; t = ''; } if (k === 'after' && p === 2 && S.dma) { b = 'On the way home'; t = ''; done = 1; }
-  if (k === 'last' && p === 2 && dyAway() && !done && !o) { b = 'Team hotel'; t = 'Curfew at eleven'; } return `<button class="${done ? 'dn' : p === at ? 'nw1' : ''}" data-a="dypart" data-v="${p}" ${done && !(w && !z.u) ? 'disabled' : ''}><small>${PARTN[p]}</small><b>${esc(b)}</b>${t ? `<em>${esc(t)}</em>` : ''}</button>`;
+  if (T && p === 2 && dnow() === T.b) { b = 'Flight home'; t = 'Back tonight'; done = 1; } if (!T && k === 'last' && p === 2 && dyAway() && !done && !o) { b = 'Team hotel'; t = 'Curfew at eleven'; } return `<button class="${done ? 'dn' : p === at ? 'nw1' : ''}" data-a="dypart" data-v="${p}" ${done && !(w && !z.u) ? 'disabled' : ''}><small>${PARTN[p]}</small><b>${esc(b)}</b>${t ? `<em>${esc(t)}</em>` : ''}</button>`;
 }
 A.dypart = v => {
   if (!canGo0()) return; const p = +v, k = dkind(), T = typeof tripOn === 'function' && tripOn(), o = calYes().find(x => x.p === p); if (o) return calSheet(o);

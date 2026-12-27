@@ -180,8 +180,9 @@ You're sure.
 It's the bone that gets you. You go quiet, and your foot starts tapping by itself.
 [Tattooist] "What's it for?" she says after an hour. You tell her. She stops the needle and wipes it, and she doesn't say anything, she just does that last bit again, slower.` }; }],
   // ---- places ----
+  ['go out', t => typeof plcSay === 'function' ? plcSay(t) : undefined],
   ['place', t => {
-    if (t.length > 220) return; const k = Object.keys(SPOT).find(k => SPOT[k].q && (spotOn(k) || k === 'night') && !(k === 'home' && /\bparty\b/i.test(t)) && SPOT[k].q.test(t)); if (!k) return; if (k === 'quiet') { const m = /\b(mosque|masjid)\b/i.test(t) ? 'm' : /\b(church|mass|chapel|cathedral|candle)\b/i.test(t) ? 'c' : ''; if (m) LV().pr = m; } if (k === 'night' && !adult()) return { gd: [{ op: 'player', age: 18 }], n: `The player is ${age()}. The door said no.`, bg: 'street', w: 'A door with a rope in front of it', fx: { mor: 1 }, t: `[Doorman] "Date of birth," he says.
+    if (t.length > 220) return; const k = ['dogs', 'kids', 'teach', 'drive', 'studio', 'quiet', 'ground', 'water', 'market'].find(k => SPOT[k]?.q && spotOn(k) && !(k === 'home' && /\bparty\b/i.test(t)) && SPOT[k].q.test(t)); if (!k) return; if (k === 'quiet') { const m = /\b(mosque|masjid)\b/i.test(t) ? 'm' : /\b(church|mass|chapel|cathedral|candle)\b/i.test(t) ? 'c' : ''; if (m) LV().pr = m; } if (k === 'night' && !adult()) return { gd: [{ op: 'player', age: 18 }], n: `The player is ${age()}. The door said no.`, bg: 'street', w: 'A door with a rope in front of it', fx: { mor: 1 }, t: `[Doorman] "Date of birth," he says.
 You give him one. It isn't yours.
 He looks at your face. Then he looks over your shoulder, at the bus stop, where there's a poster with your face on it, two metres high, with your actual age in the slogan.
 [Doorman] "Go home, kid," he says. "I've got money on you Saturday."` }; if (spotLow(k)) return { n: `${V(SPOT[k].n)}: ${spotLow(k).toLowerCase()}. So not yet.`, t: `[Player care] "${spotLow(k)}," she says. She's got it on a list. Everything about you's on a list.`, bg: 'street', w: 'The training ground', fx: {} };

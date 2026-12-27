@@ -1,0 +1,29 @@
+/* Going out: places, cities, clothes, who comes with you. */
+.oh { font: 700 15px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .02em; margin: 20px 0 9px; color: var(--mut); }
+.oh-i { position: relative; margin: -4px 0 12px; border-radius: 16px; overflow: hidden; height: 168px; background: #14161a; }
+.oh-i img, .oh-i svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.oh-i > div { position: absolute; inset: auto 0 0; padding: 44px 15px 13px; color: #fff; background: linear-gradient(transparent, rgba(8, 9, 12, .86)); }
+.oh-i > div b { display: block; font: 700 25px/1.05 "Barlow Condensed", sans-serif; }
+.oh-i > div span { font-size: 14px; opacity: .92; }
+.odr, .ocr, .ofr, .owr { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.odr::-webkit-scrollbar, .ocr::-webkit-scrollbar, .ofr::-webkit-scrollbar, .owr::-webkit-scrollbar { display: none; }
+.odr button { flex: 0 0 56px; min-height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 13px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.odr small { font-size: 13px; color: var(--mut); } .odr b { font: 700 19px/1.1 "Barlow Condensed", sans-serif; } .odr em { font: 500 13px/1.1 Barlow, sans-serif; color: var(--mut); white-space: nowrap; }
+.odr em:empty { display: none; }
+.odr button[aria-pressed="true"], .ofr button[aria-pressed="true"], .owr button[aria-pressed="true"] { border-color: var(--h); box-shadow: inset 0 0 0 1px var(--h); }
+.odr button:disabled { opacity: .42; }
+.ogr { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.ocd { position: relative; display: block; min-height: 112px; border-radius: 14px; overflow: hidden; border: 0; padding: 0; text-align: left; background: #14161a; color: #fff; }
+.ocd img, .ocd svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ocd > span { position: absolute; inset: auto 0 0; padding: 34px 11px 10px; background: linear-gradient(transparent, rgba(8, 9, 12, .9)); }
+.ocd b { display: block; font: 600 15px/1.18 Barlow, sans-serif; } .ocd em { display: block; font: 500 13px/1.25 Barlow, sans-serif; opacity: .86; margin-top: 2px; }
+.ocd:disabled { opacity: 1; } .ocd:disabled img, .ocd:disabled svg { opacity: .3; } .ocd:disabled > span { opacity: .8; }
+.ocr .ocd { flex: 0 0 148px; min-height: 124px; scroll-snap-align: start; }
+.ofr button { flex: 0 0 104px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 9px 6px 10px; display: flex; flex-direction: column; align-items: center; scroll-snap-align: start; }
+.ofr .fitv { width: 74px; height: 96px; } .ofr b { font: 600 14px/1.15 Barlow, sans-serif; margin-top: 6px; text-align: center; } .ofr small { font-size: 13px; color: var(--mut); margin-top: 2px; }
+.owr button { flex: 0 0 88px; min-height: 104px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 9px 5px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.owr b { font: 600 14px/1.1 Barlow, sans-serif; } .owr small { font: 500 13px/1.15 Barlow, sans-serif; color: var(--mut); }
+.owr button:disabled { opacity: .62; } .owr button:disabled .av { filter: grayscale(1); }
+.osum { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); } .osum p { margin-bottom: 9px; }
+.fitr { display: flex; align-items: center; gap: 14px; } .fitr .fitv { width: 84px; height: 110px; flex: none; } .fitr > b, .fitr strong { font: 700 40px/1 "Barlow Condensed", sans-serif; }
+.fitv { filter: drop-shadow(0 0 1px rgba(128, 128, 128, .95)); }
