@@ -283,8 +283,8 @@ Recommend paying only when the data can't come from a free permitted source, and
 - **Soccer: "Only update it when I tell you to."** The daily refresh (`trig_01HTe4oyukT629JFniTkGFLn`) is turned off; don't
   rebuild or publish the soccer app, or pull box scores, unless the owner asks. When asked: `highlightly --pull`, then
   `pro_soccer`, then the app update (above).
-- "Pickcheck NFL game-day board" (`trig_01KFLbvXFno9aW6k4SbLfp3B`), 11:43 AM ET, in the session that built the apps
-  (session_01VAHTYXFevJFkdtVrZtpMZ8): only on days with NFL games in the next 12 hours; 5 credits a game, pulling only as
+- "Pickcheck NFL game-day board" (`trig_01WXtL4HATwepR3uZyHjGUF3`), 11:43 AM ET, in the main chat since Dec 27
+  (session_01VAHTYV5Ba6JfHVWqgtdEtn): only on days with NFL games in the next 12 hours; 5 credits a game, pulling only as
   many games as fit after a 40-credit reserve and tonight's NBA board (`python -m pickcheck.nightly` prints the command).
 - Between game days the daily runner keeps the football app on the coming week, free: `python -m pickcheck.pro_nfl --week`
   (45 s; games, matchups, mismatches, weather, injuries, reporter notes, no player lines), then the NFL app update. It

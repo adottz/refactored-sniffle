@@ -18,7 +18,7 @@ personal about the owner belongs in it.
 | When | What | Whose chat |
 | --- | --- | --- |
 | 8:12 AM | Morning results | Pickcheck Pro daily runner |
-| 11:43 AM | NFL game-day board, only with games in the next 12 hours | the chat that built the apps (`session_01VAHTYXFevJFkdtVrZtpMZ8`) |
+| 11:43 AM | NFL game-day board, only with games in the next 12 hours | the main chat (`session_01VAHTYV5Ba6JfHVWqgtdEtn`), since Dec 27 |
 | 4:07 PM | NBA board, plus the football week ahead between game days | Pickcheck Pro daily runner |
 
 The runner also sets itself one refresh before tip-off and a morning board on days with a game before 4:30 PM. A task can only be changed
