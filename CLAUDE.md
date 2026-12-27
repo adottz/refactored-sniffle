@@ -128,6 +128,24 @@ Recommend paying only when the data can't come from a free permitted source, and
   around a block (cdn.nba.com refuses automated reads, so it isn't used).
 - Environment: the cloud environment `refactored-sniffle` allows the data hosts. Dependencies: `pip install -r requirements.txt`.
 
+## Working on the apps (Dec 27, 2026: read before touching a live app)
+
+- **This repo is public.** Never commit the owner's bets, results, money, messages or anything else personal, and keep them out of
+  commit messages and docs too. They live only in the NBA app's private db and in the chat.
+- **The app tools were renamed.** Where these docs, the /pick skill or a scheduled task say `Artifact` or `ArtifactData`, use the
+  claude-artifacts tools (ToolSearch loads the ones that aren't listed):
+  - read: `read_file` with `slug` and `paths` (saves the files here; copy them into `app/<app>/`); `list_files` gives the live version and
+    a hash per file;
+  - update: `publish_files` with `slug`, `base_version` (from `get_artifact`), a short `label` and
+    `files: [{"as": "data.json", "path": "/home/user/refactored-sniffle/app/pro/data.json"}, ...]`. Only the files named change; the title,
+    icon and capabilities stay. If the version has moved, somebody else updated it (usually the daily runner): look at what changed,
+    then send again on the new version;
+  - db: `db_list`, `db_query`, `db_get`, `db_write`.
+  - Slugs: NBA `b009170f-68df-4e04-bf02-f9c6ef1c88a3`, NFL `bdfedddb-c99c-4bc9-9dd0-f04b797d82d2`, soccer
+    `f05caafa-3eed-474f-b8ff-7ea2343f0ba5`. To the owner an app is "updated", never "published": it's private to them.
+- **Test before updating a page**, with the live data files beside it: `node app/tests/sweep.js` opens every page of the three apps at
+  phone size (50 s; errors, overflow, NaN). The bet importer: `bets_gen.js` once (25 s), then `bets_run.js slow` and `fast`.
+
 ## The app (owner's phone view)
 
 - Published artifact from `app/index.html` with `app/board.json` beside it (link in the session that built it; find it with
@@ -309,8 +327,10 @@ Recommend paying only when the data can't come from a free permitted source, and
 - The page: record by number of legs, by kind, by player, parlays that missed by one leg, and legs on the app's YES against legs it
   didn't call (`appOn`, from the graded close lines, which go back two weeks; the call is stamped on the leg when it's saved).
   Under 20 of a kind says "too few to judge". The Ask reads it with `my_bets`.
-- Tested on made-up histories: 58 of 58 bets at a slow scroll, 49 of 58 whole at four times that speed with the cut ones flagged.
-  Not yet proven on a real phone or on Pikkit's real screens.
+- Tested on made-up histories (`app/tests/`): 58 of 58 bets at a slow scroll. **A fast scroll loses bets**: 49 and 42 of 58 came through
+  whole in two tests at 1,500 px/s, and in the second one 13 were missing with no warning at all (Dec 27). Tell the owner to scroll slowly.
+  Not yet proven on a real phone.
+- A recording sent in the chat instead: `research/pikkit_video/README.md` (scripts that read real Pikkit screens; work outside the repo).
 
 ## Results and paused kinds (Dec 20, 2026)
 
