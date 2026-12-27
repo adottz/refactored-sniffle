@@ -144,7 +144,7 @@ const dyBack = n => { const l = ['', 'one', 'two', 'three', 'four', 'five', 'six
 const dyAsk = () => S.dya || { a: dnow(), b: dnow() }, dyDays = () => { const z = dyAsk(), n = z.b - z.a + 1, w = d => d === dnow() ? 'today' : d === dnow() + 1 ? 'tomorrow' : dyName(d); return n < 2 ? w(z.a) : n === 2 ? `${w(z.a)} and ${w(z.b)}` : `from ${w(z.a)} till ${w(z.b)}`; };
 Object.assign(TK, { dya: dyDays, dyc: () => dyAsk().w || 'something', dyn1: () => dyBack(dyAsk().b - dyAsk().a + 1) });
 const dySet = (v, a, b) => { const D = S.dyx = S.dyx || {}; for (let d = a; d <= b; d++) if (dyWork(dkind(d))) D[d] = v; };
-function dyTry(p) { const z = dyAsk(); let hard = 0; for (let d = z.a; d <= z.b; d++) { const k = dkind(d); hard += k === 'last' ? .55 : k === 'tac' ? .3 : k === 'rec' ? .02 : k === 'rehab' ? .1 : .12; } S.dyr = chance(clamp(p + (S.rel.mgr - 50) / 85 + (formAvg() - 6.9) * .12 + S.fame / 500 - hard - (did('dyask', 4) ? .22 : 0), .03, .95)) ? 1 : 0; act('dyask', '', { quiet: 1 }); if (S.dyr) { dySet('off', z.a, z.b); z.ok = 1; } return S.dyr; }
+function dyTry(p) { const z = dyAsk(); let hard = 0; for (let d = z.a; d <= z.b; d++) { const k = dkind(d); hard += k === 'last' ? .55 : k === 'tac' ? .3 : k === 'rec' ? .02 : k === 'rehab' ? .1 : .12; } S.dyr = chance(clamp(p + (typeof slBonus === 'function' ? slBonus() : 0) + (S.rel.mgr - 50) / 85 + (formAvg() - 6.9) * .12 + S.fame / 500 - hard - (did('dyask', 4) ? .22 : 0), .03, .95)) ? 1 : 0; act('dyask', '', { quiet: 1 }); if (S.dyr) { dySet('off', z.a, z.b); z.ok = 1; } return S.dyr; }
 const dyGo2 = [[`Go anyway`, { aura: 2 }, 0, `You say "OK." He's already back at the screen.\n\nIt's a strange thing, OK. It can mean anything.`, { do: () => { dySet('no', dyAsk().a, dyAsk().b); dyAsk().ok = 0; dyAsk().bad = 1; }, why: `He said no and you're going anyway` }], [`Leave it, and be on the grass at ten`, { mgr: 1 }, 0, `You leave it. You're on the grass at ten, and he doesn't look at you once. That's how you know he's noticed.`, { do: () => { S.dya = null; } }]];
 SCF('dy_ask', { n: 'Ten to ten', who: 'gaffer', bg: 'classroom', w: () => `His office, ten to ten` }, () => tf(did('dyask', 10) ? `He sees you in the door and he looks at the calendar, not at you.
 
@@ -385,7 +385,7 @@ DAYH.push((d, q) => {
   if (y === 'no' || S.dyno && dyWork(dkind(d)) && !dyX(d)) { delete S.dyno; if (!dyWork(dkind(d)) || dyX(d)) { S.dyno = 1; return; } S.dyn = (S.dyn || 0) + 1; S.q.push({ t: 'sc', id: 'dy_where' }); }
 });
 A.dymorn = v => {
-  shut(); if (!canGo0()) return; if (v === 'go') { return A.train1(); } snap({ k: 'day' }); S.dya = { a: dnow(), b: dnow() }; if (v === 'ask') startScene('dy_ask'); else if (v === 'sick') { startScene('dy_sick'); } else { dySet('no', dnow(), dnow()); toast('You turn over. The alarm goes off in another room, in another life.'); } save(); draw(1);
+  shut(); if (!canGo0()) return; if (v === 'go') { return A.tgr(); } snap({ k: 'day' }); S.dya = { a: dnow(), b: dnow() }; if (v === 'ask') startScene('dy_ask'); else if (v === 'sick') { startScene('dy_sick'); } else { dySet('no', dnow(), dnow()); toast('You turn over. The alarm goes off in another room, in another life.'); } save(); draw(1);
 };
 const canGo0 = () => { if (U.busy || !S || S.must) return 0; if (pend() >= 0) { toast('Somebody is waiting for your answer first.'); return 0; } return 1; };
 
@@ -418,7 +418,7 @@ function dyCell(p, k) {
 }
 A.dypart = v => {
   if (!canGo0()) return; const p = +v, k = dkind(), T = typeof tripOn === 'function' && tripOn(), o = calYes().find(x => x.p === p); if (o) return calSheet(o);
-  if (!T && p === 0 && dyWork(k)) { const x = dyX(dnow()); if (x) return A.tray('out'); return sheet(k === 'rehab' ? 'Treatment' : 'Training', `<p>${esc(DYT[k]()[1])}</p><p class="mut sm" style="margin-top:8px">Your legs are at ${Math.round(S.p.fit)} of 100. If you do nothing here, you simply go.</p><div class="stack" style="margin-top:14px"><button class="btn wide" data-a="dymorn" data-v="go">Go, and stay on afterwards</button><button class="btn alt wide" data-a="dymorn" data-v="ask">Ask ${esc(sn(S.mgr.n))} for the day off</button><button class="btn alt wide" data-a="dymorn" data-v="sick">Ring in sick</button><button class="btn alt wide" data-a="dymorn" data-v="no">Just don't go</button></div>`); }
+  if (!T && p === 0 && dyWork(k)) { const x = dyX(dnow()); if (x) return A.tray('out'); return sheet(k === 'rehab' ? 'Treatment' : 'Training', `<p>${esc(DYT[k]()[1])}</p><p class="mut sm" style="margin-top:8px">Your legs are at ${Math.round(S.p.fit)} of 100. If you do nothing here, you simply go.</p><div class="stack" style="margin-top:14px"><button class="btn wide" data-a="dymorn" data-v="go">Go in, and look around</button><button class="btn alt wide" data-a="dymorn" data-v="ask">Ask ${esc(sn(S.mgr.n))} for the day off</button><button class="btn alt wide" data-a="dymorn" data-v="sick">Ring in sick</button><button class="btn alt wide" data-a="dymorn" data-v="no">Just don't go</button></div>`); }
   if (!T && k === 'camp' && p < 2) return toast('You\'re with the team until dinner.'); if (!T && k === 'last' && p === 2 && dyAway()) { dyTo(2); dyUse(1, 'Team hotel'); snap({ k: 'day' }); startScene('dy_curf'); save(); return draw(1); } A.tray('out');
 };
 // One day, tapped on.

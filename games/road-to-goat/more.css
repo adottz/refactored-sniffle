@@ -169,3 +169,6 @@ div.tl{position:relative;z-index:0}.tl-r{display:flex;align-items:center;gap:12p
 .hero .btn.ico{padding:10px 13px;flex:none}.hero .btn[data-a=tomatch],.hero .btn[data-a=daygo]{white-space:nowrap;padding-left:14px;padding-right:14px;flex:0 0 auto}
 
 .av.nob{display:inline-grid;place-items:center;background:var(--card2);color:var(--mut)}
+
+.slb { padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 14px; } .slb p { margin: 7px 0 0; } .slb .row b { color: var(--h); font: 700 21px/1.1 "Barlow Condensed", sans-serif; }
+.slm { display: flex; gap: 4px; margin-top: 10px; } .slm b { flex: 1; height: 5px; border-radius: 3px; background: var(--card2); } .slm b.on { background: var(--ac); }

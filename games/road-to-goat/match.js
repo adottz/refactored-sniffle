@@ -59,7 +59,7 @@ function shots(M, s, l, a, b) {
 function moments(M, nm, on, P, df) {
   const E = M.ev, mix = { ...MIX[P] }, sm = M.fx.nat ? {} : STYLEMIX[S.mgr.st] || {}; for (const k in sm) if (mix[k]) mix[k] *= sm[k]; const at = () => ri(M.from + 1, Math.max(M.from + 2, M.to - 1));
   for (let i = 0; i < nm; i++) { const k = wpick(mix); if ('one head pen tap'.includes(k)) mix[k] *= .5; E.push({ m: at(), t: 'mom', k }); }
-  if (on && P !== 'GK' && !df && S.con.role !== 'Prospect' && chance(.085 * on)) E.push({ m: at(), t: 'mom', k: 'pen' });
+  if (on && P !== 'GK' && !df && S.con.role !== 'Prospect' && chance((S.pkt === S.club ? .135 : .085) * on)) E.push({ m: at(), t: 'mom', k: 'pen' });
   if (on && P !== 'GK' && S.p.a.pas >= 76 && P !== 'CB' && chance(.17 * on)) E.push({ m: at(), t: 'mom', k: 'fk' });
   if (on && P === 'GK' && chance(.11 * on)) E.push({ m: at(), t: 'mom', k: 'spen' });
 }
