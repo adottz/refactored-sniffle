@@ -13,11 +13,11 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 | `story.js`, `scenes.js`, `talk.js`, `acts.js` | Written story: events, branching scenes, replies per person, answers to whatever is typed |
 | `bio.js`, `start.js`, `begin.css` | How a life begins: reads a biography in plain words (age, people, club, wishes, who does the contracts), the creation screens, and what the world makes of it |
 | `pre.js`, `summer.js` | The summer: the calendar of steps from the last night at home to the first match, friendlies, the tour, later summers, birthdays |
-| `city.js`, `town.js` | The city between matches: scenes at eighteen places, the map, what comes back to you later, and what changes when you move to another club or city |
+| `city.js`, `town.js` | The old city scenes, kept so that earlier saves still open, and what changes when you move to another club or city |
 | `face.js`, `img/y*m.webp` | The character designer: skin, face and hair (`y12` to `y17` are the long curly ones), hair colour, own photo. The `y*m` pictures are masks (left half skin, right half hair) for repainting `y*.webp`. Also reads skin and hair words out of the biography |
 | `mine.js` | What the player decides: what you call your mother, your people and friends, the "You decide" page (make it happen, make it true, more or less of something, chapters), house parties and what they cost |
 | `say.js` | Typed sentences that really do something (number, position, transfers, buying, places, skipping time), questions and feelings |
-| `arcs.js` | The chapters: six storylines of five episodes, three endings each, and the engine that decides when the next episode is due |
+| `arcs.js` | The chapter engine. Its own six storylines are retired: a save that is in one can finish it, new ones come from `runs.js` |
 | `cine.js`, `cine.css` | Cinema mode: plays any story card as full-screen beats with faces, choices, timed answers and an end card |
 | `hub.js` | The home screen, header, tab bar, season overview, and what people remember about you |
 | `games.js` | The goal in perspective (canvas), swipe shooting, real-time saves, and the training games |
@@ -34,6 +34,12 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 | `heat.js`, `crowd.js`, `crowd2.js`, `after.js`, `press.js` | Rivalries, stadium noise and baiting, the match report, and press conferences |
 | `natl.js` to `natl4.js` | National teams that call you, wait for you, or get told no |
 | `react.js`, `acc.js`, `post.js`, `storm.js`, `cre.js`, `echo.js` | What the world makes of what you do: seven crowds, facts and who knows them, storms, creators, comments, the press officer, and meters that find their own level |
+| `day.js`, `club.js` | The day: morning to night, the calendar, clashes; the training ground you walk round and your standing in the dressing room |
+| `out.js`, `outing.js`, `trips.js`, `spots1.js`, `spots2.js`, `places.js` | Going out: venues, outfits, being spotted, flying to other cities, and the places you type your way into |
+| `rel.js` | Dating: several people at once, what each one knows, wants and does about it |
+| `world2.js`, `cards.js` | The football world without you, a personal rival, a coach under pressure; injuries, offers and milestones played as scenes |
+| `biz.js` | Money by the week, staff (PR, lawyer, accountant, security, assistant), investments, contract talks at a table |
+| `late.js`, `fresh.js`, `god2.js` | Five sizes of fame, getting older, life after football; preseason decisions and birthdays; god mode for life off the pitch |
 
 ## Rebuilding parts
 
@@ -60,7 +66,7 @@ Load order matters: `arcs.js` and `games.js` come after `ui.js`, and `pre.js`, `
 
 - Real players and coaches appear by shirt or place, never with a face, and only in light football moments. People with faces are invented adults.
 - Before the 18th birthday there is no dating, nightclub, smoking or betting, whatever the biography says (`adult()`, `NOT18`). House parties and drinking exist, unglamorous, with a price (fitness, the coach, the family) and no brands or instructions. Text about hurting yourself opens a page with help lines instead of a scene (`HURT`).
-- Trophies, badges and shirts are generic. Player ratings are this game's own estimates.
+- Trophies, badges and shirts are generic. About 330 ratings follow published FC 27 numbers, the rest are this game's own estimates.
 - Squads are real for the top divisions of England, Spain, Italy, Germany and France (except Le Mans) and 12 other big clubs. Everybody else is generated.
 
 ## Publishing

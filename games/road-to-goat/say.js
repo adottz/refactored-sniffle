@@ -187,7 +187,7 @@ It's the bone that gets you. You go quiet, and your foot starts tapping by itsel
 You give him one. It isn't yours.
 He looks at your face. Then he looks over your shoulder, at the bus stop, where there's a poster with your face on it, two metres high, with your actual age in the slogan.
 [Doorman] "Go home, kid," he says. "I've got money on you Saturday."` }; if (spotLow(k)) return { n: `${V(SPOT[k].n)}: ${spotLow(k).toLowerCase()}. So not yet.`, t: `[Player care] "${spotLow(k)}," she says. She's got it on a list. Everything about you's on a list.`, bg: 'street', w: 'The training ground', fx: {} };
-    if (onTour() && k !== 'fly') return; return { go: k };
+    if (onTour()) return; return plxSay(k);
   }],
   ['train', t => {
     if (!/\b(train|practi[cs]e|extra (?:session|work|finishing|training|shooting|(?:free ?)?kicks?|penalt\w*|shots|laps?|reps?)|stay (?:late|behind|after training)|gym|drills?|work on (?:my|the)|weights|lift|sprints?)\b/i.test(t) || /\b(day off|skip|miss|no training|train with the kids|language|spanish|english|german|italian|french)\b/i.test(t)) return; if (S.p.inj) return { gd: [{ op: 'player', inj: 0 }], n: 'The player is injured. The physio did not allow it.', bg: 'physio', w: 'The treatment room', fx: { mor: -1 }, t: `[Physio] "No," she says. You haven't said anything yet.

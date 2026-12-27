@@ -286,7 +286,9 @@ const SHOP = {
 function buy(k) { const x = SHOP[k]; if (S.own[k] || S.cash < x.c) return false; S.cash -= x.c; S.own[k] = S.y;['aura', 'fame', 'mor', 'fans'].forEach(f => x[f] && bump(f, x[f])); if (typeof onBuy === 'function') onBuy(k, x); return true; }
 
 // ---------- transfers ----------
-function clubFor(o, lo, hi, not = []) { const l = []; for (const k in S.lg) for (const c of S.lg[k]) { const d = need(R(c)) - o; if (c !== S.club && !not.includes(c) && d >= lo && d <= hi) l.push([c, k, DATA.leagues[k].q * (k === 'KSA' ? (age() > 29 ? 1.6 : .35) : 1) * (1.2 - Math.abs(d) * .06)]); } return l; }
+// Clubs look near home first: another continent only rings now and then before thirty.
+const REGN = k => k === 'KSA' ? 'KSA' : /MLS|BRA|ARG|MEX/.test(k) ? 'AM' : 'EU', nearK = k => { const m = lgOf(S.club); return !m ? 1 : k === m || /ENG|CHA/.test(k) && /ENG|CHA/.test(m) ? 1.7 : REGN(k) === REGN(m) || age() > 29 ? 1 : .3; };
+function clubFor(o, lo, hi, not = []) { const l = []; for (const k in S.lg) for (const c of S.lg[k]) { const d = need(R(c)) - o; if (c !== S.club && !not.includes(c) && d >= lo && d <= hi) l.push([c, k, DATA.leagues[k].q * nearK(k) * (k === 'KSA' ? (age() > 29 ? 1.6 : .35) : 1) * (1.2 - Math.abs(d) * .06)]); } return l; }
 function mkOffer(c, t = 'buy') { const k = lgOf(c), o = ovr(), v = myValue() * 1e6, d = o - need(R(c)); return { id: Math.floor(rnd() * 1e9), c, t, fee: t === 'loan' ? 0 : Math.round(v * (.9 + rnd() * .45) / 1e5) * 1e5, w: Math.round((t === 'loan' ? S.con.w : Math.max(S.con.w * .85, wage(o, k) * (.9 + rnd() * .3))) * 10) / 10, y: t === 'loan' ? 1 : age() > 31 ? ri(1, 2) : ri(3, 5), role: d > 3 ? 'Star' : d > -1.5 ? 'Starter' : d > -5 ? 'Rotation' : 'Prospect', gb: 0, cl: 0, pat: 3, cap: 1.12 + rnd() * .3 + (S.own.agent2 ? .12 : 0) }; }
 function genOffers(extra = 0) {
   if (S.loan) return; const o = ovr() + (formAvg() - 6.9) * 2 + (S.fame - 40) * .03, x = ovr() - need(R(S.club)); let n = pois(clamp(.8 + x * .22 + (formAvg() - 6.9) * 1.2 + extra, .3, 4)); const used = S.off.map(z => z.c);

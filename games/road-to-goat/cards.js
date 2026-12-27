@@ -27,7 +27,7 @@ You tick the first box with a pen that says GET WELL SOON.`, { do: () => { S.ij.
 [{doc1}] "I'm going to write down that I said no," says {doc1}. "And then I'm going to show you the exercises, because you'll do them wrong on your own."`, { do: () => { S.ij.h = 'fast'; later('in_risk', 1); }, why: () => 'It\'s written down that they said no', rx: /fast|early|quick|don'?t care|sooner/i }]] : [[`"Put a needle in it. I'm playing."`, { aura: 4, team: 3 }, 0, `It takes four seconds. You don't look at it, you look at a poster about hand washing.
 
 For ninety minutes you're nineteen metres tall. On Sunday morning you go down the stairs backwards, on your hands.`, { do: () => { S.p.inj = 0; bump('fit', -28); S.ij.h = 'jab'; if (chance(.45)) later('in_bill', 1); }, why: 'Down the stairs backwards', fact: 'You had an injection so that you could play', rx: /needle|jab|inject|play|fine/i }]]),
-  [`"I want somebody else to look at it."`, { cash: () => S.cash > 2e4 ? -9e3 : -900 }, 0, `The second one's in a glass building with a fountain. He's got the same picture up. He turns his head to one side. He turns it to the other side.
+  [`"I want somebody else to look at it."`, () => ({ cash: S.cash > 2e4 ? -9e3 : -900 }), 0, `The second one's in a glass building with a fountain. He's got the same picture up. He turns his head to one side. He turns it to the other side.
 
 ${chance(.4) ? `"They've been careful," he says. "I'd say a bit less." You could kiss him. It says nine thousand euros on the way out, and you could kiss that, too.` : `"It's what they told you," he says. "But my chairs are nicer."`}
 

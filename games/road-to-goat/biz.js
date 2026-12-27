@@ -262,7 +262,7 @@ They don't call it that. They call it *entertainment*. There's a drawing. It's y
 It's ${money(S.con.w * 1e3 * 40)}. It's for one afternoon.
 
 ${ch('agent') ? '[{agent}] "I\'ve got to bring it to you," says {agent} in the corridor. "I\'m not going to tell you what I think." {Agent}\'s face is telling you.' : 'One of the men\'s got your number on his tie pin. Your shirt number. He\'d had it made.'}`, [
-  [`Do the afternoon`, { cash: () => Math.round(S.con.w * 4e4), aura: -4 }, 0, `It *is* only an afternoon. You put your arms out forty times.
+  [`Do the afternoon`, () => ({ cash: Math.round(S.con.w * 4e4), aura: -4 }), 0, `It *is* only an afternoon. You put your arms out forty times.
 
 In the winter there's a letter. It's from a man called Rui. He isn't angry. He just thought that you'd want to know what his son spent, and when, and what the picture was on the screen when they found the phone. It's a page and a half. He's got lovely handwriting.`, { do: () => { act('bz_bet', '', { quiet: 1 }); S.slot = 1; aud('casual', -10, 'Your face on a slot machine'); aud('ultra', -7, 'Your face on a slot machine'); aud('press', -5); later('bz_rui', 9); }, why: 'He had lovely handwriting', fact: 'You let a casino use your face. A man called Rui wrote to you about his son', rx: /do it|yes|sign|afternoon|money/i }],
   [`"Take the pin off."`, { aura: 8 }, 0, `He looks down at his tie. "I'm sorry?"
