@@ -1,0 +1,90 @@
+{
+ "at": "2026-12-27T18:51:32+00:00",
+ "games": {
+  "2026-12-27 MEM@LAL": {
+   "summary": "JJ Redick wasn't happy with the Lakers' defense in the 126-104 Christmas loss and hinted at a new rotation. Luka Doncic is doubtful, so Quentin Grimes would likely start again next to Austin Reaves.",
+   "coach": [
+    {
+     "team": "LAL",
+     "who": "JJ Redick, head coach",
+     "quote": "",
+     "note": "Frustrated with the defense after losing to Philadelphia. He said he can see who is playing well and who isn't, and talked about giving different players a chance.",
+     "source": "Yahoo Sports",
+     "url": "https://sports.yahoo.com/nba/articles/jj-redick-hinted-changing-rotation-170033083.html",
+     "time": "after the Dec 25 game"
+    }
+   ],
+   "plan": [],
+   "role_changes": [
+    {
+     "player": "Quentin Grimes",
+     "team": "LAL",
+     "change": "likely starts next to Reaves if Doncic sits",
+     "direction": "up",
+     "who": "",
+     "quote": "",
+     "source": "ClutchPoints",
+     "url": "https://clutchpoints.com/nba/los-angeles-lakers/lakers-vs-grizzlies-injury-report-luka-doncic-playing-tonight",
+     "time": "Dec 27"
+    }
+   ],
+   "affects": [],
+   "late": []
+  },
+  "2026-12-27 MIN@GS": {
+   "summary": "Steve Kerr says the Warriors are tired and wants Curry, Podziemski or Lendeborg on the floor at all times. Minnesota rests Donte DiVincenzo two days after his return.",
+   "coach": [
+    {
+     "team": "GS",
+     "who": "Steve Kerr, head coach",
+     "quote": "We've hit a wall",
+     "note": "Blamed a heavy December schedule after the Christmas loss to Denver, and said Stephen Curry looked tired.",
+     "source": "Yahoo Sports",
+     "url": "https://sports.yahoo.com/nba/articles/steve-kerr-points-fatigue-warriors-162623867.html",
+     "time": "after the Dec 25 game"
+    },
+    {
+     "team": "MIN",
+     "who": "Chris Finch, head coach",
+     "quote": "",
+     "note": "Donte DiVincenzo is still being worked back in, so he will sit some games.",
+     "source": "Yahoo Sports",
+     "url": "https://sports.yahoo.com/nba/articles/3-big-impressions-donte-divincenzos-150003778.html",
+     "time": "after the Dec 25 game"
+    }
+   ],
+   "plan": [
+    {
+     "team": "GS",
+     "note": "Kerr said some mix of Yaxel Lendeborg, Brandin Podziemski and Stephen Curry needs to be out there for all 48 minutes.",
+     "source": "Yahoo Sports",
+     "url": "https://sports.yahoo.com/nba/articles/steve-kerr-pinpoints-cost-warriors-120243146.html",
+     "time": "after the Dec 25 game"
+    }
+   ],
+   "role_changes": [],
+   "affects": [],
+   "late": []
+  },
+  "2026-12-27 ATL@SA": {
+   "summary": "The Spurs play without Victor Wembanyama. Luke Kornet is the likely starter in the middle, with more bench time for Tarris Reed Jr.",
+   "coach": [],
+   "plan": [],
+   "role_changes": [
+    {
+     "player": "Luke Kornet",
+     "team": "SA",
+     "change": "top candidate to start at center with Wembanyama out",
+     "direction": "up",
+     "who": "",
+     "quote": "",
+     "source": "NBC Sports",
+     "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-12-27/victor-wembanyama-ankle-out-sunday-vs-hawks",
+     "time": "Dec 27"
+    }
+   ],
+   "affects": [],
+   "late": []
+  }
+ }
+}
