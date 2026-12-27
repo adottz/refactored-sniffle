@@ -9,7 +9,7 @@ def swap(s, a, b):
 def js(n):
     s = rd(n)
     if n == 'pics.js':
-        s = swap(s, "id : 'img/' + fcB(id) + '.webp'", "id : IMGU(fcB(id))")
+        s = swap(s, "'img/' + (PLACES[id]", "IMGU((PLACES[id]"); s = swap(s, ": fcB(id)) + '.webp'", ": fcB(id)))")
         s = swap(s, "i.src = 'img/' + n + '.webp'", "i.src = IMGU(n)")
     if n == 'face.js': s = swap(s, "faceImg('img/' + f + 'm.webp')", "faceImg(IMGU(f + 'm'))")
     return '<script>' + re.sub(r'</(script)', r'<\\/\1', s, flags=re.I).replace('<!--', '<\\!--') + '\n</script>'
