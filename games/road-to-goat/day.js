@@ -69,7 +69,7 @@ function toMatch(q) {
   if (!q) { const L = CAL().filter(x => x.st === 'yes' && x.d < t && (x.d > dnow() || x.d === dnow() && x.p >= dyPart())); if (L.length) { calAll(L); return 0; } snap({ k: 'day' }); }
   const keep = q ? S.q.splice(0) : [];
   for (let g = 0; g < 80; g++) {
-    if (!q && (S.q.length || pend() >= 0)) { go(); return 0; } if (q) keep.push(...S.q.splice(0)); const r = advance(); if (r.t === 'match') { U.pf = r.fx; if (dnow() >= dueD(S.s)) { S.q.push(...keep); if (!q) { theme(); save(); draw(1); } return 1; } } else if (r.t === 'scene') { if (q) { keep.push(...S.q.splice(0)); continue; } go(); return 0; } else if (!r.day) { S.q.push(...keep); go(); return 0; } if (!q && dyEve()) { go(); return 0; } dayNight(q);
+    if (!q && (S.q.length || pend() >= 0)) { go(); return 0; } if (q) keep.push(...S.q.splice(0)); const r = advance(); if (r.t === 'match') { U.pf = r.fx; if (dnow() >= dueD(S.s)) { S.q.push(...keep); if (!q) { mdAuto(); theme(); save(); draw(1); } return 1; } } else if (r.t === 'scene') { if (q) { keep.push(...S.q.splice(0)); continue; } go(); return 0; } else if (!r.day) { S.q.push(...keep); go(); return 0; } if (!q && dyEve()) { go(); return 0; } dayNight(q);
   }
   S.q.push(...keep); go(); return 0;
 }

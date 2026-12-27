@@ -189,3 +189,8 @@ div.tl{position:relative;z-index:0}.tl-r{display:flex;align-items:center;gap:12p
 .vwb { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; text-align: left; padding: 9px 13px; margin: 0 0 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
 .vwb span { flex: 1; min-width: 0; } .vwb b { display: block; font-size: 15px; overflow-wrap: anywhere; } .vwb small { font-size: 13px; color: var(--mut); } .vwb em { font-style: normal; font-weight: 700; font-size: 14px; flex: none; }
 .vwq { font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+/* the day of the match, hour by hour */
+.mdy .md1 { display: grid; grid-template-columns: 48px 30px 1fr; gap: 10px; align-items: start; width: 100%; min-height: 44px; padding: 9px 10px; text-align: left; border-radius: 14px; position: relative; }
+.mdy .md1 > b { font: 700 16px/26px var(--h); font-variant-numeric: tabular-nums; color: var(--mut); text-align: right; } .mdy .md1 i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); color: var(--mut); }
+.mdy .md1 strong { display: block; font-size: 16px; line-height: 27px; color: var(--mut); font-weight: 600; } .mdy .md1 small { display: block; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.mdy .on { background: var(--card); border: 1px solid var(--line); } .mdy .on strong, .mdy .on > b { color: var(--ink); font-weight: 700; } .mdy .on i { background: var(--ac); color: var(--ona); }

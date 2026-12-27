@@ -39,6 +39,7 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 | `rel.js` | Dating: several people at once, what each one knows, wants and does about it |
 | `world2.js`, `cards.js` | The football world without you, a personal rival, a coach under pressure; injuries, offers and milestones played as scenes |
 | `biz.js` | Money by the week, staff (PR, lawyer, accountant, security, assistant), investments, contract talks at a table |
+| `md.js`, `tools/morning.py` | The day of a match (`S.md`): kick-off times, the steps from waking up to the dressing room, a scene or one line for each, and the clock in between. The morning pictures |
 | `worth.js` | Transfer values: `mvOf` for everybody, `mvMe` and `mvWhy` for you, the line over time (`S.mvh`), the Values page |
 | `truth.js` | What is true right now: the clock (texting and calls use up the day), where everybody lives and what time it is there, what you said you would do (`S.prm`) and who is on the way (`S.arr`). `facts()` hands it to every prompt |
 | `txt.js` | Texting: who answers now, later or not at all, how a conversation ends, suggested replies, who may write to you first and how often (`txMay`, `txMayG`), the check that nobody texts from a home they don't live in, and the chat prompts |

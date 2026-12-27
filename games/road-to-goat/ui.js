@@ -88,10 +88,10 @@ const today = () => typeof dayNow === 'function' ? dayNow() : S.ps ? slotDate() 
 // ---------- flow ----------
 function go(quiet) {
   if (!S || U.full && !over.hidden && !CN) return; if (dOn()) daySync(); for (let i = 0; i < 14; i++) { if (pend() >= 0 || U.fq) break; const r = advance(); if (r.t === 'scene') { const q = S.q.shift(), h = handle(q); if (h.full) { save(); if (CN) { U.fq = h.full; return draw(1); } full(h.full); return; } if (pend() >= 0 || h.stop) break; continue; } if (r.t === 'live') { U.pf = null; theme(); save(); openLive(); return; } if (r.t === 'match') { U.pf = r.fx; break; } if (r.t === 'must') { U.pf = null; if (!S.off.length) { S.off = [renewOffer()]; S.off[0].stay = 1; } break; } if (r.t === 'retire') { retire(1); return; } if (r.day) U.pf = nxF1()?.f || null; break; }
-  if (U.pf && S.q.length && pend() < 0) U.pf = null; theme(); save(); draw(1); if (S.gsc && pend() < 0 && !U.fq && !S.must && !S.over) { const t = S.gsc; delete S.gsc; setTimeout(() => { if (S && !U.busy && pend() < 0) gPlayS(t); }, 60); }
+  if (U.pf && S.q.length && pend() < 0) U.pf = null; mdAuto(); theme(); save(); draw(1); if (S.gsc && pend() < 0 && !U.fq && !S.must && !S.over) { const t = S.gsc; delete S.gsc; setTimeout(() => { if (S && !U.busy && pend() < 0) gPlayS(t); }, 60); }
 }
 // The line-up for the next match is decided once, so opening and closing the preview changes nothing.
-const nextM = f => { const k = dkey() + '|' + S.club + '|' + f.h + '|' + (S.dt || 0); if (!U.pm || U.pm.k !== k || U.pm.M.done || U.pm.M.min) U.pm = { k, M: mkMatch(f) }; return U.pm.M; };
+const nextM = f => { const k = dkey() + '|' + S.club + '|' + f.h + '|' + (S.dt || 0); if (!U.pm || U.pm.k !== k || U.pm.M.done || U.pm.M.min) U.pm = { k, M: mkMatch(f) }; const M1 = U.pm.M, b = mdB(); if ((M1.mdb || 0) !== b) { M1.bg += b - (M1.mdb || 0); M1.mdb = b; } return M1; };
 const fin = M => { const d = S.s; finish(M); dayAfterM(M, d); U.lm = M; U.pm = null; if (M.fx.comp !== 'F') medAdd(M, d); return M; };
 function simOne(f) { const M = nextM(f); autoPlay(M); return fin(M); }
 const bigOne = f => f.comp !== 'F' && (f.fin || f.ko && !/Round of 32/.test(f.rd) || !f.nat && R(f.h === S.club ? f.a : f.h) > 88 || f.comp === 'T');

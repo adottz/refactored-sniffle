@@ -7,12 +7,14 @@
 const TKS = [570, 870, 1140, 1400, 660], TKL = [240, 240, 250, 190, 240];
 const tkP = () => U.pf && atMatch() || dkind() === 'match' ? 4 : Math.min(3, dyPart());
 const tkS = () => { const k = dyK(), p = tkP(); return S.tk?.k === k && S.tk.p === p ? S.tk : S.tk = { k, p, m: 0 }; };
-const tkMin = () => { const z = tkS(); return TKS[z.p] + z.m; }, tkAbs = () => dnow() * 1440 + tkMin(), tkEnd = () => { const z = tkS(); return z.p > 2 && z.m >= TKL[z.p]; };
+// On a match day the day itself says what time it is (md.js), and the evening after one starts when you've showered.
+const tkB = p => { if (p === 4) { const m = mdO(); if (m) return m.t; } return p === 2 && S.mko && !S.ps && dkind() === 'after' ? clamp(S.mko + 130, 1140, 1380) : TKS[p]; }, tkLn = p => { if (p === 4) { const m = mdO(); if (m?.l.length) return Math.max(5, mdEnd(m) - m.t - 5); } return p === 2 ? Math.max(10, 1390 - tkB(2)) : TKL[p]; };
+const tkMin = () => { const z = tkS(); return tkB(z.p) + z.m; }, tkAbs = () => dnow() * 1440 + tkMin(), tkEnd = () => { const z = tkS(); if (z.p === 4) { const m = mdO(); if (m?.l.length) return m.i >= m.l.length; } return z.p > 2 && z.m >= tkLn(z.p); };
 const hm2 = m => { m = (Math.round(m) % 1440 + 1440) % 1440; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }, tkClk = () => hm2(tkMin());
 // Every message carries when it was sent.
 const stp = () => { try { return { w: when(), d: dnow(), h: tkMin() }; } catch { return { w: when() }; } };
 function tkAdd(n) {
-  const z = tkS(), L = TKL[z.p]; if (z.p === 4) { z.m = Math.min(L, z.m + n); return; }
+  const z = tkS(), L = tkLn(z.p); if (z.p === 4) { if (z.m < L && z.m + n >= L && mdNx() && !SK.on) toast(`${MDN[mdNx()[0]][0]} in five minutes.`); z.m = Math.min(L, z.m + n); return; }
   if (z.p === 3) { z.m = Math.min(L, z.m + n); if (z.m >= 100 && !z.nt) { z.nt = 1; if (S.slp?.d !== dnow()) dyLate(1); toast('It\'s one in the morning. You\'ll feel that tomorrow.'); } return; }
   if (z.m + n < L) { z.m += n; return; } const c = calTaken(dnow(), z.p);
   if (c && (c.late || 0) < 3) { if (!c.late) toast(`${c.n}: you said ${calLine(c)}. Go, or you'll miss it.`); c.late = (c.late || 0) + 1; z.m = L - 1; return; }
@@ -39,7 +41,7 @@ function whLine(c) {
   if (whIn(c)) return `LIVES WITH THE PLAYER.`; if (whGst(c)) return 'STAYING WITH THE PLAYER for a few days as a guest.'; return `Lives in ${cyN(whBase(c))}, in a place of ${isHer(c) ? 'her' : 'his'} own. Does NOT live with the player and is not at the player's place.${t}${r ? ` ${n} ${r.k === 'move' ? 'is going to move in' : 'is coming to visit'} and arrives ${dyWhen(r.d)} (${dshort(dday(r.d))}). Not there yet.` : ''}`;
 }
 const DKT = { after: 'the night after a match', rec: 'recovery day', off: 'day off', train: 'training day', tac: 'training day, two days before a match', last: 'the day before a match', match: 'MATCH DAY, the match has not been played yet', rehab: 'injured, treatment day', camp: 'away with the national team', free: 'no football today' };
-const nowT = () => `${today().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}, ${tkClk()}. ${cap1(S.ps ? 'preseason' : DKT[dkind()] || '')}. The player is in ${cyN(cyMe())}${tripOn() ? ', on a trip' : ''}.`;
+const nowT = () => `${today().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}, ${tkClk()}. ${cap1(S.ps && !(U.pf && atMatch()) ? 'preseason' : U.pf && atMatch() ? `match day, ${tname(U.pf.h)} v ${tname(U.pf.a)}. NOT PLAYED YET. ${mdSay()}` : DKT[dkind()] || '').replace(/\.$/, '')}. The player is in ${cyN(cyMe())}${tripOn() ? ', on a trip' : ''}.`;
 const whHomeT = () => { const l = withL(), g = S.chat.filter(whGst), s = LV().since; return `The player lives ${V(HMT[homeK()][1]).replace(/\byour\b/g, 'their')} in ${CT()}${s ? `, since ${agoT(s) || 'recently'}` : ''}. Living there: the player${l.length ? ' and ' + listy(l.map(c => c.n)) : homeK() === 'host' ? ' and the host family' : homeK() === 'digs' ? ' and other young players' : ' ALONE'}. Guests right now: ${g.length ? listy(g.map(c => c.n)) : 'none'}.`; };
 // What everybody could know: results, papers, the timeline. For fans and strangers.
 const pubF = () => ({ right_now: nowT(), player: `${S.p.n}, ${age()}, ${posT(S.p)}, number ${S.p.num} at ${S.club}`, season: `${sum('ap')} games, ${sum('g')} goals, ${sum('a')} assists`, last_results: S.sm.slice(0, 3).map(m => `${tname(m.h)} ${m.sc[0]}-${m.sc[1]} ${tname(m.a)}, ${m.mi ? `played ${m.mi} min, ${m.g} goals, rating ${m.r?.toFixed?.(1)}` : 'did not play'}`), next_match: (N => N ? `${tname(N.f.h)} v ${tname(N.f.a)}, ${dyWhen(dnum(N.d))}` : 'none')(nxF1()), in_the_papers: S.news.slice(0, 4).map(n => `${n.h} (${n.w})`), being_talked_about: S.storm ? S.storm.q || S.storm.t : undefined, fame: Math.round(S.fame) + ' of 100', followers: compact(S.fol) });
