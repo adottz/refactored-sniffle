@@ -56,7 +56,7 @@ for (const k in DATA.names2) { const z = DATA.names2[k], o = DATA.names[k]; DATA
 const nmList = (nm, old) => old ? [DATA.names[nm][0], lastNames(DATA.names[nm][1])] : DATA.names2[nm];
 const genName = nm => { const [f, l] = nmList(nm); return pick(f) + ' ' + pick(l); };
 function value(o, a, pot = o) { let v = Math.exp((o - 60) * .165) * (a <= 20 ? 1.4 : a <= 25 ? 1.25 : a <= 28 ? 1 : a === 29 ? .8 : a === 30 ? .6 : a === 31 ? .45 : a === 32 ? .32 : a === 33 ? .2 : .1); if (a < 24) v *= 1 + clamp(pot - o, 0, 25) * .025; return v > 150 ? 150 + (v - 150) * .3 : v; }
-const myValue = () => value(ovr(), age(), S.p.pot) * ntVal();
+const myValue = () => mvMe();
 function wage(o, lg) { return 1.5 * Math.exp((o - 55) * .142) * (DATA.leagues[lg]?.m || .5); }
 const money = v => { const s = v < 0 ? '-' : ''; v = Math.abs(v); return s + '€' + (v >= 1e9 ? (v / 1e9).toFixed(2) + 'bn' : v >= 1e6 ? (v / 1e6).toFixed(v < 1e7 ? 1 : 0) + 'm' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : Math.round(v)); };
 const compact = v => v >= 1e9 ? (v / 1e9).toFixed(1) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(v < 1e4 ? 1 : 0) + 'K' : '' + Math.round(v);
@@ -300,7 +300,7 @@ function pitch0(c) { const d = ovr() + (S.fame - 40) * .04 + (formAvg() - 6.9) *
 // ask = {w, role, cl, gb}; the club answers yes, counters, or walks.
 function negotiate(o, ask) { const R2 = { Prospect: 0, Rotation: 1, Starter: 2, Star: 3 }; let str = ask.w / o.w - 1 + (R2[ask.role] - R2[o.role]) * .1 + (ask.cl ? .05 : 0) + ask.gb / Math.max(1, o.w) * .22 - (o.gb / Math.max(1, o.w) * .22); if (str <= .001 || str < (o.cap - 1) * rnd()) { Object.assign(o, ask); o.agreed = 1; return 'yes'; } o.pat--; if (str > (o.cap - 1) * 2.4 || o.pat <= 0) { S.off = S.off.filter(x => x !== o); return 'walk'; } o.w = Math.round((o.w + (ask.w - o.w) * .35 * clamp(o.cap - 1, .1, .4) * 3) * 10) / 10; return 'counter'; }
 function join(o) {
-  const from = S.club; if (o.t === 'loan') { S.loan = { from, con: S.con, y: S.y }; S.con = { ...S.con, role: o.role }; } else { S.con = { w: o.w, to: S.y + o.y, role: o.role, gb: o.gb || 0, cl: o.cl || 0 }; if (o.t === 'buy') S.rec.fee = Math.max(S.rec.fee || 0, o.fee); S.cash += o.w * 1e3 * 6; }
+  const from = S.club; if (o.t === 'loan') { S.loan = { from, con: S.con, y: S.y }; S.con = { ...S.con, role: o.role }; } else { S.con = { w: o.w, to: S.y + o.y, role: o.role, gb: o.gb || 0, cl: o.cl || 0 }; S.mvw = o.t === 'buy' ? `${S.club} to ${o.c}, ${money(o.fee)}` : ''; if (o.t === 'buy') S.rec.fee = Math.max(S.rec.fee || 0, o.fee); S.cash += o.w * 1e3 * 6; }
   (S.moves = S.moves || []).push({ y: S.y, from, to: o.c, fee: o.fee, t: o.t }); setClub(o.c); S.off = []; bump('fame', R(o.c) > R(from) ? 5 : 1); S.fol *= 1 + clamp((R(o.c) - 70) * .006, 0, .2); S.q.push({ t: 'signed', c: o.c, from, fee: o.fee, k: o.t }); if (typeof onMove === 'function') onMove(from, o.c);
 }
 function setClub(c) { if (S.club && S.club !== c && S.mgr) chSet(S.club, S.mgr.n, S.mgr.f, S.mgr.st); S.club = c; S.rel = { mgr: 55, team: 48, fans: 52 }; S.mgr = mkMgr(c); const k = lgOf(c); S.tm = {}; if (k && !S.gen[k]) genFor(k); }
@@ -378,7 +378,7 @@ function bday() { if (!S.p.bd) return 0; const a = age(); if (S.bdn === undefine
 // One press of "Continue": runs the world until something needs you.
 // Returns {t:'match', fx} | {t:'scene'} | {t:'retire'}.
 function advance() {
-  for (let i = 0; i < 90; i++) {
+  mvTick(); for (let i = 0; i < 90; i++) {
     if (S.ps) plTick(); if (S.q.length) return { t: 'scene' }; if (S.must) return { t: 'must' };
     if (S.forced) return { t: 'retire' }; if (bday()) return { t: 'scene' };
     if (S.ps) { const r = psNext(); if (r) return r; continue; }

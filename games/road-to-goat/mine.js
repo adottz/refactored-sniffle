@@ -62,7 +62,7 @@ FORMS.edf = f => {
   const id = f.dataset.i, n = $('#ed-n').value.trim(), d = $('#ed-d').value.trim(), r = $('#ed-r')?.value.trim(), t = +($('#ed-t [aria-pressed=true]')?.dataset.v || 60); let c = id && ch(id);
   if (!c) { if (!n) return; if (isMomR(r) && !S.momk) { S.momn = momWord(n) ? S.momn : n; c = ch('mom'); if (c) { c.role = momRole(); if (d) c.d = d; } } else { c = { id: 'c' + Date.now().toString(36), n, role: r || 'Friend', d: d || 'Easy to talk to.', tr: t, at: S.y * 100 + S.s }; addChar(c); fact(`${n} is in your life: ${r || 'friend'}`); } }
   else if (id === 'mom') { S.momk = $('#ed-k [aria-pressed=true]')?.dataset.v || 'Mom'; S.momn = n; c.role = /agent/.test(c.role) ? c.role : momRole(); c.d = d || c.d; c.tr = Math.abs(trOf(c) - t) > 8 ? t : c.tr; oneMom(); }
-  else { const on = trOf(c); if (n && n !== c.n) { fact(`${c.n} is called ${n}`); c.n = n; } if (r) c.role = r; c.d = d ? d + ((c.d || '').match(NOTE1) || []).join('') : c.d; if (clKey(on) !== String(t)) c.tr = t; }
+  else { const on = trOf(c); if (n && n !== c.n && n !== c.nn) { const w = c.n; delete c.nn; c.n = n; nmFix(c); if (c.n !== w) fact(`${w} is called ${c.n}`); } if (r) c.role = r; c.d = d ? d + ((c.d || '').match(NOTE1) || []).join('') : c.d; if (clKey(on) !== String(t)) c.tr = t; }
   { const v = $('#ed-v'), z = c && ch(c.id); if (v && z) { if (v.value) z.vo = v.value; else delete z.vo; } } save(); draw(); A.circle();
 };
 

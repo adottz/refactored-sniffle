@@ -21,7 +21,7 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 | `cine.js`, `cine.css` | Cinema mode: plays any story card as full-screen beats with faces, choices, timed answers and an end card |
 | `hub.js` | The home screen, header, tab bar, season overview, and what people remember about you |
 | `games.js` | The goal in perspective (canvas), swipe shooting, real-time saves, and the training games |
-| `live.js` | The live narrator (streamed), phone calls, sounds, voices, dictation |
+| `live.js` | The live narrator (streamed), sounds, dictation. There are no phone calls or voices: everybody texts |
 | `feed.js`, `tabs.js`, `phone.js`, `ui.js` | Story feed, season and legacy, the phone, saving and everything else on screen |
 | `pics.js`, `art.js`, `img/` | Photos, shirts painted in club colours, badges |
 | `tv.js`, `media.js` | TV shows and newspapers, loaded only when opened |
@@ -39,8 +39,9 @@ Every script shares one global scope and `index.html` sets the load order, so a 
 | `rel.js` | Dating: several people at once, what each one knows, wants and does about it |
 | `world2.js`, `cards.js` | The football world without you, a personal rival, a coach under pressure; injuries, offers and milestones played as scenes |
 | `biz.js` | Money by the week, staff (PR, lawyer, accountant, security, assistant), investments, contract talks at a table |
+| `worth.js` | Transfer values: `mvOf` for everybody, `mvMe` and `mvWhy` for you, the line over time (`S.mvh`), the Values page |
 | `truth.js` | What is true right now: the clock (texting and calls use up the day), where everybody lives and what time it is there, what you said you would do (`S.prm`) and who is on the way (`S.arr`). `facts()` hands it to every prompt |
-| `txt.js` | Texting: who answers now, later or not at all, how a conversation ends, suggested replies, the check that nobody texts from a home they don't live in, and the chat prompts |
+| `txt.js` | Texting: who answers now, later or not at all, how a conversation ends, suggested replies, who may write to you first and how often (`txMay`, `txMayG`), the check that nobody texts from a home they don't live in, and the chat prompts |
 | `late.js`, `fresh.js`, `god2.js` | Five sizes of fame, getting older, life after football; preseason decisions and birthdays; god mode for life off the pitch |
 
 ## Rebuilding parts
@@ -73,4 +74,4 @@ Load order matters: `arcs.js` and `games.js` come after `ui.js`, and `pre.js`, `
 
 ## Publishing
 
-It runs as a claude.ai artifact with the `sample`, `db`, `user`, `ui`, `tts` and `dictation` capabilities. Each is optional: without `sample` the written story answers, without `db` saves stay in the browser. Send every script, `style.css`, `cine.css`, `begin.css`, `index.html` and all of `img/`. Saves are keyed by slot, so keep old `S` fields loadable when the engine changes.
+It runs as a claude.ai artifact with the `sample`, `db`, `user`, `ui` and `dictation` capabilities. Each is optional: without `sample` the written story answers, without `db` saves stay in the browser. Send every script, `style.css`, `cine.css`, `begin.css`, `index.html` and all of `img/`. Saves are keyed by slot, so keep old `S` fields loadable when the engine changes.

@@ -54,10 +54,10 @@ const lkBtn = v => `<button class="c-lk" data-a="look1" data-v="${esc(v)}" aria-
 const reduce = still;
 function cineOpen(q, o = {}) {
   if (!q.length || !S) return; shut(); clearTimeout(nbT); nbT = 0; NQ.length = 0; $('#ban').className = ''; CN = { q, i: 0, b: o.b || 0, fx: [], ...o }; cineEl.hidden = false;
-  cineEl.innerHTML = `<div class="c-amb" aria-hidden="true"></div><div class="c-pic" aria-hidden="true"></div><div class="c-gr" aria-hidden="true"></div><div class="c-top"><div class="c-sg" aria-hidden="true"></div><div class="c-bt"><button data-a="cx" aria-label="Close the scene">${ic('x', 24)}</button><span class="c-wh grow"></span>${TTS ? `<button data-a="cvo" aria-label="Read aloud" aria-pressed="${LS.get('rtg_cv') === '1'}">${ic('vol', 22)}</button>` : ''}<button data-a="cau" aria-pressed="${LS.get('rtg_au') === '1'}">Auto</button><button data-a="csk">Skip</button></div></div><div class="c-fl" role="status"></div><div class="c-box"><div class="c-in"></div></div>`; document.documentElement.classList.add('incine'); requestAnimationFrame(() => cineEl.classList.add('on')); paintBeat(); cineEl.focus({ preventScroll: true });
+  cineEl.innerHTML = `<div class="c-amb" aria-hidden="true"></div><div class="c-pic" aria-hidden="true"></div><div class="c-gr" aria-hidden="true"></div><div class="c-top"><div class="c-sg" aria-hidden="true"></div><div class="c-bt"><button data-a="cx" aria-label="Close the scene">${ic('x', 24)}</button><span class="c-wh grow"></span><button data-a="cau" aria-pressed="${LS.get('rtg_au') === '1'}">Auto</button><button data-a="csk">Skip</button></div></div><div class="c-fl" role="status"></div><div class="c-box"><div class="c-in"></div></div>`; document.documentElement.classList.add('incine'); requestAnimationFrame(() => cineEl.classList.add('on')); paintBeat(); cineEl.focus({ preventScroll: true });
 }
 function cineClose(quick) {
-  if (!CN) return; const fq = U.fq; U.fq = null; clearTimeout(CN.au); clearTimeout(CN.tk); if (U.cspoke) { TTS?.stop?.(); U.cspoke = 0; } CN = null; document.documentElement.classList.remove('incine'); cineEl.classList.remove('on'); const e = cineEl; if (quick || reduce()) { e.hidden = true; e.innerHTML = ''; } else setTimeout(() => { if (!CN) { e.hidden = true; e.innerHTML = ''; } }, 260); if (S && U.gaf) { const r = U.gaf; U.gaf = 0; if (!U.busy) return gdAfter(r); } if (S && $('#pane')) draw(); if (S && fq) return full(fq); if (U.rq && !quick) { const [id, w] = U.rq; U.rq = null; setTimeout(() => { if (S && !CN && over.hidden) ringIn(id, w); }, 1200); }
+  if (!CN) return; const fq = U.fq; U.fq = null; clearTimeout(CN.au); clearTimeout(CN.tk); CN = null; document.documentElement.classList.remove('incine'); cineEl.classList.remove('on'); const e = cineEl; if (quick || reduce()) { e.hidden = true; e.innerHTML = ''; } else setTimeout(() => { if (!CN) { e.hidden = true; e.innerHTML = ''; } }, 260); if (S && U.gaf) { const r = U.gaf; U.gaf = 0; if (!U.busy) return gdAfter(r); } if (S && $('#pane')) draw(); if (S && fq) return full(fq);
 }
 // New cards join the scene that is running, or start one.
 function cineAdd(l) {
@@ -103,7 +103,7 @@ function paintBeat(noAnim) {
   if (b.k === 'say') { const f = figOf(b.n, pastOf(c)); if (f.h) setPic(f.k + (f.sh ? CN.bg : ''), f.sh ? `<div class="c-shb">${scene(CN.bg)}</div><div class="c-sh">${f.h}</div>` : f.h, f.sh ? 'shirt1' : f.pl ? '' : 'face'); else setPic('bg' + bg[0], bg[1]); n = `<div class="c-n${/ /.test(f.n) && f.r ? ' two' : ''}"><b>${esc(f.n)}</b>${f.r ? `<span>${esc(f.r)}</span>` : ''}${f.lk ? lkBtn(f.lk) : ''}</div>`; cl = b.n === 'Unknown' ? 'sms' : 'say1'; if (cl === 'sms') t = t.replace(/^\s*["“](.*)["”]\s*$/s, '$1'); }
   else { const w = b.k === 'nar' && walksIn(t, pastOf(c)); w ? setPic(w.k, w.h, 'face') : setPic('bg' + bg[0], bg[1]); }
   const nW = words(t); CN.shown = t; const s = pc && t ? schedule(nW, T + (CN.b ? 90 : 420), pc) : null; CN.rv = s ? { s, end: s[s.length - 1] + 220 } : null; const last1 = c && !c.me && CN.b === beatsOf(z).length - 1, op = last1 && c.o, dl = CN.rv ? Math.max(0, Math.round(CN.rv.end - T)) : 0;
-  box.innerHTML = `${first1 && b.k === 'nar' && when1 ? titleOf(c, when1) : ''}${b.pre || first1 && z.say ? `<p class="c-me sm1">${esc(b.pre || z.say)}</p>` : ''}${n}<div class="c-t ${cl}${t.length > 210 ? ' lng' : ''}" aria-live="polite">${txt(t, s, T)}</div>${op ? optsH(c, dl) : ''}${foot}`; box.parentNode.scrollTop = 0; cineEl.classList.toggle('choice', !!op); if (op) startTm(c, dl); sayAloud(b, op); if (!op) arm(nW, dl);
+  box.innerHTML = `${first1 && b.k === 'nar' && when1 ? titleOf(c, when1) : ''}${b.pre || first1 && z.say ? `<p class="c-me sm1">${esc(b.pre || z.say)}</p>` : ''}${n}<div class="c-t ${cl}${t.length > 210 ? ' lng' : ''}" aria-live="polite">${txt(t, s, T)}</div>${op ? optsH(c, dl) : ''}${foot}`; box.parentNode.scrollTop = 0; cineEl.classList.toggle('choice', !!op); if (op) startTm(c, dl); if (!op) arm(nW, dl);
 }
 const bgNow = () => { const c = S.story.slice().reverse().find(x => !x.me && (x.shot || x.bg || x.sc)); return c ? c.shot || c.bg || c.sc : 'tunnel'; };
 const txt = (t, s, T) => para(t, { i: 0, s: s || undefined, now: T, nm: new Map(), used: new Set() });
@@ -119,12 +119,9 @@ function startTm(c, dl) { const T = timed(c); if (!T) return; const C0 = CN; CN.
 document.addEventListener('focusin', e => { if (e.target.id === 'sayt' && CN) { clearTimeout(CN.tk); CN.notm = 1; cineEl.querySelector('.c-tm')?.remove(); } });
 document.addEventListener('visibilitychange', () => { if (!CN || CN.end) return; if (document.hidden) { clearTimeout(CN.tk); clearTimeout(CN.au); } else if (cItem()?.c?.o && cineEl.querySelector('.c-tm')) paintBeat(1); });
 
-// ---------- by itself, and read aloud ----------
-const autoOn = () => LS.get('rtg_au') === '1', cvOn = () => TTS && LS.get('rtg_cv') === '1';
-function arm(n, dl = 0) { clearTimeout(CN.au); if (!autoOn() || cvOn() && CN.rv) return; const C0 = CN, k = CN.i + '.' + CN.b; CN.au = setTimeout(() => { if (CN === C0 && k === CN.i + '.' + CN.b && !CN.end && sheetEl.hidden) cineNext(1); }, dl + 900 + n * 215); }
-function sayAloud(b, op) {
-  if (U.cspoke) { TTS?.stop?.(); U.cspoke = 0; } if (!cvOn() || !b.t) return; const c = b.k === 'say' && S.chat.find(x => !x.grp && nzz(x.n.split(' ')[0]) === nzz(b.n.split(' ')[0])), v = c && !isRealC(c) ? voiceOf(c) : 'buttery', C0 = CN, k = CN.i + '.' + CN.b; U.cspoke = 1; speak(b.t.replace(/["“”]/g, ''), v)?.then(() => { if (CN === C0 && k === CN.i + '.' + CN.b && autoOn() && !op) cineNext(1); });
-}
+// ---------- by itself ----------
+const autoOn = () => LS.get('rtg_au') === '1';
+function arm(n, dl = 0) { clearTimeout(CN.au); if (!autoOn()) return; const C0 = CN, k = CN.i + '.' + CN.b; CN.au = setTimeout(() => { if (CN === C0 && k === CN.i + '.' + CN.b && !CN.end && sheetEl.hidden) cineNext(1); }, dl + 900 + n * 215); }
 
 // ---------- what your answer did ----------
 const FXD = new WeakSet(); function flashFx(c) {
@@ -144,7 +141,6 @@ const LEAVE = new Set(['openc', 'ring', 'app', 'visit', 'play', 'write', 'sim', 
 Object.assign(A, {
   cx: () => cineClose(), csk() { if (!CN) return; const z = cItem(); if (z.v) return cineClose(); if (z.c?.o && CN.b >= beatsOf(z).length - 1) return cineAll(); let i = CN.i; while (i < CN.q.length - 1 && !CN.q[i].c?.o) i++; CN.i = i; const y = cItem(); if (y.c?.o) { CN.b = beatsOf(y).length - 1; return paintBeat(1); } endCard(); if (CN) CN.end = 1; },
   cau(v, b) { const on = !autoOn(); LS.set('rtg_au', on ? '1' : '0'); b.setAttribute('aria-pressed', on); if (on && CN && !CN.end) arm(words(cBeat()?.t || ''), CN.rv ? Math.max(0, CN.rv.end - now()) : 0); else clearTimeout(CN?.au); },
-  cvo(v, b) { const on = !cvOn(); LS.set('rtg_cv', on ? '1' : '0'); b.setAttribute('aria-pressed', on); if (on && cBeat()) sayAloud(cBeat(), 1); else { TTS?.stop?.(); U.cspoke = 0; } },
   cpick(v, b, late) {
     const c = CN && cItem().c; if (!c?.o) return; if (c.lk?.[+v]) return toast(c.lk[+v]); const i = S.story.indexOf(c); if (i < 0) return cineClose(); clearTimeout(CN.tk); CN.adv = 1; if (!late) buzz(); A.opt(String(v), { dataset: { i: String(i) } }); if (CN && c.o) CN.adv = 0;
   },

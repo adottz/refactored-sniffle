@@ -4,7 +4,7 @@ Read `README.md` first (files, systems, rules). This is the rest: how to change 
 
 ## State (27 December 2026)
 - Everything asked for so far is built, tested and live. Branch: `claude/nifty-ramanujan-n6tt64`. No pull request unless asked for.
-- Live game: artifact slug `b9eef80d-66eb-404e-b120-88320905b87c`, last updated version `1798354640-5580`.
+- Live game: artifact slug `b9eef80d-66eb-404e-b120-88320905b87c`, last updated version `1798356336-caba`.
 
 ## Updating the live game
 1. `list_files` on the slug: it gives the live version and a hash per file. Compare with the local files.
@@ -28,7 +28,9 @@ Read `README.md` first (files, systems, rules). This is the rest: how to change 
 - CSS class `mt` belongs to the match screen, `.full` uses the club colour. Touch targets at least 44px, check 360px wide.
 
 - Truth: nobody goes into `S.lv.with` from a plan. Use `arrSet()` (they arrive on a day) or `moveHome(k, { late: 1 })`. New messages need `...stp()` for date and time, new facts from the model go through `factOk()`.
-- Texting tests: `cases/txt.js` (built-in answers) and `cases/txa.js '{"ai":1}'` (scripted model).
+- `msg(id, t, raw, must)` can be refused: one unasked text a day, and people you never answer write less and less. Pass `must` only for a direct answer to something the player just did.
+- `c.n` never holds emoji, `c.nn` is the name as saved in the phone. An open chat is redrawn without touching the text box (`draw()` in feed.js).
+- Texting tests: `cases/msg.js`, `cases/txt.js` (built-in answers) and `cases/txa.js '{"ai":1}'` (scripted model).
 
 ## Tone
 Second person, present tense, short concrete sentences, contractions, dark humour, swearing by default (there is a switch). No whimsy. People talk like where they are from. No slurs.
