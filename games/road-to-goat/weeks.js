@@ -679,7 +679,7 @@ ${ch('agent') ? `[{agent}] "Four. Hundred. *Thousand*," says {agent} on the phon
 
 You still have the jacket. You ring {old} from it.`, { do: () => { S.btb = 2; }, fact: 'You walked out of a betting advert worth four hundred thousand, in a gold jacket', why: 'You rang {old} from it' }]
 ]);
-WEEK('w_rob', { n: 'Eleven minutes', k: 'drama', who: 'mom', bg: 'home', w: 'After the away match, midnight', tg: /\b(burglar\w*|robbed|break[- ]?in|stolen)\b/i, c: () => awayM() && S.fame > 30 && !S.brk && !['hotel', 'digs', 'host', 'mom'].includes(homeK()) }, () => `The door's open. Not broken. Just open, like somebody's popped out for milk.
+WEEK('w_rob', { n: 'Eleven minutes', k: 'drama', who: 'mom', bg: 'home', w: 'After the away match, midnight', tg: /\b(burglar\w*|robbed|break[- ]?in|stolen)\b/i, c: () => awayM() && S.fame > 30 && !S.brk && !(typeof tmOn === 'function' && tmOn('sec')) && !['hotel', 'digs', 'host', 'mom'].includes(homeK()) }, () => `The door's open. Not broken. Just open, like somebody's popped out for milk.
 
 They knew you weren't there. *Everybody* knows you're not there, it's on television. There's a clock on it in the corner.
 
