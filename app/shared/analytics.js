@@ -28,8 +28,8 @@ function sitGridHTML(P, stat, line, sd) {   // hit rates by situation (AN.situat
   const won = x => sd === "under" ? x < line : x > line;
   const C = AN.situations(P, stat).map(([lab, f, now]) => [lab, L.filter(f), now]).filter(([, G, now]) => G.length || now);
   if (C.filter(([, G]) => G.length).length < 2) return "";
-  return `<div class="hitg"><div class="row"><b>By situation · ${esc(sd)} ${num(line)}</b><span class="tiny">his games, last two seasons</span></div>
-  <div class="hgr">${C.map(([lab, G, now]) => hitCell(lab, G, stat, won, now, sd, line)).join("")}</div><p class="tiny" style="margin:6px 0 0">Outlined = this game's situation. Defense tiers: EPA allowed that season (top 10 = the best defenses). Small samples: read them as context, not proof.</p></div>`;
+  return `<div class="hitg"><div class="row"><b>By situation · ${esc(sd)} ${num(line)}</b><span class="tiny">his games, ${AN.sitSpan || "last two seasons"}</span></div>
+  <div class="hgr">${C.map(([lab, G, now]) => hitCell(lab, G, stat, won, now, sd, line)).join("")}</div><p class="tiny" style="margin:6px 0 0">Outlined = this game's situation. ${AN.sitNote || "Defense tiers: EPA allowed that season (top 10 = the best defenses)."} Small samples: read them as context, not proof.</p></div>`;
 }
 function advHTML(P) {   // advanced stats with his rank at his position (AN.advMetrics: [key, label, format, help]); NFL for now
   if (!AN.advMetrics || !P || !P.adv) return "";
@@ -71,7 +71,11 @@ function bindShareBars() {
 }
 function dvpHTML(P, stat, opp) {
   const DV = D.nba.dvp; if (!DV || !DV.teams) return "";
-  const pos = AN.pos(P), x = (DV.teams[opp] || {})[pos], lg = (((DV.lgOf || {})[opp]) || DV.league || {})[pos] || {};   // lgOf: a team's own league averages (soccer)
+  const all = AN.posList ? AN.posList(P) : [AN.pos(P)];   // soccer: his position first, then the whole team
+  return all.map(pos => dvpCard(DV, pos, stat, opp)).join("");
+}
+function dvpCard(DV, pos, stat, opp) {
+  const x = (DV.teams[opp] || {})[pos], lg = (((DV.lgOf || {})[opp]) || DV.league || {})[pos] || {};   // lgOf: a team's own league averages (soccer)
   if (!x) return "";
   const rows = AN.dvpStats(pos).map(st => { const v = x[st]; if (!v) return ""; const l = lg[st] || [];
     return `<div class="dvr${st === stat ? " on" : ""}"><span>${esc(cap(STAT[st] || st))}</span><span class="n"><b>${num(v[0])}</b> ${heat(v[1], AN.nteams)}</span><span class="tiny n">league ${num(l[0])}<br>last ${AN.win}: ${num(v[2])} (${ord(v[3])})</span></div>`; }).join("");
@@ -142,7 +146,7 @@ function rsBoxHTML() {
 }
 function resultsView() {
   const {R, L, K, P, T} = rsData();
-  const head = `<div class="lede"><h2>Results</h2><p class="muted">How the app's calls did, on close lines only: books priced near even (${pct((R.window || [.35])[0])} to ${pct((R.window || [, .65])[1])}, about -185 to +185)${SP === "Soccer" ? ". Soccer props have no book price here, so it's the model's chance in that range" : ""}. Lopsided lines are left out: a -1000 line says nothing.</p></div>`;
+  const head = `<div class="lede"><h2>Results</h2><p class="muted">How the app's calls did, on close lines only: books priced near even (${pct((R.window || [.35])[0])} to ${pct((R.window || [, .65])[1])}, about -185 to +185)${SP === "Soccer" ? ". Soccer goes by the books' chance where one was pulled, our model's otherwise" : ""}. Lopsided lines are left out: a -1000 line says nothing.</p></div>`;
   if (R.error) return head + `<p class="note">The results didn't build: ${esc(R.error)}</p>`;
   if (!L.length && !K.length) return head + `<p class="muted">No graded close lines yet. Lines are graded once the games are over and the box scores are out, so the first results show the day after.</p>`;
   const yes = L.filter(x => x[8] === 1), yw = yes.filter(x => x[10] === 1).length, lh = L.filter(x => x[10] === 1).length;
@@ -245,7 +249,7 @@ function compareLines(player) {   // the same comparison for the Ask ("LeBron re
   const L = hisLines(f.name); if (!L.length) return {error: `No posted lines for ${f.name}.`};
   return {player: f.name, strongest_first: L.map(x => ({pick: `${x.sd} ${x.r.line} ${STAT[x.r.stat] || x.r.stat}`, verdict: x.s.yes ? "YES" : "NO", real_chance: +(x.s.pb ?? x.s.pm).toFixed(3), books: x.s.pk == null ? null : +x.s.pk.toFixed(3), model_alone: +x.s.pm.toFixed(3), projection: x.r.mean,
     last_10_on_this_side: x.n ? `${x.h}/${x.n}` : undefined, season_average: x.r.season_avg, leans_like_this: x.k ? `${pct(x.k.hit)} of ${x.k.n} close lines hit (the app said ${pct(x.k.said)})` : "no record yet", yes_calls_like_this: x.y ? recTxt(x.y) : undefined})),
-    note: "Ordered by verdict, then by the real chance (three parts books, one part model). Say plainly when the strongest is still a coin flip."};
+    note: `Ordered by verdict, then by the real chance (${AN.mix || "three parts books, one part model"}). Say plainly when the strongest is still a coin flip.`};
 }
 if (!window.__rsBound) {   // the Results view's day and filter chips
   window.__rsBound = true;

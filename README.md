@@ -535,7 +535,10 @@ could be the touchdown scan.
   over/under, both score, team goals, corners, cards; model, market and blended chances), a Form tab (last 5, goals for
   and against, both-score, 3+ goals and clean-sheet rates, home and away; season vs last 5) and each team's defensive
   ranks within its own league.
-- The page is the NFL page converted by `app/shared/mk_soccer.py` (`cp app/nfl/index.html app/soccer/index.html &&
+- Premier League layer (Dec 27, 2026): US books' player props with their cut taken out, shots, shots on target, tackles and keeper saves, chance if
+  he starts or not, match previews (mismatches, likely elevens, missing players, referee), attack v defense by rank, score grid, table by points
+  and by xG, same-match links for the slip. How it's built and what was tested: CLAUDE.md, "Pickcheck Soccer". Since then the page is edited directly.
+- At first the page was the NFL page converted by `app/shared/mk_soccer.py` (`cp app/nfl/index.html app/soccer/index.html &&
   python3 app/shared/mk_soccer.py && python3 app/shared/inject.py`); every replacement must match exactly, so a failed
   one is reported instead of silently skipped. Serie A, Bundesliga and Ligue 1 player props need a paid player-stats
   source.

@@ -1,0 +1,40 @@
+{
+ "same": {
+  "assists|goals": 0.057,
+  "ga|goals": 0.99,
+  "goals|sot": 0.98,
+  "goals|shots": 0.513,
+  "card|goals": 0.01,
+  "goals|tackles": -0.142,
+  "assists|ga": 0.99,
+  "assists|sot": -0.076,
+  "assists|shots": -0.076,
+  "assists|card": -0.133,
+  "assists|tackles": 0.021,
+  "ga|sot": 0.559,
+  "ga|shots": 0.293,
+  "card|ga": -0.062,
+  "ga|tackles": -0.079,
+  "shots|sot": 0.654,
+  "card|sot": -0.032,
+  "sot|tackles": -0.075,
+  "card|shots": -0.141,
+  "shots|tackles": -0.092,
+  "card|tackles": 0.038
+ },
+ "team": {
+  "goals|goals": 0.088,
+  "assists|goals": 0.295,
+  "assists|assists": 0.049
+ },
+ "opp": {
+  "goals|goals": 0.02,
+  "assists|goals": 0.01,
+  "assists|assists": -0.009
+ },
+ "n": {
+  "same": 1032,
+  "team": 7560,
+  "opp": 8914
+ }
+}

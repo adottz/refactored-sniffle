@@ -28,7 +28,7 @@ from . import highlightly as HL
 from . import players as PL
 from . import stats as ST
 
-LEAGUES = {"La Liga": "SP1"}
+LEAGUES = {"La Liga": "SP1", "Premier League": "E0"}
 POS = {"Goalkeeper": "GK", "Defender": "DEF", "Midfielder": "MID", "Forward": "FWD"}
 XG_PER_SHOT = 0.10           # only for the ~2% of shots with no xG attached
 SHOT_LINES = {"sot": (0.5, 1.5, 2.5), "shots": (0.5, 1.5, 2.5, 3.5)}
@@ -67,7 +67,8 @@ def player_games(league="La Liga", season=None):
                                  gw=_round(m.get("round")), team=team, opp=opp, home=int(home), pos=POS.get(pl.get("position"), "MID"),
                                  minutes=mins, starts=int(not pl.get("isSubstitute", True)) if mins > 0 else 0,
                                  goals=s.get("goalsScored") or 0, assists=s.get("assists") or 0, shots=sh, sot=s.get("shotsOnTarget") or 0,
-                                 key=s.get("passesKey") or 0, xg=xg, xa=float(s.get("expectedAssists") or 0),
+                                 key=s.get("passesKey") or 0, fouls=s.get("fouledOthers") or 0, fouled=s.get("fouledByOthers") or 0, off=pl.get("offsides") or 0,
+                                 drib=s.get("dribblesSuccessful") or 0, tack=s.get("tacklesTotal") or 0, saves=s.get("goalsSaved") or 0, passes=s.get("passesTotal") or 0, xg=xg, xa=float(s.get("expectedAssists") or 0),
                                  cards=int((s.get("cardsYellow") or 0) + (s.get("cardsRed") or 0))))
     G = pd.DataFrame(rows)
     if G.empty:
@@ -453,8 +454,13 @@ def check_prop(player, stat, side, line, date=None, league="La Liga"):
         except Exception as e:
             lu_note = f"lineup not available yet ({e.__class__.__name__})"
     lu = None if lineup is None else np.array([1.0 if lineup == "start" else 0.0])
-    cal = load_cal(f"soccer_players_{div}")
+    epl = div == "E0"                 # shots only: La Liga's settings, tested untouched on Premier League games (research/epl_props_tests.py)
+    cal = load_cal("soccer_players_SP1" if epl else f"soccer_players_{div}")
     prm = cal.get("params")
+    if epl:
+        t = load_cal("soccer_epl_props")
+        cal = dict(cal, markets={k: z for k, z in t.items() if isinstance(z, dict) and "brier" in z}, fit_gws="La Liga's rounds", test_gws="-".join(map(str, t.get("rounds", []))), n_test=(t.get("sot_0.5") or {}).get("n", 0), complete=True)
+        prm = {k: v for k, v in (prm or {}).items() if not k.startswith("platt_")}
     if not prm:
         raise SystemExit(f"The {league} player model hasn't been tested yet: run python -m pickcheck.soccer.players_hl --validate.")
     yes = side in ("over", "yes")
@@ -530,7 +536,7 @@ def check_prop(player, stat, side, line, date=None, league="La Liga"):
         rec = dict(summary=(f"Walk-forward through this {league} season: fit on rounds {cal.get('fit_gws')}, tested on {cal.get('test_gws')} "
                             f"({cal.get('n_test', 0):,} player-games where he played). Brier {z['brier']:.4f} vs {z['brier_flat_pos']:.4f} for the position average"
                             + (f" and {z['brier_own_rate']:.4f} for his own hit rate" if z.get("brier_own_rate") is not None else "")
-                            + f"; with the lineup known {z['brier_lineup']:.4f}."), bands=z.get("bands"))
+                            + (f"; with the lineup known {z['brier_lineup']:.4f}." if z.get("brier_lineup") else ".")), bands=z.get("bands"))
     kick = ko.tz_convert("America/New_York")
     title = f"{m['homeTeam']['name']} v {m['awayTeam']['name']}, {league}, {kick:%a %b %-d %-I:%M %p} ET"
     sec = [("Player", [("Name", f"{full} ({team}, {row.pos})")]), ("Model", model), ("Form", form)]

@@ -407,6 +407,15 @@ def check_prop(player, stat, side, line, date=None):
     score, cands = find_players(player, b)
     if score < 70 or stat in ("sot", "shots"):          # not clearly a Premier League player, or a shots market: try La Liga
         from . import players_hl as HLP
+        if score >= 70:                                 # a Premier League player's shots: the same model on Premier League box scores
+            e_ = cands[0]
+            try:
+                v = HLP.check_prop(e_.get("known_name") or f"{e_['first_name']} {e_['second_name']}", stat, side, line, date, league="Premier League") \
+                    or HLP.check_prop(e_["web_name"], stat, side, line, date, league="Premier League")
+            except SystemExit as x:
+                raise SystemExit(f"{x} (Premier League box scores: python -m pickcheck.soccer.highlightly --pull --league \"Premier League\")")
+            if v is not None:
+                return v
         try:
             v = HLP.check_prop(player, stat, side, line, date)
         except SystemExit:

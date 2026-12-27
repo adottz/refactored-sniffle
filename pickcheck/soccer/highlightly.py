@@ -22,7 +22,7 @@ HOST = "https://soccer.highlightly.net"
 UA = "pickcheck/1.0 (personal sports analytics)"
 KEEP = 4
 STATE = {"last": 0.0, "remaining": None, "limit": None}
-COUNTRY = {"La Liga": "ES", "Serie A": "IT", "Bundesliga": "DE", "Ligue 1": "FR", "Premier League": "GB", "UEFA Champions League": None}
+COUNTRY = {"La Liga": "ES", "Serie A": "IT", "Bundesliga": "DE", "Ligue 1": "FR", "Premier League": "GB-ENG", "UEFA Champions League": None}
 
 
 class Budget(Exception):

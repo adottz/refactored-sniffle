@@ -1,0 +1,217 @@
+{
+ "at": "2026-12-27T08:45:00+00:00",
+ "games": {
+  "2026-12-27 CHE@COV": {
+   "summary": "Chelsea come in off a home loss to Villa and Xabi Alonso wants a quick response. The open question is who leads the line: João Pedro is only just back from a thigh injury, and Danny Welbeck is the other option. Coventry are watching Jack Rudoni's shoulder.",
+   "coach": [
+    {
+     "team": "CHE",
+     "who": "Xabi Alonso, manager",
+     "quote": "",
+     "note": "Wouldn't commit on João Pedro's fitness and left the decision until Boxing Day. He came back with about half an hour against Villa.",
+     "source": "Chelsea FC",
+     "url": "https://www.chelseafc.com/en/news/article/xabi-alonso-confirms-chelsea-team-news-for-coventry",
+     "time": "Dec 23"
+    },
+    {
+     "team": "CHE",
+     "who": "Xabi Alonso, manager",
+     "quote": "",
+     "note": "Says the table can change quickly and Chelsea have to move on from the Villa defeat.",
+     "source": "Chelsea FC",
+     "url": "https://www.chelseafc.com/en/news/article/alonso-chelsea-ready-to-move-forward-as-coventry-await",
+     "time": "Dec 23-26"
+    },
+    {
+     "team": "COV",
+     "who": "Frank Lampard, manager",
+     "quote": "",
+     "note": "Jack Rudoni took a bang on the shoulder he had operated on in the summer, so they're limiting his contact work. A late fitness test is likely.",
+     "source": "Goal",
+     "url": "https://www.goal.com/en/news/rudoni-doubt-wright-january-business-frank-lampard-coventry-city-chelsea-clash-/blt626fe18b23225474",
+     "time": "before the match"
+    }
+   ],
+   "plan": [
+    {
+     "team": "CHE",
+     "note": "Predicted elevens are split: Sports Illustrated has João Pedro up front with Cole Palmer back in, others have Danny Welbeck starting.",
+     "source": "Sports Illustrated",
+     "url": "https://www.si.com/soccer/coventry-vs-chelsea-predicted-lineups-premier-league-12-27-26",
+     "time": "Dec 26-27"
+    },
+    {
+     "team": "CHE",
+     "note": "The preview that goes the other way: Welbeck as the striker.",
+     "source": "The Hard Tackle",
+     "url": "https://thehardtackle.com/round-up/2026/12/26/coventry-city-vs-chelsea-preview-prediction-probable-lineups-tactics-team-news-key-stats/",
+     "time": "Dec 26"
+    }
+   ],
+   "role_changes": [
+    {
+     "player": "João Pedro",
+     "team": "CHE",
+     "change": "could make his first start since October after a thigh injury, or start on the bench",
+     "direction": "unclear",
+     "who": "",
+     "quote": "",
+     "source": "Sports Illustrated",
+     "url": "https://www.si.com/soccer/coventry-vs-chelsea-predicted-lineups-premier-league-12-27-26",
+     "time": "Dec 26-27"
+    },
+    {
+     "player": "Cole Palmer",
+     "team": "CHE",
+     "change": "came off the bench on Monday after a cold, tipped to start this one",
+     "direction": "up",
+     "who": "",
+     "quote": "",
+     "source": "Sports Illustrated",
+     "url": "https://www.si.com/soccer/coventry-vs-chelsea-predicted-lineups-premier-league-12-27-26",
+     "time": "Dec 26-27"
+    }
+   ],
+   "affects": [
+    {
+     "player": "Danny Welbeck",
+     "team": "CHE",
+     "stat": "goals",
+     "direction": "up",
+     "why": "starts up front if João Pedro isn't ready"
+    },
+    {
+     "player": "Jack Rudoni",
+     "team": "COV",
+     "stat": "shots",
+     "direction": "down",
+     "why": "shoulder, may be limited or miss out"
+    }
+   ],
+   "late": []
+  },
+  "2026-12-27 NFO@MUN": {
+   "summary": "United are bottom and Mauricio Pochettino calls this one a must-win, with a patched-up defence. Oliver Glasner's Forest are unbeaten in five league games and he's warning them not to take United lightly.",
+   "coach": [
+    {
+     "team": "MUN",
+     "who": "Mauricio Pochettino, manager",
+     "quote": "",
+     "note": "Lisandro Martínez and Matthijs de Ligt aren't ready for this match. Martínez is the closer of the two.",
+     "source": "Man Utd News",
+     "url": "https://manutdnews.com/mauricio-pochettino-already-knows-his-man-utd-defence-vs-nottingham-forest-after-saturday-update",
+     "time": "Dec 26"
+    },
+    {
+     "team": "MUN",
+     "who": "Mauricio Pochettino, manager",
+     "quote": "",
+     "note": "Treats Forest at home as a game United have to win.",
+     "source": "Manchester United",
+     "url": "https://www.manutd.com/en/news/every-word-pochettino-press-conference-26-dec-2026",
+     "time": "Dec 26"
+    },
+    {
+     "team": "NFO",
+     "who": "Oliver Glasner, manager",
+     "quote": "",
+     "note": "No Premier League side should be underestimated, least of all this one: he thinks United's performances have deserved better results.",
+     "source": "Goal",
+     "url": "https://www.goal.com/en-us/news/oliver-glasner-nottingham-forest-manchester-united-warning/blta1a9dd64637bc036",
+     "time": "Dec 24-26"
+    }
+   ],
+   "plan": [
+    {
+     "team": "MUN",
+     "note": "With Martínez, De Ligt and Leny Yoro out, Harry Maguire anchors a makeshift centre of defence.",
+     "source": "Man Utd News",
+     "url": "https://manutdnews.com/mauricio-pochettino-already-knows-his-man-utd-defence-vs-nottingham-forest-after-saturday-update",
+     "time": "Dec 26"
+    }
+   ],
+   "role_changes": [
+    {
+     "player": "James McAtee",
+     "team": "NFO",
+     "change": "back in full training after injury, expected on the bench",
+     "direction": "down",
+     "who": "Oliver Glasner, manager",
+     "quote": "",
+     "source": "Centre Devils",
+     "url": "https://centredevils.co.uk/news/oliver-glasner-confirms-nottingham-forest-duo-return-from-injury-in-time-for-manchester-united-clash/",
+     "time": "Dec 26"
+    },
+    {
+     "player": "Nicolás Domínguez",
+     "team": "NFO",
+     "change": "back in full training after injury, expected on the bench",
+     "direction": "down",
+     "who": "Oliver Glasner, manager",
+     "quote": "",
+     "source": "Centre Devils",
+     "url": "https://centredevils.co.uk/news/oliver-glasner-confirms-nottingham-forest-duo-return-from-injury-in-time-for-manchester-united-clash/",
+     "time": "Dec 26"
+    }
+   ],
+   "affects": [],
+   "late": []
+  },
+  "2026-12-27 ARS@CRY": {
+   "summary": "Leaders Arsenal go to a struggling Palace. Mikel Arteta won't have Bukayo Saka yet, and he's been on his team about clean sheets. Thomas Frank has lost Jean-Philippe Mateta and is hopeful on Jørgen Strand Larsen.",
+   "coach": [
+    {
+     "team": "ARS",
+     "who": "Mikel Arteta, manager",
+     "quote": "",
+     "note": "Bukayo Saka is ahead of schedule but not back in full training, so he isn't available here. Fulham on Dec 30 is the possible return.",
+     "source": "Arsenal",
+     "url": "https://www.arsenal.com/news/every-word-of-mikels-pre-crystal-palace-press-conference-aOCb90I2MhHw",
+     "time": "Dec 23"
+    },
+    {
+     "team": "ARS",
+     "who": "Mikel Arteta, manager",
+     "quote": "",
+     "note": "Unhappy with the recent lack of clean sheets and wants it put right.",
+     "source": "Now Arsenal",
+     "url": "https://www.nowarsenal.com/latest-news/mikel-arteta-issues-big-alarm-warning-ahead-of-crystal-palace-clash/",
+     "time": "Dec 23-26"
+    },
+    {
+     "team": "CRY",
+     "who": "Thomas Frank, manager",
+     "quote": "",
+     "note": "Mateta hurt his hamstring late in the Sunderland match and is out for some weeks. He's positive about Strand Larsen making it.",
+     "source": "Crystal Palace",
+     "url": "https://www.cpfc.co.uk/news/first-team/team-news-frank-on-mitchell-and-mateta-ahead-of-arsenal/",
+     "time": "Dec 23-26"
+    }
+   ],
+   "plan": [],
+   "role_changes": [
+    {
+     "player": "Jørgen Strand Larsen",
+     "team": "CRY",
+     "change": "leads the line with Mateta out, if his ankle holds up",
+     "direction": "up",
+     "who": "Thomas Frank, manager",
+     "quote": "",
+     "source": "Crystal Palace",
+     "url": "https://www.cpfc.co.uk/news/first-team/team-news-frank-on-mitchell-and-mateta-ahead-of-arsenal/",
+     "time": "Dec 23-26"
+    }
+   ],
+   "affects": [
+    {
+     "player": "Noni Madueke",
+     "team": "ARS",
+     "stat": "shots",
+     "direction": "up",
+     "why": "Saka is still out, so the right side stays his"
+    }
+   ],
+   "late": []
+  }
+ }
+}

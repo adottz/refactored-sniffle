@@ -9,7 +9,7 @@ personal about the owner belongs in it.
   `app/tests/sweep.js` found no errors on 103 pages with the live data.
   - **NBA**: the board from Dec 25, results through that night. Dec 26 had no board: the scheduled run didn't start.
   - **NFL**: week 16's games and matchups, no player lines. The game-day task didn't run Dec 23 to 26.
-  - **Soccer**: Dec 20. Only when the owner asks.
+  - **Soccer**: rebuilt Dec 27 for the Premier League (books' chances, shots, tackles, saves, previews, table). Only when the owner asks.
 - The YES rule (books and model both 55%+): 189 of 308 through Dec 25 (NBA 59%, NFL 69%). Weak spot: NBA assists unders, 28 of 59.
 - Odds API: 242 of 500 credits left on Dec 27. `python -m pickcheck.nightly` says what today should spend. Before 6 AM ET it still counts
   the night before, so it shows 0 NBA games then: that's normal.
@@ -35,7 +35,7 @@ from the chat it belongs to, and one that starts while the owner's plan is at it
 ## Open
 - The bet importer drops bets without a flag when the scroll is fast (CLAUDE.md, "You vs the app"), and hasn't been proven on a real phone.
 - Jan 1: see whether the free Odds API credits reset.
-- `app/shared/mk_soccer.py` no longer matches the NFL page (five rules to fix, listed in its docstring).
+- Premier League props: 113 of 167 box scores still to pull (free, 100 requests a day), and no graded record yet.
 - The first clean test of the YES rule keeps running: `python research/yes_rule_tests.py`.
 
 Older history (what was built and tested when) is in this file's git history and in README.md.

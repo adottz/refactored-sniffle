@@ -273,8 +273,20 @@ Recommend paying only when the data can't come from a free permitted source, and
   feed: a player is listed only if he played in one of his team's last 3 matches; say to check the news. Keep La Liga
   current with `python -m pickcheck.soccer.highlightly --pull` (100 requests a day). Serie A, Bundesliga and Ligue 1:
   match markets and form only (player data needs a paid source: explain cost and catch first, per the account rules).
-- Player props show the model only (no book prices pulled), so the real-line record doesn't cover them yet.
-- The page is the NFL page converted by `app/shared/mk_soccer.py` (see its docstring); soccer-only changes go straight
+- La Liga props show the model only (no book prices pulled). Premier League close lines save the books' chance too, for grading.
+- **Premier League layer (Dec 27, 2026; `soccer/epl_more.py`, `soccer/epl_lines.py`).** Order for an update:
+  1. `python -m pickcheck.soccer.highlightly --pull --league "Premier League" --team <each side playing>` (free; 100 requests a day shared
+     with La Liga; run it in the foreground or with run_in_background, a detached `&` dies);
+  2. `python -m pickcheck.soccer.epl_lines --hours 14 --max-credits 15`: the books' player props, 5 credits a match (scorer, shots on target,
+     shots, assists, cards); saved to `logs/scans/eplbook_*.json`, so rebuilds are free;
+  3. coach notes in `logs/reporter/soccer_<date>.json` (keys like "2026-12-27 CHE@COV"); 4. `pro_soccer`; 5. sweep; 6. the app update.
+  - US books post only the yes side: each book's cut is estimated (one power per book and market, set on regular starters) and taken out.
+    A market with a cut past `MAX_K` (2+ shots so far) is left to our model alone. **The real chance here is half books, half model**
+    (`W_MODEL`, and `MK_W` in the page), not 3 to 1: the prices are one-sided and nothing is graded yet. Revisit once there are 100+ graded lines.
+  - Tested on Premier League games (`research/epl_props_tests.py`): shots on target 1+/2+/3+, shots 2+/3+/4+, tackles 2+ and keeper saves beat both
+    baselines; 1+ shot and 3+ tackles don't and are never listed. A keeper's own past saves don't help. Nobody listed as doubtful is a YES.
+  - Each prop carries the model's chance if he starts and off the bench (`ms`, `mb`). Same-match links for the slip: `research/epl_links.py`.
+- The page was first made from the NFL page by `app/shared/mk_soccer.py` (don't rerun it: it would undo the layer above); changes go straight
   into `app/soccer/index.html`. Log the owner's soccer picks to this app's `picks` (same fields, sport `Soccer`); the
   older soccer picks (Vinícius, Thiago) stay in Pro's.
 

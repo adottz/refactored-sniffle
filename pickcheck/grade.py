@@ -141,7 +141,7 @@ def grade_scans():
                 if r.get("start") and datetime.fromisoformat(s["at"]) < datetime.fromisoformat(r["start"].replace("Z", "+00:00")):
                     tip[(s["sport"], str(_et_date(r["start"])), r["player"], r["stat"], r["line"])] = r
     for s in scans:
-        if s.get("sport") == "soccer" or s.get("rerun"):       # soccer: model-only lines (no book price), graded by grade_soccer
+        if s.get("sport") in ("soccer", "eplbook") or s.get("rerun"):       # soccer: model-only lines (no book price), graded by grade_soccer
             continue
         for r in s["rows"]:
             date = _et_date(r["start"]) if r.get("start") else _et_date(s["at"])
@@ -175,11 +175,11 @@ def _fpl_live(gw):
     return _CACHE[key]
 
 
-def _laliga_games():
-    if "laliga" not in _CACHE:
+def _laliga_games(league="La Liga"):
+    if ("hl", league) not in _CACHE:
         from .soccer import players_hl as HLP
-        _CACHE["laliga"] = HLP.player_games("La Liga")
-    return _CACHE["laliga"]
+        _CACHE[("hl", league)] = HLP.player_games(league)
+    return _CACHE[("hl", league)]
 
 
 def soccer_actual(r):
@@ -211,7 +211,14 @@ def soccer_actual(r):
     if not st.get("minutes"):
         return None, "didn't play"
     v = {"goals": st.get("goals_scored", 0), "assists": st.get("assists", 0), "ga": st.get("goals_scored", 0) + st.get("assists", 0),
-         "card": st.get("yellow_cards", 0) + st.get("red_cards", 0)}.get(stat)
+         "card": st.get("yellow_cards", 0) + st.get("red_cards", 0), "tackles": st.get("tackles"), "saves": st.get("saves")}.get(stat)
+    if v is None and stat in ("sot", "shots") and r.get("hl"):          # FPL has no shots: the Highlightly box score, once it's pulled
+        G = _laliga_games("Premier League")
+        d = pd.Timestamp(r["start"]).tz_convert("UTC")
+        x = G[(G.id == int(r["hl"])) & ((G.date - d).abs() <= pd.Timedelta(hours=8))] if G is not None and not G.empty else pd.DataFrame()
+        if x.empty:
+            return None, "that box score isn't cached yet (python -m pickcheck.soccer.highlightly --pull --league \"Premier League\")"
+        return float(x.iloc[0][stat]), "Highlightly box score"
     return (None if v is None else float(v)), "FPL"
 
 
@@ -236,7 +243,8 @@ def grade_soccer():
             if v is None:
                 continue
             rows.append(dict(sport="soccer", date=str(date), player=r["player"], stat=r["stat"], line=r["line"], y=float(v > r["line"]),
-                             model=r["model"], market=np.nan, blend=r["model"], actual=v, game=r.get("game")))
+                             model=r["model"], market=np.nan if r.get("market") is None else r["market"], blend=r.get("blend") or r["model"], actual=v,
+                             mean=r.get("mean"), vol=r.get("min_proj"), game=r.get("game")))
     return pd.DataFrame(rows)
 
 

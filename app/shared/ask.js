@@ -31,7 +31,8 @@ const PST = {waiting: "waiting its turn", news: "reporter out: coaches and the g
    number, the model alone at 60%+ (Dec 22, 2026; pickcheck/common.py). A kind the Results check has paused is never a YES. */
 const BOTH_AT = .55, ALONE_AT = .6;
 const lgc = p => Math.log(Math.min(.9995, Math.max(.0005, p)) / (1 - Math.min(.9995, Math.max(.0005, p))));
-const modelIn = (ch, mk) => 1 / (1 + Math.exp(-(lgc(ch) - .75 * lgc(mk)) / .25));   // the model's own chance inside a real chance
+const MKW = typeof MK_W === "number" ? MK_W : .75;   // the books' share of the real chance (a page can set its own: soccer is half and half)
+const modelIn = (ch, mk) => 1 / (1 + Math.exp(-(lgc(ch) - MKW * lgc(mk)) / (1 - MKW)));   // the model's own chance inside a real chance
 function verdictOf(ch, mk, stat, side) {
   if (ch == null || (stat && pausedKind(stat, side))) return "NO";
   return (mk == null ? ch >= ALONE_AT : mk >= BOTH_AT - 1e-6 && modelIn(ch, mk) >= BOTH_AT - 1e-3) ? "YES" : "NO";
