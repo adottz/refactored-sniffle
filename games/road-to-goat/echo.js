@@ -20,7 +20,7 @@ const soft = (k, v) => v > 0 ? Math.max(Math.min(.5, v), v * clamp(k === 'fame' 
 // ---------- after every match day ----------
 function wkStep() {
   if (S.p.inj) S.injm = Math.max(S.injm || 0, S.p.inj); else if (S.injm) { if (S.injm > 2) S.injb = prNow(); delete S.injm; }
-  const b0 = BUF.off; if (SK.on) BUF.off = 1; try { knTick(); stoTick(); if (!SK.on) acTick(); lvDrift(); auDrift(); } finally { BUF.off = b0; }
+  const b0 = BUF.off; if (SK.on) BUF.off = 1; try { knTick(); stoTick(); if (!SK.on) acTick(); lvDrift(); auDrift(); if (typeof worldWeek === 'function') worldWeek(); } finally { BUF.off = b0; }
 }
 // Left alone, everybody slowly goes back to thinking about something else.
 function auDrift() { const A = au0(); for (const k in A) { const m = k === 'rival' ? clamp(S.fame * .4, 4, 60) : k === 'online' ? 34 + S.aura * .32 : k === 'press' ? 52 : k === 'brand' ? 30 + S.fame * .45 : k === 'boss' ? S.rel.mgr * .5 + 28 : S.rel.fans; A[k] += (clamp(m, 2, 98) - A[k]) * (k === 'ultra' || k === 'casual' ? .07 : .045); } }

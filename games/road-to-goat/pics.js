@@ -55,7 +55,9 @@ function cav(c, cls = '') {
 }
 const ABS = ['flares', 'street', 'net', 'court', 'tunnel', 'beach', 'papers', 'bus', 'party', 'pent', 'train', 'dressing', 'airport'];
 // A round picture for any name in a feed: you, your people, players, or an account with a picture of a place.
-const ini = (n, s = '') => { if (n === S.p.n || n === last()) return meAv('rd ' + s); const c = S.chat.find(x => x.n === n && !x.grp) || S.chat.find(x => !x.grp && !isMate(x) && x.n.split(' ')[0] === n); if (c) return cav(c, 'rd ' + s); const p = findP(n); if (p) return pAv(p, 'rd ' + s); if (CLUB[n]) return kit('mini', n, '', '', 0, 'av rd ' + s, 176, 176); return px(ABS[hsh(n) % ABS.length], 'av rd ' + s); };
+const ini = (n, s = '') => { if (n === S.p.n || n === last()) return meAv('rd ' + s); const c = S.chat.find(x => x.n === n && !x.grp) || S.chat.find(x => !x.grp && !isMate(x) && x.n.split(' ')[0] === n); if (c) return cav(c, 'rd ' + s); const q = npcOn(n); if (q) return px(q.pic, 'av rd ' + s); const p = findP(n); if (p) return pAv(p, 'rd ' + s); if (CLUB[n]) return kit('mini', n, '', '', 0, 'av rd ' + s, 176, 176); return `<span class="av rd nob ${s}">${ic('user', 20)}</span>`; };
+// Somebody the story brought in, who isn't in your phone.
+const npcOn = n => { const p = typeof npcAt === 'function' ? npcAt(n) : null; return p && p.pic ? p : null; };
 
 // ---------- shirts ----------
 // Where the name and number sit in each photo: centre x, name y, number y, number size, tilt, shirt box.
